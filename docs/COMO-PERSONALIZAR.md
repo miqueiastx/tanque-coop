@@ -36,11 +36,13 @@ Para ter noção de tamanho: o Tatu tem 3,4 m de comprimento e a tela mostra uns
 |---|---|
 | `data/veiculos/` | tanques (o do jogador e os inimigos) |
 | `data/suportes/` | o drone do Jogador 2 |
-| `data/chefes/` | chefões (o Colosso da onda 5) |
+| `data/chefes/` | chefões (Colosso, Fortaleza, Mamute) |
+| `data/fases/` | as fases: mapa, ondas, torres, chefe e prêmio em moedas |
+| `data/torres/` | torres (inimigos parados, presos no chão) |
 | `data/armas/` | armas e projéteis |
-| `data/mapas/` | mapas (relevo e cores) |
-| `data/modos/` | modos de jogo (hoje: "ondas") |
-| `data/index.js` | registro de todas as fichas + qual tanque/drone/mapa/modo a partida usa |
+| `data/mapas/` | mapas (relevo, cores, sol e clima) |
+| `data/modos/` | modos base: tempos das ondas ("ondas") e o "sem-fim" |
+| `data/index.js` | registro de todas as fichas, a ordem das fases e o mapa do modo sem fim |
 | `data/controles.js` | qual botão/tecla faz cada coisa |
 | `data/ajustes.js` | câmera, desempenho, física geral |
 | `data/textos.js` | todos os textos mostrados na tela |
@@ -444,6 +446,127 @@ chefe, cada vez mais forte, e o chefe volta a cada `chefeACada` ondas extras (0 
 
 ---
 
+## Como criar uma fase
+
+Uma fase é uma ficha em `data/fases/` que junta coisas que já existem: um **mapa**, um **modo base** (os
+tempos entre ondas), a **lista de ondas** (a última costuma ser o chefe), as **torres** na estrada e o
+**prêmio em moedas**. O jogo não conhece nenhuma fase pelo nome: tudo vem da ficha.
+
+- As fases aparecem na tela "Escolha a fase" na ordem da lista `listaFases` em `data/index.js`.
+- A primeira está sempre liberada; cada uma é liberada ao **vencer** a anterior.
+- Vencer a última onda conclui a fase e mostra a tela de resultado (pontos, estrelas e moedas).
+
+| Campo | O que é |
+|---|---|
+| `id` | nome curto e único (ex.: `'fase-4'`) |
+| `nome`, `descricao` | o que aparece no card da seleção de fase |
+| `mapa` | id de uma ficha de `data/mapas/` |
+| `modo` | id de uma ficha de `data/modos/` (use `'ondas'`) |
+| `ajustesModo` | (opcional) troca só alguns números do modo nesta fase, ex.: `{ maxSimultaneos: 5 }` |
+| `ondas` | lista de ondas; cada uma tem `inimigos` (tipo + quantidade) **ou** `chefe` (id de `data/chefes/`). `multiplicadorVida` e `multiplicadorDano` deixam a onda mais forte |
+| `torres` | lista de `{ tipo, x }`: id de `data/torres/` e posição em metros desde o começo do mapa |
+| `recompensa` | `{ moedas: N }`: bônus ao concluir a fase (número inteiro, 0 ou mais) |
+
+### Exemplo 7 — Uma fase 4: "Treino Gelado"
+
+Uma fase curta, na neve, com duas ondas, três torres (uma delas nova, do exemplo seguinte) e o Colosso.
+
+**Passo 1.** Crie `data/fases/fase-4.js`:
+
+```js
+export default {
+  id: 'fase-4',
+  nome: 'Treino Gelado',
+  descricao: 'Fase de teste: duas ondas, três torres e o Colosso na neve.',
+  mapa: 'picos-gelados',
+  modo: 'ondas',
+  ondas: [
+    { inimigos: [{ tipo: 'besouro', quantidade: 3 }] },
+    { inimigos: [{ tipo: 'besouro', quantidade: 2 }, { tipo: 'rinoceronte', quantidade: 1 }] },
+    { chefe: 'colosso' }
+  ],
+  torres: [
+    { tipo: 'torre-metralhadora', x: 50 },
+    { tipo: 'torre-guarita', x: 90 },
+    { tipo: 'torre-canhao', x: 140 }
+  ],
+  recompensa: { moedas: 30 }
+};
+```
+
+**Passo 2.** Registre a fase em `data/index.js`: uma linha de `import` junto das outras fases e o nome
+no fim da lista.
+
+```js
+import fase4 from './fases/fase-4.js';
+...
+const listaFases = [fase1, fase2, fase3, fase4];
+```
+
+**Passo 3.** Crie também a torre `torre-guarita` do exemplo seguinte (ou troque `'torre-guarita'` por
+`'torre-metralhadora'`). Aperte F5: a fase 4 aparece **bloqueada** depois da fase 3. Para testá-la logo, no
+console do navegador (F12) rode `tanqueCoop.jogar({ tipo: 'fase', id: 'fase-4' })`.
+
+**Erros comuns** (o jogo mostra a lista vermelha):
+
+- `fase "fase-4" (data/fases): o mapa "picos-gelado" não existe em data/mapas`: um id digitado errado;
+- `fase "fase-4" (data/fases), onda 3: o chefe "dragao" não existe em data/chefes`;
+- `fase "fase-4" (data/fases), torre 2: a posição x = 2000 está fora do mapa "picos-gelados" (use entre 14 e 1486)`;
+- `fase "fase-4" (data/fases): "recompensa.moedas" precisa ser um número inteiro (0 ou mais)`;
+- `data/index.js, ordemFases: a fase "fase-5" não existe`: a lista aponta para uma fase sem ficha.
+
+## Como criar uma torre
+
+Torre é um inimigo **parado**, preso no chão, em `data/torres/`. Ela só acorda quando o tanque entra no
+`alcance`, gira o cano e atira em rajadas. Os jogadores podem passar direto por ela, mas ela continua
+atirando enquanto o tanque estiver perto. Destruir dá `pontos` e `moedas`. Torres também são alvo do
+míssil guiado, do helicóptero e da assistência de mira do drone. Um chefe pode chamar torres com o ataque
+`invocar` (ex.: a Fortaleza, em `data/chefes/fortaleza.js`).
+
+Os campos estão explicados, um por um, em `data/torres/torre-metralhadora.js`. A arma é uma ficha comum de
+`data/armas/`.
+
+### Exemplo 8 — Uma torre nova: "Guarita"
+
+Baixinha, rápida para mirar e frágil. Crie `data/torres/torre-guarita.js`:
+
+```js
+export default {
+  id: 'torre-guarita',
+  nome: 'Guarita',
+  vida: 90,
+  pontos: 100,
+  moedas: 4,
+  arma: 'metralhadora-torre',
+  alcance: 24,
+  mira: { velocidadeGiro: 160, imprecisao: 8, anguloMin: 5, anguloMax: 175, tempoAtivar: 0.5, toleranciaTiro: 10 },
+  rajada: { tiros: 3, pausa: 1.0 },
+  corpo: { largura: 1.4, altura: 1.6, raioCabeca: 0.55, comprimentoCano: 1.1, espessuraCano: 0.14, canos: 1, enterrar: 0.3 },
+  sons: { ativar: 'torre_alerta', destruido: 'explosao_inimigo' },
+  explosaoMorte: { particulas: 20, cores: ['#ffd166', '#ff7b39', '#6b6b6b'], tamanho: 0.3, tremor: 0.3 },
+  aparencia: {
+    corBase: '#4a5a6a', corCorpo: '#5d7184', corCabeca: '#7b93a8', corCano: '#2a2a2a',
+    corBorda: '#1d2730', corFaixa: '#7fd3ff', corLuz: '#ff3b30'
+  }
+};
+```
+
+Registre em `data/index.js`: `import torreGuarita from './torres/torre-guarita.js';` e o nome na lista
+`torres = porId([...])`. Coloque a torre numa fase (lista `torres` da fase) e aperte F5.
+
+## Moedas
+
+Cada inimigo (`data/veiculos/`), torre (`data/torres/`) e chefe (`data/chefes/`) tem um campo `moedas`; a
+fase tem `recompensa.moedas`, pago só ao vencer. As moedas ganhas numa partida são guardadas mesmo se os
+jogadores perderem ou voltarem ao menu. Por enquanto elas só se acumulam: a loja/garagem vem na v0.3.1.
+
+## Progresso salvo
+
+O jogo guarda no navegador (`localStorage`, chave `tanqueCoop.progresso`): fases concluídas, recorde e
+estrelas de cada fase, moedas, dicas já vistas e volumes. Se o navegador não deixar salvar, o jogo
+funciona normalmente e mostra "Progresso não será salvo". "Apagar progresso", no menu principal (com
+confirmação dupla), zera tudo menos os volumes. Estrelas: `data/ajustes.js`, bloco `progresso`.
+
 ## Como mudar ou criar um som
 
 Todo som do jogo é **gerado por código** enquanto o jogo roda. Não existem arquivos de áudio. Os números
@@ -547,9 +670,10 @@ estado do som e o que conseguiu liberá-lo.
 
 ## Outras mudanças comuns
 
-- **Mais ou menos inimigos / ondas mais difíceis:** `data/modos/ondas.js`. Cada onda é uma linha com a lista
-  de inimigos. Depois da última onda aparece **VITÓRIA!**. Com `modoSemFim: true` o jogo continua para
-  sempre repetindo a última onda, cada vez mais forte (`crescimentoPorRepeticao`).
+- **Mais ou menos inimigos / ondas mais difíceis numa fase:** a lista `ondas` da ficha em `data/fases/`.
+- **Modo sem fim:** `data/modos/sem-fim.js` usa as ondas de `data/modos/ondas.js` e, depois da última,
+  continua para sempre repetindo-a cada vez mais forte (`crescimentoPorRepeticao`). O mapa dele fica em
+  `data/index.js` (`partida.semFim`).
 - **Mira do drone:** `data/suportes/beija-flor.js`, bloco `mira`:
   - `velocidadeMaxima`: graus por segundo com o analógico todo empurrado;
   - `expoente`: curva do analógico (1 = linear; maior = mais fino no começo, rápido no fim);

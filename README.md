@@ -7,7 +7,7 @@ Feito para o navegador Edge do Xbox com 2 controles, e hospedado no GitHub Pages
 
 - **Jogar:** https://miqueiastx.github.io/tanque-coop/
 - **Testar o controle:** https://miqueiastx.github.io/tanque-coop/teste-controle.html
-- **Criar tanques, armas e mapas:** [docs/COMO-PERSONALIZAR.md](docs/COMO-PERSONALIZAR.md)
+- **Criar tanques, armas, mapas, fases e torres:** [docs/COMO-PERSONALIZAR.md](docs/COMO-PERSONALIZAR.md)
 
 ## Tela de entrada dos jogadores
 
@@ -17,19 +17,44 @@ A partida começa numa tela com dois espaços: **Jogador 1 — Tanque** e **Joga
   entrar" até **outro** controle apertar A.
 - Quem entrou pode **apertar B para sair** e liberar o espaço. O outro jogador continua onde está (se o
   Jogador 1 sair, o Jogador 2 **não** vira Jogador 1: o espaço 1 fica livre até alguém apertar A).
-- O **Jogador 1 aperta Menu** para começar, com ou sem Jogador 2. Sem Jogador 2, o drone joga sozinho.
+- O **Jogador 1 aperta Menu** para ir ao menu principal, com ou sem Jogador 2. Sem Jogador 2, o drone
+  joga sozinho.
 - No teclado: **Enter** entra como Jogador 1, **U** entra como Jogador 2, **Backspace** / **O** saem
-  (Jogador 1 / 2), **Esc** (ou P) começa.
-- "Jogar de novo" (depois da vitória ou do fim de jogo) e "Voltar ao lobby" (menu de pausa) voltam a esta
-  tela com os jogadores já escolhidos: basta o Jogador 1 apertar Menu de novo.
+  (Jogador 1 / 2), **Esc** (ou P) continua.
+- "Voltar ao lobby" (menu de pausa) volta a esta tela com os jogadores já escolhidos.
 
-## O chefão: Colosso
+## Menus, fases e progresso
 
-A **onda 5** é só o chefão **Colosso**, um tanque gigante. Antes dela aparece "Prepare-se: CHEFÃO!".
-Ele ataca com **rajadas** de tiros, **bombas gigantes** (um círculo vermelho pulsando mostra no chão onde a
-bomba vai cair — saia dele ou use o escudo do drone) e chama **besouros** para ajudar. Com metade da vida
-ele fica **furioso**: mais rápido e com bombas maiores e mais frequentes. A barra de vida dele fica no topo,
-com uma marca nos 50%. Destruído, vale um bônus de pontos e a vitória.
+Fluxo: **tela de entrada → menu principal → escolha da fase → partida → resultado**. Tudo com o
+direcional + A (confirmar) / B (voltar).
+
+- **Menu principal:** Jogar fases • Modo sem fim • Opções (volumes) • Apagar progresso (pede confirmação
+  duas vezes). O saldo de moedas fica no canto.
+- **Escolha da fase:** um card por fase com nome, situação (bloqueada / liberada / concluída), estrelas,
+  recorde, chefe e prêmio. A primeira fase já vem liberada; vencer uma fase libera a próxima.
+- **Resultado:** vitória ou derrota, pontos (e "novo recorde"), estrelas, moedas ganhas e o total guardado,
+  com **Próxima fase**, **Jogar de novo** e **Menu**.
+- **Modo sem fim:** as ondas de sempre, repetindo cada vez mais fortes, sempre disponível.
+- **Progresso salvo no navegador:** fases, recordes, estrelas, moedas, dicas vistas e volumes. Se o
+  navegador não deixar salvar, o jogo funciona e avisa "Progresso não será salvo".
+
+| Fase | Mapa | Chefe |
+|---|---|---|
+| 1 | Campos Ondulados (morros verdes) | **Colosso**: tanque gigante; rajadas, bomba gigante e besouros; furioso com 50% |
+| 2 | Cânion Dourado (deserto, mais acidentado) | **Fortaleza**: bunker parado; rajadas, morteiros em dupla/trio e torres invocadas; fogo total com 50% |
+| 3 | Picos Gelados (neve, chão escorregadio) | **Mamute**: tanque de gelo; rajadas, bombas de gelo e reforços; **dois** estágios de fúria (60% e 30%) |
+
+Antes do chefe aparece "Prepare-se: CHEFÃO!". Um círculo pulsando no chão mostra onde cada bomba gigante
+vai cair: saia dele ou use o escudo do drone.
+
+**Torres** ficam presas no chão ao longo do caminho e só atiram com o tanque por perto. Dá para passar
+direto, mas elas continuam atirando enquanto o tanque estiver no alcance. Destruídas, dão pontos e moedas.
+
+**Moedas** vêm de inimigos, torres, chefes e do bônus por vencer a fase (aparece "+N" subindo). Por
+enquanto só se acumulam: a garagem chega na próxima versão.
+
+**Especial (Y):** a barra dourada do tanque enche com o dano que tanque e drone causam (mostra a
+porcentagem e "Cause dano para carregar"). Cheia, Y chama o helicóptero.
 
 ## Controles
 
@@ -37,11 +62,11 @@ com uma marca nos 50%. Destruído, vale um bônus de pontos e a vitória.
 |---|---|---|
 | **Jogador 1 — Tanque** | Analógico esq.: andar/ré • Analógico dir. para cima/baixo: **gira** a mira (solto, ela fica) • RT: atirar • LB: míssil teleguiado • RB: nitro • Y: especial (apoio aéreo) • capotado, **segure** Y: desvirar | A/D andar • setas cima/baixo giram a mira • Espaço atirar • Q míssil • E nitro • R especial (capotado, segure R para desvirar) |
 | **Jogador 2 — Drone** | Qualquer analógico: mirar • RT: atirar • A: escudo • B: conserto • X: turbo | I/J/K/L mirar • U atirar • 1/2/3 habilidades |
-| **Geral** | Menu: pausa • View: tela cheia • A: jogar de novo | Esc ou P pausa • F tela cheia • Enter jogar de novo |
-| **Menu de pausa** | Direcional: escolher • ◀ ▶: volume • A: confirmar (no volume: liga/desliga) | setas • Enter |
+| **Geral** | Menu: pausa • View: tela cheia | Esc ou P pausa • F tela cheia |
+| **Menus** | Direcional: escolher • A: confirmar • B: voltar • ◀ ▶: volume | setas • Enter • Backspace |
 
-O menu de pausa tem **Continuar**, **Volume da música**, **Volume dos efeitos** (0 a 10, salvos no navegador)
-e **Voltar ao lobby**. Toda a música e os sons são gerados por código (Web Audio), sem arquivos de áudio.
+O menu de pausa tem **Continuar**, **Volume da música**, **Volume dos efeitos** (0 a 10, salvos no navegador),
+**Voltar ao lobby** e **Voltar ao menu** (as moedas já ganhas na partida ficam guardadas). Toda a música e os sons são gerados por código (Web Audio), sem arquivos de áudio.
 
 ### Habilidades do tanque
 
@@ -94,10 +119,11 @@ teste-controle.html     diagnóstico do controle (letras grandes, para a TV)
 src/engine/             MOTOR: laço, física (Planck.js), câmera, entrada, terreno, veículo, drone,
                         projéteis, partículas, áudio (mixer, sintetizador, música).
                         Sem números de balanceamento e sem conteúdo.
-src/game/               lógica de partida: estados, ondas, IA, HUD, validação das fichas
+                        Também: torre (inimigo parado) e progresso salvo (localStorage).
+src/game/               lógica de partida: estados, ondas, IA, HUD, menus, telas, validação das fichas
 data/                   FICHAS: todo o conteúdo e todos os números de balanceamento
-  veiculos/ chefes/ suportes/ armas/ mapas/ modos/
-  index.js              registro central + escolha de tanque/drone/mapa/modo da partida
+  veiculos/ chefes/ suportes/ armas/ mapas/ modos/ fases/ torres/
+  index.js              registro central, ordem das fases, tanque/drone e mapa do modo sem fim
   controles.js          botão/tecla de cada ação
   ajustes.js            câmera, desempenho, passo de física, interface (HUD)
   textos.js             textos da tela
