@@ -1,5 +1,6 @@
 import { ONDAS, FILTROS } from '../engine/audio/sintetizador.js';
 import { TIPOS_ATAQUE } from '../engine/chefe.js';
+import { TIPOS_HABILIDADE, ENCAIXES } from '../engine/habilidades.js';
 
 // Confere as fichas antes de começar e devolve uma lista de erros em português.
 // Assim, se uma ficha nova tiver um erro de digitação, a tela diz exatamente qual.
@@ -25,13 +26,22 @@ export function validarFichas(f) {
     if (v.rodas) exigir(Array.isArray(v.rodas.posicoesX) && v.rodas.posicoesX.length >= 1, `${onde}: rodas.posicoesX precisa ter pelo menos uma roda`);
     if (v.ia) faltando(v.ia, CAMPOS_IA, `${onde} (bloco ia)`);
     if (v.desvirar) faltando(v.desvirar, CAMPOS_DESVIRAR, `${onde} (bloco desvirar)`);
+    if (v.habilidades) validarHabilidades(f, v.habilidades, onde, exigir, faltando);
   }
-  for (const [id, a] of Object.entries(f.armas)) faltando(a, CAMPOS_ARMA, `arma "${id}"`);
+  for (const [id, a] of Object.entries(f.armas)) {
+    faltando(a, CAMPOS_ARMA, `arma "${id}"`);
+    if (a.turbo) {
+      exigir(a.turbo.rajada >= 1 && a.turbo.intervalo > 0 && a.turbo.multiplicadorDano > 0,
+        `arma "${id}", bloco turbo: precisa de rajada (1 ou mais), intervalo e multiplicadorDano maiores que 0`);
+    }
+    if (a.guiado) faltando(a.guiado, ['cone', 'alcance', 'curvaMaxima'], `arma "${id}" (bloco guiado)`);
+  }
 
   for (const [id, s] of Object.entries(f.suportes)) {
     const onde = `suporte "${id}"`;
     faltando(s, ['nome', 'seguir', 'arma', 'mira', 'energia', 'habilidades', 'iaAutomatica', 'aparencia'], onde);
     exigir(f.armas[s.arma], `${onde}: a arma "${s.arma}" não existe em data/armas`);
+    if (s.armaTurbo !== undefined) exigir(f.armas[s.armaTurbo], `${onde}: a armaTurbo "${s.armaTurbo}" não existe em data/armas`);
     if (s.mira) faltando(s.mira, ['velocidadeMaxima', 'expoente', 'limiarAnalogico', 'suavidade'], `${onde} (bloco mira)`);
     for (const [nome, h] of Object.entries(s.habilidades || {})) {
       faltando(h, CAMPOS_HABILIDADE, `${onde}, habilidade "${nome}"`);
@@ -65,6 +75,35 @@ export function validarFichas(f) {
   exigir(f.mapas[p.mapa], `data/index.js, partida.mapa: "${p.mapa}" não existe em data/mapas`);
   exigir(f.modos[p.modo], `data/index.js, partida.modo: "${p.modo}" não existe em data/modos`);
   return erros;
+}
+
+// ---------------------------------------------------------------- habilidades do tanque
+const CAMPOS_TIPO_HAB = {
+  missil_teleguiado: ['arma', 'alcance', 'cone', 'curvaMaxima'],
+  impulso: ['duracao', 'aceleracao'],
+  apoio_aereo: ['duracao', 'altura', 'arma', 'misseis', 'inicioDisparo', 'fimDisparo', 'anguloSaida', 'curvaMaxima', 'aparencia']
+};
+function validarHabilidades(f, habs, onde, exigir, faltando) {
+  const ef = f.audio ? f.audio.efeitos : {};
+  const som = (id, o) => { if (id) exigir(ef[id] && !ef[id].continuo, `${o}: o som "${id}" não existe em data/audio/efeitos.js (ou é contínuo)`); };
+  for (const [enc, h] of Object.entries(habs)) {
+    const o = `${onde}, habilidade "${enc}"`;
+    exigir(ENCAIXES.includes(enc), `${onde}: o encaixe de habilidade "${enc}" não existe (use ${ENCAIXES.join(', ')})`);
+    exigir(TIPOS_HABILIDADE.includes(h.tipo), `${o}: tipo "${h.tipo}" não existe (use ${TIPOS_HABILIDADE.join(', ')})`);
+    exigir(typeof h.nome === 'string', `${o}: falta "nome" (aparece no painel)`);
+    if (enc === 'especial') {
+      exigir(h.carga > 0, `${o}: o especial precisa de "carga" (dano necessário para encher) maior que 0`);
+      faltando(h, ['pesoTanque', 'pesoDrone'], o);
+      som(h.somPronto, o);
+    } else {
+      exigir(h.recarga > 0, `${o}: falta "recarga" (segundos, maior que 0)`);
+    }
+    if (CAMPOS_TIPO_HAB[h.tipo]) faltando(h, CAMPOS_TIPO_HAB[h.tipo], `${o} (tipo ${h.tipo})`);
+    if (h.arma !== undefined) exigir(f.armas[h.arma], `${o}: a arma "${h.arma}" não existe em data/armas`);
+    for (const k of ['som', 'somRotor', 'somSaida']) som(h[k], o);
+    if (h.tipo === 'apoio_aereo') exigir(h.inicioDisparo >= 0 && h.fimDisparo <= 1 && h.inicioDisparo < h.fimDisparo,
+      `${o}: inicioDisparo e fimDisparo são frações do voo (0 a 1), com inicioDisparo menor`);
+  }
 }
 
 // ---------------------------------------------------------------- chefões
