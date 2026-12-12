@@ -35,6 +35,6 @@ export default {
     { tipo: 'torre-metralhadora', x: 380 }
   ],
 
-  // Moedas extras ao concluir a fase (além das moedas de cada inimigo e torre).
-  recompensa: { moedas: 60 }
+  // Diamantes extras ao concluir a fase (além dos diamantes de cada inimigo e torre).
+  recompensa: { diamantes: 60 }
 };

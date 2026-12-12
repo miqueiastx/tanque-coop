@@ -238,7 +238,7 @@ export default {
     ]
   },
 
-  // ---------------------------------------------------------------- torres e moedas
+  // ---------------------------------------------------------------- torres e diamantes
   torre_alerta: {            // torre acordando (tanque no alcance): dois bipes de alarme
     volume: 0.45, prioridade: 2, intervaloMinimo: 0.3,
     camadas: [
@@ -246,7 +246,7 @@ export default {
       { tipo: 'onda', onda: 'square', freq: 990, volume: 0.35, atraso: 0.14, ataque: 0.002, duracao: 0.08, filtro: { tipo: 'lowpass', freq: 3000 } }
     ]
   },
-  moeda: {                   // moedas ganhas: "plim" de duas notas
+  diamante: {                   // diamantes ganhos: "plim" de duas notas
     volume: 0.45, prioridade: 2, intervaloMinimo: 0.06, maxSimultaneos: 2,
     camadas: [
       { tipo: 'onda', onda: 'square', freq: 1319, volume: 0.3, ataque: 0.002, duracao: 0.06, filtro: { tipo: 'lowpass', freq: 5000 } },

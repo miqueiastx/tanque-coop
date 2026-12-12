@@ -30,13 +30,13 @@ Fluxo: **tela de entrada → menu principal → escolha da fase → partida → 
 direcional + A (confirmar) / B (voltar).
 
 - **Menu principal:** Jogar fases • Modo sem fim • Opções (volumes) • Apagar progresso (pede confirmação
-  duas vezes). O saldo de moedas fica no canto.
+  duas vezes). O saldo de diamantes fica no canto.
 - **Escolha da fase:** um card por fase com nome, situação (bloqueada / liberada / concluída), estrelas,
   recorde, chefe e prêmio. A primeira fase já vem liberada; vencer uma fase libera a próxima.
-- **Resultado:** vitória ou derrota, pontos (e "novo recorde"), estrelas, moedas ganhas e o total guardado,
+- **Resultado:** vitória ou derrota, pontos (e "novo recorde"), estrelas, diamantes ganhos e o total guardado,
   com **Próxima fase**, **Jogar de novo** e **Menu**.
 - **Modo sem fim:** as ondas de sempre, repetindo cada vez mais fortes, sempre disponível.
-- **Progresso salvo no navegador:** fases, recordes, estrelas, moedas, dicas vistas e volumes. Se o
+- **Progresso salvo no navegador:** fases, recordes, estrelas, diamantes, dicas vistas e volumes. Se o
   navegador não deixar salvar, o jogo funciona e avisa "Progresso não será salvo".
 
 | Fase | Mapa | Chefe |
@@ -49,9 +49,9 @@ Antes do chefe aparece "Prepare-se: CHEFÃO!". Um círculo pulsando no chão mos
 vai cair: saia dele ou use o escudo do drone.
 
 **Torres** ficam presas no chão ao longo do caminho e só atiram com o tanque por perto. Dá para passar
-direto, mas elas continuam atirando enquanto o tanque estiver no alcance. Destruídas, dão pontos e moedas.
+direto, mas elas continuam atirando enquanto o tanque estiver no alcance. Destruídas, dão pontos e diamantes.
 
-**Moedas** vêm de inimigos, torres, chefes e do bônus por vencer a fase (aparece "+N" subindo). Por
+**Diamantes** vêm de inimigos, torres, chefes e do bônus por vencer a fase (aparece "+N" subindo). Por
 enquanto só se acumulam: a garagem chega na próxima versão.
 
 **Especial (Y):** a barra dourada do tanque enche com o dano que tanque e drone causam (mostra a
@@ -68,7 +68,7 @@ porcentagem e "Cause dano para carregar"). Cheia, Y chama o helicóptero.
 | **Menus** | Direcional: escolher • A: confirmar • B: voltar • ◀ ▶: volume | setas • Enter • Backspace |
 
 O menu de pausa tem **Continuar**, **Volume da música**, **Volume dos efeitos** (0 a 10, salvos no navegador),
-**Voltar ao lobby** e **Voltar ao menu** (as moedas já ganhas na partida ficam guardadas). Toda a música e os sons são gerados por código (Web Audio), sem arquivos de áudio.
+**Voltar ao lobby** e **Voltar ao menu** (os diamantes já ganhos na partida ficam guardadas). Toda a música e os sons são gerados por código (Web Audio), sem arquivos de áudio.
 
 ### Habilidades do tanque
 

@@ -79,7 +79,7 @@ export default {
     chefe: '#e0533a',
     fundoBarra: '#3a2416',
     cobrir: 'rgba(40, 24, 14, 0.62)', // véu atrás de menus sobre o jogo
-    // Diamante (moeda do jogo): azul/ciano brilhante
+    // Diamante (dinheiro do jogo): azul/ciano brilhante
     diamante: { base: '#38c9f5', claro: '#b6f1ff', escuro: '#1279b8', brilho: '#ffffff' }
   },
 

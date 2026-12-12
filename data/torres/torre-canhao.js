@@ -7,7 +7,7 @@ export default {
   nome: 'Torre Canhão',
   vida: 320,
   pontos: 350,
-  moedas: 14,
+  diamantes: 14,
   arma: 'canhao-torre',
   alcance: 42,             // enxerga mais longe que a metralhadora
 

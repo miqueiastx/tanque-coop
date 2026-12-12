@@ -59,9 +59,9 @@ export function validarFichas(f) {
   validarTorres(f, exigir, faltando);
   validarFases(f, exigir, faltando);
   validarMapas(f, exigir, faltando);
-  const moedas = (v, onde) => { if (v !== undefined) exigir(Number.isInteger(v) && v >= 0, `${onde}: "moedas" precisa ser um número inteiro (0 ou mais)`); };
-  for (const [id, v] of Object.entries(f.veiculos)) moedas(v.moedas, `veículo "${id}"`);
-  for (const [id, c] of Object.entries(f.chefes || {})) moedas(c.moedas, `chefe "${id}"`);
+  const diamantes = (v, onde) => { if (v !== undefined) exigir(Number.isInteger(v) && v >= 0, `${onde}: "diamantes" precisa ser um número inteiro (0 ou mais)`); };
+  for (const [id, v] of Object.entries(f.veiculos)) diamantes(v.diamantes, `veículo "${id}"`);
+  for (const [id, c] of Object.entries(f.chefes || {})) diamantes(c.diamantes, `chefe "${id}"`);
 
   if (f.audio) validarAudio(f, exigir, faltando);
 
@@ -104,7 +104,7 @@ function validarTorres(f, exigir, faltando) {
     if (t.mira) exigir(t.mira.anguloMin < t.mira.anguloMax, `${onde} (bloco mira): "anguloMin" precisa ser menor que "anguloMax"`);
     if (t.rajada) exigir(t.rajada.tiros >= 1 && t.rajada.pausa >= 0, `${onde} (bloco rajada): precisa de "tiros" (1 ou mais) e "pausa" (0 ou mais)`);
     if (t.corpo) faltando(t.corpo, ['largura', 'altura', 'raioCabeca', 'comprimentoCano', 'espessuraCano', 'enterrar'], `${onde} (bloco corpo)`);
-    for (const k of ['pontos', 'moedas']) if (t[k] !== undefined) exigir(Number.isInteger(t[k]) && t[k] >= 0, `${onde}: "${k}" precisa ser um número inteiro (0 ou mais)`);
+    for (const k of ['pontos', 'diamantes']) if (t[k] !== undefined) exigir(Number.isInteger(t[k]) && t[k] >= 0, `${onde}: "${k}" precisa ser um número inteiro (0 ou mais)`);
     if (t.sons && ef) for (const [k, v] of Object.entries(t.sons)) if (v) exigir(ef[v] && !ef[v].continuo, `${onde}, sons.${k}: o som "${v}" não existe em data/audio/efeitos.js (ou é contínuo)`);
   }
 }
@@ -164,8 +164,8 @@ function validarFases(f, exigir, faltando) {
       }
     });
     if (fase.recompensa !== undefined) {
-      exigir(fase.recompensa && Number.isInteger(fase.recompensa.moedas) && fase.recompensa.moedas >= 0,
-        `${onde}: "recompensa.moedas" precisa ser um número inteiro (0 ou mais)`);
+      exigir(fase.recompensa && Number.isInteger(fase.recompensa.diamantes) && fase.recompensa.diamantes >= 0,
+        `${onde}: "recompensa.diamantes" precisa ser um número inteiro (0 ou mais)`);
     }
   }
 }

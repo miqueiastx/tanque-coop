@@ -165,7 +165,7 @@ export function barra(ctx, estilo, x, y, w, h, frac, cor) {
   ctx.stroke();
 }
 
-// Diamante (moeda do jogo): pedra lapidada vista de frente, azul/ciano.
+// Diamante (dinheiro do jogo): pedra lapidada vista de frente, azul/ciano.
 export function diamante(ctx, estilo, cx, cy, tam) {
   const d = estilo.ui.diamante, h = tam, w = tam * 1.1;
   const topo = cy - h * 0.42, meio = cy - h * 0.1, base = cy + h * 0.5;

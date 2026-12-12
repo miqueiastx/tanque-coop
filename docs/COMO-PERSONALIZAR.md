@@ -37,7 +37,7 @@ Para ter noção de tamanho: o Tatu tem 3,4 m de comprimento e a tela mostra uns
 | `data/veiculos/` | tanques (o do jogador e os inimigos) |
 | `data/suportes/` | o drone do Jogador 2 |
 | `data/chefes/` | chefões (Colosso, Fortaleza, Mamute) |
-| `data/fases/` | as fases: mapa, ondas, torres, chefe e prêmio em moedas |
+| `data/fases/` | as fases: mapa, ondas, torres, chefe e prêmio em diamantes |
 | `data/torres/` | torres (inimigos parados, presos no chão) |
 | `data/armas/` | armas e projéteis |
 | `data/mapas/` | mapas (relevo, cores, sol e clima) |
@@ -450,11 +450,11 @@ chefe, cada vez mais forte, e o chefe volta a cada `chefeACada` ondas extras (0 
 
 Uma fase é uma ficha em `data/fases/` que junta coisas que já existem: um **mapa**, um **modo base** (os
 tempos entre ondas), a **lista de ondas** (a última costuma ser o chefe), as **torres** na estrada e o
-**prêmio em moedas**. O jogo não conhece nenhuma fase pelo nome: tudo vem da ficha.
+**prêmio em diamantes**. O jogo não conhece nenhuma fase pelo nome: tudo vem da ficha.
 
 - As fases aparecem na tela "Escolha a fase" na ordem da lista `listaFases` em `data/index.js`.
 - A primeira está sempre liberada; cada uma é liberada ao **vencer** a anterior.
-- Vencer a última onda conclui a fase e mostra a tela de resultado (pontos, estrelas e moedas).
+- Vencer a última onda conclui a fase e mostra a tela de resultado (pontos, estrelas e diamantes).
 
 | Campo | O que é |
 |---|---|
@@ -465,7 +465,7 @@ tempos entre ondas), a **lista de ondas** (a última costuma ser o chefe), as **
 | `ajustesModo` | (opcional) troca só alguns números do modo nesta fase, ex.: `{ maxSimultaneos: 5 }` |
 | `ondas` | lista de ondas; cada uma tem `inimigos` (tipo + quantidade) **ou** `chefe` (id de `data/chefes/`). `multiplicadorVida` e `multiplicadorDano` deixam a onda mais forte |
 | `torres` | lista de `{ tipo, x }`: id de `data/torres/` e posição em metros desde o começo do mapa |
-| `recompensa` | `{ moedas: N }`: bônus ao concluir a fase (número inteiro, 0 ou mais) |
+| `recompensa` | `{ diamantes: N }`: bônus ao concluir a fase (número inteiro, 0 ou mais) |
 
 ### Exemplo 7 — Uma fase 4: "Treino Gelado"
 
@@ -490,7 +490,7 @@ export default {
     { tipo: 'torre-guarita', x: 90 },
     { tipo: 'torre-canhao', x: 140 }
   ],
-  recompensa: { moedas: 30 }
+  recompensa: { diamantes: 30 }
 };
 ```
 
@@ -512,14 +512,14 @@ console do navegador (F12) rode `tanqueCoop.jogar({ tipo: 'fase', id: 'fase-4' }
 - `fase "fase-4" (data/fases): o mapa "picos-gelado" não existe em data/mapas`: um id digitado errado;
 - `fase "fase-4" (data/fases), onda 3: o chefe "dragao" não existe em data/chefes`;
 - `fase "fase-4" (data/fases), torre 2: a posição x = 2000 está fora do mapa "picos-gelados" (use entre 14 e 1486)`;
-- `fase "fase-4" (data/fases): "recompensa.moedas" precisa ser um número inteiro (0 ou mais)`;
+- `fase "fase-4" (data/fases): "recompensa.diamantes" precisa ser um número inteiro (0 ou mais)`;
 - `data/index.js, ordemFases: a fase "fase-5" não existe`: a lista aponta para uma fase sem ficha.
 
 ## Como criar uma torre
 
 Torre é um inimigo **parado**, preso no chão, em `data/torres/`. Ela só acorda quando o tanque entra no
 `alcance`, gira o cano e atira em rajadas. Os jogadores podem passar direto por ela, mas ela continua
-atirando enquanto o tanque estiver perto. Destruir dá `pontos` e `moedas`. Torres também são alvo do
+atirando enquanto o tanque estiver perto. Destruir dá `pontos` e `diamantes`. Torres também são alvo do
 míssil guiado, do helicóptero e da assistência de mira do drone. Um chefe pode chamar torres com o ataque
 `invocar` (ex.: a Fortaleza, em `data/chefes/fortaleza.js`).
 
@@ -536,7 +536,7 @@ export default {
   nome: 'Guarita',
   vida: 90,
   pontos: 100,
-  moedas: 4,
+  diamantes: 4,
   arma: 'metralhadora-torre',
   alcance: 24,
   mira: { velocidadeGiro: 160, imprecisao: 8, anguloMin: 5, anguloMax: 175, tempoAtivar: 0.5, toleranciaTiro: 10 },
@@ -554,16 +554,16 @@ export default {
 Registre em `data/index.js`: `import torreGuarita from './torres/torre-guarita.js';` e o nome na lista
 `torres = porId([...])`. Coloque a torre numa fase (lista `torres` da fase) e aperte F5.
 
-## Moedas
+## Diamantes
 
-Cada inimigo (`data/veiculos/`), torre (`data/torres/`) e chefe (`data/chefes/`) tem um campo `moedas`; a
-fase tem `recompensa.moedas`, pago só ao vencer. As moedas ganhas numa partida são guardadas mesmo se os
+Cada inimigo (`data/veiculos/`), torre (`data/torres/`) e chefe (`data/chefes/`) tem um campo `diamantes`; a
+fase tem `recompensa.diamantes`, pago só ao vencer. Os diamantes ganhos numa partida são guardados mesmo se os
 jogadores perderem ou voltarem ao menu. Por enquanto elas só se acumulam: a loja/garagem vem na v0.3.1.
 
 ## Progresso salvo
 
 O jogo guarda no navegador (`localStorage`, chave `tanqueCoop.progresso`): fases concluídas, recorde e
-estrelas de cada fase, moedas, dicas já vistas e volumes. Se o navegador não deixar salvar, o jogo
+estrelas de cada fase, diamantes, dicas já vistas e volumes. Se o navegador não deixar salvar, o jogo
 funciona normalmente e mostra "Progresso não será salvo". "Apagar progresso", no menu principal (com
 confirmação dupla), zera tudo menos os volumes. Estrelas: `data/ajustes.js`, bloco `progresso`.
 

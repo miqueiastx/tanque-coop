@@ -12,7 +12,7 @@ export default {
   nome: 'Torre Metralhadora',
   vida: 140,
   pontos: 150,             // pontos por destruir
-  moedas: 6,               // moedas por destruir
+  diamantes: 6,               // diamantes por destruir
   arma: 'metralhadora-torre', // ficha de data/armas/
   alcance: 30,             // só acorda com o tanque até esta distância
 

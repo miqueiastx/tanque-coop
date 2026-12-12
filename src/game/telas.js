@@ -4,6 +4,7 @@
 // Usa as ferramentas de desenho do HUD (escrever, barra, cobrir...).
 // ============================================================================
 import { ITENS_PRINCIPAL, ITENS_OPCOES } from './menus.js';
+import { diamante as desenharDiamante, fonteCss } from '../engine/desenho.js';
 
 const W = 1920, H = 1080;
 
@@ -12,6 +13,7 @@ export class Telas {
     this.h = hud;
     this.t = hud.t;
     this.cores = hud.cores;
+    this.centroIcone = { x: 0, y: 0 };
   }
 
   desenhar(ctx, p) {
@@ -29,26 +31,22 @@ export class Telas {
     }
   }
 
-  // Moeda desenhada (círculo dourado), sem depender de emoji.
-  moeda(ctx, x, y, r) {
-    ctx.fillStyle = '#b8860b';
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ffd54a';
-    ctx.beginPath(); ctx.arc(x, y, r * 0.78, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#fff2a8';
-    ctx.fillRect(x - r * 0.12, y - r * 0.45, r * 0.24, r * 0.9);
-  }
+  // Diamante desenhado por código (azul/ciano), sem depender de emoji.
+  diamante(ctx, x, y, r) { desenharDiamante(ctx, this.h.estilo, x, y, r * 2); }
 
-  // "⬤ 340" com a moeda desenhada; alinhamento 'right' ou 'center'.
+  // "◆ 340" com o diamante desenhado; alinhamento 'left', 'right' ou 'center'.
+  // Devolve o centro do ícone (o HUD usa para o "+N" voar até ele).
   saldo(ctx, valor, x, y, tam, alinhamento) {
     const h = this.h;
-    ctx.font = 'bold ' + tam + 'px "Segoe UI", Arial, sans-serif';
+    ctx.font = fonteCss(h.estilo, tam, tam >= h.estilo.fonte.tamanhos.subtitulo);
     const s = String(valor);
-    const w = ctx.measureText(s).width, r = tam * 0.42, esp = tam * 0.3;
+    const w = ctx.measureText(s).width, r = tam * 0.45, esp = tam * 0.28;
     const total = r * 2 + esp + w;
     const x0 = alinhamento === 'right' ? x - total : (alinhamento === 'center' ? x - total / 2 : x);
-    this.moeda(ctx, x0 + r, y, r);
-    h.escrever(ctx, s, x0 + r * 2 + esp, y, tam, 'left', '#ffd54a');
+    this.diamante(ctx, x0 + r, y, r);
+    h.escrever(ctx, s, x0 + r * 2 + esp, y, tam, 'left', h.estilo.ui.diamante.claro);
+    this.centroIcone.x = x0 + r; this.centroIcone.y = y;
+    return this.centroIcone;
   }
 
   opcaoLista(ctx, texto, y, sel, tam, cor) {
@@ -70,7 +68,7 @@ export class Telas {
     h.cobrir(ctx, 0.62);
     h.escrever(ctx, t.titulo, W / 2, 140, 130, 'center', this.cores.destaque);
     h.escrever(ctx, t.menuPrincipalSub, W / 2, 235, 44, 'center');
-    if (p.progresso) this.saldo(ctx, p.progresso.moedas, W - 60, 70, 56, 'right');
+    if (p.progresso) this.saldo(ctx, p.progresso.diamantes, W - 60, 70, 56, 'right');
     const nomes = { fases: t.menuJogarFases, semFim: t.menuSemFim, opcoes: t.menuOpcoes, apagar: t.menuApagar };
     for (let i = 0; i < ITENS_PRINCIPAL.length; i++) {
       const item = ITENS_PRINCIPAL[i];
@@ -85,7 +83,7 @@ export class Telas {
     const ordem = p.f.ordemFases;
     h.cobrir(ctx, 0.7);
     h.escrever(ctx, t.escolhaFase, W / 2, 110, 96, 'center', this.cores.destaque);
-    if (pr) this.saldo(ctx, pr.moedas, W - 60, 70, 56, 'right');
+    if (pr) this.saldo(ctx, pr.diamantes, W - 60, 70, 56, 'right');
     // Até 3 cards por vez; com mais fases, a janela acompanha a escolha.
     const porTela = 3, cw = 540, ch = 600, gap = 50;
     const ini = Math.max(0, Math.min(m.fase - 1, ordem.length - porTela));
@@ -128,9 +126,9 @@ export class Telas {
         h.escrever(ctx, rec ? h.texto('rec' + i, t.melhorPontuacao, { n: rec }, rec) : t.semRecorde, cx, y + 430, 34, 'center');
         const chefe = fase.ondas.length && fase.ondas[fase.ondas.length - 1].chefe;
         if (chefe) h.escrever(ctx, h.texto('ch' + i, t.faseChefe, { nome: p.f.chefes[chefe].nome }, chefe), cx, y + 490, 32, 'center', '#ffb3a8');
-        if (fase.recompensa && fase.recompensa.moedas) {
+        if (fase.recompensa && fase.recompensa.diamantes) {
           h.escrever(ctx, t.faseRecompensa, cx - 40, y + 550, 32, 'center');
-          this.saldo(ctx, fase.recompensa.moedas, cx + 120, y + 550, 34, 'center');
+          this.saldo(ctx, fase.recompensa.diamantes, cx + 120, y + 550, 34, 'center');
         }
       }
     }
@@ -191,8 +189,8 @@ export class Telas {
     h.escrever(ctx, h.texto('resPts', t.resultadoPontos, { n: r.pontos }, r.pontos), W / 2, y, 60, 'center');
     if (r.recorde) h.escrever(ctx, t.novoRecorde, W / 2 + 430, y, 40, 'left', this.cores.destaque);
     y += 85;
-    h.escrever(ctx, t.resultadoMoedas, W / 2 - 60, y, 56, 'right');
-    this.saldo(ctx, '+' + r.moedas, W / 2 - 30, y, 56, 'left');
+    h.escrever(ctx, t.resultadoDiamantes, W / 2 - 60, y, 56, 'right');
+    this.saldo(ctx, '+' + r.diamantes, W / 2 - 30, y, 56, 'left');
     if (r.bonus) h.escrever(ctx, h.texto('resBonus', t.resultadoBonus, { n: r.bonus }, r.bonus), W / 2 + 250, y, 36, 'left', '#cfe3ee');
     y += 75;
     h.escrever(ctx, t.resultadoSaldo, W / 2 - 60, y, 42, 'right', '#cfe3ee');

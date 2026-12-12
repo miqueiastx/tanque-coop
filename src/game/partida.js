@@ -1,7 +1,7 @@
 // ============================================================================
 // PARTIDA — junta motor + fichas: estados (entrada, menus, jogando, pausa,
 // fim/vitória), fase ou modo sem fim em jogo, controle dos dois jogadores,
-// tiros, explosões, pontos, moedas, ondas e torres.
+// tiros, explosões, pontos, diamantes, ondas e torres.
 // ============================================================================
 import { criarMundo, criarChao } from '../engine/fisica.js';
 import { gerarTerreno } from '../engine/terreno.js';
@@ -55,8 +55,8 @@ export class Partida {
     this.menus = new Menus();
     this.torres = [];
     this.alvos = [];             // inimigos + torres vivos (mísseis, helicóptero, mira do drone)
-    this.flutuantes = [];        // "+N" de moedas subindo
-    this.moedasPartida = 0;
+    this.flutuantes = [];        // "+N" de diamantes voando para o contador
+    this.diamantesPartida = 0;
     this.resultado = null;       // tela de resultado (fim da partida)
     this.impactar = (arma, x, y, eq, mult, alvo) => this.explodir(arma, x, y, eq, mult, alvo);
     this.aoAparecerAviso = (a) => this.sons.tocar(a.som, a.x);
@@ -148,7 +148,7 @@ export class Partida {
     this.alvos.length = 0;
     for (const t of (this.fase && this.fase.torres) || []) this.criarTorre(t.tipo, t.x, false);
     this.flutuantes.length = 0;
-    this.moedasPartida = 0;
+    this.diamantesPartida = 0;
     this.resultado = null;
     this.tanque.dados.rajada = 0;
     this.tanque.dados.tempoRajada = 0;
@@ -216,10 +216,12 @@ export class Partida {
         // Menu principal, seleção de fase, opções e "apagar progresso" (src/game/menus.js).
         if (ESTADOS_MENU.includes(this.estado)) this.menus.atualizar(this, dt);
     }
+    const dv = this.f.ajustes.hud.diamantesVoando;
     for (let i = this.flutuantes.length - 1; i >= 0; i--) {
       const fl = this.flutuantes[i];
-      fl.t += dt; fl.y += dt * 1.6;
-      if (fl.t > 1.3) this.flutuantes.splice(i, 1);
+      fl.t += dt;
+      if (fl.t < dv.subir) fl.y += dt * 1.6;
+      if (fl.t > dv.subir + dv.voar) { this.flutuantes.splice(i, 1); this.hud.chegouDiamante(); }
     }
     this.atualizarSom();
   }
@@ -241,7 +243,7 @@ export class Partida {
     this.sons.interface('menuConfirmar');
   }
 
-  // Saiu no meio da partida (menu de pausa): as moedas ganhas até ali são guardadas.
+  // Saiu no meio da partida (menu de pausa): os diamantes ganhos até ali são guardados.
   abandonar() {
     if ((this.estado === 'pausa' || this.estado === 'jogando') && !this.resultado) this.finalizarPartida(false, true);
   }
@@ -644,7 +646,7 @@ export class Partida {
       if (e.chefe) { this.comecarDerrotaChefe(e); continue; }
       if (!e.dados.semPontos) {
         this.pontos += e.ficha.pontos || 0;
-        this.ganharMoedas(e.ficha.moedas, e.x, e.y + 2);
+        this.ganharDiamantes(e.ficha.diamantes, e.x, e.y + 2);
       }
       this.ondas.inimigoDerrotado(e);
       this.removerVeiculo(e);
@@ -655,7 +657,7 @@ export class Partida {
       this.torres.splice(i, 1);
       if (!tr.dados.semPontos) {
         this.pontos += tr.ficha.pontos || 0;
-        this.ganharMoedas(tr.ficha.moedas, tr.x, tr.topo + 2);
+        this.ganharDiamantes(tr.ficha.diamantes, tr.x, tr.topo + 2);
       }
       this.removerVeiculo(tr);
     }
@@ -789,7 +791,7 @@ export class Partida {
     if (this.chefeMorrendo <= 0) {
       this.chefeMorrendo = 0;
       this.pontos += (c.ficha.pontos || 0) + (c.ficha.pontosBonus || 0);
-      this.ganharMoedas(c.ficha.moedas, c.x, c.y + c.hh + 3);
+      this.ganharDiamantes(c.ficha.diamantes, c.x, c.y + c.hh + 3);
       if (c.chassi) {
         this.particulas.anel(c.x, c.y, c.hw * 2, '#fff1a8');
         this.particulas.anel(c.x, c.y, c.hw * 3, '#ff5e3a');
@@ -838,13 +840,13 @@ export class Partida {
     this.finalizarPartida(true);
   }
 
-  // ------------------------------------------------------------- moedas e resultado
-  ganharMoedas(n, x, y) {
+  // ------------------------------------------------------------- diamantes e resultado
+  ganharDiamantes(n, x, y) {
     if (!n) return;
-    this.moedasPartida += n;
+    this.diamantesPartida += n;
     if (this.flutuantes.length >= 12) this.flutuantes.shift();
     this.flutuantes.push({ x, y, texto: '+' + n, t: 0 });
-    this.sons.interface('moeda');
+    this.sons.interface('diamante');
   }
 
   // Estrelas da fase vencida: pela vida que sobrou no tanque (data/ajustes.js, progresso.estrelas).
@@ -860,21 +862,21 @@ export class Partida {
     const fase = this.fase;
     let bonus = 0, estrelas = 0;
     if (venceu && fase) {
-      bonus = (fase.recompensa && fase.recompensa.moedas) || 0;
-      this.moedasPartida += bonus;
+      bonus = (fase.recompensa && fase.recompensa.diamantes) || 0;
+      this.diamantesPartida += bonus;
       estrelas = this.calcularEstrelas();
     }
     const pr = this.progresso;
-    const reg = pr ? pr.registrarPartida({ faseId: fase ? fase.id : null, venceu, pontos: this.pontos, estrelas, moedas: this.moedasPartida })
+    const reg = pr ? pr.registrarPartida({ faseId: fase ? fase.id : null, venceu, pontos: this.pontos, estrelas, diamantes: this.diamantesPartida })
       : { recorde: false, novaLiberada: null };
     const proxima = venceu && fase && pr ? pr.proximaFase(fase.id) : null;
     const opcoes = [];
     if (proxima && pr.liberada(proxima)) opcoes.push('proxima');
     opcoes.push('denovo', 'menu');
     this.resultado = {
-      venceu, abandonou: !!abandonou, pontos: this.pontos, moedas: this.moedasPartida, bonus, estrelas,
+      venceu, abandonou: !!abandonou, pontos: this.pontos, diamantes: this.diamantesPartida, bonus, estrelas,
       recorde: reg.recorde, novaLiberada: reg.novaLiberada, proxima,
-      saldo: pr ? pr.moedas : this.moedasPartida, opcoes, indice: 0, somLiberada: false
+      saldo: pr ? pr.diamantes : this.diamantesPartida, opcoes, indice: 0, somLiberada: false
     };
   }
 

@@ -34,7 +34,7 @@ não distingue as duas cores.
 
 **Interface:** painel creme `#fff3dc` (como a parede da casa), botão amarelo-feno `#f6c453` com sombra
 `#c98f2a`, foco com anel **branco** + brilho **amarelo** pulsando, texto branco com contorno marrom.
-Diamante (moeda): azul/ciano `#38c9f5`, claro `#b6f1ff`, escuro `#1279b8`.
+Diamante (dinheiro do jogo): azul/ciano `#38c9f5`, claro `#b6f1ff`, escuro `#1279b8`.
 
 ## Contorno
 

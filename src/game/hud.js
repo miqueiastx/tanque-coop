@@ -18,6 +18,8 @@ export class Hud {
     this.cfg = cfg;
     this.cores = cfg.cores;
     this.msg = '';
+    this.alvoDiamantes = { x: 1920 / 2, y: 200 };
+    this.pulsoDiamante = 0;
     this.msgTempo = 0;
     this.dicaLinhas = null;   // dica única (ex.: como o especial carrega)
     this.dicaTempo = 0;
@@ -31,6 +33,7 @@ export class Hud {
   atualizar(dt) {
     if (this.msgTempo > 0) this.msgTempo -= dt;
     if (this.dicaTempo > 0) this.dicaTempo -= dt;
+    if (this.pulsoDiamante > 0) this.pulsoDiamante -= dt;
   }
   limpar() { this.msgTempo = 0; this.dicaTempo = 0; }
 
@@ -88,6 +91,33 @@ export class Hud {
     ctx.fillRect(x, y, w * Math.max(0, Math.min(1, frac)), h);
   }
 
+  // Diamantes ganhos: "+N" sobe onde o inimigo caiu e depois voa até o contador
+  // (posição gravada quando o contador é desenhado). Desenhado depois do contador.
+  diamantesVoando(ctx, p) {
+    const dv = this.cfg.diamantesVoando, cam = p.camera, alvo = this.alvoDiamantes;
+    for (let i = 0; i < p.flutuantes.length; i++) {
+      const fl = p.flutuantes[i];
+      let x = cam.telaX(fl.x), y = cam.telaY(fl.y);
+      if (fl.t > dv.subir) {
+        const u = Math.min(1, (fl.t - dv.subir) / dv.voar), e = u * u * (3 - 2 * u);
+        x += (alvo.x - x) * e;
+        y += (alvo.y - y) * e - Math.sin(u * Math.PI) * 120;
+        ctx.globalAlpha = 1 - u * 0.3;
+      }
+      const tam = dv.tamanho * (fl.t > dv.subir ? 1 - 0.35 * Math.min(1, (fl.t - dv.subir) / dv.voar) : Math.min(1, 0.5 + fl.t * 3));
+      this.telas.saldo(ctx, fl.texto, x, y, tam, 'center');
+      ctx.globalAlpha = 1;
+    }
+  }
+  chegouDiamante() { this.pulsoDiamante = this.cfg.diamantesVoando.pulso; }
+
+  // Contador de diamantes da partida (pulsa quando chega um "+N").
+  contadorDiamantes(ctx, valor, x, y, tam) {
+    const k = this.pulsoDiamante > 0 ? 1 + 0.35 * (this.pulsoDiamante / this.cfg.diamantesVoando.pulso) : 1;
+    const c = this.telas.saldo(ctx, valor, x, y, tam * k, 'left');
+    this.alvoDiamantes.x = c.x; this.alvoDiamantes.y = c.y;
+  }
+
   corVida(frac) { return frac > this.cfg.vidaBaixa ? this.cores.vida : this.cores.vidaBaixa; }
 
   desenhar(ctx, p) {
@@ -119,15 +149,6 @@ export class Hud {
       const x = cam.telaX(tr.x);
       if (x < -100 || x > W + 100) continue;
       this.barra(ctx, x - bi.largura / 2, cam.telaY(tr.topo) - bi.acima, bi.largura, bi.altura, tr.vida / tr.vidaMax, this.cores.vidaInimigo);
-    }
-    // Moedas ganhas: "+N" subindo e sumindo.
-    for (let i = 0; i < p.flutuantes.length; i++) {
-      const fl = p.flutuantes[i];
-      const x = cam.telaX(fl.x), y = cam.telaY(fl.y);
-      if (x < -100 || x > W + 100) continue;
-      ctx.globalAlpha = Math.max(0, 1 - fl.t / 1.3);
-      this.telas.saldo(ctx, fl.texto, x, y, 44, 'center');
-      ctx.globalAlpha = 1;
     }
     if (t.vivo && t.precisaDesvirar) this.avisoDesvirar(ctx, p, t);
 
@@ -164,6 +185,7 @@ export class Hud {
 
     // --- Topo: onda, progresso e pontos (centro); na luta do chefe, a barra dele ---
     if (p.chefe) this.barraChefe(ctx, p); else this.andamentoOnda(ctx, p);
+    this.diamantesVoando(ctx, p);
 
     // --- Mensagem central (ex.: "ONDA 3") ---
     if (this.msgTempo > 0) {
@@ -250,7 +272,7 @@ export class Hud {
     const resta = o.restantes;
     this.escrever(ctx, this.texto('restam', this.t.restam, { n: resta }, resta), W / 2, 150, 40, 'center');
     this.escrever(ctx, this.texto('pontos', this.t.pontos, { n: p.pontos }, p.pontos), W / 2 - 20, 200, 46, 'right', this.cores.destaque);
-    this.telas.saldo(ctx, p.moedasPartida, W / 2 + 20, 200, 46, 'left');
+    this.contadorDiamantes(ctx, p.diamantesPartida, W / 2 + 20, 200, 46);
   }
 
   // Barra grande do chefe: nome, vida e marcas dos limiares de estágio.
@@ -267,7 +289,7 @@ export class Hud {
       ctx.fillRect(x - 3, by - 10, 6, bh + 20);
     }
     this.escrever(ctx, this.texto('pontos', this.t.pontos, { n: p.pontos }, p.pontos), W / 2 - 20, 180, 46, 'right', this.cores.destaque);
-    this.telas.saldo(ctx, p.moedasPartida, W / 2 + 20, 180, 46, 'left');
+    this.contadorDiamantes(ctx, p.diamantesPartida, W / 2 + 20, 180, 46);
   }
 
   entreOndas(ctx, p) {

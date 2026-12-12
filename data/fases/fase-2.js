@@ -29,5 +29,5 @@ export default {
     { tipo: 'torre-canhao', x: 400 }
   ],
 
-  recompensa: { moedas: 100 }
+  recompensa: { diamantes: 100 }
 };

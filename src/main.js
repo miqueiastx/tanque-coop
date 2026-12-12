@@ -40,7 +40,7 @@ if (erros.length) {
   erros.slice(0, 22).forEach((e, i) => ctx.fillText('• ' + e, 60, 180 + i * 40));
 } else {
   const entrada = criarEntrada({ ...fichas.controles, vibracaoAtiva: fichas.ajustes.vibracao });
-  // Progresso salvo (fases, moedas, dicas e volumes). Sem localStorage, o jogo segue sem salvar.
+  // Progresso salvo (fases, diamantes, dicas e volumes). Sem localStorage, o jogo segue sem salvar.
   const progresso = criarProgressoJogo(fichas.ordemFases || []);
   const sons = criarSons(fichas.audio, { volumes: progresso.volumes });
   const partida = new Partida(fichas, tela, entrada, sons, progresso);

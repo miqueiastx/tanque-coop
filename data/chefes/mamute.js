@@ -12,7 +12,7 @@ export default {
   vida: 8500,
   pontos: 2200,
   pontosBonus: 4500,
-  moedas: 80,
+  diamantes: 80,
   duracaoDerrota: 2.6,
   sons: { entrada: 'chefe_entrada', estagio: 'chefe_estagio', destruido: 'chefe_derrotado' },
 

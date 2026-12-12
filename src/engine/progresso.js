@@ -30,13 +30,13 @@ export function criarProgresso({ chave, versao, padrao, migrar, importar }) {
   let dados = null;
 
   function carregar() {
-    let lido = null;
+    let lido = null, migrou = false;
     if (ls) {
       try { lido = JSON.parse(ls.getItem(chave) || 'null'); } catch (e) { lido = null; }
     }
     if (lido && typeof lido === 'object' && typeof lido.versao === 'number') {
       if (lido.versao < versao && migrar) {
-        try { lido = migrar(lido, lido.versao); } catch (e) { lido = null; }
+        try { lido = migrar(lido, lido.versao); migrou = true; } catch (e) { lido = null; }
       }
       if (lido && lido.versao > versao) lido = null; // salvo por uma versão mais nova: não arrisca
     } else {
@@ -52,6 +52,7 @@ export function criarProgresso({ chave, versao, padrao, migrar, importar }) {
     }
     dados = lido ? completar(novo, lido) : novo;
     dados.versao = versao;
+    if (migrou) salvar();   // grava logo no formato novo
   }
 
   // Campos novos do padrão que não existiam no salvo entram com o valor padrão.

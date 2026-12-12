@@ -47,6 +47,8 @@ export default {
     vidaBaixa: 0.3,
     tempoDica: 9,           // segundos que a dica da primeira partida fica na tela
     tempoAntesResultado: 1.5, // segundos depois da vitória/derrota até os botões do resultado aceitarem A         // abaixo desta fração da vida: barra vermelha + borda vermelha pulsando
+    // Diamantes ganhos: o "+N" sobe um pouco onde o inimigo caiu e depois voa até o contador.
+    diamantesVoando: { subir: 0.35, voar: 0.6, tamanho: 46, pulso: 0.25 },
     vinheta: {
       cor: 'rgba(255, 20, 20, 0.9)', // cor da borda vermelha
       intensidade: 0.7,     // 0 = desliga, 1 = forte
