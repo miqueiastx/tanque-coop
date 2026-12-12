@@ -33,6 +33,11 @@ export default {
     vibracao: 0.5                                     // vibração do controle (0 a 1)
   },
 
+  // Durante o TURBO do drone: cada aperto do gatilho sai em rajada.
+  //   rajada = tiros por aperto; intervalo = segundos entre os tiros da rajada;
+  //   multiplicadorDano = dano de cada tiro da rajada (0.7 = 70% do normal).
+  turbo: { rajada: 3, intervalo: 0.12, multiplicadorDano: 0.7 },
+
   // Clarão na boca do cano ao atirar.
   disparo: { particulas: 6, cor: '#ffd27a', vibracao: 0.35 }
 };

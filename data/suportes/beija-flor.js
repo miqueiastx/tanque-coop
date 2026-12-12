@@ -19,6 +19,8 @@ export default {
 
   // Arma do drone (id de uma ficha em data/armas/).
   arma: 'metralhadora-beija-flor',
+  // Arma usada enquanto o TURBO estiver ativo (efeito armasTurbo).
+  armaTurbo: 'missil-beija-flor',
 
   // Mira com o analógico (qualquer um dos dois). A mira GIRA até a direção
   // apontada; quanto mais inclinado o analógico, mais rápido ela gira.
@@ -54,6 +56,9 @@ export default {
   //       danoRecebidoMult -> multiplica o dano que o tanque recebe (0.25 = recebe só 25%)
   //       danoCausadoMult  -> multiplica o dano dos tiros do tanque (2 = dobro)
   //       curaPorSegundo   -> vida recuperada por segundo
+  //       armasTurbo       -> true = armas no modo turbo: o canhão do tanque atira em
+  //                           rajada (bloco "turbo" da arma) e o drone usa a armaTurbo
+  //       cargaEspecialMult -> multiplica a carga do especial do tanque enquanto dura
   //   visual   = como o efeito aparece: tipo 'bolha', 'brilho' ou 'cruzes', e a cor
   habilidades: {
     escudo: {
@@ -70,8 +75,9 @@ export default {
     },
     turbo: {
       nome: 'Turbo', custo: 30, duracao: 5, recarga: 10,
-      sons: { liga: 'turbo' },  // ao usar
-      efeito: { danoCausadoMult: 2 },
+      sons: { liga: 'turbo', armas: 'turbo_misseis' },  // ao usar; armas = troca para mísseis
+      // Até a v0.2.3 era danoCausadoMult: 2. Agora o turbo muda as armas (rajada + mísseis).
+      efeito: { armasTurbo: true, cargaEspecialMult: 1.5 },
       visual: { tipo: 'brilho', cor: '#ffb030' }
     }
   },
