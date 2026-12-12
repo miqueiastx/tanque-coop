@@ -3,3 +3,10 @@
 Thumbs.db
 .vscode/
 *.log
+
+# Imagens originais do usuário (só os processados em assets/ vão para o git)
+imagens/
+# Capturas de tela e provas visuais geradas nos testes
+capturas/
+# Cache do Python
+__pycache__/
