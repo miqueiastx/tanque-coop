@@ -1,0 +1,329 @@
+// ============================================================================
+// VEÍCULO genérico com física: chassi + rodas com WheelJoint (mola + motor) +
+// canhão giratório. Tudo (tamanhos, pesos, motor, cores) vem da ficha.
+// direcao = +1 olha para a direita, -1 olha para a esquerda.
+// ============================================================================
+import { planck } from './fisica.js';
+import { limitar, normalizarAngulo, grausParaRad, girarPara } from './matematica.js';
+import { atualizarModificadores, multiplicador } from './modificadores.js';
+
+let proximoGrupo = 1;
+
+export class Veiculo {
+  constructor(mundo, ficha, arma, x, yChao, direcao, equipe) {
+    this.mundo = mundo;
+    this.ficha = ficha;
+    this.arma = arma;
+    this.direcao = direcao;
+    this.equipe = equipe;
+    this.vidaMax = ficha.vida;
+    this.vida = ficha.vida;
+    this.vivo = true;
+    this.mods = [];
+    this.recarga = 0;
+    this.tempoCapotado = 0;
+    this.piscar = 0;
+    this.danoRecente = 0;   // usado pela IA do drone
+    this.multDano = 1;      // multiplicador extra (ondas mais fortes)
+    this.dados = {};        // espaço livre para a lógica de jogo (IA etc.)
+
+    const c = ficha.chassi, r = ficha.rodas;
+    const grupo = -(proximoGrupo++); // peças do mesmo veículo não colidem entre si
+    const yCentro = yChao - r.alturaY + r.raio + 0.4;
+
+    this.chassi = mundo.createBody({
+      type: 'dynamic', position: new planck.Vec2(x, yCentro),
+      angularDamping: c.amortecimentoGiro || 0
+    });
+    const hw = c.largura / 2, hh = c.altura / 2, ch = Math.min(c.chanfro || 0, hh * 1.5);
+    this.hw = hw; this.hh = hh;
+    this.pontosChassi = [-hw, -hh, hw, -hh, hw, hh - ch, hw - ch, hh, -hw + ch, hh, -hw, hh - ch];
+    const pts = [];
+    for (let i = 0; i < this.pontosChassi.length; i += 2) pts.push(new planck.Vec2(this.pontosChassi[i], this.pontosChassi[i + 1]));
+    this.chassi.createFixture(new planck.PolygonShape(pts), {
+      density: c.densidade, friction: c.atrito, filterGroupIndex: grupo
+    });
+    this.chassi.setUserData(this);
+
+    this.rodas = [];
+    this.juntas = [];
+    for (const px of r.posicoesX) {
+      const roda = mundo.createBody({ type: 'dynamic', position: new planck.Vec2(x + px, yCentro + r.alturaY) });
+      roda.createFixture(new planck.CircleShape(r.raio), { density: r.densidade, friction: r.atrito, filterGroupIndex: grupo });
+      roda.setUserData(this);
+      const junta = mundo.createJoint(new planck.WheelJoint({
+        motorSpeed: 0, maxMotorTorque: ficha.motor.torque, enableMotor: true,
+        frequencyHz: r.suspensaoHz, dampingRatio: r.amortecimento
+      }, this.chassi, roda, roda.getPosition(), new planck.Vec2(0, 1)));
+      this.rodas.push(roda);
+      this.juntas.push(junta);
+    }
+
+    const k = ficha.canhao;
+    this.anguloMin = grausParaRad(k.anguloMin);
+    this.anguloMax = grausParaRad(k.anguloMax);
+    this.anguloCano = grausParaRad(k.anguloInicial); // relativo ao chassi, 0 = para frente
+    this.anguloAlvo = this.anguloCano;
+  }
+
+  get x() { return this.chassi.getPosition().x; }
+  get y() { return this.chassi.getPosition().y; }
+  get angulo() { return this.chassi.getAngle(); }
+  get vx() { return this.chassi.getLinearVelocity().x; }
+
+  // m de -1 a 1, no sentido do MUNDO (+1 = para a direita).
+  acelerar(m) {
+    const v = -m * this.ficha.motor.velocidade; // roda girando no sentido horário anda para a direita
+    for (let i = 0; i < this.juntas.length; i++) this.juntas[i].setMotorSpeed(v);
+    if (m !== 0) this.chassi.setAwake(true);
+  }
+
+  // Ângulo do cano no mundo.
+  anguloMundoCano() {
+    return this.direcao === 1 ? this.angulo + this.anguloCano : this.angulo + Math.PI - this.anguloCano;
+  }
+
+  // Mira para um ângulo do mundo (respeitando os limites da ficha).
+  mirarAngulo(alfa) {
+    let local = this.direcao === 1 ? alfa - this.angulo : this.angulo + Math.PI - alfa;
+    local = normalizarAngulo(local);
+    if (local < this.anguloMin || local > this.anguloMax) {
+      const dMin = Math.abs(normalizarAngulo(local - this.anguloMin));
+      const dMax = Math.abs(normalizarAngulo(local - this.anguloMax));
+      local = dMin < dMax ? this.anguloMin : this.anguloMax;
+    }
+    this.anguloAlvo = local;
+  }
+
+  // Mira com um vetor (analógico). Vetor parado = mantém a mira.
+  mirarPara(vx, vy) {
+    if (vx * vx + vy * vy < 0.09) return;
+    this.mirarAngulo(Math.atan2(vy, vx));
+  }
+
+  pronto() { return this.vivo && this.recarga <= 0; }
+  registrarTiro() { this.recarga = this.arma.intervaloTiro; }
+
+  // Ponto da boca do cano (escreve em "saida").
+  pontaCano(saida) {
+    const t = this.ficha.torre;
+    const a = this.angulo, ca = Math.cos(a), sa = Math.sin(a);
+    const lx = t.x * this.direcao, ly = t.y;
+    const px = this.x + lx * ca - ly * sa;
+    const py = this.y + lx * sa + ly * ca;
+    const am = this.anguloMundoCano();
+    saida.x = px + Math.cos(am) * this.ficha.canhao.comprimento;
+    saida.y = py + Math.sin(am) * this.ficha.canhao.comprimento;
+    return saida;
+  }
+
+  aplicarImpulso(ix, iy) {
+    this.chassi.applyLinearImpulse(new planck.Vec2(ix, iy), this.chassi.getWorldCenter(), true);
+  }
+
+  receberDano(d) {
+    if (!this.vivo) return 0;
+    const real = d * multiplicador(this, 'danoRecebidoMult');
+    this.vida -= real;
+    this.danoRecente += real;
+    this.piscar = 0.12;
+    if (this.vida <= 0) { this.vida = 0; this.vivo = false; }
+    return real;
+  }
+
+  curar(v) { if (this.vivo) this.vida = Math.min(this.vidaMax, this.vida + v); }
+
+  get capotado() { return Math.cos(this.angulo) < 0.2; }
+  get podeDesvirar() { return this.vivo && this.tempoCapotado >= this.ficha.desvirar.tempoParado; }
+
+  atualizar(dt, janelaDano) {
+    this.recarga -= dt;
+    this.piscar -= dt;
+    if (janelaDano) this.danoRecente = Math.max(0, this.danoRecente - this.danoRecente * dt / janelaDano);
+    const velGiro = grausParaRad(this.ficha.canhao.velocidadeGiro);
+    this.anguloCano = girarPara(this.anguloCano, this.anguloAlvo, velGiro, dt);
+    this.anguloCano = limitar(this.anguloCano, this.anguloMin, this.anguloMax);
+    const v = this.chassi.getLinearVelocity();
+    if (this.capotado && Math.abs(v.x) + Math.abs(v.y) < 1) this.tempoCapotado += dt;
+    else this.tempoCapotado = 0;
+    atualizarModificadores(this, dt);
+  }
+
+  // Coloca o veículo de pé, um pouco acima do chão.
+  desvirar(alturaChao) {
+    const d = this.ficha.desvirar;
+    const r = this.ficha.rodas;
+    const x = this.x;
+    const yCentro = alturaChao - r.alturaY + r.raio + d.alturaReposicao;
+    this.chassi.setTransform(new planck.Vec2(x, yCentro), 0);
+    this.chassi.setLinearVelocity(new planck.Vec2(0, 0));
+    this.chassi.setAngularVelocity(0);
+    for (let i = 0; i < this.rodas.length; i++) {
+      this.rodas[i].setTransform(new planck.Vec2(x + r.posicoesX[i], yCentro + r.alturaY), 0);
+      this.rodas[i].setLinearVelocity(new planck.Vec2(0, 0));
+      this.rodas[i].setAngularVelocity(0);
+    }
+    this.tempoCapotado = 0;
+    if (d.penalidadeVida) this.vida = Math.max(1, this.vida - d.penalidadeVida);
+  }
+
+  // O ponto (px, py) está dentro do veículo (com folga "m")?
+  contem(px, py, m) {
+    const a = this.angulo, ca = Math.cos(a), sa = Math.sin(a);
+    const dx = px - this.x, dy = py - this.y;
+    const lx = dx * ca + dy * sa, ly = -dx * sa + dy * ca;
+    if (lx > -this.hw - m && lx < this.hw + m && ly > -this.hh - m && ly < this.hh + m) return true;
+    const t = this.ficha.torre;
+    const tx = t.x * this.direcao - lx, ty = t.y - ly, tr = t.raio + m;
+    if (tx * tx + ty * ty < tr * tr) return true;
+    const rr = this.ficha.rodas.raio + m;
+    for (let i = 0; i < this.rodas.length; i++) {
+      const p = this.rodas[i].getPosition();
+      const ex = px - p.x, ey = py - p.y;
+      if (ex * ex + ey * ey < rr * rr) return true;
+    }
+    return false;
+  }
+
+  destruir() {
+    for (const j of this.juntas) this.mundo.destroyJoint(j);
+    for (const r of this.rodas) this.mundo.destroyBody(r);
+    this.mundo.destroyBody(this.chassi);
+    this.juntas.length = 0;
+    this.rodas.length = 0;
+    this.chassi = null;
+  }
+
+  // Desenho em coordenadas de mundo. "tempo" anima os efeitos.
+  desenhar(ctx, tempo) {
+    const ap = this.ficha.aparencia;
+    const r = this.ficha.rodas;
+    const k = this.ficha.canhao;
+    const t = this.ficha.torre;
+    const branco = this.piscar > 0;
+
+    // Esteira: linha grossa passando pelos centros das rodas.
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = ap.corEsteira;
+    ctx.lineWidth = r.raio * 2 + 0.12;
+    ctx.beginPath();
+    for (let i = 0; i < this.rodas.length; i++) {
+      const p = this.rodas[i].getPosition();
+      if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+    }
+    ctx.stroke();
+
+    // Rodas com raio para ver o giro.
+    for (let i = 0; i < this.rodas.length; i++) {
+      const p = this.rodas[i].getPosition();
+      const a = this.rodas[i].getAngle();
+      ctx.fillStyle = ap.corRodas;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r.raio * 0.78, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = ap.corEsteira;
+      ctx.lineWidth = 0.08;
+      ctx.beginPath();
+      ctx.moveTo(p.x - Math.cos(a) * r.raio * 0.7, p.y - Math.sin(a) * r.raio * 0.7);
+      ctx.lineTo(p.x + Math.cos(a) * r.raio * 0.7, p.y + Math.sin(a) * r.raio * 0.7);
+      ctx.stroke();
+    }
+
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.angulo);
+
+    // Turbo ("brilho"): halo atrás do cano.
+    const turbo = this.visualAtivo('brilho');
+    const tx = t.x * this.direcao;
+    const angCano = this.direcao === 1 ? this.anguloCano : Math.PI - this.anguloCano;
+
+    // Cano
+    ctx.save();
+    ctx.translate(tx, t.y);
+    ctx.rotate(angCano);
+    if (turbo) {
+      ctx.globalAlpha = 0.45 + 0.25 * Math.sin(tempo * 20);
+      ctx.fillStyle = turbo.cor;
+      ctx.fillRect(0, -k.espessura * 1.6, k.comprimento + 0.15, k.espessura * 3.2);
+      ctx.globalAlpha = 1;
+    }
+    ctx.fillStyle = branco ? '#ffffff' : (turbo ? turbo.cor : ap.corCano);
+    ctx.fillRect(0, -k.espessura / 2, k.comprimento, k.espessura);
+    ctx.restore();
+
+    // Torre (cúpula)
+    ctx.fillStyle = branco ? '#ffffff' : ap.corTorre;
+    ctx.strokeStyle = ap.corBorda;
+    ctx.lineWidth = 0.08;
+    ctx.beginPath();
+    ctx.arc(tx, t.y - 0.05, t.raio, 0, Math.PI);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Chassi
+    const p = this.pontosChassi;
+    ctx.beginPath();
+    ctx.moveTo(p[0], p[1]);
+    for (let i = 2; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1]);
+    ctx.closePath();
+    ctx.fillStyle = branco ? '#ffffff' : ap.corChassi;
+    ctx.fill();
+    ctx.stroke();
+    // faixa de detalhe
+    ctx.fillStyle = ap.corDetalhe;
+    ctx.fillRect(-this.hw * 0.7, -this.hh * 0.15, this.hw * 1.4, this.hh * 0.3);
+    ctx.restore();
+
+    // Escudo ("bolha")
+    const bolha = this.visualAtivo('bolha');
+    if (bolha) {
+      const raio = this.hw + 0.6;
+      ctx.globalAlpha = 0.18;
+      ctx.fillStyle = bolha.cor;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y + 0.2, raio, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.6 + 0.3 * Math.sin(tempo * 8);
+      ctx.strokeStyle = bolha.cor;
+      ctx.lineWidth = 0.12;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    // Conserto ("cruzes") subindo
+    const cruzes = this.visualAtivo('cruzes');
+    if (cruzes) {
+      ctx.fillStyle = cruzes.cor;
+      for (let i = 0; i < 4; i++) {
+        const fase = (tempo * 0.9 + i / 4) % 1;
+        const cx = this.x + (i - 1.5) * this.hw * 0.6;
+        const cy = this.y + 0.5 + fase * 2.5;
+        ctx.globalAlpha = 1 - fase;
+        ctx.fillRect(cx - 0.25, cy - 0.08, 0.5, 0.16);
+        ctx.fillRect(cx - 0.08, cy - 0.25, 0.16, 0.5);
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // Retorna o "visual" de um efeito ativo de certo tipo, ou null.
+  visualAtivo(tipo) {
+    for (let i = 0; i < this.mods.length; i++) {
+      const v = this.mods[i].def.visual;
+      if (v && v.tipo === tipo) return v;
+    }
+    return null;
+  }
+
+  // Barrinha de vida acima do veículo (coordenadas de mundo).
+  desenharBarraVida(ctx, corFundo, corVida) {
+    const w = this.hw * 2, y = this.y + this.hh + this.ficha.torre.raio + 0.9;
+    ctx.fillStyle = corFundo;
+    ctx.fillRect(this.x - w / 2 - 0.05, y - 0.05, w + 0.1, 0.3);
+    ctx.fillStyle = corVida;
+    ctx.fillRect(this.x - w / 2, y, w * (this.vida / this.vidaMax), 0.2);
+  }
+}
