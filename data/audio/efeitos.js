@@ -161,6 +161,75 @@ export default {
     ]
   },
 
+  // ---------------------------------------------------------------- chefão
+  chefe_entrada: {           // chefão aparecendo: buzina grave e longa, com chiado
+    volume: 0.9, prioridade: 3,
+    camadas: [
+      { tipo: 'onda', onda: 'sawtooth', freq: 55, volume: 0.6, ataque: 0.15, duracao: 1.4, filtro: { tipo: 'lowpass', freq: 700, q: 2 } },
+      { tipo: 'onda', onda: 'sawtooth', freq: 82, volume: 0.5, ataque: 0.15, duracao: 1.4, filtro: { tipo: 'lowpass', freq: 900, q: 2 } },
+      { tipo: 'ruido', volume: 0.25, ataque: 0.3, duracao: 1.2, filtro: { tipo: 'lowpass', freq: 400 } }
+    ]
+  },
+  chefe_rajada: {            // tiro do canhão do chefe: mais grave e pesado que o dos inimigos
+    volume: 0.75, prioridade: 2, intervaloMinimo: 0.08, maxSimultaneos: 3,
+    variacao: { tom: 1.5, volume: 0.12 },
+    camadas: [
+      { tipo: 'ruido', volume: 0.9, ataque: 0.002, duracao: 0.32, filtro: { tipo: 'lowpass', freq: 1800, freqFinal: 200, q: 1 } },
+      { tipo: 'onda', onda: 'sine', freq: 95, freqFinal: 38, volume: 1, ataque: 0.002, duracao: 0.28 },
+      { tipo: 'onda', onda: 'square', freq: 520, freqFinal: 180, volume: 0.12, ataque: 0.001, duracao: 0.05 }
+    ]
+  },
+  bomba_lancamento: {        // bomba saindo do canhão: "fum" abafado
+    volume: 0.8, prioridade: 2,
+    camadas: [
+      { tipo: 'onda', onda: 'sine', freq: 70, freqFinal: 34, volume: 1, ataque: 0.004, duracao: 0.45 },
+      { tipo: 'ruido', volume: 0.6, ataque: 0.004, duracao: 0.35, filtro: { tipo: 'lowpass', freq: 600, freqFinal: 120 } }
+    ]
+  },
+  assobio_bomba: {           // bomba caindo: assobio que desce e cresce. Dura 1,6 s = antecedência do aviso
+    volume: 0.5, prioridade: 3, maxSimultaneos: 2,
+    variacao: { tom: 1, volume: 0 },
+    camadas: [
+      { tipo: 'onda', onda: 'sine', freq: 2200, freqFinal: 520, volume: 0.6, ataque: 1.3, duracao: 0.3 },
+      { tipo: 'onda', onda: 'triangle', freq: 2230, freqFinal: 530, volume: 0.25, ataque: 1.3, duracao: 0.3 }
+    ]
+  },
+  explosao_gigante: {        // bomba do chefe: estrondo longo com estalos
+    volume: 1, prioridade: 3, intervaloMinimo: 0.05, maxSimultaneos: 2,
+    variacao: { tom: 1.5, volume: 0.08 },
+    camadas: [
+      { tipo: 'ruido', volume: 1, ataque: 0.004, duracao: 1.8, filtro: { tipo: 'lowpass', freq: 3000, freqFinal: 80, q: 0.8 } },
+      { tipo: 'onda', onda: 'sine', freq: 60, freqFinal: 24, volume: 1, ataque: 0.004, duracao: 1.5 },
+      { tipo: 'ruido', volume: 0.45, atraso: 0.12, ataque: 0.01, duracao: 0.8, filtro: { tipo: 'bandpass', freq: 2200, q: 1.5 } }
+    ]
+  },
+  chefe_estagio: {           // chefe furioso: rugido que sobe + alarme
+    volume: 0.85, prioridade: 3,
+    camadas: [
+      { tipo: 'onda', onda: 'sawtooth', freq: 70, freqFinal: 160, volume: 0.6, ataque: 0.1, duracao: 1.0, filtro: { tipo: 'lowpass', freq: 900, q: 3 } },
+      { tipo: 'ruido', volume: 0.35, ataque: 0.1, duracao: 0.9, filtro: { tipo: 'lowpass', freq: 500 } },
+      { tipo: 'onda', onda: 'square', freq: 660, volume: 0.18, atraso: 0.2, ataque: 0.005, duracao: 0.18, filtro: { tipo: 'lowpass', freq: 3000 } },
+      { tipo: 'onda', onda: 'square', freq: 495, volume: 0.18, atraso: 0.45, ataque: 0.005, duracao: 0.18, filtro: { tipo: 'lowpass', freq: 3000 } },
+      { tipo: 'onda', onda: 'square', freq: 660, volume: 0.18, atraso: 0.7, ataque: 0.005, duracao: 0.18, filtro: { tipo: 'lowpass', freq: 3000 } }
+    ]
+  },
+  chefe_invocar: {           // chefe chamando reforços: estalo metálico
+    volume: 0.6, prioridade: 2, intervaloMinimo: 0.2,
+    camadas: [
+      { tipo: 'onda', onda: 'square', freq: 320, freqFinal: 140, volume: 0.35, ataque: 0.002, duracao: 0.14, filtro: { tipo: 'lowpass', freq: 2000 } },
+      { tipo: 'ruido', volume: 0.4, ataque: 0.002, duracao: 0.12, filtro: { tipo: 'bandpass', freq: 1500, q: 4 } }
+    ]
+  },
+  chefe_derrotado: {         // chefe destruído: estrondo enorme e tom descendo
+    volume: 1, prioridade: 3,
+    camadas: [
+      { tipo: 'ruido', volume: 1, ataque: 0.005, duracao: 2.6, filtro: { tipo: 'lowpass', freq: 3500, freqFinal: 60, q: 0.8 } },
+      { tipo: 'onda', onda: 'sine', freq: 55, freqFinal: 22, volume: 1, ataque: 0.005, duracao: 2.2 },
+      { tipo: 'onda', onda: 'sawtooth', freq: 220, freqFinal: 30, volume: 0.25, ataque: 0.05, duracao: 2.4, filtro: { tipo: 'lowpass', freq: 800 } },
+      { tipo: 'ruido', volume: 0.5, atraso: 0.3, ataque: 0.01, duracao: 1.2, filtro: { tipo: 'bandpass', freq: 1800, q: 1.2 } }
+    ]
+  },
+
   // ---------------------------------------------------------------- interface
   entrou_lobby: {            // controle novo na tela inicial: blip-blip
     volume: 0.5, prioridade: 3,

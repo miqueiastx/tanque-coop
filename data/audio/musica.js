@@ -14,6 +14,7 @@
 //   calmo   -> tela inicial e entre ondas
 //   combate -> onda em andamento
 //   tenso   -> última onda ou vida baixa
+//   chefe   -> luta contra um chefão (o mais intenso)
 //   pausa   -> menu de pausa
 //   fim     -> telas de vitória e fim de jogo (deixa espaço para a fanfarra)
 // ============================================================================
@@ -85,7 +86,12 @@ export default {
     caixa:         { instrumento: 'caixa',  padrao: '....X.......X...' },
     chimbal:       { instrumento: 'chimbal', padrao: 'x.X.x.X.x.X.x.X.' },
     chimbal16:     { instrumento: 'chimbal', padrao: 'xxXxxxXxxxXxxxXx' },
-    tensao:        { instrumento: 'tensao', padrao: '..x..x..x..x.xX.', notas: [3, 2, 3, 4], oitava: 1 }
+    tensao:        { instrumento: 'tensao', padrao: '..x..x..x..x.xX.', notas: [3, 2, 3, 4], oitava: 1 },
+    // Só no nível "chefe":
+    bumboChefe:    { instrumento: 'bumbo',  padrao: 'X.x.X.x.X.x.XxXx' },
+    caixaChefe:    { instrumento: 'caixa',  padrao: '....X.......X.xx' },
+    baixoChefe:    { instrumento: 'baixo',  padrao: 'XxXxXxXxXxXxXxXx', notas: [0, 0, 0, 1], oitava: -1, passos: 1 },
+    alarmeChefe:   { instrumento: 'tensao', padrao: 'X.x.X.x.X.x.X.x.', notas: [3, 4], oitava: 1 }
   },
 
   // Volume de cada camada (0 a 1) em cada nível; camada fora da lista = muda.
@@ -95,6 +101,7 @@ export default {
     calmo:   { filtro: 1800, volumes: { pad: 0.8, baixoCalmo: 0.7, arpejoCalmo: 0.45 } },
     combate: { filtro: 9000, volumes: { pad: 0.45, baixoCombate: 0.8, arpejoCombate: 0.45, bumbo: 0.9, caixa: 0.7, chimbal: 0.5 } },
     tenso:   { filtro: 12000, volumes: { pad: 0.4, baixoCombate: 0.85, arpejoCombate: 0.4, bumboTenso: 0.95, caixa: 0.75, chimbal16: 0.5, tensao: 0.35 } },
+    chefe:   { filtro: 14000, volumes: { pad: 0.35, baixoChefe: 0.8, arpejoCombate: 0.35, bumboChefe: 1, caixaChefe: 0.8, chimbal16: 0.55, alarmeChefe: 0.4 } },
     pausa:   { filtro: 700, imediato: true, volumes: { pad: 0.5, baixoCalmo: 0.4 } },
     fim:     { filtro: 1000, imediato: true, volumes: { pad: 0.35 } }
   }
