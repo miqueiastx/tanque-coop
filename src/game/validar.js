@@ -59,6 +59,18 @@ export function validarFichas(f) {
   validarTorres(f, exigir, faltando);
   validarFases(f, exigir, faltando);
   validarMapas(f, exigir, faltando);
+  const mf = f.mapaFases;
+  exigir(mf, 'data/mapa-fases.js não foi encontrado');
+  if (mf) {
+    for (const id of f.ordemFases || []) {
+      const mk = mf.marcadores && mf.marcadores[id];
+      exigir(mk && typeof mk.x === 'number' && typeof mk.y === 'number', `data/mapa-fases.js: falta o marcador da fase "${id}" ({ x, y })`);
+      if (mk) exigir(mk.x >= 0 && mk.x <= mf.largura, `data/mapa-fases.js: o marcador da fase "${id}" passa da "largura" do mapa (${mf.largura})`);
+    }
+    const cen = f.cenarios && f.cenarios[mf.cenario];
+    exigir(cen, `data/mapa-fases.js: cenario "${mf.cenario}" não existe em data/cenarios`);
+    if (cen) (mf.decoracao || []).forEach((d, i) => exigir(cen.objetos[d.objeto], `data/mapa-fases.js, decoracao[${i}]: o objeto "${d.objeto}" não existe`));
+  }
   const diamantes = (v, onde) => { if (v !== undefined) exigir(Number.isInteger(v) && v >= 0, `${onde}: "diamantes" precisa ser um número inteiro (0 ou mais)`); };
   for (const [id, v] of Object.entries(f.veiculos)) diamantes(v.diamantes, `veículo "${id}"`);
   for (const [id, c] of Object.entries(f.chefes || {})) diamantes(c.diamantes, `chefe "${id}"`);

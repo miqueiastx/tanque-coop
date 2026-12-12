@@ -64,7 +64,7 @@ export default {
   semRecorde: 'Sem recorde ainda',
   faseChefe: 'Chefe: {nome}',
   faseRecompensa: 'Prêmio:',
-  ajudaFases: 'Direcional: escolher a fase  •  A: jogar  •  B: voltar',
+  ajudaFases: 'Direcional: seguir o caminho  •  A: jogar  •  B: voltar',
   // Opções e apagar progresso
   voltar: 'Voltar',
   ajudaOpcoes: 'Direcional: escolher  •  ◀ ▶: volume  •  A: liga/desliga  •  B: voltar',

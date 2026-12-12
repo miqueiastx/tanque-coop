@@ -1,7 +1,7 @@
 // HUD e telas (início, pausa, fim, vitória). Letras grandes para ler na TV a 2-3 m.
 // Coordenadas de tela lógica 1920x1080. Cores e tamanhos vêm de data/ajustes.js (bloco hud).
 import { formatar } from '../engine/matematica.js';
-import { fonteCss } from '../engine/desenho.js';
+import { fonteCss, texto, painel, botao, forma, caminhoCirculo, caminhoRetanguloArredondado } from '../engine/desenho.js';
 import { Telas } from './telas.js';
 import { ESTADOS_MENU } from './menus.js';
 
@@ -123,6 +123,9 @@ export class Hud {
   desenhar(ctx, p) {
     if (p.estado === 'inicio') { this.telaInicio(ctx, p); this.avisoSom(ctx, p); this.avisoProgresso(ctx, p); return; }
     if (ESTADOS_MENU.includes(p.estado)) { this.telas.desenhar(ctx, p); this.avisoSom(ctx, p); return; }
+    // Pausa e resultado: só o menu por cima do jogo (o HUD da partida sai, para não embolar).
+    if (p.estado === 'pausa') { this.menuPausa(ctx, p); this.avisoSom(ctx, p); return; }
+    if (p.estado === 'fim' || p.estado === 'vitoria') { this.diamantesVoando(ctx, p); this.telas.resultado(ctx, p); this.avisoSom(ctx, p); return; }
     const t = p.tanque, d = p.drone, cam = p.camera, cfg = this.cfg;
 
     // --- Vinheta vermelha com vida baixa ---
@@ -197,11 +200,6 @@ export class Hud {
     // --- Entre ondas: "Onda 2 completa!" + contagem ---
     if (p.estado === 'jogando' && p.ondas.estado === 'pausa') this.entreOndas(ctx, p);
 
-    if (p.estado === 'pausa') {
-      this.menuPausa(ctx, p);
-    } else if (p.estado === 'fim' || p.estado === 'vitoria') {
-      this.telas.resultado(ctx, p);
-    }
     this.avisoSom(ctx, p);
   }
 
@@ -213,49 +211,49 @@ export class Hud {
     ctx.globalAlpha = 1;
   }
 
-  // Menu de pausa: opções navegáveis pelo direcional.
+  // Menu de pausa: painel creme com botões grandes e linhas de volume.
   menuPausa(ctx, p) {
-    this.cobrir(ctx, 0.6);
-    this.escrever(ctx, this.t.pausado, W / 2, H * 0.2, 130, 'center');
-    const nomes = { continuar: this.t.menuContinuar, musica: this.t.menuMusica, efeitos: this.t.menuEfeitos,
-      menu: this.t.menuVoltarMenu, lobby: this.t.menuLobby };
-    const y0 = H * 0.33, passo = 110;
+    const e = this.estilo, t = this.t;
+    this.telas.veu(ctx, 0.55);
+    texto(ctx, e, t.pausado, W / 2, 130, 120, { cor: e.ui.textoDestaque, titulo: true });
+    painel(ctx, e, W / 2 - 720, 215, 1440, 730, {});
+    const nomes = { continuar: t.menuContinuar, musica: t.menuMusica, efeitos: t.menuEfeitos,
+      menu: t.menuVoltarMenu, lobby: t.menuLobby };
     for (let i = 0; i < ITENS_MENU.length; i++) {
-      const item = ITENS_MENU[i];
-      const sel = i === p.menu.indice;
-      const y = y0 + i * passo;
-      if (item === 'musica' || item === 'efeitos') { this.linhaVolume(ctx, p, item, nomes[item], y, sel); continue; }
-      const cor = sel ? this.cores.destaque : this.cores.texto;
-      if (sel) {
-        ctx.fillStyle = 'rgba(255,224,102,0.14)';
-        ctx.fillRect(W / 2 - 700, y - 50, 1400, 100);
-        this.escrever(ctx, '▶', W / 2 - 660, y, 56, 'center', cor);
-      }
-      this.escrever(ctx, nomes[item], W / 2, y, 60, 'center', cor);
+      const item = ITENS_MENU[i], sel = i === p.menu.indice, y = 310 + i * 135;
+      if (item === 'musica' || item === 'efeitos') this.linhaVolume(ctx, p, item, nomes[item], y, sel);
+      else botao(ctx, e, nomes[item], W / 2, y, 760, 104, { foco: sel, tempo: p.tempo });
     }
-    this.escrever(ctx, this.t.ajudaMenu, W / 2, H * 0.92, 32, 'center', '#cfe3ee');
+    this.telas.rodape(ctx, t.ajudaMenu);
   }
 
-  // Linha de volume (0 a 10) do menu de pausa e das opções.
+  // Linha de volume (0 a 10) do menu de pausa e das opções: faixa arredondada
+  // com o nome à esquerda e 10 gomos à direita. Escolhida: anel branco + brilho.
   linhaVolume(ctx, p, item, nome, y, sel) {
-    const cor = sel ? this.cores.destaque : this.cores.texto;
+    const e = this.estilo, u = e.ui, x = W / 2 - 640, w = 1280, h = 104;
     if (sel) {
-      ctx.fillStyle = 'rgba(255,224,102,0.14)';
-      ctx.fillRect(W / 2 - 700, y - 50, 1400, 100);
-      this.escrever(ctx, '▶', W / 2 - 660, y, 56, 'center', cor);
+      caminhoRetanguloArredondado(ctx, x - 12, y - h / 2 - 12, w + 24, h + 24, e.raios.botao + 12);
+      ctx.fillStyle = u.focoBrilho; ctx.fill();
+      caminhoRetanguloArredondado(ctx, x - 6, y - h / 2 - 6, w + 12, h + 12, e.raios.botao + 6);
+      ctx.fillStyle = u.foco; ctx.fill();
     }
-    this.escrever(ctx, nome, W / 2 - 600, y, 60, 'left', cor);
+    painel(ctx, e, x, y - h / 2, w, h, { cor: sel ? u.botaoClaro : '#f1e2c4', raio: e.raios.botao });
+    this.telas.textoPainel(ctx, nome, x + 40, y, 46, 'left');
     const v = p.sons.volume(item);
-    const x0 = W / 2 + 80, larg = 40, esp = 8;
+    const x0 = x + 590, larg = 40, esp = 9;
     for (let k = 0; k < 10; k++) {
-      ctx.fillStyle = k < v ? (sel ? this.cores.destaque : this.cores.energia) : 'rgba(255,255,255,0.18)';
-      ctx.fillRect(x0 + k * (larg + esp), y - 22, larg, 44);
+      caminhoRetanguloArredondado(ctx, x0 + k * (larg + esp), y - 26, larg, 52, 10);
+      ctx.fillStyle = k < v ? (sel ? u.botaoSombra : u.sucesso) : u.botaoInativo;
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = e.paleta.contorno;
+      ctx.stroke();
     }
-    const rot = v === 0 ? this.t.menuDesligado : String(v);
-    this.escrever(ctx, rot, x0 + 10 * (larg + esp) + 40, y, 48, 'left', v === 0 ? this.cores.derrota : cor);
+    const fim = x0 + 10 * (larg + esp) + 20;
+    if (v === 0) this.telas.textoPainel(ctx, this.t.menuDesligado, fim, y, 32, 'left', u.perigo);
+    else this.telas.textoPainel(ctx, String(v), fim + 10, y, 44, 'left');
     if (sel) {
-      this.escrever(ctx, '◀', x0 - 40, y, 44, 'center', cor);
-      this.escrever(ctx, '▶', x0 + 10 * (larg + esp) + 4, y, 44, 'center', cor);
+      texto(ctx, e, '◀', x0 - 34, y, 44, { cor: u.textoDestaque });
     }
   }
 
@@ -419,44 +417,74 @@ export class Hud {
 
   // Tela de entrada: duas vagas lado a lado, letras grandes (legível a 3 m).
   telaInicio(ctx, p) {
-    this.cobrir(ctx, 0.55);
-    const ent = p.entrada;
+    const e = this.estilo, t = this.t, ent = p.entrada;
+    this.telas.veu(ctx, 0.35);
     const pulso = 0.6 + 0.4 * Math.sin(p.tempo * 4);
-    this.escrever(ctx, this.t.titulo, W / 2, 120, 120, 'center', this.cores.destaque);
-    this.escrever(ctx, this.t.subtitulo, W / 2, 210, 46, 'center');
-    this.vagaEntrada(ctx, ent, 0, W * 0.27, this.t.vagaJogador1, pulso);
-    this.vagaEntrada(ctx, ent, 1, W * 0.73, this.t.vagaJogador2, pulso);
+    texto(ctx, e, t.titulo, W / 2, 105, 130, { cor: e.ui.textoDestaque, titulo: true });
+    texto(ctx, e, t.subtitulo, W / 2, 200, 44, { cor: e.ui.texto });
+    this.vagaEntrada(ctx, p, 0, W * 0.27, t.vagaJogador1, pulso);
+    this.vagaEntrada(ctx, p, 1, W * 0.73, t.vagaJogador2, pulso);
     if (ent.vaga(0) !== null) {
-      ctx.globalAlpha = pulso;
-      this.escrever(ctx, this.t.aperteComecar, W / 2, 800, 76, 'center', this.cores.vitoria);
-      ctx.globalAlpha = 1;
+      const k = 1 + 0.03 * Math.sin(p.tempo * 5);
+      ctx.font = fonteCss(e, 60, true);
+      const w = ctx.measureText(t.aperteComecar).width + 120;
+      painel(ctx, e, W / 2 - w * k / 2, 810 - 56 * k, w * k, 112 * k, { cor: e.ui.sucesso, sombra: '#467a28', raio: 56 });
+      texto(ctx, e, t.aperteComecar, W / 2, 810, 60 * k, { titulo: true });
     } else {
-      this.escrever(ctx, this.t.primeiroEntra, W / 2, 800, 52, 'center');
+      texto(ctx, e, t.primeiroEntra, W / 2, 810, 50, { cor: e.ui.texto });
     }
-    this.escrever(ctx, this.t.tecladoEntrada, W / 2, 900, 34, 'center', '#cfe3ee');
-    this.escrever(ctx, this.t.ajudaTeclado, W / 2, 960, 26, 'center', '#cfe3ee');
+    this.telas.rodape(ctx, t.tecladoEntrada);
+    texto(ctx, e, t.ajudaTeclado, W / 2, H - 135, 28, { cor: e.ui.texto });
   }
 
-  vagaEntrada(ctx, ent, j, cx, titulo, pulso) {
-    const w = 780, h = 400, x = cx - w / 2, y = 290;
+  // Cartão de uma vaga (creme; verde quando alguém entrou).
+  vagaEntrada(ctx, p, j, cx, titulo, pulso) {
+    const e = this.estilo, u = e.ui, ent = p.entrada;
+    const w = 780, h = 400, x = cx - w / 2, y = 320;
     const v = ent.vaga(j), ocupada = v !== null;
-    ctx.fillStyle = 'rgba(0,0,0,0.5)';
-    ctx.fillRect(x, y, w, h);
-    ctx.lineWidth = 8;
-    ctx.strokeStyle = ocupada ? this.cores.vitoria : 'rgba(255,255,255,0.35)';
-    ctx.strokeRect(x, y, w, h);
-    this.escrever(ctx, titulo, cx, y + 75, 64, 'center', ocupada ? this.cores.vitoria : this.cores.texto);
+    painel(ctx, e, x, y, w, h, { cor: ocupada ? '#e3f2c8' : u.painel, sombra: ocupada ? '#9bc46a' : '#e2cfa8' });
+    // faixa do título
+    painel(ctx, e, x + 40, y - 40, w - 80, 90, { cor: ocupada ? u.sucesso : u.botao, sombra: ocupada ? '#467a28' : u.botaoSombra, raio: 45 });
+    texto(ctx, e, titulo, cx, y + 5, 50, { titulo: true });
+    this.iconeControle(ctx, cx, y + 160, ocupada, j);
     if (ocupada) {
       const nome = v === 'teclado' ? this.t.vagaTeclado
         : this.texto('vaga' + j, this.t.vagaControle, { n: v + 1 }, v);
-      this.escrever(ctx, nome, cx, y + 180, 64, 'center', this.cores.vitoria);
-      this.escrever(ctx, this.t.vagaPronto, cx, y + 265, 52, 'center');
-      this.escrever(ctx, this.t.vagaSair, cx, y + 345, 40, 'center', '#cfe3ee');
+      this.telas.textoPainel(ctx, nome, cx, y + 265, 54, 'center', '#3f7a22');
+      this.telas.textoPainel(ctx, this.t.vagaPronto + '   •   ' + this.t.vagaSair, cx, y + 340, 36, 'center');
     } else {
       ctx.globalAlpha = pulso;
-      this.escrever(ctx, this.t.aperteEntrar, cx, y + 210, 62, 'center', this.cores.destaque);
+      this.telas.textoPainel(ctx, this.t.aperteEntrar, cx, y + 275, 54, 'center', '#b8541e');
       ctx.globalAlpha = 1;
-      if (j === 1) this.escrever(ctx, this.t.droneSozinho, cx, y + 320, 38, 'center', '#cfe3ee');
+      if (j === 1) this.telas.textoPainel(ctx, this.t.droneSozinho, cx, y + 350, 32, 'center');
+    }
+  }
+
+  // Controle desenhado por código (formato genérico, sem marca).
+  iconeControle(ctx, cx, cy, ativo, j) {
+    const e = this.estilo, s = 1.1;
+    const cor = ativo ? (j === 0 ? e.times.jogador.base : e.ui.energia) : '#b9ad97';
+    forma(ctx, () => {
+      ctx.beginPath();
+      ctx.moveTo(cx - 70 * s, cy - 32 * s);
+      ctx.quadraticCurveTo(cx, cy - 48 * s, cx + 70 * s, cy - 32 * s);
+      ctx.quadraticCurveTo(cx + 118 * s, cy - 28 * s, cx + 120 * s, cy + 30 * s);
+      ctx.quadraticCurveTo(cx + 116 * s, cy + 66 * s, cx + 84 * s, cy + 52 * s);
+      ctx.quadraticCurveTo(cx + 60 * s, cy + 22 * s, cx, cy + 22 * s);
+      ctx.quadraticCurveTo(cx - 60 * s, cy + 22 * s, cx - 84 * s, cy + 52 * s);
+      ctx.quadraticCurveTo(cx - 116 * s, cy + 66 * s, cx - 120 * s, cy + 30 * s);
+      ctx.quadraticCurveTo(cx - 118 * s, cy - 28 * s, cx - 70 * s, cy - 32 * s);
+      ctx.closePath();
+    }, { cor, sombra: 'rgba(78,48,32,0.35)', deslocamento: 10, contorno: e.paleta.contorno, espessura: 6 });
+    // cruz e botões
+    ctx.fillStyle = e.paleta.contorno;
+    ctx.fillRect(cx - 78 * s, cy - 6 * s, 40 * s, 13 * s);
+    ctx.fillRect(cx - 64 * s, cy - 20 * s, 13 * s, 40 * s);
+    const bt = [[62, -14, '#6fd24a'], [82, 2, '#e0533a'], [42, 2, '#41b8f0'], [62, 18, '#f6c453']];
+    for (const [dx, dy, c] of bt) {
+      caminhoCirculo(ctx, cx + dx * s, cy + dy * s - 4, 9 * s);
+      ctx.fillStyle = ativo ? c : '#8e8070'; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = e.paleta.contorno; ctx.stroke();
     }
   }
 }

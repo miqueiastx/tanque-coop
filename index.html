@@ -25,26 +25,29 @@
   #ativacao {
     position: fixed; inset: 0; z-index: 4; display: none;
     align-items: flex-start; justify-content: flex-start; /* o painel centraliza com margin:auto e, se não couber, rola sem cortar o topo */
-    background: rgba(8, 16, 24, 0.94); color: #fff;
-    font-family: "Segoe UI", Arial, sans-serif;
+    /* Estilo de docs/GUIA-DE-ESTILO.md: céu azul, painel creme, contorno marrom */
+    background: linear-gradient(#61c1f1, #aedef0 60%, #88ab3d 60%, #6f9339); color: #4e3020;
+    font-family: Fredoka, "Segoe UI", Arial, sans-serif; font-weight: 600;
   }
-  #ativacao .painel { width: min(92vw, 1500px); display: flex; gap: 4vw; align-items: center; margin: auto; padding: 2vh 0; }
+  #ativacao .painel { width: min(88vw, 1500px); display: flex; gap: 4vw; align-items: center; margin: auto; padding: 3vh 3vw;
+    background: #fff3dc; border: 6px solid #4e3020; border-radius: 34px; box-shadow: 0 12px 0 rgba(78,48,32,0.3); }
   #ativacao svg { width: 34vw; max-width: 560px; height: auto; flex: none; }
-  #ativacao .titulo { font-size: clamp(28px, min(4.4vw, 6.2vh), 76px); font-weight: 800; color: #ffe066; margin: 0 0 2vh; }
+  #ativacao .titulo { font-size: clamp(28px, min(4.4vw, 6.2vh), 76px); font-weight: 700; color: #e0533a; margin: 0 0 2vh; }
   #ativacao ol { font-size: clamp(20px, min(2.6vw, 3.1vh), 46px); line-height: 1.35; margin: 0; padding-left: 1.3em; }
   #ativacao li { margin-bottom: 1.4vh; }
-  #ativacao .dica { font-size: clamp(16px, min(1.7vw, 2.4vh), 30px); color: #b8d4e3; margin: 2vh 0 0; }
-  #ativacao .esperando { font-size: clamp(18px, min(2vw, 2.8vh), 36px); color: #7cff8a; margin: 2.5vh 0; animation: piscar 1.2s infinite; }
+  #ativacao .dica { font-size: clamp(16px, min(1.7vw, 2.4vh), 30px); color: #7a5236; margin: 2vh 0 0; }
+  #ativacao .esperando { font-size: clamp(18px, min(2vw, 2.8vh), 36px); color: #3f7a22; margin: 2.5vh 0; animation: piscar 1.2s infinite; }
   #ativacao button {
-    font: bold clamp(16px, 1.6vw, 28px) "Segoe UI", Arial, sans-serif; padding: 0.6em 1.2em;
-    background: #24394a; color: #fff; border: 3px solid #4fc3f7; border-radius: 12px; cursor: pointer;
+    font: 700 clamp(16px, 1.6vw, 28px) Fredoka, "Segoe UI", Arial, sans-serif; padding: 0.6em 1.2em;
+    background: #f6c453; color: #4e3020; border: 5px solid #4e3020; border-radius: 26px; cursor: pointer;
+    box-shadow: 0 6px 0 #c98f2a;
   }
-  #ativacao button:hover, #ativacao button:focus { background: #2f5672; }
+  #ativacao button:hover, #ativacao button:focus { background: #ffe08a; outline: 6px solid #fff; }
   #ativacao button.som {
     display: block; margin: 2.2vh 0; font-size: clamp(22px, min(2.8vw, 4vh), 50px); padding: 0.5em 1.4em;
-    background: #3a2a08; border-color: #ffe066; color: #ffe066;
+    background: #6fb23f; color: #fff; box-shadow: 0 6px 0 #467a28;
   }
-  #ativacao button.som:hover, #ativacao button.som:focus { background: #5a4310; }
+  #ativacao button.som:hover, #ativacao button.som:focus { background: #9bd65e; }
   #ativacao button.som.ok { background: #143a1c; border-color: #7cff8a; color: #7cff8a; }
   @keyframes piscar { 50% { opacity: 0.35; } }
   #ativacao { overflow: auto; }

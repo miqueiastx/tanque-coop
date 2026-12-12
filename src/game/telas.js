@@ -1,10 +1,15 @@
 // ============================================================================
-// TELAS de menu: menu principal, seleção de fase, opções, "apagar progresso"
-// e a tela de resultado. Letras grandes (legível a 3 m), tela lógica 1920x1080.
-// Usa as ferramentas de desenho do HUD (escrever, barra, cobrir...).
+// TELAS de menu: menu principal, MAPA DE FASES, opções, "apagar progresso" e
+// a tela de resultado, no estilo de docs/GUIA-DE-ESTILO.md (botões grandes com
+// contorno, foco bem visível, painéis creme). Tela lógica 1920x1080.
+// Cores e fonte: data/estilo.js; mapa de fases: data/mapa-fases.js.
 // ============================================================================
 import { ITENS_PRINCIPAL, ITENS_OPCOES } from './menus.js';
-import { diamante as desenharDiamante, fonteCss } from '../engine/desenho.js';
+import {
+  diamante as desenharDiamante, fonteCss, botao, painel, texto, estrela, forma,
+  caminhoCirculo, caminhoRetanguloArredondado, preRenderizar, espessuraContorno
+} from '../engine/desenho.js';
+import { imagem } from '../engine/imagens.js';
 
 const W = 1920, H = 1080;
 
@@ -13,209 +18,384 @@ export class Telas {
     this.h = hud;
     this.t = hud.t;
     this.cores = hud.cores;
+    this.e = hud.estilo;
     this.centroIcone = { x: 0, y: 0 };
+    this.mapaPronto = null;    // ilustração do mapa de fases (canvas), feita uma vez
+    this.rolagem = null;       // rolagem horizontal do mapa de fases (px)
   }
 
   desenhar(ctx, p) {
     switch (p.estado) {
       case 'menu': this.menuPrincipal(ctx, p); break;
-      case 'fases': this.selecaoFase(ctx, p); break;
+      case 'fases': this.mapaFases(ctx, p); break;
       case 'opcoes': this.opcoes(ctx, p); break;
       case 'apagar': this.apagar(ctx, p); break;
     }
     const m = p.menus;
     if (m.avisoTempo > 0) {
       ctx.globalAlpha = Math.min(1, m.avisoTempo * 2);
-      this.h.escrever(ctx, m.aviso, W / 2, H - 200, 52, 'center', this.cores.destaque);
+      this.aviso(ctx, m.aviso, H - 230);
       ctx.globalAlpha = 1;
     }
   }
 
-  // Diamante desenhado por código (azul/ciano), sem depender de emoji.
-  diamante(ctx, x, y, r) { desenharDiamante(ctx, this.h.estilo, x, y, r * 2); }
+  // ------------------------------------------------------------ peças comuns
+  diamante(ctx, x, y, r) { desenharDiamante(ctx, this.e, x, y, r * 2); }
 
   // "◆ 340" com o diamante desenhado; alinhamento 'left', 'right' ou 'center'.
   // Devolve o centro do ícone (o HUD usa para o "+N" voar até ele).
   saldo(ctx, valor, x, y, tam, alinhamento) {
     const h = this.h;
-    ctx.font = fonteCss(h.estilo, tam, tam >= h.estilo.fonte.tamanhos.subtitulo);
+    ctx.font = fonteCss(this.e, tam, tam >= this.e.fonte.tamanhos.subtitulo);
     const s = String(valor);
     const w = ctx.measureText(s).width, r = tam * 0.45, esp = tam * 0.28;
     const total = r * 2 + esp + w;
     const x0 = alinhamento === 'right' ? x - total : (alinhamento === 'center' ? x - total / 2 : x);
     this.diamante(ctx, x0 + r, y, r);
-    h.escrever(ctx, s, x0 + r * 2 + esp, y, tam, 'left', h.estilo.ui.diamante.claro);
+    h.escrever(ctx, s, x0 + r * 2 + esp, y, tam, 'left', this.e.ui.diamante.claro);
     this.centroIcone.x = x0 + r; this.centroIcone.y = y;
     return this.centroIcone;
   }
 
-  opcaoLista(ctx, texto, y, sel, tam, cor) {
-    const c = sel ? this.cores.destaque : (cor || this.cores.texto);
-    if (sel) {
-      ctx.fillStyle = 'rgba(255,224,102,0.14)';
-      ctx.fillRect(W / 2 - 560, y - 52, 1120, 104);
-      this.h.escrever(ctx, '▶', W / 2 - 520, y, 54, 'center', c);
-    }
-    this.h.escrever(ctx, texto, W / 2, y, tam || 66, 'center', c);
+  // Saldo guardado no canto superior direito, numa pílula escura.
+  saldoCanto(ctx, valor) {
+    const tam = 50;
+    ctx.font = fonteCss(this.e, tam, false);
+    const w = ctx.measureText(String(valor)).width + tam * 1.5 + 60;
+    caminhoRetanguloArredondado(ctx, W - 40 - w, 30, w, 84, 42);
+    ctx.fillStyle = this.e.ui.painelEscuro;
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = this.e.paleta.contorno;
+    ctx.stroke();
+    this.saldo(ctx, valor, W - 40 - w / 2, 72, tam, 'center');
   }
 
-  rodape(ctx, texto) {
-    this.h.escrever(ctx, texto, W / 2, H - 70, 34, 'center', '#cfe3ee');
+  // Véu marrom por cima do jogo (atrás dos menus).
+  veu(ctx, a) {
+    ctx.globalAlpha = a;
+    ctx.fillStyle = this.e.ui.cobrir;
+    ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = 1;
   }
 
+  titulo(ctx, s, y, tam, cor) {
+    texto(ctx, this.e, s, W / 2, y, tam, { cor: cor || this.e.ui.textoDestaque, titulo: true });
+  }
+
+  // Texto escuro sobre painel creme.
+  textoPainel(ctx, s, x, y, tam, alinhamento, cor) {
+    texto(ctx, this.e, s, x, y, tam, { cor: cor || this.e.ui.textoEscuro, contorno: this.e.ui.painel, alinhamento });
+  }
+
+  // Faixa escura de ajuda no pé da tela.
+  rodape(ctx, s) {
+    const tam = 32;
+    ctx.font = fonteCss(this.e, tam, false);
+    const w = Math.min(W - 80, ctx.measureText(s).width + 80);
+    caminhoRetanguloArredondado(ctx, W / 2 - w / 2, H - 92, w, 62, 31);
+    ctx.fillStyle = this.e.ui.painelEscuro;
+    ctx.fill();
+    texto(ctx, this.e, s, W / 2, H - 61, tam, { cor: this.e.ui.texto });
+  }
+
+  // Aviso curto numa pílula amarela.
+  aviso(ctx, s, y) {
+    const tam = 46;
+    ctx.font = fonteCss(this.e, tam, true);
+    const w = ctx.measureText(s).width + 100;
+    painel(ctx, this.e, W / 2 - w / 2, y - 50, w, 100, { cor: this.e.ui.botaoClaro, raio: 50 });
+    this.textoPainel(ctx, s, W / 2, y, tam, 'center');
+  }
+
+  // ------------------------------------------------------------ menu principal
   menuPrincipal(ctx, p) {
-    const h = this.h, t = this.t, m = p.menus;
-    h.cobrir(ctx, 0.62);
-    h.escrever(ctx, t.titulo, W / 2, 140, 130, 'center', this.cores.destaque);
-    h.escrever(ctx, t.menuPrincipalSub, W / 2, 235, 44, 'center');
-    if (p.progresso) this.saldo(ctx, p.progresso.diamantes, W - 60, 70, 56, 'right');
+    const t = this.t, m = p.menus;
+    this.veu(ctx, 0.35);
+    this.titulo(ctx, t.titulo, 175, 150);
+    texto(ctx, this.e, t.menuPrincipalSub, W / 2, 285, 48, { cor: this.e.ui.texto });
+    if (p.progresso) this.saldoCanto(ctx, p.progresso.diamantes);
     const nomes = { fases: t.menuJogarFases, semFim: t.menuSemFim, opcoes: t.menuOpcoes, apagar: t.menuApagar };
     for (let i = 0; i < ITENS_PRINCIPAL.length; i++) {
-      const item = ITENS_PRINCIPAL[i];
-      this.opcaoLista(ctx, nomes[item], 400 + i * 130, i === m.principal, 70, item === 'apagar' ? '#ffb3a8' : null);
+      const item = ITENS_PRINCIPAL[i], foco = i === m.principal;
+      botao(ctx, this.e, nomes[item], W / 2, 450 + i * 135, 780, 108, {
+        foco, tempo: p.tempo, cor: item === 'apagar' ? (foco ? '#f7b3a1' : '#e99a85') : null
+      });
     }
     this.rodape(ctx, t.ajudaMenuPrincipal);
-    h.avisoProgresso(ctx, p);
+    this.h.avisoProgresso(ctx, p);
   }
 
-  selecaoFase(ctx, p) {
-    const h = this.h, t = this.t, m = p.menus, pr = p.progresso;
-    const ordem = p.f.ordemFases;
-    h.cobrir(ctx, 0.7);
-    h.escrever(ctx, t.escolhaFase, W / 2, 110, 96, 'center', this.cores.destaque);
-    if (pr) this.saldo(ctx, pr.diamantes, W - 60, 70, 56, 'right');
-    // Até 3 cards por vez; com mais fases, a janela acompanha a escolha.
-    const porTela = 3, cw = 540, ch = 600, gap = 50;
-    const ini = Math.max(0, Math.min(m.fase - 1, ordem.length - porTela));
-    const fim = Math.min(ordem.length, ini + porTela);
-    const n = fim - ini, x0 = W / 2 - (n * cw + (n - 1) * gap) / 2;
-    for (let i = ini; i < fim; i++) {
-      const fase = p.f.fases[ordem[i]];
-      const x = x0 + (i - ini) * (cw + gap), y = 200;
-      const sel = i === m.fase;
-      const liberada = !pr || pr.liberada(fase.id);
-      const reg = pr ? pr.registro(fase.id) : null;
-      const concluida = !!(reg && reg.concluida);
-      ctx.fillStyle = liberada ? 'rgba(10,30,40,0.85)' : 'rgba(20,20,20,0.85)';
-      ctx.fillRect(x, y, cw, ch);
-      const mapa = p.f.mapas[fase.mapa];
-      // faixa com as cores do mapa
-      const g = ctx.createLinearGradient(0, y, 0, y + 150);
-      g.addColorStop(0, mapa.cores.ceuTopo); g.addColorStop(1, mapa.cores.ceuBase);
-      ctx.fillStyle = g;
-      ctx.fillRect(x, y, cw, 150);
-      ctx.fillStyle = mapa.chao.camadas[0].cor;
-      ctx.fillRect(x, y + 120, cw, 30);
-      ctx.fillStyle = mapa.chao.grama.cor;
-      ctx.fillRect(x, y + 114, cw, 8);
-      ctx.lineWidth = sel ? 10 : 4;
-      ctx.strokeStyle = sel ? this.cores.destaque : (concluida ? this.cores.vitoria : 'rgba(255,255,255,0.3)');
-      ctx.strokeRect(x, y, cw, ch);
-      const cx = x + cw / 2;
-      h.escrever(ctx, h.texto('numFase' + i, t.faseNumero, { n: i + 1 }, i), cx, y + 60, 54, 'center');
-      h.escrever(ctx, fase.nome, cx, y + 210, fase.nome.length > 16 ? 44 : 52, 'center', liberada ? this.cores.destaque : '#9aa5ad');
-      if (!liberada) {
-        h.escrever(ctx, '🔒 ' + t.faseBloqueada, cx, y + 330, 50, 'center', '#ff9a8a');
-        h.escrever(ctx, t.faseBloqueadaDica, cx, y + 400, 30, 'center', '#cfe3ee');
-      } else {
-        h.escrever(ctx, concluida ? '✓ ' + t.faseConcluida : t.faseLiberada, cx, y + 290, 46, 'center',
-          concluida ? this.cores.vitoria : this.cores.texto);
-        const est = reg ? reg.estrelas : 0;
-        h.escrever(ctx, '★'.repeat(est) + '☆'.repeat(3 - est), cx, y + 360, 60, 'center', est ? '#ffd54a' : '#7d8a93');
-        const rec = reg && reg.melhorPontos ? reg.melhorPontos : 0;
-        h.escrever(ctx, rec ? h.texto('rec' + i, t.melhorPontuacao, { n: rec }, rec) : t.semRecorde, cx, y + 430, 34, 'center');
-        const chefe = fase.ondas.length && fase.ondas[fase.ondas.length - 1].chefe;
-        if (chefe) h.escrever(ctx, h.texto('ch' + i, t.faseChefe, { nome: p.f.chefes[chefe].nome }, chefe), cx, y + 490, 32, 'center', '#ffb3a8');
-        if (fase.recompensa && fase.recompensa.diamantes) {
-          h.escrever(ctx, t.faseRecompensa, cx - 40, y + 550, 32, 'center');
-          this.saldo(ctx, fase.recompensa.diamantes, cx + 120, y + 550, 34, 'center');
+  // ------------------------------------------------------------ mapa de fases
+  // Ilustração do mapa, desenhada uma vez num canvas fora da tela
+  // (espera as imagens chegarem; até lá, só o céu).
+  ilustracaoMapa(p) {
+    if (this.mapaPronto) return this.mapaPronto;
+    const mf = p.f.mapaFases, cen = p.f.cenarios[mf.cenario];
+    const ims = { montanhas: imagem(cen.camadas.montanhas.arquivo), campos: imagem(cen.camadas.campos.arquivo) };
+    for (const d of mf.decoracao) ims[d.objeto] = imagem(cen.objetos[d.objeto].arquivo);
+    for (const k in ims) if (!ims[k].pronta && !ims[k].erro) return null;
+    const e = this.e, f = mf.fundo, L = mf.largura;
+    this.mapaPronto = preRenderizar(L, H, (g) => {
+      g.fillStyle = e.paleta.ceuTopo;
+      g.fillRect(0, 0, L, H);
+      g.imageSmoothingQuality = 'high';
+      const faixa = (im, info, cfg) => {
+        if (!im.pronta) return;
+        const w = info.largura * cfg.escala, hh = info.altura * cfg.escala;
+        for (let x = 0; x < L; x += w) g.drawImage(im.img, Math.round(x), cfg.topo, Math.ceil(w) + 1, hh);
+      };
+      faixa(ims.montanhas, cen.camadas.montanhas, f.montanhas);
+      faixa(ims.campos, cen.camadas.campos, f.campos);
+      // morros por código, com contorno marrom
+      f.morros.forEach((m, i) => {
+        g.beginPath();
+        g.moveTo(-10, H + 10);
+        for (let x = -10; x <= L + 10; x += 10) {
+          const y = m.y + Math.sin(x / m.onda + i * 1.7) * m.amplitude + Math.sin(x / (m.onda * 0.37) + i) * m.amplitude * 0.3;
+          g.lineTo(x, y);
         }
-      }
-    }
-    if (ini > 0) h.escrever(ctx, '◀', 60, 200 + ch / 2, 80, 'center', this.cores.destaque);
-    if (fim < ordem.length) h.escrever(ctx, '▶', W - 60, 200 + ch / 2, 80, 'center', this.cores.destaque);
-    this.rodape(ctx, t.ajudaFases);
-    h.avisoProgresso(ctx, p);
+        g.lineTo(L + 10, H + 10);
+        g.closePath();
+        g.fillStyle = m.cor;
+        g.fill();
+        g.lineWidth = 5;
+        g.lineJoin = 'round';
+        g.strokeStyle = e.paleta.contorno;
+        g.stroke();
+      });
+      // objetos da folha, de trás (y menor) para a frente
+      [...mf.decoracao].sort((a, b) => a.y - b.y).forEach((d) => {
+        const im = ims[d.objeto], info = cen.objetos[d.objeto];
+        if (!im.pronta) return;
+        const w = info.largura * d.escala, hh = info.altura * d.escala;
+        g.drawImage(im.img, d.x - info.peX * w, d.y - hh, w, hh);
+      });
+    });
+    return this.mapaPronto;
   }
 
+  mapaFases(ctx, p) {
+    const t = this.t, m = p.menus, pr = p.progresso, e = this.e;
+    const mf = p.f.mapaFases, ordem = p.f.ordemFases;
+    const sel = Math.max(0, Math.min(m.fase, ordem.length - 1));
+    const pos = (i) => mf.marcadores[ordem[i]];
+    // rolagem: acompanha a fase escolhida, sem passar das bordas
+    const alvo = Math.max(0, Math.min(mf.largura - W, pos(sel).x - W / 2));
+    this.rolagem = this.rolagem === null ? alvo : this.rolagem + (alvo - this.rolagem) * 0.18;
+    const ox = -Math.round(this.rolagem);
+
+    const ilu = this.ilustracaoMapa(p);
+    if (ilu) ctx.drawImage(ilu, ox, 0);
+    else { ctx.fillStyle = e.paleta.ceuTopo; ctx.fillRect(0, 0, W, H); }
+
+    // caminho tracejado: de cada marcador ao próximo (apagado se o próximo está bloqueado)
+    const cm = mf.caminho;
+    ctx.lineCap = 'round';
+    for (let i = 0; i + 1 < ordem.length; i++) {
+      const a = pos(i), b = pos(i + 1);
+      const liberado = !pr || pr.liberada(ordem[i + 1]);
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 + cm.curva * (i % 2 ? -1 : 1);
+      const tracar = () => { ctx.beginPath(); ctx.moveTo(a.x + ox, a.y); ctx.quadraticCurveTo(mx + ox, my, b.x + ox, b.y); };
+      ctx.setLineDash([cm.traco, cm.espaco]);
+      tracar();
+      ctx.lineWidth = cm.largura + 10;
+      ctx.strokeStyle = e.paleta.contorno;
+      ctx.stroke();
+      tracar();
+      ctx.lineWidth = cm.largura;
+      ctx.strokeStyle = liberado ? cm.cor : cm.corBloqueado;
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    // marcadores
+    for (let i = 0; i < ordem.length; i++) {
+      const x = pos(i).x + ox;
+      if (x > -200 && x < W + 200) this.marcador(ctx, p, i, x, pos(i).y, i === sel);
+    }
+
+    // cabeçalho, setas de rolagem e painel da fase escolhida
+    const tam = 64;
+    ctx.font = fonteCss(e, tam, true);
+    const tw = ctx.measureText(t.escolhaFase).width + 90;
+    painel(ctx, e, 40, 30, tw, 96, { cor: e.ui.botao, sombra: e.ui.botaoSombra, raio: 48 });
+    texto(ctx, e, t.escolhaFase, 40 + tw / 2, 76, tam, { titulo: true });
+    if (pr) this.saldoCanto(ctx, pr.diamantes);
+    if (this.rolagem > 4) texto(ctx, e, '◀', 50, 600, 80, { cor: e.ui.textoDestaque });
+    if (this.rolagem < mf.largura - W - 4) texto(ctx, e, '▶', W - 50, 600, 80, { cor: e.ui.textoDestaque });
+    this.infoFase(ctx, p, sel);
+    this.rodape(ctx, t.ajudaFases);
+    this.h.avisoProgresso(ctx, p);
+  }
+
+  // Marcador redondo: bloqueada (cadeado), liberada (amarelo) ou concluída
+  // (verde, com estrelas). Fase com chefe: maior e com coroa.
+  marcador(ctx, p, i, x, y, foco) {
+    const e = this.e, mf = p.f.mapaFases, pr = p.progresso, t = this.t;
+    const id = p.f.ordemFases[i], fase = p.f.fases[id];
+    const liberada = !pr || pr.liberada(id), reg = pr ? pr.registro(id) : null;
+    const concluida = !!(reg && reg.concluida);
+    const chefe = fase.ondas.length && fase.ondas[fase.ondas.length - 1].chefe;
+    let r = mf.raioMarcador * (chefe ? 1.12 : 1);
+    if (foco) {
+      r *= 1.1 + 0.03 * Math.sin(p.tempo * 6);
+      caminhoCirculo(ctx, x, y, r + 20); ctx.fillStyle = e.ui.focoBrilho; ctx.fill();
+      caminhoCirculo(ctx, x, y, r + 11); ctx.fillStyle = e.ui.foco; ctx.fill();
+    }
+    const cor = !liberada ? mf.cores.bloqueada : (concluida ? mf.cores.concluida : mf.cores.liberada);
+    forma(ctx, () => caminhoCirculo(ctx, x, y, r), {
+      cor, sombra: 'rgba(78,48,32,0.35)', deslocamento: r * 0.16,
+      contorno: e.paleta.contorno, espessura: espessuraContorno(e, r * 2)
+    });
+    if (liberada) texto(ctx, e, String(i + 1), x, y + 2, r * 1.05, { titulo: true });
+    else this.cadeado(ctx, x, y, r * 0.5);
+    if (chefe) this.coroa(ctx, x, y - r - 4, r * 0.5, mf.cores.chefe);
+    if (concluida) {
+      const n = reg.estrelas || 0;
+      for (let k = 0; k < 3; k++) estrela(ctx, e, x + (k - 1) * r * 0.72, y + r + 14 + (k === 1 ? 8 : 0), r * 0.32, k < n);
+    }
+    const ny = y + r + (concluida ? 70 : 38);
+    texto(ctx, e, this.h.texto('mNum' + i, t.faseNumero, { n: i + 1 }, i), x, ny, 32, { cor: liberada ? e.ui.texto : e.ui.textoApagado });
+  }
+
+  cadeado(ctx, x, y, s) {
+    const e = this.e;
+    ctx.beginPath();
+    ctx.arc(x, y - s * 0.3, s * 0.5, Math.PI, 0);
+    ctx.lineWidth = s * 0.3;
+    ctx.strokeStyle = e.paleta.contorno;
+    ctx.stroke();
+    forma(ctx, () => caminhoRetanguloArredondado(ctx, x - s * 0.8, y - s * 0.35, s * 1.6, s * 1.2, s * 0.25), {
+      cor: '#8e8070', contorno: e.paleta.contorno, espessura: 4
+    });
+    caminhoCirculo(ctx, x, y + s * 0.2, s * 0.18);
+    ctx.fillStyle = e.paleta.contorno;
+    ctx.fill();
+  }
+
+  coroa(ctx, x, y, s, cor) {
+    const e = this.e;
+    const pts = [x - s, y, x - s, y - s * 0.8, x - s * 0.5, y - s * 0.35, x, y - s, x + s * 0.5, y - s * 0.35, x + s, y - s * 0.8, x + s, y];
+    forma(ctx, () => {
+      ctx.beginPath(); ctx.moveTo(pts[0], pts[1]);
+      for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
+      ctx.closePath();
+    }, { cor, sombra: '#93331f', deslocamento: s * 0.15, contorno: e.paleta.contorno, espessura: 4 });
+  }
+
+  // Painel embaixo com os detalhes da fase escolhida.
+  infoFase(ctx, p, i) {
+    const e = this.e, t = this.t, h = this.h, pr = p.progresso;
+    const id = p.f.ordemFases[i], fase = p.f.fases[id];
+    const liberada = !pr || pr.liberada(id), reg = pr ? pr.registro(id) : null;
+    const w = 1300, x = W / 2 - w / 2, y = 852, hh = 124;
+    painel(ctx, e, x, y, w, hh, { raio: 40 });
+    const nome = h.texto('infoNome' + i, '{f}  •  {nome}', { f: h.texto('mNum' + i, t.faseNumero, { n: i + 1 }, i), nome: fase.nome }, id);
+    this.textoPainel(ctx, nome, x + 44, y + 42, 46, 'left');
+    let linha;
+    if (!liberada) linha = t.faseBloqueadaDica;
+    else {
+      const rec = reg && reg.melhorPontos ? h.texto('rec' + i, t.melhorPontuacao, { n: reg.melhorPontos }, reg.melhorPontos) : t.semRecorde;
+      const chefe = fase.ondas.length && fase.ondas[fase.ondas.length - 1].chefe;
+      linha = chefe ? h.texto('lin' + i, '{r}  •  {c}', { r: rec, c: h.texto('ch' + i, t.faseChefe, { nome: p.f.chefes[chefe].nome }, chefe) }, rec) : rec;
+    }
+    this.textoPainel(ctx, linha, x + 44, y + 92, 32, 'left', liberada ? null : e.ui.perigo);
+    if (liberada && fase.recompensa && fase.recompensa.diamantes) {
+      this.textoPainel(ctx, t.faseRecompensa, x + w - 190, y + 62, 34, 'right');
+      this.saldo(ctx, fase.recompensa.diamantes, x + w - 170, y + 62, 46, 'left');
+    }
+  }
+
+  // ------------------------------------------------------------ opções
   opcoes(ctx, p) {
-    const h = this.h, t = this.t, m = p.menus;
-    h.cobrir(ctx, 0.7);
-    h.escrever(ctx, t.menuOpcoes, W / 2, 160, 110, 'center', this.cores.destaque);
+    const t = this.t, m = p.menus;
+    this.veu(ctx, 0.45);
+    this.titulo(ctx, t.menuOpcoes, 170, 120);
+    painel(ctx, this.e, W / 2 - 720, 290, 1440, 540, {});
     const nomes = { musica: t.menuMusica, efeitos: t.menuEfeitos, voltar: t.voltar };
     for (let i = 0; i < ITENS_OPCOES.length; i++) {
-      const item = ITENS_OPCOES[i], y = 380 + i * 140, sel = i === m.opcoes;
-      if (item === 'voltar') this.opcaoLista(ctx, nomes[item], y, sel, 64);
-      else h.linhaVolume(ctx, p, item, nomes[item], y, sel);
+      const item = ITENS_OPCOES[i], y = 400 + i * 160, sel = i === m.opcoes;
+      if (item === 'voltar') botao(ctx, this.e, nomes[item], W / 2, y, 520, 104, { foco: sel, tempo: p.tempo });
+      else this.h.linhaVolume(ctx, p, item, nomes[item], y, sel);
     }
     this.rodape(ctx, t.ajudaOpcoes);
   }
 
+  // ------------------------------------------------------------ apagar progresso
   apagar(ctx, p) {
-    const h = this.h, t = this.t, a = p.menus.apagar;
-    h.cobrir(ctx, 0.8);
+    const t = this.t, a = p.menus.apagar, e = this.e;
+    this.veu(ctx, 0.6);
     const titulo = a.etapa === 1 ? t.apagarPergunta1 : t.apagarPergunta2;
     const detalhe = a.etapa === 1 ? t.apagarDetalhe1 : t.apagarDetalhe2;
-    h.escrever(ctx, titulo, W / 2, 330, 80, 'center', this.cores.derrota);
-    h.escrever(ctx, detalhe, W / 2, 440, 44, 'center');
+    painel(ctx, e, W / 2 - 760, 230, 1520, 560, {});
+    texto(ctx, e, titulo, W / 2, 340, 84, { cor: e.ui.perigo, titulo: true });
+    this.textoPainel(ctx, detalhe, W / 2, 450, 42, 'center');
     const ops = a.etapa === 1 ? [t.nao, t.simApagar] : [t.cancelar, t.apagarTudo];
     for (let i = 0; i < 2; i++) {
-      const sel = (i === 1) === a.sim;
-      const x = W / 2 + (i === 0 ? -330 : 330), y = 640;
-      ctx.fillStyle = sel ? (i === 1 ? 'rgba(255,90,79,0.35)' : 'rgba(255,224,102,0.2)') : 'rgba(0,0,0,0.5)';
-      ctx.fillRect(x - 280, y - 70, 560, 140);
-      ctx.lineWidth = sel ? 8 : 3;
-      ctx.strokeStyle = sel ? (i === 1 ? this.cores.derrota : this.cores.destaque) : 'rgba(255,255,255,0.3)';
-      ctx.strokeRect(x - 280, y - 70, 560, 140);
-      h.escrever(ctx, ops[i], x, y, 58, 'center', sel ? this.cores.texto : '#b8c4cc');
+      const foco = (i === 1) === a.sim;
+      botao(ctx, e, ops[i], W / 2 + (i === 0 ? -340 : 340), 640, 560, 120, {
+        foco, tempo: p.tempo, cor: i === 1 ? (foco ? '#f7866d' : '#e0533a') : null
+      });
     }
     this.rodape(ctx, t.ajudaApagar);
   }
 
+  // ------------------------------------------------------------ resultado
   // Resultado no fim da partida (desenhado por cima do jogo).
   resultado(ctx, p) {
-    const h = this.h, t = this.t, r = p.resultado;
+    const h = this.h, t = this.t, r = p.resultado, e = this.e;
     if (!r) return;
     const k = Math.min(1, p.tempoFim * 1.2);
-    h.cobrir(ctx, 0.8 * k);
+    this.veu(ctx, 0.55 * k);
     ctx.globalAlpha = k;
-    const venceu = r.venceu;
-    h.escrever(ctx, venceu ? t.vitoria : t.fimDeJogo, W / 2, 150, 140, 'center', venceu ? this.cores.vitoria : this.cores.derrota);
+    const venceu = r.venceu, comEstrelas = venceu && p.fase;
+    painel(ctx, e, W / 2 - 720, 215, 1440, 590, {});
+    // faixa do título por cima do painel
+    painel(ctx, e, W / 2 - 520, 110, 1040, 160, {
+      cor: venceu ? e.ui.sucesso : e.ui.perigo, sombra: venceu ? '#467a28' : '#93331f', raio: 50
+    });
+    texto(ctx, e, venceu ? t.vitoria : t.fimDeJogo, W / 2, 186, 120, { titulo: true });
     const sub = p.fase ? h.texto('resFase', t.resultadoFase, { nome: p.fase.nome }, p.fase.id)
       : h.texto('resSemFim', t.resultadoSemFim, { n: p.ondas.numero }, p.ondas.numero);
-    h.escrever(ctx, sub, W / 2, 255, 50, 'center');
-    if (venceu && p.fase) h.escrever(ctx, '★'.repeat(r.estrelas) + '☆'.repeat(3 - r.estrelas), W / 2, 345, 84, 'center', '#ffd54a');
-    let y = venceu && p.fase ? 450 : 380;
-    h.escrever(ctx, h.texto('resPts', t.resultadoPontos, { n: r.pontos }, r.pontos), W / 2, y, 60, 'center');
-    if (r.recorde) h.escrever(ctx, t.novoRecorde, W / 2 + 430, y, 40, 'left', this.cores.destaque);
+    this.textoPainel(ctx, sub, W / 2, 315, 44, 'center');
+    let y = 315;
+    if (comEstrelas) {
+      // estrelas aparecem uma a uma
+      for (let i = 0; i < 3; i++) {
+        const u = Math.max(0, Math.min(1, (p.tempoFim - 0.4 - i * 0.25) * 4));
+        const s = 54 * (u < 1 ? 0.6 + u * 0.6 : 1);
+        estrela(ctx, e, W / 2 + (i - 1) * 150, 410 - (i === 1 ? 14 : 0), s, i < r.estrelas && u > 0.5);
+      }
+      y = 410;
+    }
+    y += 105;
+    this.textoPainel(ctx, h.texto('resPts', t.resultadoPontos, { n: r.pontos }, r.pontos), W / 2, y, 64, 'center');
+    if (r.recorde) {
+      ctx.save(); ctx.translate(W / 2 + 480, y - 10); ctx.rotate(-0.12);
+      painel(ctx, e, -160, -38, 320, 76, { cor: e.ui.textoDestaque, raio: 38 });
+      this.textoPainel(ctx, t.novoRecorde, 0, 0, 34, 'center');
+      ctx.restore();
+    }
     y += 85;
-    h.escrever(ctx, t.resultadoDiamantes, W / 2 - 60, y, 56, 'right');
-    this.saldo(ctx, '+' + r.diamantes, W / 2 - 30, y, 56, 'left');
-    if (r.bonus) h.escrever(ctx, h.texto('resBonus', t.resultadoBonus, { n: r.bonus }, r.bonus), W / 2 + 250, y, 36, 'left', '#cfe3ee');
-    y += 75;
-    h.escrever(ctx, t.resultadoSaldo, W / 2 - 60, y, 42, 'right', '#cfe3ee');
-    this.saldo(ctx, r.saldo, W / 2 - 30, y, 42, 'left');
+    this.textoPainel(ctx, t.resultadoDiamantes, W / 2 - 40, y, 48, 'right');
+    this.saldo(ctx, '+' + r.diamantes, W / 2 - 10, y, 54, 'left');
+    if (r.bonus) this.textoPainel(ctx, h.texto('resBonus', t.resultadoBonus, { n: r.bonus }, r.bonus), W / 2 + 230, y, 32, 'left');
+    y += 70;
+    this.textoPainel(ctx, t.resultadoSaldo, W / 2 - 40, y, 38, 'right');
+    this.saldo(ctx, r.saldo, W / 2 - 10, y, 42, 'left');
     if (r.novaLiberada) {
-      y += 80;
-      ctx.globalAlpha = k * (0.7 + 0.3 * Math.sin(p.tempo * 5));
-      h.escrever(ctx, h.texto('resLib', t.faseNovaLiberada, { nome: p.f.fases[r.novaLiberada].nome }, r.novaLiberada),
-        W / 2, y, 54, 'center', this.cores.destaque);
+      ctx.globalAlpha = k * (0.75 + 0.25 * Math.sin(p.tempo * 5));
+      this.aviso(ctx, h.texto('resLib', t.faseNovaLiberada, { nome: p.f.fases[r.novaLiberada].nome }, r.novaLiberada), 742);
       ctx.globalAlpha = k;
     }
     // Botões (aparecem depois de um instante, para ninguém pular sem querer).
     if (p.tempoFim > p.f.ajustes.hud.tempoAntesResultado) {
       const nomes = { proxima: t.proximaFase, denovo: t.jogarDeNovo, menu: t.irMenu };
-      const n = r.opcoes.length, bw = 480, gap = 40, x0 = W / 2 - (n * bw + (n - 1) * gap) / 2, by = 900;
+      const n = r.opcoes.length, bw = 500, gap = 50, x0 = W / 2 - (n * bw + (n - 1) * gap) / 2;
       for (let i = 0; i < n; i++) {
-        const sel = i === r.indice, x = x0 + i * (bw + gap);
-        ctx.fillStyle = sel ? 'rgba(255,224,102,0.22)' : 'rgba(0,0,0,0.55)';
-        ctx.fillRect(x, by - 60, bw, 120);
-        ctx.lineWidth = sel ? 8 : 3;
-        ctx.strokeStyle = sel ? this.cores.destaque : 'rgba(255,255,255,0.3)';
-        ctx.strokeRect(x, by - 60, bw, 120);
-        h.escrever(ctx, nomes[r.opcoes[i]], x + bw / 2, by, 50, 'center', sel ? this.cores.destaque : this.cores.texto);
+        botao(ctx, e, nomes[r.opcoes[i]], x0 + i * (bw + gap) + bw / 2, 950, bw, 112, { foco: i === r.indice, tempo: p.tempo });
       }
-      h.escrever(ctx, t.ajudaResultado, W / 2, H - 40, 30, 'center', '#cfe3ee');
     }
     ctx.globalAlpha = 1;
     h.avisoProgresso(ctx, p);

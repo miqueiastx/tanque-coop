@@ -92,6 +92,8 @@ export { default as estilo } from './estilo.js';
 // Imagens processadas por ferramentas/processar_cenario.py (tamanhos e pés)
 import cenarioCampos from './cenarios/campos.js';
 export const cenarios = porId([cenarioCampos]);
+// Tela "Escolha a fase": posições dos marcadores e ilustração
+export { default as mapaFases } from './mapa-fases.js';
 
 export const partida = {
   tanque: 'tatu',            // ficha de data/veiculos/ do Jogador 1

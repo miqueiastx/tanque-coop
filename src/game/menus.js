@@ -49,8 +49,13 @@ export class Menus {
       }
       case 'fases': {
         const ordem = p.f.ordemFases;
-        this.fase = navegar(this.fase, ordem.length, 'menuEsquerda', 'menuDireita');
-        this.fase = navegar(this.fase, ordem.length, 'menuCima', 'menuBaixo');
+        // O direcional segue o caminho do mapa: vai para o marcador vizinho
+        // (anterior ou próximo) que está na direção apertada.
+        const dir = ap('menuEsquerda') ? [-1, 0] : ap('menuDireita') ? [1, 0] : ap('menuCima') ? [0, -1] : ap('menuBaixo') ? [0, 1] : null;
+        if (dir) {
+          const novo = this.vizinhoNoCaminho(p, dir);
+          if (novo !== this.fase) { this.fase = novo; s.interface('menuNavegar'); }
+        }
         if (ap('sair')) { p.estado = 'menu'; s.interface('menuConfirmar'); return; }
         if (!ap('confirmar')) return;
         const id = ordem[this.fase];
@@ -85,6 +90,21 @@ export class Menus {
         this.avisar(t.progressoApagado);
       }
     }
+  }
+
+  vizinhoNoCaminho(p, dir) {
+    const ordem = p.f.ordemFases, mk = p.f.mapaFases.marcadores, i = this.fase, a = mk[ordem[i]];
+    let melhor = i, nota = 0.25;
+    for (const j of [i - 1, i + 1]) {
+      if (j < 0 || j >= ordem.length) continue;
+      const b = mk[ordem[j]], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
+      const n = (dx * dir[0] + dy * dir[1]) / d;
+      if (n > nota) { nota = n; melhor = j; }
+    }
+    if (melhor !== i) return melhor;
+    // nenhum vizinho naquela direção: direita/baixo = próxima, esquerda/cima = anterior
+    const passo = dir[0] + dir[1] > 0 ? 1 : -1;
+    return Math.max(0, Math.min(ordem.length - 1, i + passo));
   }
 
   // Fase sugerida ao abrir a seleção: a primeira liberada e ainda não concluída.
