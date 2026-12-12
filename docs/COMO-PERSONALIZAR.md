@@ -69,10 +69,11 @@ export default {
   canhao: {
     arma: 'canhao-inimigo',                // usa uma arma que já existe
     anguloMin: 0, anguloMax: 60, anguloInicial: 30,
-    velocidadeGiro: 40, comprimento: 1.5, espessura: 0.3,
+    velocidadeGiro: 40, expoenteGiro: 1.5, comprimento: 1.5, espessura: 0.3,
     multiplicadorDano: 1.3
   },
-  desvirar: { tempoParado: 3, penalidadeVida: 0, alturaReposicao: 2 },
+  desvirar: { anguloLimite: 75, tempoConfirmar: 1, tempoSegurar: 1, tempoAutomatico: 3,
+              penalidadeVida: 0, alturaReposicao: 2 },
 
   ia: {
     distanciaPreferida: 20, distanciaMinima: 10, alcance: 35,
@@ -113,14 +114,29 @@ Pronto. Salve e aperte F5.
 - **vida** — quanto dano aguenta.
 - **chassi** — `largura`/`altura` do casco; `densidade` deixa mais pesado (mais estável, mais lento nas
   subidas); `chanfro` corta os cantos de cima; `amortecimentoGiro` evita que ele gire demais no ar.
+  `centroMassa: { x, y }` (opcional, em metros a partir do centro do casco) muda o ponto de equilíbrio:
+  mais para trás (`x` negativo) e mais alto (`y` positivo) faz o tanque **empinar** nas arrancadas e
+  subidas. É bem sensível: o Tatu usa `{ x: -0.25, y: 0.2 }`; com `y: 0.3` ele já capota sozinho.
 - **torre** — onde fica o pivô do canhão (`x` para frente, `y` para cima) e o tamanho da cúpula.
 - **rodas** — `posicoesX` é a lista de rodas (quantas quiser); `atrito` é a aderência; `suspensaoHz` é a
   dureza da mola; `amortecimento` de 0 (pula muito) a 1 (sem pular).
 - **motor** — `velocidade` é o giro das rodas (velocidade máxima ≈ velocidade × raio da roda, em m/s);
   `torque` é a força.
 - **canhao** — `arma` aponta para uma ficha de `data/armas/`; `anguloMin`/`anguloMax` limitam a mira
-  (0 = reto para frente, 90 = para cima); `multiplicadorDano` deixa a mesma arma mais forte só neste veículo.
-- **desvirar** — tempo capotado até poder desvirar e quanta vida isso custa.
+  (0 = reto para frente, 90 = para cima, negativo = para baixo, útil para atirar morro abaixo);
+  `multiplicadorDano` deixa a mesma arma mais forte só neste veículo.
+  O analógico direito **gira** o cano como uma alavanca e, ao soltar, a mira fica onde está:
+  `velocidadeGiro` é quantos graus por segundo com o analógico todo empurrado; `expoenteGiro` deixa o
+  começo do analógico mais delicado (opcional; 1 = linear, o padrão; 2 = bem fino no começo). Bloco opcional
+  `linhaMira: { comprimento, pontos, tamanho, cor, corContorno }` desenha o pontilhado curto da mira
+  (só no tanque do jogador; sem o bloco, não desenha).
+- **desvirar** — quando o veículo conta como capotado e como ele volta:
+  - `anguloLimite`: inclinação (graus) a partir da qual está capotado (75 = quase de lado);
+  - `tempoConfirmar`: segundos seguidos capotado até aparecer "Segure Y para desvirar" (evita avisos em
+    sacudidas rápidas);
+  - `tempoSegurar`: segundos segurando Y para desvirar (a barra de progresso enche nesse tempo);
+  - `tempoAutomatico`: segundos depois do aviso até desvirar sozinho;
+  - `penalidadeVida`: vida perdida ao desvirar; `alturaReposicao`: altura (m) em que ele é recolocado.
 - **ia** (só inimigos) — distância que ele tenta manter, alcance de tiro e `imprecisao` (erro de mira em
   graus: quanto maior, mais fácil para o jogador).
 - **aparencia** — cores no formato `'#rrggbb'`. Dica: pesquise "seletor de cores" no navegador.
@@ -237,14 +253,31 @@ curtas = chão esburacado (mais difícil de dirigir).
 ## Outras mudanças comuns
 
 - **Mais ou menos inimigos / ondas mais difíceis:** `data/modos/ondas.js`. Cada onda é uma linha com a lista
-  de inimigos. `aoTerminar: 'vitoria'` faz o jogo acabar com vitória depois da última onda; `'repetir'`
-  continua para sempre, cada vez mais forte.
+  de inimigos. Depois da última onda aparece **VITÓRIA!**. Com `modoSemFim: true` o jogo continua para
+  sempre repetindo a última onda, cada vez mais forte (`crescimentoPorRepeticao`).
+- **Mira do drone:** `data/suportes/beija-flor.js`, bloco `mira`:
+  - `velocidadeMaxima`: graus por segundo com o analógico todo empurrado;
+  - `expoente`: curva do analógico (1 = linear; maior = mais fino no começo, rápido no fim);
+  - `limiarAnalogico`: abaixo dessa inclinação (0 a 1) o analógico é ignorado (contra tremidas);
+  - `suavidade`: quão rápido o drone acompanha a mira (maior = mais seco; menor = mais suave);
+  - `assistencia: { forca, cone, alcance }`: puxa a mira de leve para o inimigo mais alinhado dentro do
+    `cone` (graus) e do `alcance` (m). `forca: 0` desliga;
+  - `reticula: { distancia, raio, espessura, cor, corContorno }`: o alvo desenhado na frente do drone.
+- **Interface (HUD):** `data/ajustes.js`, bloco `hud`:
+  - `vidaBaixa`: fração da vida (0.3 = 30%) abaixo da qual a barra fica vermelha e a borda da tela pulsa;
+  - `vinheta: { cor, intensidade, pulsosPorSegundo }`: a borda vermelha (`intensidade: 0` desliga);
+  - `barraTanque` / `barraInimigo`: tamanho e altura das barras de vida que flutuam sobre os veículos (a
+    dos inimigos só aparece depois de levarem dano);
+  - `painelDrone`: energia e ícones A/B/X que acompanham o drone;
+  - `cores`: todas as cores da interface, inclusive `dano` (a piscada do veículo ao levar dano).
+- **Tamanho do mapa:** `comprimento` na ficha do mapa. Os inimigos sempre surgem **à frente** do tanque;
+  perto do fim do mapa eles surgem no último trecho antes da parede.
 - **Habilidades do drone:** `data/suportes/beija-flor.js`, bloco `habilidades`. Custo, duração, recarga e o
   efeito (`danoRecebidoMult`, `danoCausadoMult`, `curaPorSegundo`). Para criar uma habilidade nova com outro
   nome, também é preciso dar um botão para ela em `data/controles.js` (`botoes`) e uma letra em `rotulos`.
 - **Trocar botões:** `data/controles.js`. Os números dos botões aparecem na página `teste-controle.html`.
 - **Jogo pesado no Xbox One:** em `data/ajustes.js`, baixe `escalaRender` para `0.75` e `limites.particulas`.
-- **Textos da tela:** `data/textos.js`.
+- **Textos da tela:** `data/textos.js` (inclusive a tela "Ative os controles do jogo" do Xbox).
 
 ## Se der errado
 

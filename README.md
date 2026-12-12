@@ -13,9 +13,20 @@ Feito para o navegador Edge do Xbox com 2 controles, e hospedado no GitHub Pages
 
 | | Controle | Teclado |
 |---|---|---|
-| **Jogador 1 — Tanque** (1º controle) | Analógico esq.: andar/ré • Analógico dir.: mirar • RT: atirar • Y: desvirar (capotado há 3 s) | A/D andar • setas mirar • Espaço atirar • R desvirar |
+| **Jogador 1 — Tanque** (1º controle) | Analógico esq.: andar/ré • Analógico dir. para cima/baixo: **gira** a mira (solto, ela fica) • RT: atirar • **segure** Y: desvirar quando capotado | A/D andar • setas cima/baixo giram a mira • Espaço atirar • segure R desvirar |
 | **Jogador 2 — Drone** (2º controle) | Qualquer analógico: mirar • RT: atirar • A: escudo • B: conserto • X: turbo | I/J/K/L mirar • U atirar • 1/2/3 habilidades |
 | **Geral** | Menu: pausa • View: tela cheia • A: começar / jogar de novo | Esc ou P pausa • F tela cheia • Enter começar |
+
+Capotado, o tanque mostra "Segure Y para desvirar"; se ninguém segurar, ele desvira sozinho depois de
+alguns segundos.
+
+### No Xbox: ative os controles do jogo
+
+O Edge do Xbox começa no modo "controles de navegação" (o analógico vira uma setinha e o jogo não recebe
+o controle). O jogo mostra uma tela explicando o passo a passo: leve a setinha até o **ícone de controle
+no canto superior direito**, aperte A e escolha **"Usar os controles do jogo"**, depois aperte qualquer
+botão. O Edge não guarda essa escolha: é preciso fazer isso toda vez que a página abre. Não segure o
+botão Menu durante o jogo (segurar Menu troca de modo; um toque rápido só pausa).
 
 Com só **1 controle**, o drone joga sozinho: mira no inimigo mais próximo e liga o escudo quando o tanque
 apanha muito. As teclas do Jogador 2 assumem o drone enquanto forem usadas.
@@ -41,7 +52,7 @@ data/                   FICHAS: todo o conteúdo e todos os números de balancea
   veiculos/ suportes/ armas/ mapas/ modos/
   index.js              registro central + escolha de tanque/drone/mapa/modo da partida
   controles.js          botão/tecla de cada ação
-  ajustes.js            câmera, desempenho, passo de física
+  ajustes.js            câmera, desempenho, passo de física, interface (HUD)
   textos.js             textos da tela
 vendor/planck/          Planck.js 1.5.1 (licença MIT, ver LICENSE.txt)
 docs/                   guia de personalização
