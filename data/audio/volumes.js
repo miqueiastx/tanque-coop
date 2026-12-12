@@ -1,0 +1,54 @@
+// ============================================================================
+// ÁUDIO — VOLUMES E MIXER
+// ----------------------------------------------------------------------------
+// Volumes padrão (o jogador muda no menu de pausa e o jogo lembra a escolha),
+// limites para não pesar no Xbox One e os sons da interface.
+// ============================================================================
+export default {
+  // Volumes padrão, de 0 (desligado) a 10. Usados na primeira vez ou se o
+  // navegador não deixar salvar a escolha do jogador.
+  musica: 6,
+  efeitos: 8,
+  master: 0.9,              // volume geral (0 a 1), antes do limitador
+  curvaVolume: 2,           // 1 = linear; 2 = os degraus do menu soam mais por igual ao ouvido
+
+  // Vozes = sons tocando ao mesmo tempo. Mais vozes = mais CPU.
+  // Cada efeito tocando conta 1 voz; cada nota da música conta 1 voz por camada
+  // do instrumento. Quando passa do limite, os sons mais antigos e menos
+  // importantes são cortados (efeitos) ou as notas são puladas (música).
+  maxVozes: 24,             // efeitos sonoros
+  maxVozesMusica: 22,       // música
+
+  // Compressor/limitador no fim de tudo: segura os picos (muitas explosões
+  // juntas) para o som não distorcer.
+  compressor: {
+    limiar: -14,            // dB a partir do qual começa a comprimir
+    joelho: 8,              // dB de transição suave
+    razao: 12,              // 12:1 = quase um limitador
+    ataque: 0.003,          // segundos para reagir
+    soltura: 0.25           // segundos para soltar
+  },
+
+  // Sons com posição no mapa (tiros e explosões dos inimigos).
+  posicional: {
+    distanciaInicio: 18,    // até esta distância (m) da câmera: volume cheio
+    distanciaFim: 70,       // a partir desta distância: volume mínimo
+    volumeMinimo: 0.2,      // fração do volume lá longe
+    estereo: 0.6            // 0 = mono; 1 = som totalmente para o lado do inimigo
+  },
+
+  // Latência pedida ao navegador: 'interactive' (resposta rápida) ou
+  // 'playback' (mais folga, menos CPU, mas o som atrasa um pouco).
+  latencia: 'interactive',
+
+  // Sons da interface: cada evento aponta para um id de data/audio/efeitos.js.
+  sonsInterface: {
+    entrouLobby: 'entrou_lobby',      // controle novo na tela inicial
+    comecar: 'comecar',               // começar partida
+    ondaCompleta: 'onda_completa',
+    vitoria: 'vitoria',
+    fimDeJogo: 'fim_de_jogo',
+    menuNavegar: 'menu_navegar',      // mover no menu de pausa / mudar volume
+    menuConfirmar: 'menu_confirmar'   // A no menu
+  }
+};

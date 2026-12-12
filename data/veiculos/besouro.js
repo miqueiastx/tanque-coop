@@ -6,6 +6,8 @@
 export default {
   id: 'besouro',
   nome: 'Besouro',
+  // Sons (ids de data/audio/efeitos.js). Inimigos não têm som de motor (economiza CPU).
+  sons: { destruido: 'explosao_inimigo', desvirar: 'desvirar' },
   vida: 80,
   pontos: 100,             // pontos ganhos ao destruir este inimigo
 

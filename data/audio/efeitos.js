@@ -1,0 +1,223 @@
+// ============================================================================
+// ÁUDIO — EFEITOS SONOROS (todos gerados por código, sem arquivos de áudio)
+// ----------------------------------------------------------------------------
+// Cada efeito tem um id (o nome antes dos dois-pontos). As fichas de armas,
+// veículos e do drone apontam para esses ids (ex.: sons: { tiro: 'canhao_pesado' }).
+//
+// Um efeito é feito de CAMADAS que tocam juntas. Cada camada é:
+//   tipo: 'onda'  -> um tom (onda: 'sine' suave, 'triangle' doce,
+//                    'square' de videogame, 'sawtooth' rasgado)
+//         'ruido' -> chiado (base de explosões, tiros, vento)
+//   freq: altura em Hz (100 grave, 440 = lá, 2000 agudo)
+//   freqFinal: se existir, a altura desliza até ela (tiro "piuu", explosão caindo)
+//   volume: 0 a 1
+//   atraso: segundos até esta camada começar (para fazer notas em sequência)
+//   ataque: segundos para chegar no volume máximo (0.002 = estalo; 0.2 = macio)
+//   duracao: segundos que o som leva para sumir depois do ataque
+//   filtro: { tipo, freq, freqFinal, q } deixa o som mais abafado ('lowpass'),
+//           mais fino ('highpass') ou só numa faixa ('bandpass'). q alto = mais ressonante.
+//
+// Regras do efeito inteiro:
+//   volume: volume geral do efeito (0 a 1)
+//   variacao: { tom: semitons, volume: fração } -> cada repetição soa um pouco
+//             diferente (evita o som "metralhadora de cópias iguais")
+//   intervaloMinimo: segundos mínimos entre duas repetições
+//   maxSimultaneos: quantas cópias podem soar juntas
+//   prioridade: 1 (pode ser cortado primeiro) a 3 (importante) quando faltam vozes
+//
+// Desempenho: quando o som é liberado, o jogo calcula cada efeito UMA vez e
+// guarda o resultado. Depois, tocar custa o mesmo com 1 ou 6 camadas (1 voz por
+// efeito). Camadas demais só deixam essa preparação inicial um pouco mais lenta.
+// ============================================================================
+export default {
+  // ---------------------------------------------------------------- tiros
+  canhao_pesado: {           // tiro do tanque do jogador: estouro grave e curto
+    volume: 0.9, prioridade: 3, intervaloMinimo: 0.05, maxSimultaneos: 2,
+    variacao: { tom: 1, volume: 0.08 },
+    camadas: [
+      { tipo: 'ruido', volume: 0.9, ataque: 0.002, duracao: 0.35, filtro: { tipo: 'lowpass', freq: 2600, freqFinal: 260, q: 0.8 } },
+      { tipo: 'onda', onda: 'sine', freq: 120, freqFinal: 42, volume: 1, ataque: 0.002, duracao: 0.3 },
+      { tipo: 'onda', onda: 'square', freq: 900, freqFinal: 300, volume: 0.15, ataque: 0.001, duracao: 0.04 }
+    ]
+  },
+  canhao_inimigo: {          // tiro dos tanques inimigos: parecido, mais seco e mais baixo
+    volume: 0.6, prioridade: 2, intervaloMinimo: 0.08, maxSimultaneos: 3,
+    variacao: { tom: 2, volume: 0.1 },
+    camadas: [
+      { tipo: 'ruido', volume: 0.8, ataque: 0.002, duracao: 0.28, filtro: { tipo: 'lowpass', freq: 1800, freqFinal: 300, q: 1.2 } },
+      { tipo: 'onda', onda: 'sine', freq: 150, freqFinal: 60, volume: 0.8, ataque: 0.002, duracao: 0.22 }
+    ]
+  },
+  metralhadora_leve: {       // tiro do drone: cadência alta, então curto, baixo e variado
+    // A arma atira a cada 0,12 s. intervaloMinimo 0.23 toca um tiro sim, um não:
+    // descansa o ouvido e gasta metade da CPU. 0.11 tocaria todo tiro.
+    volume: 0.3, prioridade: 1, intervaloMinimo: 0.23, maxSimultaneos: 2,
+    variacao: { tom: 1.5, volume: 0.25 },
+    camadas: [
+      { tipo: 'onda', onda: 'square', freq: 980, freqFinal: 420, volume: 0.45, ataque: 0.001, duracao: 0.05,
+        filtro: { tipo: 'lowpass', freq: 3000 } },
+      { tipo: 'ruido', volume: 0.6, ataque: 0.001, duracao: 0.035, filtro: { tipo: 'highpass', freq: 2500 } }
+    ]
+  },
+
+  // ---------------------------------------------------------------- explosões
+  impacto_bala: {            // bala do drone acertando: estalinho
+    volume: 0.3, prioridade: 1, intervaloMinimo: 0.25, maxSimultaneos: 2,
+    variacao: { tom: 3, volume: 0.2 },
+    camadas: [
+      { tipo: 'ruido', volume: 1, ataque: 0.001, duracao: 0.07, filtro: { tipo: 'bandpass', freq: 1400, q: 1.5 } }
+    ]
+  },
+  explosao: {                // projétil de canhão explodindo (do jogador ou inimigo)
+    volume: 0.85, prioridade: 2, intervaloMinimo: 0.03, maxSimultaneos: 5,
+    variacao: { tom: 3, volume: 0.15 },
+    camadas: [
+      { tipo: 'ruido', volume: 1, ataque: 0.003, duracao: 0.75, filtro: { tipo: 'lowpass', freq: 1600, freqFinal: 140, q: 0.9 } },
+      { tipo: 'onda', onda: 'sine', freq: 85, freqFinal: 32, volume: 0.9, ataque: 0.003, duracao: 0.55 }
+    ]
+  },
+  explosao_inimigo: {        // inimigo destruído: maior, com "lata amassando" metálica
+    volume: 0.95, prioridade: 3, intervaloMinimo: 0.05, maxSimultaneos: 3,
+    variacao: { tom: 2, volume: 0.1 },
+    camadas: [
+      { tipo: 'ruido', volume: 1, ataque: 0.004, duracao: 1.1, filtro: { tipo: 'lowpass', freq: 2200, freqFinal: 110, q: 0.7 } },
+      { tipo: 'onda', onda: 'sine', freq: 70, freqFinal: 28, volume: 1, ataque: 0.004, duracao: 0.8 },
+      { tipo: 'onda', onda: 'square', freq: 240, freqFinal: 70, volume: 0.25, ataque: 0.002, duracao: 0.35,
+        filtro: { tipo: 'bandpass', freq: 700, q: 4 } },
+      { tipo: 'ruido', volume: 0.5, atraso: 0.12, ataque: 0.01, duracao: 0.5, filtro: { tipo: 'bandpass', freq: 3200, freqFinal: 900, q: 2 } }
+    ]
+  },
+  explosao_jogador: {        // tanque do jogador destruído: a mais grave e longa
+    volume: 1, prioridade: 3, maxSimultaneos: 1,
+    camadas: [
+      { tipo: 'ruido', volume: 1, ataque: 0.005, duracao: 1.7, filtro: { tipo: 'lowpass', freq: 1500, freqFinal: 70, q: 0.7 } },
+      { tipo: 'onda', onda: 'sine', freq: 60, freqFinal: 22, volume: 1, ataque: 0.005, duracao: 1.3 },
+      { tipo: 'onda', onda: 'sawtooth', freq: 180, freqFinal: 40, volume: 0.2, ataque: 0.01, duracao: 0.9,
+        filtro: { tipo: 'lowpass', freq: 600 } }
+    ]
+  },
+
+  // ---------------------------------------------------------------- tanque
+  impacto_tanque: {          // tanque do jogador levando dano: "clang" metálico
+    volume: 0.6, prioridade: 2, intervaloMinimo: 0.12, maxSimultaneos: 2,
+    variacao: { tom: 1, volume: 0.1 },
+    camadas: [
+      { tipo: 'onda', onda: 'triangle', freq: 520, volume: 0.6, ataque: 0.001, duracao: 0.28 },
+      { tipo: 'onda', onda: 'triangle', freq: 787, volume: 0.4, ataque: 0.001, duracao: 0.2 },
+      { tipo: 'ruido', volume: 0.7, ataque: 0.001, duracao: 0.06, filtro: { tipo: 'highpass', freq: 1500 } }
+    ]
+  },
+  desvirar: {                // tanque desvirando: pulinho "boing" + baque
+    volume: 0.7, prioridade: 2, intervaloMinimo: 0.3,
+    camadas: [
+      { tipo: 'onda', onda: 'sine', freq: 190, freqFinal: 520, volume: 0.7, ataque: 0.005, duracao: 0.18 },
+      { tipo: 'ruido', volume: 0.6, atraso: 0.15, ataque: 0.002, duracao: 0.2, filtro: { tipo: 'lowpass', freq: 500 } }
+    ]
+  },
+  motor_tanque: {            // SOM CONTÍNUO: acompanha a velocidade do tanque
+    continuo: true,
+    volume: 0.5,             // volume geral do motor
+    suavidade: 0.12,         // segundos para o som acompanhar a velocidade
+    atualizarCada: 0.1,      // segundos entre ajustes do som (menor = mais CPU)
+    // Cada camada vai de ...Min (parado) a ...Max (velocidade máxima).
+    camadas: [
+      { tipo: 'onda', onda: 'sawtooth', freqMin: 38, freqMax: 92, volumeMin: 0.18, volumeMax: 0.32,
+        filtro: { tipo: 'lowpass', freqMin: 220, freqMax: 800, q: 2 } },
+      { tipo: 'onda', onda: 'square', freqMin: 19, freqMax: 46, volumeMin: 0.12, volumeMax: 0.2,
+        filtro: { tipo: 'lowpass', freqMin: 160, freqMax: 420, q: 1 } },
+      { tipo: 'ruido', volumeMin: 0.02, volumeMax: 0.1,
+        filtro: { tipo: 'bandpass', freqMin: 300, freqMax: 1100, q: 1.2 } }
+    ]
+  },
+
+  // ---------------------------------------------------------------- drone
+  escudo_liga: {             // varredura subindo + brilho
+    volume: 0.6, prioridade: 3,
+    camadas: [
+      { tipo: 'onda', onda: 'sine', freq: 300, freqFinal: 950, volume: 0.6, ataque: 0.02, duracao: 0.38 },
+      { tipo: 'onda', onda: 'triangle', freq: 1200, freqFinal: 1900, volume: 0.2, atraso: 0.08, ataque: 0.02, duracao: 0.35 }
+    ]
+  },
+  escudo_desliga: {          // varredura descendo
+    volume: 0.5, prioridade: 2,
+    camadas: [
+      { tipo: 'onda', onda: 'sine', freq: 900, freqFinal: 240, volume: 0.6, ataque: 0.01, duracao: 0.35 }
+    ]
+  },
+  conserto: {                // duas notas subindo (mi, si) + cintilado
+    volume: 0.55, prioridade: 3,
+    camadas: [
+      { tipo: 'onda', onda: 'triangle', freq: 659, volume: 0.6, ataque: 0.005, duracao: 0.18 },
+      { tipo: 'onda', onda: 'triangle', freq: 988, volume: 0.6, atraso: 0.09, ataque: 0.005, duracao: 0.3 },
+      { tipo: 'ruido', volume: 0.15, atraso: 0.09, ataque: 0.02, duracao: 0.3, filtro: { tipo: 'highpass', freq: 6000 } }
+    ]
+  },
+  turbo: {                   // arrancada: zumbido subindo + sopro
+    volume: 0.55, prioridade: 3,
+    camadas: [
+      { tipo: 'onda', onda: 'sawtooth', freq: 110, freqFinal: 520, volume: 0.45, ataque: 0.02, duracao: 0.5,
+        filtro: { tipo: 'lowpass', freq: 500, freqFinal: 3000, q: 3 } },
+      { tipo: 'ruido', volume: 0.4, ataque: 0.05, duracao: 0.45, filtro: { tipo: 'bandpass', freq: 800, freqFinal: 3500, q: 1 } }
+    ]
+  },
+
+  // ---------------------------------------------------------------- interface
+  entrou_lobby: {            // controle novo na tela inicial: blip-blip
+    volume: 0.5, prioridade: 3,
+    camadas: [
+      { tipo: 'onda', onda: 'square', freq: 523, volume: 0.4, ataque: 0.002, duracao: 0.08, filtro: { tipo: 'lowpass', freq: 2500 } },
+      { tipo: 'onda', onda: 'square', freq: 784, volume: 0.4, atraso: 0.08, ataque: 0.002, duracao: 0.14, filtro: { tipo: 'lowpass', freq: 2500 } }
+    ]
+  },
+  comecar: {                 // começar a partida: dó-mi-sol-dó subindo
+    volume: 0.6, prioridade: 3,
+    camadas: [
+      { tipo: 'onda', onda: 'square', freq: 523, volume: 0.35, ataque: 0.003, duracao: 0.1, filtro: { tipo: 'lowpass', freq: 3000 } },
+      { tipo: 'onda', onda: 'square', freq: 659, volume: 0.35, atraso: 0.08, ataque: 0.003, duracao: 0.1, filtro: { tipo: 'lowpass', freq: 3000 } },
+      { tipo: 'onda', onda: 'square', freq: 784, volume: 0.35, atraso: 0.16, ataque: 0.003, duracao: 0.1, filtro: { tipo: 'lowpass', freq: 3000 } },
+      { tipo: 'onda', onda: 'triangle', freq: 1047, volume: 0.6, atraso: 0.24, ataque: 0.003, duracao: 0.45 }
+    ]
+  },
+  onda_completa: {           // fim de onda: arpejo maior curto
+    volume: 0.6, prioridade: 3,
+    camadas: [
+      { tipo: 'onda', onda: 'triangle', freq: 587, volume: 0.6, ataque: 0.003, duracao: 0.15 },
+      { tipo: 'onda', onda: 'triangle', freq: 740, volume: 0.6, atraso: 0.1, ataque: 0.003, duracao: 0.15 },
+      { tipo: 'onda', onda: 'triangle', freq: 880, volume: 0.6, atraso: 0.2, ataque: 0.003, duracao: 0.15 },
+      { tipo: 'onda', onda: 'square', freq: 1175, volume: 0.3, atraso: 0.3, ataque: 0.003, duracao: 0.5, filtro: { tipo: 'lowpass', freq: 3500 } }
+    ]
+  },
+  vitoria: {                 // vitória: fanfarra com acorde final longo
+    volume: 0.7, prioridade: 3,
+    camadas: [
+      { tipo: 'onda', onda: 'square', freq: 523, volume: 0.3, ataque: 0.003, duracao: 0.14, filtro: { tipo: 'lowpass', freq: 3000 } },
+      { tipo: 'onda', onda: 'square', freq: 659, volume: 0.3, atraso: 0.14, ataque: 0.003, duracao: 0.14, filtro: { tipo: 'lowpass', freq: 3000 } },
+      { tipo: 'onda', onda: 'square', freq: 784, volume: 0.3, atraso: 0.28, ataque: 0.003, duracao: 0.14, filtro: { tipo: 'lowpass', freq: 3000 } },
+      { tipo: 'onda', onda: 'triangle', freq: 523, volume: 0.45, atraso: 0.42, ataque: 0.01, duracao: 1.4 },
+      { tipo: 'onda', onda: 'triangle', freq: 659, volume: 0.4, atraso: 0.42, ataque: 0.01, duracao: 1.4 },
+      { tipo: 'onda', onda: 'triangle', freq: 1047, volume: 0.45, atraso: 0.42, ataque: 0.01, duracao: 1.4 }
+    ]
+  },
+  fim_de_jogo: {             // fim de jogo: quatro notas descendo, mais lentas
+    volume: 0.65, prioridade: 3,
+    camadas: [
+      { tipo: 'onda', onda: 'triangle', freq: 440, volume: 0.6, ataque: 0.005, duracao: 0.3 },
+      { tipo: 'onda', onda: 'triangle', freq: 392, volume: 0.6, atraso: 0.25, ataque: 0.005, duracao: 0.3 },
+      { tipo: 'onda', onda: 'triangle', freq: 349, volume: 0.6, atraso: 0.5, ataque: 0.005, duracao: 0.3 },
+      { tipo: 'onda', onda: 'sawtooth', freq: 330, freqFinal: 300, volume: 0.35, atraso: 0.75, ataque: 0.01, duracao: 1.1,
+        filtro: { tipo: 'lowpass', freq: 900 } }
+    ]
+  },
+  menu_navegar: {            // mover no menu: tique curto
+    volume: 0.4, prioridade: 3, intervaloMinimo: 0.04,
+    camadas: [
+      { tipo: 'onda', onda: 'square', freq: 880, volume: 0.4, ataque: 0.001, duracao: 0.04, filtro: { tipo: 'lowpass', freq: 2500 } }
+    ]
+  },
+  menu_confirmar: {          // confirmar no menu: blip subindo
+    volume: 0.5, prioridade: 3, intervaloMinimo: 0.08,
+    camadas: [
+      { tipo: 'onda', onda: 'square', freq: 660, freqFinal: 990, volume: 0.4, ataque: 0.002, duracao: 0.1, filtro: { tipo: 'lowpass', freq: 3000 } }
+    ]
+  }
+};

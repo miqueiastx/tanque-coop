@@ -7,6 +7,8 @@
 export default {
   id: 'canhao-tatu',
   nome: 'Canhão do Tatu',
+  // Sons (ids de data/audio/efeitos.js). Apague uma linha para deixar silencioso.
+  sons: { tiro: 'canhao_pesado', explosao: 'explosao' },
 
   velocidade: 30,          // velocidade de saída do projétil (m/s)
   gravidadeMult: 1,        // 1 = gravidade normal do mapa; 0.3 = cai bem menos

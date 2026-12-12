@@ -5,6 +5,8 @@
 export default {
   id: 'canhao-inimigo',
   nome: 'Canhão Inimigo',
+  // Sons (ids de data/audio/efeitos.js). Apague uma linha para deixar silencioso.
+  sons: { tiro: 'canhao_inimigo', explosao: 'explosao' },
 
   velocidade: 24,
   gravidadeMult: 1,

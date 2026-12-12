@@ -5,6 +5,8 @@
 export default {
   id: 'metralhadora-beija-flor',
   nome: 'Metralhadora',
+  // Sons (ids de data/audio/efeitos.js). Apague uma linha para deixar silencioso.
+  sons: { tiro: 'metralhadora_leve', explosao: 'impacto_bala' },
 
   velocidade: 42,
   gravidadeMult: 0.25,     // as balas quase não caem

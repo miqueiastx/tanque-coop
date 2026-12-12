@@ -26,6 +26,11 @@ import camposOndulados from './mapas/campos-ondulados.js';
 // --- Modos de jogo ---
 import ondas from './modos/ondas.js';
 
+// --- Áudio (sons e música gerados por código) ---
+import efeitosAudio from './audio/efeitos.js';
+import musicaAudio from './audio/musica.js';
+import volumesAudio from './audio/volumes.js';
+
 // --- Configurações gerais ---
 import ajustes from './ajustes.js';
 import controles from './controles.js';
@@ -51,5 +56,7 @@ export const partida = {
   mapa: 'campos-ondulados',  // ficha de data/mapas/
   modo: 'ondas'              // ficha de data/modos/
 };
+
+export const audio = { efeitos: efeitosAudio, musica: musicaAudio, volumes: volumesAudio };
 
 export { ajustes, controles, textos };

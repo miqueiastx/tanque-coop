@@ -10,6 +10,10 @@ export default {
   id: 'tatu',
   // Nome mostrado na tela.
   nome: 'Tatu Blindado',
+  // Sons (ids de data/audio/efeitos.js):
+  //   motor = som contínuo que acompanha a velocidade; dano = ao levar dano;
+  //   destruido = explosão ao ser destruído; desvirar = ao desvirar.
+  sons: { motor: 'motor_tanque', dano: 'impacto_tanque', destruido: 'explosao_jogador', desvirar: 'desvirar' },
   // Pontos de vida máximos.
   vida: 300,
 

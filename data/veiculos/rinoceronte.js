@@ -5,6 +5,8 @@
 export default {
   id: 'rinoceronte',
   nome: 'Rinoceronte',
+  // Sons (ids de data/audio/efeitos.js). Inimigos não têm som de motor (economiza CPU).
+  sons: { destruido: 'explosao_inimigo', desvirar: 'desvirar' },
   vida: 240,
   pontos: 300,
 

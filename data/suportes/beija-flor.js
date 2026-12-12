@@ -57,16 +57,19 @@ export default {
   habilidades: {
     escudo: {
       nome: 'Escudo', custo: 40, duracao: 4, recarga: 8,
+      sons: { liga: 'escudo_liga', desliga: 'escudo_desliga' },  // ao usar / quando o efeito acaba
       efeito: { danoRecebidoMult: 0.25 },
       visual: { tipo: 'bolha', cor: '#5fd3ff' }
     },
     conserto: {
       nome: 'Conserto', custo: 35, duracao: 2, recarga: 10,
+      sons: { liga: 'conserto' },  // ao usar
       efeito: { curaPorSegundo: 30 },
       visual: { tipo: 'cruzes', cor: '#6dff7a' }
     },
     turbo: {
       nome: 'Turbo', custo: 30, duracao: 5, recarga: 10,
+      sons: { liga: 'turbo' },  // ao usar
       efeito: { danoCausadoMult: 2 },
       visual: { tipo: 'brilho', cor: '#ffb030' }
     }
