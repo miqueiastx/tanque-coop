@@ -33,9 +33,10 @@ export default {
       cone: 15,            // só ajuda se o inimigo estiver até estes graus da mira
       alcance: 30          // e até estes metros do drone
     },
-    // Alvo desenhado na direção da mira.
-    //   distancia = metros à frente do drone; raio e espessura em metros
-    reticula: { distancia: 6, raio: 0.55, espessura: 0.1, cor: '#ffe066', corContorno: '#1b2630' }
+    // Alvo desenhado na direção da mira. null = desligado (padrão desde a v0.2.1).
+    // Para religar (distancia = metros à frente do drone; raio e espessura em metros):
+    //   reticula: { distancia: 6, raio: 0.55, espessura: 0.1, cor: '#ffe066', corContorno: '#1b2630' }
+    reticula: null
   },
 
   // Energia gasta pelas habilidades.

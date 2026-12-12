@@ -65,14 +65,16 @@ export default {
     // O analógico direito (para cima/baixo) GIRA o canhão; soltando, ele fica parado onde está.
     velocidadeGiro: 70,    // graus por segundo com o analógico todo inclinado
     expoenteGiro: 1.6,     // curva do analógico: 1 = linear; maior = toque leve gira bem devagar (mais precisão)
-    // Pontilhado que mostra a saída do tiro. Apague este bloco para não mostrar.
-    linhaMira: {
-      comprimento: 7,      // até onde vai o pontilhado (metros ao longo do tiro)
-      pontos: 9,           // quantos pontinhos
-      tamanho: 0.08,       // tamanho de cada ponto
-      cor: '#ffffff',
-      corContorno: '#1b2630' // borda escura para aparecer no céu claro (apague para não ter borda)
-    },
+    // Pontilhado que mostra a saída do tiro. null = desligado (padrão desde a v0.2.1).
+    // Para religar, troque null por um bloco assim:
+    //   linhaMira: {
+    //     comprimento: 7,      // até onde vai o pontilhado (metros ao longo do tiro)
+    //     pontos: 9,           // quantos pontinhos
+    //     tamanho: 0.08,       // tamanho de cada ponto
+    //     cor: '#ffffff',
+    //     corContorno: '#1b2630' // borda escura para aparecer no céu claro
+    //   },
+    linhaMira: null,
     comprimento: 1.7,      // tamanho do cano
     espessura: 0.22,
     multiplicadorDano: 1   // multiplica o dano da arma só neste veículo
