@@ -1,0 +1,186 @@
+// ============================================================================
+// ENTRADA — única parte do jogo que conhece controles e teclado.
+// O resto do jogo lê apenas AÇÕES por jogador:
+//   mover (-1..1), miraX/miraY (analógico direito), miraLivreX/miraLivreY
+//   (o analógico mais inclinado), e botões em seg[acao] (segurando) e
+//   apertou[acao] (acabou de apertar neste passo).
+// O mapeamento botão/tecla -> ação vem de data/controles.js.
+// ============================================================================
+import { limitar } from './matematica.js';
+
+const ACOES = ['atirar', 'escudo', 'conserto', 'turbo', 'desvirar', 'pausa', 'confirmar', 'telaCheia'];
+
+function novoEstado() {
+  const seg = {}, apertou = {}, anterior = {};
+  for (const a of ACOES) { seg[a] = false; apertou[a] = false; anterior[a] = false; }
+  return {
+    mover: 0, miraX: 0, miraY: 0, miraLivreX: 0, miraLivreY: 0,
+    seg, apertou, anterior,
+    temControle: false,
+    // mira "virtual" do teclado: lado (+1 direita / -1 esquerda) e elevação (rad)
+    tecladoLado: 1, tecladoElevacao: 0.35, tecladoUsado: false
+  };
+}
+
+export function criarEntrada(cfg) {
+  // Edge do Xbox (versão antiga) transformava o controle em cursor do mouse.
+  // Esta propriedade pedia o controle "cru" para a página. Pode não existir mais.
+  try {
+    if ('gamepadInputEmulation' in navigator) navigator.gamepadInputEmulation = 'gamepad';
+  } catch (e) { /* sem suporte: segue normal */ }
+
+  const teclas = Object.create(null);
+  const bloquear = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab',
+    'PageUp', 'PageDown', 'Home', 'End', 'Backspace']);
+  const tecladoJ2 = new Set();
+  for (const grupo of Object.values(cfg.teclado)) for (const lista of Object.values(grupo)) for (const c of lista) bloquear.add(c);
+  for (const lista of Object.values(cfg.teclado.jogador2)) for (const c of lista) tecladoJ2.add(c);
+
+  let relogio = 0;
+  let ultimoUsoJ2 = -1e9;
+
+  window.addEventListener('keydown', (e) => {
+    if (bloquear.has(e.code)) e.preventDefault();
+    teclas[e.code] = true;
+    if (tecladoJ2.has(e.code)) ultimoUsoJ2 = relogio;
+  }, { passive: false });
+  window.addEventListener('keyup', (e) => { teclas[e.code] = false; });
+  window.addEventListener('blur', () => { for (const k in teclas) teclas[k] = false; });
+
+  // O botão B do Xbox pode funcionar como "voltar" do navegador. Criamos uma
+  // entrada falsa no histórico e, se o navegador voltar, empurramos de novo.
+  try {
+    history.pushState({ tanqueCoop: true }, '');
+    window.addEventListener('popstate', () => { history.pushState({ tanqueCoop: true }, ''); });
+  } catch (e) { /* ignorar */ }
+
+  const ordem = [];          // índices dos controles, na ordem em que apareceram
+  let pads = [];
+  const jogadores = [novoEstado(), novoEstado()];
+  const ultimaVibracao = [0, 0];
+
+  function teclaAlguma(lista) {
+    if (!lista) return false;
+    for (let i = 0; i < lista.length; i++) if (teclas[lista[i]]) return true;
+    return false;
+  }
+
+  function botaoAlgum(pad, lista) {
+    if (!pad || !lista) return false;
+    for (let i = 0; i < lista.length; i++) {
+      const b = pad.buttons[lista[i]];
+      if (b && (b.pressed || b.value > cfg.limiteGatilho)) return true;
+    }
+    return false;
+  }
+
+  // Zona morta radial com reescala (sem "pulo" ao sair da zona morta).
+  function eixos(pad, ix, iy, saida) {
+    let x = pad.axes[ix] || 0, y = -(pad.axes[iy] || 0); // Y do controle é invertido
+    const m = Math.hypot(x, y);
+    const dz = cfg.zonaMorta;
+    if (m < dz) { saida.x = 0; saida.y = 0; return 0; }
+    const k = Math.min(1, (m - dz) / (1 - dz)) / m;
+    saida.x = x * k; saida.y = y * k;
+    return m;
+  }
+
+  const tmpE = { x: 0, y: 0 }, tmpD = { x: 0, y: 0 };
+
+  function atualizarOrdem() {
+    pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    for (let i = ordem.length - 1; i >= 0; i--) {
+      const p = pads[ordem[i]];
+      if (!p || !p.connected) ordem.splice(i, 1);
+    }
+    for (let i = 0; i < pads.length; i++) {
+      const p = pads[i];
+      if (p && p.connected && ordem.indexOf(i) === -1) ordem.push(i);
+    }
+  }
+
+  function atualizar(dt) {
+    relogio += dt;
+    atualizarOrdem();
+    const vg = cfg.velocidadeMiraTeclado * Math.PI / 180;
+
+    for (let j = 0; j < 2; j++) {
+      const est = jogadores[j];
+      const pad = ordem[j] !== undefined ? pads[ordem[j]] : null;
+      const tec = j === 0 ? cfg.teclado.jogador1 : cfg.teclado.jogador2;
+      const ger = cfg.teclado.gerais;
+      est.temControle = !!pad;
+
+      // --- Movimento ---
+      let mover = 0;
+      if (pad) {
+        const x = pad.axes[cfg.eixos.esquerdoX] || 0;
+        if (Math.abs(x) > cfg.zonaMorta) mover = Math.sign(x) * (Math.abs(x) - cfg.zonaMorta) / (1 - cfg.zonaMorta);
+        if (botaoAlgum(pad, cfg.botoes.moverEsquerda)) mover = -1;
+        if (botaoAlgum(pad, cfg.botoes.moverDireita)) mover = 1;
+      }
+      if (teclaAlguma(tec.moverEsquerda)) mover -= 1;
+      if (teclaAlguma(tec.moverDireita)) mover += 1;
+      est.mover = limitar(mover, -1, 1);
+
+      // --- Mira ---
+      let mx = 0, my = 0, lx = 0, ly = 0;
+      if (pad) {
+        const me = eixos(pad, cfg.eixos.esquerdoX, cfg.eixos.esquerdoY, tmpE);
+        const md = eixos(pad, cfg.eixos.direitoX, cfg.eixos.direitoY, tmpD);
+        mx = tmpD.x; my = tmpD.y;
+        if (md >= me) { lx = tmpD.x; ly = tmpD.y; } else { lx = tmpE.x; ly = tmpE.y; }
+      }
+      // Mira do teclado: cima/baixo levantam/abaixam, esquerda/direita escolhem o lado.
+      const c = teclaAlguma(tec.mirarCima), b = teclaAlguma(tec.mirarBaixo);
+      const e = teclaAlguma(tec.mirarEsquerda), d = teclaAlguma(tec.mirarDireita);
+      if (c || b || e || d) est.tecladoUsado = true;
+      if (c) est.tecladoElevacao += vg * dt;
+      if (b) est.tecladoElevacao -= vg * dt;
+      if (e) est.tecladoLado = -1;
+      if (d) est.tecladoLado = 1;
+      est.tecladoElevacao = limitar(est.tecladoElevacao, -Math.PI / 2, Math.PI / 2);
+      if (est.tecladoUsado && mx === 0 && my === 0 && lx === 0 && ly === 0) {
+        mx = lx = est.tecladoLado * Math.cos(est.tecladoElevacao);
+        my = ly = Math.sin(est.tecladoElevacao);
+      }
+      est.miraX = mx; est.miraY = my; est.miraLivreX = lx; est.miraLivreY = ly;
+
+      // --- Botões ---
+      for (let i = 0; i < ACOES.length; i++) {
+        const a = ACOES[i];
+        const s = botaoAlgum(pad, cfg.botoes[a]) || teclaAlguma(tec[a]) || teclaAlguma(ger[a]);
+        est.apertou[a] = s && !est.anterior[a];
+        est.anterior[a] = s;
+        est.seg[a] = s;
+      }
+    }
+  }
+
+  // Vibra o controle do jogador, se o navegador permitir. Falha em silêncio.
+  function vibrar(j, forca, duracaoMs) {
+    if (!cfg.vibracaoAtiva) return;
+    if (relogio - ultimaVibracao[j] < 0.08) return;
+    const p = ordem[j] !== undefined ? pads[ordem[j]] : null;
+    const atuador = p && p.vibrationActuator;
+    if (!atuador || !atuador.playEffect) return;
+    ultimaVibracao[j] = relogio;
+    try {
+      const r = atuador.playEffect('dual-rumble', {
+        duration: duracaoMs, strongMagnitude: limitar(forca, 0, 1), weakMagnitude: limitar(forca * 0.6, 0, 1)
+      });
+      if (r && r.catch) r.catch(() => {});
+    } catch (e) { /* sem vibração */ }
+  }
+
+  return {
+    atualizar,
+    vibrar,
+    jogador: (j) => jogadores[j],
+    get numControles() { return ordem.length; },
+    // Verdadeiro se alguém usou as teclas do Jogador 2 recentemente.
+    get tecladoJogador2Ativo() { return relogio - ultimoUsoJ2 < cfg.tempoTecladoJogador2; },
+    // Algum jogador acabou de apertar a ação?
+    alguemApertou: (acao) => jogadores[0].apertou[acao] || jogadores[1].apertou[acao]
+  };
+}

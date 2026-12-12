@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste do controle — Tanque Coop</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; background: #10161c; color: #f2f5f7; font-family: "Segoe UI", Arial, sans-serif; overflow-x: hidden; }
+  body { padding: 2vh 3vw; font-size: 28px; }
+  h1 { font-size: 52px; margin: 0 0 12px; }
+  .info { font-size: 30px; margin: 6px 0; }
+  .ok { color: #7cff8a; } .ruim { color: #ff7b7b; } .neutro { color: #ffd966; }
+  #aviso { font-size: 56px; font-weight: 700; color: #ffd966; text-align: center; padding: 40px 0; }
+  .pad { border: 4px solid #3b5566; border-radius: 16px; padding: 16px 22px; margin: 16px 0; background: #17222b; }
+  .pad h2 { margin: 0 0 8px; font-size: 40px; }
+  .linha { margin: 6px 0; word-break: break-all; }
+  .eixos, .botoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+  .eixo { min-width: 180px; padding: 8px 12px; border-radius: 10px; background: #22323e; font-variant-numeric: tabular-nums; }
+  .barra { height: 12px; background: #0b1116; border-radius: 6px; position: relative; margin-top: 6px; }
+  .barra i { position: absolute; top: 0; bottom: 0; background: #4fc3f7; border-radius: 6px; }
+  .bt { min-width: 92px; text-align: center; padding: 10px 8px; border-radius: 10px; background: #22323e; font-weight: 700; }
+  .bt.on { background: #4caf50; color: #08130a; }
+  #log { font-size: 24px; color: #b8c7d1; }
+  a { color: #4fc3f7; }
+</style>
+</head>
+<body>
+<h1>Teste do controle</h1>
+<div class="info">gamepadInputEmulation: <span id="emu">…</span></div>
+<div class="info">API de controle (navigator.getGamepads): <span id="api">…</span></div>
+<div class="info">Eventos "voltar" (popstate): <b id="pop">0</b> &nbsp;•&nbsp; Página escondida (visibilitychange): <b id="vis">0</b> &nbsp;•&nbsp; Saídas da página (pagehide, contadas na volta): <b id="hide">0</b></div>
+<div class="info">Última tecla recebida pelo navegador: <b id="tecla">nenhuma</b></div>
+<div class="info neutro">Dica: aperte B. Se o contador "voltar" subir, o B está agindo como "voltar" do navegador (o jogo se protege disso).</div>
+<div id="aviso">Nenhum controle detectado — aperte qualquer botão do controle</div>
+<div id="pads"></div>
+<p id="log"></p>
+<p><a href="./index.html">Ir para o jogo</a></p>
+
+<script>
+(function () {
+  'use strict';
+  var NOMES = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'L3', 'R3', 'Cima', 'Baixo', 'Esq', 'Dir', 'Xbox'];
+  var $ = function (id) { return document.getElementById(id); };
+
+  // 1) gamepadInputEmulation: mostra o valor antes e depois de tentar trocar.
+  var emu = $('emu');
+  if ('gamepadInputEmulation' in navigator) {
+    var antes = navigator.gamepadInputEmulation;
+    try { navigator.gamepadInputEmulation = 'gamepad'; } catch (e) {}
+    emu.innerHTML = '<span class="ok">EXISTE</span> — antes: "' + antes + '", agora: "' + navigator.gamepadInputEmulation + '"';
+  } else {
+    emu.innerHTML = '<span class="neutro">não existe neste navegador</span>';
+  }
+  $('api').innerHTML = navigator.getGamepads ? '<span class="ok">disponível</span>' : '<span class="ruim">NÃO disponível</span>';
+
+  // 2) Detecta se o B faz o navegador voltar: criamos entradas no histórico
+  //    e contamos os eventos popstate (e recolocamos a entrada).
+  var contPop = 0, contVis = 0;
+  try {
+    history.pushState({ teste: 1 }, '');
+    history.pushState({ teste: 2 }, '');
+  } catch (e) {}
+  window.addEventListener('popstate', function () {
+    contPop++; $('pop').textContent = contPop;
+    try { history.pushState({ teste: 3 }, ''); } catch (e) {}
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { contVis++; $('vis').textContent = contVis; }
+  });
+  var chave = 'tanqueCoopSaidas';
+  var saidas = 0;
+  try { saidas = parseInt(sessionStorage.getItem(chave) || '0', 10); } catch (e) {}
+  $('hide').textContent = saidas;
+  window.addEventListener('pagehide', function () {
+    try { sessionStorage.setItem(chave, String(saidas + 1)); } catch (e) {}
+  });
+
+  // 3) Teclas: alguns navegadores entregam o controle como teclas (ex.: "GamepadA").
+  window.addEventListener('keydown', function (e) {
+    $('tecla').textContent = 'key="' + e.key + '" code="' + e.code + '" keyCode=' + e.keyCode;
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Tab'].indexOf(e.key) >= 0) e.preventDefault();
+  });
+
+  window.addEventListener('gamepadconnected', function (e) { $('log').textContent = 'Conectado: ' + e.gamepad.id; });
+  window.addEventListener('gamepaddisconnected', function (e) { $('log').textContent = 'Desconectado: ' + e.gamepad.id; });
+
+  // 4) Monta e atualiza um quadro por controle.
+  var caixas = {};
+  function criarCaixa(p) {
+    var d = document.createElement('div');
+    d.className = 'pad';
+    d.innerHTML = '<h2></h2><div class="linha id"></div><div class="linha map"></div><div class="linha vib"></div>' +
+      '<div class="eixos"></div><div class="botoes"></div><div class="linha ap"></div>';
+    var eixos = d.querySelector('.eixos'), botoes = d.querySelector('.botoes');
+    var refsE = [], refsB = [];
+    for (var i = 0; i < p.axes.length; i++) {
+      var e = document.createElement('div'); e.className = 'eixo';
+      e.innerHTML = 'Eixo ' + i + ': <b>0.00</b><div class="barra"><i></i></div>';
+      eixos.appendChild(e); refsE.push({ v: e.querySelector('b'), b: e.querySelector('i') });
+    }
+    for (var k = 0; k < p.buttons.length; k++) {
+      var b = document.createElement('div'); b.className = 'bt';
+      b.textContent = k + (NOMES[k] ? ' ' + NOMES[k] : '');
+      botoes.appendChild(b); refsB.push(b);
+    }
+    $('pads').appendChild(d);
+    return { el: d, e: refsE, b: refsB, t: d.querySelector('h2'), id: d.querySelector('.id'),
+      map: d.querySelector('.map'), vib: d.querySelector('.vib'), ap: d.querySelector('.ap') };
+  }
+
+  function quadro() {
+    var pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    var n = 0, vistos = {};
+    for (var i = 0; i < pads.length; i++) {
+      var p = pads[i];
+      if (!p || !p.connected) continue;
+      n++; vistos[i] = true;
+      var c = caixas[i];
+      if (!c || c.e.length !== p.axes.length || c.b.length !== p.buttons.length) {
+        if (c) c.el.remove();
+        c = caixas[i] = criarCaixa(p);
+      }
+      c.t.textContent = 'Controle ' + n + ' (índice ' + p.index + ')';
+      c.id.textContent = 'id: ' + p.id;
+      c.map.innerHTML = 'mapping: ' + (p.mapping === 'standard' ? '<span class="ok">"standard"</span>' : '<span class="ruim">"' + p.mapping + '" (não padrão)</span>');
+      c.vib.innerHTML = 'vibração: ' + (p.vibrationActuator ? '<span class="ok">disponível</span>' : '<span class="neutro">não disponível</span>');
+      for (var a = 0; a < p.axes.length; a++) {
+        var v = p.axes[a];
+        c.e[a].v.textContent = (v >= 0 ? '+' : '') + v.toFixed(2);
+        var esq = v < 0 ? 50 + v * 50 : 50, larg = Math.abs(v) * 50;
+        c.e[a].b.style.left = esq + '%'; c.e[a].b.style.width = larg + '%';
+      }
+      var lista = [];
+      for (var b = 0; b < p.buttons.length; b++) {
+        var bt = p.buttons[b], on = bt.pressed || bt.value > 0.3;
+        c.b[b].className = on ? 'bt on' : 'bt';
+        if (on) lista.push((NOMES[b] || b) + (bt.value > 0 && bt.value < 1 ? ' (' + bt.value.toFixed(2) + ')' : ''));
+      }
+      c.ap.textContent = 'Apertados agora: ' + (lista.length ? lista.join(', ') : 'nenhum');
+    }
+    for (var key in caixas) if (!vistos[key]) { caixas[key].el.remove(); delete caixas[key]; }
+    $('aviso').style.display = n ? 'none' : 'block';
+    requestAnimationFrame(quadro);
+  }
+  requestAnimationFrame(quadro);
+})();
+</script>
+</body>
+</html>
