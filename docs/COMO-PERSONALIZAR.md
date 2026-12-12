@@ -40,7 +40,10 @@ Para ter noção de tamanho: o Tatu tem 3,4 m de comprimento e a tela mostra uns
 | `data/fases/` | as fases: mapa, ondas, torres, chefe e prêmio em diamantes |
 | `data/torres/` | torres (inimigos parados, presos no chão) |
 | `data/armas/` | armas e projéteis |
-| `data/mapas/` | mapas (relevo, cores, sol e clima) |
+| `data/mapas/` | mapas (relevo, chão estilizado, paisagem com imagens ou cores, sol e clima) |
+| `data/cenarios/` | imagens de cenário processadas (GERADO por `ferramentas/processar_cenario.py`) |
+| `data/mapa-fases.js` | a tela "Escolha a fase": marcadores, caminho e ilustração |
+| `data/estilo.js` | paleta, contornos, fonte e tamanhos do visual (ver `docs/GUIA-DE-ESTILO.md`) |
 | `data/modos/` | modos base: tempos das ondas ("ondas") e o "sem-fim" |
 | `data/index.js` | registro de todas as fichas, a ordem das fases e o mapa do modo sem fim |
 | `data/controles.js` | qual botão/tecla faz cada coisa |
@@ -227,13 +230,23 @@ export default {
   cores: {
     ceuTopo: '#ff9e6b',
     ceuBase: '#ffe3b3',
-    morrosFundo: '#e8b27a',
-    chao: '#d9a35b',
-    chaoBorda: '#f3cf8a',
-    larguraBorda: 0.3
+    morrosFundo: '#e8b27a'
   },
 
-  fundo: { amplitude: 8, comprimentoOnda: 60, altura: 5, paralaxe: 0.4 }
+  fundo: { amplitude: 8, comprimentoOnda: 60, altura: 5, paralaxe: 0.4 },
+
+  // Chão estilizado (faixa por cima + camadas de terra, pedrinhas e tufos)
+  chao: {
+    profundidade: 4.2,
+    grama: { cor: '#f3cf8a', corClara: '#fbe2ae', corEscura: '#c9954e', espessura: 0.45, brilho: 0.14, gomo: 1.1, gomoFundo: 0.12 },
+    camadas: [
+      { profundidade: 0, cor: '#d9a35b' },
+      { profundidade: 1.5, cor: '#bf8846' },
+      { profundidade: 2.9, cor: '#9c6a35' }
+    ],
+    pedrinhas: { espaco: 1.8, chance: 0.4, raio: [0.12, 0.3], cor: '#ecc58c' },
+    tufos: { espaco: 4, chance: 0.2, altura: 0.35, largura: 0.28, cor: '#b9a64a' }
+  }
 };
 ```
 
@@ -250,6 +263,12 @@ export const mapas = porId([camposOndulados, dunas]);
 ```js
 mapa: 'dunas',
 ```
+
+Quer o fundo com **imagens** em paralaxe e objetos de decoração (casas, árvores...), como a fase 1? Copie o
+bloco `paisagem` de `data/mapas/campos-ondulados.js` (os comentários explicam cada campo). As imagens vêm de
+`data/cenarios/` — para gerar um cenário novo a partir de imagens com fundo magenta, veja
+`ferramentas/processar_cenario.py`. Se a fase nova entrar no mapa de fases, acrescente o marcador dela em
+`data/mapa-fases.js`.
 
 Sobre o relevo: o chão é a **soma das camadas**. `amplitude` é a altura dos morros daquela camada e
 `comprimentoOnda` é a largura de cada morro. Poucas camadas grandes = colinas suaves; camadas pequenas e
@@ -452,14 +471,16 @@ Uma fase é uma ficha em `data/fases/` que junta coisas que já existem: um **ma
 tempos entre ondas), a **lista de ondas** (a última costuma ser o chefe), as **torres** na estrada e o
 **prêmio em diamantes**. O jogo não conhece nenhuma fase pelo nome: tudo vem da ficha.
 
-- As fases aparecem na tela "Escolha a fase" na ordem da lista `listaFases` em `data/index.js`.
+- As fases aparecem na tela "Escolha a fase" (o mapa com caminho) na ordem da lista `listaFases` em
+  `data/index.js`. Cada fase precisa de um marcador `{ x, y }` em `data/mapa-fases.js` (o validador avisa
+  se faltar); se passar da borda, aumente `largura` lá e o mapa passa a rolar.
 - A primeira está sempre liberada; cada uma é liberada ao **vencer** a anterior.
 - Vencer a última onda conclui a fase e mostra a tela de resultado (pontos, estrelas e diamantes).
 
 | Campo | O que é |
 |---|---|
 | `id` | nome curto e único (ex.: `'fase-4'`) |
-| `nome`, `descricao` | o que aparece no card da seleção de fase |
+| `nome`, `descricao` | o que aparece no painel da fase escolhida no mapa de fases |
 | `mapa` | id de uma ficha de `data/mapas/` |
 | `modo` | id de uma ficha de `data/modos/` (use `'ondas'`) |
 | `ajustesModo` | (opcional) troca só alguns números do modo nesta fase, ex.: `{ maxSimultaneos: 5 }` |

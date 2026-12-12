@@ -31,8 +31,10 @@ direcional + A (confirmar) / B (voltar).
 
 - **Menu principal:** Jogar fases • Modo sem fim • Opções (volumes) • Apagar progresso (pede confirmação
   duas vezes). O saldo de diamantes fica no canto.
-- **Escolha da fase:** um card por fase com nome, situação (bloqueada / liberada / concluída), estrelas,
-  recorde, chefe e prêmio. A primeira fase já vem liberada; vencer uma fase libera a próxima.
+- **Escolha da fase:** um mapa ilustrado com um caminho tracejado ligando marcadores numerados
+  (bloqueada com cadeado / liberada / concluída com estrelas; coroa nas fases com chefe). O direcional
+  segue o caminho; o painel embaixo mostra nome, recorde, chefe e prêmio. A primeira fase já vem
+  liberada; vencer uma fase libera a próxima.
 - **Resultado:** vitória ou derrota, pontos (e "novo recorde"), estrelas, diamantes ganhos e o total guardado,
   com **Próxima fase**, **Jogar de novo** e **Menu**.
 - **Modo sem fim:** as ondas de sempre, repetindo cada vez mais fortes, sempre disponível.
@@ -125,13 +127,19 @@ src/engine/             MOTOR: laço, física (Planck.js), câmera, entrada, ter
 src/game/               lógica de partida: estados, ondas, IA, HUD, menus, telas, validação das fichas
 data/                   FICHAS: todo o conteúdo e todos os números de balanceamento
   veiculos/ chefes/ suportes/ armas/ mapas/ modos/ fases/ torres/
+  cenarios/             imagens de cenário processadas (gerado por ferramentas/processar_cenario.py)
+  estilo.js             paleta, contornos e fonte do visual (docs/GUIA-DE-ESTILO.md)
+  mapa-fases.js         a tela "Escolha a fase" (marcadores, caminho, ilustração)
   index.js              registro central, ordem das fases, tanque/drone e mapa do modo sem fim
   controles.js          botão/tecla de cada ação
   ajustes.js            câmera, desempenho, passo de física, interface (HUD)
   textos.js             textos da tela
   audio/                sons e música gerados por código (efeitos, música adaptativa, volumes)
+assets/cenarios/        imagens do cenário (WebP), geradas a partir de imagens/ (fora do git)
+ferramentas/            processar_cenario.py: recorte do magenta, emenda das camadas, objetos (Python + Pillow)
 vendor/planck/          Planck.js 1.5.1 (licença MIT, ver LICENSE.txt)
-docs/                   guia de personalização
+vendor/fontes/fredoka/  fonte Fredoka (SIL Open Font License 1.1, ver OFL.txt)
+docs/                   guia de personalização e guia de estilo
 ```
 
 Princípio do projeto: **adicionar conteúdo = criar ou editar uma ficha**. Se um conteúdo novo exigir
@@ -141,4 +149,7 @@ pela ficha.
 ## Créditos
 
 - Física: [Planck.js](https://github.com/piqnt/planck.js) (MIT), port do Box2D para JavaScript.
-- Toda a arte é desenhada por código (formas vetoriais no canvas).
+- Fonte: [Fredoka](https://github.com/hafontia/Fredoka-One) (SIL Open Font License 1.1), copiada para
+  `vendor/fontes/fredoka/` com a licença.
+- Cenário da fase 1: imagens originais do projeto, processadas por `ferramentas/processar_cenario.py`.
+- Tanques, drone, efeitos, menus, HUD e ícones são desenhados por código (formas vetoriais no canvas).
