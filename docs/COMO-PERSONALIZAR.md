@@ -43,6 +43,7 @@ Para ter noção de tamanho: o Tatu tem 3,4 m de comprimento e a tela mostra uns
 | `data/controles.js` | qual botão/tecla faz cada coisa |
 | `data/ajustes.js` | câmera, desempenho, física geral |
 | `data/textos.js` | todos os textos mostrados na tela |
+| `data/audio/` | sons e música (gerados por código): `efeitos.js`, `musica.js`, `volumes.js` |
 
 ---
 
@@ -247,6 +248,107 @@ mapa: 'dunas',
 Sobre o relevo: o chão é a **soma das camadas**. `amplitude` é a altura dos morros daquela camada e
 `comprimentoOnda` é a largura de cada morro. Poucas camadas grandes = colinas suaves; camadas pequenas e
 curtas = chão esburacado (mais difícil de dirigir).
+
+---
+
+## Como mudar ou criar um som
+
+Todo som do jogo é **gerado por código** enquanto o jogo roda. Não existem arquivos de áudio. Os números
+ficam em três fichas:
+
+| Arquivo | O que tem |
+|---|---|
+| `data/audio/efeitos.js` | cada efeito sonoro (tiro, explosão, escudo, motor, sons de menu...) |
+| `data/audio/musica.js` | a música: andamento, tom, instrumentos, partes e o volume de cada parte em cada situação |
+| `data/audio/volumes.js` | volumes padrão do menu, limite de sons simultâneos, limitador e sons da interface |
+
+### Mudar um som que já existe
+
+Abra `data/audio/efeitos.js` e procure o id (ex.: `canhao_pesado`). Mudanças fáceis:
+
+- **Mais alto ou mais baixo:** `volume` do efeito (0 a 1).
+- **Mais grave ou mais agudo:** `freq` e `freqFinal` das camadas (em Hz; o dobro = uma oitava acima).
+- **Mais curto ou mais longo:** `duracao` das camadas (segundos).
+- **Mais abafado:** baixe `freq` do `filtro` `'lowpass'`.
+- **Toca demais (cansa o ouvido):** aumente `intervaloMinimo` (segundos entre repetições) ou baixe
+  `maxSimultaneos`.
+- **Cada repetição soar um pouco diferente:** `variacao: { tom: 1.5, volume: 0.2 }` (tom em semitons).
+
+O começo de `data/audio/efeitos.js` explica todos os campos.
+
+### Exemplo 4 — Um som novo de tiro: "canhao_trovao"
+
+**1. Crie o efeito.** Em `data/audio/efeitos.js`, logo depois da linha `export default {`, acrescente:
+
+```js
+  canhao_trovao: {           // tiro mais grave e longo, com um estalo agudo no começo
+    volume: 0.9, prioridade: 3, intervaloMinimo: 0.05, maxSimultaneos: 2,
+    variacao: { tom: 1, volume: 0.1 },
+    camadas: [
+      // estalo: ruído curto e agudo
+      { tipo: 'ruido', volume: 0.6, ataque: 0.001, duracao: 0.05, filtro: { tipo: 'highpass', freq: 3000 } },
+      // corpo: ruído abafado que vai fechando
+      { tipo: 'ruido', volume: 0.9, ataque: 0.003, duracao: 0.7, filtro: { tipo: 'lowpass', freq: 1200, freqFinal: 120, q: 1 } },
+      // grave: tom que despenca de 90 Hz para 30 Hz
+      { tipo: 'onda', onda: 'sine', freq: 90, freqFinal: 30, volume: 1, ataque: 0.003, duracao: 0.6 },
+      // eco: um segundo estrondo mais fraco, 0,15 s depois
+      { tipo: 'ruido', volume: 0.35, atraso: 0.15, ataque: 0.02, duracao: 0.5, filtro: { tipo: 'lowpass', freq: 500 } }
+    ]
+  },
+```
+
+**2. Use o som numa arma.** Em `data/armas/canhao-tatu.js`, troque a linha `sons`:
+
+```js
+  sons: { tiro: 'canhao_trovao', explosao: 'explosao' },
+```
+
+**3. Teste.** Salve, aperte **F5**, clique em "Ativar som" se aparecer, comece a partida e atire. Se o id
+estiver escrito diferente nos dois arquivos, a tela vermelha mostra:
+`arma "canhao-tatu", sons.tiro: o som "canhao_trovao" não existe em data/audio/efeitos.js`.
+
+Onde as fichas apontam para sons:
+
+- **arma:** `sons: { tiro, explosao }`;
+- **veículo:** `sons: { motor, dano, destruido, desvirar }`. O `motor` precisa ser um som **contínuo**
+  (`continuo: true`, como o `motor_tanque`); os outros não podem ser;
+- **drone:** cada habilidade tem `sons: { liga, desliga }`;
+- **interface** (lobby, começar, onda completa, vitória, fim de jogo, menu): `sonsInterface` em
+  `data/audio/volumes.js`.
+
+Apague uma linha de `sons` para deixar aquela ação em silêncio.
+
+### Mudar a música
+
+Em `data/audio/musica.js`:
+
+- **Mais rápida ou mais lenta:** `bpm`.
+- **Outro tom:** `tonica` (57 = lá; cada +1 sobe meio tom). **Alegre em vez de sombria:** troque `escala`
+  por `[0, 2, 4, 5, 7, 9, 11]` (maior).
+- **Outros acordes:** `progressao` (um grau da escala por compasso).
+- **Ritmo de uma parte:** o `padrao` da camada, com 16 caracteres por compasso: `X` nota forte, `x` nota fraca,
+  `.` silêncio. Ex.: bumbo em todo tempo = `'X...X...X...X...'`.
+- **O que toca em cada situação:** `niveis`. O jogo escolhe `calmo` (início e entre ondas), `combate`
+  (onda em andamento), `tenso` (última onda ou vida baixa), `pausa` e `fim`. Cada nível dá um volume (0 a 1)
+  para cada camada; camada fora da lista fica muda. `filtro` deixa a música mais abafada (número baixo) ou
+  mais aberta (alto).
+- **Transições:** `transicao.tempo` (segundos para uma parte entrar ou sair) e `tempoMinimoNivel` (tempo
+  mínimo antes de trocar de novo).
+
+### Volumes
+
+- O jogador muda os volumes no **menu de pausa** (botão Menu): **Volume da música** e **Volume dos efeitos**,
+  de 0 a 10 com ◀ ▶; **A** liga/desliga. A escolha fica salva no navegador.
+- Os valores da primeira vez ficam em `data/audio/volumes.js` (`musica`, `efeitos`).
+- **Som picotando ou jogo pesado no Xbox One:** baixe `maxVozes` e `maxVozesMusica` em `volumes.js`, ou
+  aumente o `intervaloMinimo` dos efeitos que tocam muito (`metralhadora_leve`, `impacto_bala`).
+
+### Som não sai
+
+O navegador só deixa tocar som depois de um **clique** ou **tecla**. No Xbox, clique em **"Ativar som"** na
+tela de ativação (com a setinha, ainda no modo navegação). Se o som continuar bloqueado, o jogo mostra
+"🔇 Som desativado" no canto e tenta de novo a cada botão apertado. A página `teste-controle.html` mostra o
+estado do som e o que conseguiu liberá-lo.
 
 ---
 

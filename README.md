@@ -16,16 +16,26 @@ Feito para o navegador Edge do Xbox com 2 controles, e hospedado no GitHub Pages
 | **Jogador 1 — Tanque** (1º controle) | Analógico esq.: andar/ré • Analógico dir. para cima/baixo: **gira** a mira (solto, ela fica) • RT: atirar • **segure** Y: desvirar quando capotado | A/D andar • setas cima/baixo giram a mira • Espaço atirar • segure R desvirar |
 | **Jogador 2 — Drone** (2º controle) | Qualquer analógico: mirar • RT: atirar • A: escudo • B: conserto • X: turbo | I/J/K/L mirar • U atirar • 1/2/3 habilidades |
 | **Geral** | Menu: pausa • View: tela cheia • A: começar / jogar de novo | Esc ou P pausa • F tela cheia • Enter começar |
+| **Menu de pausa** | Direcional: escolher • ◀ ▶: volume • A: confirmar (no volume: liga/desliga) | setas • Enter |
+
+O menu de pausa tem **Continuar**, **Volume da música**, **Volume dos efeitos** (0 a 10, salvos no navegador)
+e **Voltar ao lobby**. Toda a música e os sons são gerados por código (Web Audio), sem arquivos de áudio.
 
 Capotado, o tanque mostra "Segure Y para desvirar"; se ninguém segurar, ele desvira sozinho depois de
 alguns segundos.
 
-### No Xbox: ative os controles do jogo
+### No Xbox: ative o som e os controles do jogo
 
 O Edge do Xbox começa no modo "controles de navegação" (o analógico vira uma setinha e o jogo não recebe
-o controle). O jogo mostra uma tela explicando o passo a passo: leve a setinha até o **ícone de controle
-no canto superior direito**, aperte A e escolha **"Usar os controles do jogo"**, depois aperte qualquer
-botão. O Edge não guarda essa escolha: é preciso fazer isso toda vez que a página abre. Não segure o
+o controle). O jogo mostra uma tela com o passo a passo:
+
+1. Aperte **View** para tela cheia.
+2. Com a setinha, clique em **"Ativar som"** (o navegador só libera o som depois de um clique).
+3. Leve a setinha até o **ícone de controle no canto superior direito**, aperte A e escolha
+   **"Usar os controles do jogo"**.
+4. Aperte **A**.
+
+Se o som não liberar, aparece "🔇 Som desativado" num canto; o jogo continua normalmente. O Edge não guarda essa escolha: é preciso fazer isso toda vez que a página abre. Não segure o
 botão Menu durante o jogo (segurar Menu troca de modo; um toque rápido só pausa).
 
 Com só **1 controle**, o drone joga sozinho: mira no inimigo mais próximo e liga o escudo quando o tanque
@@ -46,7 +56,8 @@ navegador bloqueia módulos ES em `file://`.
 index.html              jogo
 teste-controle.html     diagnóstico do controle (letras grandes, para a TV)
 src/engine/             MOTOR: laço, física (Planck.js), câmera, entrada, terreno, veículo, drone,
-                        projéteis, partículas. Sem números de balanceamento e sem conteúdo.
+                        projéteis, partículas, áudio (mixer, sintetizador, música).
+                        Sem números de balanceamento e sem conteúdo.
 src/game/               lógica de partida: estados, ondas, IA, HUD, validação das fichas
 data/                   FICHAS: todo o conteúdo e todos os números de balanceamento
   veiculos/ suportes/ armas/ mapas/ modos/
@@ -54,6 +65,7 @@ data/                   FICHAS: todo o conteúdo e todos os números de balancea
   controles.js          botão/tecla de cada ação
   ajustes.js            câmera, desempenho, passo de física, interface (HUD)
   textos.js             textos da tela
+  audio/                sons e música gerados por código (efeitos, música adaptativa, volumes)
 vendor/planck/          Planck.js 1.5.1 (licença MIT, ver LICENSE.txt)
 docs/                   guia de personalização
 ```
