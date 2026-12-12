@@ -50,10 +50,19 @@ export default {
   // Canhão principal.
   canhao: {
     arma: 'canhao-tatu',   // id de uma ficha em data/armas/
-    anguloMin: -10,        // mira mais baixa (graus; 0 = reto para frente)
+    anguloMin: -30,        // mira mais baixa (graus; 0 = reto para frente). -30 permite atirar morro abaixo
     anguloMax: 80,         // mira mais alta
-    anguloInicial: 20,
-    velocidadeGiro: 140,   // graus por segundo que o canhão consegue girar
+    anguloInicial: 15,
+    // O analógico direito (para cima/baixo) GIRA o canhão; soltando, ele fica parado onde está.
+    velocidadeGiro: 70,    // graus por segundo com o analógico todo inclinado
+    expoenteGiro: 1.6,     // curva do analógico: 1 = linear; maior = toque leve gira bem devagar (mais precisão)
+    // Pontilhado que mostra a saída do tiro. Apague este bloco para não mostrar.
+    linhaMira: {
+      comprimento: 7,      // até onde vai o pontilhado (metros ao longo do tiro)
+      pontos: 9,           // quantos pontinhos
+      tamanho: 0.08,       // tamanho de cada ponto
+      cor: '#ffffff'
+    },
     comprimento: 1.7,      // tamanho do cano
     espessura: 0.22,
     multiplicadorDano: 1   // multiplica o dano da arma só neste veículo

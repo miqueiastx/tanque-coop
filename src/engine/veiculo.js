@@ -96,10 +96,33 @@ export class Veiculo {
     this.anguloAlvo = local;
   }
 
-  // Mira com um vetor (analógico). Vetor parado = mantém a mira.
-  mirarPara(vx, vy) {
-    if (vx * vx + vy * vy < 0.09) return;
-    this.mirarAngulo(Math.atan2(vy, vx));
+  // Gira a mira com um eixo (-1..1), como uma alavanca: solto = a mira fica onde está.
+  // Curva de resposta: expoenteGiro > 1 deixa toques leves bem mais lentos (precisão).
+  girarMira(eixo, dt) {
+    if (eixo === 0) return;
+    const k = this.ficha.canhao;
+    const forca = Math.sign(eixo) * Math.pow(Math.abs(eixo), k.expoenteGiro || 1);
+    this.anguloAlvo = limitar(this.anguloAlvo + forca * grausParaRad(k.velocidadeGiro) * dt, this.anguloMin, this.anguloMax);
+  }
+
+  // Pontilhado curto mostrando a saída do tiro (segue a curva da gravidade).
+  desenharLinhaMira(ctx, gravidade) {
+    const lm = this.ficha.canhao.linhaMira;
+    if (!lm || !this.vivo) return;
+    const p = this.pontaCano(this._ponta || (this._ponta = { x: 0, y: 0 }));
+    const a = this.anguloMundoCano();
+    const v = this.arma.velocidade;
+    const vx = Math.cos(a) * v, vy = Math.sin(a) * v;
+    const g = gravidade * this.arma.gravidadeMult;
+    const passo = lm.comprimento / v / lm.pontos;
+    ctx.fillStyle = lm.cor;
+    for (let i = 1; i <= lm.pontos; i++) {
+      const t = i * passo;
+      ctx.globalAlpha = 1 - (i - 1) / lm.pontos * 0.8;
+      const s = lm.tamanho;
+      ctx.fillRect(p.x + vx * t - s, p.y + vy * t - 0.5 * g * t * t - s, s * 2, s * 2);
+    }
+    ctx.globalAlpha = 1;
   }
 
   pronto() { return this.vivo && this.recarga <= 0; }

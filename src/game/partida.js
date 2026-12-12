@@ -117,7 +117,7 @@ export class Partida {
     if (t.vivo) {
       if (jogando) {
         t.acelerar(j1.mover);
-        t.mirarPara(j1.miraX, j1.miraY);
+        t.girarMira(j1.girarMira, dt);
         if (j1.seg.atirar) this.atirarVeiculo(t);
       } else {
         t.acelerar(0);
@@ -312,6 +312,7 @@ export class Partida {
       const v = this.veiculos[i];
       if (!v.chassi || Math.abs(v.x - cam.x) > limite) continue;
       v.desenhar(ctx, this.tempo);
+      if (v === this.tanque) v.desenharLinhaMira(ctx, this.mapa.gravidade);
       if (v.equipe === EQUIPE_INIMIGA) v.desenharBarraVida(ctx, this.hud.cores.fundoBarra, this.hud.cores.vidaInimigo);
     }
     this.drone.desenhar(ctx, this.tempo);

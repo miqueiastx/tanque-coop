@@ -1,8 +1,9 @@
 // ============================================================================
 // ENTRADA — única parte do jogo que conhece controles e teclado.
 // O resto do jogo lê apenas AÇÕES por jogador:
-//   mover (-1..1), miraX/miraY (analógico direito), miraLivreX/miraLivreY
-//   (o analógico mais inclinado), e botões em seg[acao] (segurando) e
+//   mover (-1..1), girarMira (-1..1: analógico direito para cima/baixo),
+//   miraX/miraY (analógico direito), miraLivreX/miraLivreY (o analógico mais
+//   inclinado), e botões em seg[acao] (segurando) e
 //   apertou[acao] (acabou de apertar neste passo).
 // O mapeamento botão/tecla -> ação vem de data/controles.js.
 // ============================================================================
