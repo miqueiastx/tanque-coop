@@ -16,6 +16,9 @@ export default {
   primeiroEntra: 'O primeiro controle a apertar A é o Jogador 1',
   aperteComecar: 'Jogador 1: aperte Menu para começar',
   tecladoEntrada: 'Teclado: Enter entra como Jogador 1  •  U entra como Jogador 2  •  Esc começa',
+  // Chefão
+  chefeChegou: 'CHEFÃO: {nome}',
+  prepareChefe: 'Prepare-se: CHEFÃO!',
   pausado: 'PAUSA',
   continuar: 'Aperte Menu para continuar',
   // Menu de pausa

@@ -20,7 +20,7 @@ export class Hud {
     this.gradVinheta = null;
   }
 
-  mensagem(txt) { this.msg = txt; this.msgTempo = 2.2; }
+  mensagem(txt, tempo) { this.msg = txt; this.msgTempo = tempo || 2.2; }
   atualizar(dt) { if (this.msgTempo > 0) this.msgTempo -= dt; }
   limpar() { this.msgTempo = 0; }
 
@@ -72,7 +72,7 @@ export class Hud {
     const bi = cfg.barraInimigo;
     for (let i = 0; i < p.inimigos.length; i++) {
       const e = p.inimigos[i];
-      if (!e.vivo || !e.tomouDano) continue;
+      if (!e.vivo || !e.tomouDano || e.chefe) continue; // o chefe usa a barra grande do topo
       const x = cam.telaX(e.x);
       if (x < -100 || x > W + 100) continue;
       this.barra(ctx, x - bi.largura / 2, cam.telaY(e.y) - bi.acima, bi.largura, bi.altura, e.vida / e.vidaMax, this.cores.vidaInimigo);
@@ -92,8 +92,8 @@ export class Hud {
       this.habilidade(ctx, W - 115 - (nomes.length - 1 - i) * 160, 225, 62, d, t, nomes[i], true);
     }
 
-    // --- Topo: onda, progresso e pontos (centro) ---
-    this.andamentoOnda(ctx, p);
+    // --- Topo: onda, progresso e pontos (centro); na luta do chefe, a barra dele ---
+    if (p.chefe) this.barraChefe(ctx, p); else this.andamentoOnda(ctx, p);
 
     // --- Mensagem central (ex.: "ONDA 3") ---
     if (this.msgTempo > 0) {
@@ -181,6 +181,22 @@ export class Hud {
     this.escrever(ctx, this.texto('pontos', this.t.pontos, { n: p.pontos }, p.pontos), W / 2, 200, 46, 'center', this.cores.destaque);
   }
 
+  // Barra grande do chefe: nome, vida e marcas dos limiares de estágio.
+  barraChefe(ctx, p) {
+    const c = p.chefe;
+    const cfg = this.cfg.barraChefe;
+    const bw = cfg.largura, bh = cfg.altura, bx = W / 2 - bw / 2, by = 92;
+    this.escrever(ctx, c.ficha.nome, W / 2, 50, 62, 'center', c.estagio > 0 ? this.cores.derrota : this.cores.destaque);
+    this.barra(ctx, bx, by, bw, bh, c.vida / c.vidaMax, this.cores.vidaChefe);
+    const est = c.ficha.estagios || [];
+    ctx.fillStyle = this.cores.texto;
+    for (let i = 0; i < est.length; i++) {
+      const x = bx + bw * est[i].vidaAbaixo;
+      ctx.fillRect(x - 3, by - 10, 6, bh + 20);
+    }
+    this.escrever(ctx, this.texto('pontos', this.t.pontos, { n: p.pontos }, p.pontos), W / 2, 180, 46, 'center', this.cores.destaque);
+  }
+
   entreOndas(ctx, p) {
     const o = p.ondas;
     const seg = Math.max(1, Math.ceil(o.timer));
@@ -194,6 +210,11 @@ export class Hud {
     }
     this.escrever(ctx, l1, W / 2, H * 0.27, 100, 'center', this.cores.vitoria);
     this.escrever(ctx, l2, W / 2, H * 0.36, 64, 'center');
+    if (o.proximaEChefe) {
+      ctx.globalAlpha = 0.65 + 0.35 * Math.sin(p.tempo * 6);
+      this.escrever(ctx, this.t.prepareChefe, W / 2, H * 0.47, 90, 'center', this.cores.derrota);
+      ctx.globalAlpha = 1;
+    }
   }
 
   // "Segure Y para desvirar" perto do tanque, com barra de progresso e contagem.

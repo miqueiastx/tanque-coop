@@ -90,4 +90,9 @@ export class Projeteis {
   }
 
   limpar() { this.ativo.fill(0); }
+
+  // Apaga só os projéteis de uma equipe (ex.: tiros inimigos no ar quando o chefe cai).
+  limparEquipe(equipe) {
+    for (let i = 0; i < this.ativo.length; i++) if (this.equipe[i] === equipe) this.ativo[i] = 0;
+  }
 }

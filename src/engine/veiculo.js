@@ -9,6 +9,31 @@ import { atualizarModificadores, multiplicador } from './modificadores.js';
 
 let proximoGrupo = 1;
 
+// Desenha formas simples em coordenadas do casco (metros; x para a FRENTE, y para cima).
+//   { tipo: 'retangulo', x, y, largura, altura, cor }   (x, y = centro)
+//   { tipo: 'circulo', x, y, raio, cor }
+//   { tipo: 'poligono', pontos: [x1, y1, x2, y2, ...], cor }
+//   contorno: true desenha a borda com corBorda.
+export function desenharFormas(ctx, formas, direcao, corForcada, corBorda) {
+  ctx.lineWidth = 0.08;
+  ctx.strokeStyle = corBorda;
+  for (let i = 0; i < formas.length; i++) {
+    const f = formas[i];
+    ctx.fillStyle = corForcada || f.cor;
+    ctx.beginPath();
+    if (f.tipo === 'circulo') ctx.arc(f.x * direcao, f.y, f.raio, 0, Math.PI * 2);
+    else if (f.tipo === 'retangulo') ctx.rect(f.x * direcao - f.largura / 2, f.y - f.altura / 2, f.largura, f.altura);
+    else {
+      const p = f.pontos;
+      ctx.moveTo(p[0] * direcao, p[1]);
+      for (let k = 2; k < p.length; k += 2) ctx.lineTo(p[k] * direcao, p[k + 1]);
+      ctx.closePath();
+    }
+    ctx.fill();
+    if (f.contorno) ctx.stroke();
+  }
+}
+
 export class Veiculo {
   constructor(mundo, ficha, arma, x, yChao, direcao, equipe) {
     this.mundo = mundo;
@@ -192,7 +217,22 @@ export class Veiculo {
     if (this.capotado) this.tempoCapotado += dt;
     else this.tempoCapotado = Math.max(0, this.tempoCapotado - dt * 2);
     if (!this.precisaDesvirar) this.progressoDesvirar = 0;
+    this.estabilizar();
     atualizarModificadores(this, dt);
+  }
+
+  // Estabilidade opcional (ficha: chassi.estabilidade): passou de anguloMaximo,
+  // o giro que piora a inclinação é travado e um giro de volta é aplicado.
+  // Serve para veículos que nunca devem capotar (ex.: chefões).
+  estabilizar() {
+    const e = this.ficha.chassi.estabilidade;
+    if (!e || !this.chassi) return;
+    const a = normalizarAngulo(this.angulo);
+    const lim = grausParaRad(e.anguloMaximo);
+    if (Math.abs(a) <= lim) return;
+    const w = this.chassi.getAngularVelocity();
+    const volta = -Math.sign(a) * grausParaRad(e.giroVolta || 20);
+    if (w * a > 0 || Math.abs(w) < Math.abs(volta)) this.chassi.setAngularVelocity(volta);
   }
 
   // Coloca o veículo de pé, um pouco acima do chão.
@@ -323,6 +363,8 @@ export class Veiculo {
     // faixa de detalhe
     ctx.fillStyle = ap.corDetalhe;
     ctx.fillRect(-this.hw * 0.7, -this.hh * 0.15, this.hw * 1.4, this.hh * 0.3);
+    // Formas extras da ficha (opcional): desenho próprio por cima do casco.
+    if (ap.formas) desenharFormas(ctx, ap.formas, this.direcao, branco ? corDano : null, ap.corBorda);
     ctx.restore();
 
     // Escudo ("bolha")

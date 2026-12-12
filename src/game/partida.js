@@ -10,8 +10,10 @@ import { Particulas } from '../engine/particulas.js';
 import { Projeteis } from '../engine/projeteis.js';
 import { Veiculo } from '../engine/veiculo.js';
 import { Suporte } from '../engine/suporte.js';
+import { Chefe } from '../engine/chefe.js';
+import { AvisosSolo } from '../engine/avisos.js';
 import { aplicarModificador, multiplicador } from '../engine/modificadores.js';
-import { grausParaRad, aleatorioEntre, normalizarAngulo } from '../engine/matematica.js';
+import { grausParaRad, aleatorioEntre, normalizarAngulo, formatar } from '../engine/matematica.js';
 import { ControleOndas } from './ondas.js';
 import { controlarInimigo, controlarDroneAutomatico, anguloBalistico } from './ia.js';
 import { Hud, ITENS_MENU } from './hud.js';
@@ -44,8 +46,22 @@ export class Partida {
     const lim = fichas.ajustes.limites;
     this.particulas = new Particulas(lim.particulas, lim.aneis);
     this.projeteis = new Projeteis(lim.projeteis);
+    this.avisos = new AvisosSolo(lim.avisos);
     this.hud = new Hud(fichas.textos, fichas.controles, fichas.ajustes.hud);
     this.impactar = (arma, x, y, eq, mult, alvo) => this.explodir(arma, x, y, eq, mult, alvo);
+    this.aoAparecerAviso = (a) => this.sons.tocar(a.som, a.x);
+    // O que um chefão pode fazer no mundo (o motor do chefe não conhece a partida).
+    this.acoesChefe = {
+      gravidade: this.mapa.gravidade,
+      alturaEm: (x) => this.terreno.alturaEm(x),
+      agora: () => this.tempo,
+      disparar: (arma, x, y, vx, vy, mult) => this.projeteis.disparar(arma, x, y, vx, vy, EQUIPE_INIMIGA, mult),
+      efeitoDisparo: (x, y, ang, arma) => this.efeitoDisparo(x, y, ang, arma),
+      aviso: (x, y, raio, ini, fim, cor, som) => this.avisos.adicionar(x, y, raio, ini, fim, cor, som),
+      invocar: (tipo, x) => this.invocarInimigo(tipo, x),
+      som: (id, x) => this.sons.tocar(id, x),
+      mudouEstagio: (def, c) => this.chefeMudouEstagio(def, c)
+    };
 
     this.estado = 'inicio';
     this.tempo = 0;
@@ -68,6 +84,11 @@ export class Partida {
     this.ondas = new ControleOndas(this.modo, this.f.textos);
     this.pontos = 0;
     this.tempoFim = 0;
+    this.chefe = null;          // chefão em jogo (vivo ou explodindo)
+    this.chefeMorrendo = 0;     // segundos restantes da explosão final do chefe
+    this.proximaExplosaoChefe = 0;
+    this.focoChefe = 0;         // segundos em que a câmera mostra o chefe
+    this.avisos.limpar();
     this.focoX = x;
     this.focoY = this.tanque.y;
     this.particulas.limpar();
@@ -177,6 +198,7 @@ export class Partida {
     }
     const o = this.ondas, t = this.tanque;
     if (o.estado !== 'ativa') return 'calmo';
+    if (this.chefe && this.chefe.vivo) return 'chefe';
     const ultima = !this.modo.modoSemFim && o.numero >= o.totalOndas;
     const vidaBaixa = t.vivo && t.vida / t.vidaMax < this.f.ajustes.hud.vidaBaixa;
     return ultima || vidaBaixa ? 'tenso' : 'combate';
@@ -251,7 +273,9 @@ export class Partida {
     for (let i = 0; i < this.inimigos.length; i++) {
       const e = this.inimigos[i];
       if (!e.vivo) continue;
-      if (jogando) controlarInimigo(e, t, dt, g, this); else e.acelerar(0);
+      if (!jogando) e.acelerar(0);
+      else if (e.chefe) e.atualizarIA(dt, t, this.acoesChefe);
+      else controlarInimigo(e, t, dt, g, this);
       e.atualizar(dt, 0);
       this.verificarDesvirar(e);
     }
@@ -261,10 +285,19 @@ export class Partida {
     const p = this.f.ajustes.fisica;
     this.mundo.step(dt, p.iteracoesVelocidade, p.iteracoesPosicao);
     this.projeteis.atualizar(dt, g, this.terreno, this.veiculos, this.impactar);
+    this.avisos.atualizar(this.tempo, this.aoAparecerAviso);
     this.verificarMortes();
+    this.atualizarChefe(dt);
     if (jogando) this.ondas.atualizar(dt, this);
     this.particulas.atualizar(dt);
-    this.camera.seguir(this.focoX, this.focoY, t.vivo ? t.vx : 0, dt);
+    // Chegada do chefe: a câmera mostra o chefe e o tanque juntos por um instante
+    // (os jogadores continuam no controle o tempo todo).
+    if (this.focoChefe > 0 && this.chefe && this.chefe.chassi) {
+      this.focoChefe -= dt;
+      this.camera.seguir((this.focoX + this.chefe.x) / 2, Math.max(this.focoY, this.chefe.y), 0, dt);
+    } else {
+      this.camera.seguir(this.focoX, this.focoY, t.vivo ? t.vx : 0, dt);
+    }
     this.hud.atualizar(dt);
   }
 
@@ -381,10 +414,11 @@ export class Partida {
     for (let i = this.inimigos.length - 1; i >= 0; i--) {
       const e = this.inimigos[i];
       if (e.vivo) continue;
-      this.pontos += e.ficha.pontos || 0;
-      this.ondas.inimigoDerrotado();
-      this.removerVeiculo(e);
       this.inimigos.splice(i, 1);
+      if (e.chefe) { this.comecarDerrotaChefe(e); continue; }
+      if (!e.dados.semPontos) this.pontos += e.ficha.pontos || 0;
+      this.ondas.inimigoDerrotado(e);
+      this.removerVeiculo(e);
     }
     const t = this.tanque;
     if (!t.vivo && t.chassi) {
@@ -408,7 +442,98 @@ export class Partida {
   }
 
   // ------------------------------------------------------- usado pelas ondas
-  inimigosVivos() { return this.inimigos.length; }
+  inimigosVivos() { return this.inimigos.length + (this.chefeMorrendo > 0 ? 1 : 0); }
+
+  // ------------------------------------------------------------- chefão
+  surgirChefe(id, multVida, multDano) {
+    const ficha = this.f.chefes[id];
+    const en = ficha.entrada;
+    const borda = this.mapa.terreno.paredeBorda + ficha.chassi.largura + 2;
+    const x = Math.min(this.focoX + en.distancia, this.terreno.comprimento - borda);
+    const y = this.alturaMaxima(x, ficha.chassi.largura / 2) + en.alturaQueda;
+    const c = new Chefe(this.mundo, ficha, this.f.armas, x, y, -1, EQUIPE_INIMIGA);
+    c.vidaMax = c.vida = ficha.vida * multVida;
+    c.multDano = multDano;
+    this.inimigos.push(c);
+    this.veiculos.push(c);
+    this.chefe = c;
+    this.focoChefe = en.tempoCamera;
+    this.hud.mensagem(formatar(this.f.textos.chefeChegou, { nome: ficha.nome }), 3);
+    this.sons.tocar(som(ficha, 'entrada'), x);
+    this.camera.tremer(0.5);
+  }
+
+  // Ajudante chamado pelo chefe (ataque "invocar"): cai do alto perto do chefe.
+  invocarInimigo(tipo, x) {
+    const ficha = this.f.veiculos[tipo];
+    const borda = this.mapa.terreno.paredeBorda + ficha.chassi.largura + 2;
+    x = Math.max(borda, Math.min(x, this.terreno.comprimento - borda));
+    const e = new Veiculo(this.mundo, ficha, this.f.armas[ficha.canhao.arma], x,
+      this.alturaMaxima(x, ficha.chassi.largura / 2) + 2.5, -1, EQUIPE_INIMIGA);
+    e.vidaMax = e.vida = ficha.vida * this.ondas.multVida;
+    e.multDano = this.ondas.multDano;
+    e.dados.invocado = true;
+    this.inimigos.push(e);
+    this.veiculos.push(e);
+    this.particulas.anel(x, e.y, 2, '#ff8c1a');
+    return e;
+  }
+
+  chefeMudouEstagio(def, c) {
+    if (def.mensagem) this.hud.mensagem(def.mensagem, 2.5);
+    this.sons.tocar(som(c.ficha, 'estagio'), c.x);
+    this.camera.tremer(0.6);
+    const cor = def.brilho || '#ff3b30';
+    this.particulas.anel(c.x, c.y, c.hw + 2, cor);
+    this.particulas.anel(c.x, c.y, c.hw + 4, cor);
+    for (let k = 0; k < 40; k++) {
+      this.particulas.emitir(c.x + aleatorioEntre(-c.hw, c.hw), c.y + aleatorioEntre(0, c.hh * 2),
+        aleatorioEntre(-2, 2), aleatorioEntre(2, 6), 1 + Math.random(), 0.5 + Math.random() * 0.5, '#3b3b3b', 2);
+    }
+  }
+
+  // Chefe destruído: explosões em sequência sobre o casco, depois a explosão final.
+  comecarDerrotaChefe(c) {
+    this.chefeMorrendo = c.ficha.duracaoDerrota || 2;
+    this.proximaExplosaoChefe = 0;
+    this.focoChefe = 0;
+    // Ajudantes caem junto (sem pontos).
+    for (const e of this.inimigos) if (e.dados.invocado) { e.dados.semPontos = true; e.vida = 0; e.vivo = false; }
+    // Tiros e bombas inimigos ainda no ar somem: ninguém perde depois de vencer o chefe.
+    this.projeteis.limparEquipe(EQUIPE_INIMIGA);
+    this.avisos.limpar();
+  }
+
+  atualizarChefe(dt) {
+    const c = this.chefe;
+    if (!c) return;
+    // Fumaça saindo do chefe nos estágios mais bravos.
+    if (c.vivo && c.estagio > 0 && Math.random() < dt * 12) {
+      this.particulas.emitir(c.x + aleatorioEntre(-c.hw, c.hw) * 0.8, c.y + c.hh + 0.5,
+        aleatorioEntre(-0.5, 0.5), aleatorioEntre(1.5, 3), 1.2, 0.5 + Math.random() * 0.4, '#3a3a3a', 1.5);
+    }
+    if (this.chefeMorrendo <= 0) return;
+    this.chefeMorrendo -= dt;
+    this.proximaExplosaoChefe -= dt;
+    if (this.proximaExplosaoChefe <= 0 && this.chefeMorrendo > 0 && c.chassi) {
+      this.proximaExplosaoChefe = 0.16;
+      const x = c.x + aleatorioEntre(-c.hw, c.hw), y = c.y + aleatorioEntre(-c.hh, c.hh * 2);
+      this.particulas.explosao(x, y, c.ficha.explosaoMorte, 2);
+      this.sons.tocar('explosao', x);
+      this.camera.tremer(0.2);
+    }
+    if (this.chefeMorrendo <= 0) {
+      this.chefeMorrendo = 0;
+      this.pontos += (c.ficha.pontos || 0) + (c.ficha.pontosBonus || 0);
+      if (c.chassi) {
+        this.particulas.anel(c.x, c.y, c.hw * 2, '#fff1a8');
+        this.particulas.anel(c.x, c.y, c.hw * 3, '#ff5e3a');
+        this.removerVeiculo(c);
+      }
+      this.chefe = null;
+      this.ondas.inimigoDerrotado(c);
+    }
+  }
 
   surgirInimigo(tipo, multVida, multDano) {
     const ficha = this.f.veiculos[tipo];
@@ -429,6 +554,18 @@ export class Partida {
   }
 
   mensagem(texto) { this.hud.mensagem(texto); }
+
+  // Brilho pulsando em volta do chefe furioso (cor do estágio).
+  desenharAura(ctx, c) {
+    const def = c.defEstagio;
+    if (!def || !def.brilho) return;
+    ctx.globalAlpha = 0.18 + 0.12 * Math.sin(this.tempo * 6);
+    ctx.fillStyle = def.brilho;
+    ctx.beginPath();
+    ctx.arc(c.x, c.y + c.hh, c.hw + 1.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
   vencer() { this.estado = 'vitoria'; this.tempoFim = 0; this.sons.interface('vitoria'); }
 
   // ---------------------------------------------------------------- desenho
@@ -442,9 +579,11 @@ export class Partida {
     for (let i = 0; i < this.veiculos.length; i++) {
       const v = this.veiculos[i];
       if (!v.chassi || Math.abs(v.x - cam.x) > limite) continue;
+      if (v.chefe && v.estagio > 0 && v.vivo) this.desenharAura(ctx, v);
       v.desenhar(ctx, this.tempo, this.hud.cores.dano);
       if (v === this.tanque) v.desenharLinhaMira(ctx, this.mapa.gravidade);
     }
+    this.avisos.desenhar(ctx, this.tempo);
     this.drone.desenhar(ctx, this.tempo);
     if (this.estado !== 'inicio' && this.tanque.vivo) this.drone.desenharReticula(ctx);
     this.projeteis.desenhar(ctx);

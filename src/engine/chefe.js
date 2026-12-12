@@ -1,0 +1,242 @@
+// ============================================================================
+// CHEFÃO genérico: um Veiculo (mesmos campos de ficha) + comportamento de chefe
+// lido da ficha (data/chefes/). O motor não conhece nenhum chefe específico.
+//
+// Ataques reutilizáveis (ficha: lista "ataques", cada um com tipo, peso, recarga):
+//   rajada        -> N tiros seguidos com intervalo e imprecisão
+//   bomba_gigante -> projétil em arco alto; aviso no chão antes do impacto
+//   invocar       -> chama inimigos de uma ficha, com limite de vivos
+// Estágios por vida (ficha: "estagios"): multiplicadores e/ou outra lista de ataques.
+//
+// O jogo entrega um objeto "acoes" com o que o chefe pode fazer no mundo:
+//   gravidade, alturaEm(x), agora(), disparar(arma, x, y, vx, vy, mult),
+//   efeitoDisparo(x, y, ang, arma), aviso(x, y, raio, inicio, fim, cor, som),
+//   invocar(tipo, x, chefe) -> veículo ou null, som(id, x), mudouEstagio(def)
+// ============================================================================
+import { Veiculo } from './veiculo.js';
+import { grausParaRad, aleatorioEntre, anguloBalistico } from './matematica.js';
+
+export const TIPOS_ATAQUE = ['rajada', 'bomba_gigante', 'invocar'];
+
+const tmp = { x: 0, y: 0 };
+const PASSO_PREVISAO = 1 / 60;
+
+export class Chefe extends Veiculo {
+  constructor(mundo, ficha, armas, x, yChao, direcao, equipe) {
+    super(mundo, ficha, armas[ficha.canhao.arma], x, yChao, direcao, equipe);
+    this.chefe = true;
+    this.armas = armas;
+    this.estagio = 0;             // 0 = normal; 1 = primeiro estágio da lista...
+    this.ataque = null;           // ataque em andamento
+    this.pausa = ficha.comportamento.primeiroAtaque;
+    this.recargas = Object.create(null);
+    this.invocados = [];
+    this.variantes = Object.create(null);
+    this.travado = 0;             // segundos tentando andar sem sair do lugar
+    this.destravando = 0;
+    this.destravadas = 0;         // quantas vezes precisou destravar (diagnóstico)
+    this.contagemAtaques = { rajada: 0, bomba_gigante: 0, invocar: 0 };
+  }
+
+  get defEstagio() { return this.estagio > 0 ? this.ficha.estagios[this.estagio - 1] : null; }
+  mult(nome) { const e = this.defEstagio; return e && e[nome] !== undefined ? e[nome] : 1; }
+
+  // Lista de ataques valendo agora: a do estágio mais recente que tiver uma.
+  get ataques() {
+    for (let i = this.estagio; i > 0; i--) {
+      const e = this.ficha.estagios[i - 1];
+      if (e.ataques) return e.ataques;
+    }
+    return this.ficha.ataques;
+  }
+
+  get invocadosVivos() {
+    let n = 0;
+    for (let i = this.invocados.length - 1; i >= 0; i--) {
+      if (this.invocados[i].vivo) n++; else this.invocados.splice(i, 1);
+    }
+    return n;
+  }
+
+  // Uma cópia da arma com o raio de explosão multiplicado (estágio 2 etc.).
+  armaDe(id, escalaRaio) {
+    const base = this.armas[id];
+    const k = escalaRaio || 1;
+    if (k === 1) return base;
+    const chave = id + '@' + k;
+    if (!this.variantes[chave]) this.variantes[chave] = { ...base, raioExplosao: base.raioExplosao * k };
+    return this.variantes[chave];
+  }
+
+  // ------------------------------------------------------------------ IA
+  atualizarIA(dt, alvo, acoes) {
+    if (!this.vivo) return;
+    this.verificarEstagio(acoes);
+    this.mover(dt, alvo);
+    for (const k in this.recargas) this.recargas[k] -= dt;
+    if (this.ataque) { this.continuarAtaque(dt, alvo, acoes); return; }
+    this.pausa -= dt;
+    if (this.pausa > 0 || !alvo.vivo) return;
+    const def = this.escolherAtaque(alvo);
+    if (def) {
+      this.ataque = { def, t: 0, feitos: 0, proximo: 0, bombas: null };
+      this.contagemAtaques[def.tipo]++;
+    }
+  }
+
+  verificarEstagio(acoes) {
+    const lista = this.ficha.estagios || [];
+    const prox = lista[this.estagio];
+    if (prox && this.vida / this.vidaMax <= prox.vidaAbaixo) {
+      this.estagio++;
+      if (acoes.mudouEstagio) acoes.mudouEstagio(prox, this);
+    }
+  }
+
+  // Aproxima até a distância preferida e mantém. Se travar, dá ré um pouco.
+  mover(dt, alvo) {
+    const m = this.ficha.movimento;
+    const dx = alvo.x - this.x;
+    const dist = Math.abs(dx);
+    let dir = 0;
+    if (dist > m.distanciaPreferida + m.tolerancia) dir = Math.sign(dx);
+    else if (dist < m.distanciaPreferida - m.tolerancia && m.recuar) dir = -Math.sign(dx);
+    if (this.destravando > 0) {
+      this.destravando -= dt;
+      dir = -Math.sign(dx || 1);
+    } else if (dir !== 0 && Math.abs(this.vx) < m.velocidadeTravado) {
+      this.travado += dt;
+      if (this.travado > m.tempoTravado) { this.travado = 0; this.destravando = m.tempoDestravar; this.destravadas++; }
+    } else {
+      this.travado = 0;
+    }
+    this.acelerar(dir * this.mult('velocidade'));
+  }
+
+  escolherAtaque(alvo) {
+    const lista = this.ataques;
+    const dist = Math.abs(alvo.x - this.x);
+    let total = 0;
+    const ok = [];
+    for (let i = 0; i < lista.length; i++) {
+      const a = lista[i];
+      if ((this.recargas[i] || 0) > 0) continue;
+      if (a.alcance && dist > a.alcance) continue;
+      if (a.tipo === 'invocar' && this.invocadosVivos >= a.limiteVivos) continue;
+      ok.push(i);
+      total += a.peso;
+    }
+    if (!ok.length) return null;
+    let r = Math.random() * total;
+    for (const i of ok) {
+      r -= lista[i].peso;
+      if (r <= 0) { this.recargas[i] = lista[i].recarga / this.mult('cadencia'); return lista[i]; }
+    }
+    const i = ok[ok.length - 1];
+    this.recargas[i] = lista[i].recarga / this.mult('cadencia');
+    return lista[i];
+  }
+
+  terminarAtaque() {
+    this.ataque = null;
+    this.pausa = this.ficha.comportamento.pausaEntreAtaques / this.mult('cadencia');
+  }
+
+  continuarAtaque(dt, alvo, acoes) {
+    const at = this.ataque, def = at.def, cad = this.mult('cadencia');
+    at.t += dt;
+    if (def.tipo === 'rajada') {
+      const arma = this.armas[def.arma || this.ficha.canhao.arma];
+      this.pontaCano(tmp);
+      const g = acoes.gravidade * arma.gravidadeMult;
+      const mira = anguloBalistico(alvo.x - tmp.x, alvo.y - tmp.y, arma.velocidade, g);
+      this.mirarAngulo(mira);
+      if (at.t >= (def.preparo || 0) + at.proximo) {
+        const ang = mira + grausParaRad(aleatorioEntre(-def.imprecisao, def.imprecisao));
+        const mult = this.multDano * this.mult('dano');
+        acoes.disparar(arma, tmp.x, tmp.y, Math.cos(ang) * arma.velocidade, Math.sin(ang) * arma.velocidade, mult);
+        acoes.efeitoDisparo(tmp.x, tmp.y, ang, arma);
+        acoes.som(def.som || (arma.sons && arma.sons.tiro), this.x);
+        at.feitos++;
+        at.proximo += def.intervalo / cad;
+        if (at.feitos >= def.tiros) this.terminarAtaque();
+      }
+    } else if (def.tipo === 'bomba_gigante') {
+      // Levanta o cano; depois de "preparo", lança as bombas uma a uma.
+      const lado = Math.sign(alvo.x - this.x) || -1;
+      const th = grausParaRad(def.anguloLancamento);
+      this.mirarAngulo(lado > 0 ? th : Math.PI - th);
+      const prep = (def.preparo || 0) / cad;
+      const quantas = def.quantidade || 1;
+      while (at.feitos < quantas && at.t >= prep + at.feitos * (def.intervalo || 0.3)) {
+        this.lancarBomba(def, alvo, acoes, at.feitos, quantas);
+        at.feitos++;
+      }
+      if (at.feitos >= quantas) this.terminarAtaque();
+    } else if (def.tipo === 'invocar') {
+      const quantas = def.quantidade || 1;
+      if (at.t >= at.proximo) {
+        if (this.invocadosVivos < def.limiteVivos && at.feitos < quantas) {
+          const x = this.x + Math.sign(alvo.x - this.x || -1) * (this.hw + (def.distancia || 3));
+          const v = acoes.invocar(def.inimigo, x, this);
+          if (v) this.invocados.push(v);
+          acoes.som(def.som, x);
+        }
+        at.feitos++;
+        at.proximo += (def.intervalo || 0.8) / cad;
+        if (at.feitos >= quantas) this.terminarAtaque();
+      }
+    } else {
+      this.terminarAtaque();
+    }
+  }
+
+  lancarBomba(def, alvo, acoes, k, quantas) {
+    const arma = this.armaDe(def.arma, def.escalaRaio);
+    const g = acoes.gravidade * arma.gravidadeMult;
+    this.pontaCano(tmp);
+    const x0 = tmp.x, y0 = tmp.y;
+    // Alvo: onde o tanque estará (previsão) + espalhamento entre bombas.
+    const esp = (k - (quantas - 1) / 2) * (def.espalhamento || 0);
+    let tx = alvo.x + esp;
+    let v = 0, th = grausParaRad(def.anguloLancamento), lado = 1;
+    for (let it = 0; it < 2; it++) {
+      const dx = tx - x0;
+      lado = dx >= 0 ? 1 : -1;
+      const adx = Math.max(1, Math.abs(dx));
+      const dy = acoes.alturaEm(tx) - y0;
+      const c = Math.cos(th);
+      const den = 2 * c * c * (adx * Math.tan(th) - dy);
+      v = den > 0.01 ? Math.sqrt(g * adx * adx / den) : arma.velocidade;
+      v = Math.min(v, arma.velocidade);
+      const tVoo = adx / (v * c);
+      tx = alvo.x + esp + (alvo.vx || 0) * tVoo * (def.previsao || 0);
+    }
+    const vx = lado * Math.cos(th) * v, vy = Math.sin(th) * v;
+    const queda = prever(x0, y0, vx, vy, g, acoes.alturaEm, arma.tempoVida);
+    acoes.disparar(arma, x0, y0, vx, vy, this.multDano * this.mult('dano'));
+    acoes.efeitoDisparo(x0, y0, Math.atan2(vy, vx), arma);
+    acoes.som(arma.sons && arma.sons.tiro, this.x);
+    if (queda) {
+      const agora = acoes.agora();
+      const av = def.aviso;
+      acoes.aviso(queda.x, acoes.alturaEm(queda.x), arma.raioExplosao,
+        agora + Math.max(0, queda.t - av.antecedencia), agora + queda.t + 0.05, av.cor, av.som);
+    }
+  }
+}
+
+// Onde e quando um projétil cai no chão (mesma integração de Projeteis).
+function prever(x, y, vx, vy, g, alturaEm, tempoMax) {
+  const dt = PASSO_PREVISAO;
+  for (let t = dt; t <= tempoMax; t += dt) {
+    vy -= g * dt;
+    const sub = Math.max(1, Math.ceil(Math.hypot(vx, vy) * dt / 0.4));
+    const h = dt / sub;
+    for (let s = 0; s < sub; s++) {
+      x += vx * h; y += vy * h;
+      if (y <= alturaEm(x)) return { x, t };
+    }
+  }
+  return null;
+}

@@ -30,7 +30,8 @@ export default {
   limites: {
     particulas: 350,        // máximo de partículas na tela (desempenho!)
     projeteis: 160,
-    aneis: 16               // ondas de choque das explosões
+    aneis: 16,              // ondas de choque das explosões
+    avisos: 8               // avisos de bomba no chão ao mesmo tempo
   },
 
   vibracao: true,           // vibrar o controle (se o navegador permitir)
@@ -45,6 +46,7 @@ export default {
     },
     barraTanque: { largura: 190, altura: 20, acima: 95 },  // barra flutuando sobre o tanque
     barraInimigo: { largura: 100, altura: 11, acima: 70 }, // só aparece depois do inimigo levar dano
+    barraChefe: { largura: 640, altura: 40 },              // barra do chefão no topo (cabe entre os cantos)
     // Energia e habilidades A/B/X do drone ficam só no canto superior direito (painel do Jogador 2).
     cores: {
       texto: '#ffffff',
@@ -53,6 +55,7 @@ export default {
       vida: '#5ee36a',
       vidaBaixa: '#ff5a4f',
       vidaInimigo: '#ff6b5e',
+      vidaChefe: '#ff3b6b',     // barra grande do chefão
       energia: '#4fd2ff',
       progressoOnda: '#ffb347',
       destaque: '#ffe066',

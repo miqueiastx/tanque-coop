@@ -1,17 +1,9 @@
 // IA simples: inimigos e piloto automático do drone. Parâmetros vêm das fichas.
-import { grausParaRad, aleatorioEntre } from '../engine/matematica.js';
+import { grausParaRad, aleatorioEntre, anguloBalistico } from '../engine/matematica.js';
+export { anguloBalistico };
 
 const tmp = { x: 0, y: 0 };
 
-// Ângulo de tiro (arco baixo) para acertar um ponto a (dx, dy) com velocidade v e gravidade g.
-export function anguloBalistico(dx, dy, v, g) {
-  if (g <= 0.0001) return Math.atan2(dy, dx);
-  const adx = Math.abs(dx);
-  const v2 = v * v;
-  const disc = v2 * v2 - g * (g * adx * adx + 2 * dy * v2);
-  const elev = disc < 0 ? Math.PI / 4 : Math.atan2(v2 - Math.sqrt(disc), g * adx);
-  return dx >= 0 ? elev : Math.PI - elev;
-}
 
 export function controlarInimigo(e, alvo, dt, gravidade, partida) {
   const ia = e.ficha.ia;
