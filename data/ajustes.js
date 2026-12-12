@@ -58,24 +58,31 @@ export default {
     barraInimigo: { largura: 100, altura: 11, acima: 70 }, // só aparece depois do inimigo levar dano
     barraChefe: { largura: 640, altura: 40 },              // barra do chefão no topo (cabe entre os cantos)
     // Energia e habilidades A/B/X do drone ficam só no canto superior direito (painel do Jogador 2).
+    // Ícone desenhado no selo de cada botão de habilidade (pelo tipo da habilidade
+    // do tanque ou pelo nome da do drone). Ícones: foguete, chama, helice, escudo, chave, raio.
+    icones: {
+      missil_teleguiado: 'foguete', impulso: 'chama', apoio_aereo: 'helice',
+      escudo: 'escudo', conserto: 'chave', turbo: 'raio'
+    },
+    // Cores do HUD (seguem a paleta de data/estilo.js)
     cores: {
       texto: '#ffffff',
-      contorno: '#13202b',
-      fundoBarra: 'rgba(0,0,0,0.6)',
-      vida: '#5ee36a',
-      vidaBaixa: '#ff5a4f',
-      vidaInimigo: '#ff6b5e',
-      vidaChefe: '#ff3b6b',     // barra grande do chefão
-      especial: '#ffc83d',      // carga do especial do tanque
-      energia: '#4fd2ff',
-      progressoOnda: '#ffb347',
-      destaque: '#ffe066',
-      vitoria: '#7cff8a',
-      derrota: '#ff7b6b',
+      contorno: '#4e3020',
+      fundoBarra: '#3a2416',
+      vida: '#6fd24a',
+      vidaBaixa: '#ff5a3c',
+      vidaInimigo: '#f2865f',
+      vidaChefe: '#e0533a',     // barra grande do chefão
+      especial: '#ffc23a',      // carga do especial do tanque
+      energia: '#41b8f0',
+      progressoOnda: '#f6a53a',
+      destaque: '#ffd23f',
+      vitoria: '#9bd65e',
+      derrota: '#f2865f',
       dano: '#ff3b30',          // piscada do veículo ao levar dano
-      fundoIcone: 'rgba(0,0,0,0.6)',
-      recarga: 'rgba(0,0,0,0.6)',
-      cobertura: '#08121a'      // fundo escurecido das telas de pausa/fim
+      fundoIcone: 'rgba(52, 32, 20, 0.82)',
+      recarga: 'rgba(30, 18, 10, 0.62)',
+      cobertura: '#3a2416'      // fundo escurecido das telas
     }
   }
 };

@@ -1,7 +1,7 @@
 // HUD e telas (início, pausa, fim, vitória). Letras grandes para ler na TV a 2-3 m.
 // Coordenadas de tela lógica 1920x1080. Cores e tamanhos vêm de data/ajustes.js (bloco hud).
 import { formatar } from '../engine/matematica.js';
-import { fonteCss, texto, painel, botao, forma, caminhoCirculo, caminhoRetanguloArredondado } from '../engine/desenho.js';
+import { fonteCss, texto, painel, botao, forma, caminhoCirculo, caminhoRetanguloArredondado, barra as barraEstilo } from '../engine/desenho.js';
 import { Telas } from './telas.js';
 import { ESTADOS_MENU } from './menus.js';
 
@@ -83,12 +83,19 @@ export class Hud {
     ctx.fillText(s, x, y);
   }
 
-  barra(ctx, x, y, w, h, frac, cor) {
-    const b = Math.max(2, Math.round(h * 0.18));
-    ctx.fillStyle = this.cores.fundoBarra;
-    ctx.fillRect(x - b, y - b, w + b * 2, h + b * 2);
-    ctx.fillStyle = cor;
-    ctx.fillRect(x, y, w * Math.max(0, Math.min(1, frac)), h);
+  // Barra arredondada com contorno marrom e brilho chapado (src/engine/desenho.js).
+  barra(ctx, x, y, w, h, frac, cor) { barraEstilo(ctx, this.estilo, x, y, w, h, frac, cor); }
+
+  // Fundo escuro arredondado atrás de um grupo do HUD (legibilidade sem tapar a ação).
+  fundoHud(ctx, x, y, w, h) {
+    caminhoRetanguloArredondado(ctx, x, y, w, h, 28);
+    ctx.fillStyle = this.estilo.ui.painelEscuro;
+    ctx.globalAlpha = 0.75;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = this.estilo.paleta.contorno;
+    ctx.stroke();
   }
 
   // Diamantes ganhos: "+N" sobe onde o inimigo caiu e depois voa até o contador
@@ -157,6 +164,8 @@ export class Hud {
 
     // --- Topo: tanque (esquerda): vida, carga do especial e habilidades LB/RB/Y ---
     const fv = t.vida / t.vidaMax;
+    this.fundoHud(ctx, 26, 14, 588, 190);
+    this.fundoHud(ctx, W - 614, 14, 588, 136);
     this.escrever(ctx, this.t.tanque, 50, 52, 52, 'left');
     this.barra(ctx, 50, 92, 540, 52, fv, this.corVida(fv));
     const hab = p.habTanque;
@@ -281,10 +290,12 @@ export class Hud {
     this.escrever(ctx, c.ficha.nome, W / 2, 50, 62, 'center', c.estagio > 0 ? this.cores.derrota : this.cores.destaque);
     this.barra(ctx, bx, by, bw, bh, c.vida / c.vidaMax, this.cores.vidaChefe);
     const est = c.ficha.estagios || [];
-    ctx.fillStyle = this.cores.texto;
+    // marcas dos estágios: pinos creme com contorno
     for (let i = 0; i < est.length; i++) {
       const x = bx + bw * est[i].vidaAbaixo;
-      ctx.fillRect(x - 3, by - 10, 6, bh + 20);
+      caminhoRetanguloArredondado(ctx, x - 5, by - 10, 10, bh + 20, 5);
+      ctx.fillStyle = this.estilo.ui.painel; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = this.estilo.paleta.contorno; ctx.stroke();
     }
     this.escrever(ctx, this.texto('pontos', this.t.pontos, { n: p.pontos }, p.pontos), W / 2 - 20, 180, 46, 'right', this.cores.destaque);
     this.contadorDiamantes(ctx, p.diamantesPartida, W / 2 + 20, 180, 46);
@@ -323,44 +334,98 @@ export class Hud {
   }
 
   // Etiqueta pequena e legível (fundo escuro, texto dourado), centrada em (x, y).
-  etiqueta(ctx, texto, x, y) {
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
-    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - 30, y - 19, 60, 38, 10) : ctx.rect(x - 30, y - 19, 60, 38); ctx.fill();
-    this.escrever(ctx, texto, x, y + 1, 28, 'center', this.cores.especial);
+  // Etiqueta pequena (ex.: "J1" no modo solo) em cima de um botão do HUD.
+  etiqueta(ctx, s, x, y) {
+    const e = this.estilo;
+    caminhoRetanguloArredondado(ctx, x - 32, y - 20, 64, 40, 12);
+    ctx.fillStyle = e.ui.painelEscuro; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = e.paleta.contorno; ctx.stroke();
+    this.escrever(ctx, s, x, y + 1, 28, 'center', this.cores.especial);
+  }
+
+  // Botão de habilidade no estilo do jogo: disco na cor do botão do controle
+  // (cinza quando não dá para usar), rótulo grande, recarga em "pizza" escura,
+  // ícone desenhado por código num selo creme e o nome embaixo.
+  botaoHabilidade(ctx, x, y, r, o) {
+    const e = this.estilo;
+    if (o.anel) {
+      if (o.pulsar) ctx.globalAlpha = 0.6 + 0.4 * Math.sin(o.tempo * 8);
+      caminhoCirculo(ctx, x, y, r + 11);
+      ctx.fillStyle = o.anel; ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    forma(ctx, () => caminhoCirculo(ctx, x, y, r), {
+      cor: o.pode ? o.cor : '#8e8070', sombra: 'rgba(40,24,14,0.35)', deslocamento: r * 0.14,
+      contorno: e.paleta.contorno, espessura: 5
+    });
+    if (o.falta > 0.001) {
+      ctx.fillStyle = this.cores.recarga;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + o.falta * Math.PI * 2);
+      ctx.closePath();
+      ctx.fill();
+    }
+    this.escrever(ctx, o.rotulo, x, y + 2, Math.round(r * (o.rotulo.length > 1 ? 0.78 : 1.05)), 'center', o.pode ? '#ffffff' : '#d9cbb3');
+    const ic = o.icone && this.cfg.icones[o.icone];
+    if (ic) {
+      const bx = x + r * 0.74, by = y + r * 0.7, br = r * 0.4;
+      caminhoCirculo(ctx, bx, by, br);
+      ctx.fillStyle = e.ui.painel; ctx.fill();
+      ctx.lineWidth = 4; ctx.strokeStyle = e.paleta.contorno; ctx.stroke();
+      this.icone(ctx, ic, bx, by, br * 0.62);
+    }
+    if (o.nome) this.escrever(ctx, o.nome, x, y + r + 32, 30, 'center');
+  }
+
+  // Ícones simples, desenhados por código (cor do contorno do estilo).
+  icone(ctx, nome, x, y, s) {
+    const c = this.estilo.paleta.contorno;
+    ctx.fillStyle = c; ctx.strokeStyle = c; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.beginPath();
+    if (nome === 'foguete') {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(-Math.PI / 4);
+      ctx.moveTo(s, 0); ctx.lineTo(s * 0.3, -s * 0.38); ctx.lineTo(-s * 0.6, -s * 0.38); ctx.lineTo(-s, -s * 0.7);
+      ctx.lineTo(-s * 0.85, 0); ctx.lineTo(-s, s * 0.7); ctx.lineTo(-s * 0.6, s * 0.38); ctx.lineTo(s * 0.3, s * 0.38);
+      ctx.closePath(); ctx.fill(); ctx.restore();
+    } else if (nome === 'chama') {
+      ctx.moveTo(x, y - s); ctx.quadraticCurveTo(x + s * 1.1, y - s * 0.1, x + s * 0.55, y + s * 0.8);
+      ctx.quadraticCurveTo(x, y + s * 1.1, x - s * 0.55, y + s * 0.8);
+      ctx.quadraticCurveTo(x - s * 1.0, y, x - s * 0.2, y - s * 0.3);
+      ctx.quadraticCurveTo(x - s * 0.1, y - s * 0.6, x, y - s); ctx.fill();
+    } else if (nome === 'helice') {
+      ctx.lineWidth = s * 0.32;
+      ctx.moveTo(x - s, y - s * 0.45); ctx.lineTo(x + s, y - s * 0.45);
+      ctx.moveTo(x, y - s * 0.45); ctx.lineTo(x, y); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(x, y + s * 0.35, s * 0.62, s * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+    } else if (nome === 'escudo') {
+      ctx.moveTo(x, y - s); ctx.lineTo(x + s * 0.85, y - s * 0.6); ctx.quadraticCurveTo(x + s * 0.8, y + s * 0.6, x, y + s);
+      ctx.quadraticCurveTo(x - s * 0.8, y + s * 0.6, x - s * 0.85, y - s * 0.6); ctx.closePath(); ctx.fill();
+    } else if (nome === 'chave') {
+      ctx.lineWidth = s * 0.38;
+      ctx.moveTo(x - s * 0.55, y + s * 0.55); ctx.lineTo(x + s * 0.3, y - s * 0.3); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x + s * 0.45, y - s * 0.45, s * 0.48, Math.PI * 0.95, Math.PI * 2.55); ctx.lineWidth = s * 0.3; ctx.stroke();
+    } else if (nome === 'raio') {
+      ctx.moveTo(x + s * 0.2, y - s); ctx.lineTo(x - s * 0.6, y + s * 0.15); ctx.lineTo(x - s * 0.05, y + s * 0.15);
+      ctx.lineTo(x - s * 0.25, y + s); ctx.lineTo(x + s * 0.6, y - s * 0.2); ctx.lineTo(x + s * 0.05, y - s * 0.2);
+      ctx.closePath(); ctx.fill();
+    }
   }
 
   habilidade(ctx, x, y, r, drone, tanque, nome, comNome) {
     const h = drone.ficha.habilidades[nome];
     const rotulo = this.c.rotulos[nome] || '?';
-    const corRotulo = this.c.coresRotulos[rotulo] || '#ffffff';
-    const pode = drone.podeUsar(nome);
     let ativo = false;
     for (let i = 0; i < tanque.mods.length; i++) if (tanque.mods[i].def === h) ativo = true;
-
-    ctx.fillStyle = this.cores.fundoIcone;
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-    if (ativo) {
-      ctx.strokeStyle = h.visual ? h.visual.cor : '#ffffff';
-      ctx.lineWidth = Math.max(4, r * 0.18);
-      ctx.beginPath(); ctx.arc(x, y, r + ctx.lineWidth / 2, 0, Math.PI * 2); ctx.stroke();
-    }
-    ctx.globalAlpha = pode ? 1 : 0.35;
-    this.escrever(ctx, rotulo, x, y + 2, Math.round(r * 1.1), 'center', corRotulo);
-    ctx.globalAlpha = 1;
     const rec = drone.recargas[nome];
-    if (rec > 0) {
-      ctx.fillStyle = this.cores.recarga;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + (rec / h.recarga) * Math.PI * 2);
-      ctx.closePath();
-      ctx.fill();
-    }
-    if (comNome) this.escrever(ctx, h.nome, x, y + r + 30, 30, 'center');
+    this.botaoHabilidade(ctx, x, y, r, {
+      rotulo, cor: this.c.coresRotulos[rotulo] || '#8e8070', pode: drone.podeUsar(nome),
+      anel: ativo ? (h.visual ? h.visual.cor : '#ffffff') : null,
+      falta: rec > 0 ? rec / h.recarga : 0, icone: nome, nome: comNome ? h.nome : null, tempo: 0
+    });
   }
 
-  // Ícone de habilidade do tanque: rótulo do botão (LB, RB, Y), recarga em
-  // "pizza" escura; o especial pulsa dourado quando está pronto.
+  // Habilidade do tanque (LB, RB, Y): o especial pulsa dourado quando está pronto.
   habilidadeTanque(ctx, x, y, r, p, enc) {
     const hab = p.habTanque, def = hab.defs[enc];
     if (!def) return;
@@ -368,30 +433,13 @@ export class Hud {
     // Tanque destruído: nenhuma habilidade dele pode ser usada (e o corpo dele já não existe).
     const t = p.tanque;
     const pode = t.vivo && hab.podeUsar(enc) && !(enc === 'especial' && (t.capotado || t.precisaDesvirar));
-    ctx.fillStyle = this.cores.fundoIcone;
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
     const ativo = (def.tipo === 'impulso' && hab.impulso) || (def.tipo === 'apoio_aereo' && p.apoios.length > 0);
-    if (ativo || (enc === 'especial' && pode)) {
-      ctx.strokeStyle = enc === 'especial' ? this.cores.especial : '#ffffff';
-      ctx.lineWidth = Math.max(4, r * 0.18);
-      if (enc === 'especial' && pode && !ativo) ctx.globalAlpha = 0.6 + 0.4 * Math.sin(p.tempo * 8);
-      ctx.beginPath(); ctx.arc(x, y, r + ctx.lineWidth / 2, 0, Math.PI * 2); ctx.stroke();
-      ctx.globalAlpha = 1;
-    }
-    ctx.globalAlpha = pode ? 1 : 0.35;
-    this.escrever(ctx, rotulo, x, y + 2, Math.round(r * (rotulo.length > 1 ? 0.8 : 1.1)), 'center',
-      this.c.coresRotulos[rotulo] || '#ffffff');
-    ctx.globalAlpha = 1;
-    const falta = 1 - hab.prontidao(enc);
-    if (falta > 0.001) {
-      ctx.fillStyle = this.cores.recarga;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + falta * Math.PI * 2);
-      ctx.closePath();
-      ctx.fill();
-    }
-    this.escrever(ctx, def.nome, x, y + r + 30, 30, 'center');
+    const esp = enc === 'especial' && pode && !ativo;
+    this.botaoHabilidade(ctx, x, y, r, {
+      rotulo, cor: this.c.coresRotulos[rotulo] || '#8e8070', pode,
+      anel: ativo ? '#ffffff' : (esp ? this.cores.especial : null), pulsar: esp, tempo: p.tempo,
+      falta: 1 - hab.prontidao(enc), icone: def.tipo, nome: def.nome
+    });
   }
 
   vinheta(ctx, tempo) {
