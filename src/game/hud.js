@@ -59,9 +59,7 @@ export class Hud {
     this.escrever(ctx, this.t.tanque, 60, 60, 44, 'left');
     const fv = t.vida / t.vidaMax;
     this.barra(ctx, 60, 95, 600, 44, fv, fv > 0.3 ? this.cores.vida : this.cores.vidaBaixa);
-    if (t.vivo && t.podeDesvirar) {
-      this.escrever(ctx, this.t.desvirar, W / 2, H * 0.68, 72, 'center', this.c.coresRotulos.Y);
-    }
+    if (t.vivo && t.precisaDesvirar) this.avisoDesvirar(ctx, p, t);
 
     // --- Drone (direita) ---
     const d = p.drone;
@@ -100,6 +98,18 @@ export class Hud {
         ctx.globalAlpha = 1;
       }
     }
+  }
+
+  // "Segure Y para desvirar" perto do tanque, com barra de progresso e contagem.
+  avisoDesvirar(ctx, p, t) {
+    const cam = p.camera;
+    const x = Math.max(320, Math.min(1600, cam.telaX(t.x)));
+    const y = Math.max(260, cam.telaY(t.y) - 170);
+    const corY = this.c.coresRotulos[this.c.rotulos.desvirar] || '#ffffff';
+    this.escrever(ctx, this.t.desvirar, x, y, 56, 'center', corY);
+    this.barra(ctx, x - 200, y + 40, 400, 28, t.progressoDesvirar, corY);
+    const resta = Math.max(0, Math.ceil(t.ficha.desvirar.tempoAutomatico - t.tempoEsperandoDesvirar));
+    this.escrever(ctx, this.texto('desvSoz', this.t.desviraSozinho, { n: resta }, resta), x, y + 100, 34, 'center');
   }
 
   habilidade(ctx, x, y, drone, tanque, nome) {

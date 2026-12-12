@@ -18,8 +18,6 @@ export function controlarInimigo(e, alvo, dt, gravidade, partida) {
   const d = e.dados;
   if (d.atrasoTiro === undefined) { d.atrasoTiro = ia.atrasoPrimeiroTiro; d.tempoMira = 0; }
 
-  if (e.podeDesvirar) e.desvirar(partida.terreno.alturaEm(e.x));
-
   const dx = alvo.x - e.x;
   const dist = Math.abs(dx);
   let mover = 0;

@@ -59,9 +59,12 @@ export default {
     multiplicadorDano: 1   // multiplica o dano da arma só neste veículo
   },
 
-  // Desvirar quando capotado (botão Y / tecla R).
+  // Desvirar quando capotado (segurar Y / tecla R).
   desvirar: {
-    tempoParado: 3,        // segundos capotado e parado até poder desvirar
+    anguloLimite: 75,      // inclinação (graus) a partir da qual o tanque conta como capotado
+    tempoConfirmar: 1,     // segundos inclinado além do limite até aparecer o aviso
+    tempoSegurar: 1,       // segundos segurando Y para desvirar
+    tempoAutomatico: 5,    // se ninguém segurar Y, desvira sozinho depois destes segundos
     penalidadeVida: 20,    // vida perdida ao desvirar
     alturaReposicao: 2     // altura acima do chão onde o tanque reaparece
   },

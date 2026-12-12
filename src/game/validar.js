@@ -5,6 +5,7 @@ const CAMPOS_VEICULO = ['nome', 'vida', 'chassi', 'torre', 'rodas', 'motor', 'ca
 const CAMPOS_ARMA = ['nome', 'velocidade', 'gravidadeMult', 'intervaloTiro', 'dispersao', 'tempoVida',
   'dano', 'raioExplosao', 'impulso', 'projetil', 'explosao', 'disparo'];
 const CAMPOS_IA = ['distanciaPreferida', 'distanciaMinima', 'alcance', 'imprecisao', 'atrasoPrimeiroTiro', 'pausaExtraTiro', 'intervaloMira'];
+const CAMPOS_DESVIRAR = ['anguloLimite', 'tempoConfirmar', 'tempoSegurar', 'tempoAutomatico', 'penalidadeVida', 'alturaReposicao'];
 const CAMPOS_HABILIDADE = ['nome', 'custo', 'duracao', 'recarga', 'efeito'];
 
 export function validarFichas(f) {
@@ -20,6 +21,7 @@ export function validarFichas(f) {
     if (v.canhao) exigir(f.armas[v.canhao.arma], `${onde}: a arma "${v.canhao.arma}" não existe em data/armas`);
     if (v.rodas) exigir(Array.isArray(v.rodas.posicoesX) && v.rodas.posicoesX.length >= 1, `${onde}: rodas.posicoesX precisa ter pelo menos uma roda`);
     if (v.ia) faltando(v.ia, CAMPOS_IA, `${onde} (bloco ia)`);
+    if (v.desvirar) faltando(v.desvirar, CAMPOS_DESVIRAR, `${onde} (bloco desvirar)`);
   }
   for (const [id, a] of Object.entries(f.armas)) faltando(a, CAMPOS_ARMA, `arma "${id}"`);
 

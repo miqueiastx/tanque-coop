@@ -24,7 +24,8 @@ export default {
   tanque: 'TANQUE',
   drone: 'DRONE',
   droneAuto: 'DRONE (auto)',
-  desvirar: 'Aperte Y para desvirar',
+  desvirar: 'Segure Y para desvirar',
+  desviraSozinho: 'desvira sozinho em {n}',
   telaCheia: 'Tela cheia',
 
   // Tela de ativação dos controles (aparece quando nenhum controle chega ao jogo).

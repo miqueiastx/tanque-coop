@@ -119,14 +119,17 @@ export class Partida {
         t.acelerar(j1.mover);
         t.mirarPara(j1.miraX, j1.miraY);
         if (j1.seg.atirar) this.atirarVeiculo(t);
-        if (j1.apertou.desvirar && t.podeDesvirar) {
-          t.desvirar(this.alturaMaxima(t.x, t.hw));
-          this.particulas.anel(t.x, t.y, t.hw + 1, '#ffffff');
-        }
       } else {
         t.acelerar(0);
       }
       t.atualizar(dt, this.fichaDrone.iaAutomatica.janelaDano);
+      // Desvirar: segurar o botão enche a barra; soltar esvazia aos poucos.
+      if (t.precisaDesvirar) {
+        const k = dt / t.ficha.desvirar.tempoSegurar;
+        if (jogando && j1.seg.desvirar) t.progressoDesvirar = Math.min(1, t.progressoDesvirar + k);
+        else t.progressoDesvirar = Math.max(0, t.progressoDesvirar - k * 2);
+      }
+      this.verificarDesvirar(t);
       this.focoX = t.x;
       this.focoY = t.y;
     }
@@ -148,6 +151,7 @@ export class Partida {
       if (!e.vivo) continue;
       if (jogando) controlarInimigo(e, t, dt, g, this); else e.acelerar(0);
       e.atualizar(dt, 0);
+      this.verificarDesvirar(e);
     }
     d.seguir(this.focoX, this.focoY, t.direcao, this.terreno, dt);
     d.atualizar(dt);
@@ -160,6 +164,15 @@ export class Partida {
     this.particulas.atualizar(dt);
     this.camera.seguir(this.focoX, this.focoY, t.vivo ? t.vx : 0, dt);
     this.hud.atualizar(dt);
+  }
+
+  // Desvira quando a barra enche (jogador) ou quando ninguém agiu a tempo (automático).
+  verificarDesvirar(v) {
+    if (!v.precisaDesvirar) return;
+    if (v.progressoDesvirar >= 1 || v.tempoEsperandoDesvirar >= v.ficha.desvirar.tempoAutomatico) {
+      v.desvirar(this.alturaMaxima(v.x, v.hw));
+      this.particulas.anel(v.x, v.y, v.hw + 1, '#ffffff');
+    }
   }
 
   // ---------------------------------------------------------------- combate

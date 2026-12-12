@@ -22,6 +22,7 @@ export class Veiculo {
     this.mods = [];
     this.recarga = 0;
     this.tempoCapotado = 0;
+    this.progressoDesvirar = 0; // 0..1 enquanto o jogador segura o botão de desvirar
     this.piscar = 0;
     this.danoRecente = 0;   // usado pela IA do drone
     this.multDano = 1;      // multiplicador extra (ondas mais fortes)
@@ -133,8 +134,14 @@ export class Veiculo {
 
   curar(v) { if (this.vivo) this.vida = Math.min(this.vidaMax, this.vida + v); }
 
-  get capotado() { return Math.cos(this.angulo) < 0.2; }
-  get podeDesvirar() { return this.vivo && this.tempoCapotado >= this.ficha.desvirar.tempoParado; }
+  // Capotado = chassi inclinado além do limite da ficha (em graus), em qualquer sentido.
+  get capotado() {
+    return Math.abs(normalizarAngulo(this.angulo)) > grausParaRad(this.ficha.desvirar.anguloLimite);
+  }
+  // Ficou capotado tempo suficiente (pequenos balanços não zeram a contagem).
+  get precisaDesvirar() { return this.vivo && this.tempoCapotado >= this.ficha.desvirar.tempoConfirmar; }
+  // Segundos desde que precisaDesvirar ficou verdadeiro.
+  get tempoEsperandoDesvirar() { return Math.max(0, this.tempoCapotado - this.ficha.desvirar.tempoConfirmar); }
 
   atualizar(dt, janelaDano) {
     this.recarga -= dt;
@@ -143,9 +150,11 @@ export class Veiculo {
     const velGiro = grausParaRad(this.ficha.canhao.velocidadeGiro);
     this.anguloCano = girarPara(this.anguloCano, this.anguloAlvo, velGiro, dt);
     this.anguloCano = limitar(this.anguloCano, this.anguloMin, this.anguloMax);
-    const v = this.chassi.getLinearVelocity();
-    if (this.capotado && Math.abs(v.x) + Math.abs(v.y) < 1) this.tempoCapotado += dt;
-    else this.tempoCapotado = 0;
+    // Conta o tempo capotado; ao voltar à posição normal, desconta em dobro
+    // (um balanço rápido não zera tudo, mas ficar de pé de verdade zera logo).
+    if (this.capotado) this.tempoCapotado += dt;
+    else this.tempoCapotado = Math.max(0, this.tempoCapotado - dt * 2);
+    if (!this.precisaDesvirar) this.progressoDesvirar = 0;
     atualizarModificadores(this, dt);
   }
 
@@ -164,6 +173,7 @@ export class Veiculo {
       this.rodas[i].setAngularVelocity(0);
     }
     this.tempoCapotado = 0;
+    this.progressoDesvirar = 0;
     if (d.penalidadeVida) this.vida = Math.max(1, this.vida - d.penalidadeVida);
   }
 

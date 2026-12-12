@@ -22,7 +22,8 @@ export default {
     velocidadeGiro: 70, comprimento: 1.2, espessura: 0.16,
     multiplicadorDano: 1
   },
-  desvirar: { tempoParado: 3, penalidadeVida: 0, alturaReposicao: 2 },
+  // Inimigos desviram sozinhos (tempoSegurar não se aplica a eles).
+  desvirar: { anguloLimite: 75, tempoConfirmar: 1, tempoSegurar: 1, tempoAutomatico: 2, penalidadeVida: 0, alturaReposicao: 2 },
 
   // Comportamento do inimigo controlado pelo computador.
   ia: {
