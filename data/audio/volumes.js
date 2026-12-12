@@ -50,6 +50,8 @@ export default {
     vitoria: 'vitoria',
     fimDeJogo: 'fim_de_jogo',
     menuNavegar: 'menu_navegar',      // mover no menu de pausa / mudar volume
-    menuConfirmar: 'menu_confirmar'   // A no menu
+    menuConfirmar: 'menu_confirmar',  // A no menu
+    moeda: 'moeda',                   // moedas ganhas (inimigo, torre, chefe, fase)
+    faseLiberada: 'fase_liberada'     // tela de resultado: a próxima fase foi liberada
   }
 };

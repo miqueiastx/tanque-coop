@@ -238,6 +238,31 @@ export default {
     ]
   },
 
+  // ---------------------------------------------------------------- torres e moedas
+  torre_alerta: {            // torre acordando (tanque no alcance): dois bipes de alarme
+    volume: 0.45, prioridade: 2, intervaloMinimo: 0.3,
+    camadas: [
+      { tipo: 'onda', onda: 'square', freq: 990, volume: 0.35, ataque: 0.002, duracao: 0.08, filtro: { tipo: 'lowpass', freq: 3000 } },
+      { tipo: 'onda', onda: 'square', freq: 990, volume: 0.35, atraso: 0.14, ataque: 0.002, duracao: 0.08, filtro: { tipo: 'lowpass', freq: 3000 } }
+    ]
+  },
+  moeda: {                   // moedas ganhas: "plim" de duas notas
+    volume: 0.45, prioridade: 2, intervaloMinimo: 0.06, maxSimultaneos: 2,
+    camadas: [
+      { tipo: 'onda', onda: 'square', freq: 1319, volume: 0.3, ataque: 0.002, duracao: 0.06, filtro: { tipo: 'lowpass', freq: 5000 } },
+      { tipo: 'onda', onda: 'square', freq: 1976, volume: 0.3, atraso: 0.06, ataque: 0.002, duracao: 0.18, filtro: { tipo: 'lowpass', freq: 5000 } }
+    ]
+  },
+  fase_liberada: {           // fase nova liberada na tela de resultado: arpejo subindo
+    volume: 0.55, prioridade: 3,
+    camadas: [
+      { tipo: 'onda', onda: 'triangle', freq: 523, volume: 0.5, ataque: 0.003, duracao: 0.12 },
+      { tipo: 'onda', onda: 'triangle', freq: 659, volume: 0.5, atraso: 0.1, ataque: 0.003, duracao: 0.12 },
+      { tipo: 'onda', onda: 'triangle', freq: 784, volume: 0.5, atraso: 0.2, ataque: 0.003, duracao: 0.12 },
+      { tipo: 'onda', onda: 'triangle', freq: 1047, volume: 0.5, atraso: 0.3, ataque: 0.003, duracao: 0.4 }
+    ]
+  },
+
   // ---------------------------------------------------------------- chefão
   chefe_entrada: {           // chefão aparecendo: buzina grave e longa, com chiado
     volume: 0.9, prioridade: 3,

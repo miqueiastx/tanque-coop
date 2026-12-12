@@ -51,30 +51,87 @@ export function validarFichas(f) {
 
   validarChefes(f, exigir, faltando);
 
-  for (const [id, m] of Object.entries(f.modos)) {
-    (m.ondas || []).forEach((onda, i) => {
-      if (onda.chefe !== undefined) {
-        exigir(f.chefes && f.chefes[onda.chefe], `modo "${id}", onda ${i + 1}: o chefe "${onda.chefe}" não existe em data/chefes`);
-        return;
-      }
-      exigir(Array.isArray(onda.inimigos), `modo "${id}", onda ${i + 1}: precisa de "inimigos" (lista) ou "chefe"`);
-      for (const g of onda.inimigos || []) {
-        const v = f.veiculos[g.tipo];
-        exigir(v, `modo "${id}", onda ${i + 1}: o inimigo "${g.tipo}" não existe em data/veiculos`);
-        if (v) exigir(v.ia, `modo "${id}", onda ${i + 1}: o veículo "${g.tipo}" não tem bloco "ia" (precisa para ser inimigo)`);
-      }
-    });
-    exigir((m.ondas || []).length > 0, `modo "${id}": a lista "ondas" está vazia`);
-  }
+  for (const [id, m] of Object.entries(f.modos)) validarOndas(f, m.ondas, `modo "${id}"`, exigir);
+  validarTorres(f, exigir, faltando);
+  validarFases(f, exigir, faltando);
+  const moedas = (v, onde) => { if (v !== undefined) exigir(Number.isInteger(v) && v >= 0, `${onde}: "moedas" precisa ser um número inteiro (0 ou mais)`); };
+  for (const [id, v] of Object.entries(f.veiculos)) moedas(v.moedas, `veículo "${id}"`);
+  for (const [id, c] of Object.entries(f.chefes || {})) moedas(c.moedas, `chefe "${id}"`);
 
   if (f.audio) validarAudio(f, exigir, faltando);
 
   const p = f.partida;
   exigir(f.veiculos[p.tanque], `data/index.js, partida.tanque: "${p.tanque}" não existe em data/veiculos`);
   exigir(f.suportes[p.drone], `data/index.js, partida.drone: "${p.drone}" não existe em data/suportes`);
-  exigir(f.mapas[p.mapa], `data/index.js, partida.mapa: "${p.mapa}" não existe em data/mapas`);
-  exigir(f.modos[p.modo], `data/index.js, partida.modo: "${p.modo}" não existe em data/modos`);
+  exigir(p.semFim && f.mapas[p.semFim.mapa], `data/index.js, partida.semFim.mapa: "${p.semFim && p.semFim.mapa}" não existe em data/mapas`);
+  exigir(p.semFim && f.modos[p.semFim.modo], `data/index.js, partida.semFim.modo: "${p.semFim && p.semFim.modo}" não existe em data/modos`);
   return erros;
+}
+
+// Lista de ondas (de um modo ou de uma fase).
+function validarOndas(f, ondas, onde, exigir) {
+  exigir(Array.isArray(ondas) && ondas.length > 0, `${onde}: a lista "ondas" está vazia`);
+  (ondas || []).forEach((onda, i) => {
+    if (onda.chefe !== undefined) {
+      exigir(f.chefes && f.chefes[onda.chefe], `${onde}, onda ${i + 1}: o chefe "${onda.chefe}" não existe em data/chefes`);
+      return;
+    }
+    exigir(Array.isArray(onda.inimigos), `${onde}, onda ${i + 1}: precisa de "inimigos" (lista) ou "chefe"`);
+    for (const g of onda.inimigos || []) {
+      const v = f.veiculos[g.tipo];
+      exigir(v, `${onde}, onda ${i + 1}: o inimigo "${g.tipo}" não existe em data/veiculos`);
+      if (v) exigir(v.ia, `${onde}, onda ${i + 1}: o veículo "${g.tipo}" não tem bloco "ia" (precisa para ser inimigo)`);
+      exigir(Number.isInteger(g.quantidade) && g.quantidade > 0, `${onde}, onda ${i + 1}: "quantidade" de "${g.tipo}" precisa ser um número inteiro maior que 0`);
+    }
+  });
+}
+
+// ---------------------------------------------------------------- torres
+const CAMPOS_TORRE = ['nome', 'vida', 'arma', 'alcance', 'mira', 'rajada', 'corpo', 'explosaoMorte', 'aparencia'];
+function validarTorres(f, exigir, faltando) {
+  const ef = f.audio ? f.audio.efeitos : null;
+  for (const [id, t] of Object.entries(f.torres || {})) {
+    const onde = `torre "${id}" (data/torres)`;
+    faltando(t, CAMPOS_TORRE, onde);
+    if (t.arma !== undefined) exigir(f.armas[t.arma], `${onde}: a arma "${t.arma}" não existe em data/armas`);
+    exigir(t.vida > 0 && t.alcance > 0, `${onde}: "vida" e "alcance" precisam ser maiores que 0`);
+    if (t.mira) faltando(t.mira, ['velocidadeGiro', 'imprecisao', 'anguloMin', 'anguloMax', 'tempoAtivar'], `${onde} (bloco mira)`);
+    if (t.mira) exigir(t.mira.anguloMin < t.mira.anguloMax, `${onde} (bloco mira): "anguloMin" precisa ser menor que "anguloMax"`);
+    if (t.rajada) exigir(t.rajada.tiros >= 1 && t.rajada.pausa >= 0, `${onde} (bloco rajada): precisa de "tiros" (1 ou mais) e "pausa" (0 ou mais)`);
+    if (t.corpo) faltando(t.corpo, ['largura', 'altura', 'raioCabeca', 'comprimentoCano', 'espessuraCano', 'enterrar'], `${onde} (bloco corpo)`);
+    for (const k of ['pontos', 'moedas']) if (t[k] !== undefined) exigir(Number.isInteger(t[k]) && t[k] >= 0, `${onde}: "${k}" precisa ser um número inteiro (0 ou mais)`);
+    if (t.sons && ef) for (const [k, v] of Object.entries(t.sons)) if (v) exigir(ef[v] && !ef[v].continuo, `${onde}, sons.${k}: o som "${v}" não existe em data/audio/efeitos.js (ou é contínuo)`);
+  }
+}
+
+// ---------------------------------------------------------------- fases
+function validarFases(f, exigir, faltando) {
+  const ordem = f.ordemFases || [];
+  for (const id of ordem) exigir(f.fases && f.fases[id], `data/index.js, ordemFases: a fase "${id}" não existe`);
+  for (const [id, fase] of Object.entries(f.fases || {})) {
+    const onde = `fase "${id}" (data/fases)`;
+    faltando(fase, ['nome', 'mapa', 'modo', 'ondas'], onde);
+    const mapa = f.mapas[fase.mapa];
+    exigir(mapa, `${onde}: o mapa "${fase.mapa}" não existe em data/mapas`);
+    exigir(f.modos[fase.modo], `${onde}: o modo "${fase.modo}" não existe em data/modos`);
+    validarOndas(f, fase.ondas, onde, exigir);
+    exigir(fase.torres === undefined || Array.isArray(fase.torres), `${onde}: "torres" precisa ser uma lista`);
+    (fase.torres || []).forEach((t, i) => {
+      const o = `${onde}, torre ${i + 1}`;
+      const ft = f.torres && f.torres[t.tipo];
+      exigir(ft, `${o}: o tipo "${t.tipo}" não existe em data/torres`);
+      if (mapa) {
+        const borda = mapa.terreno.paredeBorda + (ft ? ft.corpo.largura : 0);
+        const fim = mapa.terreno.comprimento - borda;
+        exigir(typeof t.x === 'number' && t.x >= borda && t.x <= fim,
+          `${o}: a posição x = ${t.x} está fora do mapa "${fase.mapa}" (use entre ${Math.ceil(borda)} e ${Math.floor(fim)})`);
+      }
+    });
+    if (fase.recompensa !== undefined) {
+      exigir(fase.recompensa && Number.isInteger(fase.recompensa.moedas) && fase.recompensa.moedas >= 0,
+        `${onde}: "recompensa.moedas" precisa ser um número inteiro (0 ou mais)`);
+    }
+  }
 }
 
 // ---------------------------------------------------------------- habilidades do tanque
@@ -135,8 +192,8 @@ function validarChefes(f, exigir, faltando) {
         exigir(a.aviso && a.aviso.antecedencia >= 0 && a.aviso.cor, `${o} (bomba_gigante): falta "aviso: { antecedencia, cor }"`);
         if (a.aviso) som(a.aviso.som, `${o}, aviso`);
       } else if (a.tipo === 'invocar') {
-        const v = f.veiculos[a.inimigo];
-        exigir(v, `${o} (invocar): o inimigo "${a.inimigo}" não existe em data/veiculos`);
+        const v = f.veiculos[a.inimigo], tr = f.torres && f.torres[a.inimigo];
+        exigir(v || tr, `${o} (invocar): o inimigo "${a.inimigo}" não existe em data/veiculos nem em data/torres`);
         if (v) exigir(v.ia, `${o} (invocar): o veículo "${a.inimigo}" não tem bloco "ia" (precisa para ser inimigo)`);
         exigir(a.limiteVivos > 0, `${o} (invocar): "limiteVivos" precisa ser maior que 0`);
       }

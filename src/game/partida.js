@@ -1,6 +1,7 @@
 // ============================================================================
-// PARTIDA — junta motor + fichas: estados (início, jogando, pausa, fim),
-// controle dos dois jogadores, tiros, explosões, pontos e ondas.
+// PARTIDA — junta motor + fichas: estados (entrada, menus, jogando, pausa,
+// fim/vitória), fase ou modo sem fim em jogo, controle dos dois jogadores,
+// tiros, explosões, pontos, moedas, ondas e torres.
 // ============================================================================
 import { criarMundo, criarChao } from '../engine/fisica.js';
 import { gerarTerreno } from '../engine/terreno.js';
@@ -14,11 +15,13 @@ import { Chefe } from '../engine/chefe.js';
 import { AvisosSolo } from '../engine/avisos.js';
 import { Habilidades } from '../engine/habilidades.js';
 import { ApoioAereo } from '../engine/apoio.js';
+import { Torre } from '../engine/torre.js';
 import { aplicarModificador, multiplicador, temEfeito } from '../engine/modificadores.js';
 import { grausParaRad, aleatorioEntre, normalizarAngulo, formatar } from '../engine/matematica.js';
 import { ControleOndas } from './ondas.js';
 import { controlarInimigo, controlarDroneAutomatico, anguloBalistico } from './ia.js';
 import { Hud, ITENS_MENU } from './hud.js';
+import { Menus, ESTADOS_MENU } from './menus.js';
 import { sonsMudos } from './sons.js';
 import { TECLADO } from '../engine/entrada.js';
 
@@ -38,24 +41,29 @@ export class Partida {
     this.tela = tela;
     this.entrada = entrada;
     const sel = fichas.partida;
-    this.mapa = fichas.mapas[sel.mapa];
-    this.modo = fichas.modos[sel.modo];
     this.fichaTanque = fichas.veiculos[sel.tanque];
     this.fichaDrone = fichas.suportes[sel.drone];
-
-    this.terreno = gerarTerreno(this.mapa);
-    this.cenario = new Cenario(this.mapa, this.terreno, tela);
+    this.mapa = null;            // definidos por configurar() (fase ou modo sem fim)
+    this.modo = null;
+    this.fase = null;
     this.camera = new Camera(fichas.ajustes.camera, tela.W, tela.H);
     const lim = fichas.ajustes.limites;
     this.particulas = new Particulas(lim.particulas, lim.aneis);
     this.projeteis = new Projeteis(lim.projeteis);
     this.avisos = new AvisosSolo(lim.avisos);
     this.hud = new Hud(fichas.textos, fichas.controles, fichas.ajustes.hud);
+    this.menus = new Menus();
+    this.torres = [];
+    this.alvos = [];             // inimigos + torres vivos (mísseis, helicóptero, mira do drone)
+    this.flutuantes = [];        // "+N" de moedas subindo
+    this.moedasPartida = 0;
+    this.resultado = null;       // tela de resultado (fim da partida)
     this.impactar = (arma, x, y, eq, mult, alvo) => this.explodir(arma, x, y, eq, mult, alvo);
     this.aoAparecerAviso = (a) => this.sons.tocar(a.som, a.x);
     // O que um chefão pode fazer no mundo (o motor do chefe não conhece a partida).
+    const self = this;
     this.acoesChefe = {
-      gravidade: this.mapa.gravidade,
+      get gravidade() { return self.mapa.gravidade; },
       alturaEm: (x) => this.terreno.alturaEm(x),
       agora: () => this.tempo,
       disparar: (arma, x, y, vx, vy, mult) => this.projeteis.disparar(arma, x, y, vx, vy, EQUIPE_INIMIGA, mult),
@@ -86,7 +94,40 @@ export class Partida {
     this.estado = 'inicio';
     this.tempo = 0;
     this.droneManual = false;
+    // Cenário de fundo da tela de entrada e dos menus: a primeira fase (ou o modo sem fim).
+    this.configurar(fichas.ordemFases && fichas.ordemFases.length
+      ? { tipo: 'fase', id: fichas.ordemFases[0] } : { tipo: 'semFim' });
+  }
+
+  // Escolhe o que vai ser jogado: { tipo: 'fase', id } ou { tipo: 'semFim' }.
+  // A fase define mapa, ondas, torres e recompensa; o modo base dá os tempos das ondas.
+  configurar(sel) {
+    const f = this.f;
+    let mapaId;
+    if (sel.tipo === 'fase') {
+      const fase = f.fases[sel.id];
+      this.fase = fase;
+      mapaId = fase.mapa;
+      this.modo = { ...f.modos[fase.modo], ...(fase.ajustesModo || {}), ondas: fase.ondas, modoSemFim: false };
+    } else {
+      this.fase = null;
+      mapaId = f.partida.semFim.mapa;
+      this.modo = f.modos[f.partida.semFim.modo];
+    }
+    this.selecao = sel;
+    const mapa = f.mapas[mapaId];
+    if (mapa !== this.mapa) {
+      this.mapa = mapa;
+      this.terreno = gerarTerreno(mapa);
+      this.cenario = new Cenario(mapa, this.terreno, this.tela);
+    }
     this.montar();
+  }
+
+  // Começa a jogar o que foi escolhido (menus e "jogar de novo").
+  jogar(sel) {
+    this.configurar(sel);
+    this.comecar();
   }
 
   // (Re)cria o mundo físico e as entidades para uma partida nova.
@@ -103,6 +144,12 @@ export class Partida {
     this.drone.armaTurbo = this.fichaDrone.armaTurbo ? this.f.armas[this.fichaDrone.armaTurbo] : null;
     this.habTanque = new Habilidades(ft.habilidades);
     this.apoios = [];
+    this.torres = [];
+    this.alvos.length = 0;
+    for (const t of (this.fase && this.fase.torres) || []) this.criarTorre(t.tipo, t.x, false);
+    this.flutuantes.length = 0;
+    this.moedasPartida = 0;
+    this.resultado = null;
     this.tanque.dados.rajada = 0;
     this.tanque.dados.tempoRajada = 0;
     this.drone.posicionar(x - this.fichaDrone.seguir.distanciaAtras, this.tanque.y + this.fichaDrone.seguir.altura);
@@ -125,6 +172,12 @@ export class Partida {
   alturaMaxima(x, meia) {
     let h = -Infinity;
     for (let k = -meia; k <= meia; k += 0.5) h = Math.max(h, this.terreno.alturaEm(x + k));
+    return h;
+  }
+
+  alturaMinima(x, meia) {
+    let h = Infinity;
+    for (let k = -meia; k <= meia; k += 0.5) h = Math.min(h, this.terreno.alturaEm(x + k));
     return h;
   }
 
@@ -153,18 +206,41 @@ export class Partida {
       case 'vitoria':
         this.tempoFim += dt;
         this.simular(dt, false);
-        // "Jogar de novo": volta à tela de entrada com os mesmos jogadores.
-        if (this.tempoFim > 1.2 && ent.alguemApertou('confirmar')) this.irParaEntrada();
+        // Tela de resultado: Próxima fase / Jogar de novo / Menu.
+        if (this.tempoFim > this.f.ajustes.hud.tempoAntesResultado) this.menus.atualizarResultado(this);
         break;
+      default:
+        // Menu principal, seleção de fase, opções e "apagar progresso" (src/game/menus.js).
+        if (ESTADOS_MENU.includes(this.estado)) this.menus.atualizar(this, dt);
+    }
+    for (let i = this.flutuantes.length - 1; i >= 0; i--) {
+      const fl = this.flutuantes[i];
+      fl.t += dt; fl.y += dt * 1.6;
+      if (fl.t > 1.3) this.flutuantes.splice(i, 1);
     }
     this.atualizarSom();
   }
 
   // Tela de entrada (lobby). Os jogadores atribuídos continuam nas vagas.
   irParaEntrada() {
+    this.abandonar();
     this.montar();
     this.estado = 'inicio';
     this.sons.interface('menuConfirmar');
+  }
+
+  // Menu principal (depois da tela de entrada, do menu de pausa ou do resultado).
+  irParaMenu() {
+    this.abandonar();
+    this.montar();
+    this.estado = 'menu';
+    this.menus.abrir();
+    this.sons.interface('menuConfirmar');
+  }
+
+  // Saiu no meio da partida (menu de pausa): as moedas ganhas até ali são guardadas.
+  abandonar() {
+    if ((this.estado === 'pausa' || this.estado === 'jogando') && !this.resultado) this.finalizarPartida(false, true);
   }
 
   // Tela de entrada: o 1º controle a apertar A vira Jogador 1 (tanque), o
@@ -190,7 +266,8 @@ export class Partida {
       if (ent.vaga(j) === null && ent.tecladoApertou(j, 'entrar')) { ent.ocupar(j, TECLADO); this.sons.interface('entrouLobby'); }
     }
     // Começar: só o Jogador 1, com Menu (no teclado, Esc/P).
-    if (ent.vaga(0) !== null && ent.vagaApertou(0, 'pausa')) this.comecar();
+    // Jogador 1 aperta Menu: vai para o menu principal.
+    if (ent.vaga(0) !== null && ent.vagaApertou(0, 'pausa')) this.irParaMenu();
   }
 
   comecar() {
@@ -220,6 +297,7 @@ export class Partida {
     }
     if (ent.alguemApertou('confirmar')) {
       if (item === 'continuar') this.estado = 'jogando';
+      else if (item === 'menu') { this.irParaMenu(); return; }
       else if (item === 'lobby') { this.irParaEntrada(); return; }
       else s.alternarMudo(item);
       s.interface('menuConfirmar');
@@ -229,7 +307,7 @@ export class Partida {
   // Nível da música para a situação atual.
   nivelMusica() {
     switch (this.estado) {
-      case 'inicio': return 'calmo';
+      case 'inicio': case 'menu': case 'fases': case 'opcoes': case 'apagar': return 'calmo';
       case 'pausa': return 'pausa';
       case 'fim': case 'vitoria': return 'fim';
     }
@@ -273,6 +351,11 @@ export class Partida {
     const g = this.mapa.gravidade;
     const j1 = this.entrada.jogador(0), j2 = this.entrada.jogador(1);
     const jogando = controlar && t.vivo;
+    // Alvos dos jogadores (míssil, helicóptero, mira do drone): inimigos + torres vivos.
+    const al = this.alvos;
+    al.length = 0;
+    for (let i = 0; i < this.inimigos.length; i++) if (this.inimigos[i].vivo) al.push(this.inimigos[i]);
+    for (let i = 0; i < this.torres.length; i++) if (this.torres[i].vivo) al.push(this.torres[i]);
 
     if (t.vivo) {
       if (jogando) {
@@ -312,7 +395,7 @@ export class Partida {
           if (j2.apertou[nome]) this.usarHabilidade(nome);
         }
       } else {
-        controlarDroneAutomatico(d, t, this.inimigos, g, this);
+        controlarDroneAutomatico(d, t, this.alvos, g, this);
       }
     }
     for (let i = 0; i < this.inimigos.length; i++) {
@@ -324,6 +407,8 @@ export class Partida {
       e.atualizar(dt, 0);
       this.verificarDesvirar(e);
     }
+    // Torres: só acordam com o tanque no alcance (e só enquanto se joga).
+    for (let i = 0; i < this.torres.length; i++) this.torres[i].atualizar(dt, jogando ? t : null, this.acoesChefe);
     d.seguir(this.focoX, this.focoY, t.direcao, this.terreno, dt);
     d.atualizar(dt);
 
@@ -367,8 +452,8 @@ export class Partida {
     const a = d.ficha.mira.assistencia;
     if (!a || !a.forca) return;
     let melhor = Infinity, alvoAng = 0;
-    for (let i = 0; i < this.inimigos.length; i++) {
-      const e = this.inimigos[i];
+    for (let i = 0; i < this.alvos.length; i++) {
+      const e = this.alvos[i];
       if (!e.vivo) continue;
       const dx = e.x - d.x, dy = e.y - d.y;
       if (dx * dx + dy * dy > a.alcance * a.alcance) continue;
@@ -437,8 +522,8 @@ export class Partida {
   // Inimigo vivo mais próximo dentro do cone (rad, para cada lado) e do alcance.
   alvoNoCone(x, y, ang, cone, alcance) {
     let melhor = null, md = alcance * alcance;
-    for (let i = 0; i < this.inimigos.length; i++) {
-      const e = this.inimigos[i];
+    for (let i = 0; i < this.alvos.length; i++) {
+      const e = this.alvos[i];
       if (!e.vivo) continue;
       const dx = e.x - x, dy = e.y - y, d2 = dx * dx + dy * dy;
       if (d2 > md) continue;
@@ -451,8 +536,8 @@ export class Partida {
   alvosNaTela(lista) {
     lista.length = 0;
     const c = this.camera, m = c.meiaLargura;
-    for (let i = 0; i < this.inimigos.length; i++) {
-      const e = this.inimigos[i];
+    for (let i = 0; i < this.alvos.length; i++) {
+      const e = this.alvos[i];
       if (e.vivo && Math.abs(e.x - c.x) < m) lista.push(e);
     }
     lista.sort((a, b) => a.x - b.x);
@@ -542,9 +627,22 @@ export class Partida {
       if (e.vivo) continue;
       this.inimigos.splice(i, 1);
       if (e.chefe) { this.comecarDerrotaChefe(e); continue; }
-      if (!e.dados.semPontos) this.pontos += e.ficha.pontos || 0;
+      if (!e.dados.semPontos) {
+        this.pontos += e.ficha.pontos || 0;
+        this.ganharMoedas(e.ficha.moedas, e.x, e.y + 2);
+      }
       this.ondas.inimigoDerrotado(e);
       this.removerVeiculo(e);
+    }
+    for (let i = this.torres.length - 1; i >= 0; i--) {
+      const tr = this.torres[i];
+      if (tr.vivo) continue;
+      this.torres.splice(i, 1);
+      if (!tr.dados.semPontos) {
+        this.pontos += tr.ficha.pontos || 0;
+        this.ganharMoedas(tr.ficha.moedas, tr.x, tr.topo + 2);
+      }
+      this.removerVeiculo(tr);
     }
     const t = this.tanque;
     if (!t.vivo && t.chassi) {
@@ -554,6 +652,7 @@ export class Partida {
       this.entrada.vibrar(0, 1, 500);
       this.entrada.vibrar(1, 1, 500);
       this.sons.interface('fimDeJogo');
+      this.finalizarPartida(false);
     }
   }
 
@@ -589,8 +688,31 @@ export class Partida {
     this.camera.tremer(0.5);
   }
 
+  // Torre fixa no chão (posição da fase ou chamada por um chefe).
+  criarTorre(tipo, x, invocada) {
+    const ficha = this.f.torres[tipo];
+    const tr = new Torre(ficha, this.f.armas[ficha.arma], x, this.alturaMinima(x, ficha.corpo.largura / 2), EQUIPE_INIMIGA);
+    if (invocada) {
+      tr.dados.invocado = true;
+      tr.vidaMax = tr.vida = ficha.vida * this.ondas.multVida;
+      tr.multDano = this.ondas.multDano;
+    }
+    this.torres.push(tr);
+    this.veiculos.push(tr);
+    return tr;
+  }
+
   // Ajudante chamado pelo chefe (ataque "invocar"): cai do alto perto do chefe.
+  // Se o id for de uma torre (data/torres/), a torre brota do chão.
   invocarInimigo(tipo, x) {
+    if (this.f.torres && this.f.torres[tipo]) {
+      const ft = this.f.torres[tipo];
+      const borda = this.mapa.terreno.paredeBorda + ft.corpo.largura + 2;
+      x = Math.max(borda, Math.min(x, this.terreno.comprimento - borda));
+      const tr = this.criarTorre(tipo, x, true);
+      this.particulas.anel(x, tr.y, 2.5, '#ff8c1a');
+      return tr;
+    }
     const ficha = this.f.veiculos[tipo];
     const borda = this.mapa.terreno.paredeBorda + ficha.chassi.largura + 2;
     x = Math.max(borda, Math.min(x, this.terreno.comprimento - borda));
@@ -625,6 +747,7 @@ export class Partida {
     this.focoChefe = 0;
     // Ajudantes caem junto (sem pontos).
     for (const e of this.inimigos) if (e.dados.invocado) { e.dados.semPontos = true; e.vida = 0; e.vivo = false; }
+    for (const tr of this.torres) if (tr.dados.invocado) { tr.dados.semPontos = true; tr.vida = 0; tr.vivo = false; }
     // Tiros e bombas inimigos ainda no ar somem: ninguém perde depois de vencer o chefe.
     this.projeteis.limparEquipe(EQUIPE_INIMIGA);
     this.avisos.limpar();
@@ -651,6 +774,7 @@ export class Partida {
     if (this.chefeMorrendo <= 0) {
       this.chefeMorrendo = 0;
       this.pontos += (c.ficha.pontos || 0) + (c.ficha.pontosBonus || 0);
+      this.ganharMoedas(c.ficha.moedas, c.x, c.y + c.hh + 3);
       if (c.chassi) {
         this.particulas.anel(c.x, c.y, c.hw * 2, '#fff1a8');
         this.particulas.anel(c.x, c.y, c.hw * 3, '#ff5e3a');
@@ -692,7 +816,52 @@ export class Partida {
     ctx.fill();
     ctx.globalAlpha = 1;
   }
-  vencer() { this.estado = 'vitoria'; this.tempoFim = 0; this.sons.interface('vitoria'); }
+  vencer() {
+    this.estado = 'vitoria';
+    this.tempoFim = 0;
+    this.sons.interface('vitoria');
+    this.finalizarPartida(true);
+  }
+
+  // ------------------------------------------------------------- moedas e resultado
+  ganharMoedas(n, x, y) {
+    if (!n) return;
+    this.moedasPartida += n;
+    if (this.flutuantes.length >= 12) this.flutuantes.shift();
+    this.flutuantes.push({ x, y, texto: '+' + n, t: 0 });
+    this.sons.interface('moeda');
+  }
+
+  // Estrelas da fase vencida: pela vida que sobrou no tanque (data/ajustes.js, progresso.estrelas).
+  calcularEstrelas() {
+    const e = this.f.ajustes.progresso.estrelas, t = this.tanque;
+    const frac = t.vivo ? t.vida / t.vidaMax : 0;
+    return frac >= e.tres ? 3 : (frac >= e.duas ? 2 : 1);
+  }
+
+  // Fim da partida: bônus da fase, salva no progresso e monta a tela de resultado.
+  finalizarPartida(venceu, abandonou) {
+    if (this.resultado) return;
+    const fase = this.fase;
+    let bonus = 0, estrelas = 0;
+    if (venceu && fase) {
+      bonus = (fase.recompensa && fase.recompensa.moedas) || 0;
+      this.moedasPartida += bonus;
+      estrelas = this.calcularEstrelas();
+    }
+    const pr = this.progresso;
+    const reg = pr ? pr.registrarPartida({ faseId: fase ? fase.id : null, venceu, pontos: this.pontos, estrelas, moedas: this.moedasPartida })
+      : { recorde: false, novaLiberada: null };
+    const proxima = venceu && fase && pr ? pr.proximaFase(fase.id) : null;
+    const opcoes = [];
+    if (proxima && pr.liberada(proxima)) opcoes.push('proxima');
+    opcoes.push('denovo', 'menu');
+    this.resultado = {
+      venceu, abandonou: !!abandonou, pontos: this.pontos, moedas: this.moedasPartida, bonus, estrelas,
+      recorde: reg.recorde, novaLiberada: reg.novaLiberada, proxima,
+      saldo: pr ? pr.moedas : this.moedasPartida, opcoes, indice: 0, somLiberada: false
+    };
+  }
 
   // ---------------------------------------------------------------- desenho
   desenhar() {
@@ -702,9 +871,14 @@ export class Partida {
     cam.aplicar(ctx, this.tela.escala);
     this.cenario.desenharChao(ctx, cam);
     const limite = cam.meiaLargura + 6;
+    // Torres primeiro: ficam atrás dos veículos (que passam na frente delas).
+    for (let i = 0; i < this.torres.length; i++) {
+      const tr = this.torres[i];
+      if (tr.chassi && Math.abs(tr.x - cam.x) <= limite) tr.desenhar(ctx, this.tempo, this.hud.cores.dano);
+    }
     for (let i = 0; i < this.veiculos.length; i++) {
       const v = this.veiculos[i];
-      if (!v.chassi || Math.abs(v.x - cam.x) > limite) continue;
+      if (!v.chassi || v.torre || Math.abs(v.x - cam.x) > limite) continue;
       if (v.chefe && v.estagio > 0 && v.vivo) this.desenharAura(ctx, v);
       v.desenhar(ctx, this.tempo, this.hud.cores.dano);
       if (v === this.tanque) v.desenharLinhaMira(ctx, this.mapa.gravidade);
@@ -716,6 +890,7 @@ export class Partida {
     this.projeteis.desenhar(ctx);
     this.particulas.desenhar(ctx);
     this.tela.modoTela();
+    this.cenario.desenharClima(this.tela.ctx, cam, this.tempo);
     this.hud.desenhar(ctx, this);
   }
 }

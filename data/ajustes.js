@@ -36,10 +36,17 @@ export default {
 
   vibracao: true,           // vibrar o controle (se o navegador permitir)
 
+  // Progresso das fases: estrelas ao vencer, pela vida que sobrou no tanque.
+  //   1 estrela = venceu; 2 = terminou com pelo menos "duas" da vida; 3 = pelo menos "tres".
+  progresso: {
+    estrelas: { duas: 0.4, tres: 0.7 }
+  },
+
   // Interface (HUD). Tamanhos em pixels da tela 1920x1080.
   hud: {
     vidaBaixa: 0.3,
-    tempoDica: 9,           // segundos que a dica da primeira partida fica na tela         // abaixo desta fração da vida: barra vermelha + borda vermelha pulsando
+    tempoDica: 9,           // segundos que a dica da primeira partida fica na tela
+    tempoAntesResultado: 1.5, // segundos depois da vitória/derrota até os botões do resultado aceitarem A         // abaixo desta fração da vida: barra vermelha + borda vermelha pulsando
     vinheta: {
       cor: 'rgba(255, 20, 20, 0.9)', // cor da borda vermelha
       intensidade: 0.7,     // 0 = desliga, 1 = forte

@@ -1,0 +1,40 @@
+// ============================================================================
+// FICHA DE FASE — Fase 1: "Campos Ondulados"
+// ----------------------------------------------------------------------------
+// Uma fase junta: um mapa (data/mapas/), um modo base com os tempos das ondas
+// (data/modos/), a lista de ondas, as torres na estrada e a recompensa.
+// As fases liberam em sequência (concluir uma libera a próxima); a ordem é a
+// da lista "fases" em data/index.js.
+// ============================================================================
+export default {
+  id: 'fase-1',
+  nome: 'Campos Ondulados',
+  descricao: 'Morros verdes e o primeiro chefão.',   // aparece no card da seleção de fase
+  mapa: 'campos-ondulados',  // ficha de data/mapas/
+  modo: 'ondas',             // tempos das ondas (pausas, distância de surgimento...) vêm desta ficha de data/modos/
+  // (opcional) ajustesModo: { maxSimultaneos: 5 } troca só alguns números do modo nesta fase.
+
+  // Ondas, na ordem (mesmo formato de data/modos/ondas.js). A última costuma ser o chefe:
+  // vencer a última onda conclui a fase.
+  ondas: [
+    { inimigos: [{ tipo: 'besouro', quantidade: 2 }] },
+    { inimigos: [{ tipo: 'besouro', quantidade: 4 }] },
+    { inimigos: [{ tipo: 'besouro', quantidade: 3 }, { tipo: 'rinoceronte', quantidade: 1 }] },
+    { inimigos: [{ tipo: 'besouro', quantidade: 4 }, { tipo: 'rinoceronte', quantidade: 1 }] },
+    { inimigos: [{ tipo: 'besouro', quantidade: 4 }, { tipo: 'rinoceronte', quantidade: 2 }] },
+    { inimigos: [{ tipo: 'besouro', quantidade: 5 }, { tipo: 'rinoceronte', quantidade: 2 }] },
+    { chefe: 'colosso' }
+  ],
+
+  // Torres na estrada: tipo (ficha de data/torres/) e x (metros a partir do começo do mapa).
+  // O tanque nasce em posicaoInicial do mapa e vai avançando enquanto luta.
+  torres: [
+    { tipo: 'torre-metralhadora', x: 75 },
+    { tipo: 'torre-metralhadora', x: 175 },
+    { tipo: 'torre-canhao', x: 270 },
+    { tipo: 'torre-metralhadora', x: 380 }
+  ],
+
+  // Moedas extras ao concluir a fase (além das moedas de cada inimigo e torre).
+  recompensa: { moedas: 60 }
+};

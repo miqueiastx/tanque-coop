@@ -3,7 +3,7 @@
 // ----------------------------------------------------------------------------
 // Toda ficha nova precisa de DUAS linhas aqui:
 //   1) um "import" no topo
-//   2) o nome dela na lista certa (veiculos, chefes, suportes, armas, mapas ou modos)
+//   2) o nome dela na lista certa (veiculos, chefes, suportes, armas, torres, mapas, modos ou fases)
 // O jogo encontra cada ficha pelo campo "id" de dentro dela.
 // ============================================================================
 
@@ -27,12 +27,22 @@ import bombaColosso from './armas/bomba-colosso.js';
 import missilTatu from './armas/missil-tatu.js';
 import missilHelicoptero from './armas/missil-helicoptero.js';
 import missilBeijaFlor from './armas/missil-beija-flor.js';
+import metralhadoraTorre from './armas/metralhadora-torre.js';
+import canhaoTorre from './armas/canhao-torre.js';
+
+// --- Torres (inimigos parados na estrada) ---
+import torreMetralhadora from './torres/torre-metralhadora.js';
+import torreCanhao from './torres/torre-canhao.js';
 
 // --- Mapas ---
 import camposOndulados from './mapas/campos-ondulados.js';
 
 // --- Modos de jogo ---
 import ondas from './modos/ondas.js';
+import semFim from './modos/sem-fim.js';
+
+// --- Fases ---
+import fase1 from './fases/fase-1.js';
 
 // --- Áudio (sons e música gerados por código) ---
 import efeitosAudio from './audio/efeitos.js';
@@ -55,16 +65,22 @@ export const veiculos = porId([tatu, besouro, rinoceronte]);
 export const chefes = porId([colosso]);
 export const suportes = porId([beijaFlor]);
 export const armas = porId([canhaoTatu, metralhadoraBeijaFlor, canhaoInimigo, canhaoColosso, bombaColosso,
-  missilTatu, missilHelicoptero, missilBeijaFlor]);
+  missilTatu, missilHelicoptero, missilBeijaFlor, metralhadoraTorre, canhaoTorre]);
+export const torres = porId([torreMetralhadora, torreCanhao]);
 export const mapas = porId([camposOndulados]);
-export const modos = porId([ondas]);
+export const modos = porId([ondas, semFim]);
+
+// Fases, NA ORDEM em que liberam (concluir uma libera a próxima).
+const listaFases = [fase1];
+export const fases = porId(listaFases);
+export const ordemFases = listaFases.map((f) => f.id);
 
 // Qual conteúdo é usado numa partida. Troque os ids para usar outras fichas.
 export const partida = {
   tanque: 'tatu',            // ficha de data/veiculos/ do Jogador 1
   drone: 'beija-flor',       // ficha de data/suportes/ do Jogador 2
-  mapa: 'campos-ondulados',  // ficha de data/mapas/
-  modo: 'ondas'              // ficha de data/modos/
+  // Menu principal > "Modo sem fim": mapa (data/mapas/) e modo (data/modos/)
+  semFim: { mapa: 'campos-ondulados', modo: 'sem-fim' }
 };
 
 export const audio = { efeitos: efeitosAudio, musica: musicaAudio, volumes: volumesAudio };

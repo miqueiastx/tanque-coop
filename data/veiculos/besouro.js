@@ -10,6 +10,7 @@ export default {
   sons: { destruido: 'explosao_inimigo', desvirar: 'desvirar' },
   vida: 80,
   pontos: 100,             // pontos ganhos ao destruir este inimigo
+  moedas: 2,               // moedas ganhas ao destruir este inimigo
 
   chassi: { largura: 2.6, altura: 0.7, chanfro: 0.3, densidade: 1.0, atrito: 0.4, amortecimentoGiro: 0.3 },
   torre: { x: 0.1, y: 0.4, raio: 0.45 },

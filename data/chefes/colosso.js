@@ -12,6 +12,7 @@ export default {
   vida: 9000,                 // ~70 s com os bots, ~90 s com jogadores (v0.2.4: 13000; v0.3.0: luta mais curta)
   pontos: 1500,               // pontos por destruir
   pontosBonus: 3000,          // bônus extra por vencer o chefe
+  moedas: 40,                 // moedas por derrotar o chefe
   duracaoDerrota: 2.2,        // segundos de explosões em sequência antes da explosão final
   // Sons (ids de data/audio/efeitos.js)
   //   entrada = quando aparece; estagio = ao mudar de estágio; destruido = explosão final

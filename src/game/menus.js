@@ -1,0 +1,121 @@
+// ============================================================================
+// MENUS — menu principal, seleção de fase, opções, "apagar progresso" e as
+// escolhas da tela de resultado. Tudo pelo direcional + A (confirmar) e
+// B (voltar). Os textos vêm de data/textos.js; o desenho fica em src/game/telas.js.
+// ============================================================================
+
+export const ESTADOS_MENU = ['menu', 'fases', 'opcoes', 'apagar'];
+export const ITENS_PRINCIPAL = ['fases', 'semFim', 'opcoes', 'apagar'];
+export const ITENS_OPCOES = ['musica', 'efeitos', 'voltar'];
+
+export class Menus {
+  constructor() {
+    this.principal = 0;     // item escolhido no menu principal
+    this.fase = 0;          // card escolhido na seleção de fase
+    this.opcoes = 0;
+    this.apagar = { etapa: 1, sim: false };  // confirmação dupla
+    this.aviso = '';        // mensagem curta (ex.: "Progresso apagado")
+    this.avisoTempo = 0;
+  }
+
+  abrir() { this.avisoTempo = 0; }
+
+  avisar(texto, tempo) { this.aviso = texto; this.avisoTempo = tempo || 2.5; }
+
+  atualizar(p, dt) {
+    const ent = p.entrada, s = p.sons, t = p.f.textos;
+    const ap = (a) => ent.alguemApertou(a);
+    if (this.avisoTempo > 0) this.avisoTempo -= dt;
+    const navegar = (atual, n, menos, mais) => {
+      let i = atual;
+      if (ap(menos)) i = (i + n - 1) % n;
+      if (ap(mais)) i = (i + 1) % n;
+      if (i !== atual) s.interface('menuNavegar');
+      return i;
+    };
+
+    switch (p.estado) {
+      case 'menu': {
+        this.principal = navegar(this.principal, ITENS_PRINCIPAL.length, 'menuCima', 'menuBaixo');
+        if (ap('sair')) { p.irParaEntrada(); return; }
+        if (!ap('confirmar')) return;
+        s.interface('menuConfirmar');
+        const item = ITENS_PRINCIPAL[this.principal];
+        if (item === 'fases') { p.estado = 'fases'; this.fase = this.faseSugerida(p); }
+        else if (item === 'semFim') p.jogar({ tipo: 'semFim' });
+        else if (item === 'opcoes') { p.estado = 'opcoes'; this.opcoes = 0; }
+        else if (item === 'apagar') { p.estado = 'apagar'; this.apagar = { etapa: 1, sim: false }; }
+        return;
+      }
+      case 'fases': {
+        const ordem = p.f.ordemFases;
+        this.fase = navegar(this.fase, ordem.length, 'menuEsquerda', 'menuDireita');
+        this.fase = navegar(this.fase, ordem.length, 'menuCima', 'menuBaixo');
+        if (ap('sair')) { p.estado = 'menu'; s.interface('menuConfirmar'); return; }
+        if (!ap('confirmar')) return;
+        const id = ordem[this.fase];
+        if (!p.progresso || p.progresso.liberada(id)) { s.interface('menuConfirmar'); p.jogar({ tipo: 'fase', id }); }
+        else { s.interface('menuNavegar'); this.avisar(t.faseBloqueadaAviso); }
+        return;
+      }
+      case 'opcoes': {
+        this.opcoes = navegar(this.opcoes, ITENS_OPCOES.length, 'menuCima', 'menuBaixo');
+        const item = ITENS_OPCOES[this.opcoes];
+        if (item !== 'voltar') {
+          let d = 0;
+          if (ap('menuEsquerda')) d = -1;
+          if (ap('menuDireita')) d = 1;
+          if (d && s.mudarVolume(item, d)) s.interface('menuNavegar');
+        }
+        if (ap('sair') || (ap('confirmar') && item === 'voltar')) { p.estado = 'menu'; s.interface('menuConfirmar'); return; }
+        if (ap('confirmar')) { s.alternarMudo(item); s.interface('menuConfirmar'); }
+        return;
+      }
+      case 'apagar': {
+        const a = this.apagar;
+        if (ap('menuEsquerda') || ap('menuDireita') || ap('menuCima') || ap('menuBaixo')) { a.sim = !a.sim; s.interface('menuNavegar'); }
+        if (ap('sair')) { p.estado = 'menu'; s.interface('menuConfirmar'); return; }
+        if (!ap('confirmar')) return;
+        s.interface('menuConfirmar');
+        if (!a.sim) { p.estado = 'menu'; return; }
+        if (a.etapa === 1) { a.etapa = 2; a.sim = false; return; }   // segunda confirmação começa em "Cancelar"
+        if (p.progresso) p.progresso.apagar();
+        this.fase = 0;
+        p.estado = 'menu';
+        this.avisar(t.progressoApagado);
+      }
+    }
+  }
+
+  // Fase sugerida ao abrir a seleção: a primeira liberada e ainda não concluída.
+  faseSugerida(p) {
+    const ordem = p.f.ordemFases, pr = p.progresso;
+    if (!pr) return 0;
+    let ultima = 0;
+    for (let i = 0; i < ordem.length; i++) {
+      if (!pr.liberada(ordem[i])) break;
+      ultima = i;
+      if (!pr.concluida(ordem[i])) return i;
+    }
+    return ultima;
+  }
+
+  // Tela de resultado: Próxima fase / Jogar de novo / Menu.
+  atualizarResultado(p) {
+    const r = p.resultado;
+    if (!r) return;
+    const ent = p.entrada, s = p.sons;
+    if (r.novaLiberada && !r.somLiberada) { r.somLiberada = true; s.interface('faseLiberada'); }
+    const n = r.opcoes.length;
+    let i = r.indice;
+    if (ent.alguemApertou('menuEsquerda') || ent.alguemApertou('menuCima')) i = (i + n - 1) % n;
+    if (ent.alguemApertou('menuDireita') || ent.alguemApertou('menuBaixo')) i = (i + 1) % n;
+    if (i !== r.indice) { r.indice = i; s.interface('menuNavegar'); }
+    if (!ent.alguemApertou('confirmar')) return;
+    s.interface('menuConfirmar');
+    const op = r.opcoes[r.indice];
+    if (op === 'proxima') { this.fase = p.f.ordemFases.indexOf(r.proxima); p.jogar({ tipo: 'fase', id: r.proxima }); }
+    else if (op === 'denovo') p.jogar(p.selecao);
+    else p.irParaMenu();
+  }
+}

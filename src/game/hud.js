@@ -1,9 +1,11 @@
 // HUD e telas (início, pausa, fim, vitória). Letras grandes para ler na TV a 2-3 m.
 // Coordenadas de tela lógica 1920x1080. Cores e tamanhos vêm de data/ajustes.js (bloco hud).
 import { formatar } from '../engine/matematica.js';
+import { Telas } from './telas.js';
+import { ESTADOS_MENU } from './menus.js';
 
 // Opções do menu de pausa, na ordem em que aparecem.
-export const ITENS_MENU = ['continuar', 'musica', 'efeitos', 'lobby'];
+export const ITENS_MENU = ['continuar', 'musica', 'efeitos', 'menu', 'lobby'];
 
 const FONTE = '"Segoe UI", Arial, sans-serif';
 const W = 1920, H = 1080;
@@ -20,6 +22,7 @@ export class Hud {
     this.dicaTempo = 0;
     this.cache = {};
     this.gradVinheta = null;
+    this.telas = new Telas(this);   // menus e tela de resultado (src/game/telas.js)
   }
 
   mensagem(txt, tempo) { this.msg = txt; this.msgTempo = tempo || 2.2; }
@@ -87,6 +90,7 @@ export class Hud {
 
   desenhar(ctx, p) {
     if (p.estado === 'inicio') { this.telaInicio(ctx, p); this.avisoSom(ctx, p); this.avisoProgresso(ctx, p); return; }
+    if (ESTADOS_MENU.includes(p.estado)) { this.telas.desenhar(ctx, p); this.avisoSom(ctx, p); return; }
     const t = p.tanque, d = p.drone, cam = p.camera, cfg = this.cfg;
 
     // --- Vinheta vermelha com vida baixa ---
@@ -106,6 +110,22 @@ export class Hud {
       const x = cam.telaX(e.x);
       if (x < -100 || x > W + 100) continue;
       this.barra(ctx, x - bi.largura / 2, cam.telaY(e.y) - bi.acima, bi.largura, bi.altura, e.vida / e.vidaMax, this.cores.vidaInimigo);
+    }
+    for (let i = 0; i < p.torres.length; i++) {
+      const tr = p.torres[i];
+      if (!tr.vivo || !tr.tomouDano) continue;
+      const x = cam.telaX(tr.x);
+      if (x < -100 || x > W + 100) continue;
+      this.barra(ctx, x - bi.largura / 2, cam.telaY(tr.topo) - bi.acima, bi.largura, bi.altura, tr.vida / tr.vidaMax, this.cores.vidaInimigo);
+    }
+    // Moedas ganhas: "+N" subindo e sumindo.
+    for (let i = 0; i < p.flutuantes.length; i++) {
+      const fl = p.flutuantes[i];
+      const x = cam.telaX(fl.x), y = cam.telaY(fl.y);
+      if (x < -100 || x > W + 100) continue;
+      ctx.globalAlpha = Math.max(0, 1 - fl.t / 1.3);
+      this.telas.saldo(ctx, fl.texto, x, y, 44, 'center');
+      ctx.globalAlpha = 1;
     }
     if (t.vivo && t.precisaDesvirar) this.avisoDesvirar(ctx, p, t);
 
@@ -152,17 +172,7 @@ export class Hud {
     if (p.estado === 'pausa') {
       this.menuPausa(ctx, p);
     } else if (p.estado === 'fim' || p.estado === 'vitoria') {
-      this.cobrir(ctx, Math.min(0.6, p.tempoFim * 0.6));
-      const venceu = p.estado === 'vitoria';
-      this.escrever(ctx, venceu ? this.t.vitoria : this.t.fimDeJogo, W / 2, H * 0.34, 160, 'center',
-        venceu ? this.cores.vitoria : this.cores.derrota);
-      this.escrever(ctx, this.texto('resumo', this.t.resumo, { onda: p.ondas.numero, pontos: p.pontos }, p.pontos * 1000 + p.ondas.numero),
-        W / 2, H * 0.5, 66, 'center');
-      if (p.tempoFim > 1.2) {
-        ctx.globalAlpha = 0.65 + 0.35 * Math.sin(p.tempo * 4);
-        this.escrever(ctx, this.t.jogarNovamente, W / 2, H * 0.65, 70, 'center', this.cores.destaque);
-        ctx.globalAlpha = 1;
-      }
+      this.telas.resultado(ctx, p);
     }
     this.avisoSom(ctx, p);
   }
@@ -179,36 +189,46 @@ export class Hud {
   menuPausa(ctx, p) {
     this.cobrir(ctx, 0.6);
     this.escrever(ctx, this.t.pausado, W / 2, H * 0.2, 130, 'center');
-    const nomes = { continuar: this.t.menuContinuar, musica: this.t.menuMusica, efeitos: this.t.menuEfeitos, lobby: this.t.menuLobby };
-    const y0 = H * 0.36, passo = 120;
+    const nomes = { continuar: this.t.menuContinuar, musica: this.t.menuMusica, efeitos: this.t.menuEfeitos,
+      menu: this.t.menuVoltarMenu, lobby: this.t.menuLobby };
+    const y0 = H * 0.33, passo = 110;
     for (let i = 0; i < ITENS_MENU.length; i++) {
       const item = ITENS_MENU[i];
       const sel = i === p.menu.indice;
       const y = y0 + i * passo;
+      if (item === 'musica' || item === 'efeitos') { this.linhaVolume(ctx, p, item, nomes[item], y, sel); continue; }
       const cor = sel ? this.cores.destaque : this.cores.texto;
       if (sel) {
         ctx.fillStyle = 'rgba(255,224,102,0.14)';
         ctx.fillRect(W / 2 - 700, y - 50, 1400, 100);
         this.escrever(ctx, '▶', W / 2 - 660, y, 56, 'center', cor);
       }
-      const volume = item === 'musica' || item === 'efeitos';
-      this.escrever(ctx, nomes[item], volume ? W / 2 - 600 : W / 2, y, 60, volume ? 'left' : 'center', cor);
-      if (volume) {
-        const v = p.sons.volume(item);
-        const x0 = W / 2 + 80, larg = 40, esp = 8;
-        for (let k = 0; k < 10; k++) {
-          ctx.fillStyle = k < v ? (sel ? this.cores.destaque : this.cores.energia) : 'rgba(255,255,255,0.18)';
-          ctx.fillRect(x0 + k * (larg + esp), y - 22, larg, 44);
-        }
-        const rot = v === 0 ? this.t.menuDesligado : String(v);
-        this.escrever(ctx, rot, x0 + 10 * (larg + esp) + 40, y, 48, 'left', v === 0 ? this.cores.derrota : cor);
-        if (sel) {
-          this.escrever(ctx, '◀', x0 - 40, y, 44, 'center', cor);
-          this.escrever(ctx, '▶', x0 + 10 * (larg + esp) + 4, y, 44, 'center', cor);
-        }
-      }
+      this.escrever(ctx, nomes[item], W / 2, y, 60, 'center', cor);
     }
-    this.escrever(ctx, this.t.ajudaMenu, W / 2, H * 0.9, 32, 'center', '#cfe3ee');
+    this.escrever(ctx, this.t.ajudaMenu, W / 2, H * 0.92, 32, 'center', '#cfe3ee');
+  }
+
+  // Linha de volume (0 a 10) do menu de pausa e das opções.
+  linhaVolume(ctx, p, item, nome, y, sel) {
+    const cor = sel ? this.cores.destaque : this.cores.texto;
+    if (sel) {
+      ctx.fillStyle = 'rgba(255,224,102,0.14)';
+      ctx.fillRect(W / 2 - 700, y - 50, 1400, 100);
+      this.escrever(ctx, '▶', W / 2 - 660, y, 56, 'center', cor);
+    }
+    this.escrever(ctx, nome, W / 2 - 600, y, 60, 'left', cor);
+    const v = p.sons.volume(item);
+    const x0 = W / 2 + 80, larg = 40, esp = 8;
+    for (let k = 0; k < 10; k++) {
+      ctx.fillStyle = k < v ? (sel ? this.cores.destaque : this.cores.energia) : 'rgba(255,255,255,0.18)';
+      ctx.fillRect(x0 + k * (larg + esp), y - 22, larg, 44);
+    }
+    const rot = v === 0 ? this.t.menuDesligado : String(v);
+    this.escrever(ctx, rot, x0 + 10 * (larg + esp) + 40, y, 48, 'left', v === 0 ? this.cores.derrota : cor);
+    if (sel) {
+      this.escrever(ctx, '◀', x0 - 40, y, 44, 'center', cor);
+      this.escrever(ctx, '▶', x0 + 10 * (larg + esp) + 4, y, 44, 'center', cor);
+    }
   }
 
   andamentoOnda(ctx, p) {
@@ -223,7 +243,8 @@ export class Hud {
     this.barra(ctx, bx, 96, bw, 26, frac, this.cores.progressoOnda);
     const resta = o.restantes;
     this.escrever(ctx, this.texto('restam', this.t.restam, { n: resta }, resta), W / 2, 150, 40, 'center');
-    this.escrever(ctx, this.texto('pontos', this.t.pontos, { n: p.pontos }, p.pontos), W / 2, 200, 46, 'center', this.cores.destaque);
+    this.escrever(ctx, this.texto('pontos', this.t.pontos, { n: p.pontos }, p.pontos), W / 2 - 20, 200, 46, 'right', this.cores.destaque);
+    this.telas.saldo(ctx, p.moedasPartida, W / 2 + 20, 200, 46, 'left');
   }
 
   // Barra grande do chefe: nome, vida e marcas dos limiares de estágio.
@@ -239,7 +260,8 @@ export class Hud {
       const x = bx + bw * est[i].vidaAbaixo;
       ctx.fillRect(x - 3, by - 10, 6, bh + 20);
     }
-    this.escrever(ctx, this.texto('pontos', this.t.pontos, { n: p.pontos }, p.pontos), W / 2, 180, 46, 'center', this.cores.destaque);
+    this.escrever(ctx, this.texto('pontos', this.t.pontos, { n: p.pontos }, p.pontos), W / 2 - 20, 180, 46, 'right', this.cores.destaque);
+    this.telas.saldo(ctx, p.moedasPartida, W / 2 + 20, 180, 46, 'left');
   }
 
   entreOndas(ctx, p) {
