@@ -22,18 +22,42 @@ export class ControleOndas {
   get semFimAtivo() { return this.modo.modoSemFim && this.numero > this.totalOndas; }
   get restantes() { return Math.max(0, this.totalNaOnda - this.derrotados); }
 
-  inimigoDerrotado() { if (this.estado === 'ativa') this.derrotados++; }
+  // Ajudantes chamados pelo chefe não contam para o andamento da onda.
+  inimigoDerrotado(v) { if (this.estado === 'ativa' && !(v && v.dados.invocado)) this.derrotados++; }
+
+  // Qual onda (da ficha) é a de número n. No modo sem fim, depois da lista:
+  // repete a última onda sem chefe, e o chefe volta a cada "chefeACada" ondas extras.
+  definicao(n) {
+    const m = this.modo, total = this.totalOndas;
+    if (n <= total) return m.ondas[n - 1];
+    const extra = n - total;
+    let comChefe = null, semChefe = null;
+    for (let i = total - 1; i >= 0; i--) {
+      if (m.ondas[i].chefe) { if (!comChefe) comChefe = m.ondas[i]; }
+      else if (!semChefe) semChefe = m.ondas[i];
+    }
+    if (comChefe && m.chefeACada > 0 && extra % m.chefeACada === 0) return comChefe;
+    return semChefe || comChefe;
+  }
+
+  // A próxima onda é de chefe? (para o aviso "Prepare-se: CHEFÃO!")
+  get proximaEChefe() {
+    if (this.numero >= this.totalOndas && !this.modo.modoSemFim) return false;
+    return !!this.definicao(this.numero + 1).chefe;
+  }
 
   iniciarProxima(partida) {
     const m = this.modo;
     this.numero++;
-    const def = m.ondas[Math.min(this.numero, this.totalOndas) - 1];
+    const def = this.definicao(this.numero);
     const repeticoes = Math.max(0, this.numero - this.totalOndas);
     const cr = m.crescimentoPorRepeticao || { vida: 0, dano: 0 };
     this.multVida = (def.multiplicadorVida || 1) * (1 + repeticoes * cr.vida);
     this.multDano = (def.multiplicadorDano || 1) * (1 + repeticoes * cr.dano);
     this.fila.length = 0;
-    for (const grupo of def.inimigos) for (let k = 0; k < grupo.quantidade; k++) this.fila.push(grupo.tipo);
+    this.chefe = def.chefe || null;
+    if (def.chefe) this.fila.push({ chefe: def.chefe });
+    else for (const grupo of def.inimigos) for (let k = 0; k < grupo.quantidade; k++) this.fila.push(grupo.tipo);
     // embaralha para misturar os tipos
     for (let i = this.fila.length - 1; i > 0; i--) {
       const j = (Math.random() * (i + 1)) | 0;
@@ -56,10 +80,13 @@ export class ControleOndas {
     if (this.estado !== 'ativa') return;
     const vivos = partida.inimigosVivos();
     if (this.fila.length > 0 && vivos < m.maxSimultaneos && this.timer <= 0) {
-      partida.surgirInimigo(this.fila.shift(), this.multVida, this.multDano);
+      const prox = this.fila.shift();
+      if (prox.chefe) partida.surgirChefe(prox.chefe, this.multVida, this.multDano);
+      else partida.surgirInimigo(prox, this.multVida, this.multDano);
       this.timer = m.intervaloSurgimento;
     }
-    if (this.fila.length === 0 && vivos === 0) {
+    // Conta de novo: quem acabou de surgir já está vivo.
+    if (this.fila.length === 0 && partida.inimigosVivos() === 0) {
       const bonus = m.bonusPorOnda * this.numero;
       partida.pontos += bonus;
       this.ultimaConcluida = this.numero;

@@ -3,7 +3,8 @@
 // ----------------------------------------------------------------------------
 // Inimigos chegam pela direita em ondas. O jogo acaba quando o tanque é
 // destruído. Cada onda lista quais inimigos (id da ficha em data/veiculos/)
-// e quantos de cada.
+// e quantos de cada, OU um chefão: { chefe: 'colosso' } (id em data/chefes/).
+// Na onda do chefe só vem o chefe (ele pode chamar ajudantes).
 // ============================================================================
 export default {
   id: 'ondas',
@@ -19,18 +20,22 @@ export default {
 
   // Lista de ondas, na ordem.
   //   multiplicadorVida / multiplicadorDano: deixam os inimigos daquela onda mais fortes
+  //   multiplicadorVida / multiplicadorDano também valem para o chefe
   ondas: [
     { inimigos: [{ tipo: 'besouro', quantidade: 2 }] },
     { inimigos: [{ tipo: 'besouro', quantidade: 4 }] },
     { inimigos: [{ tipo: 'besouro', quantidade: 3 }, { tipo: 'rinoceronte', quantidade: 1 }] },
     { inimigos: [{ tipo: 'besouro', quantidade: 4 }, { tipo: 'rinoceronte', quantidade: 2 }] },
-    { inimigos: [{ tipo: 'rinoceronte', quantidade: 3 }, { tipo: 'besouro', quantidade: 3 }], multiplicadorVida: 1.2 }
+    { chefe: 'colosso' }
   ],
 
   // Depois da última onda da lista:
   //   false -> VITÓRIA! (fim da partida)
-  //   true  -> "modo sem fim": repete a última onda para sempre, cada vez mais forte
+  //   true  -> "modo sem fim": as ondas continuam para sempre, cada vez mais fortes.
+  //            Repete a última onda SEM chefe da lista; o chefe da lista volta a
+  //            cada "chefeACada" ondas extras (0 = o chefe não volta).
   modoSemFim: false,
+  chefeACada: 3,
   // No modo sem fim: quanto os inimigos ficam mais fortes a cada repetição (0.15 = +15%).
   crescimentoPorRepeticao: { vida: 0.15, dano: 0.1 }
 };
