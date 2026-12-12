@@ -45,9 +45,10 @@ export default {
   // Tela de ativação dos controles (aparece quando nenhum controle chega ao jogo).
   ativacaoTituloXbox: 'Ative os controles do jogo',
   ativacaoPassosXbox: [
-    'Use o analógico para mover a setinha até o ícone de controle no canto superior direito.',
-    'Aperte A e escolha "Usar os controles do jogo".',
-    'Aperte qualquer botão.'
+    'Aperte View (o botão de dois quadradinhos) para tela cheia.',
+    'Com a setinha, clique em "Ativar som" (aqui embaixo).',
+    'Leve a setinha até o ícone de controle no canto superior direito, aperte A e escolha "Usar os controles do jogo".',
+    'Aperte A.'
   ],
   ativacaoDicaXbox: 'O Edge esquece essa escolha: é preciso fazer isso toda vez que abrir o jogo.',
   ativacaoTituloPC: 'Nenhum controle detectado',
@@ -57,5 +58,8 @@ export default {
   ],
   ativacaoEsperando: 'Esperando um controle…',
   botaoTeclado: 'Jogar com teclado/mouse',
+  botaoSom: '🔊 Ativar som',
+  somAtivado: '✓ Som ativado',
+  somRecusado: 'Som ainda bloqueado — clique de novo',
   erroFichas: 'Erro nas fichas — veja a lista abaixo'
 };

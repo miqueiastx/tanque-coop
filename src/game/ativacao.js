@@ -9,13 +9,14 @@ export function ehXbox() {
   return /xbox/i.test(navigator.userAgent || '');
 }
 
-export function criarAtivacao(textos, entrada, partida) {
+export function criarAtivacao(textos, entrada, partida, sons) {
   const caixa = document.getElementById('ativacao');
   const titulo = caixa.querySelector('.titulo');
   const lista = caixa.querySelector('ol');
   const dica = caixa.querySelector('.dica');
   const desenho = caixa.querySelector('svg');
-  const botao = caixa.querySelector('button');
+  const botao = caixa.querySelector('button.teclado');
+  const botaoSom = caixa.querySelector('button.som');
   caixa.querySelector('.esperando').textContent = textos.ativacaoEsperando;
   botao.textContent = textos.botaoTeclado;
 
@@ -25,6 +26,17 @@ export function criarAtivacao(textos, entrada, partida) {
   let plataforma = null;
 
   botao.addEventListener('click', () => { modoTeclado = true; botao.blur(); });
+
+  // "Ativar som": um clique com a setinha é um gesto que o navegador sempre aceita.
+  let estadoSom = null;
+  botaoSom.textContent = textos.botaoSom;
+  botaoSom.addEventListener('click', () => {
+    sons.liberar('clique');
+    setTimeout(() => {
+      if (sons.mixer.ativo()) sons.interface('menuConfirmar');
+      else { botaoSom.textContent = textos.somRecusado; estadoSom = 'recusado'; }
+    }, 150);
+  });
 
   function montarTexto(xbox) {
     titulo.textContent = xbox ? textos.ativacaoTituloXbox : textos.ativacaoTituloPC;
@@ -53,6 +65,11 @@ export function criarAtivacao(textos, entrada, partida) {
       caixa.style.display = mostrar ? 'flex' : 'none';
     }
     if (mostrar) partida.pausar();
+    if (mostrar && sons.mixer.ativo() && estadoSom !== 'ok') {
+      estadoSom = 'ok';
+      botaoSom.textContent = textos.somAtivado;
+      botaoSom.classList.add('ok');
+    }
   }
 
   return { atualizar, get visivel() { return visivel; } };

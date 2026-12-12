@@ -31,6 +31,9 @@
 <div class="info">API de controle (navigator.getGamepads): <span id="api">…</span></div>
 <div class="info">Eventos "voltar" (popstate): <b id="pop">0</b> &nbsp;•&nbsp; Página escondida (visibilitychange): <b id="vis">0</b> &nbsp;•&nbsp; Saídas da página (pagehide, contadas na volta): <b id="hide">0</b></div>
 <div class="info">Última tecla recebida pelo navegador: <b id="tecla">nenhuma</b></div>
+<div class="info">Som (AudioContext): <b id="som">não criado</b> &nbsp;•&nbsp; liberado por: <b id="somOrigem">—</b> &nbsp;•&nbsp; tentativas: <span id="somTent">clique 0, tecla 0, controle 0</span></div>
+<div class="info"><button id="botaoSom" type="button" style="font:bold 30px 'Segoe UI',Arial,sans-serif;padding:10px 24px;background:#3a2a08;color:#ffe066;border:3px solid #ffe066;border-radius:12px;cursor:pointer">🔊 Ativar som (clique)</button>
+  <span class="neutro" style="font-size:24px">&nbsp;Para testar o controle: abra esta página já em "controles do jogo" e aperte um botão ANTES de clicar aqui. Quando o som liberar, toca um bipe.</span></div>
 <div class="info neutro">Dica: aperte B. Se o contador "voltar" subir, o B está agindo como "voltar" do navegador (o jogo se protege disso).</div>
 <div id="aviso">Nenhum controle detectado — aperte qualquer botão do controle</div>
 <div id="pads"></div>
@@ -82,6 +85,46 @@
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Tab'].indexOf(e.key) >= 0) e.preventDefault();
   });
 
+  // 3b) Som: tenta retomar o AudioContext em clique, tecla e botão de controle,
+  //     e mostra o que funcionou (no Xbox não sabemos se o controle conta como gesto).
+  var actx = null, somOrigem = '', tent = { clique: 0, tecla: 0, controle: 0 };
+  function bipe() {
+    try {
+      var o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+      o.frequency.value = 880; g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.3, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 0.3);
+    } catch (e) {}
+  }
+  function mostrarSom() {
+    var st = actx ? actx.state : ((window.AudioContext || window.webkitAudioContext) ? 'não criado' : 'SEM SUPORTE');
+    $('som').innerHTML = '<span class="' + (st === 'running' ? 'ok' : 'ruim') + '">' + st + '</span>';
+    $('somOrigem').textContent = somOrigem || '—';
+    $('somTent').textContent = 'clique ' + tent.clique + ', tecla ' + tent.tecla + ', controle ' + tent.controle;
+  }
+  function tentarSom(de) {
+    var C = window.AudioContext || window.webkitAudioContext;
+    if (!C) { mostrarSom(); return; }
+    try {
+      if (!actx) {
+        actx = new C();
+        actx.onstatechange = mostrarSom;
+        if (actx.state === 'running') { somOrigem = de + ' (criado já ligado)'; bipe(); mostrarSom(); return; }
+      }
+      if (actx.state === 'running') return;
+      tent[de]++;
+      var p = actx.resume();
+      var ok = function () { if (actx.state === 'running' && !somOrigem) { somOrigem = de; bipe(); } mostrarSom(); };
+      if (p && p.then) p.then(ok, mostrarSom); else ok();
+    } catch (e) { $('somOrigem').textContent = 'erro: ' + e.message; }
+    mostrarSom();
+  }
+  window.addEventListener('pointerdown', function () { tentarSom('clique'); }, true);
+  window.addEventListener('keydown', function () { tentarSom('tecla'); }, true);
+  $('botaoSom').addEventListener('click', function () { tentarSom('clique'); });
+  mostrarSom();
+  var botoesAntes = {};
+
   window.addEventListener('gamepadconnected', function (e) { $('log').textContent = 'Conectado: ' + e.gamepad.id; });
   window.addEventListener('gamepaddisconnected', function (e) { $('log').textContent = 'Desconectado: ' + e.gamepad.id; });
 
@@ -132,8 +175,11 @@
         c.e[a].b.style.left = esq + '%'; c.e[a].b.style.width = larg + '%';
       }
       var lista = [];
+      var antes = botoesAntes[i] || (botoesAntes[i] = []);
       for (var b = 0; b < p.buttons.length; b++) {
         var bt = p.buttons[b], on = bt.pressed || bt.value > 0.3;
+        if (bt.pressed && !antes[b]) tentarSom('controle');
+        antes[b] = bt.pressed;
         c.b[b].className = on ? 'bt on' : 'bt';
         if (on) lista.push((NOMES[b] || b) + (bt.value > 0 && bt.value < 1 ? ' (' + bt.value.toFixed(2) + ')' : ''));
       }

@@ -33,6 +33,12 @@
     background: #24394a; color: #fff; border: 3px solid #4fc3f7; border-radius: 12px; cursor: pointer;
   }
   #ativacao button:hover, #ativacao button:focus { background: #2f5672; }
+  #ativacao button.som {
+    display: block; margin: 0 0 2.2vh; font-size: clamp(22px, 2.8vw, 50px); padding: 0.5em 1.4em;
+    background: #3a2a08; border-color: #ffe066; color: #ffe066;
+  }
+  #ativacao button.som:hover, #ativacao button.som:focus { background: #5a4310; }
+  #ativacao button.som.ok { background: #143a1c; border-color: #7cff8a; color: #7cff8a; }
   @keyframes piscar { 50% { opacity: 0.35; } }
   #ativacao { overflow: auto; }
   @media (max-aspect-ratio: 4/3) {
@@ -75,8 +81,9 @@
       <p class="titulo"></p>
       <ol></ol>
       <p class="dica"></p>
+      <button type="button" class="som"></button>
       <p class="esperando"></p>
-      <button type="button"></button>
+      <button type="button" class="teclado"></button>
     </div>
   </div>
 </div>
