@@ -14,7 +14,7 @@ export default {
   dispersao: 0,
   tempoVida: 6,
 
-  dano: 9,
+  dano: 11,
   raioExplosao: 2.2,
   impulso: 10,
 

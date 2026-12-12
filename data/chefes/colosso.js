@@ -9,7 +9,7 @@
 export default {
   id: 'colosso',
   nome: 'COLOSSO',            // aparece na barra de vida e no aviso de entrada
-  vida: 10000,                // ~1,5 a 3 min com 2 jogadores (tanque ~53 de dano/s + drone ~50 de dano/s se acertarem tudo)
+  vida: 13000,                // ~1,5 a 3 min com 2 jogadores (v0.2.4: subiu de 10000 por causa das habilidades do tanque)
   pontos: 1500,               // pontos por destruir
   pontosBonus: 3000,          // bônus extra por vencer o chefe
   duracaoDerrota: 2.2,        // segundos de explosões em sequência antes da explosão final
