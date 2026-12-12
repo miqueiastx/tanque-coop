@@ -119,7 +119,7 @@ export class Partida {
     if (mapa !== this.mapa) {
       this.mapa = mapa;
       this.terreno = gerarTerreno(mapa);
-      this.cenario = new Cenario(mapa, this.terreno, this.tela);
+      this.cenario = new Cenario(mapa, this.terreno, this.tela, { cenarios: this.f.cenarios, estilo: this.f.estilo, ppm: this.camera.ppm });
     }
     this.montar();
   }
@@ -883,6 +883,7 @@ export class Partida {
     const ctx = this.tela.ctx;
     const cam = this.camera;
     this.cenario.desenharFundo(ctx, cam);
+    this.cenario.desenharObjetos(ctx, cam, 'atras');
     cam.aplicar(ctx, this.tela.escala);
     this.cenario.desenharChao(ctx, cam);
     const limite = cam.meiaLargura + 6;
@@ -898,6 +899,8 @@ export class Partida {
       v.desenhar(ctx, this.tempo, this.hud.cores.dano);
       if (v === this.tanque) v.desenharLinhaMira(ctx, this.mapa.gravidade);
     }
+    this.cenario.desenharObjetos(ctx, cam, 'frente');
+    cam.aplicar(ctx, this.tela.escala);
     this.avisos.desenhar(ctx, this.tempo);
     this.drone.desenhar(ctx, this.tempo);
     for (let i = 0; i < this.apoios.length; i++) this.apoios[i].desenhar(ctx, this.tempo);

@@ -58,6 +58,7 @@ export function validarFichas(f) {
   for (const [id, m] of Object.entries(f.modos)) validarOndas(f, m.ondas, `modo "${id}"`, exigir);
   validarTorres(f, exigir, faltando);
   validarFases(f, exigir, faltando);
+  validarMapas(f, exigir, faltando);
   const moedas = (v, onde) => { if (v !== undefined) exigir(Number.isInteger(v) && v >= 0, `${onde}: "moedas" precisa ser um número inteiro (0 ou mais)`); };
   for (const [id, v] of Object.entries(f.veiculos)) moedas(v.moedas, `veículo "${id}"`);
   for (const [id, c] of Object.entries(f.chefes || {})) moedas(c.moedas, `chefe "${id}"`);
@@ -105,6 +106,37 @@ function validarTorres(f, exigir, faltando) {
     if (t.corpo) faltando(t.corpo, ['largura', 'altura', 'raioCabeca', 'comprimentoCano', 'espessuraCano', 'enterrar'], `${onde} (bloco corpo)`);
     for (const k of ['pontos', 'moedas']) if (t[k] !== undefined) exigir(Number.isInteger(t[k]) && t[k] >= 0, `${onde}: "${k}" precisa ser um número inteiro (0 ou mais)`);
     if (t.sons && ef) for (const [k, v] of Object.entries(t.sons)) if (v) exigir(ef[v] && !ef[v].continuo, `${onde}, sons.${k}: o som "${v}" não existe em data/audio/efeitos.js (ou é contínuo)`);
+  }
+}
+
+// ---------------------------------------------------------------- mapas (visual)
+function validarMapas(f, exigir, faltando) {
+  for (const [id, m] of Object.entries(f.mapas || {})) {
+    const onde = `mapa "${id}" (data/mapas)`;
+    faltando(m, ['cores', 'chao'], onde);
+    if (m.cores) faltando(m.cores, ['ceuTopo', 'ceuBase'], onde + ' (bloco cores)');
+    const c = m.chao;
+    if (c) {
+      faltando(c, ['profundidade', 'grama', 'camadas', 'tufos'], onde + ' (bloco chao)');
+      if (c.grama) faltando(c.grama, ['cor', 'corClara', 'corEscura', 'espessura', 'brilho', 'gomo', 'gomoFundo'], onde + ' (chao.grama)');
+      exigir(Array.isArray(c.camadas) && c.camadas.length > 0, `${onde}: "chao.camadas" precisa ter pelo menos uma camada`);
+      if (c.tufos) faltando(c.tufos, ['espaco', 'chance', 'altura', 'largura', 'cor'], onde + ' (chao.tufos)');
+    }
+    if (!m.paisagem) { faltando(m, ['fundo'], onde); continue; }
+    const p = m.paisagem, cen = f.cenarios && f.cenarios[p.cenario];
+    exigir(cen, `${onde}: paisagem.cenario "${p.cenario}" não existe em data/cenarios`);
+    if (!cen) continue;
+    (p.camadas || []).forEach((cm, i) => {
+      exigir(cen.camadas[cm.imagem], `${onde}, paisagem.camadas[${i}]: a imagem "${cm.imagem}" não existe no cenário "${p.cenario}"`);
+      exigir(cm.escala > 0, `${onde}, paisagem.camadas[${i}]: "escala" precisa ser maior que 0`);
+    });
+    const ob = p.objetos || {};
+    const conferir = (nome, camada, o) => {
+      exigir(cen.objetos[nome], `${o}: o objeto "${nome}" não existe no cenário "${p.cenario}"`);
+      exigir(camada === 'atras' || camada === 'frente', `${o}: "camada" precisa ser 'atras' ou 'frente'`);
+    };
+    (ob.lista || []).forEach((o, i) => conferir(o.objeto, o.camada, `${onde}, objetos.lista[${i}]`));
+    if (ob.espalhar) (ob.espalhar.opcoes || []).forEach((o, i) => conferir(o.objeto, o.camada, `${onde}, objetos.espalhar.opcoes[${i}]`));
   }
 }
 

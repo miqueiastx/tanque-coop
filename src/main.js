@@ -8,6 +8,7 @@ import { validarFichas } from './game/validar.js';
 import { criarAtivacao } from './game/ativacao.js';
 import { criarSons } from './game/sons.js';
 import { criarProgressoJogo } from './game/progresso-jogo.js';
+import { preCarregarCenario } from './engine/imagens.js';
 
 // Espera a fonte do jogo (data/estilo.js) carregar, no máximo alguns segundos:
 // o canvas não troca a fonte sozinho depois. Se falhar, usa a fonte reserva.
@@ -18,6 +19,8 @@ try {
     new Promise((r) => setTimeout(r, 2500))
   ]);
 } catch (e) { /* segue com a fonte reserva */ }
+// Imagens dos cenários começam a baixar já (são pequenas; o jogo não espera).
+for (const id in fichas.cenarios) preCarregarCenario(fichas.cenarios[id]);
 
 const canvas = document.getElementById('jogo');
 const tela = criarTela(canvas, fichas.ajustes);

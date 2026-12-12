@@ -106,9 +106,9 @@ export class Telas {
       g.addColorStop(0, mapa.cores.ceuTopo); g.addColorStop(1, mapa.cores.ceuBase);
       ctx.fillStyle = g;
       ctx.fillRect(x, y, cw, 150);
-      ctx.fillStyle = mapa.cores.chao;
+      ctx.fillStyle = mapa.chao.camadas[0].cor;
       ctx.fillRect(x, y + 120, cw, 30);
-      ctx.fillStyle = mapa.cores.chaoBorda;
+      ctx.fillStyle = mapa.chao.grama.cor;
       ctx.fillRect(x, y + 114, cw, 8);
       ctx.lineWidth = sel ? 10 : 4;
       ctx.strokeStyle = sel ? this.cores.destaque : (concluida ? this.cores.vitoria : 'rgba(255,255,255,0.3)');

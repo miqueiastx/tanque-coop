@@ -1,0 +1,39 @@
+// Carregamento de imagens (cenários) com cache. Nada aqui bloqueia o jogo:
+// enquanto a imagem não chega, quem desenha usa uma cor de reserva.
+const cache = new Map();
+
+// Devolve { img, pronta, erro } para a URL (carrega só uma vez).
+export function imagem(url) {
+  let r = cache.get(url);
+  if (!r) {
+    const img = new Image();
+    r = { img, pronta: false, erro: false };
+    img.onload = () => { r.pronta = true; };
+    img.onerror = () => { r.erro = true; console.warn('Imagem não carregou: ' + url); };
+    img.src = url;
+    cache.set(url, r);
+  }
+  return r;
+}
+
+// Começa a baixar todas as imagens de um cenário (data/cenarios/*.js).
+export function preCarregarCenario(cenario) {
+  for (const k in cenario.camadas) imagem(cenario.camadas[k].arquivo);
+  for (const k in cenario.objetos) imagem(cenario.objetos[k].arquivo);
+}
+
+// Promessa que resolve quando as imagens do cenário chegaram (ou falharam), com limite de tempo.
+export function esperarCenario(cenario, limiteMs) {
+  preCarregarCenario(cenario);
+  const lista = [];
+  for (const k in cenario.camadas) lista.push(imagem(cenario.camadas[k].arquivo));
+  for (const k in cenario.objetos) lista.push(imagem(cenario.objetos[k].arquivo));
+  return new Promise((ok) => {
+    const t0 = performance.now();
+    const ver = () => {
+      if (lista.every((r) => r.pronta || r.erro) || performance.now() - t0 > limiteMs) ok();
+      else setTimeout(ver, 30);
+    };
+    ver();
+  });
+}

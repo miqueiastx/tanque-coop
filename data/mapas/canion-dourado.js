@@ -32,9 +32,19 @@ export default {
     ceuTopo: '#f7a64b',
     ceuBase: '#ffe2a6',
     morrosFundo: '#c9733f',  // paredões do cânion ao longe
-    chao: '#c98a4b',
-    chaoBorda: '#e8b46a',    // areia clara por cima
-    larguraBorda: 0.3
+  },
+
+  // Chão estilizado (campos explicados em data/mapas/campos-ondulados.js): areia por cima, rocha embaixo.
+  chao: {
+    profundidade: 4.2,
+    grama: { cor: '#e8b46a', corClara: '#f7d394', corEscura: '#b97f3e', espessura: 0.45, brilho: 0.14, gomo: 1.1, gomoFundo: 0.12 },
+    camadas: [
+      { profundidade: 0, cor: '#c98a4b' },
+      { profundidade: 1.5, cor: '#b0713a' },
+      { profundidade: 2.9, cor: '#8f552c' }
+    ],
+    pedrinhas: { espaco: 1.8, chance: 0.4, raio: [0.12, 0.3], cor: '#e0b07a' },
+    tufos: { espaco: 4, chance: 0.25, altura: 0.38, largura: 0.28, cor: '#b9a64a' }
   },
 
   fundo: { amplitude: 9, comprimentoOnda: 30, altura: 7, paralaxe: 0.35 },
