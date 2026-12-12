@@ -2,12 +2,12 @@
 // SONS DO JOGO — liga o motor de áudio às fichas e ao que acontece na partida:
 // volumes do jogador (salvos no navegador), liberação do som por gesto,
 // efeitos com posição, motor contínuo do tanque e nível da música.
+// Os volumes são guardados por quem cria os sons (opcoes.volumes = { ler, gravar };
+// no jogo: o progresso salvo, src/game/progresso-jogo.js).
 // ============================================================================
 import { criarMixer } from '../engine/audio/mixer.js';
 import { criarEfeitos } from '../engine/audio/efeitos.js';
 import { criarMusica } from '../engine/audio/musica.js';
-
-const CHAVE = 'tanqueCoop.volumes';
 
 // Substituto silencioso (testes e partidas sem áudio).
 export const sonsMudos = {
@@ -15,19 +15,15 @@ export const sonsMudos = {
   volume() { return 0; }, mudarVolume() {}, alternarMudo() {}, get somBloqueado() { return false; }
 };
 
-function lerVolumes(padrao) {
+function lerVolumes(padrao, guarda) {
   const v = { musica: padrao.musica, efeitos: padrao.efeitos };
   try {
-    const s = JSON.parse(window.localStorage.getItem(CHAVE) || 'null');
+    const s = guarda ? guarda.ler() : null;
     for (const k of ['musica', 'efeitos']) {
       if (s && Number.isInteger(s[k]) && s[k] >= 0 && s[k] <= 10) v[k] = s[k];
     }
-  } catch (e) { /* sem localStorage ou valor estragado: usa os padrões da ficha */ }
+  } catch (e) { /* valor estragado: usa os padrões da ficha */ }
   return v;
-}
-
-function salvarVolumes(v) {
-  try { window.localStorage.setItem(CHAVE, JSON.stringify(v)); } catch (e) { /* navegador não deixou salvar */ }
 }
 
 // audio = fichas.audio. opcoes.contexto/offline/relogio/semRelogio/nivelInicial: para medições offline.
@@ -35,7 +31,9 @@ export function criarSons(audio, opcoes = {}) {
   const cfg = audio.volumes;
   const mixer = criarMixer(cfg, opcoes);
   let efeitos = null, musica = null, motor = null, idMotor = null;
-  const vol = lerVolumes(cfg);
+  const guarda = opcoes.volumes || null;
+  const salvarVolumes = (v) => { if (guarda) { try { guarda.gravar(v); } catch (e) { /* não salvou */ } } };
+  const vol = lerVolumes(cfg, guarda);
   const antesDoMudo = { musica: vol.musica || cfg.musica, efeitos: vol.efeitos || cfg.efeitos };
   let ouvinteX = 0, meiaLargura = 0;
   let nivelPedido = opcoes.nivelInicial || 'calmo';

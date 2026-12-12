@@ -16,13 +16,43 @@ export class Hud {
     this.cores = cfg.cores;
     this.msg = '';
     this.msgTempo = 0;
+    this.dicaLinhas = null;   // dica única (ex.: como o especial carrega)
+    this.dicaTempo = 0;
     this.cache = {};
     this.gradVinheta = null;
   }
 
   mensagem(txt, tempo) { this.msg = txt; this.msgTempo = tempo || 2.2; }
-  atualizar(dt) { if (this.msgTempo > 0) this.msgTempo -= dt; }
-  limpar() { this.msgTempo = 0; }
+  dica(linhas, tempo) { this.dicaLinhas = linhas; this.dicaTempo = tempo; }
+  atualizar(dt) {
+    if (this.msgTempo > 0) this.msgTempo -= dt;
+    if (this.dicaTempo > 0) this.dicaTempo -= dt;
+  }
+  limpar() { this.msgTempo = 0; this.dicaTempo = 0; }
+
+  // Quadro da dica, embaixo do painel do Jogador 1 (aponta para a barra do especial).
+  desenharDica(ctx) {
+    if (!(this.dicaTempo > 0) || !this.dicaLinhas) return;
+    const linhas = this.dicaLinhas, x = 40, y = 450, w = 900, lh = 50, h = 40 + linhas.length * lh;
+    ctx.globalAlpha = Math.min(1, this.dicaTempo * 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.72)';
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = this.cores.especial;
+    ctx.lineWidth = 5;
+    ctx.strokeRect(x, y, w, h);
+    for (let i = 0; i < linhas.length; i++) {
+      this.escrever(ctx, linhas[i], x + 30, y + 45 + i * lh, i === 0 ? 40 : 34, 'left', i === 0 ? this.cores.especial : this.cores.texto);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // Aviso discreto quando o navegador não deixa salvar.
+  avisoProgresso(ctx, p) {
+    if (!p.progresso || p.progresso.disponivel) return;
+    ctx.globalAlpha = 0.85;
+    this.escrever(ctx, '⚠ ' + this.t.progressoNaoSalvo, W - 40, H - 40, 30, 'right', '#ffb36b');
+    ctx.globalAlpha = 1;
+  }
 
   // Monta textos só quando o valor muda (evita criar strings a cada quadro).
   texto(chave, molde, valores, valorChave) {
@@ -56,7 +86,7 @@ export class Hud {
   corVida(frac) { return frac > this.cfg.vidaBaixa ? this.cores.vida : this.cores.vidaBaixa; }
 
   desenhar(ctx, p) {
-    if (p.estado === 'inicio') { this.telaInicio(ctx, p); this.avisoSom(ctx, p); return; }
+    if (p.estado === 'inicio') { this.telaInicio(ctx, p); this.avisoSom(ctx, p); this.avisoProgresso(ctx, p); return; }
     const t = p.tanque, d = p.drone, cam = p.camera, cfg = this.cfg;
 
     // --- Vinheta vermelha com vida baixa ---
@@ -115,6 +145,7 @@ export class Hud {
       this.escrever(ctx, this.msg, W / 2, H * 0.3, 110, 'center', this.cores.destaque);
       ctx.globalAlpha = 1;
     }
+    this.desenharDica(ctx);
     // --- Entre ondas: "Onda 2 completa!" + contagem ---
     if (p.estado === 'jogando' && p.ondas.estado === 'pausa') this.entreOndas(ctx, p);
 

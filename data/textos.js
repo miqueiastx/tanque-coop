@@ -24,6 +24,14 @@ export default {
   especialPronto: 'ESPECIAL PRONTO (Y)',
   especialPorcento: 'ESPECIAL {n}%',
   especialCarregar: 'Especial (Y): cause dano para carregar',
+  // Dica mostrada uma vez só, na primeira partida (fica marcada como vista no progresso salvo).
+  dicaEspecial: [
+    'DICA: barra dourada = ESPECIAL (Y)',
+    'Ela enche com o dano que tanque e drone causam.',
+    'Cheia: aperte Y para chamar o helicóptero.'
+  ],
+  // Progresso salvo
+  progressoNaoSalvo: 'Progresso não será salvo',
   pausado: 'PAUSA',
   continuar: 'Aperte Menu para continuar',
   // Menu de pausa

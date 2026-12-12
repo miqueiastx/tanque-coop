@@ -28,8 +28,9 @@ const tmp = { x: 0, y: 0 };
 const som = (obj, chave) => (obj && obj.sons ? obj.sons[chave] : undefined);
 
 export class Partida {
-  constructor(fichas, tela, entrada, sons) {
+  constructor(fichas, tela, entrada, sons, progresso) {
     this.f = fichas;
+    this.progresso = progresso || null;  // progresso salvo (src/game/progresso-jogo.js)
     this.sons = sons || sonsMudos;
     this.menu = { indice: 0 };
     this.botoesAntes = 0;
@@ -189,9 +190,17 @@ export class Partida {
       if (ent.vaga(j) === null && ent.tecladoApertou(j, 'entrar')) { ent.ocupar(j, TECLADO); this.sons.interface('entrouLobby'); }
     }
     // Começar: só o Jogador 1, com Menu (no teclado, Esc/P).
-    if (ent.vaga(0) !== null && ent.vagaApertou(0, 'pausa')) {
-      this.estado = 'jogando';
-      this.sons.interface('comecar');
+    if (ent.vaga(0) !== null && ent.vagaApertou(0, 'pausa')) this.comecar();
+  }
+
+  comecar() {
+    this.estado = 'jogando';
+    this.sons.interface('comecar');
+    // Dica única na primeira partida: como o especial carrega (marcada como vista no progresso).
+    const pr = this.progresso;
+    if (pr && !pr.dicaVista('especial') && this.habTanque.tem('especial')) {
+      this.hud.dica(this.f.textos.dicaEspecial, this.f.ajustes.hud.tempoDica);
+      pr.marcarDica('especial');
     }
   }
 

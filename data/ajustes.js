@@ -38,7 +38,8 @@ export default {
 
   // Interface (HUD). Tamanhos em pixels da tela 1920x1080.
   hud: {
-    vidaBaixa: 0.3,         // abaixo desta fração da vida: barra vermelha + borda vermelha pulsando
+    vidaBaixa: 0.3,
+    tempoDica: 9,           // segundos que a dica da primeira partida fica na tela         // abaixo desta fração da vida: barra vermelha + borda vermelha pulsando
     vinheta: {
       cor: 'rgba(255, 20, 20, 0.9)', // cor da borda vermelha
       intensidade: 0.7,     // 0 = desliga, 1 = forte

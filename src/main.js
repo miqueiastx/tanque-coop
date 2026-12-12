@@ -7,6 +7,7 @@ import { Partida } from './game/partida.js';
 import { validarFichas } from './game/validar.js';
 import { criarAtivacao } from './game/ativacao.js';
 import { criarSons } from './game/sons.js';
+import { criarProgressoJogo } from './game/progresso-jogo.js';
 
 const canvas = document.getElementById('jogo');
 const tela = criarTela(canvas, fichas.ajustes);
@@ -26,8 +27,10 @@ if (erros.length) {
   erros.slice(0, 22).forEach((e, i) => ctx.fillText('• ' + e, 60, 180 + i * 40));
 } else {
   const entrada = criarEntrada({ ...fichas.controles, vibracaoAtiva: fichas.ajustes.vibracao });
-  const sons = criarSons(fichas.audio);
-  const partida = new Partida(fichas, tela, entrada, sons);
+  // Progresso salvo (fases, moedas, dicas e volumes). Sem localStorage, o jogo segue sem salvar.
+  const progresso = criarProgressoJogo(fichas.ordemFases || []);
+  const sons = criarSons(fichas.audio, { volumes: progresso.volumes });
+  const partida = new Partida(fichas, tela, entrada, sons, progresso);
   const botao = document.getElementById('telaCheia');
   botao.textContent = fichas.textos.telaCheia;
   botao.addEventListener('click', () => { tela.alternarTelaCheia(); botao.blur(); });
@@ -36,6 +39,7 @@ if (erros.length) {
   window.tanqueCoop = partida; // acesso para depuração no console
   window.tanqueCoopAtivacao = ativacao;
   window.tanqueCoopSons = sons;
+  window.tanqueCoopProgresso = progresso;
   const f = fichas.ajustes.fisica;
   iniciarLoop({
     passo: f.passo,

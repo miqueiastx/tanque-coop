@@ -35,6 +35,15 @@
 <div class="info"><button id="botaoSom" type="button" style="font:bold 30px 'Segoe UI',Arial,sans-serif;padding:10px 24px;background:#3a2a08;color:#ffe066;border:3px solid #ffe066;border-radius:12px;cursor:pointer">🔊 Ativar som (clique)</button>
   <span class="neutro" style="font-size:24px">&nbsp;Para testar o controle: abra esta página já em "controles do jogo" e aperte um botão ANTES de clicar aqui. Quando o som liberar, toca um bipe.</span></div>
 <div class="info neutro">Dica: aperte B. Se o contador "voltar" subir, o B está agindo como "voltar" do navegador (o jogo se protege disso).</div>
+<div class="pad" id="salvamento">
+  <h2>Salvamento</h2>
+  <div class="linha">O navegador deixa salvar (localStorage): <b id="salvaDisp">…</b></div>
+  <div class="linha">Último valor gravado, lido ao abrir esta página: <b id="salvaLido">…</b></div>
+  <div class="linha">Progresso do jogo salvo: <span id="salvaJogo">…</span></div>
+  <div class="linha"><button id="botaoSalvar" type="button" style="font:bold 30px 'Segoe UI',Arial,sans-serif;padding:10px 24px;background:#0f2a18;color:#7cff8a;border:3px solid #7cff8a;border-radius:12px;cursor:pointer">💾 Gravar valor de teste</button>
+    <span id="salvaGravado" class="neutro" style="font-size:24px"></span></div>
+  <div class="linha neutro" style="font-size:24px">Para testar no Xbox: grave um valor, FECHE o Edge (não só a aba), abra esta página de novo e veja se o "último valor gravado" é o mesmo.</div>
+</div>
 <div id="aviso">Nenhum controle detectado — aperte qualquer botão do controle</div>
 <div id="pads"></div>
 <p id="log"></p>
@@ -77,6 +86,28 @@
   $('hide').textContent = saidas;
   window.addEventListener('pagehide', function () {
     try { sessionStorage.setItem(chave, String(saidas + 1)); } catch (e) {}
+  });
+
+  // 2b) Salvamento: o Edge do Xbox guarda o localStorage depois de fechar o navegador?
+  var CHAVE_TESTE = 'tanqueCoop.testeSalvamento';
+  var ls = null;
+  try { ls = window.localStorage; ls.setItem('__t', '1'); ls.removeItem('__t'); } catch (e) { ls = null; }
+  $('salvaDisp').innerHTML = ls ? '<span class="ok">sim</span>' : '<span class="ruim">NÃO (o jogo funciona, mas não salva o progresso)</span>';
+  var lido = null;
+  try { lido = JSON.parse(ls.getItem(CHAVE_TESTE) || 'null'); } catch (e) { lido = null; }
+  $('salvaLido').innerHTML = lido ? '<span class="ok">"' + lido.valor + '" gravado em ' + lido.quando + '</span>' : '<span class="neutro">nenhum</span>';
+  var jogo = null;
+  try { jogo = JSON.parse(ls.getItem('tanqueCoop.progresso') || 'null'); } catch (e) { jogo = null; }
+  $('salvaJogo').innerHTML = jogo ? '<span class="ok">sim</span> — moedas: ' + jogo.moedas + ', fases concluídas: ' +
+    Object.keys(jogo.fases || {}).filter(function (k) { return jogo.fases[k].concluida; }).length : '<span class="neutro">ainda não</span>';
+  $('botaoSalvar').addEventListener('click', function () {
+    var v = { valor: 'teste-' + Math.floor(Math.random() * 9000 + 1000), quando: new Date().toLocaleString('pt-BR') };
+    try {
+      ls.setItem(CHAVE_TESTE, JSON.stringify(v));
+      $('salvaGravado').innerHTML = '<span class="ok">Gravado: "' + v.valor + '" em ' + v.quando + '</span>';
+    } catch (e) {
+      $('salvaGravado').innerHTML = '<span class="ruim">Não conseguiu gravar: ' + (e && e.name) + '</span>';
+    }
   });
 
   // 3) Teclas: alguns navegadores entregam o controle como teclas (ex.: "GamepadA").
