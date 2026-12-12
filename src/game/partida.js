@@ -260,7 +260,8 @@ export class Partida {
         const n = dist > 0.01 ? dist : 1;
         v.aplicarImpulso(dx / n * arma.impulso * frac, (dy / n + 0.5) * arma.impulso * frac);
       }
-      if (v.equipe !== equipe) {
+      // Depois da vitória, projéteis ainda no ar não causam dano (não vira "fim de jogo").
+      if (v.equipe !== equipe && this.estado !== 'vitoria') {
         const real = v.receberDano(arma.dano * mult * frac);
         if (v === this.tanque && real > 0 && ex.vibracao) this.entrada.vibrar(0, ex.vibracao, 200);
       }
