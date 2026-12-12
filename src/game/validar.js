@@ -1,4 +1,5 @@
 import { ONDAS, FILTROS } from '../engine/audio/sintetizador.js';
+import { TIPOS_ATAQUE } from '../engine/chefe.js';
 
 // Confere as fichas antes de começar e devolve uma lista de erros em português.
 // Assim, se uma ficha nova tiver um erro de digitação, a tela diz exatamente qual.
@@ -38,8 +39,15 @@ export function validarFichas(f) {
     }
   }
 
+  validarChefes(f, exigir, faltando);
+
   for (const [id, m] of Object.entries(f.modos)) {
     (m.ondas || []).forEach((onda, i) => {
+      if (onda.chefe !== undefined) {
+        exigir(f.chefes && f.chefes[onda.chefe], `modo "${id}", onda ${i + 1}: o chefe "${onda.chefe}" não existe em data/chefes`);
+        return;
+      }
+      exigir(Array.isArray(onda.inimigos), `modo "${id}", onda ${i + 1}: precisa de "inimigos" (lista) ou "chefe"`);
       for (const g of onda.inimigos || []) {
         const v = f.veiculos[g.tipo];
         exigir(v, `modo "${id}", onda ${i + 1}: o inimigo "${g.tipo}" não existe em data/veiculos`);
@@ -57,6 +65,63 @@ export function validarFichas(f) {
   exigir(f.mapas[p.mapa], `data/index.js, partida.mapa: "${p.mapa}" não existe em data/mapas`);
   exigir(f.modos[p.modo], `data/index.js, partida.modo: "${p.modo}" não existe em data/modos`);
   return erros;
+}
+
+// ---------------------------------------------------------------- chefões
+const CAMPOS_CHEFE = ['comportamento', 'movimento', 'entrada', 'ataques'];
+function validarChefes(f, exigir, faltando) {
+  const ef = f.audio ? f.audio.efeitos : null;
+  const som = (id, onde) => {
+    if (!ef || id === undefined || id === null || id === '') return;
+    exigir(ef[id] && !ef[id].continuo, `${onde}: o som "${id}" não existe em data/audio/efeitos.js (ou é contínuo)`);
+  };
+  const arma = (id, onde) => exigir(f.armas[id], `${onde}: a arma "${id}" não existe em data/armas`);
+  const numero = (v, onde, campo) => exigir(typeof v === 'number' && v >= 0, `${onde}: "${campo}" precisa ser um número (0 ou mais)`);
+  const ataques = (lista, onde) => {
+    exigir(Array.isArray(lista) && lista.length > 0, `${onde}: "ataques" precisa ser uma lista com pelo menos um ataque`);
+    (lista || []).forEach((a, i) => {
+      const o = `${onde}, ataque ${i + 1}`;
+      exigir(TIPOS_ATAQUE.includes(a.tipo), `${o}: tipo "${a.tipo}" não existe (use ${TIPOS_ATAQUE.join(', ')})`);
+      exigir(a.peso > 0, `${o}: "peso" precisa ser maior que 0`);
+      numero(a.recarga, o, 'recarga');
+      som(a.som, o);
+      if (a.tipo === 'rajada') {
+        exigir(a.tiros > 0 && a.intervalo > 0, `${o} (rajada): precisa de "tiros" e "intervalo" maiores que 0`);
+        numero(a.imprecisao, o, 'imprecisao');
+        if (a.arma !== undefined) arma(a.arma, o);
+      } else if (a.tipo === 'bomba_gigante') {
+        arma(a.arma, o);
+        exigir(a.anguloLancamento > 10 && a.anguloLancamento < 89, `${o} (bomba_gigante): "anguloLancamento" precisa estar entre 10 e 89 graus`);
+        exigir(a.aviso && a.aviso.antecedencia >= 0 && a.aviso.cor, `${o} (bomba_gigante): falta "aviso: { antecedencia, cor }"`);
+        if (a.aviso) som(a.aviso.som, `${o}, aviso`);
+      } else if (a.tipo === 'invocar') {
+        const v = f.veiculos[a.inimigo];
+        exigir(v, `${o} (invocar): o inimigo "${a.inimigo}" não existe em data/veiculos`);
+        if (v) exigir(v.ia, `${o} (invocar): o veículo "${a.inimigo}" não tem bloco "ia" (precisa para ser inimigo)`);
+        exigir(a.limiteVivos > 0, `${o} (invocar): "limiteVivos" precisa ser maior que 0`);
+      }
+    });
+  };
+  for (const [id, c] of Object.entries(f.chefes || {})) {
+    const onde = `chefe "${id}" (data/chefes)`;
+    faltando(c, CAMPOS_VEICULO, onde);
+    faltando(c, CAMPOS_CHEFE, onde);
+    if (c.canhao) arma(c.canhao.arma, onde);
+    if (c.desvirar) faltando(c.desvirar, CAMPOS_DESVIRAR, `${onde} (bloco desvirar)`);
+    if (c.comportamento) faltando(c.comportamento, ['primeiroAtaque', 'pausaEntreAtaques'], `${onde} (bloco comportamento)`);
+    if (c.movimento) faltando(c.movimento, ['distanciaPreferida', 'tolerancia', 'velocidadeTravado', 'tempoTravado', 'tempoDestravar'], `${onde} (bloco movimento)`);
+    if (c.entrada) faltando(c.entrada, ['distancia', 'alturaQueda', 'tempoCamera'], `${onde} (bloco entrada)`);
+    ataques(c.ataques, onde);
+    let antes = 1;
+    (c.estagios || []).forEach((e, i) => {
+      const o = `${onde}, estágio ${i + 1}`;
+      exigir(e.vidaAbaixo > 0 && e.vidaAbaixo < antes, `${o}: "vidaAbaixo" precisa ficar entre 0 e ${antes} (estágios em ordem, do maior para o menor)`);
+      antes = e.vidaAbaixo || antes;
+      for (const k of ['cadencia', 'dano', 'velocidade']) if (e[k] !== undefined) exigir(e[k] > 0, `${o}: "${k}" precisa ser maior que 0`);
+      if (e.ataques) ataques(e.ataques, o);
+    });
+    if (c.sons) for (const [k, v] of Object.entries(c.sons)) som(v, `${onde}, sons.${k}`);
+  }
 }
 
 // ---------------------------------------------------------------- áudio
@@ -114,4 +179,5 @@ function validarAudio(f, exigir, faltando) {
     for (const c of Object.keys(n.volumes || {})) exigir(mu.camadas && mu.camadas[c], `${om}, nível "${id}": a camada "${c}" não existe em "camadas"`);
   }
   for (const n of ['calmo', 'combate', 'tenso', 'pausa', 'fim']) exigir(mu.niveis && mu.niveis[n], `${om}: falta o nível "${n}" em "niveis"`);
+  if (f.chefes && Object.keys(f.chefes).length) exigir(mu.niveis && mu.niveis.chefe, `${om}: falta o nível "chefe" em "niveis" (usado na luta contra chefões)`);
 }
