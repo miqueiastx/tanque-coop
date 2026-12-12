@@ -9,6 +9,16 @@ import { criarAtivacao } from './game/ativacao.js';
 import { criarSons } from './game/sons.js';
 import { criarProgressoJogo } from './game/progresso-jogo.js';
 
+// Espera a fonte do jogo (data/estilo.js) carregar, no máximo alguns segundos:
+// o canvas não troca a fonte sozinho depois. Se falhar, usa a fonte reserva.
+try {
+  const f = fichas.estilo.fonte;
+  await Promise.race([
+    Promise.all([document.fonts.load(f.pesoTitulo + ' 64px ' + f.familia), document.fonts.load(f.peso + ' 64px ' + f.familia)]),
+    new Promise((r) => setTimeout(r, 2500))
+  ]);
+} catch (e) { /* segue com a fonte reserva */ }
+
 const canvas = document.getElementById('jogo');
 const tela = criarTela(canvas, fichas.ajustes);
 const erros = validarFichas(fichas);

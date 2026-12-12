@@ -87,6 +87,12 @@ export const fases = porId(listaFases);
 export const ordemFases = listaFases.map((f) => f.id);
 
 // Qual conteúdo é usado numa partida. Troque os ids para usar outras fichas.
+// Estilo visual (paleta, contornos, fonte): docs/GUIA-DE-ESTILO.md
+export { default as estilo } from './estilo.js';
+// Imagens processadas por ferramentas/processar_cenario.py (tamanhos e pés)
+import cenarioCampos from './cenarios/campos.js';
+export const cenarios = porId([cenarioCampos]);
+
 export const partida = {
   tanque: 'tatu',            // ficha de data/veiculos/ do Jogador 1
   drone: 'beija-flor',       // ficha de data/suportes/ do Jogador 2

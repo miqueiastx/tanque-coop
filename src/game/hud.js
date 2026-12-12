@@ -1,17 +1,18 @@
 // HUD e telas (início, pausa, fim, vitória). Letras grandes para ler na TV a 2-3 m.
 // Coordenadas de tela lógica 1920x1080. Cores e tamanhos vêm de data/ajustes.js (bloco hud).
 import { formatar } from '../engine/matematica.js';
+import { fonteCss } from '../engine/desenho.js';
 import { Telas } from './telas.js';
 import { ESTADOS_MENU } from './menus.js';
 
 // Opções do menu de pausa, na ordem em que aparecem.
 export const ITENS_MENU = ['continuar', 'musica', 'efeitos', 'menu', 'lobby'];
 
-const FONTE = '"Segoe UI", Arial, sans-serif';
 const W = 1920, H = 1080;
 
 export class Hud {
-  constructor(textos, controles, cfg) {
+  constructor(textos, controles, cfg, estilo) {
+    this.estilo = estilo;           // data/estilo.js (paleta, fonte, contornos)
     this.t = textos;
     this.c = controles;
     this.cfg = cfg;
@@ -67,12 +68,13 @@ export class Hud {
   }
 
   escrever(ctx, s, x, y, tam, alinhamento, cor) {
-    ctx.font = 'bold ' + tam + 'px ' + FONTE;
+    const f = this.estilo.fonte;
+    ctx.font = fonteCss(this.estilo, tam, tam >= f.tamanhos.subtitulo);
     ctx.textAlign = alinhamento;
     ctx.textBaseline = 'middle';
-    ctx.lineWidth = Math.max(4, tam * 0.14);
+    ctx.lineWidth = Math.max(f.contornoMinimo, tam * f.contorno);
     ctx.lineJoin = 'round';
-    ctx.strokeStyle = this.cores.contorno;
+    ctx.strokeStyle = this.estilo.paleta.contorno;
     ctx.strokeText(s, x, y);
     ctx.fillStyle = cor || this.cores.texto;
     ctx.fillText(s, x, y);

@@ -51,7 +51,7 @@ export class Partida {
     this.particulas = new Particulas(lim.particulas, lim.aneis);
     this.projeteis = new Projeteis(lim.projeteis);
     this.avisos = new AvisosSolo(lim.avisos);
-    this.hud = new Hud(fichas.textos, fichas.controles, fichas.ajustes.hud);
+    this.hud = new Hud(fichas.textos, fichas.controles, fichas.ajustes.hud, fichas.estilo);
     this.menus = new Menus();
     this.torres = [];
     this.alvos = [];             // inimigos + torres vivos (mísseis, helicóptero, mira do drone)
