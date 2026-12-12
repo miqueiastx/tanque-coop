@@ -13,7 +13,7 @@ export default {
 
   terreno: {
     semente: 7,            // qualquer número inteiro
-    comprimento: 900,      // tamanho do mapa em metros
+    comprimento: 1500,     // tamanho do mapa em metros (inimigos sempre surgem à frente; perto do fim, antes da parede)
     resolucao: 1,          // distância entre pontos do chão (menor = mais detalhe, mais pesado)
     alturaBase: 0,         // altura média do chão
     inicioPlano: 25,       // metros planos no começo, onde o tanque nasce

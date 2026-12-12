@@ -302,15 +302,14 @@ export class Partida {
     const ficha = this.f.veiculos[tipo];
     const m = this.modo;
     const borda = this.mapa.terreno.paredeBorda + ficha.chassi.largura + 2;
-    let dir = -1;
-    let x = this.focoX + m.distanciaSurgimento + Math.random() * m.variacaoSurgimento;
-    if (x > this.terreno.comprimento - borda) {
-      // perto do fim do mapa: surge atrás do jogador
-      x = Math.max(borda, this.focoX - m.distanciaSurgimento - Math.random() * m.variacaoSurgimento);
-      dir = 1;
-    }
-    const e = new Veiculo(this.mundo, ficha, this.f.armas[ficha.canhao.arma], x,
-      this.alturaMaxima(x, ficha.chassi.largura / 2), dir, EQUIPE_INIMIGA);
+    // Sempre à frente do jogador. Perto do fim do mapa, surge no último trecho
+    // livre antes da parede (mais perto do jogador, mas nunca atrás dele).
+    const x = Math.min(this.focoX + m.distanciaSurgimento + Math.random() * m.variacaoSurgimento,
+      this.terreno.comprimento - borda);
+    // Se sobrou pouco espaço, cai do alto para não nascer em cima do tanque.
+    const perto = x - this.focoX < ficha.chassi.largura + this.fichaTanque.chassi.largura;
+    const yChao = this.alturaMaxima(x, ficha.chassi.largura / 2) + (perto ? 6 : 0);
+    const e = new Veiculo(this.mundo, ficha, this.f.armas[ficha.canhao.arma], x, yChao, -1, EQUIPE_INIMIGA);
     e.vidaMax = e.vida = ficha.vida * multVida;
     e.multDano = multDano;
     this.inimigos.push(e);

@@ -46,6 +46,16 @@ export class Veiculo {
       density: c.densidade, friction: c.atrito, filterGroupIndex: grupo
     });
     this.chassi.setUserData(this);
+    // Centro de massa opcional (ficha): mais alto/atrás = empina com mais facilidade.
+    if (c.centroMassa) {
+      const md = { mass: 0, center: new planck.Vec2(0, 0), I: 0 };
+      this.chassi.getMassData(md);
+      const iCentro = md.I - md.mass * (md.center.x * md.center.x + md.center.y * md.center.y);
+      const cx = c.centroMassa.x * direcao, cy = c.centroMassa.y;
+      md.center = new planck.Vec2(cx, cy);
+      md.I = iCentro + md.mass * (cx * cx + cy * cy);
+      this.chassi.setMassData(md);
+    }
 
     this.rodas = [];
     this.juntas = [];
