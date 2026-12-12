@@ -259,22 +259,45 @@ export class Hud {
     ctx.globalAlpha = 1;
   }
 
+  // Tela de entrada: duas vagas lado a lado, letras grandes (legível a 3 m).
   telaInicio(ctx, p) {
-    this.cobrir(ctx, 0.45);
-    const n = p.entrada.numControles;
-    this.escrever(ctx, this.t.titulo, W / 2, H * 0.2, 150, 'center', this.cores.destaque);
-    this.escrever(ctx, this.t.subtitulo, W / 2, H * 0.31, 52, 'center');
-    if (n === 0) {
-      this.escrever(ctx, this.t.nenhumControle, W / 2, H * 0.44, 46, 'center', '#ffb36b');
+    this.cobrir(ctx, 0.55);
+    const ent = p.entrada;
+    const pulso = 0.6 + 0.4 * Math.sin(p.tempo * 4);
+    this.escrever(ctx, this.t.titulo, W / 2, 120, 120, 'center', this.cores.destaque);
+    this.escrever(ctx, this.t.subtitulo, W / 2, 210, 46, 'center');
+    this.vagaEntrada(ctx, ent, 0, W * 0.27, this.t.vagaJogador1, pulso);
+    this.vagaEntrada(ctx, ent, 1, W * 0.73, this.t.vagaJogador2, pulso);
+    if (ent.vaga(0) !== null) {
+      ctx.globalAlpha = pulso;
+      this.escrever(ctx, this.t.aperteComecar, W / 2, 800, 76, 'center', this.cores.vitoria);
+      ctx.globalAlpha = 1;
     } else {
-      this.escrever(ctx, this.texto('ncontroles', this.t.controlesDetectados, { n }, n), W / 2, H * 0.44, 52, 'center');
+      this.escrever(ctx, this.t.primeiroEntra, W / 2, 800, 52, 'center');
     }
-    this.escrever(ctx, this.t.jogador1, W / 2, H * 0.53, 44, 'center');
-    this.escrever(ctx, p.droneManual ? this.t.jogador2Manual : this.t.jogador2Auto, W / 2, H * 0.60, 44, 'center');
-    ctx.globalAlpha = 0.65 + 0.35 * Math.sin(p.tempo * 4);
-    this.escrever(ctx, this.t.aperteComecar, W / 2, H * 0.74, 80, 'center', this.cores.vitoria);
-    ctx.globalAlpha = 1;
-    this.escrever(ctx, this.t.tecladoComecar, W / 2, H * 0.82, 36, 'center');
-    this.escrever(ctx, this.t.ajudaTeclado, W / 2, H * 0.93, 28, 'center', '#cfe3ee');
+    this.escrever(ctx, this.t.tecladoEntrada, W / 2, 900, 34, 'center', '#cfe3ee');
+    this.escrever(ctx, this.t.ajudaTeclado, W / 2, 960, 26, 'center', '#cfe3ee');
+  }
+
+  vagaEntrada(ctx, ent, j, cx, titulo, pulso) {
+    const w = 780, h = 400, x = cx - w / 2, y = 290;
+    const v = ent.vaga(j), ocupada = v !== null;
+    ctx.fillStyle = 'rgba(0,0,0,0.5)';
+    ctx.fillRect(x, y, w, h);
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = ocupada ? this.cores.vitoria : 'rgba(255,255,255,0.35)';
+    ctx.strokeRect(x, y, w, h);
+    this.escrever(ctx, titulo, cx, y + 75, 64, 'center', ocupada ? this.cores.vitoria : this.cores.texto);
+    if (ocupada) {
+      const nome = v === 'teclado' ? this.t.vagaTeclado
+        : this.texto('vaga' + j, this.t.vagaControle, { n: v + 1 }, v);
+      this.escrever(ctx, nome, cx, y + 200, 64, 'center', this.cores.vitoria);
+      this.escrever(ctx, this.t.vagaPronto, cx, y + 300, 52, 'center');
+    } else {
+      ctx.globalAlpha = pulso;
+      this.escrever(ctx, this.t.aperteEntrar, cx, y + 210, 62, 'center', this.cores.destaque);
+      ctx.globalAlpha = 1;
+      if (j === 1) this.escrever(ctx, this.t.droneSozinho, cx, y + 320, 38, 'center', '#cfe3ee');
+    }
   }
 }

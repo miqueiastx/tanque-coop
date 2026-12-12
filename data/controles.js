@@ -27,7 +27,8 @@ export default {
     turbo: [2],            // X (no drone)
     desvirar: [3],         // Y (no tanque)
     pausa: [9],            // Menu
-    confirmar: [0],        // A (nas telas de início / fim)
+    confirmar: [0],        // A (menu de pausa, telas de fim)
+    entrar: [0],           // A (tela de entrada: ocupa a vaga de jogador)
     telaCheia: [8],        // View
     moverEsquerda: [14],   // direcional (alternativa ao analógico)
     moverDireita: [15],
@@ -48,15 +49,18 @@ export default {
       moverEsquerda: ['KeyA'], moverDireita: ['KeyD'],
       mirarCima: ['ArrowUp'], mirarBaixo: ['ArrowDown'],
       mirarEsquerda: ['ArrowLeft'], mirarDireita: ['ArrowRight'],
-      atirar: ['Space'], desvirar: ['KeyR']
+      atirar: ['Space'], desvirar: ['KeyR'],
+      entrar: ['Enter']    // tela de entrada: o teclado entra como Jogador 1
     },
     jogador2: {
       mirarCima: ['KeyI'], mirarBaixo: ['KeyK'],
       mirarEsquerda: ['KeyJ'], mirarDireita: ['KeyL'],
       atirar: ['KeyU'],
-      escudo: ['Digit1', 'Numpad1'], conserto: ['Digit2', 'Numpad2'], turbo: ['Digit3', 'Numpad3']
+      escudo: ['Digit1', 'Numpad1'], conserto: ['Digit2', 'Numpad2'], turbo: ['Digit3', 'Numpad3'],
+      entrar: ['KeyU']     // tela de entrada: o teclado entra como Jogador 2
     },
-    // Valem para os dois jogadores.
+    // Valem para os dois jogadores. Na tela de entrada, 'pausa' (Esc ou P) começa
+    // a partida quando o Jogador 1 é o teclado (equivale ao botão Menu).
     gerais: {
       pausa: ['Escape', 'KeyP'], confirmar: ['Enter', 'Space'], telaCheia: ['KeyF'],
       menuCima: ['ArrowUp', 'KeyW'], menuBaixo: ['ArrowDown', 'KeyS'],

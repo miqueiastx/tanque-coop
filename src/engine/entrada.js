@@ -6,11 +6,16 @@
 //   inclinado), e botões em seg[acao] (segurando) e
 //   apertou[acao] (acabou de apertar neste passo).
 // O mapeamento botão/tecla -> ação vem de data/controles.js.
+//
+// VAGAS: cada jogador (0 e 1) usa o controle que ocupou a sua vaga (ocupar),
+// não a ordem em que os controles foram ligados. Controle sem vaga não comanda
+// ninguém. As teclas de cada jogador valem sempre.
 // ============================================================================
 import { limitar } from './matematica.js';
 
 const ACOES = ['atirar', 'escudo', 'conserto', 'turbo', 'desvirar', 'pausa', 'confirmar', 'telaCheia',
-  'menuCima', 'menuBaixo', 'menuEsquerda', 'menuDireita'];
+  'menuCima', 'menuBaixo', 'menuEsquerda', 'menuDireita', 'entrar'];
+export const TECLADO = 'teclado'; // valor de vaga ocupada pelo teclado
 
 function novoEstado() {
   const seg = {}, apertou = {}, anterior = {};
@@ -43,6 +48,8 @@ export function criarEntrada(cfg) {
   let contadorTeclas = 0; // quantas teclas físicas já foram apertadas nesta página
   let contadorBotoes = 0; // quantos botões de controle já foram apertados (qualquer botão)
   const botoesAntes = []; // por índice de controle: quais botões estavam apertados
+  const bordas = [];      // por índice de controle: botões que acabaram de ser apertados neste passo
+  const vagas = [null, null]; // índice do controle (ou TECLADO) de cada jogador
 
   window.addEventListener('keydown', (e) => {
     if (bloquear.has(e.code)) e.preventDefault();
@@ -63,6 +70,7 @@ export function criarEntrada(cfg) {
   const ordem = [];          // índices dos controles, na ordem em que apareceram
   let pads = [];
   const jogadores = [novoEstado(), novoEstado()];
+  const teclaJogadorApertou = [{}, {}], teclaJogadorAntes = [{}, {}];
   const ultimaVibracao = [0, 0];
 
   function teclaAlguma(lista) {
@@ -112,12 +120,27 @@ export function criarEntrada(cfg) {
       const p = pads[i];
       if (!p || !p.connected) continue;
       const antes = botoesAntes[i] || (botoesAntes[i] = []);
+      const borda = bordas[i] || (bordas[i] = []);
       for (let b = 0; b < p.buttons.length; b++) {
         const s = p.buttons[b].pressed;
-        if (s && !antes[b]) contadorBotoes++;
+        borda[b] = s && !antes[b];
+        if (borda[b]) contadorBotoes++;
         antes[b] = s;
       }
     }
+  }
+
+  function padConectado(i) {
+    const p = typeof i === 'number' ? pads[i] : null;
+    return p && p.connected ? p : null;
+  }
+
+  // O controle i acabou de apertar o botão da ação?
+  function controleApertou(i, acao) {
+    const borda = bordas[i], lista = cfg.botoes[acao];
+    if (!borda || !lista || !padConectado(i)) return false;
+    for (let k = 0; k < lista.length; k++) if (borda[lista[k]]) return true;
+    return false;
   }
 
   function atualizar(dt) {
@@ -128,7 +151,7 @@ export function criarEntrada(cfg) {
 
     for (let j = 0; j < 2; j++) {
       const est = jogadores[j];
-      const pad = ordem[j] !== undefined ? pads[ordem[j]] : null;
+      const pad = padConectado(vagas[j]);
       const tec = j === 0 ? cfg.teclado.jogador1 : cfg.teclado.jogador2;
       const ger = cfg.teclado.gerais;
       est.temControle = !!pad;
@@ -174,9 +197,13 @@ export function criarEntrada(cfg) {
       est.girarMira = limitar(giro, -1, 1);
 
       // --- Botões ---
+      const kb = teclaJogadorApertou[j], kbAntes = teclaJogadorAntes[j];
       for (let i = 0; i < ACOES.length; i++) {
         const a = ACOES[i];
-        const s = botaoAlgum(pad, cfg.botoes[a]) || teclaAlguma(tec[a]) || teclaAlguma(ger[a]);
+        const t = teclaAlguma(tec[a]);
+        kb[a] = t && !kbAntes[a];
+        kbAntes[a] = t;
+        const s = botaoAlgum(pad, cfg.botoes[a]) || t || teclaAlguma(ger[a]);
         est.apertou[a] = s && !est.anterior[a];
         est.anterior[a] = s;
         est.seg[a] = s;
@@ -188,7 +215,7 @@ export function criarEntrada(cfg) {
   function vibrar(j, forca, duracaoMs) {
     if (!cfg.vibracaoAtiva) return;
     if (relogio - ultimaVibracao[j] < 0.08) return;
-    const p = ordem[j] !== undefined ? pads[ordem[j]] : null;
+    const p = padConectado(vagas[j]);
     const atuador = p && p.vibrationActuator;
     if (!atuador || !atuador.playEffect) return;
     ultimaVibracao[j] = relogio;
@@ -212,6 +239,29 @@ export function criarEntrada(cfg) {
     // Verdadeiro se alguém usou as teclas do Jogador 2 recentemente.
     get tecladoJogador2Ativo() { return relogio - ultimoUsoJ2 < cfg.tempoTecladoJogador2; },
     // Algum jogador acabou de apertar a ação?
-    alguemApertou: (acao) => jogadores[0].apertou[acao] || jogadores[1].apertou[acao]
+    alguemApertou: (acao) => jogadores[0].apertou[acao] || jogadores[1].apertou[acao],
+
+    // --- Vagas ---
+    vaga: (j) => vagas[j],
+    ocupar(j, quem) { vagas[j] = quem; },
+    desocupar(j) { vagas[j] = null; },
+    // A vaga tem um controle que está ligado agora (ou o teclado)?
+    vagaAtiva: (j) => vagas[j] === TECLADO || !!padConectado(vagas[j]),
+    // Primeiro controle SEM vaga que acabou de apertar a ação (ou null).
+    controleLivreApertou(acao) {
+      for (let k = 0; k < ordem.length; k++) {
+        const i = ordem[k];
+        if (vagas[0] !== i && vagas[1] !== i && controleApertou(i, acao)) return i;
+      }
+      return null;
+    },
+    // O que está na vaga j (controle ou teclado) acabou de apertar a ação?
+    vagaApertou(j, acao) {
+      const v = vagas[j];
+      if (v === TECLADO) { const est = jogadores[j]; return est.apertou[acao]; }
+      return v !== null && controleApertou(v, acao);
+    },
+    // Tecla da ação no grupo do jogador j acabou de ser apertada (sem contar controles)?
+    tecladoApertou(j, acao) { return teclaJogadorApertou[j][acao] === true; }
   };
 }

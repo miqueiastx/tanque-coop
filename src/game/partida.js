@@ -16,6 +16,7 @@ import { ControleOndas } from './ondas.js';
 import { controlarInimigo, controlarDroneAutomatico, anguloBalistico } from './ia.js';
 import { Hud, ITENS_MENU } from './hud.js';
 import { sonsMudos } from './sons.js';
+import { TECLADO } from '../engine/entrada.js';
 
 export const EQUIPE_JOGADOR = 0;
 export const EQUIPE_INIMIGA = 1;
@@ -27,7 +28,6 @@ export class Partida {
     this.f = fichas;
     this.sons = sons || sonsMudos;
     this.menu = { indice: 0 };
-    this.controlesAntes = 0;
     this.botoesAntes = 0;
     this.modsAntes = [];
     this.tela = tela;
@@ -88,14 +88,13 @@ export class Partida {
     const ent = this.entrada;
     ent.atualizar(dt);
     this.tempo += dt;
-    this.droneManual = ent.numControles >= 2 || ent.tecladoJogador2Ativo;
+    this.droneManual = ent.vagaAtiva(1) || ent.tecladoJogador2Ativo;
     if (ent.alguemApertou('telaCheia')) this.tela.alternarTelaCheia();
 
     switch (this.estado) {
       case 'inicio':
-        if (ent.numControles > this.controlesAntes) this.sons.interface('entrouLobby');
-        this.simular(dt, false);
-        if (ent.alguemApertou('confirmar')) { this.estado = 'jogando'; this.sons.interface('comecar'); }
+        this.atualizarEntrada();
+        if (this.estado === 'inicio') this.simular(dt, false);
         break;
       case 'jogando':
         if (ent.alguemApertou('pausa')) { this.pausar(); this.sons.interface('menuConfirmar'); break; }
@@ -108,15 +107,43 @@ export class Partida {
       case 'vitoria':
         this.tempoFim += dt;
         this.simular(dt, false);
-        if (this.tempoFim > 1.2 && ent.alguemApertou('confirmar')) {
-          this.montar();
-          this.estado = 'jogando';
-          this.sons.interface('comecar');
-        }
+        // "Jogar de novo": volta à tela de entrada com os mesmos jogadores.
+        if (this.tempoFim > 1.2 && ent.alguemApertou('confirmar')) this.irParaEntrada();
         break;
     }
-    this.controlesAntes = ent.numControles;
     this.atualizarSom();
+  }
+
+  // Tela de entrada (lobby). Os jogadores atribuídos continuam nas vagas.
+  irParaEntrada() {
+    this.montar();
+    this.estado = 'inicio';
+    this.sons.interface('menuConfirmar');
+  }
+
+  // Tela de entrada: o 1º controle a apertar A vira Jogador 1 (tanque), o
+  // próximo vira Jogador 2 (drone). O Jogador 1 aperta Menu para começar.
+  atualizarEntrada() {
+    const ent = this.entrada;
+    // Controle desligado na tela de entrada libera a vaga.
+    for (let j = 0; j < 2; j++) {
+      if (ent.vaga(j) !== null && !ent.vagaAtiva(j)) { ent.desocupar(j); this.sons.interface('menuNavegar'); }
+    }
+    // Controle sem vaga apertou A: ocupa a primeira vaga livre.
+    const livre = ent.vaga(0) === null ? 0 : (ent.vaga(1) === null ? 1 : -1);
+    if (livre >= 0) {
+      const i = ent.controleLivreApertou('entrar');
+      if (i !== null) { ent.ocupar(livre, i); this.sons.interface('entrouLobby'); }
+    }
+    // Teclado: Enter entra como Jogador 1, U como Jogador 2 (data/controles.js).
+    for (let j = 0; j < 2; j++) {
+      if (ent.vaga(j) === null && ent.tecladoApertou(j, 'entrar')) { ent.ocupar(j, TECLADO); this.sons.interface('entrouLobby'); }
+    }
+    // Começar: só o Jogador 1, com Menu (no teclado, Esc/P).
+    if (ent.vaga(0) !== null && ent.vagaApertou(0, 'pausa')) {
+      this.estado = 'jogando';
+      this.sons.interface('comecar');
+    }
   }
 
   // Menu de pausa: Continuar, volumes (0 a 10) e Voltar ao lobby.
@@ -135,7 +162,7 @@ export class Partida {
     }
     if (ent.alguemApertou('confirmar')) {
       if (item === 'continuar') this.estado = 'jogando';
-      else if (item === 'lobby') { this.montar(); this.estado = 'inicio'; }
+      else if (item === 'lobby') { this.irParaEntrada(); return; }
       else s.alternarMudo(item);
       s.interface('menuConfirmar');
     }
