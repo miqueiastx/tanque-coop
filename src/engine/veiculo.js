@@ -115,12 +115,14 @@ export class Veiculo {
     const vx = Math.cos(a) * v, vy = Math.sin(a) * v;
     const g = gravidade * this.arma.gravidadeMult;
     const passo = lm.comprimento / v / lm.pontos;
-    ctx.fillStyle = lm.cor;
     for (let i = 1; i <= lm.pontos; i++) {
       const t = i * passo;
-      ctx.globalAlpha = 1 - (i - 1) / lm.pontos * 0.8;
-      const s = lm.tamanho;
-      ctx.fillRect(p.x + vx * t - s, p.y + vy * t - 0.5 * g * t * t - s, s * 2, s * 2);
+      ctx.globalAlpha = 1 - (i - 1) / lm.pontos * 0.7;
+      const s = lm.tamanho, c = s * 1.7;
+      const x = p.x + vx * t, y = p.y + vy * t - 0.5 * g * t * t;
+      if (lm.corContorno) { ctx.fillStyle = lm.corContorno; ctx.fillRect(x - c, y - c, c * 2, c * 2); }
+      ctx.fillStyle = lm.cor;
+      ctx.fillRect(x - s, y - s, s * 2, s * 2);
     }
     ctx.globalAlpha = 1;
   }

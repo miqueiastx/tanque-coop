@@ -19,7 +19,24 @@ export default {
 
   // Arma do drone (id de uma ficha em data/armas/).
   arma: 'metralhadora-beija-flor',
-  velocidadeMira: 720,     // graus por segundo que a mira acompanha o analógico
+
+  // Mira com o analógico (qualquer um dos dois). A mira GIRA até a direção
+  // apontada; quanto mais inclinado o analógico, mais rápido ela gira.
+  mira: {
+    velocidadeMaxima: 220, // graus por segundo com o analógico todo inclinado
+    expoente: 1.5,         // curva de resposta: 1 = linear; 2 = toque leve gira bem devagar
+    limiarAnalogico: 0.3,  // inclinação mínima (0 a 1) para a mira se mexer
+    suavidade: 14,         // suavização do movimento (maior = segue mais rápido, menor = mais macio)
+    // Assistência: puxa a mira de leve para o inimigo mais próximo dela.
+    assistencia: {
+      forca: 2.5,          // 0 desliga; 2-4 é uma ajuda leve; 8+ quase gruda no alvo
+      cone: 15,            // só ajuda se o inimigo estiver até estes graus da mira
+      alcance: 30          // e até estes metros do drone
+    },
+    // Alvo desenhado na direção da mira.
+    //   distancia = metros à frente do drone; raio e espessura em metros
+    reticula: { distancia: 6, raio: 0.55, espessura: 0.1, cor: '#ffe066', corContorno: '#1b2630' }
+  },
 
   // Energia gasta pelas habilidades.
   energia: {

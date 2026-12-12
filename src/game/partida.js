@@ -11,9 +11,9 @@ import { Projeteis } from '../engine/projeteis.js';
 import { Veiculo } from '../engine/veiculo.js';
 import { Suporte } from '../engine/suporte.js';
 import { aplicarModificador, multiplicador } from '../engine/modificadores.js';
-import { grausParaRad, aleatorioEntre } from '../engine/matematica.js';
+import { grausParaRad, aleatorioEntre, normalizarAngulo } from '../engine/matematica.js';
 import { ControleOndas } from './ondas.js';
-import { controlarInimigo, controlarDroneAutomatico } from './ia.js';
+import { controlarInimigo, controlarDroneAutomatico, anguloBalistico } from './ia.js';
 import { Hud } from './hud.js';
 
 export const EQUIPE_JOGADOR = 0;
@@ -136,7 +136,8 @@ export class Partida {
 
     if (jogando) {
       if (this.droneManual) {
-        d.mirarPara(j2.miraLivreX, j2.miraLivreY);
+        d.mirarPara(j2.miraLivreX, j2.miraLivreY, dt);
+        this.assistirMiraDrone(dt);
         if (j2.seg.atirar) this.atirarDrone();
         for (let i = 0; i < d.nomesHabilidades.length; i++) {
           const nome = d.nomesHabilidades[i];
@@ -173,6 +174,24 @@ export class Partida {
       v.desvirar(this.alturaMaxima(v.x, v.hw));
       this.particulas.anel(v.x, v.y, v.hw + 1, '#ffffff');
     }
+  }
+
+  // Assistência de mira do drone: o inimigo mais alinhado com a mira, dentro do alcance.
+  assistirMiraDrone(dt) {
+    const d = this.drone;
+    const a = d.ficha.mira.assistencia;
+    if (!a || !a.forca) return;
+    let melhor = Infinity, alvoAng = 0;
+    for (let i = 0; i < this.inimigos.length; i++) {
+      const e = this.inimigos[i];
+      if (!e.vivo) continue;
+      const dx = e.x - d.x, dy = e.y - d.y;
+      if (dx * dx + dy * dy > a.alcance * a.alcance) continue;
+      const ang = anguloBalistico(dx, dy, d.arma.velocidade, this.mapa.gravidade * d.arma.gravidadeMult);
+      const dif = Math.abs(normalizarAngulo(ang - d.anguloAlvo));
+      if (dif < melhor) { melhor = dif; alvoAng = ang; }
+    }
+    if (melhor < Infinity) d.assistir(alvoAng, dt);
   }
 
   // ---------------------------------------------------------------- combate
@@ -316,6 +335,7 @@ export class Partida {
       if (v.equipe === EQUIPE_INIMIGA) v.desenharBarraVida(ctx, this.hud.cores.fundoBarra, this.hud.cores.vidaInimigo);
     }
     this.drone.desenhar(ctx, this.tempo);
+    if (this.estado !== 'inicio' && this.tanque.vivo) this.drone.desenharReticula(ctx);
     this.projeteis.desenhar(ctx);
     this.particulas.desenhar(ctx);
     this.tela.modoTela();

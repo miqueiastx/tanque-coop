@@ -61,7 +61,8 @@ export default {
       comprimento: 7,      // até onde vai o pontilhado (metros ao longo do tiro)
       pontos: 9,           // quantos pontinhos
       tamanho: 0.08,       // tamanho de cada ponto
-      cor: '#ffffff'
+      cor: '#ffffff',
+      corContorno: '#1b2630' // borda escura para aparecer no céu claro (apague para não ter borda)
     },
     comprimento: 1.7,      // tamanho do cano
     espessura: 0.22,

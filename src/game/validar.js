@@ -27,8 +27,9 @@ export function validarFichas(f) {
 
   for (const [id, s] of Object.entries(f.suportes)) {
     const onde = `suporte "${id}"`;
-    faltando(s, ['nome', 'seguir', 'arma', 'velocidadeMira', 'energia', 'habilidades', 'iaAutomatica', 'aparencia'], onde);
+    faltando(s, ['nome', 'seguir', 'arma', 'mira', 'energia', 'habilidades', 'iaAutomatica', 'aparencia'], onde);
     exigir(f.armas[s.arma], `${onde}: a arma "${s.arma}" não existe em data/armas`);
+    if (s.mira) faltando(s.mira, ['velocidadeMaxima', 'expoente', 'limiarAnalogico', 'suavidade'], `${onde} (bloco mira)`);
     for (const [nome, h] of Object.entries(s.habilidades || {})) {
       faltando(h, CAMPOS_HABILIDADE, `${onde}, habilidade "${nome}"`);
       exigir(f.controles.botoes[nome], `${onde}: a habilidade "${nome}" não tem botão em data/controles.js (botoes.${nome})`);

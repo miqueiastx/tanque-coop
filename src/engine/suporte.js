@@ -3,7 +3,7 @@
 // tem energia e habilidades com custo/recarga. Não é corpo físico (não colide).
 // Tudo vem da ficha (data/suportes/).
 // ============================================================================
-import { grausParaRad, girarPara, suavizar } from './matematica.js';
+import { grausParaRad, girarPara, suavizar, normalizarAngulo } from './matematica.js';
 
 export class Suporte {
   constructor(ficha, arma) {
@@ -36,14 +36,32 @@ export class Suporte {
   }
 
   mirarAngulo(a) { this.anguloAlvo = a; }
-  mirarPara(vx, vy) {
-    if (vx * vx + vy * vy < 0.09) return;
-    this.anguloAlvo = Math.atan2(vy, vx);
+
+  // Mira com o analógico: a mira GIRA em direção para onde ele aponta, com
+  // velocidade que cresce com a inclinação (curva de resposta da ficha).
+  mirarPara(vx, vy, dt) {
+    const m = this.ficha.mira;
+    const inc = Math.hypot(vx, vy);
+    if (inc < m.limiarAnalogico) return;
+    const k = Math.min(1, (inc - m.limiarAnalogico) / (1 - m.limiarAnalogico));
+    const vel = grausParaRad(m.velocidadeMaxima) * Math.pow(k, m.expoente);
+    this.anguloAlvo = girarPara(this.anguloAlvo, Math.atan2(vy, vx), vel, dt);
+  }
+
+  // Assistência de mira: se "anguloAteAlvo" estiver dentro do cone, puxa a mira de leve para ele.
+  assistir(anguloAteAlvo, dt) {
+    const a = this.ficha.mira.assistencia;
+    if (!a || !a.forca) return;
+    const d = normalizarAngulo(anguloAteAlvo - this.anguloAlvo);
+    if (Math.abs(d) > grausParaRad(a.cone)) return;
+    this.anguloAlvo += d * Math.min(1, a.forca * dt);
   }
 
   atualizar(dt) {
     const f = this.ficha;
-    this.angulo = girarPara(this.angulo, this.anguloAlvo, grausParaRad(f.velocidadeMira), dt);
+    // suavização: a mira visível persegue o alvo sem tremer
+    this.angulo += normalizarAngulo(this.anguloAlvo - this.angulo) * (1 - Math.exp(-f.mira.suavidade * dt));
+    this.angulo = normalizarAngulo(this.angulo);
     this.energia = Math.min(f.energia.maxima, this.energia + f.energia.regeneracao * dt);
     this.recarga -= dt;
     for (const n of this.nomesHabilidades) if (this.recargas[n] > 0) this.recargas[n] -= dt;
@@ -73,6 +91,24 @@ export class Suporte {
     saida.x = this.x + Math.cos(this.angulo) * t * 1.4;
     saida.y = this.y + Math.sin(this.angulo) * t * 1.4;
     return saida;
+  }
+
+  // Retícula (alvo) à frente do drone, na direção da mira.
+  desenharReticula(ctx) {
+    const r = this.ficha.mira.reticula;
+    if (!r) return;
+    const x = this.x + Math.cos(this.angulo) * r.distancia;
+    const y = this.y + Math.sin(this.angulo) * r.distancia;
+    ctx.beginPath();
+    ctx.arc(x, y, r.raio, 0, Math.PI * 2);
+    ctx.moveTo(x - r.raio * 1.6, y); ctx.lineTo(x - r.raio * 0.5, y);
+    ctx.moveTo(x + r.raio * 0.5, y); ctx.lineTo(x + r.raio * 1.6, y);
+    ctx.moveTo(x, y - r.raio * 1.6); ctx.lineTo(x, y - r.raio * 0.5);
+    ctx.moveTo(x, y + r.raio * 0.5); ctx.lineTo(x, y + r.raio * 1.6);
+    if (r.corContorno) { ctx.strokeStyle = r.corContorno; ctx.lineWidth = r.espessura * 2.2; ctx.stroke(); }
+    ctx.strokeStyle = r.cor;
+    ctx.lineWidth = r.espessura;
+    ctx.stroke();
   }
 
   desenhar(ctx, tempo) {
