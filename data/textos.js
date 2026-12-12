@@ -22,6 +22,8 @@ export default {
   prepareChefe: 'Prepare-se: CHEFÃO!',
   // Habilidades do tanque
   especialPronto: 'ESPECIAL PRONTO (Y)',
+  especialPorcento: 'ESPECIAL {n}%',
+  especialCarregar: 'Especial (Y): cause dano para carregar',
   pausado: 'PAUSA',
   continuar: 'Aperte Menu para continuar',
   // Menu de pausa

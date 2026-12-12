@@ -457,12 +457,14 @@ export class Partida {
   }
 
   // Dano causado pelos jogadores enche o especial do tanque (pesos da ficha).
-  carregarEspecial(arma, real) {
+  // Dano em chefão conta "pesoChefe" (a luta do chefe tem muito mais vida para tirar).
+  carregarEspecial(arma, real, alvo) {
     const esp = this.habTanque.defs.especial;
     if (!esp || arma.id === esp.arma) return;   // o próprio especial não recarrega
     const d = this.drone;
     const doDrone = arma === d.arma || arma === d.armaTurbo;
-    const q = real * (doDrone ? esp.pesoDrone : esp.pesoTanque) * multiplicador(this.tanque, 'cargaEspecialMult');
+    const pesoAlvo = alvo && alvo.chefe && esp.pesoChefe !== undefined ? esp.pesoChefe : 1;
+    const q = real * pesoAlvo * (doDrone ? esp.pesoDrone : esp.pesoTanque) * multiplicador(this.tanque, 'cargaEspecialMult');
     if (this.habTanque.carregar(q)) {
       this.hud.mensagem(this.f.textos.especialPronto, 2.5);
       this.sons.tocar(esp.somPronto, this.tanque.x);
@@ -516,7 +518,7 @@ export class Partida {
       // Depois da vitória, projéteis ainda no ar não causam dano (não vira "fim de jogo").
       if (v.equipe !== equipe && this.estado !== 'vitoria') {
         const real = v.receberDano(arma.dano * mult * frac);
-        if (equipe === EQUIPE_JOGADOR && real > 0) this.carregarEspecial(arma, real);
+        if (equipe === EQUIPE_JOGADOR && real > 0) this.carregarEspecial(arma, real, v);
         if (v === this.tanque && real > 0) {
           if (ex.vibracao) this.entrada.vibrar(0, ex.vibracao, 200);
           this.sons.tocar(som(v.ficha, 'dano'), v.x);

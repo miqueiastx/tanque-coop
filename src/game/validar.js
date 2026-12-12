@@ -94,6 +94,7 @@ function validarHabilidades(f, habs, onde, exigir, faltando) {
     if (enc === 'especial') {
       exigir(h.carga > 0, `${o}: o especial precisa de "carga" (dano necessário para encher) maior que 0`);
       faltando(h, ['pesoTanque', 'pesoDrone'], o);
+      if (h.pesoChefe !== undefined) exigir(h.pesoChefe >= 0, `${o}: "pesoChefe" precisa ser um número (0 ou mais)`);
       som(h.somPronto, o);
     } else {
       exigir(h.recarga > 0, `${o}: falta "recarga" (segundos, maior que 0)`);

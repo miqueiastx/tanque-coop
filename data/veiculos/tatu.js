@@ -96,8 +96,11 @@ export default {
   //                      anguloSaida (graus abaixo da horizontal), curvaMaxima,
   //                      som (chegada), somRotor + intervaloRotor, somSaida,
   //                      aparencia (cores, tamanho, opacidade)
-  // Carga do especial: pesoTanque / pesoDrone = carga por ponto de dano causado
-  // pelo tanque / pelo drone; somPronto = som quando enche.
+  // Carga do especial: enche com o DANO que os jogadores causam.
+  //   carga = quanto dano enche a barra; pesoTanque / pesoDrone = quanto vale cada
+  //   ponto de dano do tanque / do drone; pesoChefe = quanto vale o dano no chefão
+  //   (ele tem muita vida; sem isso o especial enche demais na luta do chefe);
+  //   somPronto = som quando enche.
   habilidades: {
     lb: { nome: 'Míssil', tipo: 'missil_teleguiado', recarga: 6, arma: 'missil-tatu',
       alcance: 45, cone: 35, curvaMaxima: 140, som: 'missil_lancamento' },
@@ -105,7 +108,7 @@ export default {
       giroMaximo: 60, rastro: '#7fd3ff', som: 'nitro' },
     especial: {
       nome: 'Apoio aéreo', tipo: 'apoio_aereo',
-      carga: 7000, pesoTanque: 1, pesoDrone: 1, somPronto: 'especial_pronto',
+      carga: 500, pesoTanque: 1, pesoDrone: 1, pesoChefe: 0.06, somPronto: 'especial_pronto',  // v0.2.4: 7000, sem pesoChefe
       duracao: 5, altura: 7.5, arma: 'missil-helicoptero', misseis: 10,
       inicioDisparo: 0.25, fimDisparo: 0.7, anguloSaida: 35, curvaMaxima: 220,
       som: 'helicoptero_chegada', somRotor: 'helicoptero_rotor', intervaloRotor: 0.4,

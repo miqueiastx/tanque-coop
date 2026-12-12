@@ -87,11 +87,16 @@ export class Hud {
     if (hab.tem('especial')) {
       const cheio = hab.especialPronto;
       if (cheio) ctx.globalAlpha = 0.7 + 0.3 * Math.sin(p.tempo * 8);
-      this.barra(ctx, 50, 156, 540, 22, hab.prontidao('especial'), this.cores.especial);
+      const pr = hab.prontidao('especial');
+      this.barra(ctx, 50, 156, 540, 30, pr, this.cores.especial);
       ctx.globalAlpha = 1;
+      const pct = Math.floor(pr * 100);
+      this.escrever(ctx, this.texto('pctEsp', this.t.especialPorcento, { n: pct }, pct), 320, 172, 28, 'center');
+      // Regra visível enquanto não enche: "Cause dano para carregar".
+      if (!cheio) this.escrever(ctx, this.t.especialCarregar, 50, 410, 32, 'left', this.cores.especial);
     }
     const encs = ['lb', 'rb', 'especial'];
-    for (let i = 0; i < encs.length; i++) this.habilidadeTanque(ctx, 115 + i * 160, 262, 62, p, encs[i]);
+    for (let i = 0; i < encs.length; i++) this.habilidadeTanque(ctx, 115 + i * 160, 270, 62, p, encs[i]);
 
     // --- Topo: drone (direita): energia e habilidades A/B/X só aqui ---
     this.escrever(ctx, p.droneManual ? this.t.drone : this.t.droneAuto, W - 50, 52, 52, 'right');
