@@ -77,7 +77,6 @@ export class Hud {
       if (x < -100 || x > W + 100) continue;
       this.barra(ctx, x - bi.largura / 2, cam.telaY(e.y) - bi.acima, bi.largura, bi.altura, e.vida / e.vidaMax, this.cores.vidaInimigo);
     }
-    if (t.vivo) this.painelDrone(ctx, p, d, t);
     if (t.vivo && t.precisaDesvirar) this.avisoDesvirar(ctx, p, t);
 
     // --- Topo: tanque (esquerda) ---
@@ -85,7 +84,7 @@ export class Hud {
     this.escrever(ctx, this.t.tanque, 50, 52, 52, 'left');
     this.barra(ctx, 50, 92, 540, 52, fv, this.corVida(fv));
 
-    // --- Topo: drone (direita) ---
+    // --- Topo: drone (direita): energia e habilidades A/B/X só aqui ---
     this.escrever(ctx, p.droneManual ? this.t.drone : this.t.droneAuto, W - 50, 52, 52, 'right');
     this.barra(ctx, W - 590, 92, 540, 34, d.energia / d.ficha.energia.maxima, this.cores.energia);
     const nomes = d.nomesHabilidades;
@@ -195,21 +194,6 @@ export class Hud {
     }
     this.escrever(ctx, l1, W / 2, H * 0.27, 100, 'center', this.cores.vitoria);
     this.escrever(ctx, l2, W / 2, H * 0.36, 64, 'center');
-  }
-
-  // Energia e habilidades do drone, logo abaixo dele.
-  painelDrone(ctx, p, d, t) {
-    const cfg = this.cfg.painelDrone;
-    const cam = p.camera;
-    const x = Math.max(160, Math.min(W - 160, cam.telaX(d.x)));
-    const y = Math.max(320, Math.min(H - 140, cam.telaY(d.y) + cfg.abaixo));
-    this.barra(ctx, x - cfg.largura / 2, y, cfg.largura, cfg.alturaEnergia, d.energia / d.ficha.energia.maxima, this.cores.energia);
-    const nomes = d.nomesHabilidades;
-    const passo = cfg.raioIcone * 2.5;
-    for (let i = 0; i < nomes.length; i++) {
-      const cx = x + (i - (nomes.length - 1) / 2) * passo;
-      this.habilidade(ctx, cx, y + cfg.alturaEnergia + cfg.raioIcone + 14, cfg.raioIcone, d, t, nomes[i], false);
-    }
   }
 
   // "Segure Y para desvirar" perto do tanque, com barra de progresso e contagem.

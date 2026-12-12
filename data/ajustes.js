@@ -45,7 +45,7 @@ export default {
     },
     barraTanque: { largura: 190, altura: 20, acima: 95 },  // barra flutuando sobre o tanque
     barraInimigo: { largura: 100, altura: 11, acima: 70 }, // só aparece depois do inimigo levar dano
-    painelDrone: { largura: 170, alturaEnergia: 14, raioIcone: 25, abaixo: 45 }, // energia e A/B/X sob o drone
+    // Energia e habilidades A/B/X do drone ficam só no canto superior direito (painel do Jogador 2).
     cores: {
       texto: '#ffffff',
       contorno: '#13202b',

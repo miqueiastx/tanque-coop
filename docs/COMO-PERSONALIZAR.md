@@ -130,7 +130,8 @@ Pronto. Salve e aperte F5.
   `velocidadeGiro` é quantos graus por segundo com o analógico todo empurrado; `expoenteGiro` deixa o
   começo do analógico mais delicado (opcional; 1 = linear, o padrão; 2 = bem fino no começo). Bloco opcional
   `linhaMira: { comprimento, pontos, tamanho, cor, corContorno }` desenha o pontilhado curto da mira
-  (só no tanque do jogador; sem o bloco, não desenha).
+  (só no tanque do jogador). Vem **desligado** (`linhaMira: null`); o exemplo para religar está comentado
+  na ficha do Tatu.
 - **desvirar** — quando o veículo conta como capotado e como ele volta:
   - `anguloLimite`: inclinação (graus) a partir da qual está capotado (75 = quase de lado);
   - `tempoConfirmar`: segundos seguidos capotado até aparecer "Segure Y para desvirar" (evita avisos em
@@ -365,12 +366,14 @@ estado do som e o que conseguiu liberá-lo.
   - `assistencia: { forca, cone, alcance }`: puxa a mira de leve para o inimigo mais alinhado dentro do
     `cone` (graus) e do `alcance` (m). `forca: 0` desliga;
   - `reticula: { distancia, raio, espessura, cor, corContorno }`: o alvo desenhado na frente do drone.
+    Vem **desligado** (`reticula: null`); o exemplo para religar está comentado na ficha. A assistência
+    de mira continua funcionando sem a retícula.
 - **Interface (HUD):** `data/ajustes.js`, bloco `hud`:
   - `vidaBaixa`: fração da vida (0.3 = 30%) abaixo da qual a barra fica vermelha e a borda da tela pulsa;
   - `vinheta: { cor, intensidade, pulsosPorSegundo }`: a borda vermelha (`intensidade: 0` desliga);
   - `barraTanque` / `barraInimigo`: tamanho e altura das barras de vida que flutuam sobre os veículos (a
     dos inimigos só aparece depois de levarem dano);
-  - `painelDrone`: energia e ícones A/B/X que acompanham o drone;
+  - a energia e os ícones A/B/X do drone ficam só no canto superior direito (painel do Jogador 2);
   - `cores`: todas as cores da interface, inclusive `dano` (a piscada do veículo ao levar dano).
 - **Tamanho do mapa:** `comprimento` na ficha do mapa. Os inimigos sempre surgem **à frente** do tanque;
   perto do fim do mapa eles surgem no último trecho antes da parede.
