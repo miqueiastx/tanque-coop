@@ -26,5 +26,21 @@ export default {
   droneAuto: 'DRONE (auto)',
   desvirar: 'Aperte Y para desvirar',
   telaCheia: 'Tela cheia',
+
+  // Tela de ativação dos controles (aparece quando nenhum controle chega ao jogo).
+  ativacaoTituloXbox: 'Ative os controles do jogo',
+  ativacaoPassosXbox: [
+    'Use o analógico para mover a setinha até o ícone de controle no canto superior direito.',
+    'Aperte A e escolha "Usar os controles do jogo".',
+    'Aperte qualquer botão.'
+  ],
+  ativacaoDicaXbox: 'O Edge esquece essa escolha: é preciso fazer isso toda vez que abrir o jogo.',
+  ativacaoTituloPC: 'Nenhum controle detectado',
+  ativacaoPassosPC: [
+    'Conecte um controle (cabo ou Bluetooth).',
+    'Aperte qualquer botão dele: o navegador só mostra o controle depois disso.'
+  ],
+  ativacaoEsperando: 'Esperando um controle…',
+  botaoTeclado: 'Jogar com teclado/mouse',
   erroFichas: 'Erro nas fichas — veja a lista abaixo'
 };

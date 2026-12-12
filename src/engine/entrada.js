@@ -14,7 +14,7 @@ function novoEstado() {
   const seg = {}, apertou = {}, anterior = {};
   for (const a of ACOES) { seg[a] = false; apertou[a] = false; anterior[a] = false; }
   return {
-    mover: 0, miraX: 0, miraY: 0, miraLivreX: 0, miraLivreY: 0,
+    mover: 0, miraX: 0, miraY: 0, miraLivreX: 0, miraLivreY: 0, girarMira: 0,
     seg, apertou, anterior,
     temControle: false,
     // mira "virtual" do teclado: lado (+1 direita / -1 esquerda) e elevação (rad)
@@ -38,10 +38,12 @@ export function criarEntrada(cfg) {
 
   let relogio = 0;
   let ultimoUsoJ2 = -1e9;
+  let contadorTeclas = 0; // quantas teclas físicas já foram apertadas nesta página
 
   window.addEventListener('keydown', (e) => {
     if (bloquear.has(e.code)) e.preventDefault();
     teclas[e.code] = true;
+    if (!e.repeat) contadorTeclas++;
     if (tecladoJ2.has(e.code)) ultimoUsoJ2 = relogio;
   }, { passive: false });
   window.addEventListener('keyup', (e) => { teclas[e.code] = false; });
@@ -145,6 +147,11 @@ export function criarEntrada(cfg) {
         my = ly = Math.sin(est.tecladoElevacao);
       }
       est.miraX = mx; est.miraY = my; est.miraLivreX = lx; est.miraLivreY = ly;
+      // Giro da mira (-1..1): analógico direito para cima/baixo, ou setas cima/baixo.
+      let giro = pad ? tmpD.y : 0;
+      if (c) giro += 1;
+      if (b) giro -= 1;
+      est.girarMira = limitar(giro, -1, 1);
 
       // --- Botões ---
       for (let i = 0; i < ACOES.length; i++) {
@@ -178,6 +185,9 @@ export function criarEntrada(cfg) {
     vibrar,
     jogador: (j) => jogadores[j],
     get numControles() { return ordem.length; },
+    get contadorTeclas() { return contadorTeclas; },
+    // Consulta direta (fora do passo do jogo), para telas que rodam antes da partida.
+    contarControles() { atualizarOrdem(); return ordem.length; },
     // Verdadeiro se alguém usou as teclas do Jogador 2 recentemente.
     get tecladoJogador2Ativo() { return relogio - ultimoUsoJ2 < cfg.tempoTecladoJogador2; },
     // Algum jogador acabou de apertar a ação?

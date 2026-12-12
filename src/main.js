@@ -5,6 +5,7 @@ import { criarEntrada } from './engine/entrada.js';
 import { iniciarLoop } from './engine/loop.js';
 import { Partida } from './game/partida.js';
 import { validarFichas } from './game/validar.js';
+import { criarAtivacao } from './game/ativacao.js';
 
 const canvas = document.getElementById('jogo');
 const tela = criarTela(canvas, fichas.ajustes);
@@ -29,12 +30,14 @@ if (erros.length) {
   botao.textContent = fichas.textos.telaCheia;
   botao.addEventListener('click', () => { tela.alternarTelaCheia(); botao.blur(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) partida.pausar(); });
+  const ativacao = criarAtivacao(fichas.textos, entrada, partida);
   window.tanqueCoop = partida; // acesso para depuração no console
+  window.tanqueCoopAtivacao = ativacao;
   const f = fichas.ajustes.fisica;
   iniciarLoop({
     passo: f.passo,
     maxPassos: f.maxPassosPorQuadro,
     atualizar: (dt) => partida.atualizar(dt),
-    desenhar: () => partida.desenhar()
+    desenhar: () => { ativacao.atualizar(); partida.desenhar(); }
   });
 }
