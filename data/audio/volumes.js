@@ -43,7 +43,8 @@ export default {
 
   // Sons da interface: cada evento aponta para um id de data/audio/efeitos.js.
   sonsInterface: {
-    entrouLobby: 'entrou_lobby',      // controle novo na tela inicial
+    entrouLobby: 'entrou_lobby',      // jogador entrou numa vaga da tela de entrada
+    saiuLobby: 'sair_lobby',          // jogador saiu da vaga (B)
     comecar: 'comecar',               // começar partida
     ondaCompleta: 'onda_completa',
     vitoria: 'vitoria',

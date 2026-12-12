@@ -12,10 +12,11 @@ export default {
   vagaControle: '✓ Controle {n}',
   vagaTeclado: '✓ Teclado',
   vagaPronto: 'Pronto!',
+  vagaSair: 'B para sair',
   droneSozinho: 'Sem Jogador 2, o drone joga sozinho',
   primeiroEntra: 'O primeiro controle a apertar A é o Jogador 1',
   aperteComecar: 'Jogador 1: aperte Menu para começar',
-  tecladoEntrada: 'Teclado: Enter entra como Jogador 1  •  U entra como Jogador 2  •  Esc começa',
+  tecladoEntrada: 'Teclado: Enter / U entram como Jogador 1 / 2  •  Backspace / O saem  •  Esc começa',
   // Chefão
   chefeChegou: 'CHEFÃO: {nome}',
   prepareChefe: 'Prepare-se: CHEFÃO!',

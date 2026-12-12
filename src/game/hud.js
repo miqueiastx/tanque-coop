@@ -312,8 +312,9 @@ export class Hud {
     if (ocupada) {
       const nome = v === 'teclado' ? this.t.vagaTeclado
         : this.texto('vaga' + j, this.t.vagaControle, { n: v + 1 }, v);
-      this.escrever(ctx, nome, cx, y + 200, 64, 'center', this.cores.vitoria);
-      this.escrever(ctx, this.t.vagaPronto, cx, y + 300, 52, 'center');
+      this.escrever(ctx, nome, cx, y + 180, 64, 'center', this.cores.vitoria);
+      this.escrever(ctx, this.t.vagaPronto, cx, y + 265, 52, 'center');
+      this.escrever(ctx, this.t.vagaSair, cx, y + 345, 40, 'center', '#cfe3ee');
     } else {
       ctx.globalAlpha = pulso;
       this.escrever(ctx, this.t.aperteEntrar, cx, y + 210, 62, 'center', this.cores.destaque);

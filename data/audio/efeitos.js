@@ -238,6 +238,13 @@ export default {
       { tipo: 'onda', onda: 'square', freq: 784, volume: 0.4, atraso: 0.08, ataque: 0.002, duracao: 0.14, filtro: { tipo: 'lowpass', freq: 2500 } }
     ]
   },
+  sair_lobby: {              // jogador saiu da vaga na tela de entrada: blip-blip descendo
+    volume: 0.5, prioridade: 3,
+    camadas: [
+      { tipo: 'onda', onda: 'square', freq: 784, volume: 0.4, ataque: 0.002, duracao: 0.08, filtro: { tipo: 'lowpass', freq: 2500 } },
+      { tipo: 'onda', onda: 'square', freq: 392, volume: 0.4, atraso: 0.08, ataque: 0.002, duracao: 0.16, filtro: { tipo: 'lowpass', freq: 2500 } }
+    ]
+  },
   comecar: {                 // começar a partida: dó-mi-sol-dó subindo
     volume: 0.6, prioridade: 3,
     camadas: [

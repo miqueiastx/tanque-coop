@@ -29,6 +29,7 @@ export default {
     pausa: [9],            // Menu
     confirmar: [0],        // A (menu de pausa, telas de fim)
     entrar: [0],           // A (tela de entrada: ocupa a vaga de jogador)
+    sair: [1],             // B (tela de entrada: sai da vaga)
     telaCheia: [8],        // View
     moverEsquerda: [14],   // direcional (alternativa ao analógico)
     moverDireita: [15],
@@ -50,14 +51,16 @@ export default {
       mirarCima: ['ArrowUp'], mirarBaixo: ['ArrowDown'],
       mirarEsquerda: ['ArrowLeft'], mirarDireita: ['ArrowRight'],
       atirar: ['Space'], desvirar: ['KeyR'],
-      entrar: ['Enter']    // tela de entrada: o teclado entra como Jogador 1
+      entrar: ['Enter'],   // tela de entrada: o teclado entra como Jogador 1
+      sair: ['Backspace']  // tela de entrada: sai da vaga do Jogador 1
     },
     jogador2: {
       mirarCima: ['KeyI'], mirarBaixo: ['KeyK'],
       mirarEsquerda: ['KeyJ'], mirarDireita: ['KeyL'],
       atirar: ['KeyU'],
       escudo: ['Digit1', 'Numpad1'], conserto: ['Digit2', 'Numpad2'], turbo: ['Digit3', 'Numpad3'],
-      entrar: ['KeyU']     // tela de entrada: o teclado entra como Jogador 2
+      entrar: ['KeyU'],    // tela de entrada: o teclado entra como Jogador 2
+      sair: ['KeyO']       // tela de entrada: sai da vaga do Jogador 2
     },
     // Valem para os dois jogadores. Na tela de entrada, 'pausa' (Esc ou P) começa
     // a partida quando o Jogador 1 é o teclado (equivale ao botão Menu).

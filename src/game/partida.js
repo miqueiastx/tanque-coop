@@ -150,6 +150,10 @@ export class Partida {
     for (let j = 0; j < 2; j++) {
       if (ent.vaga(j) !== null && !ent.vagaAtiva(j)) { ent.desocupar(j); this.sons.interface('menuNavegar'); }
     }
+    // B (teclado: Backspace / O): sai da vaga. O outro jogador NÃO muda de vaga.
+    for (let j = 0; j < 2; j++) {
+      if (ent.vaga(j) !== null && ent.vagaApertou(j, 'sair')) { ent.desocupar(j); this.sons.interface('saiuLobby'); }
+    }
     // Controle sem vaga apertou A: ocupa a primeira vaga livre.
     const livre = ent.vaga(0) === null ? 0 : (ent.vaga(1) === null ? 1 : -1);
     if (livre >= 0) {
