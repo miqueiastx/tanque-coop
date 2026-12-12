@@ -9,13 +9,24 @@ Feito para o navegador Edge do Xbox com 2 controles, e hospedado no GitHub Pages
 - **Testar o controle:** https://miqueiastx.github.io/tanque-coop/teste-controle.html
 - **Criar tanques, armas e mapas:** [docs/COMO-PERSONALIZAR.md](docs/COMO-PERSONALIZAR.md)
 
+## Tela de entrada dos jogadores
+
+A partida começa numa tela com dois espaços: **Jogador 1 — Tanque** e **Jogador 2 — Drone**.
+
+- O **primeiro controle que apertar A** vira o Jogador 1. O espaço do Jogador 2 mostra "Aperte A para
+  entrar" até **outro** controle apertar A.
+- O **Jogador 1 aperta Menu** para começar, com ou sem Jogador 2. Sem Jogador 2, o drone joga sozinho.
+- No teclado: **Enter** entra como Jogador 1, **U** entra como Jogador 2, **Esc** (ou P) começa.
+- "Jogar de novo" (depois da vitória ou do fim de jogo) e "Voltar ao lobby" (menu de pausa) voltam a esta
+  tela com os jogadores já escolhidos: basta o Jogador 1 apertar Menu de novo.
+
 ## Controles
 
 | | Controle | Teclado |
 |---|---|---|
-| **Jogador 1 — Tanque** (1º controle) | Analógico esq.: andar/ré • Analógico dir. para cima/baixo: **gira** a mira (solto, ela fica) • RT: atirar • **segure** Y: desvirar quando capotado | A/D andar • setas cima/baixo giram a mira • Espaço atirar • segure R desvirar |
-| **Jogador 2 — Drone** (2º controle) | Qualquer analógico: mirar • RT: atirar • A: escudo • B: conserto • X: turbo | I/J/K/L mirar • U atirar • 1/2/3 habilidades |
-| **Geral** | Menu: pausa • View: tela cheia • A: começar / jogar de novo | Esc ou P pausa • F tela cheia • Enter começar |
+| **Jogador 1 — Tanque** | Analógico esq.: andar/ré • Analógico dir. para cima/baixo: **gira** a mira (solto, ela fica) • RT: atirar • **segure** Y: desvirar quando capotado | A/D andar • setas cima/baixo giram a mira • Espaço atirar • segure R desvirar |
+| **Jogador 2 — Drone** | Qualquer analógico: mirar • RT: atirar • A: escudo • B: conserto • X: turbo | I/J/K/L mirar • U atirar • 1/2/3 habilidades |
+| **Geral** | Menu: pausa • View: tela cheia • A: jogar de novo | Esc ou P pausa • F tela cheia • Enter jogar de novo |
 | **Menu de pausa** | Direcional: escolher • ◀ ▶: volume • A: confirmar (no volume: liga/desliga) | setas • Enter |
 
 O menu de pausa tem **Continuar**, **Volume da música**, **Volume dos efeitos** (0 a 10, salvos no navegador)
@@ -33,13 +44,14 @@ o controle). O jogo mostra uma tela com o passo a passo:
 2. Com a setinha, clique em **"Ativar som"** (o navegador só libera o som depois de um clique).
 3. Leve a setinha até o **ícone de controle no canto superior direito**, aperte A e escolha
    **"Usar os controles do jogo"**.
-4. Aperte **A**.
+4. Aperte **A** (esse controle já entra como Jogador 1).
 
 Se o som não liberar, aparece "🔇 Som desativado" num canto; o jogo continua normalmente. O Edge não guarda essa escolha: é preciso fazer isso toda vez que a página abre. Não segure o
 botão Menu durante o jogo (segurar Menu troca de modo; um toque rápido só pausa).
 
-Com só **1 controle**, o drone joga sozinho: mira no inimigo mais próximo e liga o escudo quando o tanque
-apanha muito. As teclas do Jogador 2 assumem o drone enquanto forem usadas.
+Sem Jogador 2, o drone joga sozinho: mira no inimigo mais próximo e liga o escudo quando o tanque
+apanha muito. As teclas do Jogador 2 assumem o drone enquanto forem usadas. Em qualquer caso o drone
+segue o tanque sozinho e não leva dano.
 
 ## Como rodar no computador
 

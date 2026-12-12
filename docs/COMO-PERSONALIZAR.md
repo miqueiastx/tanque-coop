@@ -117,7 +117,9 @@ Pronto. Salve e aperte F5.
   subidas); `chanfro` corta os cantos de cima; `amortecimentoGiro` evita que ele gire demais no ar.
   `centroMassa: { x, y }` (opcional, em metros a partir do centro do casco) muda o ponto de equilíbrio:
   mais para trás (`x` negativo) e mais alto (`y` positivo) faz o tanque **empinar** nas arrancadas e
-  subidas. É bem sensível: o Tatu usa `{ x: -0.25, y: 0.2 }`; com `y: 0.3` ele já capota sozinho.
+  subidas, mas também **capotar** muito mais. O Tatu **não usa** (fica no meio do casco, como na v0.1).
+  É bem sensível: `{ x: -0.25, y: 0.2 }` (testado na v0.2) já capotava demais; com `y: 0.3` capota sozinho.
+  Valores atuais do Tatu: rodas `atrito: 0.95`, chassi `amortecimentoGiro: 0.3`.
 - **torre** — onde fica o pivô do canhão (`x` para frente, `y` para cima) e o tamanho da cúpula.
 - **rodas** — `posicoesX` é a lista de rodas (quantas quiser); `atrito` é a aderência; `suspensaoHz` é a
   dureza da mola; `amortecimento` de 0 (pula muito) a 1 (sem pular).
@@ -381,6 +383,10 @@ estado do som e o que conseguiu liberá-lo.
   efeito (`danoRecebidoMult`, `danoCausadoMult`, `curaPorSegundo`). Para criar uma habilidade nova com outro
   nome, também é preciso dar um botão para ela em `data/controles.js` (`botoes`) e uma letra em `rotulos`.
 - **Trocar botões:** `data/controles.js`. Os números dos botões aparecem na página `teste-controle.html`.
+  Na tela de entrada, a ação `entrar` (botão A; teclas Enter para o Jogador 1 e U para o Jogador 2) ocupa
+  um espaço de jogador, e a ação `pausa` (Menu; Esc/P) do Jogador 1 começa a partida.
+- **Textos da tela de entrada:** `data/textos.js` (`vagaJogador1`, `vagaJogador2`, `aperteEntrar`,
+  `aperteComecar`, `droneSozinho`, `tecladoEntrada`...).
 - **Jogo pesado no Xbox One:** em `data/ajustes.js`, baixe `escalaRender` para `0.75` e `limites.particulas`.
 - **Textos da tela:** `data/textos.js` (inclusive a tela "Ative os controles do jogo" do Xbox).
 
