@@ -29,7 +29,7 @@ export default {
     distanciaPreferida: 16, // tenta ficar a esta distância do jogador
     distanciaMinima: 9,     // se o jogador chegar mais perto, dá ré
     alcance: 32,            // só atira se o jogador estiver até esta distância
-    imprecisao: 7,          // erro de mira em graus (mais = erra mais)
+    imprecisao: 9,          // erro de mira em graus (mais = erra mais)
     atrasoPrimeiroTiro: 1.5,// segundos após surgir antes do primeiro tiro
     pausaExtraTiro: 1.0,    // espera aleatória extra entre tiros (0 até este valor)
     intervaloMira: 0.6      // de quanto em quanto tempo recalcula a mira
