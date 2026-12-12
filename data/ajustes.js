@@ -56,6 +56,7 @@ export default {
       vidaBaixa: '#ff5a4f',
       vidaInimigo: '#ff6b5e',
       vidaChefe: '#ff3b6b',     // barra grande do chefão
+      especial: '#ffc83d',      // carga do especial do tanque
       energia: '#4fd2ff',
       progressoOnda: '#ffb347',
       destaque: '#ffe066',

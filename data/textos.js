@@ -20,6 +20,8 @@ export default {
   // Chefão
   chefeChegou: 'CHEFÃO: {nome}',
   prepareChefe: 'Prepare-se: CHEFÃO!',
+  // Habilidades do tanque
+  especialPronto: 'ESPECIAL PRONTO (Y)',
   pausado: 'PAUSA',
   continuar: 'Aperte Menu para continuar',
   // Menu de pausa

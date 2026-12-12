@@ -19,6 +19,12 @@ export function atualizarModificadores(ent, dt) {
   }
 }
 
+// Algum efeito ativo liga esta opção (ex.: efeito.armasTurbo: true)?
+export function temEfeito(ent, campo) {
+  for (let i = 0; i < ent.mods.length; i++) if (ent.mods[i].def.efeito[campo]) return true;
+  return false;
+}
+
 export function multiplicador(ent, campo) {
   let r = 1;
   for (let i = 0; i < ent.mods.length; i++) {

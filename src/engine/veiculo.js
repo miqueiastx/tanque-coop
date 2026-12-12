@@ -179,6 +179,11 @@ export class Veiculo {
     return saida;
   }
 
+  // Força contínua (newtons) no centro de massa: empurra sem fazer o veículo girar.
+  empurrar(fx, fy) {
+    this.chassi.applyForce(new planck.Vec2(fx, fy), this.chassi.getWorldCenter(), true);
+  }
+
   aplicarImpulso(ix, iy) {
     this.chassi.applyLinearImpulse(new planck.Vec2(ix, iy), this.chassi.getWorldCenter(), true);
   }

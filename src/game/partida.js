@@ -12,7 +12,9 @@ import { Veiculo } from '../engine/veiculo.js';
 import { Suporte } from '../engine/suporte.js';
 import { Chefe } from '../engine/chefe.js';
 import { AvisosSolo } from '../engine/avisos.js';
-import { aplicarModificador, multiplicador } from '../engine/modificadores.js';
+import { Habilidades } from '../engine/habilidades.js';
+import { ApoioAereo } from '../engine/apoio.js';
+import { aplicarModificador, multiplicador, temEfeito } from '../engine/modificadores.js';
 import { grausParaRad, aleatorioEntre, normalizarAngulo, formatar } from '../engine/matematica.js';
 import { ControleOndas } from './ondas.js';
 import { controlarInimigo, controlarDroneAutomatico, anguloBalistico } from './ia.js';
@@ -63,6 +65,23 @@ export class Partida {
       mudouEstagio: (def, c) => this.chefeMudouEstagio(def, c)
     };
 
+    // O que uma habilidade do tanque pode fazer no mundo (src/engine/habilidades.js).
+    this.alvosTela = [];
+    this.alturaChao = (x) => this.terreno.alturaEm(x);
+    this.acoesHab = {
+      arma: (id) => this.f.armas[id],
+      disparar: (arma, x, y, vx, vy, mult, alvo, curva) => {
+        this.projeteis.disparar(arma, x, y, vx, vy, EQUIPE_JOGADOR, mult, alvo, curva);
+        this.efeitoDisparo(x, y, Math.atan2(vy, vx), arma);
+      },
+      alvoNoCone: (x, y, ang, cone, alcance) => this.alvoNoCone(x, y, ang, cone, alcance),
+      alvosNaTela: (lista) => this.alvosNaTela(lista),
+      chamarApoio: (def, v) => this.chamarApoio(def, v),
+      som: (id, x) => this.sons.tocar(id, x),
+      rastro: (x, y, vx, vy, cor) => this.particulas.emitir(x, y + aleatorioEntre(-0.3, 0.3),
+        vx + aleatorioEntre(-1, 1), vy + aleatorioEntre(-1, 1), 0.35, 0.22, cor, 0)
+    };
+
     this.estado = 'inicio';
     this.tempo = 0;
     this.droneManual = false;
@@ -80,6 +99,11 @@ export class Partida {
     this.veiculos = [this.tanque];
     this.inimigos = [];
     this.drone = new Suporte(this.fichaDrone, this.f.armas[this.fichaDrone.arma]);
+    this.drone.armaTurbo = this.fichaDrone.armaTurbo ? this.f.armas[this.fichaDrone.armaTurbo] : null;
+    this.habTanque = new Habilidades(ft.habilidades);
+    this.apoios = [];
+    this.tanque.dados.rajada = 0;
+    this.tanque.dados.tempoRajada = 0;
     this.drone.posicionar(x - this.fichaDrone.seguir.distanciaAtras, this.tanque.y + this.fichaDrone.seguir.altura);
     this.ondas = new ControleOndas(this.modo, this.f.textos);
     this.pontos = 0;
@@ -246,9 +270,17 @@ export class Partida {
         t.acelerar(j1.mover);
         t.girarMira(j1.girarMira, dt);
         if (j1.seg.atirar) this.atirarVeiculo(t);
+        const hab = this.habTanque;
+        if (j1.apertou.habilidadeLb) hab.usar('lb', t, this.acoesHab);
+        if (j1.apertou.habilidadeRb) hab.usar('rb', t, this.acoesHab);
+        // Y: capotado, só desvira (nunca dispara o especial).
+        if (j1.apertou.especial && !t.capotado && !t.precisaDesvirar) hab.usar('especial', t, this.acoesHab);
       } else {
         t.acelerar(0);
       }
+      this.habTanque.atualizar(dt);
+      this.habTanque.atualizarImpulso(t, dt, this.acoesHab);
+      this.continuarRajada(t, dt);
       t.atualizar(dt, this.fichaDrone.iaAutomatica.janelaDano);
       // Desvirar: segurar o botão enche a barra; soltar esvazia aos poucos.
       if (t.precisaDesvirar) {
@@ -290,6 +322,11 @@ export class Partida {
     this.mundo.step(dt, p.iteracoesVelocidade, p.iteracoesPosicao);
     this.projeteis.atualizar(dt, g, this.terreno, this.veiculos, this.impactar);
     this.avisos.atualizar(this.tempo, this.aoAparecerAviso);
+    for (let i = this.apoios.length - 1; i >= 0; i--) {
+      const a = this.apoios[i];
+      a.atualizar(dt, this.alturaChao, this.acoesHab);
+      if (!a.ativo) this.apoios.splice(i, 1);
+    }
     this.verificarMortes();
     this.atualizarChefe(dt);
     if (jogando) this.ondas.atualizar(dt, this);
@@ -337,11 +374,33 @@ export class Partida {
   atirarVeiculo(v) {
     if (!v.pronto()) return;
     const a = v.arma;
+    // Turbo do drone: o aperto vira uma rajada (bloco "turbo" da arma).
+    let k = 1;
+    if (a.turbo && temEfeito(v, 'armasTurbo')) {
+      k = a.turbo.multiplicadorDano;
+      v.dados.rajada = a.turbo.rajada - 1;
+      v.dados.tempoRajada = a.turbo.intervalo;
+    }
+    this.dispararCanhao(v, k);
+    v.registrarTiro();
+  }
+
+  // Tiros restantes de uma rajada (não esperam a recarga do canhão).
+  continuarRajada(v, dt) {
+    if (!(v.dados.rajada > 0)) return;
+    v.dados.tempoRajada -= dt;
+    if (v.dados.tempoRajada > 0) return;
+    v.dados.rajada--;
+    v.dados.tempoRajada = v.arma.turbo.intervalo;
+    this.dispararCanhao(v, v.arma.turbo.multiplicadorDano);
+  }
+
+  dispararCanhao(v, k) {
+    const a = v.arma;
     v.pontaCano(tmp);
     const ang = v.anguloMundoCano() + grausParaRad(aleatorioEntre(-a.dispersao, a.dispersao));
-    const mult = (v.ficha.canhao.multiplicadorDano || 1) * v.multDano * multiplicador(v, 'danoCausadoMult');
+    const mult = k * (v.ficha.canhao.multiplicadorDano || 1) * v.multDano * multiplicador(v, 'danoCausadoMult');
     this.projeteis.disparar(a, tmp.x, tmp.y, Math.cos(ang) * a.velocidade, Math.sin(ang) * a.velocidade, v.equipe, mult);
-    v.registrarTiro();
     this.sons.tocar(som(a, 'tiro'), v.x);
     if (a.recuo) v.aplicarImpulso(-Math.cos(ang) * a.recuo, -Math.sin(ang) * a.recuo);
     this.efeitoDisparo(tmp.x, tmp.y, ang, a);
@@ -351,14 +410,64 @@ export class Partida {
   atirarDrone() {
     const d = this.drone;
     if (!d.pronto()) return;
-    const a = d.arma;
+    // Turbo: troca para a armaTurbo da ficha do drone (ex.: mísseis).
+    const a = d.armaTurbo && temEfeito(this.tanque, 'armasTurbo') ? d.armaTurbo : d.arma;
     d.pontaArma(tmp);
     const ang = d.angulo + grausParaRad(aleatorioEntre(-a.dispersao, a.dispersao));
-    this.projeteis.disparar(a, tmp.x, tmp.y, Math.cos(ang) * a.velocidade, Math.sin(ang) * a.velocidade, EQUIPE_JOGADOR, 1);
-    d.registrarTiro();
+    const g = a.guiado;
+    const alvo = g ? this.alvoNoCone(tmp.x, tmp.y, ang, grausParaRad(g.cone), g.alcance) : null;
+    this.projeteis.disparar(a, tmp.x, tmp.y, Math.cos(ang) * a.velocidade, Math.sin(ang) * a.velocidade, EQUIPE_JOGADOR, 1,
+      alvo, g ? grausParaRad(g.curvaMaxima) : 0);
+    d.registrarTiro(a);
     this.sons.tocar(som(a, 'tiro'), d.x);
     this.efeitoDisparo(tmp.x, tmp.y, ang, a);
     if (a.disparo.vibracao) this.entrada.vibrar(1, a.disparo.vibracao, 60);
+  }
+
+  // ------------------------------------------------------- habilidades
+  // Inimigo vivo mais próximo dentro do cone (rad, para cada lado) e do alcance.
+  alvoNoCone(x, y, ang, cone, alcance) {
+    let melhor = null, md = alcance * alcance;
+    for (let i = 0; i < this.inimigos.length; i++) {
+      const e = this.inimigos[i];
+      if (!e.vivo) continue;
+      const dx = e.x - x, dy = e.y - y, d2 = dx * dx + dy * dy;
+      if (d2 > md) continue;
+      if (Math.abs(normalizarAngulo(Math.atan2(dy, dx) - ang)) > cone) continue;
+      md = d2; melhor = e;
+    }
+    return melhor;
+  }
+
+  alvosNaTela(lista) {
+    lista.length = 0;
+    const c = this.camera, m = c.meiaLargura;
+    for (let i = 0; i < this.inimigos.length; i++) {
+      const e = this.inimigos[i];
+      if (e.vivo && Math.abs(e.x - c.x) < m) lista.push(e);
+    }
+    lista.sort((a, b) => a.x - b.x);
+    return lista;
+  }
+
+  // Apoio aéreo: entra pela borda de trás da tela e sai pela da frente.
+  chamarApoio(def, v) {
+    const c = this.camera, m = c.meiaLargura + 6, dir = v.direcao;
+    this.apoios.push(new ApoioAereo(def, c.x - dir * m, c.x + dir * m, v.y));
+  }
+
+  // Dano causado pelos jogadores enche o especial do tanque (pesos da ficha).
+  carregarEspecial(arma, real) {
+    const esp = this.habTanque.defs.especial;
+    if (!esp || arma.id === esp.arma) return;   // o próprio especial não recarrega
+    const d = this.drone;
+    const doDrone = arma === d.arma || arma === d.armaTurbo;
+    const q = real * (doDrone ? esp.pesoDrone : esp.pesoTanque) * multiplicador(this.tanque, 'cargaEspecialMult');
+    if (this.habTanque.carregar(q)) {
+      this.hud.mensagem(this.f.textos.especialPronto, 2.5);
+      this.sons.tocar(esp.somPronto, this.tanque.x);
+      this.entrada.vibrar(0, 0.5, 200);
+    }
   }
 
   efeitoDisparo(x, y, ang, arma) {
@@ -375,6 +484,7 @@ export class Partida {
     if (!def || !this.tanque.vivo) return;
     aplicarModificador(this.tanque, def);
     this.sons.tocar(som(def, 'liga'), this.tanque.x);
+    if (def.efeito.armasTurbo) this.sons.tocar(som(def, 'armas'), this.drone.x);
     const cor = def.visual ? def.visual.cor : '#ffffff';
     this.particulas.anel(this.tanque.x, this.tanque.y, this.tanque.hw + 1.5, cor);
     this.particulas.anel(this.drone.x, this.drone.y, 1.5, cor);
@@ -406,6 +516,7 @@ export class Partida {
       // Depois da vitória, projéteis ainda no ar não causam dano (não vira "fim de jogo").
       if (v.equipe !== equipe && this.estado !== 'vitoria') {
         const real = v.receberDano(arma.dano * mult * frac);
+        if (equipe === EQUIPE_JOGADOR && real > 0) this.carregarEspecial(arma, real);
         if (v === this.tanque && real > 0) {
           if (ex.vibracao) this.entrada.vibrar(0, ex.vibracao, 200);
           this.sons.tocar(som(v.ficha, 'dano'), v.x);
@@ -589,6 +700,7 @@ export class Partida {
     }
     this.avisos.desenhar(ctx, this.tempo);
     this.drone.desenhar(ctx, this.tempo);
+    for (let i = 0; i < this.apoios.length; i++) this.apoios[i].desenhar(ctx, this.tempo);
     if (this.estado !== 'inicio' && this.tanque.vivo) this.drone.desenharReticula(ctx);
     this.projeteis.desenhar(ctx);
     this.particulas.desenhar(ctx);

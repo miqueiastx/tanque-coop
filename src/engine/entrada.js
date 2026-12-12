@@ -14,7 +14,8 @@
 import { limitar } from './matematica.js';
 
 const ACOES = ['atirar', 'escudo', 'conserto', 'turbo', 'desvirar', 'pausa', 'confirmar', 'telaCheia',
-  'menuCima', 'menuBaixo', 'menuEsquerda', 'menuDireita', 'entrar', 'sair'];
+  'menuCima', 'menuBaixo', 'menuEsquerda', 'menuDireita', 'entrar', 'sair',
+  'habilidadeLb', 'habilidadeRb', 'especial'];
 export const TECLADO = 'teclado'; // valor de vaga ocupada pelo teclado
 
 function novoEstado() {

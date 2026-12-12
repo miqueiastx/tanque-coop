@@ -84,7 +84,7 @@ export class Suporte {
   }
 
   pronto() { return this.recarga <= 0; }
-  registrarTiro() { this.recarga = this.arma.intervaloTiro; }
+  registrarTiro(arma) { this.recarga = (arma || this.arma).intervaloTiro; }
 
   pontaArma(saida) {
     const t = this.ficha.aparencia.tamanho;

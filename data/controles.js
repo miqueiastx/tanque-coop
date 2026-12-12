@@ -21,7 +21,10 @@ export default {
 
   // Botões do controle para cada ação (pode ter mais de um botão por ação).
   botoes: {
-    atirar: [7, 5],        // RT (ou RB)
+    atirar: [7],           // RT (até a v0.2.3 o RB também atirava; agora RB é habilidade)
+    habilidadeLb: [4],     // LB (no tanque: habilidade "lb" da ficha do veículo)
+    habilidadeRb: [5],     // RB (no tanque: habilidade "rb")
+    especial: [3],         // Y (no tanque: especial; se capotado, Y só desvira)
     escudo: [0],           // A (no drone)
     conserto: [1],         // B (no drone)
     turbo: [2],            // X (no drone)
@@ -41,8 +44,8 @@ export default {
   eixos: { esquerdoX: 0, esquerdoY: 1, direitoX: 2, direitoY: 3 },
 
   // Letra mostrada na tela ao lado de cada habilidade do drone.
-  rotulos: { escudo: 'A', conserto: 'B', turbo: 'X', desvirar: 'Y' },
-  coresRotulos: { A: '#4caf50', B: '#e53935', X: '#1e88e5', Y: '#fdd835' },
+  rotulos: { escudo: 'A', conserto: 'B', turbo: 'X', desvirar: 'Y', lb: 'LB', rb: 'RB', especial: 'Y' },
+  coresRotulos: { A: '#4caf50', B: '#e53935', X: '#1e88e5', Y: '#fdd835', LB: '#cfd8dc', RB: '#cfd8dc' },
 
   // Teclado (para testar no PC).
   teclado: {
@@ -51,6 +54,8 @@ export default {
       mirarCima: ['ArrowUp'], mirarBaixo: ['ArrowDown'],
       mirarEsquerda: ['ArrowLeft'], mirarDireita: ['ArrowRight'],
       atirar: ['Space'], desvirar: ['KeyR'],
+      habilidadeLb: ['KeyQ'], habilidadeRb: ['KeyE'],
+      especial: ['KeyR'],  // igual ao Y: capotado, R desvira; em pé, R chama o especial
       entrar: ['Enter'],   // tela de entrada: o teclado entra como Jogador 1
       sair: ['Backspace']  // tela de entrada: sai da vaga do Jogador 1
     },

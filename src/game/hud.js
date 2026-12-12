@@ -79,10 +79,19 @@ export class Hud {
     }
     if (t.vivo && t.precisaDesvirar) this.avisoDesvirar(ctx, p, t);
 
-    // --- Topo: tanque (esquerda) ---
+    // --- Topo: tanque (esquerda): vida, carga do especial e habilidades LB/RB/Y ---
     const fv = t.vida / t.vidaMax;
     this.escrever(ctx, this.t.tanque, 50, 52, 52, 'left');
     this.barra(ctx, 50, 92, 540, 52, fv, this.corVida(fv));
+    const hab = p.habTanque;
+    if (hab.tem('especial')) {
+      const cheio = hab.especialPronto;
+      if (cheio) ctx.globalAlpha = 0.7 + 0.3 * Math.sin(p.tempo * 8);
+      this.barra(ctx, 50, 156, 540, 22, hab.prontidao('especial'), this.cores.especial);
+      ctx.globalAlpha = 1;
+    }
+    const encs = ['lb', 'rb', 'especial'];
+    for (let i = 0; i < encs.length; i++) this.habilidadeTanque(ctx, 115 + i * 160, 262, 62, p, encs[i]);
 
     // --- Topo: drone (direita): energia e habilidades A/B/X só aqui ---
     this.escrever(ctx, p.droneManual ? this.t.drone : this.t.droneAuto, W - 50, 52, 52, 'right');
@@ -257,6 +266,39 @@ export class Hud {
       ctx.fill();
     }
     if (comNome) this.escrever(ctx, h.nome, x, y + r + 30, 30, 'center');
+  }
+
+  // Ícone de habilidade do tanque: rótulo do botão (LB, RB, Y), recarga em
+  // "pizza" escura; o especial pulsa dourado quando está pronto.
+  habilidadeTanque(ctx, x, y, r, p, enc) {
+    const hab = p.habTanque, def = hab.defs[enc];
+    if (!def) return;
+    const rotulo = this.c.rotulos[enc] || '?';
+    const pode = hab.podeUsar(enc) && !(enc === 'especial' && (p.tanque.capotado || p.tanque.precisaDesvirar));
+    ctx.fillStyle = this.cores.fundoIcone;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    const ativo = (def.tipo === 'impulso' && hab.impulso) || (def.tipo === 'apoio_aereo' && p.apoios.length > 0);
+    if (ativo || (enc === 'especial' && pode)) {
+      ctx.strokeStyle = enc === 'especial' ? this.cores.especial : '#ffffff';
+      ctx.lineWidth = Math.max(4, r * 0.18);
+      if (enc === 'especial' && pode && !ativo) ctx.globalAlpha = 0.6 + 0.4 * Math.sin(p.tempo * 8);
+      ctx.beginPath(); ctx.arc(x, y, r + ctx.lineWidth / 2, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    ctx.globalAlpha = pode ? 1 : 0.35;
+    this.escrever(ctx, rotulo, x, y + 2, Math.round(r * (rotulo.length > 1 ? 0.8 : 1.1)), 'center',
+      this.c.coresRotulos[rotulo] || '#ffffff');
+    ctx.globalAlpha = 1;
+    const falta = 1 - hab.prontidao(enc);
+    if (falta > 0.001) {
+      ctx.fillStyle = this.cores.recarga;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + falta * Math.PI * 2);
+      ctx.closePath();
+      ctx.fill();
+    }
+    this.escrever(ctx, def.nome, x, y + r + 30, 30, 'center');
   }
 
   vinheta(ctx, tempo) {
