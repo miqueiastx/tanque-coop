@@ -103,13 +103,18 @@ export class Veiculo {
     this.anguloAlvo = this.anguloCano;
   }
 
-  get x() { return this.chassi.getPosition().x; }
-  get y() { return this.chassi.getPosition().y; }
-  get angulo() { return this.chassi.getAngle(); }
-  get vx() { return this.chassi.getLinearVelocity().x; }
+  // Depois de destruir() o veículo não tem mais corpo físico (chassi = null),
+  // mas o objeto pode continuar referenciado por um instante (HUD, câmera,
+  // efeitos atrasados). Ele vira um objeto INERTE: posição e ângulo ficam
+  // congelados no último valor, velocidade 0, e as ações físicas não fazem nada.
+  get x() { return this.chassi ? this.chassi.getPosition().x : this.poseFinal.x; }
+  get y() { return this.chassi ? this.chassi.getPosition().y : this.poseFinal.y; }
+  get angulo() { return this.chassi ? this.chassi.getAngle() : this.poseFinal.angulo; }
+  get vx() { return this.chassi ? this.chassi.getLinearVelocity().x : 0; }
 
   // m de -1 a 1, no sentido do MUNDO (+1 = para a direita).
   acelerar(m) {
+    if (!this.chassi) return;
     const v = -m * this.ficha.motor.velocidade; // roda girando no sentido horário anda para a direita
     for (let i = 0; i < this.juntas.length; i++) this.juntas[i].setMotorSpeed(v);
     if (m !== 0) this.chassi.setAwake(true);
@@ -181,10 +186,12 @@ export class Veiculo {
 
   // Força contínua (newtons) no centro de massa: empurra sem fazer o veículo girar.
   empurrar(fx, fy) {
+    if (!this.chassi) return;
     this.chassi.applyForce(new planck.Vec2(fx, fy), this.chassi.getWorldCenter(), true);
   }
 
   aplicarImpulso(ix, iy) {
+    if (!this.chassi) return;
     this.chassi.applyLinearImpulse(new planck.Vec2(ix, iy), this.chassi.getWorldCenter(), true);
   }
 
@@ -203,6 +210,7 @@ export class Veiculo {
 
   // Capotado = chassi inclinado além do limite da ficha (em graus), em qualquer sentido.
   get capotado() {
+    if (!this.chassi) return false;
     return Math.abs(normalizarAngulo(this.angulo)) > grausParaRad(this.ficha.desvirar.anguloLimite);
   }
   // Ficou capotado tempo suficiente (pequenos balanços não zeram a contagem).
@@ -242,6 +250,7 @@ export class Veiculo {
 
   // Coloca o veículo de pé, um pouco acima do chão.
   desvirar(alturaChao) {
+    if (!this.chassi) return;
     const d = this.ficha.desvirar;
     const r = this.ficha.rodas;
     const x = this.x;
@@ -261,6 +270,7 @@ export class Veiculo {
 
   // O ponto (px, py) está dentro do veículo (com folga "m")?
   contem(px, py, m) {
+    if (!this.chassi) return false;   // destruído: nada mais acerta nele
     const a = this.angulo, ca = Math.cos(a), sa = Math.sin(a);
     const dx = px - this.x, dy = py - this.y;
     const lx = dx * ca + dy * sa, ly = -dx * sa + dy * ca;
@@ -278,6 +288,9 @@ export class Veiculo {
   }
 
   destruir() {
+    if (!this.chassi) return;   // destruir duas vezes não faz nada
+    this.poseFinal = { x: this.x, y: this.y, angulo: this.angulo };
+    this.vivo = false;
     for (const j of this.juntas) this.mundo.destroyJoint(j);
     for (const r of this.rodas) this.mundo.destroyBody(r);
     this.mundo.destroyBody(this.chassi);

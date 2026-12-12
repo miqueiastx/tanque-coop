@@ -555,6 +555,8 @@ export class Partida {
   carregarEspecial(arma, real, alvo) {
     const esp = this.habTanque.defs.especial;
     if (!esp || arma.id === esp.arma) return;   // o próprio especial não recarrega
+    // Tiros que ainda estavam no ar (ou o helicóptero) acertando depois da derrota não carregam nada.
+    if (!this.tanque.vivo) return;
     const d = this.drone;
     const doDrone = arma === d.arma || arma === d.armaTurbo;
     const pesoAlvo = alvo && alvo.chefe && esp.pesoChefe !== undefined ? esp.pesoChefe : 1;

@@ -332,7 +332,9 @@ export class Hud {
     const hab = p.habTanque, def = hab.defs[enc];
     if (!def) return;
     const rotulo = this.c.rotulos[enc] || '?';
-    const pode = hab.podeUsar(enc) && !(enc === 'especial' && (p.tanque.capotado || p.tanque.precisaDesvirar));
+    // Tanque destruído: nenhuma habilidade dele pode ser usada (e o corpo dele já não existe).
+    const t = p.tanque;
+    const pode = t.vivo && hab.podeUsar(enc) && !(enc === 'especial' && (t.capotado || t.precisaDesvirar));
     ctx.fillStyle = this.cores.fundoIcone;
     ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
     const ativo = (def.tipo === 'impulso' && hab.impulso) || (def.tipo === 'apoio_aereo' && p.apoios.length > 0);
