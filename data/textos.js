@@ -103,6 +103,7 @@ export default {
   tanque: 'TANQUE',
   drone: 'DRONE',
   droneAuto: 'DRONE (auto)',
+  droneSolo: 'DRONE (botões J1)',   // modo solo: A/B/X do drone ficam no controle do Jogador 1
   desvirar: 'Segure Y para desvirar',
   desviraSozinho: 'desvira sozinho em {n}',
   telaCheia: 'Tela cheia',

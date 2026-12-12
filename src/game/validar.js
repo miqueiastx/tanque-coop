@@ -49,6 +49,10 @@ export function validarFichas(f) {
     }
   }
 
+  const solo = f.controles.soloHabilidadesNoJogador1;
+  exigir(solo === undefined || typeof solo === 'boolean',
+    'data/controles.js: "soloHabilidadesNoJogador1" precisa ser true ou false');
+
   validarChefes(f, exigir, faltando);
 
   for (const [id, m] of Object.entries(f.modos)) validarOndas(f, m.ondas, `modo "${id}"`, exigir);

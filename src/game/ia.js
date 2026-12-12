@@ -34,7 +34,8 @@ export function controlarInimigo(e, alvo, dt, gravidade, partida) {
 }
 
 // Drone sozinho: mira no inimigo mais próximo, atira e usa escudo se o tanque apanhar muito.
-export function controlarDroneAutomatico(drone, tanque, inimigos, gravidade, partida) {
+// usarHabilidades = false: só segue, mira e atira (modo solo: o Jogador 1 aciona as habilidades).
+export function controlarDroneAutomatico(drone, tanque, inimigos, gravidade, partida, usarHabilidades = true) {
   const ia = drone.ficha.iaAutomatica;
   let melhor = null, melhorD = Infinity;
   for (let i = 0; i < inimigos.length; i++) {
@@ -49,7 +50,7 @@ export function controlarDroneAutomatico(drone, tanque, inimigos, gravidade, par
     drone.mirarAngulo(a + grausParaRad(aleatorioEntre(-ia.imprecisao, ia.imprecisao)));
     if (drone.pronto()) partida.atirarDrone();
   }
-  if (tanque.danoRecente >= ia.danoParaEscudo && drone.podeUsar('escudo')) {
+  if (usarHabilidades && tanque.danoRecente >= ia.danoParaEscudo && drone.podeUsar('escudo')) {
     partida.usarHabilidade('escudo');
   }
 }

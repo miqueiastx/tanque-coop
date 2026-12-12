@@ -149,11 +149,15 @@ export class Hud {
     for (let i = 0; i < encs.length; i++) this.habilidadeTanque(ctx, 115 + i * 160, 270, 62, p, encs[i]);
 
     // --- Topo: drone (direita): energia e habilidades A/B/X só aqui ---
-    this.escrever(ctx, p.droneManual ? this.t.drone : this.t.droneAuto, W - 50, 52, 52, 'right');
+    const solo = p.modoSolo();
+    this.escrever(ctx, p.droneManual ? this.t.drone : (solo ? this.t.droneSolo : this.t.droneAuto), W - 50, 52, 52, 'right');
     this.barra(ctx, W - 590, 92, 540, 34, d.energia / d.ficha.energia.maxima, this.cores.energia);
     const nomes = d.nomesHabilidades;
     for (let i = 0; i < nomes.length; i++) {
-      this.habilidade(ctx, W - 115 - (nomes.length - 1 - i) * 160, 225, 62, d, t, nomes[i], true);
+      const hx = W - 115 - (nomes.length - 1 - i) * 160;
+      this.habilidade(ctx, hx, 225, 62, d, t, nomes[i], true);
+      // Modo solo: etiqueta "J1" em cada botão (o botão é do controle do Jogador 1).
+      if (solo) this.etiqueta(ctx, this.c.rotuloSolo || 'J1', hx - 50, 172);
     }
 
     // --- Topo: onda, progresso e pontos (centro); na luta do chefe, a barra dele ---
@@ -294,6 +298,13 @@ export class Hud {
     this.barra(ctx, x - 210, y + 44, 420, 30, t.progressoDesvirar, corY);
     const resta = Math.max(0, Math.ceil(t.ficha.desvirar.tempoAutomatico - t.tempoEsperandoDesvirar));
     this.escrever(ctx, this.texto('desvSoz', this.t.desviraSozinho, { n: resta }, resta), x, y + 108, 36, 'center');
+  }
+
+  // Etiqueta pequena e legível (fundo escuro, texto dourado), centrada em (x, y).
+  etiqueta(ctx, texto, x, y) {
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - 30, y - 19, 60, 38, 10) : ctx.rect(x - 30, y - 19, 60, 38); ctx.fill();
+    this.escrever(ctx, texto, x, y + 1, 28, 'center', this.cores.especial);
   }
 
   habilidade(ctx, x, y, r, drone, tanque, nome, comNome) {

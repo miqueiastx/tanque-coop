@@ -181,6 +181,9 @@ export class Partida {
     return h;
   }
 
+  // Modo solo: sem Jogador 2 e com as habilidades do drone no controle do Jogador 1.
+  modoSolo() { return !this.droneManual && !!this.f.controles.soloHabilidadesNoJogador1; }
+
   pausar() { if (this.estado === 'jogando') { this.estado = 'pausa'; this.menu.indice = 0; } }
 
   atualizar(dt) {
@@ -395,7 +398,17 @@ export class Partida {
           if (j2.apertou[nome]) this.usarHabilidade(nome);
         }
       } else {
-        controlarDroneAutomatico(d, t, this.alvos, g, this);
+        // Sem Jogador 2: o drone segue, mira e atira sozinho. No modo solo
+        // (data/controles.js: soloHabilidadesNoJogador1) as habilidades dele
+        // ficam com o Jogador 1 (A/B/X), e o automático não as usa.
+        const solo = this.modoSolo();
+        controlarDroneAutomatico(d, t, this.alvos, g, this, !solo);
+        if (solo) {
+          for (let i = 0; i < d.nomesHabilidades.length; i++) {
+            const nome = d.nomesHabilidades[i];
+            if (j1.apertou[nome]) this.usarHabilidade(nome);
+          }
+        }
       }
     }
     for (let i = 0; i < this.inimigos.length; i++) {

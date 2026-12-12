@@ -43,6 +43,16 @@ export default {
   // Eixos do controle.
   eixos: { esquerdoX: 0, esquerdoY: 1, direitoX: 2, direitoY: 3 },
 
+  // MODO SOLO (partida sem Jogador 2): com true, o Jogador 1 aciona as habilidades do
+  // drone no PRÓPRIO controle, com os mesmos botões de "botoes" acima (A = escudo,
+  // B = conserto, X = turbo; teclado: Z, X, C — ver teclado.jogador1). Custos,
+  // recargas e energia são os do drone. O drone continua automático para seguir,
+  // mirar e atirar, mas NÃO usa escudo/conserto/turbo sozinho.
+  // Com false, volta ao jeito antigo: o drone automático liga o escudo sozinho.
+  // Com 2 jogadores nada muda: as habilidades ficam com o Jogador 2.
+  soloHabilidadesNoJogador1: true,
+  rotuloSolo: 'J1',        // aparece em cada botão do painel do drone no modo solo
+
   // Letra mostrada na tela ao lado de cada habilidade do drone.
   rotulos: { escudo: 'A', conserto: 'B', turbo: 'X', desvirar: 'Y', lb: 'LB', rb: 'RB', especial: 'Y' },
   coresRotulos: { A: '#4caf50', B: '#e53935', X: '#1e88e5', Y: '#fdd835', LB: '#cfd8dc', RB: '#cfd8dc' },
@@ -56,6 +66,8 @@ export default {
       atirar: ['Space'], desvirar: ['KeyR'],
       habilidadeLb: ['KeyQ'], habilidadeRb: ['KeyE'],
       especial: ['KeyR'],  // igual ao Y: capotado, R desvira; em pé, R chama o especial
+      // Modo solo: habilidades do drone no teclado do Jogador 1 (A/B/X do controle).
+      escudo: ['KeyZ'], conserto: ['KeyX'], turbo: ['KeyC'],
       entrar: ['Enter'],   // tela de entrada: o teclado entra como Jogador 1
       sair: ['Backspace']  // tela de entrada: sai da vaga do Jogador 1
     },

@@ -18,7 +18,8 @@ A partida começa numa tela com dois espaços: **Jogador 1 — Tanque** e **Joga
 - Quem entrou pode **apertar B para sair** e liberar o espaço. O outro jogador continua onde está (se o
   Jogador 1 sair, o Jogador 2 **não** vira Jogador 1: o espaço 1 fica livre até alguém apertar A).
 - O **Jogador 1 aperta Menu** para ir ao menu principal, com ou sem Jogador 2. Sem Jogador 2, o drone
-  joga sozinho.
+  segue, mira e atira sozinho, e o Jogador 1 usa as habilidades dele (A/B/X). Para voltar ao jeito antigo
+  (o drone liga o escudo sozinho), use `soloHabilidadesNoJogador1: false` em `data/controles.js`.
 - No teclado: **Enter** entra como Jogador 1, **U** entra como Jogador 2, **Backspace** / **O** saem
   (Jogador 1 / 2), **Esc** (ou P) continua.
 - "Voltar ao lobby" (menu de pausa) volta a esta tela com os jogadores já escolhidos.
@@ -62,6 +63,7 @@ porcentagem e "Cause dano para carregar"). Cheia, Y chama o helicóptero.
 |---|---|---|
 | **Jogador 1 — Tanque** | Analógico esq.: andar/ré • Analógico dir. para cima/baixo: **gira** a mira (solto, ela fica) • RT: atirar • LB: míssil teleguiado • RB: nitro • Y: especial (apoio aéreo) • capotado, **segure** Y: desvirar | A/D andar • setas cima/baixo giram a mira • Espaço atirar • Q míssil • E nitro • R especial (capotado, segure R para desvirar) |
 | **Jogador 2 — Drone** | Qualquer analógico: mirar • RT: atirar • A: escudo • B: conserto • X: turbo | I/J/K/L mirar • U atirar • 1/2/3 habilidades |
+| **Sozinho (sem Jogador 2)** | O drone segue, mira e atira sozinho; o **Jogador 1** aciona as habilidades dele no próprio controle: A escudo • B conserto • X turbo (o painel do drone mostra "J1") | Z escudo • X conserto • C turbo |
 | **Geral** | Menu: pausa • View: tela cheia | Esc ou P pausa • F tela cheia |
 | **Menus** | Direcional: escolher • A: confirmar • B: voltar • ◀ ▶: volume | setas • Enter • Backspace |
 
