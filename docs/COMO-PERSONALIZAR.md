@@ -255,6 +255,85 @@ curtas = chão esburacado (mais difícil de dirigir).
 
 ---
 
+## Como criar ou trocar uma habilidade
+
+O tanque do Jogador 1 tem 3 **encaixes** de habilidade, declarados na ficha do veículo
+(`habilidades` em `data/veiculos/tatu.js`):
+
+| encaixe | botão | teclado | como recarrega |
+|---|---|---|---|
+| `lb` | LB | Q | por tempo (`recarga`, em segundos) |
+| `rb` | RB | E | por tempo (`recarga`) |
+| `especial` | Y | R | enche com o **dano** que os jogadores causam (`carga`) |
+
+Y também desvira o tanque: **capotado, Y só desvira** e nunca chama o especial.
+
+Cada habilidade escolhe um **tipo** que o motor já sabe fazer (`src/engine/habilidades.js`) e ajusta os
+números. Trocar uma habilidade, ou dar habilidades diferentes a outro tanque, é só mexer na ficha.
+
+| tipo | o que faz | campos |
+|---|---|---|
+| `missil_teleguiado` | míssil sai do cano e persegue o inimigo mais próximo dentro do cone (inclusive o chefe); sem alvo, vai reto | `arma`, `alcance` (m), `cone` (graus para cada lado do cano), `curvaMaxima` (graus/s que ele consegue virar), `som` |
+| `impulso` | empurra o tanque na direção do casco (nitro), com rastro | `duracao`, `aceleracao` (m/s²; acima de ~25 o Tatu começa a capotar), `giroMaximo` (graus/s), `rastro` (cor), `som` |
+| `apoio_aereo` | aeronave cruza a tela e dispara mísseis guiados, repartidos entre os inimigos na tela | `duracao`, `altura`, `arma`, `misseis`, `inicioDisparo`/`fimDisparo` (fração do voo), `anguloSaida`, `curvaMaxima`, `som`, `somRotor`, `intervaloRotor`, `somSaida`, `aparencia` |
+
+Todas têm `nome` (aparece no painel) e, se forem `lb`/`rb`, `recarga`. O especial tem ainda `carga`,
+`pesoTanque` e `pesoDrone` (quanto cada ponto de dano do tanque / do drone enche a barra) e `somPronto`.
+O turbo do drone pode encher a barra mais rápido com `cargaEspecialMult` no efeito dele.
+
+Dano, raio, velocidade e visual do míssil ficam na **ficha da arma** (`data/armas/missil-tatu.js`).
+Projéteis com `forma: 'missil'` são desenhados como míssil (com chama e rastro).
+
+### Exemplo 6 — Trocar o nitro por um "Foguete pesado"
+
+Este exemplo foi testado de verdade no navegador (o RB passou a lançar o foguete, que perseguiu e acertou
+o inimigo, com recarga de 12 s no painel) e depois desfeito: o jogo continua com o nitro.
+
+**1.** Crie a arma `data/armas/foguete-pesado.js`:
+
+```js
+// Arma de exemplo do guia (docs/COMO-PERSONALIZAR.md): foguete lento e forte.
+export default {
+  id: 'foguete-pesado',
+  nome: 'Foguete Pesado',
+  sons: { tiro: 'missil_voo', explosao: 'explosao_inimigo' },
+  velocidade: 14,          // bem mais lento que o míssil normal (24)
+  gravidadeMult: 0,
+  intervaloTiro: 0,
+  dispersao: 0,
+  tempoVida: 6,
+  dano: 180,               // o dobro do míssil normal
+  raioExplosao: 4,
+  impulso: 25,
+  projetil: { raio: 0.28, forma: 'missil', comprimento: 1.8, cor: '#3d3d3d', corPonta: '#ffd166',
+    corRastro: '#cfcfcf', corChama: '#ff7b39', rastro: 0.3 },
+  explosao: { particulas: 40, cores: ['#fff1a8', '#ffb347', '#ff5e3a', '#5a5a5a'], tamanho: 0.45, tremor: 0.6, vibracao: 0.6 },
+  disparo: { particulas: 12, cor: '#ffd27a', vibracao: 0.6 }
+};
+```
+
+**2.** Registre a arma em `data/index.js` (import + lista `armas`), como no Exemplo 2.
+
+**3.** Em `data/veiculos/tatu.js`, troque a linha do `rb`:
+
+```js
+    rb: { nome: 'Foguete', tipo: 'missil_teleguiado', recarga: 12, arma: 'foguete-pesado',
+      alcance: 60, cone: 20, curvaMaxima: 60, som: 'missil_lancamento' },
+```
+
+`curvaMaxima` baixa (60) deixa o foguete "pesado": ele vira devagar, então erra alvos rápidos e acerta os
+grandes. Um tipo, um encaixe ou uma arma que não existe aparece na tela de erro com o arquivo e o campo.
+
+### O turbo do drone (X)
+
+Durante o turbo (efeito `armasTurbo: true` na ficha do drone):
+- o **tanque** atira em rajada: bloco `turbo: { rajada, intervalo, multiplicadorDano }` na ficha da arma do
+  canhão (`data/armas/canhao-tatu.js`);
+- o **drone** troca a arma pela `armaTurbo` da ficha dele (`missil-beija-flor`). Uma arma com bloco
+  `guiado: { cone, alcance, curvaMaxima }` procura sozinha um alvo ao atirar.
+
+---
+
 ## Como criar um chefão
 
 Um chefão é um veículo grande com "cérebro" próprio, descrito **só por ficha** em `data/chefes/`. O motor

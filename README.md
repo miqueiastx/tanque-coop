@@ -35,13 +35,26 @@ com uma marca nos 50%. Destruído, vale um bônus de pontos e a vitória.
 
 | | Controle | Teclado |
 |---|---|---|
-| **Jogador 1 — Tanque** | Analógico esq.: andar/ré • Analógico dir. para cima/baixo: **gira** a mira (solto, ela fica) • RT: atirar • **segure** Y: desvirar quando capotado | A/D andar • setas cima/baixo giram a mira • Espaço atirar • segure R desvirar |
+| **Jogador 1 — Tanque** | Analógico esq.: andar/ré • Analógico dir. para cima/baixo: **gira** a mira (solto, ela fica) • RT: atirar • LB: míssil teleguiado • RB: nitro • Y: especial (apoio aéreo) • capotado, **segure** Y: desvirar | A/D andar • setas cima/baixo giram a mira • Espaço atirar • Q míssil • E nitro • R especial (capotado, segure R para desvirar) |
 | **Jogador 2 — Drone** | Qualquer analógico: mirar • RT: atirar • A: escudo • B: conserto • X: turbo | I/J/K/L mirar • U atirar • 1/2/3 habilidades |
 | **Geral** | Menu: pausa • View: tela cheia • A: jogar de novo | Esc ou P pausa • F tela cheia • Enter jogar de novo |
 | **Menu de pausa** | Direcional: escolher • ◀ ▶: volume • A: confirmar (no volume: liga/desliga) | setas • Enter |
 
 O menu de pausa tem **Continuar**, **Volume da música**, **Volume dos efeitos** (0 a 10, salvos no navegador)
 e **Voltar ao lobby**. Toda a música e os sons são gerados por código (Web Audio), sem arquivos de áudio.
+
+### Habilidades do tanque
+
+O painel do Jogador 1 (canto superior esquerdo) mostra a vida, a **barra do especial** (dourada) e os
+ícones **LB**, **RB** e **Y** com a recarga de cada um.
+
+- **LB — Míssil teleguiado** (recarga 6 s): persegue o inimigo mais próximo à frente do cano, inclusive o chefe.
+- **RB — Nitro** (recarga 8 s): empurrão forte para a frente por 0,9 s.
+- **Y — Apoio aéreo** (especial): um helicóptero cruza a tela e dispara 10 mísseis nos inimigos à vista.
+  A barra enche com o dano que tanque e drone causam (mais rápido durante o turbo); cheia, aparece
+  "ESPECIAL PRONTO (Y)". Capotado, Y só desvira.
+- **Turbo do drone (X)**: por 5 s o canhão do tanque atira em rajadas de 3 e o drone troca a metralhadora
+  por mísseis pequenos que procuram o alvo.
 
 Capotado, o tanque mostra "Segure Y para desvirar"; se ninguém segurar, ele desvira sozinho depois de
 alguns segundos.
