@@ -36,6 +36,7 @@ Para ter noção de tamanho: o Tatu tem 3,4 m de comprimento e a tela mostra uns
 |---|---|
 | `data/veiculos/` | tanques (o do jogador e os inimigos) |
 | `data/suportes/` | o drone do Jogador 2 |
+| `data/chefes/` | chefões (o Colosso da onda 5) |
 | `data/armas/` | armas e projéteis |
 | `data/mapas/` | mapas (relevo e cores) |
 | `data/modos/` | modos de jogo (hoje: "ondas") |
@@ -251,6 +252,116 @@ mapa: 'dunas',
 Sobre o relevo: o chão é a **soma das camadas**. `amplitude` é a altura dos morros daquela camada e
 `comprimentoOnda` é a largura de cada morro. Poucas camadas grandes = colinas suaves; camadas pequenas e
 curtas = chão esburacado (mais difícil de dirigir).
+
+---
+
+## Como criar um chefão
+
+Um chefão é um veículo grande com "cérebro" próprio, descrito **só por ficha** em `data/chefes/`. O motor
+(`src/engine/chefe.js`) não conhece nenhum chefe: ele só sabe executar três **tipos de ataque** e trocar de
+**estágio** conforme a vida cai. O Colosso (`data/chefes/colosso.js`) é o exemplo completo e comentado.
+
+### As partes da ficha
+
+- **Corpo:** os mesmos campos de um veículo (`chassi`, `torre`, `rodas`, `motor`, `canhao`, `desvirar`,
+  `explosaoMorte`, `aparencia`), igual ao Exemplo 1. Dois campos a mais ajudam o chefe:
+  - `chassi.estabilidade: { anguloMaximo, giroVolta }` — passou desse ângulo (graus), o giro é travado e o
+    chefe volta para o chão. É o que garante que ele **nunca capota**. Serve para qualquer veículo.
+  - `aparencia.formas` — desenho próprio por cima do casco: `retangulo` (x, y, largura, altura), `circulo`
+    (x, y, raio) e `poligono` (pontos: [x1, y1, x2, y2, ...]), cada um com `cor` e, se quiser, `contorno: true`.
+    Coordenadas em metros a partir do centro do casco, x para a frente do chefe.
+- **`nome`, `vida`, `pontos`, `pontosBonus`, `duracaoDerrota`** — nome na barra e no aviso; vida; pontos ao
+  destruir + bônus de vitória; segundos de explosões em sequência antes da explosão final.
+- **`sons`** — `entrada`, `estagio`, `destruido` (ids de `data/audio/efeitos.js`).
+- **`comportamento`** — `primeiroAtaque` (segundos até atacar) e `pausaEntreAtaques`.
+- **`movimento`** — `distanciaPreferida` do tanque, `tolerancia`, `recuar` (dá ré se o tanque chegar perto).
+  Se ele tentar andar e ficar parado (`velocidadeTravado` por `tempoTravado` s), dá ré por
+  `tempoDestravar` s e tenta de novo: é assim que ele sai de um buraco ou morro.
+- **`entrada`** — `distancia` à frente do tanque onde aparece, `alturaQueda`, `tempoCamera` (segundos em que
+  a câmera mostra o chefe; os jogadores continuam no controle — use até 2).
+
+### Os três tipos de ataque
+
+Cada item de `ataques` tem `tipo`, `peso` (chance de ser escolhido entre os prontos), `recarga` (segundos
+até poder repetir) e, se quiser, `alcance` (só usa se o tanque estiver até essa distância).
+
+| tipo | o que faz | campos |
+|---|---|---|
+| `rajada` | vários tiros seguidos, mirando no tanque | `tiros`, `intervalo` (s), `imprecisao` (graus), `preparo` (s), `arma` (padrão: a do canhão), `som` |
+| `bomba_gigante` | lança bomba(s) alto, em arco. Antes da queda aparece um **círculo vermelho pulsando** no chão, do tamanho da explosão | `arma`, `quantidade`, `espalhamento` (m entre bombas), `anguloLancamento`, `preparo`, `previsao` (0 = mira onde o tanque está, 1 = onde ele vai estar), `escalaRaio`, `aviso: { antecedencia, cor, som }` |
+| `invocar` | chama ajudantes que caem perto do chefe | `inimigo` (id em `data/veiculos/`, precisa ter bloco `ia`), `quantidade`, `limiteVivos`, `intervalo`, `distancia`, `som` |
+
+O dano da bomba é o da arma (`data/armas/bomba-colosso.js`): o **escudo do drone** reduz como qualquer dano.
+O som do `aviso` toca quando o círculo aparece — por isso o assobio dura o mesmo que a `antecedencia`.
+Ajudantes chamados não contam no andamento da onda e caem junto quando o chefe é destruído.
+
+### Estágios
+
+`estagios` é uma lista, do maior para o menor `vidaAbaixo` (0.5 = 50% da vida). Ao passar do limite:
+aparece a `mensagem`, o chefe ganha a aura da cor `brilho`, solta fumaça e toca `sons.estagio`. Cada
+estágio pode ter `cadencia` (>1 ataca mais seguido), `dano` e `velocidade` (multiplicadores) e, se quiser,
+sua própria lista de `ataques` (senão continua com a anterior). A barra de vida mostra uma marca em cada
+limite.
+
+### Exemplo 5 — Um segundo chefe: "Ouriço"
+
+Este exemplo foi testado de verdade no navegador (apareceu na onda 5, atacou com rajada e invocar, entrou
+no estágio 2 aos 40% com a mensagem dele) e depois desfeito — ele não está no jogo.
+
+**1.** Crie `data/chefes/ourico.js`:
+
+```js
+// Chefão de exemplo do guia (docs/COMO-PERSONALIZAR.md): pequeno, rápido, sem bomba.
+export default {
+  id: 'ourico',
+  nome: 'OURIÇO',
+  vida: 2500, pontos: 800, pontosBonus: 1200, duracaoDerrota: 1.5,
+  sons: { entrada: 'chefe_entrada', estagio: 'chefe_estagio', destruido: 'chefe_derrotado' },
+  chassi: { largura: 5, altura: 1.6, chanfro: 0.6, densidade: 1.4, atrito: 0.6, amortecimentoGiro: 2,
+    centroMassa: { x: 0, y: -0.4 }, estabilidade: { anguloMaximo: 30, giroVolta: 25 } },
+  torre: { x: 0, y: 1, raio: 0.9 },
+  rodas: { raio: 0.6, posicoesX: [-1.8, 0, 1.8], alturaY: -1, densidade: 1.5, atrito: 1, suspensaoHz: 4, amortecimento: 0.8 },
+  motor: { velocidade: 7, torque: 80 },
+  canhao: { arma: 'canhao-inimigo', anguloMin: -5, anguloMax: 175, anguloInicial: 20, velocidadeGiro: 120,
+    comprimento: 2, espessura: 0.35, multiplicadorDano: 1 },
+  desvirar: { anguloLimite: 75, tempoConfirmar: 1, tempoSegurar: 1, tempoAutomatico: 2, penalidadeVida: 0, alturaReposicao: 2 },
+  explosaoMorte: { particulas: 60, cores: ['#fff1a8', '#ffb347', '#6b4f2a'], tamanho: 0.5, tremor: 0.8 },
+  aparencia: { corChassi: '#8a6a3c', corBorda: '#2e2212', corTorre: '#a07c48', corCano: '#3a2c18',
+    corRodas: '#d8c49a', corEsteira: '#2a2014', corDetalhe: '#5e4626',
+    formas: [
+      { tipo: 'poligono', pontos: [-2, 0.8, -1.6, 1.6, -1.2, 0.8], cor: '#3a2c18' },
+      { tipo: 'poligono', pontos: [-0.6, 0.8, -0.2, 1.7, 0.2, 0.8], cor: '#3a2c18' },
+      { tipo: 'poligono', pontos: [0.8, 0.8, 1.2, 1.6, 1.6, 0.8], cor: '#3a2c18' }
+    ] },
+  comportamento: { primeiroAtaque: 2, pausaEntreAtaques: 1.2 },
+  movimento: { distanciaPreferida: 16, tolerancia: 3, recuar: true, velocidadeTravado: 0.3, tempoTravado: 2, tempoDestravar: 1 },
+  entrada: { distancia: 35, alturaQueda: 2, tempoCamera: 1.5 },
+  ataques: [
+    { tipo: 'rajada', peso: 2, recarga: 3, tiros: 3, intervalo: 0.3, imprecisao: 4 },
+    { tipo: 'invocar', peso: 1, recarga: 12, inimigo: 'besouro', quantidade: 1, limiteVivos: 1, intervalo: 0.5 }
+  ],
+  estagios: [
+    { vidaAbaixo: 0.4, mensagem: 'O OURIÇO ESTÁ BRAVO!', brilho: '#ffb347', cadencia: 1.5, velocidade: 1.3 }
+  ]
+};
+```
+
+**2.** Registre em `data/index.js`:
+
+```js
+import ourico from './chefes/ourico.js';
+// ...
+export const chefes = porId([colosso, ourico]);
+```
+
+**3.** Coloque numa onda em `data/modos/ondas.js`: `{ chefe: 'ourico' }`. Uma onda de chefe tem só o chefe;
+`multiplicadorVida` e `multiplicadorDano` também valem para ele.
+
+Se algo estiver errado (tipo de ataque que não existe, arma ou inimigo com id errado, estágios fora de
+ordem, som que não existe), a tela de erro diz o arquivo e o campo.
+
+**Modo sem fim** (`modoSemFim: true`): depois da última onda da lista, o jogo repete a última onda **sem**
+chefe, cada vez mais forte, e o chefe volta a cada `chefeACada` ondas extras (0 = não volta).
 
 ---
 

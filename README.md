@@ -15,10 +15,21 @@ A partida começa numa tela com dois espaços: **Jogador 1 — Tanque** e **Joga
 
 - O **primeiro controle que apertar A** vira o Jogador 1. O espaço do Jogador 2 mostra "Aperte A para
   entrar" até **outro** controle apertar A.
+- Quem entrou pode **apertar B para sair** e liberar o espaço. O outro jogador continua onde está (se o
+  Jogador 1 sair, o Jogador 2 **não** vira Jogador 1: o espaço 1 fica livre até alguém apertar A).
 - O **Jogador 1 aperta Menu** para começar, com ou sem Jogador 2. Sem Jogador 2, o drone joga sozinho.
-- No teclado: **Enter** entra como Jogador 1, **U** entra como Jogador 2, **Esc** (ou P) começa.
+- No teclado: **Enter** entra como Jogador 1, **U** entra como Jogador 2, **Backspace** / **O** saem
+  (Jogador 1 / 2), **Esc** (ou P) começa.
 - "Jogar de novo" (depois da vitória ou do fim de jogo) e "Voltar ao lobby" (menu de pausa) voltam a esta
   tela com os jogadores já escolhidos: basta o Jogador 1 apertar Menu de novo.
+
+## O chefão: Colosso
+
+A **onda 5** é só o chefão **Colosso**, um tanque gigante. Antes dela aparece "Prepare-se: CHEFÃO!".
+Ele ataca com **rajadas** de tiros, **bombas gigantes** (um círculo vermelho pulsando mostra no chão onde a
+bomba vai cair — saia dele ou use o escudo do drone) e chama **besouros** para ajudar. Com metade da vida
+ele fica **furioso**: mais rápido e com bombas maiores e mais frequentes. A barra de vida dele fica no topo,
+com uma marca nos 50%. Destruído, vale um bônus de pontos e a vitória.
 
 ## Controles
 
@@ -72,7 +83,7 @@ src/engine/             MOTOR: laço, física (Planck.js), câmera, entrada, ter
                         Sem números de balanceamento e sem conteúdo.
 src/game/               lógica de partida: estados, ondas, IA, HUD, validação das fichas
 data/                   FICHAS: todo o conteúdo e todos os números de balanceamento
-  veiculos/ suportes/ armas/ mapas/ modos/
+  veiculos/ chefes/ suportes/ armas/ mapas/ modos/
   index.js              registro central + escolha de tanque/drone/mapa/modo da partida
   controles.js          botão/tecla de cada ação
   ajustes.js            câmera, desempenho, passo de física, interface (HUD)
