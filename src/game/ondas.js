@@ -5,20 +5,30 @@ export class ControleOndas {
   constructor(modo, textos) {
     this.modo = modo;
     this.textos = textos;
-    this.numero = 0;
-    this.fila = [];
-    this.estado = 'pausa';
+    this.numero = 0;              // onda atual (0 = ainda não começou)
+    this.totalOndas = modo.ondas.length;
+    this.fila = [];               // inimigos que ainda vão surgir nesta onda
+    this.totalNaOnda = 0;
+    this.derrotados = 0;
+    this.estado = 'pausa';        // 'pausa' (entre ondas) | 'ativa' | 'fim'
     this.timer = modo.pausaInicial;
+    this.ultimaConcluida = 0;     // número da última onda vencida (para o aviso)
+    this.bonusUltima = 0;
     this.multVida = 1;
     this.multDano = 1;
   }
 
+  // Passou da lista de ondas no modo sem fim?
+  get semFimAtivo() { return this.modo.modoSemFim && this.numero > this.totalOndas; }
+  get restantes() { return Math.max(0, this.totalNaOnda - this.derrotados); }
+
+  inimigoDerrotado() { if (this.estado === 'ativa') this.derrotados++; }
+
   iniciarProxima(partida) {
     const m = this.modo;
     this.numero++;
-    const total = m.ondas.length;
-    const def = m.ondas[Math.min(this.numero, total) - 1];
-    const repeticoes = Math.max(0, this.numero - total);
+    const def = m.ondas[Math.min(this.numero, this.totalOndas) - 1];
+    const repeticoes = Math.max(0, this.numero - this.totalOndas);
     const cr = m.crescimentoPorRepeticao || { vida: 0, dano: 0 };
     this.multVida = (def.multiplicadorVida || 1) * (1 + repeticoes * cr.vida);
     this.multDano = (def.multiplicadorDano || 1) * (1 + repeticoes * cr.dano);
@@ -29,6 +39,8 @@ export class ControleOndas {
       const j = (Math.random() * (i + 1)) | 0;
       const t = this.fila[i]; this.fila[i] = this.fila[j]; this.fila[j] = t;
     }
+    this.totalNaOnda = this.fila.length;
+    this.derrotados = 0;
     this.estado = 'ativa';
     this.timer = 0.5;
     partida.mensagem(formatar(this.textos.onda, { n: this.numero }));
@@ -50,8 +62,9 @@ export class ControleOndas {
     if (this.fila.length === 0 && vivos === 0) {
       const bonus = m.bonusPorOnda * this.numero;
       partida.pontos += bonus;
-      partida.mensagem(formatar(this.textos.ondaConcluida, { n: bonus }));
-      if (this.numero >= m.ondas.length && m.aoTerminar === 'vitoria') {
+      this.ultimaConcluida = this.numero;
+      this.bonusUltima = bonus;
+      if (this.numero >= this.totalOndas && !m.modoSemFim) {
         this.estado = 'fim';
         partida.vencer();
         return;

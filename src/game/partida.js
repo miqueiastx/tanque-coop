@@ -37,7 +37,7 @@ export class Partida {
     const lim = fichas.ajustes.limites;
     this.particulas = new Particulas(lim.particulas, lim.aneis);
     this.projeteis = new Projeteis(lim.projeteis);
-    this.hud = new Hud(fichas.textos, fichas.controles);
+    this.hud = new Hud(fichas.textos, fichas.controles, fichas.ajustes.hud);
     this.impactar = (arma, x, y, eq, mult, alvo) => this.explodir(arma, x, y, eq, mult, alvo);
 
     this.estado = 'inicio';
@@ -272,6 +272,7 @@ export class Partida {
       const e = this.inimigos[i];
       if (e.vivo) continue;
       this.pontos += e.ficha.pontos || 0;
+      this.ondas.inimigoDerrotado();
       this.removerVeiculo(e);
       this.inimigos.splice(i, 1);
     }
@@ -330,9 +331,8 @@ export class Partida {
     for (let i = 0; i < this.veiculos.length; i++) {
       const v = this.veiculos[i];
       if (!v.chassi || Math.abs(v.x - cam.x) > limite) continue;
-      v.desenhar(ctx, this.tempo);
+      v.desenhar(ctx, this.tempo, this.hud.cores.dano);
       if (v === this.tanque) v.desenharLinhaMira(ctx, this.mapa.gravidade);
-      if (v.equipe === EQUIPE_INIMIGA) v.desenharBarraVida(ctx, this.hud.cores.fundoBarra, this.hud.cores.vidaInimigo);
     }
     this.drone.desenhar(ctx, this.tempo);
     if (this.estado !== 'inicio' && this.tanque.vivo) this.drone.desenharReticula(ctx);

@@ -33,5 +33,35 @@ export default {
     aneis: 16               // ondas de choque das explosões
   },
 
-  vibracao: true            // vibrar o controle (se o navegador permitir)
+  vibracao: true,           // vibrar o controle (se o navegador permitir)
+
+  // Interface (HUD). Tamanhos em pixels da tela 1920x1080.
+  hud: {
+    vidaBaixa: 0.3,         // abaixo desta fração da vida: barra vermelha + borda vermelha pulsando
+    vinheta: {
+      cor: 'rgba(255, 20, 20, 0.9)', // cor da borda vermelha
+      intensidade: 0.7,     // 0 = desliga, 1 = forte
+      pulsosPorSegundo: 1.2
+    },
+    barraTanque: { largura: 190, altura: 20, acima: 95 },  // barra flutuando sobre o tanque
+    barraInimigo: { largura: 100, altura: 11, acima: 70 }, // só aparece depois do inimigo levar dano
+    painelDrone: { largura: 170, alturaEnergia: 14, raioIcone: 25, abaixo: 45 }, // energia e A/B/X sob o drone
+    cores: {
+      texto: '#ffffff',
+      contorno: '#13202b',
+      fundoBarra: 'rgba(0,0,0,0.6)',
+      vida: '#5ee36a',
+      vidaBaixa: '#ff5a4f',
+      vidaInimigo: '#ff6b5e',
+      energia: '#4fd2ff',
+      progressoOnda: '#ffb347',
+      destaque: '#ffe066',
+      vitoria: '#7cff8a',
+      derrota: '#ff7b6b',
+      dano: '#ff3b30',          // piscada do veículo ao levar dano
+      fundoIcone: 'rgba(0,0,0,0.6)',
+      recarga: 'rgba(0,0,0,0.6)',
+      cobertura: '#08121a'      // fundo escurecido das telas de pausa/fim
+    }
+  }
 };

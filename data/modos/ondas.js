@@ -27,10 +27,10 @@ export default {
     { inimigos: [{ tipo: 'rinoceronte', quantidade: 3 }, { tipo: 'besouro', quantidade: 3 }], multiplicadorVida: 1.2 }
   ],
 
-  // O que acontece depois da última onda da lista:
-  //   'repetir' -> repete a última onda para sempre, cada vez mais forte
-  //   'vitoria' -> mostra a tela de vitória
-  aoTerminar: 'repetir',
-  // Quanto os inimigos ficam mais fortes a cada repetição (0.15 = +15%).
+  // Depois da última onda da lista:
+  //   false -> VITÓRIA! (fim da partida)
+  //   true  -> "modo sem fim": repete a última onda para sempre, cada vez mais forte
+  modoSemFim: false,
+  // No modo sem fim: quanto os inimigos ficam mais fortes a cada repetição (0.15 = +15%).
   crescimentoPorRepeticao: { vida: 0.15, dano: 0.1 }
 };

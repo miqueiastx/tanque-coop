@@ -25,6 +25,7 @@ export class Veiculo {
     this.progressoDesvirar = 0; // 0..1 enquanto o jogador segura o botão de desvirar
     this.piscar = 0;
     this.danoRecente = 0;   // usado pela IA do drone
+    this.tomouDano = false; // já levou algum dano (mostra a barra de vida do inimigo)
     this.multDano = 1;      // multiplicador extra (ondas mais fortes)
     this.dados = {};        // espaço livre para a lógica de jogo (IA etc.)
 
@@ -152,7 +153,8 @@ export class Veiculo {
     const real = d * multiplicador(this, 'danoRecebidoMult');
     this.vida -= real;
     this.danoRecente += real;
-    this.piscar = 0.12;
+    this.tomouDano = true;
+    this.piscar = 0.15;
     if (this.vida <= 0) { this.vida = 0; this.vivo = false; }
     return real;
   }
@@ -230,7 +232,8 @@ export class Veiculo {
   }
 
   // Desenho em coordenadas de mundo. "tempo" anima os efeitos.
-  desenhar(ctx, tempo) {
+  // corDano: cor da piscada rápida ao levar dano.
+  desenhar(ctx, tempo, corDano) {
     const ap = this.ficha.aparencia;
     const r = this.ficha.rodas;
     const k = this.ficha.canhao;
@@ -284,12 +287,12 @@ export class Veiculo {
       ctx.fillRect(0, -k.espessura * 1.6, k.comprimento + 0.15, k.espessura * 3.2);
       ctx.globalAlpha = 1;
     }
-    ctx.fillStyle = branco ? '#ffffff' : (turbo ? turbo.cor : ap.corCano);
+    ctx.fillStyle = branco ? corDano : (turbo ? turbo.cor : ap.corCano);
     ctx.fillRect(0, -k.espessura / 2, k.comprimento, k.espessura);
     ctx.restore();
 
     // Torre (cúpula)
-    ctx.fillStyle = branco ? '#ffffff' : ap.corTorre;
+    ctx.fillStyle = branco ? corDano : ap.corTorre;
     ctx.strokeStyle = ap.corBorda;
     ctx.lineWidth = 0.08;
     ctx.beginPath();
@@ -304,7 +307,7 @@ export class Veiculo {
     ctx.moveTo(p[0], p[1]);
     for (let i = 2; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1]);
     ctx.closePath();
-    ctx.fillStyle = branco ? '#ffffff' : ap.corChassi;
+    ctx.fillStyle = branco ? corDano : ap.corChassi;
     ctx.fill();
     ctx.stroke();
     // faixa de detalhe
@@ -353,12 +356,4 @@ export class Veiculo {
     return null;
   }
 
-  // Barrinha de vida acima do veículo (coordenadas de mundo).
-  desenharBarraVida(ctx, corFundo, corVida) {
-    const w = this.hw * 2, y = this.y + this.hh + this.ficha.torre.raio + 0.9;
-    ctx.fillStyle = corFundo;
-    ctx.fillRect(this.x - w / 2 - 0.05, y - 0.05, w + 0.1, 0.3);
-    ctx.fillStyle = corVida;
-    ctx.fillRect(this.x - w / 2, y, w * (this.vida / this.vidaMax), 0.2);
-  }
 }
