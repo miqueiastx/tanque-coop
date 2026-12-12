@@ -1,0 +1,41 @@
+// ============================================================================
+// FICHA DE TORRE — "Torre Metralhadora" (leve)
+// ----------------------------------------------------------------------------
+// Torre = inimigo PARADO, preso no chão. As fases dizem onde cada torre fica
+// (data/fases/, lista "torres"). Ela só acorda quando o tanque entra no alcance;
+// aí gira o cano e atira em rajadas. O tanque pode passar direto por ela (não
+// é obrigatório destruir), mas ela continua atirando enquanto ele estiver perto.
+// Distâncias em metros, tempos em segundos, ângulos em graus.
+// ============================================================================
+export default {
+  id: 'torre-metralhadora',
+  nome: 'Torre Metralhadora',
+  vida: 140,
+  pontos: 150,             // pontos por destruir
+  moedas: 6,               // moedas por destruir
+  arma: 'metralhadora-torre', // ficha de data/armas/
+  alcance: 30,             // só acorda com o tanque até esta distância
+
+  mira: {
+    velocidadeGiro: 120,   // graus por segundo que o cano gira
+    imprecisao: 5,         // erro de mira em graus (mais = erra mais)
+    anguloMin: 5,          // limites do cano (0 = para a direita, 90 = para cima, 180 = para a esquerda)
+    anguloMax: 175,
+    tempoAtivar: 0.8,      // segundos entre acordar e o primeiro tiro (tempo para o jogador reagir)
+    toleranciaTiro: 8      // só atira com o cano a menos disto (graus) da mira certa
+  },
+  // Rajada: "tiros" seguidos (no ritmo do intervaloTiro da arma), depois "pausa".
+  rajada: { tiros: 5, pausa: 1.6 },
+
+  // Tamanho: largura/altura do corpo, cabeça (raio), cano, quanto fica enterrado no chão.
+  corpo: { largura: 1.6, altura: 2.6, raioCabeca: 0.65, comprimentoCano: 1.4, espessuraCano: 0.16, canos: 2, enterrar: 0.4 },
+
+  // Sons (ids de data/audio/efeitos.js): ativar = quando acorda; destruido = explosão final.
+  sons: { ativar: 'torre_alerta', destruido: 'explosao_inimigo' },
+  explosaoMorte: { particulas: 26, cores: ['#ffd166', '#ff7b39', '#6b6b6b'], tamanho: 0.32, tremor: 0.35 },
+
+  aparencia: {
+    corBase: '#7d7466', corCorpo: '#8f8a7a', corCabeca: '#a39d8a', corCano: '#3a3a3a',
+    corBorda: '#2e2b25', corFaixa: '#f2c14b', corLuz: '#ff3b30'
+  }
+};
