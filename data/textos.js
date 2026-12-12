@@ -6,6 +6,7 @@ export default {
   subtitulo: 'Tanque + Drone contra as ondas',
   aperteComecar: 'Aperte A para começar',
   tecladoComecar: '(no teclado: Enter)',
+  ajudaTeclado: 'Teclado — J1: A/D anda, setas miram, Espaço atira, R desvira  •  J2: I/J/K/L mira, U atira, 1/2/3 habilidades  •  Esc pausa  •  F tela cheia',
   controlesDetectados: 'Controles detectados: {n}',
   nenhumControle: 'Nenhum controle detectado — aperte qualquer botão do controle',
   jogador1: 'Jogador 1: Tanque (controle 1)',

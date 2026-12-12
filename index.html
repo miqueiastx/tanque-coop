@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Tanque Coop</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  canvas { display: block; background: #000; touch-action: none; }
+  #telaCheia {
+    position: fixed; top: 10px; right: 10px; z-index: 2;
+    font: bold 18px "Segoe UI", Arial, sans-serif; padding: 8px 14px;
+    background: rgba(0,0,0,0.45); color: #fff; border: 2px solid rgba(255,255,255,0.5);
+    border-radius: 8px; opacity: 0.55; cursor: pointer;
+  }
+  #telaCheia:hover, #telaCheia:focus { opacity: 1; }
+  #erros {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; display: none;
+    background: rgba(120,0,0,0.9); color: #fff; font: 22px "Segoe UI", Arial, sans-serif;
+    padding: 12px 20px; white-space: pre-wrap; max-height: 40vh; overflow: auto;
+  }
+</style>
+</head>
+<body>
+<canvas id="jogo"></canvas>
+<button id="telaCheia" type="button">Tela cheia</button>
+<div id="erros"></div>
+<noscript><p style="color:#fff;font:32px sans-serif">Este jogo precisa de JavaScript.</p></noscript>
+<script>
+  // Mostra erros na própria tela (no Xbox não há console para ver).
+  (function () {
+    var caixa = document.getElementById('erros');
+    function mostrar(msg) { caixa.style.display = 'block'; caixa.textContent += msg + '\n'; }
+    window.addEventListener('error', function (e) { mostrar('Erro: ' + e.message + (e.filename ? ' (' + e.filename + ':' + e.lineno + ')' : '')); });
+    window.addEventListener('unhandledrejection', function (e) { mostrar('Erro: ' + (e.reason && e.reason.message || e.reason)); });
+  })();
+</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

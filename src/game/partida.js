@@ -1,0 +1,310 @@
+// ============================================================================
+// PARTIDA — junta motor + fichas: estados (início, jogando, pausa, fim),
+// controle dos dois jogadores, tiros, explosões, pontos e ondas.
+// ============================================================================
+import { criarMundo, criarChao } from '../engine/fisica.js';
+import { gerarTerreno } from '../engine/terreno.js';
+import { Camera } from '../engine/camera.js';
+import { Cenario } from '../engine/cenario.js';
+import { Particulas } from '../engine/particulas.js';
+import { Projeteis } from '../engine/projeteis.js';
+import { Veiculo } from '../engine/veiculo.js';
+import { Suporte } from '../engine/suporte.js';
+import { aplicarModificador, multiplicador } from '../engine/modificadores.js';
+import { grausParaRad, aleatorioEntre } from '../engine/matematica.js';
+import { ControleOndas } from './ondas.js';
+import { controlarInimigo, controlarDroneAutomatico } from './ia.js';
+import { Hud } from './hud.js';
+
+export const EQUIPE_JOGADOR = 0;
+export const EQUIPE_INIMIGA = 1;
+const tmp = { x: 0, y: 0 };
+
+export class Partida {
+  constructor(fichas, tela, entrada) {
+    this.f = fichas;
+    this.tela = tela;
+    this.entrada = entrada;
+    const sel = fichas.partida;
+    this.mapa = fichas.mapas[sel.mapa];
+    this.modo = fichas.modos[sel.modo];
+    this.fichaTanque = fichas.veiculos[sel.tanque];
+    this.fichaDrone = fichas.suportes[sel.drone];
+
+    this.terreno = gerarTerreno(this.mapa);
+    this.cenario = new Cenario(this.mapa, this.terreno, tela);
+    this.camera = new Camera(fichas.ajustes.camera, tela.W, tela.H);
+    const lim = fichas.ajustes.limites;
+    this.particulas = new Particulas(lim.particulas, lim.aneis);
+    this.projeteis = new Projeteis(lim.projeteis);
+    this.hud = new Hud(fichas.textos, fichas.controles);
+    this.impactar = (arma, x, y, eq, mult, alvo) => this.explodir(arma, x, y, eq, mult, alvo);
+
+    this.estado = 'inicio';
+    this.tempo = 0;
+    this.droneManual = false;
+    this.montar();
+  }
+
+  // (Re)cria o mundo físico e as entidades para uma partida nova.
+  montar() {
+    this.mundo = criarMundo(this.mapa.gravidade);
+    criarChao(this.mundo, this.terreno, this.mapa.atritoChao);
+    const x = this.mapa.posicaoInicial;
+    const ft = this.fichaTanque;
+    this.tanque = new Veiculo(this.mundo, ft, this.f.armas[ft.canhao.arma], x,
+      this.alturaMaxima(x, ft.chassi.largura / 2), 1, EQUIPE_JOGADOR);
+    this.veiculos = [this.tanque];
+    this.inimigos = [];
+    this.drone = new Suporte(this.fichaDrone, this.f.armas[this.fichaDrone.arma]);
+    this.drone.posicionar(x - this.fichaDrone.seguir.distanciaAtras, this.tanque.y + this.fichaDrone.seguir.altura);
+    this.ondas = new ControleOndas(this.modo, this.f.textos);
+    this.pontos = 0;
+    this.tempoFim = 0;
+    this.focoX = x;
+    this.focoY = this.tanque.y;
+    this.particulas.limpar();
+    this.projeteis.limpar();
+    this.camera.posicionar(x, this.tanque.y);
+    this.hud.limpar();
+  }
+
+  alturaMaxima(x, meia) {
+    let h = -Infinity;
+    for (let k = -meia; k <= meia; k += 0.5) h = Math.max(h, this.terreno.alturaEm(x + k));
+    return h;
+  }
+
+  pausar() { if (this.estado === 'jogando') this.estado = 'pausa'; }
+
+  atualizar(dt) {
+    const ent = this.entrada;
+    ent.atualizar(dt);
+    this.tempo += dt;
+    this.droneManual = ent.numControles >= 2 || ent.tecladoJogador2Ativo;
+    if (ent.alguemApertou('telaCheia')) this.tela.alternarTelaCheia();
+
+    switch (this.estado) {
+      case 'inicio':
+        this.simular(dt, false);
+        if (ent.alguemApertou('confirmar')) this.estado = 'jogando';
+        break;
+      case 'jogando':
+        if (ent.alguemApertou('pausa')) { this.estado = 'pausa'; break; }
+        this.simular(dt, true);
+        break;
+      case 'pausa':
+        if (ent.alguemApertou('pausa')) this.estado = 'jogando';
+        break;
+      case 'fim':
+      case 'vitoria':
+        this.tempoFim += dt;
+        this.simular(dt, false);
+        if (this.tempoFim > 1.2 && ent.alguemApertou('confirmar')) {
+          this.montar();
+          this.estado = 'jogando';
+        }
+        break;
+    }
+  }
+
+  simular(dt, controlar) {
+    const t = this.tanque, d = this.drone;
+    const g = this.mapa.gravidade;
+    const j1 = this.entrada.jogador(0), j2 = this.entrada.jogador(1);
+    const jogando = controlar && t.vivo;
+
+    if (t.vivo) {
+      if (jogando) {
+        t.acelerar(j1.mover);
+        t.mirarPara(j1.miraX, j1.miraY);
+        if (j1.seg.atirar) this.atirarVeiculo(t);
+        if (j1.apertou.desvirar && t.podeDesvirar) {
+          t.desvirar(this.alturaMaxima(t.x, t.hw));
+          this.particulas.anel(t.x, t.y, t.hw + 1, '#ffffff');
+        }
+      } else {
+        t.acelerar(0);
+      }
+      t.atualizar(dt, this.fichaDrone.iaAutomatica.janelaDano);
+      this.focoX = t.x;
+      this.focoY = t.y;
+    }
+
+    if (jogando) {
+      if (this.droneManual) {
+        d.mirarPara(j2.miraLivreX, j2.miraLivreY);
+        if (j2.seg.atirar) this.atirarDrone();
+        for (let i = 0; i < d.nomesHabilidades.length; i++) {
+          const nome = d.nomesHabilidades[i];
+          if (j2.apertou[nome]) this.usarHabilidade(nome);
+        }
+      } else {
+        controlarDroneAutomatico(d, t, this.inimigos, g, this);
+      }
+    }
+    for (let i = 0; i < this.inimigos.length; i++) {
+      const e = this.inimigos[i];
+      if (!e.vivo) continue;
+      if (jogando) controlarInimigo(e, t, dt, g, this); else e.acelerar(0);
+      e.atualizar(dt, 0);
+    }
+    d.seguir(this.focoX, this.focoY, t.direcao, this.terreno, dt);
+    d.atualizar(dt);
+
+    const p = this.f.ajustes.fisica;
+    this.mundo.step(dt, p.iteracoesVelocidade, p.iteracoesPosicao);
+    this.projeteis.atualizar(dt, g, this.terreno, this.veiculos, this.impactar);
+    this.verificarMortes();
+    if (jogando) this.ondas.atualizar(dt, this);
+    this.particulas.atualizar(dt);
+    this.camera.seguir(this.focoX, this.focoY, t.vivo ? t.vx : 0, dt);
+    this.hud.atualizar(dt);
+  }
+
+  // ---------------------------------------------------------------- combate
+  atirarVeiculo(v) {
+    if (!v.pronto()) return;
+    const a = v.arma;
+    v.pontaCano(tmp);
+    const ang = v.anguloMundoCano() + grausParaRad(aleatorioEntre(-a.dispersao, a.dispersao));
+    const mult = (v.ficha.canhao.multiplicadorDano || 1) * v.multDano * multiplicador(v, 'danoCausadoMult');
+    this.projeteis.disparar(a, tmp.x, tmp.y, Math.cos(ang) * a.velocidade, Math.sin(ang) * a.velocidade, v.equipe, mult);
+    v.registrarTiro();
+    if (a.recuo) v.aplicarImpulso(-Math.cos(ang) * a.recuo, -Math.sin(ang) * a.recuo);
+    this.efeitoDisparo(tmp.x, tmp.y, ang, a);
+    if (v === this.tanque) this.entrada.vibrar(0, a.disparo.vibracao, 120);
+  }
+
+  atirarDrone() {
+    const d = this.drone;
+    if (!d.pronto()) return;
+    const a = d.arma;
+    d.pontaArma(tmp);
+    const ang = d.angulo + grausParaRad(aleatorioEntre(-a.dispersao, a.dispersao));
+    this.projeteis.disparar(a, tmp.x, tmp.y, Math.cos(ang) * a.velocidade, Math.sin(ang) * a.velocidade, EQUIPE_JOGADOR, 1);
+    d.registrarTiro();
+    this.efeitoDisparo(tmp.x, tmp.y, ang, a);
+    if (a.disparo.vibracao) this.entrada.vibrar(1, a.disparo.vibracao, 60);
+  }
+
+  efeitoDisparo(x, y, ang, arma) {
+    const c = Math.cos(ang), s = Math.sin(ang);
+    for (let k = 0; k < arma.disparo.particulas; k++) {
+      const v = 4 + Math.random() * 6;
+      this.particulas.emitir(x, y, c * v + (Math.random() - 0.5) * 3, s * v + (Math.random() - 0.5) * 3,
+        0.15 + Math.random() * 0.15, arma.projetil.raio * 1.5, arma.disparo.cor, 0);
+    }
+  }
+
+  usarHabilidade(nome) {
+    const def = this.drone.usar(nome);
+    if (!def || !this.tanque.vivo) return;
+    aplicarModificador(this.tanque, def);
+    const cor = def.visual ? def.visual.cor : '#ffffff';
+    this.particulas.anel(this.tanque.x, this.tanque.y, this.tanque.hw + 1.5, cor);
+    this.particulas.anel(this.drone.x, this.drone.y, 1.5, cor);
+    this.entrada.vibrar(1, 0.3, 100);
+  }
+
+  explodir(arma, x, y, equipe, mult, alvoDireto) {
+    const ex = arma.explosao;
+    this.particulas.explosao(x, y, ex, arma.raioExplosao);
+    if (ex.tremor) this.camera.tremer(ex.tremor);
+    const R = arma.raioExplosao;
+    for (let i = 0; i < this.veiculos.length; i++) {
+      const v = this.veiculos[i];
+      if (!v.vivo) continue;
+      const dx = v.x - x, dy = v.y - y;
+      const dist = Math.hypot(dx, dy);
+      let frac = 0;
+      if (v === alvoDireto) frac = 1;
+      else {
+        const borda = Math.max(0, dist - v.hw * 0.5);
+        if (borda < R) frac = 1 - borda / R;
+      }
+      if (frac <= 0) continue;
+      if (arma.impulso) {
+        const n = dist > 0.01 ? dist : 1;
+        v.aplicarImpulso(dx / n * arma.impulso * frac, (dy / n + 0.5) * arma.impulso * frac);
+      }
+      if (v.equipe !== equipe) {
+        const real = v.receberDano(arma.dano * mult * frac);
+        if (v === this.tanque && real > 0 && ex.vibracao) this.entrada.vibrar(0, ex.vibracao, 200);
+      }
+    }
+  }
+
+  verificarMortes() {
+    for (let i = this.inimigos.length - 1; i >= 0; i--) {
+      const e = this.inimigos[i];
+      if (e.vivo) continue;
+      this.pontos += e.ficha.pontos || 0;
+      this.removerVeiculo(e);
+      this.inimigos.splice(i, 1);
+    }
+    const t = this.tanque;
+    if (!t.vivo && t.chassi) {
+      this.removerVeiculo(t);
+      this.estado = 'fim';
+      this.tempoFim = 0;
+      this.entrada.vibrar(0, 1, 500);
+      this.entrada.vibrar(1, 1, 500);
+    }
+  }
+
+  removerVeiculo(v) {
+    const ex = v.ficha.explosaoMorte;
+    this.particulas.explosao(v.x, v.y, ex, v.hw * 2);
+    this.camera.tremer(ex.tremor);
+    v.destruir();
+    const i = this.veiculos.indexOf(v);
+    if (i >= 0) this.veiculos.splice(i, 1);
+  }
+
+  // ------------------------------------------------------- usado pelas ondas
+  inimigosVivos() { return this.inimigos.length; }
+
+  surgirInimigo(tipo, multVida, multDano) {
+    const ficha = this.f.veiculos[tipo];
+    const m = this.modo;
+    const borda = this.mapa.terreno.paredeBorda + ficha.chassi.largura + 2;
+    let dir = -1;
+    let x = this.focoX + m.distanciaSurgimento + Math.random() * m.variacaoSurgimento;
+    if (x > this.terreno.comprimento - borda) {
+      // perto do fim do mapa: surge atrás do jogador
+      x = Math.max(borda, this.focoX - m.distanciaSurgimento - Math.random() * m.variacaoSurgimento);
+      dir = 1;
+    }
+    const e = new Veiculo(this.mundo, ficha, this.f.armas[ficha.canhao.arma], x,
+      this.alturaMaxima(x, ficha.chassi.largura / 2), dir, EQUIPE_INIMIGA);
+    e.vidaMax = e.vida = ficha.vida * multVida;
+    e.multDano = multDano;
+    this.inimigos.push(e);
+    this.veiculos.push(e);
+  }
+
+  mensagem(texto) { this.hud.mensagem(texto); }
+  vencer() { this.estado = 'vitoria'; this.tempoFim = 0; }
+
+  // ---------------------------------------------------------------- desenho
+  desenhar() {
+    const ctx = this.tela.ctx;
+    const cam = this.camera;
+    this.cenario.desenharFundo(ctx, cam);
+    cam.aplicar(ctx, this.tela.escala);
+    this.cenario.desenharChao(ctx, cam);
+    const limite = cam.meiaLargura + 6;
+    for (let i = 0; i < this.veiculos.length; i++) {
+      const v = this.veiculos[i];
+      if (!v.chassi || Math.abs(v.x - cam.x) > limite) continue;
+      v.desenhar(ctx, this.tempo);
+      if (v.equipe === EQUIPE_INIMIGA) v.desenharBarraVida(ctx, this.hud.cores.fundoBarra, this.hud.cores.vidaInimigo);
+    }
+    this.drone.desenhar(ctx, this.tempo);
+    this.projeteis.desenhar(ctx);
+    this.particulas.desenhar(ctx);
+    this.tela.modoTela();
+    this.hud.desenhar(ctx, this);
+  }
+}
