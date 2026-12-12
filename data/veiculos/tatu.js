@@ -80,6 +80,41 @@ export default {
     multiplicadorDano: 1   // multiplica o dano da arma só neste veículo
   },
 
+  // Habilidades do Jogador 1, em 3 encaixes (botões em data/controles.js):
+  //   lb e rb   -> recarga por tempo (segundos)
+  //   especial  -> enche com o dano que os jogadores causam (Y; fica pronto quando
+  //                a carga chega ao valor "carga")
+  // Cada uma usa um TIPO do motor:
+  //   missil_teleguiado: arma, alcance (m), cone (graus para cada lado do cano),
+  //                      curvaMaxima (graus/s que o míssil consegue virar), som
+  //   impulso:           duracao (s), aceleracao (m/s² extra na direção do casco),
+  //                      giroMaximo (graus/s: limita o giro durante o impulso, para
+  //                      não capotar), rastro (cor), som
+  //   apoio_aereo:       aeronave que cruza a tela atirando mísseis guiados.
+  //                      duracao (s), altura (m acima do tanque), arma, misseis,
+  //                      inicioDisparo/fimDisparo (fração do voo em que atira),
+  //                      anguloSaida (graus abaixo da horizontal), curvaMaxima,
+  //                      som (chegada), somRotor + intervaloRotor, somSaida,
+  //                      aparencia (cores, tamanho, opacidade)
+  // Carga do especial: pesoTanque / pesoDrone = carga por ponto de dano causado
+  // pelo tanque / pelo drone; somPronto = som quando enche.
+  habilidades: {
+    lb: { nome: 'Míssil', tipo: 'missil_teleguiado', recarga: 6, arma: 'missil-tatu',
+      alcance: 45, cone: 35, curvaMaxima: 140, som: 'missil_lancamento' },
+    rb: { nome: 'Nitro', tipo: 'impulso', recarga: 8, duracao: 0.9, aceleracao: 18,  // 30 já capota (medido)
+      giroMaximo: 60, rastro: '#7fd3ff', som: 'nitro' },
+    especial: {
+      nome: 'Apoio aéreo', tipo: 'apoio_aereo',
+      carga: 7000, pesoTanque: 1, pesoDrone: 1, somPronto: 'especial_pronto',
+      duracao: 5, altura: 7.5, arma: 'missil-helicoptero', misseis: 10,
+      inicioDisparo: 0.25, fimDisparo: 0.7, anguloSaida: 35, curvaMaxima: 220,
+      som: 'helicoptero_chegada', somRotor: 'helicoptero_rotor', intervaloRotor: 0.4,
+      somSaida: 'helicoptero_saida',
+      aparencia: { tamanho: 1.1, opacidade: 0.8, corCorpo: '#4f6b3a', corBorda: '#1f2a17',
+        corVidro: '#9fd8ef', corFaixa: '#f2d14b', corRotor: '#e8f0e0' }
+    }
+  },
+
   // Desvirar quando capotado (segurar Y / tecla R).
   desvirar: {
     anguloLimite: 75,      // inclinação (graus) a partir da qual o tanque conta como capotado

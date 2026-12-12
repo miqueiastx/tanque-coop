@@ -24,6 +24,8 @@ import metralhadoraBeijaFlor from './armas/metralhadora-beija-flor.js';
 import canhaoInimigo from './armas/canhao-inimigo.js';
 import canhaoColosso from './armas/canhao-colosso.js';
 import bombaColosso from './armas/bomba-colosso.js';
+import missilTatu from './armas/missil-tatu.js';
+import missilHelicoptero from './armas/missil-helicoptero.js';
 
 // --- Mapas ---
 import camposOndulados from './mapas/campos-ondulados.js';
@@ -51,7 +53,8 @@ function porId(lista) {
 export const veiculos = porId([tatu, besouro, rinoceronte]);
 export const chefes = porId([colosso]);
 export const suportes = porId([beijaFlor]);
-export const armas = porId([canhaoTatu, metralhadoraBeijaFlor, canhaoInimigo, canhaoColosso, bombaColosso]);
+export const armas = porId([canhaoTatu, metralhadoraBeijaFlor, canhaoInimigo, canhaoColosso, bombaColosso,
+  missilTatu, missilHelicoptero]);
 export const mapas = porId([camposOndulados]);
 export const modos = porId([ondas]);
 
