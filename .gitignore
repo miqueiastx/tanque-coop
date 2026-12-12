@@ -1,0 +1,5 @@
+# Arquivos do sistema/editores
+.DS_Store
+Thumbs.db
+.vscode/
+*.log

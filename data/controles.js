@@ -1,0 +1,66 @@
+// ============================================================================
+// CONTROLES — quais botões e teclas disparam cada AÇÃO do jogo.
+// ----------------------------------------------------------------------------
+// O jogo nunca lê botões diretamente: ele lê ações (atirar, escudo...).
+// Aqui é onde cada ação ganha seu botão de controle e suas teclas.
+//
+// Números dos botões no controle padrão (Xbox, "mapping: standard"):
+//   0 = A   1 = B   2 = X   3 = Y   4 = LB  5 = RB  6 = LT  7 = RT
+//   8 = View (dois quadrados)  9 = Menu (três linhas)
+//   10 = clique analógico esq.  11 = clique analógico dir.
+//   12 = direcional cima  13 = baixo  14 = esquerda  15 = direita
+// Os eixos: 0/1 = analógico esquerdo X/Y, 2/3 = analógico direito X/Y.
+// Para ver os números reais de um controle, abra teste-controle.html.
+//
+// Teclas usam o "code" do navegador: 'KeyA', 'Space', 'ArrowUp', 'Digit1'...
+// ============================================================================
+export default {
+  zonaMorta: 0.2,          // analógico abaixo disto conta como parado (0 a 1)
+  limiteGatilho: 0.3,      // quanto apertar LT/RT para contar como apertado (0 a 1)
+  velocidadeMiraTeclado: 90, // graus por segundo que a mira gira no teclado
+
+  // Botões do controle para cada ação (pode ter mais de um botão por ação).
+  botoes: {
+    atirar: [7, 5],        // RT (ou RB)
+    escudo: [0],           // A (no drone)
+    conserto: [1],         // B (no drone)
+    turbo: [2],            // X (no drone)
+    desvirar: [3],         // Y (no tanque)
+    pausa: [9],            // Menu
+    confirmar: [0],        // A (nas telas de início / fim)
+    telaCheia: [8],        // View
+    moverEsquerda: [14],   // direcional (alternativa ao analógico)
+    moverDireita: [15]
+  },
+
+  // Eixos do controle.
+  eixos: { esquerdoX: 0, esquerdoY: 1, direitoX: 2, direitoY: 3 },
+
+  // Letra mostrada na tela ao lado de cada habilidade do drone.
+  rotulos: { escudo: 'A', conserto: 'B', turbo: 'X', desvirar: 'Y' },
+  coresRotulos: { A: '#4caf50', B: '#e53935', X: '#1e88e5', Y: '#fdd835' },
+
+  // Teclado (para testar no PC).
+  teclado: {
+    jogador1: {
+      moverEsquerda: ['KeyA'], moverDireita: ['KeyD'],
+      mirarCima: ['ArrowUp'], mirarBaixo: ['ArrowDown'],
+      mirarEsquerda: ['ArrowLeft'], mirarDireita: ['ArrowRight'],
+      atirar: ['Space'], desvirar: ['KeyR']
+    },
+    jogador2: {
+      mirarCima: ['KeyI'], mirarBaixo: ['KeyK'],
+      mirarEsquerda: ['KeyJ'], mirarDireita: ['KeyL'],
+      atirar: ['KeyU'],
+      escudo: ['Digit1', 'Numpad1'], conserto: ['Digit2', 'Numpad2'], turbo: ['Digit3', 'Numpad3']
+    },
+    // Valem para os dois jogadores.
+    gerais: {
+      pausa: ['Escape', 'KeyP'], confirmar: ['Enter', 'Space'], telaCheia: ['KeyF']
+    }
+  },
+
+  // Segundos sem tocar nas teclas do Jogador 2 até o drone voltar ao automático
+  // (quando não há segundo controle).
+  tempoTecladoJogador2: 15
+};

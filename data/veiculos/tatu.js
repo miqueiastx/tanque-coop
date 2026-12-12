@@ -1,0 +1,87 @@
+// ============================================================================
+// FICHA DE VEÍCULO — "Tatu Blindado" (tanque do Jogador 1)
+// ----------------------------------------------------------------------------
+// Unidades: distâncias em METROS, tempos em SEGUNDOS, ângulos em GRAUS.
+// O motor do jogo lê esta ficha e monta o tanque sozinho. Para criar outro
+// tanque, copie este arquivo, mude o "id" e registre-o em data/index.js.
+// ============================================================================
+export default {
+  // Identificador único (minúsculas, sem espaços). Outras fichas usam este nome.
+  id: 'tatu',
+  // Nome mostrado na tela.
+  nome: 'Tatu Blindado',
+  // Pontos de vida máximos.
+  vida: 300,
+
+  // Corpo principal (a "caixa" do tanque).
+  chassi: {
+    largura: 3.4,          // comprimento do casco, da traseira à frente
+    altura: 0.9,           // altura do casco
+    chanfro: 0.35,         // tamanho do corte diagonal nos cantos de cima (0 = caixa reta)
+    densidade: 1.2,        // mais densidade = mais pesado (mais difícil de capotar, mais lento para subir)
+    atrito: 0.4,           // atrito do casco quando ele raspa no chão
+    amortecimentoGiro: 0.3 // freia o giro no ar (0 = gira livre; 2 = quase não gira)
+  },
+
+  // Torre: onde fica o pivô do canhão, medido a partir do centro do casco.
+  torre: {
+    x: -0.2,               // para frente (+) ou para trás (-)
+    y: 0.5,                // para cima
+    raio: 0.65             // tamanho da cúpula desenhada (também conta como área que leva tiro)
+  },
+
+  // Rodas (ligadas ao casco por suspensão com mola).
+  rodas: {
+    raio: 0.42,
+    posicoesX: [-1.25, 0, 1.25], // posição de cada roda ao longo do casco (pode ter 2, 3, 4...)
+    alturaY: -0.6,         // quão abaixo do centro do casco ficam as rodas
+    densidade: 1.0,
+    atrito: 0.95,          // aderência ao chão (mais = sobe morro melhor)
+    suspensaoHz: 4.5,      // dureza da mola (mais = suspensão dura)
+    amortecimento: 0.7     // 0 = pula como mola; 1 = sem quicar
+  },
+
+  // Motor (aplicado em todas as rodas).
+  motor: {
+    velocidade: 22,        // giro máximo das rodas (radianos/segundo). 22 x raio 0,42 ≈ 9 m/s
+    torque: 35             // força do motor. Torque alto faz o tanque empinar ao arrancar
+  },
+
+  // Canhão principal.
+  canhao: {
+    arma: 'canhao-tatu',   // id de uma ficha em data/armas/
+    anguloMin: -10,        // mira mais baixa (graus; 0 = reto para frente)
+    anguloMax: 80,         // mira mais alta
+    anguloInicial: 20,
+    velocidadeGiro: 140,   // graus por segundo que o canhão consegue girar
+    comprimento: 1.7,      // tamanho do cano
+    espessura: 0.22,
+    multiplicadorDano: 1   // multiplica o dano da arma só neste veículo
+  },
+
+  // Desvirar quando capotado (botão Y / tecla R).
+  desvirar: {
+    tempoParado: 3,        // segundos capotado e parado até poder desvirar
+    penalidadeVida: 20,    // vida perdida ao desvirar
+    alturaReposicao: 2     // altura acima do chão onde o tanque reaparece
+  },
+
+  // Explosão quando o veículo é destruído.
+  explosaoMorte: {
+    particulas: 40,
+    cores: ['#ffd166', '#ff7b39', '#7a7a7a', '#3d3d3d'],
+    tamanho: 0.4,
+    tremor: 0.7
+  },
+
+  // Cores do desenho (formato CSS: '#rrggbb').
+  aparencia: {
+    corChassi: '#5b8c3a',
+    corBorda: '#2f4d1d',
+    corTorre: '#6fa347',
+    corCano: '#3b4a2c',
+    corRodas: '#c9c2a8',
+    corEsteira: '#2b2b2b',
+    corDetalhe: '#f2d14b'
+  }
+};
