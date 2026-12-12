@@ -1,0 +1,33 @@
+// ============================================================================
+// FICHA DE FASE — Fase 2: "Cânion Dourado" (deserto)
+// Campos explicados em data/fases/fase-1.js.
+// Mais inimigos, mais torres (com mais torres pesadas) e a Fortaleza no fim.
+// ============================================================================
+export default {
+  id: 'fase-2',
+  nome: 'Cânion Dourado',
+  descricao: 'Areia, cânions e uma fortaleza que não se move.',
+  mapa: 'canion-dourado',
+  modo: 'ondas',
+
+  ondas: [
+    { inimigos: [{ tipo: 'besouro', quantidade: 3 }] },
+    { inimigos: [{ tipo: 'besouro', quantidade: 4 }, { tipo: 'rinoceronte', quantidade: 1 }] },
+    { inimigos: [{ tipo: 'besouro', quantidade: 3 }, { tipo: 'rinoceronte', quantidade: 2 }], multiplicadorVida: 1.1 },
+    { inimigos: [{ tipo: 'besouro', quantidade: 5 }, { tipo: 'rinoceronte', quantidade: 2 }], multiplicadorVida: 1.1 },
+    { inimigos: [{ tipo: 'besouro', quantidade: 4 }, { tipo: 'rinoceronte', quantidade: 3 }], multiplicadorVida: 1.15 },
+    { inimigos: [{ tipo: 'besouro', quantidade: 6 }, { tipo: 'rinoceronte', quantidade: 3 }], multiplicadorVida: 1.15, multiplicadorDano: 1.1 },
+    { chefe: 'fortaleza' }
+  ],
+
+  torres: [
+    { tipo: 'torre-metralhadora', x: 70 },
+    { tipo: 'torre-canhao', x: 140 },
+    { tipo: 'torre-metralhadora', x: 205 },
+    { tipo: 'torre-canhao', x: 270 },
+    { tipo: 'torre-metralhadora', x: 335 },
+    { tipo: 'torre-canhao', x: 400 }
+  ],
+
+  recompensa: { moedas: 100 }
+};

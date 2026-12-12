@@ -5,7 +5,9 @@
 // Ataques reutilizáveis (ficha: lista "ataques", cada um com tipo, peso, recarga):
 //   rajada        -> N tiros seguidos com intervalo e imprecisão
 //   bomba_gigante -> projétil em arco alto; aviso no chão antes do impacto
-//   invocar       -> chama inimigos de uma ficha, com limite de vivos
+//   invocar       -> chama inimigos de uma ficha (veículo ou torre), com limite de vivos
+// Movimento (ficha: "movimento"): anda até a distância preferida; com fixo: true
+// fica parado onde caiu (ex.: bunker).
 // Estágios por vida (ficha: "estagios"): multiplicadores e/ou outra lista de ataques.
 //
 // O jogo entrega um objeto "acoes" com o que o chefe pode fazer no mundo:
@@ -96,6 +98,7 @@ export class Chefe extends Veiculo {
   // Aproxima até a distância preferida e mantém. Se travar, dá ré um pouco.
   mover(dt, alvo) {
     const m = this.ficha.movimento;
+    if (m.fixo) { this.acelerar(0); return; }
     const dx = alvo.x - this.x;
     const dist = Math.abs(dx);
     let dir = 0;
@@ -177,7 +180,8 @@ export class Chefe extends Veiculo {
       const quantas = def.quantidade || 1;
       if (at.t >= at.proximo) {
         if (this.invocadosVivos < def.limiteVivos && at.feitos < quantas) {
-          const x = this.x + Math.sign(alvo.x - this.x || -1) * (this.hw + (def.distancia || 3));
+          // espacamento: distância extra entre um invocado e o próximo do mesmo ataque
+          const x = this.x + Math.sign(alvo.x - this.x || -1) * (this.hw + (def.distancia || 3) + at.feitos * (def.espacamento || 0));
           const v = acoes.invocar(def.inimigo, x, this);
           if (v) this.invocados.push(v);
           acoes.som(def.som, x);

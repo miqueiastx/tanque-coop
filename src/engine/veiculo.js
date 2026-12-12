@@ -296,19 +296,20 @@ export class Veiculo {
     const branco = this.piscar > 0;
 
     // Esteira: linha grossa passando pelos centros das rodas.
+    // (aparencia.semRodas: true esconde esteira e rodas, ex.: um bunker)
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.strokeStyle = ap.corEsteira;
     ctx.lineWidth = r.raio * 2 + 0.12;
     ctx.beginPath();
-    for (let i = 0; i < this.rodas.length; i++) {
+    for (let i = 0; i < this.rodas.length && !ap.semRodas; i++) {
       const p = this.rodas[i].getPosition();
       if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
     }
     ctx.stroke();
 
     // Rodas com raio para ver o giro.
-    for (let i = 0; i < this.rodas.length; i++) {
+    for (let i = 0; i < this.rodas.length && !ap.semRodas; i++) {
       const p = this.rodas[i].getPosition();
       const a = this.rodas[i].getAngle();
       ctx.fillStyle = ap.corRodas;

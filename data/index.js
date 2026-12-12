@@ -14,6 +14,8 @@ import rinoceronte from './veiculos/rinoceronte.js';
 
 // --- Chefões ---
 import colosso from './chefes/colosso.js';
+import fortaleza from './chefes/fortaleza.js';
+import mamute from './chefes/mamute.js';
 
 // --- Suportes (drone) ---
 import beijaFlor from './suportes/beija-flor.js';
@@ -29,6 +31,10 @@ import missilHelicoptero from './armas/missil-helicoptero.js';
 import missilBeijaFlor from './armas/missil-beija-flor.js';
 import metralhadoraTorre from './armas/metralhadora-torre.js';
 import canhaoTorre from './armas/canhao-torre.js';
+import canhaoFortaleza from './armas/canhao-fortaleza.js';
+import morteiroFortaleza from './armas/morteiro-fortaleza.js';
+import canhaoMamute from './armas/canhao-mamute.js';
+import bombaMamute from './armas/bomba-mamute.js';
 
 // --- Torres (inimigos parados na estrada) ---
 import torreMetralhadora from './torres/torre-metralhadora.js';
@@ -36,6 +42,8 @@ import torreCanhao from './torres/torre-canhao.js';
 
 // --- Mapas ---
 import camposOndulados from './mapas/campos-ondulados.js';
+import canionDourado from './mapas/canion-dourado.js';
+import picosGelados from './mapas/picos-gelados.js';
 
 // --- Modos de jogo ---
 import ondas from './modos/ondas.js';
@@ -43,6 +51,8 @@ import semFim from './modos/sem-fim.js';
 
 // --- Fases ---
 import fase1 from './fases/fase-1.js';
+import fase2 from './fases/fase-2.js';
+import fase3 from './fases/fase-3.js';
 
 // --- Áudio (sons e música gerados por código) ---
 import efeitosAudio from './audio/efeitos.js';
@@ -62,16 +72,17 @@ function porId(lista) {
 }
 
 export const veiculos = porId([tatu, besouro, rinoceronte]);
-export const chefes = porId([colosso]);
+export const chefes = porId([colosso, fortaleza, mamute]);
 export const suportes = porId([beijaFlor]);
 export const armas = porId([canhaoTatu, metralhadoraBeijaFlor, canhaoInimigo, canhaoColosso, bombaColosso,
-  missilTatu, missilHelicoptero, missilBeijaFlor, metralhadoraTorre, canhaoTorre]);
+  missilTatu, missilHelicoptero, missilBeijaFlor, metralhadoraTorre, canhaoTorre,
+  canhaoFortaleza, morteiroFortaleza, canhaoMamute, bombaMamute]);
 export const torres = porId([torreMetralhadora, torreCanhao]);
-export const mapas = porId([camposOndulados]);
+export const mapas = porId([camposOndulados, canionDourado, picosGelados]);
 export const modos = porId([ondas, semFim]);
 
 // Fases, NA ORDEM em que liberam (concluir uma libera a próxima).
-const listaFases = [fase1];
+const listaFases = [fase1, fase2, fase3];
 export const fases = porId(listaFases);
 export const ordemFases = listaFases.map((f) => f.id);
 
