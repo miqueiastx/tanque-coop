@@ -24,11 +24,12 @@ export default {
     chanfro: 0.35,         // tamanho do corte diagonal nos cantos de cima (0 = caixa reta)
     densidade: 1.2,        // mais densidade = mais pesado (mais difícil de capotar, mais lento para subir)
     atrito: 0.4,           // atrito do casco quando ele raspa no chão
-    amortecimentoGiro: 0.8, // freia o giro no ar (0 = gira livre; 2 = quase não gira)
-    // Centro de massa (opcional), em metros a partir do centro do casco.
-    // Mais para trás (x negativo) e mais alto (y positivo) = empina mais fácil nas arrancadas
-    // e subidas. CUIDADO: é bem sensível; mudanças de 0.05 já fazem diferença.
-    centroMassa: { x: -0.25, y: 0.2 }
+    amortecimentoGiro: 0.3 // freia o giro no ar (0 = gira livre; 2 = quase não gira)
+    // Centro de massa (opcional; sem ele, fica no meio do casco), em metros a partir
+    // do centro. Mais para trás (x negativo) e mais alto (y positivo) = empina mais
+    // fácil, mas CAPOTA mais. Muito sensível: 0.05 já faz diferença. Exemplo:
+    //   centroMassa: { x: -0.25, y: 0.2 }
+    // (a v0.2 usava esse exemplo e capotava demais; foi retirado na v0.2.1)
   },
 
   // Torre: onde fica o pivô do canhão, medido a partir do centro do casco.
@@ -44,7 +45,7 @@ export default {
     posicoesX: [-1.25, 0, 1.25], // posição de cada roda ao longo do casco (pode ter 2, 3, 4...)
     alturaY: -0.6,         // quão abaixo do centro do casco ficam as rodas
     densidade: 1.0,
-    atrito: 1.2,           // aderência ao chão (mais = sobe morro melhor e empina mais)
+    atrito: 0.95,          // aderência ao chão (mais = sobe morro melhor, mas empina e capota mais)
     suspensaoHz: 4.5,      // dureza da mola (mais = suspensão dura)
     amortecimento: 0.7     // 0 = pula como mola; 1 = sem quicar
   },
