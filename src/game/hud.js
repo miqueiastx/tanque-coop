@@ -2,6 +2,9 @@
 // Coordenadas de tela lógica 1920x1080. Cores e tamanhos vêm de data/ajustes.js (bloco hud).
 import { formatar } from '../engine/matematica.js';
 
+// Opções do menu de pausa, na ordem em que aparecem.
+export const ITENS_MENU = ['continuar', 'musica', 'efeitos', 'lobby'];
+
 const FONTE = '"Segoe UI", Arial, sans-serif';
 const W = 1920, H = 1080;
 
@@ -53,7 +56,7 @@ export class Hud {
   corVida(frac) { return frac > this.cfg.vidaBaixa ? this.cores.vida : this.cores.vidaBaixa; }
 
   desenhar(ctx, p) {
-    if (p.estado === 'inicio') { this.telaInicio(ctx, p); return; }
+    if (p.estado === 'inicio') { this.telaInicio(ctx, p); this.avisoSom(ctx, p); return; }
     const t = p.tanque, d = p.drone, cam = p.camera, cfg = this.cfg;
 
     // --- Vinheta vermelha com vida baixa ---
@@ -103,9 +106,7 @@ export class Hud {
     if (p.estado === 'jogando' && p.ondas.estado === 'pausa') this.entreOndas(ctx, p);
 
     if (p.estado === 'pausa') {
-      this.cobrir(ctx, 0.55);
-      this.escrever(ctx, this.t.pausado, W / 2, H * 0.42, 150, 'center');
-      this.escrever(ctx, this.t.continuar, W / 2, H * 0.58, 60, 'center');
+      this.menuPausa(ctx, p);
     } else if (p.estado === 'fim' || p.estado === 'vitoria') {
       this.cobrir(ctx, Math.min(0.6, p.tempoFim * 0.6));
       const venceu = p.estado === 'vitoria';
@@ -119,6 +120,51 @@ export class Hud {
         ctx.globalAlpha = 1;
       }
     }
+    this.avisoSom(ctx, p);
+  }
+
+  // Aviso discreto no canto quando o navegador ainda não liberou o som.
+  avisoSom(ctx, p) {
+    if (!p.sons.somBloqueado) return;
+    ctx.globalAlpha = 0.85;
+    this.escrever(ctx, '🔇 ' + this.t.somDesativado, 40, H - 40, 30, 'left', '#ffb36b');
+    ctx.globalAlpha = 1;
+  }
+
+  // Menu de pausa: opções navegáveis pelo direcional.
+  menuPausa(ctx, p) {
+    this.cobrir(ctx, 0.6);
+    this.escrever(ctx, this.t.pausado, W / 2, H * 0.2, 130, 'center');
+    const nomes = { continuar: this.t.menuContinuar, musica: this.t.menuMusica, efeitos: this.t.menuEfeitos, lobby: this.t.menuLobby };
+    const y0 = H * 0.36, passo = 120;
+    for (let i = 0; i < ITENS_MENU.length; i++) {
+      const item = ITENS_MENU[i];
+      const sel = i === p.menu.indice;
+      const y = y0 + i * passo;
+      const cor = sel ? this.cores.destaque : this.cores.texto;
+      if (sel) {
+        ctx.fillStyle = 'rgba(255,224,102,0.14)';
+        ctx.fillRect(W / 2 - 700, y - 50, 1400, 100);
+        this.escrever(ctx, '▶', W / 2 - 660, y, 56, 'center', cor);
+      }
+      const volume = item === 'musica' || item === 'efeitos';
+      this.escrever(ctx, nomes[item], volume ? W / 2 - 600 : W / 2, y, 60, volume ? 'left' : 'center', cor);
+      if (volume) {
+        const v = p.sons.volume(item);
+        const x0 = W / 2 + 80, larg = 40, esp = 8;
+        for (let k = 0; k < 10; k++) {
+          ctx.fillStyle = k < v ? (sel ? this.cores.destaque : this.cores.energia) : 'rgba(255,255,255,0.18)';
+          ctx.fillRect(x0 + k * (larg + esp), y - 22, larg, 44);
+        }
+        const rot = v === 0 ? this.t.menuDesligado : String(v);
+        this.escrever(ctx, rot, x0 + 10 * (larg + esp) + 40, y, 48, 'left', v === 0 ? this.cores.derrota : cor);
+        if (sel) {
+          this.escrever(ctx, '◀', x0 - 40, y, 44, 'center', cor);
+          this.escrever(ctx, '▶', x0 + 10 * (larg + esp) + 4, y, 44, 'center', cor);
+        }
+      }
+    }
+    this.escrever(ctx, this.t.ajudaMenu, W / 2, H * 0.9, 32, 'center', '#cfe3ee');
   }
 
   andamentoOnda(ctx, p) {

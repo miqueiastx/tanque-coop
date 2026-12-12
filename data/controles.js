@@ -30,7 +30,9 @@ export default {
     confirmar: [0],        // A (nas telas de início / fim)
     telaCheia: [8],        // View
     moverEsquerda: [14],   // direcional (alternativa ao analógico)
-    moverDireita: [15]
+    moverDireita: [15],
+    // Menu de pausa: direcional escolhe a opção e muda o volume.
+    menuCima: [12], menuBaixo: [13], menuEsquerda: [14], menuDireita: [15]
   },
 
   // Eixos do controle.
@@ -56,7 +58,9 @@ export default {
     },
     // Valem para os dois jogadores.
     gerais: {
-      pausa: ['Escape', 'KeyP'], confirmar: ['Enter', 'Space'], telaCheia: ['KeyF']
+      pausa: ['Escape', 'KeyP'], confirmar: ['Enter', 'Space'], telaCheia: ['KeyF'],
+      menuCima: ['ArrowUp', 'KeyW'], menuBaixo: ['ArrowDown', 'KeyS'],
+      menuEsquerda: ['ArrowLeft'], menuDireita: ['ArrowRight']
     }
   },
 

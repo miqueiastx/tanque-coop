@@ -1,0 +1,121 @@
+// ============================================================================
+// SONS DO JOGO — liga o motor de áudio às fichas e ao que acontece na partida:
+// volumes do jogador (salvos no navegador), liberação do som por gesto,
+// efeitos com posição, motor contínuo do tanque e nível da música.
+// ============================================================================
+import { criarMixer } from '../engine/audio/mixer.js';
+import { criarEfeitos } from '../engine/audio/efeitos.js';
+import { criarMusica } from '../engine/audio/musica.js';
+
+const CHAVE = 'tanqueCoop.volumes';
+
+// Substituto silencioso (testes e partidas sem áudio).
+export const sonsMudos = {
+  tocar() {}, interface() {}, motor() {}, nivelMusica() {}, definirOuvinte() {}, liberar() {},
+  volume() { return 0; }, mudarVolume() {}, alternarMudo() {}, get somBloqueado() { return false; }
+};
+
+function lerVolumes(padrao) {
+  const v = { musica: padrao.musica, efeitos: padrao.efeitos };
+  try {
+    const s = JSON.parse(window.localStorage.getItem(CHAVE) || 'null');
+    for (const k of ['musica', 'efeitos']) {
+      if (s && Number.isInteger(s[k]) && s[k] >= 0 && s[k] <= 10) v[k] = s[k];
+    }
+  } catch (e) { /* sem localStorage ou valor estragado: usa os padrões da ficha */ }
+  return v;
+}
+
+function salvarVolumes(v) {
+  try { window.localStorage.setItem(CHAVE, JSON.stringify(v)); } catch (e) { /* navegador não deixou salvar */ }
+}
+
+// audio = fichas.audio. opcoes.contexto/offline/relogio/semRelogio/nivelInicial: para medições offline.
+export function criarSons(audio, opcoes = {}) {
+  const cfg = audio.volumes;
+  const mixer = criarMixer(cfg, opcoes);
+  let efeitos = null, musica = null, motor = null, idMotor = null;
+  const vol = lerVolumes(cfg);
+  const antesDoMudo = { musica: vol.musica || cfg.musica, efeitos: vol.efeitos || cfg.efeitos };
+  let ouvinteX = 0, meiaLargura = 0;
+  let nivelPedido = opcoes.nivelInicial || 'calmo';
+
+  const ganho = (v) => Math.pow(v / 10, cfg.curvaVolume);
+
+  function aplicarVolumes() {
+    mixer.definirVolume('musica', ganho(vol.musica));
+    mixer.definirVolume('efeitos', ganho(vol.efeitos));
+  }
+
+  // Quando o navegador libera o som: prepara efeitos e começa a música.
+  mixer.aoLiberar(() => {
+    if (!efeitos) {
+      efeitos = criarEfeitos(mixer, audio.efeitos, cfg);
+      if (!opcoes.semPreGerar) efeitos.preparar();
+      musica = criarMusica(mixer, audio.musica);
+      aplicarVolumes();
+      musica.definirNivel(nivelPedido);
+      musica.iniciar(opcoes.semRelogio);
+    }
+  });
+
+  // Qualquer clique, toque ou tecla tenta liberar o som.
+  if (!opcoes.contexto) {
+    const porClique = () => mixer.liberar('clique');
+    const porTecla = () => mixer.liberar('tecla');
+    window.addEventListener('pointerdown', porClique, true);
+    window.addEventListener('click', porClique, true);
+    window.addEventListener('touchend', porClique, true);
+    window.addEventListener('keydown', porTecla, true);
+  }
+
+  return {
+    mixer,
+    get efeitos() { return efeitos; },
+    get musica() { return musica; },
+    liberar: (de) => mixer.liberar(de),
+
+    // Toca o efeito "id"; com x, o som tem posição no mapa.
+    tocar(id, x) {
+      if (!efeitos || !id) return;
+      if (x === undefined) efeitos.tocar(id);
+      else efeitos.tocar(id, { x, ouvinteX, meiaLargura });
+    },
+    interface(evento) { this.tocar(cfg.sonsInterface[evento]); },
+    definirOuvinte(x, meia) { ouvinteX = x; meiaLargura = meia; },
+
+    // Motor contínuo: id da ficha do veículo, intensidade 0..1, ligado sim/não.
+    motor(id, intensidade, ligado) {
+      if (!efeitos) return;
+      if (id !== idMotor) { motor = id ? efeitos.continuo(id) : null; idMotor = id; }
+      if (motor) motor.definir(intensidade, ligado);
+    },
+
+    nivelMusica(nome) {
+      nivelPedido = nome;
+      if (musica) musica.definirNivel(nome);
+    },
+
+    // ---- volumes (0 a 10) ----
+    volume(canal) { return vol[canal]; },
+    mudarVolume(canal, delta) {
+      const v = Math.max(0, Math.min(10, vol[canal] + delta));
+      if (v === vol[canal]) return false;
+      vol[canal] = v;
+      if (v > 0) antesDoMudo[canal] = v;
+      aplicarVolumes();
+      salvarVolumes(vol);
+      return true;
+    },
+    alternarMudo(canal) {
+      vol[canal] = vol[canal] > 0 ? 0 : (antesDoMudo[canal] || cfg[canal]);
+      aplicarVolumes();
+      salvarVolumes(vol);
+    },
+
+    // Som ainda bloqueado pelo navegador (e o jogador não desligou tudo).
+    get somBloqueado() {
+      return mixer.suportado && !mixer.ativo() && (vol.musica > 0 || vol.efeitos > 0);
+    }
+  };
+}

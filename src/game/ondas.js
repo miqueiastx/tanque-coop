@@ -71,6 +71,7 @@ export class ControleOndas {
       }
       this.estado = 'pausa';
       this.timer = m.pausaEntreOndas;
+      if (partida.sons) partida.sons.interface('ondaCompleta');
     }
   }
 }

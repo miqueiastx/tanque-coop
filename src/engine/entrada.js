@@ -9,7 +9,8 @@
 // ============================================================================
 import { limitar } from './matematica.js';
 
-const ACOES = ['atirar', 'escudo', 'conserto', 'turbo', 'desvirar', 'pausa', 'confirmar', 'telaCheia'];
+const ACOES = ['atirar', 'escudo', 'conserto', 'turbo', 'desvirar', 'pausa', 'confirmar', 'telaCheia',
+  'menuCima', 'menuBaixo', 'menuEsquerda', 'menuDireita'];
 
 function novoEstado() {
   const seg = {}, apertou = {}, anterior = {};
@@ -40,6 +41,8 @@ export function criarEntrada(cfg) {
   let relogio = 0;
   let ultimoUsoJ2 = -1e9;
   let contadorTeclas = 0; // quantas teclas físicas já foram apertadas nesta página
+  let contadorBotoes = 0; // quantos botões de controle já foram apertados (qualquer botão)
+  const botoesAntes = []; // por índice de controle: quais botões estavam apertados
 
   window.addEventListener('keydown', (e) => {
     if (bloquear.has(e.code)) e.preventDefault();
@@ -102,9 +105,25 @@ export function criarEntrada(cfg) {
     }
   }
 
+  // Conta apertos novos de qualquer botão, em qualquer controle (usado para
+  // tentar liberar o som com o controle).
+  function contarBotoes() {
+    for (let i = 0; i < pads.length; i++) {
+      const p = pads[i];
+      if (!p || !p.connected) continue;
+      const antes = botoesAntes[i] || (botoesAntes[i] = []);
+      for (let b = 0; b < p.buttons.length; b++) {
+        const s = p.buttons[b].pressed;
+        if (s && !antes[b]) contadorBotoes++;
+        antes[b] = s;
+      }
+    }
+  }
+
   function atualizar(dt) {
     relogio += dt;
     atualizarOrdem();
+    contarBotoes();
     const vg = cfg.velocidadeMiraTeclado * Math.PI / 180;
 
     for (let j = 0; j < 2; j++) {
@@ -187,6 +206,7 @@ export function criarEntrada(cfg) {
     jogador: (j) => jogadores[j],
     get numControles() { return ordem.length; },
     get contadorTeclas() { return contadorTeclas; },
+    get contadorBotoes() { return contadorBotoes; },
     // Consulta direta (fora do passo do jogo), para telas que rodam antes da partida.
     contarControles() { atualizarOrdem(); return ordem.length; },
     // Verdadeiro se alguém usou as teclas do Jogador 2 recentemente.

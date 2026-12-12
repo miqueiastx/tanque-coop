@@ -14,15 +14,22 @@ import { aplicarModificador, multiplicador } from '../engine/modificadores.js';
 import { grausParaRad, aleatorioEntre, normalizarAngulo } from '../engine/matematica.js';
 import { ControleOndas } from './ondas.js';
 import { controlarInimigo, controlarDroneAutomatico, anguloBalistico } from './ia.js';
-import { Hud } from './hud.js';
+import { Hud, ITENS_MENU } from './hud.js';
+import { sonsMudos } from './sons.js';
 
 export const EQUIPE_JOGADOR = 0;
 export const EQUIPE_INIMIGA = 1;
 const tmp = { x: 0, y: 0 };
+const som = (obj, chave) => (obj && obj.sons ? obj.sons[chave] : undefined);
 
 export class Partida {
-  constructor(fichas, tela, entrada) {
+  constructor(fichas, tela, entrada, sons) {
     this.f = fichas;
+    this.sons = sons || sonsMudos;
+    this.menu = { indice: 0 };
+    this.controlesAntes = 0;
+    this.botoesAntes = 0;
+    this.modsAntes = [];
     this.tela = tela;
     this.entrada = entrada;
     const sel = fichas.partida;
@@ -75,7 +82,7 @@ export class Partida {
     return h;
   }
 
-  pausar() { if (this.estado === 'jogando') this.estado = 'pausa'; }
+  pausar() { if (this.estado === 'jogando') { this.estado = 'pausa'; this.menu.indice = 0; } }
 
   atualizar(dt) {
     const ent = this.entrada;
@@ -86,15 +93,16 @@ export class Partida {
 
     switch (this.estado) {
       case 'inicio':
+        if (ent.numControles > this.controlesAntes) this.sons.interface('entrouLobby');
         this.simular(dt, false);
-        if (ent.alguemApertou('confirmar')) this.estado = 'jogando';
+        if (ent.alguemApertou('confirmar')) { this.estado = 'jogando'; this.sons.interface('comecar'); }
         break;
       case 'jogando':
-        if (ent.alguemApertou('pausa')) { this.estado = 'pausa'; break; }
+        if (ent.alguemApertou('pausa')) { this.pausar(); this.sons.interface('menuConfirmar'); break; }
         this.simular(dt, true);
         break;
       case 'pausa':
-        if (ent.alguemApertou('pausa')) this.estado = 'jogando';
+        this.atualizarMenu();
         break;
       case 'fim':
       case 'vitoria':
@@ -103,9 +111,75 @@ export class Partida {
         if (this.tempoFim > 1.2 && ent.alguemApertou('confirmar')) {
           this.montar();
           this.estado = 'jogando';
+          this.sons.interface('comecar');
         }
         break;
     }
+    this.controlesAntes = ent.numControles;
+    this.atualizarSom();
+  }
+
+  // Menu de pausa: Continuar, volumes (0 a 10) e Voltar ao lobby.
+  atualizarMenu() {
+    const ent = this.entrada, s = this.sons, m = this.menu;
+    if (ent.alguemApertou('pausa')) { this.estado = 'jogando'; s.interface('menuConfirmar'); return; }
+    const n = ITENS_MENU.length;
+    if (ent.alguemApertou('menuCima')) { m.indice = (m.indice + n - 1) % n; s.interface('menuNavegar'); }
+    if (ent.alguemApertou('menuBaixo')) { m.indice = (m.indice + 1) % n; s.interface('menuNavegar'); }
+    const item = ITENS_MENU[m.indice];
+    if (item === 'musica' || item === 'efeitos') {
+      let d = 0;
+      if (ent.alguemApertou('menuEsquerda')) d = -1;
+      if (ent.alguemApertou('menuDireita')) d = 1;
+      if (d && s.mudarVolume(item, d)) s.interface('menuNavegar');
+    }
+    if (ent.alguemApertou('confirmar')) {
+      if (item === 'continuar') this.estado = 'jogando';
+      else if (item === 'lobby') { this.montar(); this.estado = 'inicio'; }
+      else s.alternarMudo(item);
+      s.interface('menuConfirmar');
+    }
+  }
+
+  // Nível da música para a situação atual.
+  nivelMusica() {
+    switch (this.estado) {
+      case 'inicio': return 'calmo';
+      case 'pausa': return 'pausa';
+      case 'fim': case 'vitoria': return 'fim';
+    }
+    const o = this.ondas, t = this.tanque;
+    if (o.estado !== 'ativa') return 'calmo';
+    const ultima = !this.modo.modoSemFim && o.numero >= o.totalOndas;
+    const vidaBaixa = t.vivo && t.vida / t.vidaMax < this.f.ajustes.hud.vidaBaixa;
+    return ultima || vidaBaixa ? 'tenso' : 'combate';
+  }
+
+  atualizarSom() {
+    const s = this.sons, t = this.tanque;
+    // Botão de controle apertado: tenta liberar o som (pode não contar como gesto).
+    const b = this.entrada.contadorBotoes;
+    if (b !== this.botoesAntes) { this.botoesAntes = b; s.liberar('controle'); }
+    s.definirOuvinte(this.camera.x, this.camera.meiaLargura);
+    s.nivelMusica(this.nivelMusica());
+    // Motor: acompanha a velocidade e o acelerador.
+    const ligado = t.vivo && (this.estado === 'jogando' || this.estado === 'inicio');
+    let k = 0;
+    if (t.vivo) {
+      const vmax = t.ficha.motor.velocidade * t.ficha.rodas.raio;
+      const acel = this.estado === 'jogando' ? Math.abs(this.entrada.jogador(0).mover) : 0;
+      k = Math.min(1, Math.abs(t.vx) / vmax * 0.8 + acel * 0.3);
+    }
+    s.motor(som(t.ficha, 'motor'), k, ligado);
+    // Habilidade que acabou (ex.: escudo desligando).
+    const antes = this.modsAntes;
+    for (let i = 0; i < antes.length; i++) {
+      let ainda = false;
+      for (let j = 0; j < t.mods.length; j++) if (t.mods[j].def === antes[i]) ainda = true;
+      if (!ainda && t.vivo) s.tocar(som(antes[i], 'desliga'), t.x);
+    }
+    antes.length = 0;
+    for (let j = 0; j < t.mods.length; j++) antes.push(t.mods[j].def);
   }
 
   simular(dt, controlar) {
@@ -172,6 +246,7 @@ export class Partida {
     if (!v.precisaDesvirar) return;
     if (v.progressoDesvirar >= 1 || v.tempoEsperandoDesvirar >= v.ficha.desvirar.tempoAutomatico) {
       v.desvirar(this.alturaMaxima(v.x, v.hw));
+      this.sons.tocar(som(v.ficha, 'desvirar'), v.x);
       this.particulas.anel(v.x, v.y, v.hw + 1, '#ffffff');
     }
   }
@@ -203,6 +278,7 @@ export class Partida {
     const mult = (v.ficha.canhao.multiplicadorDano || 1) * v.multDano * multiplicador(v, 'danoCausadoMult');
     this.projeteis.disparar(a, tmp.x, tmp.y, Math.cos(ang) * a.velocidade, Math.sin(ang) * a.velocidade, v.equipe, mult);
     v.registrarTiro();
+    this.sons.tocar(som(a, 'tiro'), v.x);
     if (a.recuo) v.aplicarImpulso(-Math.cos(ang) * a.recuo, -Math.sin(ang) * a.recuo);
     this.efeitoDisparo(tmp.x, tmp.y, ang, a);
     if (v === this.tanque) this.entrada.vibrar(0, a.disparo.vibracao, 120);
@@ -216,6 +292,7 @@ export class Partida {
     const ang = d.angulo + grausParaRad(aleatorioEntre(-a.dispersao, a.dispersao));
     this.projeteis.disparar(a, tmp.x, tmp.y, Math.cos(ang) * a.velocidade, Math.sin(ang) * a.velocidade, EQUIPE_JOGADOR, 1);
     d.registrarTiro();
+    this.sons.tocar(som(a, 'tiro'), d.x);
     this.efeitoDisparo(tmp.x, tmp.y, ang, a);
     if (a.disparo.vibracao) this.entrada.vibrar(1, a.disparo.vibracao, 60);
   }
@@ -233,6 +310,7 @@ export class Partida {
     const def = this.drone.usar(nome);
     if (!def || !this.tanque.vivo) return;
     aplicarModificador(this.tanque, def);
+    this.sons.tocar(som(def, 'liga'), this.tanque.x);
     const cor = def.visual ? def.visual.cor : '#ffffff';
     this.particulas.anel(this.tanque.x, this.tanque.y, this.tanque.hw + 1.5, cor);
     this.particulas.anel(this.drone.x, this.drone.y, 1.5, cor);
@@ -242,6 +320,7 @@ export class Partida {
   explodir(arma, x, y, equipe, mult, alvoDireto) {
     const ex = arma.explosao;
     this.particulas.explosao(x, y, ex, arma.raioExplosao);
+    this.sons.tocar(som(arma, 'explosao'), x);
     if (ex.tremor) this.camera.tremer(ex.tremor);
     const R = arma.raioExplosao;
     for (let i = 0; i < this.veiculos.length; i++) {
@@ -263,7 +342,10 @@ export class Partida {
       // Depois da vitória, projéteis ainda no ar não causam dano (não vira "fim de jogo").
       if (v.equipe !== equipe && this.estado !== 'vitoria') {
         const real = v.receberDano(arma.dano * mult * frac);
-        if (v === this.tanque && real > 0 && ex.vibracao) this.entrada.vibrar(0, ex.vibracao, 200);
+        if (v === this.tanque && real > 0) {
+          if (ex.vibracao) this.entrada.vibrar(0, ex.vibracao, 200);
+          this.sons.tocar(som(v.ficha, 'dano'), v.x);
+        }
       }
     }
   }
@@ -284,6 +366,7 @@ export class Partida {
       this.tempoFim = 0;
       this.entrada.vibrar(0, 1, 500);
       this.entrada.vibrar(1, 1, 500);
+      this.sons.interface('fimDeJogo');
     }
   }
 
@@ -291,6 +374,7 @@ export class Partida {
     const ex = v.ficha.explosaoMorte;
     this.particulas.explosao(v.x, v.y, ex, v.hw * 2);
     this.camera.tremer(ex.tremor);
+    this.sons.tocar(som(v.ficha, 'destruido'), v.x);
     v.destruir();
     const i = this.veiculos.indexOf(v);
     if (i >= 0) this.veiculos.splice(i, 1);
@@ -318,7 +402,7 @@ export class Partida {
   }
 
   mensagem(texto) { this.hud.mensagem(texto); }
-  vencer() { this.estado = 'vitoria'; this.tempoFim = 0; }
+  vencer() { this.estado = 'vitoria'; this.tempoFim = 0; this.sons.interface('vitoria'); }
 
   // ---------------------------------------------------------------- desenho
   desenhar() {

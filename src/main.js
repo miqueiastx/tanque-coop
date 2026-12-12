@@ -6,6 +6,7 @@ import { iniciarLoop } from './engine/loop.js';
 import { Partida } from './game/partida.js';
 import { validarFichas } from './game/validar.js';
 import { criarAtivacao } from './game/ativacao.js';
+import { criarSons } from './game/sons.js';
 
 const canvas = document.getElementById('jogo');
 const tela = criarTela(canvas, fichas.ajustes);
@@ -25,14 +26,16 @@ if (erros.length) {
   erros.slice(0, 22).forEach((e, i) => ctx.fillText('• ' + e, 60, 180 + i * 40));
 } else {
   const entrada = criarEntrada({ ...fichas.controles, vibracaoAtiva: fichas.ajustes.vibracao });
-  const partida = new Partida(fichas, tela, entrada);
+  const sons = criarSons(fichas.audio);
+  const partida = new Partida(fichas, tela, entrada, sons);
   const botao = document.getElementById('telaCheia');
   botao.textContent = fichas.textos.telaCheia;
   botao.addEventListener('click', () => { tela.alternarTelaCheia(); botao.blur(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) partida.pausar(); });
-  const ativacao = criarAtivacao(fichas.textos, entrada, partida);
+  const ativacao = criarAtivacao(fichas.textos, entrada, partida, sons);
   window.tanqueCoop = partida; // acesso para depuração no console
   window.tanqueCoopAtivacao = ativacao;
+  window.tanqueCoopSons = sons;
   const f = fichas.ajustes.fisica;
   iniciarLoop({
     passo: f.passo,
