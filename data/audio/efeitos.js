@@ -161,6 +161,83 @@ export default {
     ]
   },
 
+  // ---------------------------------------------------------------- habilidades do tanque
+  missil_lancamento: {       // míssil saindo do tanque: estalo + chiado subindo
+    volume: 0.7, prioridade: 2, intervaloMinimo: 0.1,
+    camadas: [
+      { tipo: 'ruido', volume: 0.8, ataque: 0.002, duracao: 0.18, filtro: { tipo: 'bandpass', freq: 900, freqFinal: 2400, q: 1.2 } },
+      { tipo: 'onda', onda: 'sine', freq: 140, freqFinal: 60, volume: 0.7, ataque: 0.002, duracao: 0.18 }
+    ]
+  },
+  missil_voo: {              // míssil voando: chiado contínuo que some (~1 s)
+    volume: 0.45, prioridade: 1, intervaloMinimo: 0.12, maxSimultaneos: 3,
+    variacao: { tom: 1.5, volume: 0.1 },
+    camadas: [
+      { tipo: 'ruido', volume: 0.7, ataque: 0.05, duracao: 0.9, filtro: { tipo: 'bandpass', freq: 2600, freqFinal: 1500, q: 2 } }
+    ]
+  },
+  missil_drone: {            // mísseis pequenos do drone (turbo): "fiu" curto
+    volume: 0.4, prioridade: 1, intervaloMinimo: 0.08, maxSimultaneos: 3,
+    variacao: { tom: 2, volume: 0.1 },
+    camadas: [
+      { tipo: 'ruido', volume: 0.7, ataque: 0.002, duracao: 0.22, filtro: { tipo: 'bandpass', freq: 3200, freqFinal: 1800, q: 2.5 } },
+      { tipo: 'onda', onda: 'square', freq: 900, freqFinal: 500, volume: 0.1, ataque: 0.001, duracao: 0.06 }
+    ]
+  },
+  impacto_missil: {          // míssil pequeno explodindo
+    volume: 0.5, prioridade: 1, intervaloMinimo: 0.05, maxSimultaneos: 3,
+    variacao: { tom: 2, volume: 0.12 },
+    camadas: [
+      { tipo: 'ruido', volume: 0.9, ataque: 0.002, duracao: 0.25, filtro: { tipo: 'lowpass', freq: 2200, freqFinal: 300 } },
+      { tipo: 'onda', onda: 'sine', freq: 120, freqFinal: 50, volume: 0.5, ataque: 0.002, duracao: 0.18 }
+    ]
+  },
+  nitro: {                   // nitro: rajada de ar com tom subindo
+    volume: 0.7, prioridade: 2,
+    camadas: [
+      { tipo: 'ruido', volume: 0.9, ataque: 0.01, duracao: 0.8, filtro: { tipo: 'bandpass', freq: 700, freqFinal: 2200, q: 1.5 } },
+      { tipo: 'onda', onda: 'sawtooth', freq: 90, freqFinal: 220, volume: 0.25, ataque: 0.02, duracao: 0.7, filtro: { tipo: 'lowpass', freq: 900 } }
+    ]
+  },
+  helicoptero_chegada: {     // helicóptero entrando: chiado crescendo
+    volume: 0.6, prioridade: 3,
+    camadas: [
+      { tipo: 'ruido', volume: 0.6, ataque: 0.9, duracao: 0.3, filtro: { tipo: 'lowpass', freq: 500, freqFinal: 1200 } },
+      { tipo: 'onda', onda: 'triangle', freq: 70, freqFinal: 95, volume: 0.4, ataque: 0.9, duracao: 0.3 }
+    ]
+  },
+  helicoptero_rotor: {       // pás do rotor: quatro "tuc" graves (repetido durante o voo)
+    volume: 0.5, prioridade: 2, maxSimultaneos: 1,
+    camadas: [
+      { tipo: 'ruido', volume: 0.8, ataque: 0.004, duracao: 0.06, filtro: { tipo: 'lowpass', freq: 320 } },
+      { tipo: 'ruido', volume: 0.8, atraso: 0.1, ataque: 0.004, duracao: 0.06, filtro: { tipo: 'lowpass', freq: 320 } },
+      { tipo: 'ruido', volume: 0.8, atraso: 0.2, ataque: 0.004, duracao: 0.06, filtro: { tipo: 'lowpass', freq: 320 } },
+      { tipo: 'ruido', volume: 0.8, atraso: 0.3, ataque: 0.004, duracao: 0.06, filtro: { tipo: 'lowpass', freq: 320 } }
+    ]
+  },
+  helicoptero_saida: {       // helicóptero indo embora: chiado sumindo
+    volume: 0.5, prioridade: 2,
+    camadas: [
+      { tipo: 'ruido', volume: 0.6, ataque: 0.01, duracao: 1.0, filtro: { tipo: 'lowpass', freq: 1200, freqFinal: 300 } }
+    ]
+  },
+  especial_pronto: {         // especial carregado: arpejo brilhante
+    volume: 0.6, prioridade: 3,
+    camadas: [
+      { tipo: 'onda', onda: 'triangle', freq: 784, volume: 0.5, ataque: 0.003, duracao: 0.12 },
+      { tipo: 'onda', onda: 'triangle', freq: 988, volume: 0.5, atraso: 0.08, ataque: 0.003, duracao: 0.12 },
+      { tipo: 'onda', onda: 'triangle', freq: 1175, volume: 0.5, atraso: 0.16, ataque: 0.003, duracao: 0.12 },
+      { tipo: 'onda', onda: 'square', freq: 1568, volume: 0.2, atraso: 0.24, ataque: 0.003, duracao: 0.4, filtro: { tipo: 'lowpass', freq: 4000 } }
+    ]
+  },
+  turbo_misseis: {           // turbo: drone trocando para mísseis (trava metálica + bip)
+    volume: 0.5, prioridade: 2,
+    camadas: [
+      { tipo: 'ruido', volume: 0.6, ataque: 0.002, duracao: 0.07, filtro: { tipo: 'bandpass', freq: 2500, q: 4 } },
+      { tipo: 'onda', onda: 'square', freq: 1320, volume: 0.25, atraso: 0.09, ataque: 0.002, duracao: 0.1, filtro: { tipo: 'lowpass', freq: 3500 } }
+    ]
+  },
+
   // ---------------------------------------------------------------- chefão
   chefe_entrada: {           // chefão aparecendo: buzina grave e longa, com chiado
     volume: 0.9, prioridade: 3,
