@@ -18,7 +18,7 @@ export default {
   raioExplosao: 0.6,
   impulso: 0.5,
 
-  projetil: { raio: 0.09, cor: '#ffe1a8', corRastro: '#ff9f5a' },
+  projetil: { forma: 'bala', raio: 0.09, cor: '#ffe1a8', corRastro: '#ff9f5a' },
 
   explosao: { particulas: 3, cores: ['#ffe1a8', '#ff9f5a'], tamanho: 0.12, tremor: 0, vibracao: 0.2 },
   disparo: { particulas: 2, cor: '#ffcf7a', vibracao: 0 }

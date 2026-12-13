@@ -19,7 +19,7 @@ export default {
   raioExplosao: 5,         // metros; o círculo de aviso tem este tamanho
   impulso: 45,             // empurrão físico forte
 
-  projetil: { raio: 0.55, cor: '#1c1c22', corRastro: '#ff3b30' },
+  projetil: { forma: 'bomba', raio: 0.55, cor: '#1c1c22', corRastro: '#ff3b30' },
 
   explosao: { particulas: 70, cores: ['#fff1a8', '#ffb347', '#ff5e3a', '#5a5a5a', '#2d2d2d'], tamanho: 0.6, tremor: 1, vibracao: 1 },
   disparo: { particulas: 14, cor: '#ffcf70', vibracao: 0 }

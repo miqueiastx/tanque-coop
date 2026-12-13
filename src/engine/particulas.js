@@ -27,6 +27,22 @@ function bola(cor) {
   return c;
 }
 
+// Separa as cores da ficha em quentes (fogo) e acinzentadas (fumaça). Cache por lista.
+const separadas = new WeakMap();
+function separar(cores) {
+  let r = separadas.get(cores);
+  if (!r) {
+    const quentes = [], cinzas = [];
+    for (const c of cores) {
+      const n = parseInt(c.slice(1), 16), R = n >> 16, G = (n >> 8) & 255, B = n & 255;
+      (Math.max(R, G, B) - Math.min(R, G, B) < 50 && Math.max(R, G, B) < 200 ? cinzas : quentes).push(c);
+    }
+    r = { quentes: quentes.length ? quentes : cores, cinzas: cinzas.length ? cinzas : ['#6d645d', '#544c47'] };
+    separadas.set(cores, r);
+  }
+  return r;
+}
+
 export class Particulas {
   constructor(limite, limiteAneis) {
     this.n = limite;
@@ -63,29 +79,29 @@ export class Particulas {
   // Explosão a partir de uma descrição de ficha (explosao: { particulas, tamanho, cores }):
   // clarão + bola de fogo + fumaça + faíscas. O total respeita "particulas" (+1 do clarão).
   explosao(x, y, def, raio) {
-    const cores = def.cores, n = def.particulas, r = Math.max(0.3, raio);
+    const { quentes, cinzas } = separar(def.cores), n = def.particulas, r = Math.max(0.3, raio);
     const fogo = Math.max(2, Math.round(n * 0.3));
     const fumaca = Math.max(1, Math.round(n * 0.25));
     const faiscas = Math.max(2, n - fogo - fumaca);
-    this.emitir(x, y, 0, 0, 0.13, r * 1.25 + 0.3, '#fff6c8', 0, CLARAO);
+    this.emitir(x, y, 0, 0, 0.1, r * 0.75 + 0.2, '#fff6c8', 0, CLARAO);
     for (let k = 0; k < fogo; k++) {
       const a = Math.random() * Math.PI * 2, vel = (0.5 + Math.random()) * (1 + r * 2);
       this.emitir(x + Math.cos(a) * r * 0.25, y + Math.sin(a) * r * 0.25, Math.cos(a) * vel, Math.sin(a) * vel + 1,
-        0.3 + Math.random() * 0.3, Math.max(def.tamanho * 2, r * 0.5) * (0.7 + Math.random() * 0.6),
-        cores[k % cores.length], 0, FOGO);
+        0.3 + Math.random() * 0.3, Math.max(def.tamanho * 1.5, r * 0.32) * (0.7 + Math.random() * 0.6),
+        quentes[k % quentes.length], 0, FOGO);
     }
     for (let k = 0; k < fumaca; k++) {
       const a = Math.random() * Math.PI * 2, vel = 0.5 + Math.random() * (1 + r);
       this.emitir(x + Math.cos(a) * r * 0.3, y + Math.sin(a) * r * 0.3, Math.cos(a) * vel, 0.8 + Math.random() * 1.5,
-        0.8 + Math.random() * 0.8, Math.max(def.tamanho * 2, r * 0.45) * (0.7 + Math.random() * 0.5),
-        k % 2 ? '#6d645d' : '#544c47', 1.2, FUMACA);
+        0.8 + Math.random() * 0.8, Math.max(def.tamanho * 1.5, r * 0.3) * (0.7 + Math.random() * 0.5),
+        cinzas[k % cinzas.length], 1.2, FUMACA);
     }
     for (let k = 0; k < faiscas; k++) {
       const a = Math.random() * Math.PI * 2, vel = (0.5 + Math.random()) * (5 + r * 5);
       this.emitir(x, y, Math.cos(a) * vel, Math.sin(a) * vel + 2, 0.25 + Math.random() * 0.35,
         0.05 + def.tamanho * 0.25, k % 3 ? '#ffd23f' : '#fff3b0', -12, FAISCA);
     }
-    if (raio > 0.8) this.anel(x, y, raio, cores[0]);
+    if (raio > 0.8) this.anel(x, y, raio, quentes[0]);
   }
 
   atualizar(dt) {

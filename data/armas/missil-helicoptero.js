@@ -16,7 +16,7 @@ export default {
   raioExplosao: 2.4,
   impulso: 10,
 
-  projetil: { raio: 0.14, forma: 'missil', comprimento: 0.9, cor: '#c9d4b8', corPonta: '#ffd166',
+  projetil: { raio: 0.14, forma: 'missil', comprimento: 0.9, cor: '#e8f0f6', corPonta: '#4f86b5',
     corRastro: '#f4f4f4', corChama: '#ffb347', rastro: 0.15 },
 
   explosao: { particulas: 20, cores: ['#ffe066', '#ff9f43', '#ff5e3a', '#6b6b6b'], tamanho: 0.3, tremor: 0.3, vibracao: 0 },

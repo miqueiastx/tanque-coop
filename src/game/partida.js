@@ -53,6 +53,7 @@ export class Partida {
     const lim = fichas.ajustes.limites;
     this.particulas = new Particulas(lim.particulas, lim.aneis);
     this.projeteis = new Projeteis(lim.projeteis);
+    this.projeteis.particulas = this.particulas;   // rastros de fumaça dos mísseis
     this.avisos = new AvisosSolo(lim.avisos);
     this.hud = new Hud(fichas.textos, fichas.controles, fichas.ajustes.hud, fichas.estilo);
     this.menus = new Menus();
