@@ -93,7 +93,9 @@ export { default as estilo } from './estilo.js';
 export { default as visuais } from './visuais.js';
 // Imagens processadas por ferramentas/processar_cenario.py (tamanhos e pés)
 import cenarioCampos from './cenarios/campos.js';
-export const cenarios = porId([cenarioCampos]);
+import cenarioCanion from './cenarios/canion.js';
+import cenarioNeve from './cenarios/neve.js';
+export const cenarios = porId([cenarioCampos, cenarioCanion, cenarioNeve]);
 // Tela "Escolha a fase": posições dos marcadores e ilustração
 export { default as mapaFases } from './mapa-fases.js';
 

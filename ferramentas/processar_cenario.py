@@ -3,7 +3,12 @@
 Processa as imagens de cenário (geradas pelo usuário) em arquivos prontos
 para o jogo. Reprodutível: rode de novo sempre que trocar uma imagem.
 
-    python ferramentas/processar_cenario.py
+    python ferramentas/processar_cenario.py            (todos os cenários)
+    python ferramentas/processar_cenario.py canion     (só um: campos, canion ou neve)
+
+Cada cenário tem uma pasta em imagens/cenarios/<id>/ e gera assets/cenarios/<id>/
+e data/cenarios/<id>.js. Campos tem um caminho próprio (duas imagens do meio,
+com e sem moinho); os outros seguem a receita de CENARIOS, mais abaixo.
 
 Entradas (NÃO vão para o git): imagens/cenarios/campos/ (veja imagens/LEIAME.md)
   fundo-ceu-montanhas.jpg      céu + cordilheira (camada de fundo distante)
@@ -20,6 +25,11 @@ Saídas:
   assets/cenarios/campos/objetos/<nome>.webp    um arquivo por objeto, recorte justo
   data/cenarios/campos.js                       tamanhos e "pé" de cada imagem (GERADO)
   capturas/processamento/*.png                  provas visuais (bordas e emendas)
+
+Cânion e neve (imagens/cenarios/canion/ e imagens/cenarios/neve/):
+  fundo.jpg, meio.jpg (topo em magenta), objetos-folha.jpg (fundo magenta)
+  -> assets/cenarios/<id>/fundo.webp, meio.webp, meio-alternado.webp, objetos/<nome>.webp
+  -> data/cenarios/<id>.js;  provas em capturas/processamento/<id>/
 
 Só usa Pillow (sem numpy), para não exigir mais instalações.
 """
@@ -192,7 +202,7 @@ ULTIMO_CORTE = []
 SUAVIZAR = 14         # largura (px) da mistura dos dois lados ao longo do corte
 
 
-def emendar(antes, depois):
+def emendar(antes, depois, o=None):
     """Junta o fim de `antes` ao começo de `depois`, SEM espelhar.
 
     Devolve a tira de `depois` (largura W - SOBREPOSICAO) cujo começo já traz
@@ -208,7 +218,7 @@ def emendar(antes, depois):
     antes, img = antes.convert('RGBA'), depois.convert('RGBA')
     w, h = img.size
     wa = antes.width
-    o = SOBREPOSICAO
+    o = o or SOBREPOSICAO
     A = antes.crop((wa - o, 0, wa, h))  # o que vem ANTES da emenda (fim da imagem anterior)
     B = img.crop((0, 0, o, h))          # o que vem DEPOIS (começo desta imagem)
     pa, pb = list(A.getdata()), list(B.getdata())
@@ -258,9 +268,9 @@ def emendar(antes, depois):
     return tira
 
 
-def emendavel(img):
+def emendavel(img, o=None):
     """Camada repetível sem costura: emenda a imagem consigo mesma."""
-    return emendar(img, img)
+    return emendar(img, img, o)
 
 
 def custo_corte(A, B):
@@ -295,7 +305,7 @@ LIMIAR_JUNCAO = 160
 COBERTURA_MIN = 6      # trechos ruins com menos linhas que isto são ignorados
 
 
-def cobrir_juncao(tira, corte, recortes):
+def cobrir_juncao(tira, corte, recortes, alto='arvore', baixo='arbusto'):
     h = tira.height
     ruins = [y for y, (x, c) in enumerate(corte) if c > LIMIAR_JUNCAO]
     trechos = []
@@ -311,11 +321,11 @@ def cobrir_juncao(tira, corte, recortes):
         xm = xs[len(xs) // 2]
         if y1 < h * 0.45:
             # silhueta do horizonte: árvore cuja copa cobre o trecho
-            obj = recortes['arvore']
+            obj = recortes[alto]
             alt = max(70, int((y1 - y0 + 24) / 0.62))
             base = y0 - 12 + alt
         else:
-            obj = recortes['arbusto']
+            obj = recortes[baixo]
             alt = max(40, int((y1 - y0 + 16) / 0.85))
             base = y1 + 8
         larg = max(1, int(obj.width * alt / obj.height))
@@ -324,14 +334,14 @@ def cobrir_juncao(tira, corte, recortes):
             alt = int(obj.height * larg / obj.width)
         o = obj.resize((larg, alt), Image.LANCZOS)
         tira.alpha_composite(o, (max(0, xm - larg // 2), max(0, min(h - alt, base - alt))))
-        print('  junção coberta por %s em x=%d, linhas %d-%d' % ('árvore' if y1 < h * 0.45 else 'arbusto', xm, y0, y1))
+        print('  junção coberta por %s em x=%d, linhas %d-%d' % (alto if y1 < h * 0.45 else baixo, xm, y0, y1))
 
 
-def melhor_juncao(antes, depois, folga_fim_antes, folga_ini_depois):
+def melhor_juncao(antes, depois, folga_fim_antes, folga_ini_depois, o=None):
     """Quanto cortar do fim de `antes` e do começo de `depois` para a emenda
     entre elas passar onde as duas mais se parecem (busca em escala 1/4)."""
     r = 4
-    o = SOBREPOSICAO
+    o = o or SOBREPOSICAO
     pa = antes.convert('RGBA').resize((antes.width // r, antes.height // r))
     pd = depois.convert('RGBA').resize((depois.width // r, depois.height // r))
     melhor = None
@@ -352,7 +362,7 @@ def salvar_webp(img, caminho):
     return os.path.getsize(caminho)
 
 
-def prova_borda(img, caixa, nome, ampliar=4):
+def prova_borda(img, caixa, nome, ampliar=4, pasta=None):
     """Amplia um trecho sobre fundos escuro e claro para ver franja rosa."""
     trecho = img.crop(caixa)
     w, h = trecho.size
@@ -361,11 +371,12 @@ def prova_borda(img, caixa, nome, ampliar=4):
         base = Image.new('RGBA', (w, h), fundo)
         base.alpha_composite(trecho)
         prova.paste(base.resize((w * ampliar, h * ampliar), Image.NEAREST), (k * (w * ampliar + 10), 0))
-    os.makedirs(CAPTURAS, exist_ok=True)
-    prova.save(os.path.join(CAPTURAS, nome))
+    pasta = pasta or CAPTURAS
+    os.makedirs(pasta, exist_ok=True)
+    prova.save(os.path.join(pasta, nome))
 
 
-def main():
+def main_campos():
     for f in (FUNDO, MEIO_COM, MEIO_SEM, FOLHA):
         if not os.path.exists(os.path.join(ENTRADA, f)):
             sys.exit('Falta a imagem ' + os.path.join(ENTRADA, f))
@@ -466,33 +477,265 @@ def main():
         prova.alpha_composite(alt.crop((x, 0, x + 600, alt.height)), (400, 0))
         prova.save(os.path.join(CAPTURAS, nome))
 
-    # ---- manifesto (lido pelas fichas de mapa)
-    def js(v, ind='  '):
-        if isinstance(v, dict):
-            itens = ',\n'.join('%s  %s: %s' % (ind, ("'%s'" % k) if '-' in k else k, js(x, ind + '  ')) for k, x in v.items())
-            return '{\n' + itens + '\n' + ind + '}'
-        if isinstance(v, str):
-            return "'%s'" % v
-        return repr(v)
-    caminho = os.path.join(RAIZ, 'data', 'cenarios', 'campos.js')
+    escrever_manifesto('campos', manifesto)
+
+    imprimir_relatorio('campos', relatorio)
+
+
+# ------------------------------------------------------------ manifesto e relatório
+def js(v, ind='  '):
+    if isinstance(v, dict):
+        itens = ',\n'.join('%s  %s: %s' % (ind, ("'%s'" % k) if '-' in k else k, js(x, ind + '  ')) for k, x in v.items())
+        return '{\n' + itens + '\n' + ind + '}'
+    if isinstance(v, str):
+        return "'%s'" % v
+    return repr(v)
+
+
+def escrever_manifesto(ident, manifesto, extra=None):
+    """data/cenarios/<id>.js: tamanhos e pés (lido pelas fichas de mapa)."""
+    caminho = os.path.join(RAIZ, 'data', 'cenarios', ident + '.js')
     os.makedirs(os.path.dirname(caminho), exist_ok=True)
     with open(caminho, 'w', encoding='utf-8', newline='\n') as f:
         f.write('// ============================================================================\n')
         f.write('// GERADO por ferramentas/processar_cenario.py — NÃO edite à mão (rode o script).\n')
-        f.write('// Imagens do cenário "campos": tamanho em pixels e o "pé" de cada objeto\n')
+        f.write('// Imagens do cenário "%s": tamanho em pixels e o "pé" de cada objeto\n' % ident)
         f.write('// (peX/peY de 0 a 1 dentro da imagem: o ponto que encosta no chão).\n')
         f.write('// Onde e em que tamanho cada objeto aparece fica na ficha do mapa.\n')
+        for linha in extra or []:
+            f.write('// ' + linha + '\n')
         f.write('// ============================================================================\n')
-        f.write('export default {\n  id: \'campos\',\n')
+        f.write('export default {\n  id: \'%s\',\n' % ident)
         f.write('  camadas: %s,\n' % js(manifesto['camadas'], '  '))
         f.write('  objetos: %s\n};\n' % js(manifesto['objetos'], '  '))
 
-    print('Arquivos gerados:')
+
+def imprimir_relatorio(ident, relatorio):
+    print('Arquivos gerados (%s):' % ident)
     total = 0
     for nome, tam, b in relatorio:
         total += b
-        print('  %-28s %5dx%-4d %7.1f KB' % (nome, tam[0], tam[1], b / 1024))
+        print('  %-34s %5dx%-4d %7.1f KB' % (nome, tam[0], tam[1], b / 1024))
     print('  total %.1f KB' % (total / 1024))
+
+
+# ------------------------------------------------------------ cânion e neve
+# Receita de cada cenário "padrão" (uma imagem de fundo, uma do meio, uma folha).
+#   sobreposicao: px das pontas que se sobrepõem na emenda de cada camada
+#                 (menor = a camada fica mais larga, mas a emenda tem menos espaço)
+#   alternar:     o meio tem um elemento marcante (arco, lago) que não pode
+#                 aparecer duas vezes na mesma tela. Gera também "meio-alternado":
+#                 [imagem inteira][trecho SEM o elemento, espelhado], emendados nas
+#                 duas junções. trechos = lista de (x0, x1) em px da imagem original,
+#                 juntados nessa ordem (emendados entre si) antes de espelhar.
+#   cobrir:       objetos da folha plantados onde a junção alternada ainda aparece
+#                 (alto = horizonte, baixo = chão)
+#   nomes:        objetos da folha, linha por linha, da esquerda para a direita
+#   reservados:   objetos processados mas guardados para etapas futuras (destruição)
+#   carimbos:     trechos da IMAGEM DE FUNDO cobertos por outro trecho dela mesma,
+#                 antes de emendar (ex.: os arcos pequenos ao longe viram paredão,
+#                 para o arco grande do meio ser o único da tela):
+#                 ((x0, y0, x1, y1) de onde copiar, (x, y) onde colar, px esfumados).
+#   limpar:       objetos com magenta misturado POR DENTRO (galhos com buracos):
+#                 objeto -> força. Todo pixel com mais magenta que verde perde a
+#                 cor magenta e fica transparente na proporção (excesso / força).
+CENARIOS = {
+    'canion': {
+        'fundo': 'fundo.jpg', 'meio': 'meio.jpg', 'folha': 'objetos-folha.jpg',
+        'sobreposicao': {'fundo': 200, 'meio': 240},
+        'carimbos': [
+            ((365, 388, 455, 505), (472, 388), 14),   # arco da direita <- paredão ao lado
+            ((365, 388, 455, 505), (535, 388), 26),
+            ((0, 358, 92, 478), (78, 358), 12),       # arco da esquerda <- paredão da esquerda
+        ],
+        'alternar': {'trechos': [(0, 740)], 'espelhar': True, 'folga': (60, 120)},
+        'cobrir': {'alto': 'saguaro', 'baixo': 'moita-seca'},
+        'nomes': [
+            ['casa-adobe', 'casa-adobe-destruida', 'caixa-dagua', 'saguaro'],
+            ['cacto-redondo', 'moita-seca', 'roda-carroca', 'pedra-grande', 'pedra-pequena', 'barril', 'placa'],
+        ],
+        'reservados': ['casa-adobe-destruida'],
+        'limpar': {'moita-seca': 45},
+    },
+    'neve': {
+        'fundo': 'fundo.jpg', 'meio': 'meio.jpg', 'folha': 'objetos-folha.jpg',
+        'sobreposicao': {'fundo': 200, 'meio': 200},
+        # sem o lago: fim da imagem (pinheiros da direita) + começo (pinheiros da esquerda)
+        'alternar': {'trechos': [(1020, 1344), (0, 410)], 'espelhar': True, 'folga': (40, 40)},
+        'cobrir': {'alto': 'pinheiro-grande', 'baixo': 'pedra-pequena'},
+        'nomes': [
+            ['cabana', 'cabana-destruida', 'pinheiro-grande', 'pinheiro-pequeno'],
+            ['boneco-neve', 'cristal-gelo', 'pedra-grande', 'pedra-pequena'],
+            ['treno', 'cerca'],
+        ],
+        'reservados': ['cabana-destruida'],
+    },
+}
+
+
+def clonar(img, origem, destino, suave):
+    """Carimbo: copia o retângulo "origem" (x0, y0, x1, y1) para "destino" (x, y),
+    com as laterais e a base esfumadas em "suave" px (o topo fica nítido, para o
+    contorno de cima das rochas continuar marcado)."""
+    x0, y0, x1, y1 = origem
+    w, h = x1 - x0, y1 - y0
+    mascara = Image.new('L', (w, h), 0)
+    mascara.putdata([int(255 * max(0.0, min(1.0, (x + 1) / suave, (w - x) / suave, (h - y) / suave)))
+                     for y in range(h) for x in range(w)])
+    img.paste(img.crop(origem), destino, mascara)
+
+
+def limpar_magenta_interno(obj, forca):
+    px = list(obj.getdata())
+    novo = []
+    for r, g, b, a in px:
+        ex = min(r, b) - g
+        if ex > 0 and a:
+            a = int(a * max(0.0, 1 - ex / forca))
+            r, b = r - ex, b - ex
+        novo.append((r, g, b, a))
+    obj.putdata(novo)
+    return obj
+
+
+def prova_emenda(tira, x, caminho, fundo=None):
+    """Fim da tira antes de x + começo a partir de x (a emenda fica no meio da prova)."""
+    w = tira.width
+    prova = Image.new('RGBA', (1000, tira.height), fundo or (0, 0, 0, 255))
+    a = (x - 400) % w
+    trecho = tira.crop((a, 0, a + 400, tira.height)) if a + 400 <= w else None
+    if trecho is None:   # passa da ponta: junta o fim e o começo
+        trecho = Image.new('RGBA', (400, tira.height))
+        trecho.paste(tira.crop((a, 0, w, tira.height)), (0, 0))
+        trecho.paste(tira.crop((0, 0, 400 - (w - a), tira.height)), (w - a, 0))
+    prova.alpha_composite(trecho.convert('RGBA'), (0, 0))
+    prova.alpha_composite(tira.crop((x, 0, x + 600, tira.height)).convert('RGBA'), (400, 0))
+    prova.save(caminho)
+
+
+def processar_padrao(ident, cfg):
+    entrada = os.path.join(RAIZ, 'imagens', 'cenarios', ident)
+    saida = os.path.join(RAIZ, 'assets', 'cenarios', ident)
+    provas = os.path.join(CAPTURAS, ident)
+    os.makedirs(provas, exist_ok=True)
+    for k in ('fundo', 'meio', 'folha'):
+        if not os.path.exists(os.path.join(entrada, cfg[k])):
+            sys.exit('Falta a imagem ' + os.path.join(entrada, cfg[k]))
+    url = 'assets/cenarios/%s/' % ident
+    relatorio = []
+    manifesto = {'camadas': {}, 'objetos': {}}
+    sob = cfg['sobreposicao']
+
+    # ---- camada distante (sem recorte)
+    fundo = Image.open(os.path.join(entrada, cfg['fundo'])).convert('RGB')
+    if cfg.get('carimbos'):
+        antes = fundo.crop((0, 330, 700, 520))
+        for origem, destino, suave in cfg['carimbos']:
+            clonar(fundo, origem, destino, suave)
+        prova = Image.new('RGB', (700, 390), (255, 255, 255))
+        prova.paste(antes, (0, 0))
+        prova.paste(fundo.crop((0, 330, 700, 520)), (0, 200))
+        prova.save(os.path.join(provas, 'fundo-carimbos-antes-depois.png'))
+    tira = emendavel(fundo, sob['fundo']).convert('RGB')
+    t = salvar_webp(tira, os.path.join(saida, 'fundo.webp'))
+    manifesto['camadas']['fundo'] = {'arquivo': url + 'fundo.webp', 'largura': tira.width, 'altura': tira.height}
+    relatorio.append(('fundo.webp', tira.size, t))
+    prova_emenda(tira.convert('RGBA'), 0, os.path.join(provas, 'emenda-fundo.png'))
+
+    # ---- camada do meio (recorte do magenta, topo vazio cortado)
+    meio = recortar_magenta(Image.open(os.path.join(entrada, cfg['meio'])))
+    cx = caixa_alfa(meio)
+    meio = meio.crop((0, cx[1], meio.width, meio.height))
+    tira = emendavel(meio, sob['meio'])
+    t = salvar_webp(tira, os.path.join(saida, 'meio.webp'))
+    manifesto['camadas']['meio'] = {'arquivo': url + 'meio.webp', 'largura': tira.width, 'altura': tira.height}
+    relatorio.append(('meio.webp', tira.size, t))
+    prova_emenda(tira, 0, os.path.join(provas, 'emenda-meio.png'), (90, 160, 230, 255))
+    prova_borda(tira, (tira.width // 2 - 70, 0, tira.width // 2 + 70, 80), 'borda-meio.png', pasta=provas)
+
+    # ---- folha de objetos
+    folha = recortar_magenta(Image.open(os.path.join(entrada, cfg['folha'])))
+    alfa = folha.getchannel('A')
+    caixa_total = caixa_alfa(folha)
+    linhas = segmentos(perfil_linhas(alfa, caixa_total), 20, 40)
+    nomes_linhas = cfg['nomes']
+    if len(linhas) != len(nomes_linhas):
+        sys.exit('%s: esperava %d linhas de objetos, achei %d' % (ident, len(nomes_linhas), len(linhas)))
+    recortes = {}
+    for li, (ly0, ly1) in enumerate(linhas):
+        faixa = (caixa_total[0], caixa_total[1] + ly0, caixa_total[2], caixa_total[1] + ly1)
+        cols = segmentos(perfil_colunas(alfa, faixa), 12, 60)
+        nomes = nomes_linhas[li]
+        if len(cols) != len(nomes):
+            sys.exit('%s, linha %d: esperava %d objetos, achei %d' % (ident, li + 1, len(nomes), len(cols)))
+        for (c0, c1), nome in zip(cols, nomes):
+            reg = (faixa[0] + c0, faixa[1], faixa[0] + c1, faixa[3])
+            obj = folha.crop(reg)
+            obj = obj.crop(caixa_alfa(obj))
+            if nome in cfg.get('limpar', {}):
+                obj = limpar_magenta_interno(obj, cfg['limpar'][nome])
+            pex, pey = pe_do_objeto(obj)
+            recortes[nome] = obj
+            t = salvar_webp(obj, os.path.join(saida, 'objetos', nome + '.webp'))
+            manifesto['objetos'][nome] = {'arquivo': url + 'objetos/%s.webp' % nome,
+                                          'largura': obj.width, 'altura': obj.height, 'peX': pex, 'peY': pey}
+            relatorio.append(('objetos/%s.webp' % nome, obj.size, t))
+            obj.save(os.path.join(provas, 'objeto-%s.png' % nome))
+            bw, bh = min(70, obj.width), min(50, obj.height)
+            prova_borda(obj, (obj.width // 2 - bw // 2, 0, obj.width // 2 + bw // 2, bh), 'borda-%s.png' % nome, pasta=provas)
+
+    # ---- meio alternado: [inteira][trecho sem o elemento marcante]
+    alt_cfg = cfg.get('alternar')
+    if alt_cfg:
+        o = sob['meio']
+        partes = [meio.crop((x0, 0, x1, meio.height)) for x0, x1 in alt_cfg['trechos']]
+        sem = partes[0]
+        for parte in partes[1:]:
+            # emendar(a, b) devolve b com o começo já misturado ao fim de a
+            sem_sem_fim = sem.crop((0, 0, sem.width - 120, sem.height))
+            junto = Image.new('RGBA', (sem_sem_fim.width + parte.width, sem.height))
+            junto.paste(sem_sem_fim, (0, 0))
+            junto.paste(emendar(sem, parte, 120).crop((0, 0, parte.width - 120, sem.height)), (sem_sem_fim.width, 0))
+            sem = junto.crop((0, 0, sem_sem_fim.width + parte.width - 120, sem.height))
+        if alt_cfg.get('espelhar'):
+            sem = sem.transpose(Image.FLIP_LEFT_RIGHT)
+        folga_ini, folga_fim = alt_cfg.get('folga', (0, 0))
+        fim_com, ini_sem = melhor_juncao(meio, sem, folga_fim, folga_ini, o)
+        fim_sem, ini_com = melhor_juncao(sem, meio, folga_fim, folga_ini, o)
+        print('%s: junções corta %d/%d e %d/%d px' % (ident, fim_com, ini_sem, fim_sem, ini_com))
+        com_c = meio.crop((ini_com, 0, meio.width - fim_com, meio.height))
+        sem_c = sem.crop((ini_sem, 0, sem.width - fim_sem, sem.height))
+        cob = cfg['cobrir']
+        com_apos_sem = emendar(sem_c, com_c, o)
+        cobrir_juncao(com_apos_sem, list(ULTIMO_CORTE), recortes, cob['alto'], cob['baixo'])
+        sem_apos_com = emendar(com_c, sem_c, o)
+        cobrir_juncao(sem_apos_com, list(ULTIMO_CORTE), recortes, cob['alto'], cob['baixo'])
+        alt = Image.new('RGBA', (com_apos_sem.width + sem_apos_com.width, meio.height))
+        alt.paste(com_apos_sem, (0, 0))
+        alt.paste(sem_apos_com, (com_apos_sem.width, 0))
+        t = salvar_webp(alt, os.path.join(saida, 'meio-alternado.webp'))
+        manifesto['camadas']['meio-alternado'] = {'arquivo': url + 'meio-alternado.webp',
+                                                  'largura': alt.width, 'altura': alt.height}
+        relatorio.append(('meio-alternado.webp', alt.size, t))
+        prova_emenda(alt, 0, os.path.join(provas, 'emenda-alternada-1.png'), (90, 160, 230, 255))
+        prova_emenda(alt, com_apos_sem.width, os.path.join(provas, 'emenda-alternada-2.png'), (90, 160, 230, 255))
+
+    extra = []
+    if cfg.get('reservados'):
+        extra.append('Reservados para a etapa de destruição (ainda sem uso): ' + ', '.join(cfg['reservados']) + '.')
+    escrever_manifesto(ident, manifesto, extra)
+    imprimir_relatorio(ident, relatorio)
+
+
+def main():
+    pedidos = sys.argv[1:] or ['campos'] + list(CENARIOS)
+    for ident in pedidos:
+        if ident == 'campos':
+            main_campos()
+        elif ident in CENARIOS:
+            processar_padrao(ident, CENARIOS[ident])
+        else:
+            sys.exit('Cenário desconhecido: %s (use campos, %s)' % (ident, ', '.join(CENARIOS)))
 
 
 if __name__ == '__main__':
