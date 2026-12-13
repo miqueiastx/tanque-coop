@@ -90,12 +90,20 @@ export default {
     janelaDano: 2          // ...dentro destes segundos
   },
 
+  // Desenho em partes (src/engine/arte-aereos.js): corpo arredondado azul-claro
+  // e branco, olho-câmera ciano que segue a mira, dois rotores com marcas de
+  // giro, canhãozinho embaixo e esquis. Inclina na direção em que se move.
   aparencia: {
-    tamanho: 0.7,          // raio do corpo
-    corCorpo: '#3fa7d6',
-    corBorda: '#1d5878',
-    corHelice: '#e8f6ff',
-    corOlho: '#ffe066',
-    corArma: '#28323a'
+    tamanho: 0.7,          // raio do corpo (metros)
+    corCorpo: '#7fb3dd',   // azul-claro (traseira e tampa)
+    corClaro: '#e8f0f6',   // branco (frente)
+    corEscuro: '#4f86b5',  // sombra do azul
+    corOlho: '#5ff3ff',    // lente da câmera
+    corHelice: '#e8f0f6',
+    corArma: '#5a6570',
+    corMetal: '#8d99a6',   // braços, cubos dos rotores, esquis
+    corDetalhe: '#f2a33b', // marquinhas laranja
+    inclinacaoMaxima: 22,  // graus de inclinação ao andar de lado
+    inclinacaoPorVelocidade: 2.5  // graus por m/s
   }
 };

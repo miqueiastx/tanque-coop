@@ -4,6 +4,7 @@
 // Tudo vem da ficha (data/suportes/).
 // ============================================================================
 import { grausParaRad, girarPara, suavizar, normalizarAngulo } from './matematica.js';
+import { ArteDrone } from './arte-aereos.js';
 
 export class Suporte {
   constructor(ficha, arma) {
@@ -18,6 +19,7 @@ export class Suporte {
     this.recargas = {};
     for (const n of this.nomesHabilidades) this.recargas[n] = 0;
     this.usouAgora = 0; // animação ao usar habilidade
+    this.arte = new ArteDrone(ficha); // desenho (inclinação, olho, rotores)
   }
 
   posicionar(x, y) { this.x = x; this.y = y; }
@@ -66,6 +68,7 @@ export class Suporte {
     this.recarga -= dt;
     for (const n of this.nomesHabilidades) if (this.recargas[n] > 0) this.recargas[n] -= dt;
     if (this.usouAgora > 0) this.usouAgora -= dt;
+    this.arte.atualizar(this, dt);
   }
 
   podeUsar(nome) {
@@ -112,43 +115,9 @@ export class Suporte {
   }
 
   desenhar(ctx, tempo) {
-    const ap = this.ficha.aparencia;
-    const t = ap.tamanho;
+    // Desenho em partes (src/engine/arte-aereos.js); balança de leve no ar.
     const y = this.y + Math.sin(tempo * 2.2) * this.ficha.seguir.oscilacao;
-    const x = this.x;
-
-    // Arma
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(this.angulo);
-    ctx.fillStyle = ap.corArma;
-    ctx.fillRect(0, -t * 0.12, t * 1.4, t * 0.24);
-    ctx.restore();
-
-    // Braços e hélices
-    ctx.strokeStyle = ap.corBorda;
-    ctx.lineWidth = t * 0.14;
-    ctx.beginPath();
-    ctx.moveTo(x - t * 1.5, y + t * 0.5); ctx.lineTo(x + t * 1.5, y + t * 0.5);
-    ctx.stroke();
-    const giro = Math.abs(Math.sin(tempo * 40)) * t * 0.9 + t * 0.15;
-    ctx.fillStyle = ap.corHelice;
-    ctx.fillRect(x - t * 1.5 - giro, y + t * 0.62, giro * 2, t * 0.1);
-    ctx.fillRect(x + t * 1.5 - giro, y + t * 0.62, giro * 2, t * 0.1);
-
-    // Corpo
-    const pulso = this.usouAgora > 0 ? 1 + this.usouAgora : 1;
-    ctx.fillStyle = ap.corCorpo;
-    ctx.strokeStyle = ap.corBorda;
-    ctx.lineWidth = t * 0.12;
-    ctx.beginPath();
-    ctx.arc(x, y, t * pulso, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    // Olho na direção da mira
-    ctx.fillStyle = ap.corOlho;
-    ctx.beginPath();
-    ctx.arc(x + Math.cos(this.angulo) * t * 0.45, y + Math.sin(this.angulo) * t * 0.45, t * 0.3, 0, Math.PI * 2);
-    ctx.fill();
+    const pulso = this.usouAgora > 0 ? 1 + this.usouAgora * 0.6 : 1;
+    this.arte.desenhar(ctx, this, this.x, y, tempo, pulso);
   }
 }
