@@ -378,6 +378,11 @@ function validarVisuais(f, exigir) {
     const v = ficha.visual;
     if (!v) return;
     if (v.estilo !== undefined) exigir(ids.includes(v.estilo), `${onde}: visual.estilo "${v.estilo}" não existe em data/visuais.js (use ${ids.map((i) => `'${i}'`).join(' ou ')})`);
+    const rg = v.rodagem;
+    if (rg) exigir(Number.isInteger(rg.rodas) && rg.rodas >= 1 && rg.raioRoda > 0 && typeof rg.abertura === 'number' &&
+      rg.motriz && rg.motriz.raio > 0 && typeof rg.motriz.altura === 'number' && rg.guia && rg.guia.raio > 0 && typeof rg.guia.altura === 'number' &&
+      (!rg.roletes || rg.raioRolete > 0),
+      `${onde}: visual.rodagem precisa de rodas (inteiro), raioRoda, abertura, motriz { raio, altura }, guia { raio, altura } e, com roletes, raioRolete`);
     for (const lista of ['formas', 'formasAtras']) {
       for (const fm of v[lista] || []) exigir(TIPOS_FORMA.includes(fm.tipo), `${onde}: visual.${lista} tem uma forma de tipo "${fm.tipo}" (use ${TIPOS_FORMA.join(', ')})`);
     }

@@ -177,7 +177,31 @@ export default {
   // de data/visuais.js; qualquer campo do molde pode ser trocado aqui
   // (cores, detalhes, piloto...). Veja docs/COMO-PERSONALIZAR.md.
   visual: {
-    estilo: 'amigavel'      // verde, arredondado, robô de cabeça redonda e olhos ciano
+    estilo: 'amigavel',     // verde, arredondado, robô de cabeça redonda e olhos ciano
+    // v0.5.1: mais perto de imagens/referencias/tanque-jogador.jpg — verde oliva,
+    // esteira mais grossa e rodagem completa.
+    esteira: 0.16,          // espessura da esteira (metros)
+    cores: {
+      casco: '#7b914c', cascoClaro: '#97ad62', cascoEscuro: '#5f6b40',
+      cano: '#738a47', canoClaro: '#90a75e', canoEscuro: '#56653a',
+      rodas: '#a3a184', rodasMiolo: '#6e6c57', pneu: '#3b3733',
+      esteira: '#3f3a36', esteiraElos: '#6e665e'
+    },
+    // Rodagem SÓ DE DESENHO (a física continua com as 3 rodas de "rodas" acima):
+    //   rodas: quantas rodas de apoio aparecem embaixo; raioRoda: tamanho delas;
+    //   abertura: quanto elas passam além da primeira/última roda real (metros);
+    //   motriz (trás, dentada) e guia (frente): raio, altura (acima das rodas
+    //   reais) e x (empurra para trás/frente); roletes: rodinhas de retorno em
+    //   cima (posição de 0 = trás a 1 = frente) com raioRolete;
+    //   corDentro: cor que aparece entre as rodas (dentro da esteira).
+    // Para voltar ao desenho antigo (só as rodas reais), apague "rodagem".
+    rodagem: {
+      rodas: 5, raioRoda: 0.27, abertura: -0.05,
+      motriz: { raio: 0.31, altura: 0.12, x: 0.05 },
+      guia: { raio: 0.27, altura: 0.15, x: 0 },
+      roletes: [0.37, 0.63], raioRolete: 0.1,
+      corDentro: '#3e462f'
+    }
   },
   aparencia: {
     corChassi: '#5b8c3a',

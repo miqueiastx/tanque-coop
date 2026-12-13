@@ -283,6 +283,25 @@ class ArteVeiculo {
     this.xFrente = Math.max(...xs) + r.raio * 0.95;
     this.raioPonta = r.raio * 0.62;                        // roda motriz / roda-guia
     this.yPonta = r.alturaY + r.raio * 0.32;
+    this.raioMotriz = this.raioGuia = this.raioPonta;
+    this.yMotriz = this.yGuia = this.yPonta;
+    // Rodagem só de desenho (visual.rodagem): mais rodas de apoio que as da física,
+    // roda motriz e roda-guia maiores e roletes em cima. A física não muda: as rodas
+    // desenhadas acompanham a altura das rodas reais (suspensão).
+    const rg = this.rodagem = !this.semRodas && v.rodagem ? v.rodagem : null;
+    if (rg) {
+      const xa = Math.min(...xs), xb = Math.max(...xs);
+      this.raioApoio = rg.raioRoda;
+      this.xsApoio = [];
+      for (let i = 0; i < rg.rodas; i++) this.xsApoio.push(xa - rg.abertura + (xb - xa + 2 * rg.abertura) * (rg.rodas > 1 ? i / (rg.rodas - 1) : 0.5));
+      this.raioMotriz = rg.motriz.raio; this.yMotriz = r.alturaY + rg.motriz.altura;
+      this.raioGuia = rg.guia.raio; this.yGuia = r.alturaY + rg.guia.altura;
+      this.xTras = this.xsApoio[0] - rg.raioRoda - rg.motriz.raio * 0.55 + (rg.motriz.x || 0);
+      this.xFrente = this.xsApoio[rg.rodas - 1] + rg.raioRoda + rg.guia.raio * 0.55 + (rg.guia.x || 0);
+      const topo = Math.max(this.yMotriz + this.raioMotriz, this.yGuia + this.raioGuia) + this.e * 0.6;
+      this.para = Math.min(this.hh - 0.2, Math.max(this.para, topo));
+      this.apoioLocal = new Float32Array(rg.rodas * 2);
+    }
     // torre
     this.tx = t.x; this.ty = t.y; this.tr = t.raio;
     this.tw = v.torreLargura * t.raio;
@@ -397,9 +416,14 @@ class ArteVeiculo {
     });
   }
 
-  get pecaRoda() {
-    const v = this.vis, c = v.cores, rw = this.r - this.e, esp = v.contorno;
-    return peca(this.chave + 'roda', { x0: -rw, y0: -rw, x1: rw, y1: rw }, (g) => {
+  get pecaRoda() { return this.pecaRodaDe(this.rodagem ? this.raioApoio : this.r - this.e); }
+  pecaRodaDe(rw) {
+    const v = this.vis, c = v.cores, esp = v.contorno;
+    return peca(this.chave + 'roda' + rw.toFixed(3), { x0: -rw, y0: -rw, x1: rw, y1: rw }, (g) => {
+      if (c.pneu) {          // aro de borracha escura em volta (opcional)
+        circulo(g, 0, 0, rw - esp * 0.5, c.pneu, esp);
+        rw *= 0.86;
+      }
       circulo(g, 0, 0, rw - esp * 0.5, c.rodas, esp);
       circulo(g, 0, 0, rw * 0.62, c.rodasMiolo, esp * 0.7);
       circulo(g, 0, 0, rw * 0.22, c.metal, esp * 0.6);
@@ -412,9 +436,10 @@ class ArteVeiculo {
     });
   }
 
-  get pecaPonta() {
-    const v = this.vis, c = v.cores, rw = this.raioPonta, esp = v.contorno;
-    return peca(this.chave + 'ponta', { x0: -rw - 0.1, y0: -rw - 0.1, x1: rw + 0.1, y1: rw + 0.1 }, (g) => {
+  get pecaPonta() { return this.pecaDentada(this.raioMotriz); }
+  pecaDentada(rw) {
+    const v = this.vis, c = v.cores, esp = v.contorno;
+    return peca(this.chave + 'ponta' + rw.toFixed(3), { x0: -rw - 0.1, y0: -rw - 0.1, x1: rw + 0.1, y1: rw + 0.1 }, (g) => {
       // roda dentada
       const n = 9;
       g.beginPath();
@@ -609,12 +634,15 @@ class ArteVeiculo {
         rl[i * 2] = (dx * ca + dy * sa) * dir;
         rl[i * 2 + 1] = -dx * sa + dy * ca;
       }
-      this.desenharEsteira(ctx, v, rl);
       const giro = (v.rodas[0].getAngle() - ang) * dir;
-      const pr = this.pecaRoda, pp = this.pecaPonta;
-      desenharPeca(ctx, pp, this.xTras, this.yPonta, giro, null);
-      desenharPeca(ctx, pp, this.xFrente, this.yPonta, giro, null);
-      for (let i = 0; i < v.rodas.length; i++) desenharPeca(ctx, pr, rl[i * 2], rl[i * 2 + 1], giro + i, null);
+      if (this.rodagem) this.desenharRodagem(ctx, v, rl, giro);
+      else {
+        this.desenharEsteira(ctx, v, rl, rl, v.rodas.length, this.r);
+        const pr = this.pecaRoda, pp = this.pecaPonta;
+        desenharPeca(ctx, pp, this.xTras, this.yPonta, giro, null);
+        desenharPeca(ctx, pp, this.xFrente, this.yPonta, giro, null);
+        for (let i = 0; i < v.rodas.length; i++) desenharPeca(ctx, pr, rl[i * 2], rl[i * 2 + 1], giro + i, null);
+      }
     }
 
     // --- casco (balança de leve na suspensão quando anda)
@@ -660,34 +688,63 @@ class ArteVeiculo {
     ctx.restore();
   }
 
-  desenharEsteira(ctx, v, rl) {
-    const vis = this.vis, c = vis.cores, e = this.e, n = v.rodas.length;
-    const rc = this.raioPonta + e / 2;
+  // Rodagem desenhada (visual.rodagem): rodas de apoio na altura das rodas reais.
+  desenharRodagem(ctx, v, rl, giro) {
+    const rg = this.rodagem, n = v.rodas.length, al = this.apoioLocal, ra = this.raioApoio;
+    for (let j = 0; j < rg.rodas; j++) {
+      const x = this.xsApoio[j];
+      // altura da roda real mais próxima (interpolada entre as duas vizinhas)
+      let k = 0;
+      while (k < n - 2 && x > rl[(k + 1) * 2]) k++;
+      const x0 = rl[k * 2], x1 = rl[(k + 1) * 2] || x0, y0 = rl[k * 2 + 1], y1 = rl[(k + 1) * 2 + 1] || y0;
+      const t = x1 === x0 ? 0 : Math.max(-0.5, Math.min(1.5, (x - x0) / (x1 - x0)));
+      al[j * 2] = x;
+      al[j * 2 + 1] = y0 + (y1 - y0) * t - this.r + ra;   // apoiada no mesmo chão da roda real
+    }
+    this.desenharEsteira(ctx, v, rl, al, rg.rodas, ra);
+    const gm = giro * this.r / this.raioMotriz, ga = giro * this.r / ra;
+    // roletes de retorno (em cima, por baixo da esteira)
+    const topo = Math.max(this.yMotriz + this.raioMotriz, this.yGuia + this.raioGuia) - this.e * 0.15;
+    for (const fx of rg.roletes || []) {
+      const x = this.xTras + (this.xFrente - this.xTras) * fx;
+      desenharPeca(ctx, this.pecaRodaDe(rg.raioRolete), x, topo - rg.raioRolete, gm, null);
+    }
+    desenharPeca(ctx, this.pecaDentada(this.raioMotriz), this.xTras, this.yMotriz, gm, null);
+    desenharPeca(ctx, this.pecaRodaDe(this.raioGuia), this.xFrente, this.yGuia, giro * this.r / this.raioGuia, null);
+    const pr = this.pecaRodaDe(ra);
+    for (let j = 0; j < rg.rodas; j++) desenharPeca(ctx, pr, al[j * 2], al[j * 2 + 1], ga + j, null);
+  }
+
+  // Esteira em volta da roda motriz (trás), das rodas de apoio "ap" (n rodas de
+  // raio "ra", em coordenadas do casco) e da roda-guia (frente). "rl" = rodas reais.
+  desenharEsteira(ctx, v, rl, ap, n, ra) {
+    const vis = this.vis, c = vis.cores, e = this.e;
+    const rcT = this.raioMotriz + e / 2, rcF = this.raioGuia + e / 2;
     const caminho = () => {
       ctx.beginPath();
       // em cima, de trás para a frente
-      ctx.moveTo(this.xTras, this.yPonta + rc);
+      ctx.moveTo(this.xTras, this.yMotriz + rcT);
       // volta pela frente (roda-guia)
-      for (let a = 90; a >= -60; a -= 25) {
+      for (let a = 90; a >= -60; a -= 15) {
         const r = a * Math.PI / 180;
-        ctx.lineTo(this.xFrente + Math.cos(r) * rc, this.yPonta + Math.sin(r) * rc);
+        ctx.lineTo(this.xFrente + Math.cos(r) * rcF, this.yGuia + Math.sin(r) * rcF);
       }
       // por baixo das rodas, da frente para trás
       for (let i = n - 1; i >= 0; i--) {
-        const wx = rl[i * 2], wy = rl[i * 2 + 1] - this.r + e / 2;
-        ctx.lineTo(wx + this.r * 0.35, wy);
-        ctx.lineTo(wx - this.r * 0.35, wy);
+        const wx = ap[i * 2], wy = ap[i * 2 + 1] - ra + e / 2;
+        ctx.lineTo(wx + ra * 0.35, wy);
+        ctx.lineTo(wx - ra * 0.35, wy);
       }
       // volta por trás (roda motriz)
-      for (let a = -120; a >= -270; a -= 25) {
+      for (let a = -120; a >= -270; a -= 15) {
         const r = a * Math.PI / 180;
-        ctx.lineTo(this.xTras + Math.cos(r) * rc, this.yPonta + Math.sin(r) * rc);
+        ctx.lineTo(this.xTras + Math.cos(r) * rcT, this.yMotriz + Math.sin(r) * rcT);
       }
       ctx.closePath();
     };
     ctx.lineJoin = 'round';
     caminho();
-    ctx.fillStyle = c.sombraBaixo;
+    ctx.fillStyle = (this.rodagem && this.rodagem.corDentro) || c.sombraBaixo;
     ctx.fill();
     ctx.lineWidth = e + vis.contorno * 2;
     ctx.strokeStyle = CONTORNO;
