@@ -40,15 +40,14 @@ export class Hud {
   // Quadro da dica, embaixo do painel do Jogador 1 (aponta para a barra do especial).
   desenharDica(ctx) {
     if (!(this.dicaTempo > 0) || !this.dicaLinhas) return;
-    const linhas = this.dicaLinhas, x = 40, y = 450, w = 900, lh = 50, h = 40 + linhas.length * lh;
+    const L = this.cfg.topo;
+    const linhas = this.dicaLinhas, x = L.margem, y = L.linhaDica + 34, w = 760, lh = 42, h = 30 + linhas.length * lh;
     ctx.globalAlpha = Math.min(1, this.dicaTempo * 2);
-    ctx.fillStyle = 'rgba(0,0,0,0.72)';
-    ctx.fillRect(x, y, w, h);
-    ctx.strokeStyle = this.cores.especial;
-    ctx.lineWidth = 5;
-    ctx.strokeRect(x, y, w, h);
+    caminhoRetanguloArredondado(ctx, x, y, w, h, 22);
+    ctx.fillStyle = this.estilo.ui.painelEscuro; ctx.fill();
+    ctx.lineWidth = 4; ctx.strokeStyle = this.cores.especial; ctx.stroke();
     for (let i = 0; i < linhas.length; i++) {
-      this.escrever(ctx, linhas[i], x + 30, y + 45 + i * lh, i === 0 ? 40 : 34, 'left', i === 0 ? this.cores.especial : this.cores.texto);
+      this.escrever(ctx, linhas[i], x + 24, y + 36 + i * lh, i === 0 ? 34 : 30, 'left', i === 0 ? this.cores.especial : this.cores.texto);
     }
     ctx.globalAlpha = 1;
   }
@@ -85,18 +84,6 @@ export class Hud {
 
   // Barra arredondada com contorno marrom e brilho chapado (src/engine/desenho.js).
   barra(ctx, x, y, w, h, frac, cor) { barraEstilo(ctx, this.estilo, x, y, w, h, frac, cor); }
-
-  // Fundo escuro arredondado atrás de um grupo do HUD (legibilidade sem tapar a ação).
-  fundoHud(ctx, x, y, w, h) {
-    caminhoRetanguloArredondado(ctx, x, y, w, h, 28);
-    ctx.fillStyle = this.estilo.ui.painelEscuro;
-    ctx.globalAlpha = 0.75;
-    ctx.fill();
-    ctx.globalAlpha = 1;
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = this.estilo.paleta.contorno;
-    ctx.stroke();
-  }
 
   // Diamantes ganhos: "+N" sobe onde o inimigo caiu e depois voa até o contador
   // (posição gravada quando o contador é desenhado). Desenhado depois do contador.
@@ -162,40 +149,44 @@ export class Hud {
     }
     if (t.vivo && t.precisaDesvirar) this.avisoDesvirar(ctx, p, t);
 
-    // --- Topo: tanque (esquerda): vida, carga do especial e habilidades LB/RB/Y ---
+    // --- Topo compacto (tamanhos em ajustes.hud.topo): cantos colados, sem painéis escuros ---
+    const L = cfg.topo;
+    // Esquerda: Jogador 1 (tanque): vida, carga do especial e botões LB/RB/Y.
     const fv = t.vida / t.vidaMax;
-    this.fundoHud(ctx, 26, 14, 588, 190);
-    this.fundoHud(ctx, W - 614, 14, 588, 136);
-    this.escrever(ctx, this.t.tanque, 50, 52, 52, 'left');
-    this.barra(ctx, 50, 92, 540, 52, fv, this.corVida(fv));
+    const bx = L.margem;
+    this.barra(ctx, bx, L.linha1 - L.alturaVida / 2, L.larguraBarra, L.alturaVida, fv, this.corVida(fv));
+    this.escrever(ctx, this.t.tanque, bx + L.larguraBarra / 2, L.linha1 + 1, L.textoBarra, 'center');
     const hab = p.habTanque;
     if (hab.tem('especial')) {
       const cheio = hab.especialPronto;
       if (cheio) ctx.globalAlpha = 0.7 + 0.3 * Math.sin(p.tempo * 8);
       const pr = hab.prontidao('especial');
-      this.barra(ctx, 50, 156, 540, 30, pr, this.cores.especial);
+      this.barra(ctx, bx, L.linha2 - L.alturaEspecial / 2, L.larguraBarra, L.alturaEspecial, pr, this.cores.especial);
       ctx.globalAlpha = 1;
       const pct = Math.floor(pr * 100);
-      this.escrever(ctx, this.texto('pctEsp', this.t.especialPorcento, { n: pct }, pct), 320, 172, 28, 'center');
-      // Regra visível enquanto não enche: "Cause dano para carregar".
-      if (!cheio) this.escrever(ctx, this.t.especialCarregar, 50, 410, 32, 'left', this.cores.especial);
+      this.escrever(ctx, this.texto('pctEsp', this.t.especialPorcento, { n: pct }, pct), bx + L.larguraBarra / 2, L.linha2 + 1, L.textoBarra, 'center');
+      // Dica curta só nas primeiras partidas, até o especial encher pela primeira vez.
+      if (!cheio && p.dicaEspecialAtiva) this.escrever(ctx, this.t.especialCarregar, L.margem, L.linhaDica, L.textoBarra, 'left', this.cores.especial);
     }
     const encs = ['lb', 'rb', 'especial'];
-    for (let i = 0; i < encs.length; i++) this.habilidadeTanque(ctx, 115 + i * 160, 270, 62, p, encs[i]);
+    const x0 = bx + L.larguraBarra + L.espacoBotoes / 2 + L.raioBotao * 0.2;
+    for (let i = 0; i < encs.length; i++) this.habilidadeTanque(ctx, x0 + i * L.espacoBotoes, L.yBotoes, L.raioBotao, p, encs[i]);
 
-    // --- Topo: drone (direita): energia e habilidades A/B/X só aqui ---
+    // Direita: Jogador 2 (drone): energia e botões A/B/X (espelhado).
     const solo = p.modoSolo();
-    this.escrever(ctx, p.droneManual ? this.t.drone : (solo ? this.t.droneSolo : this.t.droneAuto), W - 50, 52, 52, 'right');
-    this.barra(ctx, W - 590, 92, 540, 34, d.energia / d.ficha.energia.maxima, this.cores.energia);
+    const bxd = W - L.margem - L.larguraBarra;
+    this.barra(ctx, bxd, L.linha1 - L.alturaVida / 2, L.larguraBarra, L.alturaVida, d.energia / d.ficha.energia.maxima, this.cores.energia);
+    this.escrever(ctx, p.droneManual ? this.t.drone : (solo ? this.t.droneSolo : this.t.droneAuto), bxd + L.larguraBarra / 2, L.linha1 + 1, L.textoBarra, 'center');
     const nomes = d.nomesHabilidades;
+    const xd = bxd - L.espacoBotoes / 2 - L.raioBotao * 0.2;
     for (let i = 0; i < nomes.length; i++) {
-      const hx = W - 115 - (nomes.length - 1 - i) * 160;
-      this.habilidade(ctx, hx, 225, 62, d, t, nomes[i], true);
+      const hx = xd - (nomes.length - 1 - i) * L.espacoBotoes;
+      this.habilidade(ctx, hx, L.yBotoes, L.raioBotao, d, t, nomes[i], false);
       // Modo solo: etiqueta "J1" em cada botão (o botão é do controle do Jogador 1).
-      if (solo) this.etiqueta(ctx, this.c.rotuloSolo || 'J1', hx - 50, 172);
+      if (solo) this.etiqueta(ctx, this.c.rotuloSolo || 'J1', hx, L.yBotoes + L.raioBotao + 20);
     }
 
-    // --- Topo: onda, progresso e pontos (centro); na luta do chefe, a barra dele ---
+    // Centro: onda, progresso e pontos; na luta do chefe, a barra dele.
     if (p.chefe) this.barraChefe(ctx, p); else this.andamentoOnda(ctx, p);
     this.diamantesVoando(ctx, p);
 
@@ -272,22 +263,24 @@ export class Hud {
     const titulo = o.semFimAtivo
       ? this.texto('onda', this.t.ondaSemFim, { n }, n)
       : this.texto('onda', this.t.ondaDeTotal, { n, total: o.totalOndas }, n);
-    this.escrever(ctx, titulo, W / 2, 50, 62, 'center');
-    const bw = 440, bx = W / 2 - bw / 2;
+    const C = this.cfg.topo.centro;
+    this.escrever(ctx, titulo, W / 2, C.linha1, C.titulo, 'center');
+    const bw = C.larguraBarra, bx = W / 2 - bw / 2;
     const frac = o.totalNaOnda > 0 ? o.derrotados / o.totalNaOnda : 0;
-    this.barra(ctx, bx, 96, bw, 26, frac, this.cores.progressoOnda);
+    this.barra(ctx, bx, C.linha2 - C.alturaBarra / 2, bw, C.alturaBarra, frac, this.cores.progressoOnda);
     const resta = o.restantes;
-    this.escrever(ctx, this.texto('restam', this.t.restam, { n: resta }, resta), W / 2, 150, 40, 'center');
-    this.escrever(ctx, this.texto('pontos', this.t.pontos, { n: p.pontos }, p.pontos), W / 2 - 20, 200, 46, 'right', this.cores.destaque);
-    this.contadorDiamantes(ctx, p.diamantesPartida, W / 2 + 20, 200, 46);
+    this.escrever(ctx, this.texto('restam', this.t.restam, { n: resta }, resta), W / 2, C.linha2 + 1, C.textoBarra, 'center');
+    this.escrever(ctx, this.texto('pontos', this.t.pontos, { n: p.pontos }, p.pontos), W / 2 - 16, C.linha3, C.texto, 'right', this.cores.destaque);
+    this.contadorDiamantes(ctx, p.diamantesPartida, W / 2 + 16, C.linha3, C.texto);
   }
 
   // Barra grande do chefe: nome, vida e marcas dos limiares de estágio.
   barraChefe(ctx, p) {
     const c = p.chefe;
     const cfg = this.cfg.barraChefe;
-    const bw = cfg.largura, bh = cfg.altura, bx = W / 2 - bw / 2, by = 92;
-    this.escrever(ctx, c.ficha.nome, W / 2, 50, 62, 'center', c.estagio > 0 ? this.cores.derrota : this.cores.destaque);
+    const C = this.cfg.topo.centro;
+    const bw = cfg.largura, bh = cfg.altura, bx = W / 2 - bw / 2, by = C.linha2 - bh / 2;
+    this.escrever(ctx, c.ficha.nome, W / 2, C.linha1, C.titulo, 'center', c.estagio > 0 ? this.cores.derrota : this.cores.destaque);
     this.barra(ctx, bx, by, bw, bh, c.vida / c.vidaMax, this.cores.vidaChefe);
     const est = c.ficha.estagios || [];
     // marcas dos estágios: pinos creme com contorno
@@ -297,8 +290,8 @@ export class Hud {
       ctx.fillStyle = this.estilo.ui.painel; ctx.fill();
       ctx.lineWidth = 3; ctx.strokeStyle = this.estilo.paleta.contorno; ctx.stroke();
     }
-    this.escrever(ctx, this.texto('pontos', this.t.pontos, { n: p.pontos }, p.pontos), W / 2 - 20, 180, 46, 'right', this.cores.destaque);
-    this.contadorDiamantes(ctx, p.diamantesPartida, W / 2 + 20, 180, 46);
+    this.escrever(ctx, this.texto('pontos', this.t.pontos, { n: p.pontos }, p.pontos), W / 2 - 16, C.linha3, C.texto, 'right', this.cores.destaque);
+    this.contadorDiamantes(ctx, p.diamantesPartida, W / 2 + 16, C.linha3, C.texto);
   }
 
   entreOndas(ctx, p) {
@@ -350,13 +343,13 @@ export class Hud {
     const e = this.estilo;
     if (o.anel) {
       if (o.pulsar) ctx.globalAlpha = 0.6 + 0.4 * Math.sin(o.tempo * 8);
-      caminhoCirculo(ctx, x, y, r + 11);
+      caminhoCirculo(ctx, x, y, r + Math.max(6, r * 0.18));
       ctx.fillStyle = o.anel; ctx.fill();
       ctx.globalAlpha = 1;
     }
     forma(ctx, () => caminhoCirculo(ctx, x, y, r), {
       cor: o.pode ? o.cor : '#8e8070', sombra: 'rgba(40,24,14,0.35)', deslocamento: r * 0.14,
-      contorno: e.paleta.contorno, espessura: 5
+      contorno: e.paleta.contorno, espessura: Math.max(3, r * 0.09)
     });
     if (o.falta > 0.001) {
       ctx.fillStyle = this.cores.recarga;
@@ -372,7 +365,7 @@ export class Hud {
       const bx = x + r * 0.74, by = y + r * 0.7, br = r * 0.4;
       caminhoCirculo(ctx, bx, by, br);
       ctx.fillStyle = e.ui.painel; ctx.fill();
-      ctx.lineWidth = 4; ctx.strokeStyle = e.paleta.contorno; ctx.stroke();
+      ctx.lineWidth = Math.max(2.5, r * 0.07); ctx.strokeStyle = e.paleta.contorno; ctx.stroke();
       this.icone(ctx, ic, bx, by, br * 0.62);
     }
     if (o.nome) this.escrever(ctx, o.nome, x, y + r + 32, 30, 'center');
@@ -438,7 +431,7 @@ export class Hud {
     this.botaoHabilidade(ctx, x, y, r, {
       rotulo, cor: this.c.coresRotulos[rotulo] || '#8e8070', pode,
       anel: ativo ? '#ffffff' : (esp ? this.cores.especial : null), pulsar: esp, tempo: p.tempo,
-      falta: 1 - hab.prontidao(enc), icone: def.tipo, nome: def.nome
+      falta: 1 - hab.prontidao(enc), icone: def.tipo, nome: null
     });
   }
 

@@ -278,11 +278,15 @@ export class Partida {
   comecar() {
     this.estado = 'jogando';
     this.sons.interface('comecar');
-    // Dica única na primeira partida: como o especial carrega (marcada como vista no progresso).
+    // Dica do especial: só nas primeiras partidas (ajustes.hud.partidasDicaEspecial)
+    // e encerrada de vez quando o especial enche pela primeira vez.
     const pr = this.progresso;
-    if (pr && !pr.dicaVista('especial') && this.habTanque.tem('especial')) {
-      this.hud.dica(this.f.textos.dicaEspecial, this.f.ajustes.hud.tempoDica);
-      pr.marcarDica('especial');
+    this.dicaEspecialAtiva = false;
+    if (pr && !pr.dicaVista('especial') && this.habTanque.tem('especial') &&
+        pr.vezesDica('especial') < this.f.ajustes.hud.partidasDicaEspecial) {
+      if (pr.vezesDica('especial') === 0) this.hud.dica(this.f.textos.dicaEspecial, this.f.ajustes.hud.tempoDica);
+      pr.contarDica('especial');
+      this.dicaEspecialAtiva = true;
     }
   }
 
@@ -585,6 +589,7 @@ export class Partida {
     const q = real * pesoAlvo * (doDrone ? esp.pesoDrone : esp.pesoTanque) * multiplicador(this.tanque, 'cargaEspecialMult');
     if (this.habTanque.carregar(q)) {
       this.hud.mensagem(this.f.textos.especialPronto, 2.5);
+      if (this.dicaEspecialAtiva) { this.dicaEspecialAtiva = false; this.hud.dicaTempo = 0; if (this.progresso) this.progresso.marcarDica('especial'); }
       this.sons.tocar(esp.somPronto, this.tanque.x);
       this.entrada.vibrar(0, 0.5, 200);
     }

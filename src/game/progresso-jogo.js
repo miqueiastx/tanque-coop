@@ -7,7 +7,8 @@
 //   { versao: 2,
 //     fases: { 'fase-1': { concluida: true, melhorPontos: 5200, estrelas: 2 } },
 //     diamantes: 340,
-//     dicasVistas: { especial: true },
+//     dicasVistas: { especial: true },   // dica encerrada de vez
+//     dicasVezes: { especial: 1 },       // em quantas partidas a dica já apareceu (v0.5.0)
 //     volumes: { musica: 6, efeitos: 8 } }   // null = padrão de data/audio/volumes.js
 // Versão 1 (até a v0.3.x) guardava "moedas": a migração passa o saldo para
 // "diamantes", sem perder nada.
@@ -19,7 +20,7 @@ const CHAVE = 'tanqueCoop.progresso';
 const CHAVE_VOLUMES_ANTIGA = 'tanqueCoop.volumes'; // até a v0.2.4 os volumes ficavam aqui
 const VERSAO = 2;
 
-const padrao = () => ({ versao: VERSAO, fases: {}, diamantes: 0, dicasVistas: {}, volumes: null });
+const padrao = () => ({ versao: VERSAO, fases: {}, diamantes: 0, dicasVistas: {}, dicasVezes: {}, volumes: null });
 
 // ordemFases: lista de ids de fase, na ordem em que liberam (data/index.js).
 export function criarProgressoJogo(ordemFases, opcoes = {}) {
@@ -88,6 +89,9 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
 
     dicaVista(id) { return !!d().dicasVistas[id]; },
     marcarDica(id) { d().dicasVistas[id] = true; prog.salvar(); },
+    // Quantas partidas já mostraram a dica (campo novo; saves antigos começam em 0).
+    vezesDica(id) { return (d().dicasVezes && d().dicasVezes[id]) || 0; },
+    contarDica(id) { const v = d().dicasVezes || (d().dicasVezes = {}); v[id] = (v[id] || 0) + 1; prog.salvar(); },
 
     // Para criarSons(): onde os volumes ficam guardados.
     volumes: {

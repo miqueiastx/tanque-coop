@@ -64,9 +64,32 @@ export default {
       intensidade: 0.7,     // 0 = desliga, 1 = forte
       pulsosPorSegundo: 1.2
     },
-    barraTanque: { largura: 190, altura: 20, acima: 95 },  // barra flutuando sobre o tanque
-    barraInimigo: { largura: 100, altura: 11, acima: 70 }, // só aparece depois do inimigo levar dano
-    barraChefe: { largura: 640, altura: 40 },              // barra do chefão no topo (cabe entre os cantos)
+    barraTanque: { largura: 170, altura: 18, acima: 165 }, // barra flutuando sobre o tanque (acima do piloto)
+    barraInimigo: { largura: 110, altura: 12, acima: 120 },// só aparece depois do inimigo levar dano
+    barraChefe: { largura: 420, altura: 34 },              // barra do chefão no topo (cabe entre os cantos)
+    // TOPO COMPACTO (v0.5.0): tudo cabe em ~14% da altura (150 de 1080 px).
+    // Rótulos ("TANQUE", "DRONE", "ESPECIAL 40%") vão DENTRO das barras.
+    topo: {
+      margem: 26,           // distância das bordas da tela
+      larguraBarra: 360,    // barras dos cantos (vida, especial, energia)
+      alturaVida: 36,       // barra de vida do tanque e de energia do drone
+      alturaEspecial: 32,   // barra do especial (embaixo da vida)
+      linha1: 36,           // altura (y) do centro da 1ª linha
+      linha2: 80,           // y do centro da 2ª linha (especial)
+      textoBarra: 28,       // tamanho do texto dentro das barras (mínimo legível a 3 m)
+      linhaDica: 122,       // y da dica curta do especial (só nas primeiras partidas)
+      raioBotao: 34,        // botões LB/RB/Y e A/B/X
+      espacoBotoes: 88,     // distância entre os centros dos botões
+      yBotoes: 58,
+      centro: {             // onda / chefe, no meio do topo
+        titulo: 46, linha1: 36,
+        larguraBarra: 340, alturaBarra: 32, linha2: 80, textoBarra: 28,
+        texto: 38, linha3: 126
+      }
+    },
+    // Dica do especial: aparece só nas primeiras partidas e some de vez quando o
+    // especial enche pela primeira vez (contagem guardada no progresso salvo).
+    partidasDicaEspecial: 2,
     // Energia e habilidades A/B/X do drone ficam só no canto superior direito (painel do Jogador 2).
     // Ícone desenhado no selo de cada botão de habilidade (pelo tipo da habilidade
     // do tanque ou pelo nome da do drone). Ícones: foguete, chama, helice, escudo, chave, raio.
