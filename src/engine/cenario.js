@@ -12,7 +12,7 @@ import { imagem } from './imagens.js';
 import { preRenderizar } from './desenho.js';
 
 const LARGURA_BLOCO = 24;      // metros de chão por bloco pré-renderizado
-const MAX_BLOCOS = 8;          // blocos guardados na memória (os mais longe saem)
+const MAX_BLOCOS = 10;         // blocos guardados na memória (os mais longe saem)
 const PASSO_DESENHO = 0.25;    // metros entre pontos do contorno do chão
 
 // Número pseudoaleatório fixo para cada posição inteira (mesmo valor em todos os blocos).
@@ -120,6 +120,7 @@ export class Cenario {
   desenharObjetos(ctx, camera, camada) {
     if (!this.objetos.length) return;
     const k = this.tela.escala;
+    const z = camera.ppm / this.ppm;   // zoom atual em relação ao pré-renderizado
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     const x0 = camera.x - camera.meiaLargura, x1 = camera.x + camera.meiaLargura;
     for (let i = 0; i < this.objetos.length; i++) {
@@ -127,8 +128,9 @@ export class Cenario {
       if (o.camada !== camada || o.dir < x0 || o.esq > x1) continue;
       const c = this.imagemObjeto(o);
       if (!c) continue;
-      const sx = (camera.telaX(o.x) - o.peXPx) * k, sy = (camera.telaY(o.y) - o.hPx) * k;
-      ctx.drawImage(c, Math.round(sx), Math.round(sy));
+      const sx = (camera.telaX(o.x) - o.peXPx * z) * k, sy = (camera.telaY(o.y) - o.hPx * z) * k;
+      if (Math.abs(z - 1) < 0.002) ctx.drawImage(c, Math.round(sx), Math.round(sy));
+      else ctx.drawImage(c, sx, sy, c.width * z, c.height * z);
     }
   }
 
@@ -263,9 +265,11 @@ export class Cenario {
     const k = this.tela.escala;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     const b0 = Math.floor(x0 / LARGURA_BLOCO), b1 = Math.floor(x1 / LARGURA_BLOCO);
+    const z = camera.ppm / this.ppm;   // zoom atual em relação ao pré-renderizado
     for (let b = b0; b <= b1; b++) {
-      const bl = this.bloco(b);
-      ctx.drawImage(bl.canvas, Math.round(camera.telaX(b * LARGURA_BLOCO) * k), Math.round(camera.telaY(bl.topo) * k));
+      const bl = this.bloco(b), sx = camera.telaX(b * LARGURA_BLOCO) * k, sy = camera.telaY(bl.topo) * k;
+      if (Math.abs(z - 1) < 0.002) ctx.drawImage(bl.canvas, Math.round(sx), Math.round(sy));
+      else ctx.drawImage(bl.canvas, sx, sy, bl.canvas.width * z + 1, bl.canvas.height * z);   // +1 px: sem fresta entre blocos
     }
     // Prepara com antecedência o próximo bloco na direção em que a câmera vai (um por quadro).
     if (!this.blocos.has(b1 + 1)) this.bloco(b1 + 1);

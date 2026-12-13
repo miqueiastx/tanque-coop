@@ -17,9 +17,19 @@ export default {
   },
 
   camera: {
-    pixelsPorMetro: 42,     // zoom (mais = mais perto)
-    alturaAcima: 3,         // metros que a câmera fica acima do tanque
+    // ENQUADRAMENTO (v0.5.0: câmera 1,5x mais perto que antes, chão embaixo).
+    pixelsPorMetro: 63,     // zoom normal (mais = mais perto). Era 42 até a v0.4.0
+    posicaoVertical: 0.77,  // altura do tanque na tela: 0 = topo, 1 = base.
+                            // 0,77 deixa ~17% de terra visível embaixo (medido na fase 1)
     suavidade: 4,           // rapidez para seguir o tanque
+    suavidadeZoom: 1.2,     // rapidez da troca de zoom (luta de chefe), sem trancos
+    // Luta de chefe: a câmera afasta um pouco e enquadra o tanque e o chefe juntos.
+    chefe: {
+      zoom: 0.8,            // zoom da luta (multiplica pixelsPorMetro)
+      zoomMinimo: 0.6,      // se os dois ainda não couberem, afasta até este limite
+      margem: 7,            // metros de folga nas laterais (tanque + chefe inteiros)
+      seguirMeio: 0.5       // 0 = segue só o tanque; 0,5 = meio do caminho até o chefe
+    },
     antecipacao: 0.7,       // segundos de "olhar à frente" na direção do movimento
     antecipacaoMaxima: 8,   // limite desse olhar à frente, em metros
     suavidadeAntecipacao: 1.5,

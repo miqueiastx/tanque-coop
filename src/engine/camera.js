@@ -1,4 +1,7 @@
-// Câmera 2D: segue um alvo com antecipação e tremor ("trauma").
+// Câmera 2D: segue um alvo com antecipação, tremor ("trauma") e zoom suave.
+// Tudo ajustável na ficha (data/ajustes.js, bloco "camera"):
+//   pixelsPorMetro = zoom normal; posicaoVertical = onde o alvo fica na altura
+//   da tela (0 = topo, 1 = base); o zoom pode mudar devagar (luta de chefe).
 import { limitar, suavizar } from './matematica.js';
 
 export class Camera {
@@ -6,24 +9,37 @@ export class Camera {
     this.cfg = cfg;
     this.W = largura;
     this.H = altura;
-    this.ppm = cfg.pixelsPorMetro;
+    this.ppmBase = cfg.pixelsPorMetro;
+    this.zoom = 1;          // multiplicador atual do zoom (1 = normal)
+    this.zoomAlvo = 1;
     this.x = 0; this.y = 0;
     this.antecipacao = 0;
     this.trauma = 0;
     this.dx = 0; this.dy = 0;
   }
 
+  get ppm() { return this.ppmBase * this.zoom; }
+
+  // Metros entre o alvo e o centro da tela (o alvo fica abaixo do centro).
+  get acimaDoAlvo() { return (this.cfg.posicaoVertical - 0.5) * this.H / this.ppm; }
+
   posicionar(x, y) {
-    this.x = x; this.y = y + this.cfg.alturaAcima; this.antecipacao = 0; this.trauma = 0;
+    this.zoom = this.zoomAlvo = 1;
+    this.x = x; this.y = y + this.acimaDoAlvo; this.antecipacao = 0; this.trauma = 0;
   }
+
+  // Zoom desejado (multiplicador); a câmera chega nele devagar.
+  definirZoom(z) { this.zoomAlvo = z; }
 
   // Segue (x, y) olhando à frente na direção da velocidade vx.
   seguir(x, y, vx, dt) {
     const c = this.cfg;
+    this.zoom = suavizar(this.zoom, this.zoomAlvo, c.suavidadeZoom, dt);
+    if (Math.abs(this.zoom - this.zoomAlvo) < 0.001) this.zoom = this.zoomAlvo;
     const alvoAnt = limitar(vx * c.antecipacao, -c.antecipacaoMaxima, c.antecipacaoMaxima);
     this.antecipacao = suavizar(this.antecipacao, alvoAnt, c.suavidadeAntecipacao, dt);
     this.x = suavizar(this.x, x + this.antecipacao, c.suavidade, dt);
-    this.y = suavizar(this.y, y + c.alturaAcima, c.suavidade, dt);
+    this.y = suavizar(this.y, y + this.acimaDoAlvo, c.suavidade, dt);
     this.trauma = Math.max(0, this.trauma - c.tremorDecaimento * dt);
     const s = this.trauma * this.trauma * c.tremorMaximoPx;
     this.dx = (Math.random() * 2 - 1) * s;

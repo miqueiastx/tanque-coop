@@ -442,11 +442,18 @@ export class Partida {
     this.particulas.atualizar(dt);
     // Chegada do chefe: a câmera mostra o chefe e o tanque juntos por um instante
     // (os jogadores continuam no controle o tempo todo).
-    if (this.focoChefe > 0 && this.chefe && this.chefe.chassi) {
-      this.focoChefe -= dt;
-      this.camera.seguir((this.focoX + this.chefe.x) / 2, Math.max(this.focoY, this.chefe.y), 0, dt);
+    const cc = this.f.ajustes.camera.chefe, cam = this.camera;
+    if (this.chefe && this.chefe.chassi && this.chefe.vivo) {
+      // Luta de chefe: afasta um pouco (suave) e mantém os dois na tela.
+      const ch = this.chefe, dist = Math.abs(ch.x - this.focoX) + 2 * ch.hw + cc.margem;
+      const caber = cam.W / (dist * cam.ppmBase);
+      cam.definirZoom(Math.max(cc.zoomMinimo, Math.min(cc.zoom, caber)));
+      if (this.focoChefe > 0) this.focoChefe -= dt;
+      const meio = this.focoChefe > 0 ? 0.5 : cc.seguirMeio;
+      cam.seguir(this.focoX + (ch.x - this.focoX) * meio, this.focoY, 0, dt);
     } else {
-      this.camera.seguir(this.focoX, this.focoY, t.vivo ? t.vx : 0, dt);
+      if (!this.chefe) cam.definirZoom(1);
+      cam.seguir(this.focoX, this.focoY, t.vivo ? t.vx : 0, dt);
     }
     this.hud.atualizar(dt);
   }
