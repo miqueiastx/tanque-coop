@@ -40,6 +40,37 @@ export default {
   desvirar: { anguloLimite: 75, tempoConfirmar: 1, tempoSegurar: 1, tempoAutomatico: 2, penalidadeVida: 0, alturaReposicao: 2 },
   explosaoMorte: { particulas: 90, cores: ['#fff1a8', '#ffb347', '#d9822b', '#6b5a43'], tamanho: 0.7, tremor: 1 },
 
+  // Desenho em partes: casamata de concreto sem esteira, torre vermelha,
+  // seteiras acesas, sacos de areia e alicerce.
+  visual: {
+    estilo: 'brutal',
+    semRodas: true,
+    contorno: 0.12,
+    escalaPiloto: 0.85,
+    cores: {
+      casco: '#8d8780', cascoClaro: '#a9a39b', cascoEscuro: '#67625c',
+      torre: '#9c3a2c', torreClaro: '#bf5440', torreEscuro: '#6e2519'
+    },
+    detalhes: { espinhos: 0, ferrugem: 9, rachaduras: 5, paineis: 0, escapamento: false },
+    formasAtras: [
+      { tipo: 'poligono', pontos: [-4.9, -1.6, 4.9, -1.6, 5.6, -2.25, -5.6, -2.25], cor: '#5d5349', contorno: true }  // alicerce
+    ],
+    formas: [
+      { tipo: 'listras', x: 0, y: 1.2, largura: 7.6, altura: 0.4, cor: '#f2c230', cor2: '#2b2729' },   // faixa de perigo
+      { tipo: 'retangulo', x: 2.4, y: 0.2, largura: 1.8, altura: 0.36, cor: '#1c140b', contorno: true }, // seteiras
+      { tipo: 'retangulo', x: -0.8, y: 0.2, largura: 1.8, altura: 0.36, cor: '#1c140b', contorno: true },
+      { tipo: 'retangulo', x: 2.4, y: 0.2, largura: 1.2, altura: 0.12, cor: '#ff8c1a' },
+      { tipo: 'retangulo', x: -0.8, y: 0.2, largura: 1.2, altura: 0.12, cor: '#ff8c1a' },
+      { tipo: 'circulo', x: -3.7, y: -1.25, raio: 0.42, cor: '#c9a66b', contorno: true },              // sacos de areia
+      { tipo: 'circulo', x: -2.9, y: -1.3, raio: 0.42, cor: '#bf9a5e', contorno: true },
+      { tipo: 'circulo', x: -3.3, y: -0.6, raio: 0.42, cor: '#c9a66b', contorno: true },
+      { tipo: 'circulo', x: 3.0, y: -1.3, raio: 0.42, cor: '#bf9a5e', contorno: true },
+      { tipo: 'circulo', x: 3.8, y: -1.25, raio: 0.42, cor: '#c9a66b', contorno: true },
+      { tipo: 'circulo', x: 3.4, y: -0.6, raio: 0.42, cor: '#bf9a5e', contorno: true },
+      { tipo: 'poligono', pontos: [-1.3, -0.75, 1.3, -0.75, 1.0, -1.45, -1.0, -1.45], cor: '#2b2729', contorno: true }, // portão
+      { tipo: 'retangulo', x: 0, y: -1.1, largura: 1.6, altura: 0.1, cor: '#ff3b30' }
+    ]
+  },
   aparencia: {
     semRodas: true,
     corChassi: '#b08a57', corBorda: '#3e2e1a', corTorre: '#8f6f45',

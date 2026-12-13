@@ -42,6 +42,32 @@ export default {
   desvirar: { anguloLimite: 75, tempoConfirmar: 1, tempoSegurar: 1, tempoAutomatico: 2, penalidadeVida: 0, alturaReposicao: 2 },
   explosaoMorte: { particulas: 90, cores: ['#fff1a8', '#ffb347', '#ff5e3a', '#5a5a5a'], tamanho: 0.7, tremor: 1 },
 
+  // Desenho em partes: carvão com torre vermelha, aríete na frente,
+  // duas chaminés atrás e faixa de perigo. Coordenadas em metros a partir do
+  // centro do casco (x para a FRENTE, y para cima).
+  visual: {
+    estilo: 'brutal',
+    contorno: 0.11,
+    escalaPiloto: 0.85,
+    cores: {
+      casco: '#47403f', cascoClaro: '#615856', cascoEscuro: '#2e2928',
+      torre: '#9c3a2c', torreClaro: '#bf5440', torreEscuro: '#6e2519'
+    },
+    detalhes: { espinhos: 7, ferrugem: 8, rachaduras: 3, paineis: 0 },
+    escape: { x: -4.1, y: 3.1 },        // fumaça sai da chaminé
+    formasAtras: [
+      { tipo: 'retangulo', x: -4.1, y: 1.9, largura: 0.6, altura: 2.4, cor: '#2b2729', contorno: true },   // chaminés
+      { tipo: 'retangulo', x: -3.3, y: 1.6, largura: 0.5, altura: 1.8, cor: '#2b2729', contorno: true }
+    ],
+    formas: [
+      { tipo: 'poligono', pontos: [4.7, -0.5, 6.3, -0.15, 6.3, 0.25, 4.7, 0.8], cor: '#6d6567', contorno: true }, // aríete
+      { tipo: 'listras', x: 2.2, y: 0.05, largura: 3.2, altura: 0.36, cor: '#f2c230', cor2: '#2b2729' },        // faixa de perigo
+      { tipo: 'circulo', x: -2.2, y: 0.35, raio: 0.46, cor: '#d9b84a', contorno: true },                       // emblema
+      { tipo: 'circulo', x: -2.2, y: 0.35, raio: 0.2, cor: '#47403f' },
+      { tipo: 'retangulo', x: -3.9, y: 0.1, largura: 0.36, altura: 0.36, cor: '#ff6a00', contorno: true },      // respiros (brilho do motor)
+      { tipo: 'retangulo', x: -3.35, y: 0.1, largura: 0.36, altura: 0.36, cor: '#ff6a00', contorno: true }
+    ]
+  },
   aparencia: {
     corChassi: '#5b546b', corBorda: '#1e1a26', corTorre: '#6d6680',
     corCano: '#2a2632', corRodas: '#a79fb8', corEsteira: '#1b1820', corDetalhe: '#3d3749',

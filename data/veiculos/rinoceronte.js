@@ -39,6 +39,11 @@ export default {
 
   explosaoMorte: { particulas: 50, cores: ['#ffd166', '#ff7b39', '#7a7a7a', '#3d3d3d'], tamanho: 0.5, tremor: 0.8 },
 
+  // Desenho em partes: molde 'brutal' carregado (pesado, mais espinhos e placas).
+  visual: {
+    estilo: 'brutal',
+    detalhes: { espinhos: 6, ferrugem: 7, paineis: 2, rachaduras: 3 }
+  },
   aparencia: {
     corChassi: '#5d5f73', corBorda: '#2a2b38', corTorre: '#717489',
     corCano: '#2e2f3b', corRodas: '#b9b9c6', corEsteira: '#1f1f24', corDetalhe: '#ff5e5e'

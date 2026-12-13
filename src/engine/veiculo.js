@@ -6,33 +6,9 @@
 import { planck } from './fisica.js';
 import { limitar, normalizarAngulo, grausParaRad, girarPara } from './matematica.js';
 import { atualizarModificadores, multiplicador } from './modificadores.js';
+import { arteDe, configVisual, novoEstadoAnimacao, dispararAnimacao, danoAnimacao } from './arte-veiculo.js';
 
 let proximoGrupo = 1;
-
-// Desenha formas simples em coordenadas do casco (metros; x para a FRENTE, y para cima).
-//   { tipo: 'retangulo', x, y, largura, altura, cor }   (x, y = centro)
-//   { tipo: 'circulo', x, y, raio, cor }
-//   { tipo: 'poligono', pontos: [x1, y1, x2, y2, ...], cor }
-//   contorno: true desenha a borda com corBorda.
-export function desenharFormas(ctx, formas, direcao, corForcada, corBorda) {
-  ctx.lineWidth = 0.08;
-  ctx.strokeStyle = corBorda;
-  for (let i = 0; i < formas.length; i++) {
-    const f = formas[i];
-    ctx.fillStyle = corForcada || f.cor;
-    ctx.beginPath();
-    if (f.tipo === 'circulo') ctx.arc(f.x * direcao, f.y, f.raio, 0, Math.PI * 2);
-    else if (f.tipo === 'retangulo') ctx.rect(f.x * direcao - f.largura / 2, f.y - f.altura / 2, f.largura, f.altura);
-    else {
-      const p = f.pontos;
-      ctx.moveTo(p[0] * direcao, p[1]);
-      for (let k = 2; k < p.length; k += 2) ctx.lineTo(p[k] * direcao, p[k + 1]);
-      ctx.closePath();
-    }
-    ctx.fill();
-    if (f.contorno) ctx.stroke();
-  }
-}
 
 export class Veiculo {
   constructor(mundo, ficha, arma, x, yChao, direcao, equipe) {
@@ -53,6 +29,7 @@ export class Veiculo {
     this.tomouDano = false; // já levou algum dano (mostra a barra de vida do inimigo)
     this.multDano = 1;      // multiplicador extra (ondas mais fortes)
     this.dados = {};        // espaço livre para a lógica de jogo (IA etc.)
+    this.anim = novoEstadoAnimacao(ficha.rodas.posicoesX.length); // recuo, olhos, antena (só visual)
 
     const c = ficha.chassi, r = ficha.rodas;
     const grupo = -(proximoGrupo++); // peças do mesmo veículo não colidem entre si
@@ -170,6 +147,10 @@ export class Veiculo {
 
   pronto() { return this.vivo && this.recarga <= 0; }
   registrarTiro() { this.recarga = this.arma.intervaloTiro; }
+  // Só visual: recuo do cano e clarão na boca (chamado a cada tiro).
+  marcarTiro() { dispararAnimacao(this); }
+  // Desenho em partes deste veículo (src/engine/arte-veiculo.js), criado na primeira vez.
+  get arte() { return arteDe(this.ficha, this.equipe); }
 
   // Ponto da boca do cano (escreve em "saida").
   pontaCano(saida) {
@@ -202,6 +183,7 @@ export class Veiculo {
     this.danoRecente += real;
     this.tomouDano = true;
     this.piscar = 0.15;
+    danoAnimacao(this);
     if (this.vida <= 0) { this.vida = 0; this.vivo = false; }
     return real;
   }
@@ -232,6 +214,7 @@ export class Veiculo {
     if (!this.precisaDesvirar) this.progressoDesvirar = 0;
     this.estabilizar();
     atualizarModificadores(this, dt);
+    if (this.chassi && configVisual()) this.arte.atualizar(this, dt);
   }
 
   // Estabilidade opcional (ficha: chassi.estabilidade): passou de anguloMaximo,
@@ -302,89 +285,8 @@ export class Veiculo {
   // Desenho em coordenadas de mundo. "tempo" anima os efeitos.
   // corDano: cor da piscada rápida ao levar dano.
   desenhar(ctx, tempo, corDano) {
-    const ap = this.ficha.aparencia;
-    const r = this.ficha.rodas;
-    const k = this.ficha.canhao;
-    const t = this.ficha.torre;
-    const branco = this.piscar > 0;
-
-    // Esteira: linha grossa passando pelos centros das rodas.
-    // (aparencia.semRodas: true esconde esteira e rodas, ex.: um bunker)
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.strokeStyle = ap.corEsteira;
-    ctx.lineWidth = r.raio * 2 + 0.12;
-    ctx.beginPath();
-    for (let i = 0; i < this.rodas.length && !ap.semRodas; i++) {
-      const p = this.rodas[i].getPosition();
-      if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
-    }
-    ctx.stroke();
-
-    // Rodas com raio para ver o giro.
-    for (let i = 0; i < this.rodas.length && !ap.semRodas; i++) {
-      const p = this.rodas[i].getPosition();
-      const a = this.rodas[i].getAngle();
-      ctx.fillStyle = ap.corRodas;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, r.raio * 0.78, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = ap.corEsteira;
-      ctx.lineWidth = 0.08;
-      ctx.beginPath();
-      ctx.moveTo(p.x - Math.cos(a) * r.raio * 0.7, p.y - Math.sin(a) * r.raio * 0.7);
-      ctx.lineTo(p.x + Math.cos(a) * r.raio * 0.7, p.y + Math.sin(a) * r.raio * 0.7);
-      ctx.stroke();
-    }
-
-    ctx.save();
-    ctx.translate(this.x, this.y);
-    ctx.rotate(this.angulo);
-
-    // Turbo ("brilho"): halo atrás do cano.
-    const turbo = this.visualAtivo('brilho');
-    const tx = t.x * this.direcao;
-    const angCano = this.direcao === 1 ? this.anguloCano : Math.PI - this.anguloCano;
-
-    // Cano
-    ctx.save();
-    ctx.translate(tx, t.y);
-    ctx.rotate(angCano);
-    if (turbo) {
-      ctx.globalAlpha = 0.45 + 0.25 * Math.sin(tempo * 20);
-      ctx.fillStyle = turbo.cor;
-      ctx.fillRect(0, -k.espessura * 1.6, k.comprimento + 0.15, k.espessura * 3.2);
-      ctx.globalAlpha = 1;
-    }
-    ctx.fillStyle = branco ? corDano : (turbo ? turbo.cor : ap.corCano);
-    ctx.fillRect(0, -k.espessura / 2, k.comprimento, k.espessura);
-    ctx.restore();
-
-    // Torre (cúpula)
-    ctx.fillStyle = branco ? corDano : ap.corTorre;
-    ctx.strokeStyle = ap.corBorda;
-    ctx.lineWidth = 0.08;
-    ctx.beginPath();
-    ctx.arc(tx, t.y - 0.05, t.raio, 0, Math.PI);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Chassi
-    const p = this.pontosChassi;
-    ctx.beginPath();
-    ctx.moveTo(p[0], p[1]);
-    for (let i = 2; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1]);
-    ctx.closePath();
-    ctx.fillStyle = branco ? corDano : ap.corChassi;
-    ctx.fill();
-    ctx.stroke();
-    // faixa de detalhe
-    ctx.fillStyle = ap.corDetalhe;
-    ctx.fillRect(-this.hw * 0.7, -this.hh * 0.15, this.hw * 1.4, this.hh * 0.3);
-    // Formas extras da ficha (opcional): desenho próprio por cima do casco.
-    if (ap.formas) desenharFormas(ctx, ap.formas, this.direcao, branco ? corDano : null, ap.corBorda);
-    ctx.restore();
+    if (!this.chassi) return;
+    this.arte.desenhar(ctx, this, tempo, corDano);
 
     // Escudo ("bolha")
     const bolha = this.visualAtivo('bolha');

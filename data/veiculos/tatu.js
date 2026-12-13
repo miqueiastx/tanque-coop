@@ -113,7 +113,14 @@ export default {
       inicioDisparo: 0.25, fimDisparo: 0.7, anguloSaida: 35, curvaMaxima: 220,
       som: 'helicoptero_chegada', somRotor: 'helicoptero_rotor', intervaloRotor: 0.4,
       somSaida: 'helicoptero_saida',
-      aparencia: { tamanho: 1.1, opacidade: 0.8, corCorpo: '#4f6b3a', corBorda: '#1f2a17',
+      // Desenho em partes (src/engine/arte-veiculo.js). "estilo" escolhe o molde
+  // de data/visuais.js; qualquer campo do molde pode ser trocado aqui
+  // (cores, detalhes, piloto...). Veja docs/COMO-PERSONALIZAR.md.
+  visual: {
+    estilo: 'amigavel'      // verde, arredondado, robô de cabeça redonda e olhos ciano
+  },
+  // Cores antigas (ainda usadas por efeitos e pelo validador).
+  aparencia: { tamanho: 1.1, opacidade: 0.8, corCorpo: '#4f6b3a', corBorda: '#1f2a17',
         corVidro: '#9fd8ef', corFaixa: '#f2d14b', corRotor: '#e8f0e0' }
     }
   },

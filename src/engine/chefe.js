@@ -159,6 +159,7 @@ export class Chefe extends Veiculo {
         const mult = this.multDano * this.mult('dano');
         acoes.disparar(arma, tmp.x, tmp.y, Math.cos(ang) * arma.velocidade, Math.sin(ang) * arma.velocidade, mult);
         acoes.efeitoDisparo(tmp.x, tmp.y, ang, arma);
+        this.marcarTiro();
         acoes.som(def.som || (arma.sons && arma.sons.tiro), this.x);
         at.feitos++;
         at.proximo += def.intervalo / cad;
@@ -220,6 +221,7 @@ export class Chefe extends Veiculo {
     const queda = prever(x0, y0, vx, vy, g, acoes.alturaEm, arma.tempoVida);
     acoes.disparar(arma, x0, y0, vx, vy, this.multDano * this.mult('dano'));
     acoes.efeitoDisparo(x0, y0, Math.atan2(vy, vx), arma);
+    this.marcarTiro();
     acoes.som(arma.sons && arma.sons.tiro, this.x);
     if (queda) {
       const agora = acoes.agora();

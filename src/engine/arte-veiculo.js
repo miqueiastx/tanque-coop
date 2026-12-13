@@ -1,0 +1,803 @@
+// ============================================================================
+// DESENHO EM PARTES dos veículos (tanques, chefes), torres, drone e helicóptero.
+//
+// Cada veículo é montado com PEÇAS separadas, cada uma com sua âncora:
+//   casco, esteira (elos animados), rodas (girando), roda motriz e roda-guia,
+//   torre, cano (com recuo e clarão), mantelete, tampa da escotilha, piloto
+//   robô (corpo, cabeça e olhos), antena (balanço) e escapamento (fumacinha).
+// As peças paradas são desenhadas UMA VEZ num canvas fora da tela (cache por
+// ficha) e depois só copiadas com transformações (mover, girar, espelhar):
+// leve o bastante para o Xbox One. Só a esteira, os olhos e a antena são
+// desenhados por quadro (poucos traços).
+//
+// Etapa de destruição (futura): pecasDoVeiculo() devolve cada peça com a
+// posição e o ângulo no mundo, prontas para virarem destroços que voam.
+//
+// Tudo vem das fichas: data/visuais.js (estilos) + bloco "visual" de cada
+// ficha (estilo, cores, detalhes, piloto) + medidas físicas (chassi, rodas,
+// torre, canhão). O motor não conhece nenhum veículo específico.
+// ============================================================================
+import { preRenderizar } from './desenho.js';
+
+// ----------------------------------------------------------------- configuração
+let RES = 63;                 // pixels por metro das peças pré-renderizadas
+let VISUAIS = null;           // data/visuais.js
+let CONTORNO = '#4e3020';     // cor do contorno (data/estilo.js)
+let EQUIPE_JOGADOR = 0;
+const pecas = new Map();      // chave -> { canvas, ox, oy, flash, corFlash }
+const artes = new Map();      // id da ficha -> ArteVeiculo
+
+// Chamado uma vez pelo jogo. ppm = pixels por metro da câmera (zoom normal).
+export function configurarArte(op) {
+  VISUAIS = op.visuais;
+  CONTORNO = op.estilo.paleta.contorno;
+  EQUIPE_JOGADOR = op.equipeJogador;
+  const res = op.ppm * (op.escala || 1);
+  if (Math.abs(res - RES) > 0.01) { RES = res; pecas.clear(); }
+}
+
+// Estilo final de uma ficha: molde de data/visuais.js + o bloco "visual" da ficha.
+export function visualDe(ficha, estiloPadrao) {
+  const v = ficha.visual || {};
+  const base = VISUAIS[v.estilo || estiloPadrao] || VISUAIS.amigavel;
+  const r = { ...base, ...v };
+  // Compatibilidade com fichas antigas (bloco "aparencia"): sem rodas e formas extras.
+  const ap = ficha.aparencia || {};
+  if (r.semRodas === undefined) r.semRodas = !!ap.semRodas;
+  if (!r.formas && ap.formas) r.formas = ap.formas;
+  r.cores = { ...base.cores, ...(v.cores || {}) };
+  r.detalhes = { ...base.detalhes, ...(v.detalhes || {}) };
+  r.cano = { ...base.cano, ...(v.cano || {}) };
+  const c = r.cores;
+  c.torre = c.torre || c.casco; c.torreClaro = c.torreClaro || c.cascoClaro; c.torreEscuro = c.torreEscuro || c.cascoEscuro;
+  return r;
+}
+
+// ----------------------------------------------------------------- peças
+// Cria uma peça (uma vez): "caixa" em metros {x0, y0, x1, y1} no sistema da
+// peça (x para a frente, y para cima); a âncora é a origem (0, 0).
+function peca(chave, caixa, desenhar) {
+  let p = pecas.get(chave);
+  if (p) return p;
+  const pad = 4;
+  const ox = pad - caixa.x0 * RES, oy = pad + caixa.y1 * RES;
+  const canvas = preRenderizar((caixa.x1 - caixa.x0) * RES + pad * 2, (caixa.y1 - caixa.y0) * RES + pad * 2, (g) => {
+    g.translate(ox, oy);
+    g.scale(RES, -RES);
+    g.lineJoin = 'round';
+    g.lineCap = 'round';
+    desenhar(g);
+  });
+  p = { canvas, ox, oy, flash: null, corFlash: null };
+  pecas.set(chave, p);
+  return p;
+}
+
+// Versão "piscando" da peça (dano): mesma silhueta coberta pela cor.
+function comFlash(p, cor) {
+  if (p.flash && p.corFlash === cor) return p.flash;
+  p.flash = preRenderizar(p.canvas.width, p.canvas.height, (g) => {
+    g.drawImage(p.canvas, 0, 0);
+    g.globalCompositeOperation = 'source-atop';
+    g.globalAlpha = 0.7;
+    g.fillStyle = cor;
+    g.fillRect(0, 0, p.canvas.width, p.canvas.height);
+  });
+  p.corFlash = cor;
+  return p.flash;
+}
+
+// Desenha a peça com a âncora em (x, y) e ângulo "ang" (coordenadas do ctx).
+function desenharPeca(ctx, p, x, y, ang, flash) {
+  ctx.save();
+  ctx.translate(x, y);
+  if (ang) ctx.rotate(ang);
+  ctx.scale(1 / RES, -1 / RES);
+  ctx.drawImage(flash ? comFlash(p, flash) : p.canvas, -p.ox, -p.oy);
+  ctx.restore();
+}
+
+// ----------------------------------------------------------------- utilidades
+// Número fixo (0..1) para um texto + índice: detalhes "aleatórios" iguais sempre.
+function sorteio(txt, i) {
+  let h = 2166136261 ^ i;
+  for (let k = 0; k < txt.length; k++) h = Math.imul(h ^ txt.charCodeAt(k), 16777619);
+  h = Math.imul(h ^ (h >>> 15), 2246822507);
+  return ((h ^ (h >>> 13)) >>> 0) / 4294967296;
+}
+
+function poligono(g, pts) {
+  g.beginPath();
+  g.moveTo(pts[0], pts[1]);
+  for (let i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]);
+  g.closePath();
+}
+
+function retArred(g, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+
+// Preenche um caminho com a cor base + faixa de luz em cima e de sombra embaixo
+// (cores chapadas, sem degradê) e passa o contorno.
+function sombreado(g, caminho, cor, claro, escuro, y0, y1, esp, luz = 0.24, sombra = 0.28) {
+  caminho(g);
+  g.fillStyle = cor;
+  g.fill();
+  g.save();
+  caminho(g);
+  g.clip();
+  const h = y1 - y0;
+  g.fillStyle = claro;
+  g.fillRect(-60, y1 - h * luz, 120, h * luz + 1);
+  g.fillStyle = escuro;
+  g.fillRect(-60, y0 - 1, 120, h * sombra + 1);
+  g.restore();
+  caminho(g);
+  g.lineWidth = esp;
+  g.strokeStyle = CONTORNO;
+  g.stroke();
+}
+
+function circulo(g, x, y, r, cor, esp) {
+  g.beginPath();
+  g.arc(x, y, r, 0, Math.PI * 2);
+  g.fillStyle = cor;
+  g.fill();
+  if (esp) { g.lineWidth = esp; g.strokeStyle = CONTORNO; g.stroke(); }
+}
+
+function rebite(g, x, y, r, cor) { circulo(g, x, y, r, cor, r * 0.45); }
+
+// Manchas de ferrugem e riscos, recortadas dentro de um caminho.
+function desgaste(g, caminho, vis, chave, caixa) {
+  const d = vis.detalhes, c = vis.cores;
+  if (!d.ferrugem && !d.rachaduras) return;
+  g.save();
+  caminho(g);
+  g.clip();
+  const w = caixa.x1 - caixa.x0, h = caixa.y1 - caixa.y0;
+  for (let i = 0; i < d.ferrugem; i++) {
+    const x = caixa.x0 + sorteio(chave, i * 3) * w, y = caixa.y0 + sorteio(chave, i * 3 + 1) * h;
+    const r = Math.min(w, h) * (0.08 + 0.12 * sorteio(chave, i * 3 + 2));
+    g.beginPath();
+    for (let k = 0; k < 9; k++) {
+      const a = k / 9 * Math.PI * 2, rr = r * (0.6 + 0.5 * sorteio(chave, 100 + i * 9 + k));
+      if (k) g.lineTo(x + Math.cos(a) * rr * 1.5, y + Math.sin(a) * rr);
+      else g.moveTo(x + Math.cos(a) * rr * 1.5, y + Math.sin(a) * rr);
+    }
+    g.closePath();
+    g.globalAlpha = 0.55;
+    g.fillStyle = c.ferrugem;
+    g.fill();
+  }
+  g.globalAlpha = 1;
+  g.strokeStyle = CONTORNO;
+  g.lineWidth = vis.contorno * 0.55;
+  for (let i = 0; i < d.rachaduras; i++) {
+    let x = caixa.x0 + (0.2 + 0.6 * sorteio(chave, 50 + i)) * w, y = caixa.y0 + (0.35 + 0.5 * sorteio(chave, 60 + i)) * h;
+    g.beginPath();
+    g.moveTo(x, y);
+    for (let k = 0; k < 3; k++) {
+      x += (sorteio(chave, 70 + i * 5 + k) - 0.3) * h * 0.35;
+      y -= h * 0.12;
+      g.lineTo(x, y);
+    }
+    g.stroke();
+  }
+  g.restore();
+}
+
+// Espinho triangular apontando na direção (nx, ny).
+function espinho(g, x, y, nx, ny, tam, cor, esp) {
+  const px = -ny, py = nx;
+  g.beginPath();
+  g.moveTo(x - px * tam * 0.4, y - py * tam * 0.4);
+  g.lineTo(x + nx * tam, y + ny * tam);
+  g.lineTo(x + px * tam * 0.4, y + py * tam * 0.4);
+  g.closePath();
+  g.fillStyle = cor;
+  g.fill();
+  g.lineWidth = esp;
+  g.strokeStyle = CONTORNO;
+  g.stroke();
+}
+
+// Formas extras da ficha (aríete, chaminés, presas...) no estilo do jogo.
+function formasExtras(g, formas, esp) {
+  for (const f of formas) {
+    if (f.tipo === 'listras') { listras(g, f, esp); continue; }
+    g.beginPath();
+    if (f.tipo === 'circulo') g.arc(f.x, f.y, f.raio, 0, Math.PI * 2);
+    else if (f.tipo === 'retangulo') g.rect(f.x - f.largura / 2, f.y - f.altura / 2, f.largura, f.altura);
+    else {
+      const p = f.pontos;
+      g.moveTo(p[0], p[1]);
+      for (let k = 2; k < p.length; k += 2) g.lineTo(p[k], p[k + 1]);
+      g.closePath();
+    }
+    g.fillStyle = f.cor;
+    g.fill();
+    if (f.contorno) { g.lineWidth = esp; g.strokeStyle = CONTORNO; g.stroke(); }
+  }
+}
+
+// Faixa de perigo: retângulo com listras diagonais em duas cores.
+function listras(g, f, esp) {
+  const x = f.x - f.largura / 2, y = f.y - f.altura / 2, w = f.largura, h = f.altura, passo = f.passo || h * 1.2;
+  g.save();
+  g.beginPath(); g.rect(x, y, w, h);
+  g.fillStyle = f.cor; g.fill();
+  g.clip();
+  g.fillStyle = f.cor2 || '#2b2729';
+  for (let k = x - h; k < x + w + h; k += passo * 2) {
+    g.beginPath(); g.moveTo(k, y); g.lineTo(k + passo, y); g.lineTo(k + passo + h, y + h); g.lineTo(k + h, y + h); g.closePath(); g.fill();
+  }
+  g.restore();
+  g.beginPath(); g.rect(x, y, w, h); g.lineWidth = esp; g.strokeStyle = CONTORNO; g.stroke();
+}
+
+function caixaDasFormas(formas, cx) {
+  for (const f of formas || []) {
+    if (f.tipo === 'circulo') { cx.x0 = Math.min(cx.x0, f.x - f.raio); cx.x1 = Math.max(cx.x1, f.x + f.raio); cx.y0 = Math.min(cx.y0, f.y - f.raio); cx.y1 = Math.max(cx.y1, f.y + f.raio); }
+    else if (f.tipo === 'retangulo' || f.tipo === 'listras') { cx.x0 = Math.min(cx.x0, f.x - f.largura / 2); cx.x1 = Math.max(cx.x1, f.x + f.largura / 2); cx.y0 = Math.min(cx.y0, f.y - f.altura / 2); cx.y1 = Math.max(cx.y1, f.y + f.altura / 2); }
+    else for (let k = 0; k < f.pontos.length; k += 2) { cx.x0 = Math.min(cx.x0, f.pontos[k]); cx.x1 = Math.max(cx.x1, f.pontos[k]); cx.y0 = Math.min(cx.y0, f.pontos[k + 1]); cx.y1 = Math.max(cx.y1, f.pontos[k + 1]); }
+  }
+  return cx;
+}
+
+// ============================================================================
+// ARTE DE UM VEÍCULO (uma por ficha; as peças ficam no cache)
+// ============================================================================
+export function arteDe(ficha, equipe) {
+  let a = artes.get(ficha);
+  if (!a) { a = new ArteVeiculo(ficha, equipe === EQUIPE_JOGADOR ? 'amigavel' : 'brutal'); artes.set(ficha, a); }
+  return a;
+}
+
+class ArteVeiculo {
+  constructor(ficha, estiloPadrao) {
+    this.ficha = ficha;
+    this.id = ficha.id;
+    const v = this.vis = visualDe(ficha, estiloPadrao);
+    const ch = ficha.chassi, r = ficha.rodas, t = ficha.torre, k = ficha.canhao;
+    this.hw = ch.largura / 2;
+    this.hh = ch.altura / 2;
+    this.chanfro = Math.min(ch.chanfro || 0, this.hh * 1.5);
+    this.semRodas = !!v.semRodas;
+    this.r = r.raio;
+    this.e = Math.min(v.esteira, r.raio * 0.4);
+    this.rodaY = r.alturaY;
+    // fim de cima da esteira = linha do para-lama (parte de baixo visível do casco)
+    this.para = this.semRodas ? -this.hh : Math.min(this.hh - 0.2, r.alturaY + r.raio + this.e * 0.6);
+    const xs = r.posicoesX;
+    this.xTras = Math.min(...xs) - r.raio * 0.95;
+    this.xFrente = Math.max(...xs) + r.raio * 0.95;
+    this.raioPonta = r.raio * 0.62;                        // roda motriz / roda-guia
+    this.yPonta = r.alturaY + r.raio * 0.32;
+    // torre
+    this.tx = t.x; this.ty = t.y; this.tr = t.raio;
+    this.tw = v.torreLargura * t.raio;
+    this.th = v.torreAltura * t.raio;
+    this.tBase = Math.min(t.y - t.raio * 0.12, this.hh);   // pé da torre (em cima do casco)
+    this.tTopo = this.tBase + this.th;
+    this.cL = k.comprimento; this.cE = k.espessura;
+    // piloto (tamanho segue a torre)
+    this.ps = (t.raio / 0.65) * (v.escalaPiloto || 1);
+    this.hx = this.tx - this.tw * 0.32;                    // escotilha
+    // pontos úteis (coordenadas do casco, x para a frente)
+    this.escape = v.escape || { x: -this.hw * 0.86, y: this.hh + 0.35 + this.hh * 0.3 };
+    this.motor = { x: -this.hw * 0.45, y: this.hh * 0.9 };
+    this.antenaBase = { x: this.tx - this.tw * 0.62, y: this.tTopo - this.th * 0.12 };
+    this.antenaAltura = 0.9 * this.ps;
+    this.tracos = [v.elo * 0.55, v.elo * 0.45];
+    this.chave = 'v|' + this.id + '|';
+  }
+
+  // ---------------------------------------------------------- peças estáticas
+  get pecaCasco() {
+    const v = this.vis, hw = this.hw, hh = this.hh, c = v.cores, esp = v.contorno;
+    const y0 = this.para, ch = this.chanfro;
+    const caixa = caixaDasFormas(v.formasAtras, caixaDasFormas(v.formas,
+      { x0: -hw - 0.5, y0: (this.semRodas ? -hh : y0) - 0.5, x1: hw + 0.8, y1: hh + 1.6 }));
+    return peca(this.chave + 'casco', caixa, (g) => {
+      const angular = v.casco === 'angular';
+      const yb = this.semRodas ? -hh : y0, H = hh - yb;
+      // corpo
+      const corpo = angular
+        ? (gg) => poligono(gg, [-hw, yb, -hw, hh - ch * 0.4, -hw + ch * 0.5, hh, hw - ch * 1.6, hh, hw, yb + H * 0.45, hw * 0.96, yb])
+        : (gg) => {
+          const rr = Math.min(H * 0.45, 0.35);
+          gg.beginPath();
+          gg.moveTo(-hw + rr, yb);
+          gg.lineTo(hw * 0.97, yb);
+          gg.lineTo(hw, yb + H * 0.3);
+          gg.lineTo(hw - Math.max(ch, H * 0.8), hh);
+          gg.arcTo(-hw, hh, -hw, yb, rr);
+          gg.arcTo(-hw, yb, hw, yb, rr * 0.5);
+          gg.closePath();
+        };
+      if (v.formasAtras) formasExtras(g, v.formasAtras, esp);
+      // escapamento (atrás, em cima) — antes do corpo, para o corpo cobrir a base
+      if (v.detalhes.escapamento && !this.semRodas && !v.escape) {
+        const ex = this.escape.x, ey = this.escape.y, l = (ey - hh);
+        const tubos = angular ? 2 : 1;
+        for (let i = 0; i < tubos; i++) {
+          const dx = i * 0.28;
+          g.beginPath();
+          g.moveTo(ex + dx, hh - 0.05);
+          g.lineTo(ex + dx, ey - l * 0.15 - i * 0.1);
+          g.lineWidth = 0.11 + esp * 2;
+          g.strokeStyle = CONTORNO;
+          g.stroke();
+          g.lineWidth = 0.11;
+          g.strokeStyle = angular ? c.metal : c.cano;
+          g.stroke();
+          circulo(g, ex + dx, ey - l * 0.15 - i * 0.1, 0.075, c.canoEscuro, esp * 0.8);
+        }
+      }
+      sombreado(g, corpo, c.casco, c.cascoClaro, c.cascoEscuro, yb, hh, esp);
+      desgaste(g, corpo, v, this.chave + 'c', { x0: -hw, y0: yb, x1: hw, y1: hh });
+      // linha de painel e rebites
+      g.lineWidth = esp * 0.55;
+      g.strokeStyle = CONTORNO;
+      g.globalAlpha = 0.6;
+      g.beginPath();
+      g.moveTo(-hw * 0.92, yb + H * 0.55);
+      g.lineTo(hw * 0.55, yb + H * 0.55);
+      g.stroke();
+      g.globalAlpha = 1;
+      if (v.detalhes.rebites) {
+        const n = Math.max(3, Math.round(hw * 2.2));
+        for (let i = 0; i < n; i++) rebite(g, -hw * 0.85 + (i + 0.5) / n * hw * 1.55, yb + H * 0.78, 0.045 + hh * 0.02, c.metal);
+      }
+      // placas parafusadas
+      for (let i = 0; i < v.detalhes.paineis; i++) {
+        const pw = hw * 0.42, px = -hw * 0.55 + i * pw * 1.25, py = yb + H * 0.12, ph = H * 0.36;
+        retArred(g, px, py, pw, ph, 0.05);
+        g.fillStyle = angular ? c.metal : c.cascoEscuro;
+        g.fill();
+        g.lineWidth = esp * 0.7; g.strokeStyle = CONTORNO; g.stroke();
+        rebite(g, px + 0.08, py + ph - 0.08, 0.035, c.metal);
+        rebite(g, px + pw - 0.08, py + ph - 0.08, 0.035, c.metal);
+      }
+      // farol na frente
+      if (v.detalhes.farol) {
+        circulo(g, hw - H * 0.45, yb + H * 0.62, H * 0.16, c.metal, esp * 0.8);
+        circulo(g, hw - H * 0.45, yb + H * 0.62, H * 0.1, c.farol, esp * 0.5);
+      }
+      // para-lama por cima da esteira
+      if (!this.semRodas) {
+        const pl = angular ? [-hw - 0.2, y0 - 0.02, hw + 0.3, y0 - 0.02, hw + 0.45, y0 + 0.13, -hw - 0.3, y0 + 0.13]
+          : [-hw - 0.15, y0 - 0.04, hw + 0.25, y0 - 0.04, hw + 0.38, y0 + 0.02, hw + 0.3, y0 + 0.1, -hw - 0.2, y0 + 0.1];
+        sombreado(g, (gg) => poligono(gg, pl), c.casco, c.cascoClaro, c.cascoEscuro, y0 - 0.04, y0 + 0.13, esp, 0.4, 0.35);
+        if (v.detalhes.caixas) {
+          // tambor de combustível deitado no para-lama (atrás)
+          const bx = -hw * 0.82, by = y0 + 0.1, bl = hw * 0.55, bh = Math.min(0.3, H * 0.55);
+          sombreado(g, (gg) => retArred(gg, bx, by, bl, bh, bh * 0.45), c.casco, c.cascoClaro, c.cascoEscuro, by, by + bh, esp);
+          g.lineWidth = esp * 0.6; g.strokeStyle = CONTORNO;
+          g.beginPath(); g.moveTo(bx + bl * 0.3, by); g.lineTo(bx + bl * 0.3, by + bh); g.moveTo(bx + bl * 0.7, by); g.lineTo(bx + bl * 0.7, by + bh); g.stroke();
+        }
+        const n = v.detalhes.espinhos;
+        for (let i = 0; i < n; i++) espinho(g, -hw * 0.9 + (i + 0.5) / n * hw * 1.8, y0 + 0.13, 0, 1, 0.18 + hh * 0.08, c.metal, esp * 0.7);
+        if (n) espinho(g, hw + 0.42, y0 + 0.05, 1, 0, 0.22 + hh * 0.08, c.metal, esp * 0.7);
+      } else {
+        const n = v.detalhes.espinhos;
+        for (let i = 0; i < n; i++) espinho(g, -hw * 0.9 + (i + 0.5) / n * hw * 1.8, hh, 0, 1, 0.2 + hh * 0.05, c.metal, esp * 0.7);
+      }
+      if (v.formas) formasExtras(g, v.formas, esp);
+    });
+  }
+
+  get pecaRoda() {
+    const v = this.vis, c = v.cores, rw = this.r - this.e, esp = v.contorno;
+    return peca(this.chave + 'roda', { x0: -rw, y0: -rw, x1: rw, y1: rw }, (g) => {
+      circulo(g, 0, 0, rw - esp * 0.5, c.rodas, esp);
+      circulo(g, 0, 0, rw * 0.62, c.rodasMiolo, esp * 0.7);
+      circulo(g, 0, 0, rw * 0.22, c.metal, esp * 0.6);
+      for (let i = 0; i < 5; i++) {
+        const a = i / 5 * Math.PI * 2;
+        circulo(g, Math.cos(a) * rw * 0.42, Math.sin(a) * rw * 0.42, rw * 0.06, c.metal, 0);
+      }
+      // brilho chapado
+      g.beginPath(); g.arc(0, 0, rw * 0.8, Math.PI * 0.6, Math.PI * 0.95); g.lineWidth = rw * 0.1; g.strokeStyle = 'rgba(255,255,255,0.35)'; g.stroke();
+    });
+  }
+
+  get pecaPonta() {
+    const v = this.vis, c = v.cores, rw = this.raioPonta, esp = v.contorno;
+    return peca(this.chave + 'ponta', { x0: -rw - 0.1, y0: -rw - 0.1, x1: rw + 0.1, y1: rw + 0.1 }, (g) => {
+      // roda dentada
+      const n = 9;
+      g.beginPath();
+      for (let i = 0; i < n * 2; i++) {
+        const a = i / (n * 2) * Math.PI * 2, rr = i % 2 ? rw : rw + 0.07;
+        if (i) g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); else g.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      }
+      g.closePath();
+      g.fillStyle = c.rodasMiolo; g.fill(); g.lineWidth = esp * 0.8; g.strokeStyle = CONTORNO; g.stroke();
+      circulo(g, 0, 0, rw * 0.7, c.rodas, esp * 0.7);
+      circulo(g, 0, 0, rw * 0.25, c.metal, esp * 0.6);
+    });
+  }
+
+  get pecaTorre() {
+    const v = this.vis, c = v.cores, esp = v.contorno;
+    const tw = this.tw, th = this.th, b = this.tBase - this.ty, top = this.tTopo - this.ty;
+    const x0 = -tw * 0.72, x1 = tw * 0.3;
+    return peca(this.chave + 'torre', { x0: x0 - 0.6, y0: b - 0.1, x1: x1 + 0.2, y1: top + 0.5 }, (g) => {
+      const angular = v.torre === 'angular';
+      const corpo = angular
+        ? (gg) => poligono(gg, [x0, b, x0 - th * 0.12, b + th * 0.55, x0 + th * 0.2, top, x1 - th * 0.55, top, x1, b + th * 0.42, x1 - th * 0.15, b])
+        : (gg) => {
+          gg.beginPath();
+          gg.moveTo(x0, b);
+          gg.lineTo(x0 - th * 0.05, b + th * 0.5);
+          gg.quadraticCurveTo(x0, top, x0 + th * 0.6, top);
+          gg.lineTo(x1 - th * 0.7, top);
+          gg.quadraticCurveTo(x1, top - th * 0.05, x1, b + th * 0.35);
+          gg.lineTo(x1 - th * 0.1, b);
+          gg.closePath();
+        };
+      if (angular && v.detalhes.espinhos) {
+        for (let i = 0; i < 3; i++) espinho(g, x0 - th * 0.05, b + th * (0.25 + i * 0.25), -1, 0.15, 0.2 + this.tr * 0.08, c.metal, esp * 0.7);
+      }
+      sombreado(g, corpo, c.torre, c.torreClaro, c.torreEscuro, b, top, esp);
+      desgaste(g, corpo, v, this.chave + 't', { x0, y0: b, x1, y1: top });
+      // placa lateral e rebites
+      const pw = tw * 0.32, ph = th * 0.38, px = x0 + tw * 0.2, py = b + th * 0.25;
+      retArred(g, px, py, pw, ph, 0.05);
+      g.fillStyle = angular ? c.metal : c.torreEscuro; g.fill();
+      g.lineWidth = esp * 0.7; g.strokeStyle = CONTORNO; g.stroke();
+      if (v.detalhes.rebites) {
+        rebite(g, px + 0.07, py + ph - 0.07, 0.035, c.metal);
+        rebite(g, px + pw - 0.07, py + ph - 0.07, 0.035, c.metal);
+        rebite(g, px + 0.07, py + 0.07, 0.035, c.metal);
+        rebite(g, px + pw - 0.07, py + 0.07, 0.035, c.metal);
+      }
+      // aro da escotilha em cima
+      const hx = this.hx - this.tx;
+      retArred(g, hx - this.ps * 0.3, top - 0.04, this.ps * 0.6, 0.1, 0.04);
+      g.fillStyle = c.torreEscuro; g.fill(); g.lineWidth = esp * 0.7; g.strokeStyle = CONTORNO; g.stroke();
+      if (angular) {
+        // luz de alerta no topo (como a referência)
+        retArred(g, x1 - th * 0.75, top - 0.02, 0.16, 0.1, 0.03);
+        g.fillStyle = c.olhos; g.fill(); g.lineWidth = esp * 0.6; g.strokeStyle = CONTORNO; g.stroke();
+      }
+    });
+  }
+
+  get pecaCano() {
+    const v = this.vis, c = v.cores, esp = v.contorno, L = this.cL, E = this.cE;
+    const freio = v.cano.freio ? Math.max(E * 1.7, 0.25) : 0;
+    return peca(this.chave + 'cano', { x0: -0.1, y0: -E * 1.2, x1: L + 0.1, y1: E * 1.2 }, (g) => {
+      const tubo = (gg) => retArred(gg, 0, -E / 2, L - freio * 0.9, E, E * 0.35);
+      sombreado(g, tubo, c.cano, c.canoClaro, c.canoEscuro, -E / 2, E / 2, esp, 0.3, 0.3);
+      if (v.cano.anel) {
+        const ax = (L - freio) * 0.45;
+        sombreado(g, (gg) => retArred(gg, ax, -E * 0.62, E * 0.9, E * 1.24, E * 0.3), c.cano, c.canoClaro, c.canoEscuro, -E * 0.62, E * 0.62, esp, 0.3, 0.3);
+      }
+      if (freio) {
+        const fx = L - freio, fh = E * 1.5;
+        sombreado(g, (gg) => retArred(gg, fx, -fh / 2, freio, fh, E * 0.3), c.canoEscuro, c.cano, c.canoEscuro, -fh / 2, fh / 2, esp, 0.25, 0.2);
+        g.fillStyle = CONTORNO;
+        g.fillRect(fx + freio * 0.3, -fh * 0.32, freio * 0.14, fh * 0.64);
+        g.fillRect(fx + freio * 0.6, -fh * 0.32, freio * 0.14, fh * 0.64);
+      }
+    });
+  }
+
+  get pecaMantelete() {
+    const v = this.vis, c = v.cores, esp = v.contorno, E = this.cE, R = this.tr;
+    const h = Math.max(E * 2.1, R * 0.62), w = R * 0.5;
+    return peca(this.chave + 'mant', { x0: -0.1, y0: -h / 2 - 0.05, x1: w + 0.15, y1: h / 2 + 0.05 }, (g) => {
+      sombreado(g, (gg) => retArred(gg, 0, -h / 2, w, h, h * (v.torre === 'angular' ? 0.12 : 0.4)), c.torre, c.torreClaro, c.torreEscuro, -h / 2, h / 2, esp);
+      if (v.detalhes.rebites) { rebite(g, w * 0.6, h * 0.3, 0.035, c.metal); rebite(g, w * 0.6, -h * 0.3, 0.035, c.metal); }
+    });
+  }
+
+  get pecaTampa() {
+    // Tampa redonda aberta em pé atrás do piloto (vista quase de frente: um oval).
+    const v = this.vis, c = v.cores, esp = v.contorno, s = this.ps, rx = s * 0.26, ry = s * 0.3;
+    return peca(this.chave + 'tampa', { x0: -rx - 0.05, y0: -0.05, x1: rx + 0.05, y1: ry * 2 + 0.05 }, (g) => {
+      sombreado(g, (gg) => { gg.beginPath(); gg.ellipse(0, ry, rx, ry, 0, 0, Math.PI * 2); }, c.torre, c.torreClaro, c.torreEscuro, 0, ry * 2, esp);
+      g.beginPath(); g.ellipse(0, ry, rx * 0.62, ry * 0.62, 0, 0, Math.PI * 2);
+      g.fillStyle = c.torreEscuro; g.fill(); g.lineWidth = esp * 0.6; g.strokeStyle = CONTORNO; g.stroke();
+    });
+  }
+
+  get pecaPilotoCorpo() {
+    const v = this.vis, c = v.cores, esp = v.contorno * 0.85, s = this.ps;
+    return peca(this.chave + 'pcorpo', { x0: -s * 0.4, y0: -s * 0.1, x1: s * 0.4, y1: s * 0.42 }, (g) => {
+      const visor = v.piloto === 'visor';
+      // tronco
+      sombreado(g, (gg) => retArred(gg, -s * 0.22, 0, s * 0.44, s * 0.34, visor ? s * 0.06 : s * 0.12), c.piloto, c.piloto, c.pilotoEscuro, 0, s * 0.34, esp, 0, 0.3);
+      // peito
+      retArred(g, -s * 0.07, s * 0.1, s * 0.14, s * 0.12, s * 0.03);
+      g.fillStyle = visor ? c.olhos : c.detalhe; g.fill(); g.lineWidth = esp * 0.6; g.strokeStyle = CONTORNO; g.stroke();
+      // mãos na borda da escotilha
+      circulo(g, -s * 0.27, s * 0.03, s * 0.075, c.pilotoEscuro, esp);
+      circulo(g, s * 0.27, s * 0.03, s * 0.075, c.pilotoEscuro, esp);
+    });
+  }
+
+  get pecaPilotoCabeca() {
+    const v = this.vis, c = v.cores, esp = v.contorno * 0.85, s = this.ps;
+    return peca(this.chave + 'pcabeca', { x0: -s * 0.36, y0: -s * 0.3, x1: s * 0.36, y1: s * 0.55 }, (g) => {
+      if (v.piloto === 'visor') {
+        // cabeça angular com visor vermelho
+        const cab = (gg) => poligono(gg, [-s * 0.22, -s * 0.2, s * 0.22, -s * 0.2, s * 0.26, s * 0.02, s * 0.2, s * 0.24, -s * 0.2, s * 0.24, -s * 0.26, s * 0.02]);
+        sombreado(g, cab, c.piloto, c.piloto, c.pilotoEscuro, -s * 0.2, s * 0.24, esp, 0, 0.3);
+        poligono(g, [-s * 0.21, -s * 0.03, s * 0.21, -s * 0.03, s * 0.18, s * 0.09, -s * 0.18, s * 0.09]);
+        g.fillStyle = c.fundoOlhos; g.fill(); g.lineWidth = esp * 0.8; g.strokeStyle = CONTORNO; g.stroke();
+        // mandíbula
+        g.lineWidth = esp * 0.6; g.beginPath(); g.moveTo(-s * 0.1, -s * 0.13); g.lineTo(s * 0.1, -s * 0.13); g.stroke();
+      } else {
+        // cabeça redonda com antena (referência: robô do jogador)
+        g.lineWidth = esp; g.strokeStyle = CONTORNO;
+        g.beginPath(); g.moveTo(0, s * 0.2); g.lineTo(0, s * 0.42); g.stroke();
+        circulo(g, 0, s * 0.44, s * 0.05, c.pilotoEscuro, esp * 0.8);
+        circulo(g, -s * 0.24, 0, s * 0.07, c.pilotoEscuro, esp);
+        circulo(g, s * 0.24, 0, s * 0.07, c.pilotoEscuro, esp);
+        sombreado(g, (gg) => { gg.beginPath(); gg.arc(0, 0, s * 0.23, 0, Math.PI * 2); }, c.piloto, '#f2f4f6', c.pilotoEscuro, -s * 0.23, s * 0.23, esp, 0.22, 0.25);
+        retArred(g, -s * 0.17, -s * 0.11, s * 0.34, s * 0.2, s * 0.09);
+        g.fillStyle = c.fundoOlhos; g.fill(); g.lineWidth = esp * 0.8; g.strokeStyle = CONTORNO; g.stroke();
+      }
+    });
+  }
+
+  // Clarão da boca do cano (estrela amarela com miolo branco).
+  get pecaClarao() {
+    const E = Math.max(this.cE, 0.12), R = E * 2.6;
+    return peca('clarao|' + E.toFixed(2), { x0: -0.05, y0: -R, x1: R * 1.6, y1: R }, (g) => {
+      const raios = 9;
+      g.beginPath();
+      for (let i = 0; i < raios * 2; i++) {
+        const a = i / (raios * 2) * Math.PI * 2, rr = i % 2 ? R * 0.45 : R;
+        const x = R * 0.6 + Math.cos(a) * rr * 1.0, y = Math.sin(a) * rr * 0.75;
+        if (i) g.lineTo(x, y); else g.moveTo(x, y);
+      }
+      g.closePath();
+      g.fillStyle = '#ffd23f'; g.fill(); g.lineWidth = 0.05; g.strokeStyle = CONTORNO; g.stroke();
+      circulo(g, R * 0.6, 0, R * 0.38, '#fff7d1', 0);
+    });
+  }
+
+  // ---------------------------------------------------------- animação
+  // Chamado a cada passo de simulação pelo Veiculo (dt em segundos).
+  atualizar(v, dt) {
+    const an = VISUAIS.animacao, s = v.anim;
+    s.recuo = Math.max(0, s.recuo - dt / an.tempoRecuo);
+    s.clarao = Math.max(0, s.clarao - dt);
+    s.abaixar = Math.max(0, s.abaixar - dt);
+    s.piscar -= dt;
+    if (s.piscar < -an.tempoPiscar) s.piscar = an.piscarCada[0] + Math.random() * (an.piscarCada[1] - an.piscarCada[0]);
+    // antena: mola que reage à aceleração do casco
+    const vx = v.vx, acel = dt > 0 ? (vx - s.vxAnt) / dt : 0;
+    s.vxAnt = vx;
+    const m = an.antena;
+    s.antW += (-m.mola * s.antA - m.amortecimento * s.antW - acel * m.empurrao * v.direcao) * dt;
+    s.antA = Math.max(-0.6, Math.min(0.6, s.antA + s.antW * dt));
+    s.andar += Math.abs(vx) * dt;
+  }
+
+  // ---------------------------------------------------------- desenho
+  desenhar(ctx, v, tempo, corDano) {
+    const s = v.anim, dir = v.direcao, ang = v.angulo, x = v.x, y = v.y;
+    const flash = v.piscar > 0 ? corDano : null;
+    const ca = Math.cos(ang), sa = Math.sin(ang);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(ang);
+    ctx.scale(dir, 1);
+
+    // --- esteira e rodas (posições reais das rodas, com a suspensão)
+    if (!this.semRodas && v.rodas.length) {
+      const rl = s.rodasLocais;
+      for (let i = 0; i < v.rodas.length; i++) {
+        const p = v.rodas[i].getPosition();
+        const dx = p.x - x, dy = p.y - y;
+        rl[i * 2] = (dx * ca + dy * sa) * dir;
+        rl[i * 2 + 1] = -dx * sa + dy * ca;
+      }
+      this.desenharEsteira(ctx, v, rl);
+      const giro = (v.rodas[0].getAngle() - ang) * dir;
+      const pr = this.pecaRoda, pp = this.pecaPonta;
+      desenharPeca(ctx, pp, this.xTras, this.yPonta, giro, null);
+      desenharPeca(ctx, pp, this.xFrente, this.yPonta, giro, null);
+      for (let i = 0; i < v.rodas.length; i++) desenharPeca(ctx, pr, rl[i * 2], rl[i * 2 + 1], giro + i, null);
+    }
+
+    // --- casco (balança de leve na suspensão quando anda)
+    const bal = VISUAIS.animacao.balancoSuspensao * Math.min(1, Math.abs(v.vx) / 3) * Math.sin(tempo * 17 + this.hw);
+    ctx.translate(0, bal);
+    desenharPeca(ctx, this.pecaCasco, 0, 0, 0, flash);
+
+    // --- torre: antena, tampa, piloto, cano, corpo da torre, mantelete
+    if (this.vis.detalhes.antena) this.desenharAntena(ctx, s);
+    const piloto = this.vis.piloto;
+    if (piloto) {
+      const abaixa = s.abaixar > 0 ? Math.min(1, s.abaixar / 0.15) : 0;
+      desenharPeca(ctx, this.pecaTampa, this.hx - this.ps * 0.3, this.tTopo - 0.04, 0.25, flash);
+      this.desenharPiloto(ctx, v, s, abaixa);
+    }
+    const am = this.vis.animacao || VISUAIS.animacao;
+    const recuo = s.recuo * am.recuo * Math.min(1, this.cL / 3);
+    const ac = v.anguloCano, cc = Math.cos(ac), sc = Math.sin(ac);
+    const turbo = v.visualAtivo('brilho');
+    if (turbo) {
+      ctx.save();
+      ctx.translate(this.tx, this.ty);
+      ctx.rotate(ac);
+      ctx.globalAlpha = 0.45 + 0.25 * Math.sin(tempo * 20);
+      ctx.fillStyle = turbo.cor;
+      ctx.fillRect(0, -this.cE * 1.6, this.cL + 0.2, this.cE * 3.2);
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    }
+    desenharPeca(ctx, this.pecaCano, this.tx - cc * recuo, this.ty - sc * recuo, ac, flash);
+    desenharPeca(ctx, this.pecaTorre, this.tx, this.ty, 0, flash);
+    desenharPeca(ctx, this.pecaMantelete, this.tx - cc * recuo * 0.4, this.ty - sc * recuo * 0.4, ac, flash);
+    if (s.clarao > 0) {
+      const k = s.clarao / VISUAIS.animacao.tempoClarao;
+      ctx.save();
+      ctx.translate(this.tx + cc * this.cL, this.ty + sc * this.cL);
+      ctx.rotate(ac);
+      ctx.scale(0.6 + 0.6 * k, 0.6 + 0.6 * k);
+      ctx.globalAlpha = Math.min(1, k * 1.6);
+      desenharPeca(ctx, this.pecaClarao, 0, 0, 0, null);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  desenharEsteira(ctx, v, rl) {
+    const vis = this.vis, c = vis.cores, e = this.e, n = v.rodas.length;
+    const rc = this.raioPonta + e / 2;
+    const caminho = () => {
+      ctx.beginPath();
+      // em cima, de trás para a frente
+      ctx.moveTo(this.xTras, this.yPonta + rc);
+      // volta pela frente (roda-guia)
+      for (let a = 90; a >= -60; a -= 25) {
+        const r = a * Math.PI / 180;
+        ctx.lineTo(this.xFrente + Math.cos(r) * rc, this.yPonta + Math.sin(r) * rc);
+      }
+      // por baixo das rodas, da frente para trás
+      for (let i = n - 1; i >= 0; i--) {
+        const wx = rl[i * 2], wy = rl[i * 2 + 1] - this.r + e / 2;
+        ctx.lineTo(wx + this.r * 0.35, wy);
+        ctx.lineTo(wx - this.r * 0.35, wy);
+      }
+      // volta por trás (roda motriz)
+      for (let a = -120; a >= -270; a -= 25) {
+        const r = a * Math.PI / 180;
+        ctx.lineTo(this.xTras + Math.cos(r) * rc, this.yPonta + Math.sin(r) * rc);
+      }
+      ctx.closePath();
+    };
+    ctx.lineJoin = 'round';
+    caminho();
+    ctx.fillStyle = c.sombraBaixo;
+    ctx.fill();
+    ctx.lineWidth = e + vis.contorno * 2;
+    ctx.strokeStyle = CONTORNO;
+    ctx.stroke();
+    ctx.lineWidth = e;
+    ctx.strokeStyle = c.esteira;
+    ctx.stroke();
+    // elos andando com as rodas
+    ctx.setLineDash(this.tracos);
+    ctx.lineDashOffset = (v.rodas[0].getAngle() - v.angulo) * this.r * v.direcao;
+    ctx.lineWidth = e * 0.55;
+    ctx.strokeStyle = c.esteiraElos;
+    ctx.stroke();
+    ctx.setLineDash(SEM_TRACO);
+  }
+
+  desenharAntena(ctx, s) {
+    const b = this.antenaBase, h = this.antenaAltura;
+    const ponta = s.antA;
+    const tx = b.x + Math.sin(ponta) * h, ty = b.y + Math.cos(ponta) * h;
+    ctx.beginPath();
+    ctx.moveTo(b.x, b.y);
+    ctx.quadraticCurveTo(b.x, b.y + h * 0.55, tx, ty);
+    ctx.lineWidth = 0.05 + this.vis.contorno;
+    ctx.strokeStyle = CONTORNO;
+    ctx.stroke();
+    ctx.lineWidth = 0.05;
+    ctx.strokeStyle = this.vis.cores.metal;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(tx, ty, 0.07 * Math.max(1, this.ps * 0.8), 0, Math.PI * 2);
+    ctx.fillStyle = this.vis.piloto === 'visor' ? this.vis.cores.olhos : this.vis.cores.detalhe;
+    ctx.fill();
+    ctx.lineWidth = this.vis.contorno * 0.7;
+    ctx.strokeStyle = CONTORNO;
+    ctx.stroke();
+  }
+
+  desenharPiloto(ctx, v, s, abaixa) {
+    const ps = this.ps, c = this.vis.cores;
+    const y0 = this.tTopo - 0.05 - abaixa * ps * 0.55;
+    desenharPeca(ctx, this.pecaPilotoCorpo, this.hx, y0, 0, null);
+    const hy = y0 + ps * 0.34 + ps * 0.2;
+    // a cabeça acompanha um pouco a mira
+    const ac = v.anguloCano;
+    desenharPeca(ctx, this.pecaPilotoCabeca, this.hx, hy, ac * 0.12, null);
+    // olhos (desenhados por quadro: brilham, piscam e olham para o alvo)
+    const fechado = s.piscar < 0;
+    const olhar = Math.cos(ac) * ps * 0.035, olharY = Math.sin(ac) * ps * 0.03;
+    ctx.fillStyle = c.olhos;
+    if (this.vis.piloto === 'visor') {
+      const h = fechado ? ps * 0.015 : ps * 0.06;
+      ctx.globalAlpha = 0.35;
+      ctx.fillRect(this.hx - ps * 0.2, hy + ps * 0.03 - h, ps * 0.4, h * 2);
+      ctx.globalAlpha = 1;
+      ctx.fillRect(this.hx - ps * 0.12 + olhar, hy + ps * 0.03 - h / 2 + olharY, ps * 0.09, h);
+      ctx.fillRect(this.hx + ps * 0.04 + olhar, hy + ps * 0.03 - h / 2 + olharY, ps * 0.09, h);
+    } else {
+      const ry = fechado ? ps * 0.012 : ps * 0.055;
+      for (let i = -1; i <= 1; i += 2) {
+        const ex = this.hx + i * ps * 0.075 + olhar, ey = hy - ps * 0.01 + olharY;
+        ctx.globalAlpha = 0.35;
+        ctx.beginPath(); ctx.ellipse(ex, ey, ps * 0.085, ry * 1.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.beginPath(); ctx.ellipse(ex, ey, ps * 0.05, ry, 0, 0, Math.PI * 2); ctx.fill();
+        if (!fechado) { ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ex - ps * 0.015, ey + ps * 0.018, ps * 0.016, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = c.olhos; }
+      }
+    }
+  }
+
+  // Ponto do escapamento e do motor no mundo (para a fumaça).
+  pontoNoMundo(v, p, saida) {
+    const a = v.angulo, ca = Math.cos(a), sa = Math.sin(a), lx = p.x * v.direcao;
+    saida.x = v.x + lx * ca - p.y * sa;
+    saida.y = v.y + lx * sa + p.y * ca;
+    return saida;
+  }
+
+  // Para a etapa de destruição: cada peça com posição/ângulo no mundo.
+  pecasDoVeiculo(v) {
+    const a = v.angulo, l = [];
+    const ponto = (px, py) => this.pontoNoMundo(v, { x: px, y: py }, { x: 0, y: 0 });
+    l.push({ nome: 'casco', peca: this.pecaCasco, ...ponto(0, 0), angulo: a, espelhar: v.direcao < 0 });
+    l.push({ nome: 'torre', peca: this.pecaTorre, ...ponto(this.tx, this.ty), angulo: a, espelhar: v.direcao < 0 });
+    l.push({ nome: 'cano', peca: this.pecaCano, ...ponto(this.tx, this.ty), angulo: v.anguloMundoCano(), espelhar: false });
+    for (let i = 0; i < v.rodas.length; i++) {
+      const p = v.rodas[i].getPosition();
+      l.push({ nome: 'roda', peca: this.pecaRoda, x: p.x, y: p.y, angulo: v.rodas[i].getAngle(), espelhar: false });
+    }
+    if (this.vis.piloto) l.push({ nome: 'piloto', peca: this.pecaPilotoCabeca, ...ponto(this.hx, this.tTopo + this.ps * 0.5), angulo: a, espelhar: v.direcao < 0 });
+    return l;
+  }
+}
+
+const SEM_TRACO = [];
+
+// Estado de animação de um veículo (guardado no próprio veículo).
+export function novoEstadoAnimacao(nRodas) {
+  return { recuo: 0, clarao: 0, abaixar: 0, piscar: 1 + Math.random() * 3, antA: 0, antW: 0, vxAnt: 0, andar: 0,
+    rodasLocais: new Float32Array(Math.max(2, nRodas * 2)), fumaca: Math.random() * 0.2, fumacaPreta: 0 };
+}
+
+export function dispararAnimacao(v) {
+  if (!v.anim) return;
+  v.anim.recuo = 1;
+  v.anim.clarao = VISUAIS ? VISUAIS.animacao.tempoClarao : 0.09;
+}
+
+export function danoAnimacao(v) {
+  if (v.anim && VISUAIS) v.anim.abaixar = VISUAIS.animacao.abaixarAoDano;
+}
+
+export function configVisual() { return VISUAIS; }
+export { peca, desenharPeca, sombreado, retArred, poligono, circulo, rebite, espinho, desgaste };
+export function contorno() { return CONTORNO; }
+export function resolucao() { return RES; }

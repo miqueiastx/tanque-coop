@@ -54,6 +54,7 @@ export function validarFichas(f) {
     'data/controles.js: "soloHabilidadesNoJogador1" precisa ser true ou false');
 
   validarChefes(f, exigir, faltando);
+  validarVisuais(f, exigir);
 
   for (const [id, m] of Object.entries(f.modos)) validarOndas(f, m.ondas, `modo "${id}"`, exigir);
   validarTorres(f, exigir, faltando);
@@ -325,4 +326,26 @@ function validarAudio(f, exigir, faltando) {
   }
   for (const n of ['calmo', 'combate', 'tenso', 'pausa', 'fim']) exigir(mu.niveis && mu.niveis[n], `${om}: falta o nível "${n}" em "niveis"`);
   if (f.chefes && Object.keys(f.chefes).length) exigir(mu.niveis && mu.niveis.chefe, `${om}: falta o nível "chefe" em "niveis" (usado na luta contra chefões)`);
+}
+
+// Bloco "visual" (desenho em partes): o estilo precisa existir em data/visuais.js
+// e as formas extras precisam ter um tipo conhecido.
+const TIPOS_FORMA = ['circulo', 'retangulo', 'poligono', 'listras'];
+const CAMPOS_ESTILO = ['casco', 'torre', 'contorno', 'esteira', 'elo', 'torreLargura', 'torreAltura', 'cano', 'detalhes', 'cores'];
+function validarVisuais(f, exigir) {
+  const ids = Object.keys(f.visuais).filter((k) => f.visuais[k] && f.visuais[k].cores);
+  for (const id of ids) {
+    for (const c of CAMPOS_ESTILO) exigir(f.visuais[id][c] !== undefined, `data/visuais.js, estilo "${id}": falta o campo "${c}"`);
+  }
+  exigir(f.visuais.animacao && f.visuais.fumacaVidaBaixa, 'data/visuais.js: faltam os blocos "animacao" e "fumacaVidaBaixa"');
+  const conferir = (ficha, onde) => {
+    const v = ficha.visual;
+    if (!v) return;
+    if (v.estilo !== undefined) exigir(ids.includes(v.estilo), `${onde}: visual.estilo "${v.estilo}" não existe em data/visuais.js (use ${ids.map((i) => `'${i}'`).join(' ou ')})`);
+    for (const lista of ['formas', 'formasAtras']) {
+      for (const fm of v[lista] || []) exigir(TIPOS_FORMA.includes(fm.tipo), `${onde}: visual.${lista} tem uma forma de tipo "${fm.tipo}" (use ${TIPOS_FORMA.join(', ')})`);
+    }
+  };
+  for (const [id, v] of Object.entries(f.veiculos)) conferir(v, `veículo "${id}"`);
+  for (const [id, c] of Object.entries(f.chefes)) conferir(c, `chefe "${id}"`);
 }

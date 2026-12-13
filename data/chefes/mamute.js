@@ -38,6 +38,34 @@ export default {
   desvirar: { anguloLimite: 75, tempoConfirmar: 1, tempoSegurar: 1, tempoAutomatico: 2, penalidadeVida: 0, alturaReposicao: 2 },
   explosaoMorte: { particulas: 90, cores: ['#ffffff', '#cfeeff', '#8fd3ff', '#4f6b8a'], tamanho: 0.7, tremor: 1 },
 
+  // Desenho em partes: vermelho-escuro coberto de neve, presas de marfim,
+  // visor e olhos azul-gelo, chaminé atrás.
+  visual: {
+    estilo: 'brutal',
+    contorno: 0.11,
+    escalaPiloto: 0.85,
+    cores: {
+      casco: '#7a3328', cascoClaro: '#96463a', cascoEscuro: '#55221a',
+      olhos: '#8fe3ff', farol: '#8fe3ff'
+    },
+    detalhes: { espinhos: 5, ferrugem: 6, rachaduras: 2, paineis: 0 },
+    escape: { x: -4.6, y: 2.7 },
+    formasAtras: [
+      { tipo: 'retangulo', x: -4.6, y: 1.8, largura: 0.6, altura: 1.6, cor: '#2b2729', contorno: true }   // chaminé
+    ],
+    formas: [
+      { tipo: 'poligono', pontos: [-5.45, 1.3, 3.55, 1.3, 3.2, 1.7, 1.2, 1.78, -1.6, 1.66, -5.2, 1.78], cor: '#eef6fc', contorno: true }, // neve no teto
+      { tipo: 'poligono', pontos: [5.3, -0.2, 7.3, 0.2, 7.9, 1.0, 6.9, 0.55, 5.3, 0.45], cor: '#f4ecd8', contorno: true },   // presa de cima
+      { tipo: 'poligono', pontos: [5.3, -0.55, 7.0, -0.5, 7.6, 0.05, 6.6, -0.15, 5.3, 0.0], cor: '#e8dcc0', contorno: true }, // presa de baixo
+      { tipo: 'circulo', x: 1.4, y: 0.35, raio: 0.5, cor: '#cfe4f5', contorno: true },                                           // emblema
+      { tipo: 'poligono', pontos: [1.4, 0.7, 1.72, 0.12, 1.08, 0.12], cor: '#55221a' },
+      { tipo: 'retangulo', x: -3.2, y: 0.25, largura: 0.4, altura: 0.4, cor: '#8fe3ff', contorno: true },                       // respiros gelados
+      { tipo: 'retangulo', x: -2.6, y: 0.25, largura: 0.4, altura: 0.4, cor: '#8fe3ff', contorno: true },
+      { tipo: 'poligono', pontos: [-4.3, -0.5, -3.7, -0.5, -4.0, -1.0], cor: '#eef6fc' },                                         // pingentes de gelo
+      { tipo: 'poligono', pontos: [-1.3, -0.5, -0.7, -0.5, -1.0, -1.05], cor: '#eef6fc' },
+      { tipo: 'poligono', pontos: [2.0, -0.5, 2.6, -0.5, 2.3, -0.95], cor: '#eef6fc' }
+    ]
+  },
   aparencia: {
     corChassi: '#5f7f9e', corBorda: '#1b2a3a', corTorre: '#7393b3',
     corCano: '#243446', corRodas: '#c9d8e6', corEsteira: '#18222e', corDetalhe: '#3f5a77',

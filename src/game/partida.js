@@ -6,8 +6,9 @@
 import { criarMundo, criarChao } from '../engine/fisica.js';
 import { gerarTerreno } from '../engine/terreno.js';
 import { Camera } from '../engine/camera.js';
+import { configurarArte } from '../engine/arte-veiculo.js';
 import { Cenario } from '../engine/cenario.js';
-import { Particulas } from '../engine/particulas.js';
+import { Particulas, FUMACA } from '../engine/particulas.js';
 import { Projeteis } from '../engine/projeteis.js';
 import { Veiculo } from '../engine/veiculo.js';
 import { Suporte } from '../engine/suporte.js';
@@ -47,6 +48,8 @@ export class Partida {
     this.modo = null;
     this.fase = null;
     this.camera = new Camera(fichas.ajustes.camera, tela.W, tela.H);
+    // Desenho em partes dos veículos: peças pré-renderizadas no zoom normal da câmera.
+    configurarArte({ visuais: fichas.visuais, estilo: fichas.estilo, equipeJogador: EQUIPE_JOGADOR, ppm: this.camera.ppmBase, escala: tela.escala });
     const lim = fichas.ajustes.limites;
     this.particulas = new Particulas(lim.particulas, lim.aneis);
     this.projeteis = new Projeteis(lim.projeteis);
@@ -443,6 +446,7 @@ export class Partida {
     this.verificarMortes();
     this.atualizarChefe(dt);
     if (jogando) this.ondas.atualizar(dt, this);
+    this.fumacasVeiculos(dt);
     this.particulas.atualizar(dt);
     // Chegada do chefe: a câmera mostra o chefe e o tanque juntos por um instante
     // (os jogadores continuam no controle o tempo todo).
@@ -515,6 +519,34 @@ export class Partida {
     this.dispararCanhao(v, v.arma.turbo.multiplicadorDano);
   }
 
+  // Fumacinha do escapamento (mais forte ao acelerar) e fumaça preta com vida baixa.
+  // Intervalos e cores em data/visuais.js.
+  fumacasVeiculos(dt) {
+    const fv = this.f.visuais.fumacaVidaBaixa, pt = this.particulas, tmp = this.tmpFumaca || (this.tmpFumaca = { x: 0, y: 0 });
+    for (let i = 0; i < this.veiculos.length; i++) {
+      const v = this.veiculos[i];
+      if (!v.vivo || !v.anim || !v.chassi) continue;   // (torres também estão na lista)
+      const arte = v.arte, an = v.anim, fe = arte.vis.fumacaEscape;
+      if (fe && arte.vis.detalhes.escapamento !== false) {
+        an.fumaca -= dt * (1 + Math.min(2, Math.abs(v.vx) * 0.4));
+        if (an.fumaca <= 0) {
+          an.fumaca = fe.intervalo;
+          arte.pontoNoMundo(v, arte.escape, tmp);
+          pt.emitir(tmp.x, tmp.y, -v.direcao * 0.4 + v.vx * 0.5, 0.9, fe.vida, fe.tamanho * (0.8 + Math.random() * 0.4), fe.cor, 0.6, FUMACA);
+        }
+      }
+      if (v.vida < v.vidaMax * fv.abaixoDe) {
+        an.fumacaPreta -= dt;
+        if (an.fumacaPreta <= 0) {
+          an.fumacaPreta = fv.intervalo;
+          arte.pontoNoMundo(v, arte.motor, tmp);
+          pt.emitir(tmp.x + (Math.random() - 0.5) * 0.4, tmp.y, v.vx * 0.3 + (Math.random() - 0.5) * 0.4, 1.4 + Math.random(), 1.4,
+            fv.tamanho * (0.7 + Math.random() * 0.6) * Math.max(1, arte.hw / 2.5), fv.cor, 0.8, FUMACA);
+        }
+      }
+    }
+  }
+
   dispararCanhao(v, k) {
     const a = v.arma;
     v.pontaCano(tmp);
@@ -524,6 +556,7 @@ export class Partida {
     this.sons.tocar(som(a, 'tiro'), v.x);
     if (a.recuo) v.aplicarImpulso(-Math.cos(ang) * a.recuo, -Math.sin(ang) * a.recuo);
     this.efeitoDisparo(tmp.x, tmp.y, ang, a);
+    v.marcarTiro();
     if (v === this.tanque) this.entrada.vibrar(0, a.disparo.vibracao, 120);
   }
 
