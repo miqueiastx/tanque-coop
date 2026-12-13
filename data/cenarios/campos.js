@@ -16,6 +16,16 @@ export default {
       arquivo: 'assets/cenarios/campos/meio-campos.webp',
       largura: 904,
       altura: 384
+    },
+    'campos-sem-moinho': {
+      arquivo: 'assets/cenarios/campos/meio-campos-sem-moinho.webp',
+      largura: 904,
+      altura: 384
+    },
+    'campos-alternado': {
+      arquivo: 'assets/cenarios/campos/meio-campos-alternado.webp',
+      largura: 1468,
+      altura: 384
     }
   },
   objetos: {

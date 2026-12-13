@@ -5,7 +5,8 @@ Thumbs.db
 *.log
 
 # Imagens originais do usuário (só os processados em assets/ vão para o git)
-imagens/
+imagens/*
+!imagens/LEIAME.md
 # Capturas de tela e provas visuais geradas nos testes
 capturas/
 # Cache do Python

@@ -5,14 +5,18 @@ para o jogo. Reprodutível: rode de novo sempre que trocar uma imagem.
 
     python ferramentas/processar_cenario.py
 
-Entradas (NÃO vão para o git): imagens/
-  image_e8301fd.jpg   céu + cordilheira (camada de fundo distante)
-  image_68e067c2.jpg  campos e morros (camada do meio), topo em magenta
-  image_c0a5ba7e.jpg  folha de objetos em fundo magenta
+Entradas (NÃO vão para o git): imagens/cenarios/campos/ (veja imagens/LEIAME.md)
+  fundo-ceu-montanhas.jpg      céu + cordilheira (camada de fundo distante)
+  meio-campos-com-moinho.jpg   campos e morros com moinho (camada do meio), topo em magenta
+  meio-campos-sem-moinho.jpg   campos e morros sem moinho (camada do meio), topo em magenta
+  objetos-folha.jpg            folha de objetos em fundo magenta
 
 Saídas:
   assets/cenarios/campos/fundo-montanhas.webp   emendável na horizontal
-  assets/cenarios/campos/meio-campos.webp       emendável, com transparência
+  assets/cenarios/campos/meio-campos.webp       emendável, com transparência (só com moinho)
+  assets/cenarios/campos/meio-campos-sem-moinho.webp   idem, só sem moinho
+  assets/cenarios/campos/meio-campos-alternado.webp    com moinho + sem moinho numa tira só,
+                                                       emendada nas duas junções (um moinho por volta)
   assets/cenarios/campos/objetos/<nome>.webp    um arquivo por objeto, recorte justo
   data/cenarios/campos.js                       tamanhos e "pé" de cada imagem (GERADO)
   capturas/processamento/*.png                  provas visuais (bordas e emendas)
@@ -24,7 +28,11 @@ import sys
 from PIL import Image
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ENTRADA = os.path.join(RAIZ, 'imagens')
+ENTRADA = os.path.join(RAIZ, 'imagens', 'cenarios', 'campos')
+FUNDO = 'fundo-ceu-montanhas.jpg'
+MEIO_COM = 'meio-campos-com-moinho.jpg'
+MEIO_SEM = 'meio-campos-sem-moinho.jpg'
+FOLHA = 'objetos-folha.jpg'
 SAIDA = os.path.join(RAIZ, 'assets', 'cenarios', 'campos')
 CAPTURAS = os.path.join(RAIZ, 'capturas', 'processamento')
 
@@ -180,11 +188,16 @@ def pe_do_objeto(obj):
 
 
 SOBREPOSICAO = 440    # pixels das pontas que se sobrepõem na emenda
+ULTIMO_CORTE = []
 SUAVIZAR = 14         # largura (px) da mistura dos dois lados ao longo do corte
 
 
-def emendavel(img):
-    """Camada repetível sem costura e SEM espelhar.
+def emendar(antes, depois):
+    """Junta o fim de `antes` ao começo de `depois`, SEM espelhar.
+
+    Devolve a tira de `depois` (largura W - SOBREPOSICAO) cujo começo já traz
+    a emenda com o fim de `antes`. Com antes == depois, a tira emenda consigo
+    mesma (camada repetível).
 
     A ponta direita (últimos SOBREPOSICAO px) é sobreposta à ponta esquerda.
     Um corte vertical de custo mínimo (programação dinâmica, como no "image
@@ -192,11 +205,12 @@ def emendavel(img):
     corte fica a ponta direita, à direita do corte a ponta esquerda. A tira
     final tem largura W - SOBREPOSICAO e emenda consigo mesma.
     """
-    img = img.convert('RGBA')
+    antes, img = antes.convert('RGBA'), depois.convert('RGBA')
     w, h = img.size
+    wa = antes.width
     o = SOBREPOSICAO
-    A = img.crop((w - o, 0, w, h))      # o que vem ANTES da emenda (fim da imagem)
-    B = img.crop((0, 0, o, h))          # o que vem DEPOIS (começo da imagem)
+    A = antes.crop((wa - o, 0, wa, h))  # o que vem ANTES da emenda (fim da imagem anterior)
+    B = img.crop((0, 0, o, h))          # o que vem DEPOIS (começo desta imagem)
     pa, pb = list(A.getdata()), list(B.getdata())
     custo = [0.0] * (o * h)
     for i in range(o * h):
@@ -237,9 +251,99 @@ def emendavel(img):
             junta.append(tuple(int(round(a[k] * (1 - t) + b[k] * t)) for k in range(4)))
     sob = Image.new('RGBA', (o, h))
     sob.putdata(junta)
+    # registro do corte (x por linha e custo da linha), para quem quiser cobrir a junção
+    ULTIMO_CORTE[:] = [(corte[y], custo[y * o + corte[y]]) for y in range(h)]
     tira = img.crop((0, 0, w - o, h))
     tira.paste(sob, (0, 0))
     return tira
+
+
+def emendavel(img):
+    """Camada repetível sem costura: emenda a imagem consigo mesma."""
+    return emendar(img, img)
+
+
+def custo_corte(A, B):
+    """Custo do melhor corte vertical entre duas faixas do mesmo tamanho."""
+    w, h = A.size
+    pa, pb = list(A.getdata()), list(B.getdata())
+    acum = None
+    for y in range(h):
+        linha = []
+        for x in range(w):
+            a, b = pa[y * w + x], pb[y * w + x]
+            c = abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2]) + 3 * abs(a[3] - b[3])
+            if acum is not None:
+                c += min(acum[max(0, x - 1):x + 2])
+            linha.append(c)
+        acum = linha
+    return min(acum[2:-2])
+
+
+# Folga de busca da melhor junção entre duas imagens DIFERENTES (px que podem
+# ser descartados de cada ponta). (início, fim) por imagem; o moinho fica no
+# meio da imagem "com moinho", por isso o fim dela quase não pode ser cortado.
+FOLGA_COM = (300, 40)
+FOLGA_SEM = (400, 400)
+PASSO_BUSCA = 20
+
+
+# Onde a junção entre imagens diferentes ainda aparece (linhas com diferença
+# acima de LIMIAR_JUNCAO), o script planta uma árvore/arbusto da própria folha
+# de objetos por cima, como se fizesse parte da paisagem.
+LIMIAR_JUNCAO = 160
+COBERTURA_MIN = 6      # trechos ruins com menos linhas que isto são ignorados
+
+
+def cobrir_juncao(tira, corte, recortes):
+    h = tira.height
+    ruins = [y for y, (x, c) in enumerate(corte) if c > LIMIAR_JUNCAO]
+    trechos = []
+    for y in ruins:
+        if trechos and y - trechos[-1][1] <= 14:
+            trechos[-1][1] = y
+        else:
+            trechos.append([y, y])
+    for y0, y1 in trechos:
+        if y1 - y0 + 1 < COBERTURA_MIN:
+            continue
+        xs = sorted(corte[y][0] for y in range(y0, y1 + 1))
+        xm = xs[len(xs) // 2]
+        if y1 < h * 0.45:
+            # silhueta do horizonte: árvore cuja copa cobre o trecho
+            obj = recortes['arvore']
+            alt = max(70, int((y1 - y0 + 24) / 0.62))
+            base = y0 - 12 + alt
+        else:
+            obj = recortes['arbusto']
+            alt = max(40, int((y1 - y0 + 16) / 0.85))
+            base = y1 + 8
+        larg = max(1, int(obj.width * alt / obj.height))
+        if larg < (max(xs) - min(xs)) + 30:
+            larg = (max(xs) - min(xs)) + 30
+            alt = int(obj.height * larg / obj.width)
+        o = obj.resize((larg, alt), Image.LANCZOS)
+        tira.alpha_composite(o, (max(0, xm - larg // 2), max(0, min(h - alt, base - alt))))
+        print('  junção coberta por %s em x=%d, linhas %d-%d' % ('árvore' if y1 < h * 0.45 else 'arbusto', xm, y0, y1))
+
+
+def melhor_juncao(antes, depois, folga_fim_antes, folga_ini_depois):
+    """Quanto cortar do fim de `antes` e do começo de `depois` para a emenda
+    entre elas passar onde as duas mais se parecem (busca em escala 1/4)."""
+    r = 4
+    o = SOBREPOSICAO
+    pa = antes.convert('RGBA').resize((antes.width // r, antes.height // r))
+    pd = depois.convert('RGBA').resize((depois.width // r, depois.height // r))
+    melhor = None
+    for fa in range(0, folga_fim_antes + 1, PASSO_BUSCA):
+        x0 = (antes.width - fa - o) // r
+        A = pa.crop((x0, 0, x0 + o // r, pa.height))
+        for fd in range(0, folga_ini_depois + 1, PASSO_BUSCA):
+            B = pd.crop((fd // r, 0, fd // r + o // r, pd.height))
+            c = custo_corte(A, B)
+            if melhor is None or c < melhor[0]:
+                melhor = (c, fa, fd)
+    return melhor[1], melhor[2]
 
 
 def salvar_webp(img, caminho):
@@ -262,14 +366,14 @@ def prova_borda(img, caixa, nome, ampliar=4):
 
 
 def main():
-    for f in ('image_e8301fd.jpg', 'image_68e067c2.jpg', 'image_c0a5ba7e.jpg'):
+    for f in (FUNDO, MEIO_COM, MEIO_SEM, FOLHA):
         if not os.path.exists(os.path.join(ENTRADA, f)):
             sys.exit('Falta a imagem ' + os.path.join(ENTRADA, f))
     relatorio = []
     manifesto = {'camadas': {}, 'objetos': {}}
 
     # ---- camada distante: céu + montanhas (sem recorte)
-    fundo = Image.open(os.path.join(ENTRADA, 'image_e8301fd.jpg')).convert('RGB')
+    fundo = Image.open(os.path.join(ENTRADA, FUNDO)).convert('RGB')
     tira = emendavel(fundo).convert('RGB')
     t = salvar_webp(tira, os.path.join(SAIDA, 'fundo-montanhas.webp'))
     manifesto['camadas']['montanhas'] = {'arquivo': 'assets/cenarios/campos/fundo-montanhas.webp',
@@ -284,9 +388,12 @@ def main():
     prova.save(os.path.join(CAPTURAS, 'emenda-montanhas.png'))
 
     # ---- camada do meio: campos (recorte do magenta)
-    meio = recortar_magenta(Image.open(os.path.join(ENTRADA, 'image_68e067c2.jpg')))
+    meio = recortar_magenta(Image.open(os.path.join(ENTRADA, MEIO_COM)))
     cx = caixa_alfa(meio)
     meio = meio.crop((0, cx[1], meio.width, meio.height))   # corta o topo vazio, mantém a largura
+    # sem moinho: mesmo recorte de altura (alinhadas pela base, para alternar)
+    sem = recortar_magenta(Image.open(os.path.join(ENTRADA, MEIO_SEM)))
+    sem = sem.crop((0, sem.height - meio.height, sem.width, sem.height))
     tira = emendavel(meio)
     t = salvar_webp(tira, os.path.join(SAIDA, 'meio-campos.webp'))
     manifesto['camadas']['campos'] = {'arquivo': 'assets/cenarios/campos/meio-campos.webp',
@@ -299,13 +406,20 @@ def main():
     prova.save(os.path.join(CAPTURAS, 'emenda-campos.png'))
     prova_borda(tira, (760, 0, 900, 80), 'borda-campos-moinho.png')
 
+    tira_sem = emendavel(sem)
+    t = salvar_webp(tira_sem, os.path.join(SAIDA, 'meio-campos-sem-moinho.webp'))
+    manifesto['camadas']['campos-sem-moinho'] = {'arquivo': 'assets/cenarios/campos/meio-campos-sem-moinho.webp',
+                                                 'largura': tira_sem.width, 'altura': tira_sem.height}
+    relatorio.append(('meio-campos-sem-moinho.webp', tira_sem.size, t))
+
     # ---- folha de objetos
-    folha = recortar_magenta(Image.open(os.path.join(ENTRADA, 'image_c0a5ba7e.jpg')))
+    folha = recortar_magenta(Image.open(os.path.join(ENTRADA, FOLHA)))
     alfa = folha.getchannel('A')
     caixa_total = caixa_alfa(folha)
     linhas = segmentos(perfil_linhas(alfa, caixa_total), 20, 40)
     if len(linhas) != len(NOMES_OBJETOS):
         sys.exit('Esperava %d linhas de objetos, achei %d' % (len(NOMES_OBJETOS), len(linhas)))
+    recortes = {}
     for li, (ly0, ly1) in enumerate(linhas):
         faixa = (caixa_total[0], caixa_total[1] + ly0, caixa_total[2], caixa_total[1] + ly1)
         cols = segmentos(perfil_colunas(alfa, faixa), 12, 60)
@@ -317,6 +431,7 @@ def main():
             obj = folha.crop(reg)
             obj = obj.crop(caixa_alfa(obj))
             pex, pey = pe_do_objeto(obj)
+            recortes[nome] = obj
             t = salvar_webp(obj, os.path.join(SAIDA, 'objetos', nome + '.webp'))
             manifesto['objetos'][nome] = {'arquivo': 'assets/cenarios/campos/objetos/%s.webp' % nome,
                                           'largura': obj.width, 'altura': obj.height, 'peX': pex, 'peY': pey}
@@ -325,6 +440,31 @@ def main():
             # prova da borda: canto superior esquerdo do conteúdo
             bw, bh = min(70, obj.width), min(50, obj.height)
             prova_borda(obj, (obj.width // 2 - bw // 2, 0, obj.width // 2 + bw // 2, bh), 'borda-%s.png' % nome)
+
+    # ---- camada do meio alternada: [com moinho][sem moinho], cada junção emendada com a vizinha
+    # cada imagem perde só o que a busca mandar cortar de cada ponta
+    fim_com, ini_sem = melhor_juncao(meio, sem, FOLGA_COM[1], FOLGA_SEM[0])
+    fim_sem, ini_com = melhor_juncao(sem, meio, FOLGA_SEM[1], FOLGA_COM[0])
+    print('junções: com->sem corta %d/%d px, sem->com corta %d/%d px' % (fim_com, ini_sem, fim_sem, ini_com))
+    com_c = meio.crop((ini_com, 0, meio.width - fim_com, meio.height))
+    sem_c = sem.crop((ini_sem, 0, sem.width - fim_sem, sem.height))
+    com_apos_sem = emendar(sem_c, com_c)
+    cobrir_juncao(com_apos_sem, list(ULTIMO_CORTE), recortes)
+    sem_apos_com = emendar(com_c, sem_c)
+    cobrir_juncao(sem_apos_com, list(ULTIMO_CORTE), recortes)
+    alt = Image.new('RGBA', (com_apos_sem.width + sem_apos_com.width, meio.height))
+    alt.paste(com_apos_sem, (0, 0))
+    alt.paste(sem_apos_com, (com_apos_sem.width, 0))
+    t = salvar_webp(alt, os.path.join(SAIDA, 'meio-campos-alternado.webp'))
+    manifesto['camadas']['campos-alternado'] = {'arquivo': 'assets/cenarios/campos/meio-campos-alternado.webp',
+                                                'largura': alt.width, 'altura': alt.height}
+    relatorio.append(('meio-campos-alternado.webp', alt.size, t))
+    for nome, x in (('emenda-alternada-sem-com.png', 0), ('emenda-alternada-com-sem.png', com_apos_sem.width)):
+        prova = Image.new('RGBA', (1000, alt.height), (90, 160, 230, 255))
+        w = alt.width
+        prova.alpha_composite(alt.crop(((x - 400) % w, 0, (x - 400) % w + 400, alt.height)), (0, 0))
+        prova.alpha_composite(alt.crop((x, 0, x + 600, alt.height)), (400, 0))
+        prova.save(os.path.join(CAPTURAS, nome))
 
     # ---- manifesto (lido pelas fichas de mapa)
     def js(v, ind='  '):
