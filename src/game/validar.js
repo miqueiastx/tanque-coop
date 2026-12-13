@@ -208,6 +208,8 @@ function validarHabilidades(f, habs, onde, exigir, faltando) {
     if (CAMPOS_TIPO_HAB[h.tipo]) faltando(h, CAMPOS_TIPO_HAB[h.tipo], `${o} (tipo ${h.tipo})`);
     if (h.arma !== undefined) exigir(f.armas[h.arma], `${o}: a arma "${h.arma}" não existe em data/armas`);
     for (const k of ['som', 'somRotor', 'somSaida']) som(h[k], o);
+    if (h.somRotorContinuo) exigir(ef[h.somRotorContinuo] && ef[h.somRotorContinuo].continuo,
+      `${o}: "somRotorContinuo" precisa ser um som contínuo (continuo: true) de data/audio/efeitos.js`);
     if (h.quantidade !== undefined) {
       exigir(Number.isInteger(h.quantidade) && h.quantidade >= 1, `${o}: "quantidade" precisa ser um número inteiro (1 ou mais)`);
       if (h.quantidade > 1) exigir(h.intervalo > 0, `${o}: com quantidade maior que 1, falta "intervalo" (segundos entre os mísseis, maior que 0)`);

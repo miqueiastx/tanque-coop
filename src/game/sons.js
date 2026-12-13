@@ -11,7 +11,7 @@ import { criarMusica } from '../engine/audio/musica.js';
 
 // Substituto silencioso (testes e partidas sem áudio).
 export const sonsMudos = {
-  tocar() {}, interface() {}, motor() {}, nivelMusica() {}, definirOuvinte() {}, liberar() {},
+  tocar() {}, interface() {}, motor() {}, continuo() {}, nivelMusica() {}, definirOuvinte() {}, liberar() {},
   volume() { return 0; }, mudarVolume() {}, alternarMudo() {}, get somBloqueado() { return false; }
 };
 
@@ -31,6 +31,7 @@ export function criarSons(audio, opcoes = {}) {
   const cfg = audio.volumes;
   const mixer = criarMixer(cfg, opcoes);
   let efeitos = null, musica = null, motor = null, idMotor = null;
+  const continuos = Object.create(null);
   const guarda = opcoes.volumes || null;
   const salvarVolumes = (v) => { if (guarda) { try { guarda.gravar(v); } catch (e) { /* não salvou */ } } };
   const vol = lerVolumes(cfg, guarda);
@@ -87,6 +88,20 @@ export function criarSons(audio, opcoes = {}) {
       if (!efeitos) return;
       if (id !== idMotor) { motor = id ? efeitos.continuo(id) : null; idMotor = id; }
       if (motor) motor.definir(intensidade, ligado);
+    },
+
+    // Outros sons contínuos (ex.: rotor do helicóptero). "chave" separa cada um;
+    // os nós são criados uma vez e reaproveitados (ligado = false só abaixa o volume).
+    continuo(chave, id, intensidade, ligado) {
+      if (!efeitos || !id) return;
+      let c = continuos[chave];
+      if (!c || c.id !== id) {
+        if (!ligado) return;
+        const som = efeitos.continuo(id);
+        if (!som) return;
+        c = continuos[chave] = { id, som };
+      }
+      c.som.definir(intensidade, ligado);
     },
 
     nivelMusica(nome) {

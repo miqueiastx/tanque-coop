@@ -34,9 +34,10 @@ export class ApoioAereo {
     this.x = this.x0 + (this.x1 - this.x0) * suave;
     const alvoY = Math.max(this.yBase, alturaChao(this.x)) + d.altura;
     this.y += (alvoY - this.y) * Math.min(1, dt * 2);
-    // Rotor: um som curto repetido enquanto voa.
+    // Rotor antigo (som curto repetido a cada intervaloRotor). O rotor contínuo
+    // (somRotorContinuo) é tocado pela partida, que sabe a distância até a câmera.
     this.tempoRotor -= dt;
-    if (d.somRotor && this.tempoRotor <= 0) { this.tempoRotor = d.intervaloRotor || 0.4; acoes.som(d.somRotor, this.x); }
+    if (d.somRotor && d.intervaloRotor && this.tempoRotor <= 0) { this.tempoRotor = d.intervaloRotor || 0.4; acoes.som(d.somRotor, this.x); }
     // Disparos entre inicioDisparo e fimDisparo (frações do voo).
     const ini = d.inicioDisparo, fim = d.fimDisparo;
     const devidos = k < ini ? 0 : Math.min(d.misseis, Math.floor((k - ini) / (fim - ini) * d.misseis) + 1);

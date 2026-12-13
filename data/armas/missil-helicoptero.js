@@ -4,7 +4,7 @@
 export default {
   id: 'missil-helicoptero',
   nome: 'Míssil do Apoio Aéreo',
-  sons: { tiro: 'missil_voo', explosao: 'explosao' },
+  sons: { tiro: 'missil_helicoptero', explosao: 'explosao' },  // v0.5.1: som próprio (antes dividia o do LB)
 
   velocidade: 26,
   gravidadeMult: 0,

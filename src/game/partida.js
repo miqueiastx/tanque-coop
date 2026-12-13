@@ -349,6 +349,18 @@ export class Partida {
       k = Math.min(1, Math.abs(t.vx) / vmax * 0.8 + acel * 0.3);
     }
     s.motor(som(t.ficha, 'motor'), k, ligado);
+    // Rotor contínuo do apoio aéreo: mais alto (e mais aberto) perto da câmera,
+    // sumindo ao ir embora. Distâncias em rotorDistancia da ficha da habilidade.
+    const esp = this.habTanque && this.habTanque.defs.especial;
+    if (esp && esp.somRotorContinuo) {
+      let kr = 0;
+      const rd = esp.rotorDistancia || { perto: 8, longe: 45 };
+      for (let i = 0; i < this.apoios.length; i++) {
+        const dx = Math.abs(this.apoios[i].x - this.camera.x);
+        kr = Math.max(kr, 1 - limitar((dx - rd.perto) / (rd.longe - rd.perto), 0, 1));
+      }
+      s.continuo('rotor', esp.somRotorContinuo, kr, kr > 0 && this.estado !== 'pausa');
+    }
     // Habilidade que acabou (ex.: escudo desligando).
     const antes = this.modsAntes;
     for (let i = 0; i < antes.length; i++) {

@@ -111,8 +111,10 @@ export function tocarCamadas(mixer, camadas, op) {
   return camadas.length;
 }
 
-// Som contínuo (ex.: motor). Cada camada tem faixas que acompanham a
+// Som contínuo (ex.: motor, rotor). Cada camada tem faixas que acompanham a
 // "intensidade" (0 a 1): freqMin..freqMax, volumeMin..volumeMax e filtro.
+// modulacao (opcional): { freq (Hz), profundidade (0 a 1), onda } faz o volume da
+// camada pulsar sozinho (ex.: as pás do rotor), sem custo por quadro.
 export function criarContinuo(mixer, def) {
   const ctx = mixer.ctx;
   if (!ctx) return null;
@@ -143,7 +145,24 @@ export function criarContinuo(mixer, def) {
     const g = ctx.createGain();
     g.gain.value = c.volumeMin;
     ultimo.connect(g);
-    g.connect(saida);
+    let fim = g;
+    if (c.modulacao) {
+      // volume final = volume da camada x (1 - prof/2 + prof/2 * onda do LFO)
+      const mod = ctx.createGain();
+      const prof = c.modulacao.profundidade === undefined ? 0.8 : c.modulacao.profundidade;
+      mod.gain.value = 1 - prof / 2;
+      const lfo = ctx.createOscillator();
+      lfo.type = c.modulacao.onda || 'sine';
+      lfo.frequency.value = c.modulacao.freq;
+      const amp = ctx.createGain();
+      amp.gain.value = prof / 2;
+      lfo.connect(amp);
+      amp.connect(mod.gain);
+      g.connect(mod);
+      lfo.start();
+      fim = mod;
+    }
+    fim.connect(saida);
     fonte.start();
     partes.push({ c, fonte, filtro, g });
   }
@@ -158,7 +177,7 @@ export function criarContinuo(mixer, def) {
       const t = ctx.currentTime;
       const k = Math.max(0, Math.min(1, intensidade));
       if (ligado !== ligadoAntes) {
-        saida.gain.setTargetAtTime(ligado ? def.volume : 0, t, ligado ? 0.15 : 0.08);
+        saida.gain.setTargetAtTime(ligado ? def.volume : 0, t, ligado ? (def.entrar || 0.15) : (def.soltar || 0.08));
         ligadoAntes = ligado;
       }
       if (!ligado) { kAntes = -1; return; }

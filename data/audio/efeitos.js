@@ -209,26 +209,46 @@ export default {
       { tipo: 'onda', onda: 'triangle', freq: 480, freqFinal: 2100, volume: 0.12, ataque: 0.05, duracao: 1.0 }
     ]
   },
-  helicoptero_chegada: {     // helicóptero entrando: chiado crescendo
-    volume: 0.6, prioridade: 3,
+  // Helicóptero do especial (v0.5.1). Antes o rotor era um "tuc" grave repetido,
+  // 26 dB abaixo do canhão: ninguém ouvia. Agora tudo fica na faixa média (que a TV
+  // reproduz) e o rotor é contínuo.
+  helicoptero_chegada: {     // chegando: sopro subindo
+    volume: 0.85, prioridade: 3,
     camadas: [
-      { tipo: 'ruido', volume: 0.6, ataque: 0.9, duracao: 0.3, filtro: { tipo: 'lowpass', freq: 500, freqFinal: 1200 } },
-      { tipo: 'onda', onda: 'triangle', freq: 70, freqFinal: 95, volume: 0.4, ataque: 0.9, duracao: 0.3 }
+      { tipo: 'ruido', volume: 0.9, ataque: 0.55, duracao: 0.45, filtro: { tipo: 'bandpass', freq: 450, freqFinal: 1700, q: 1.1 } },
+      { tipo: 'onda', onda: 'square', freq: 150, freqFinal: 230, volume: 0.14, ataque: 0.5, duracao: 0.45, filtro: { tipo: 'lowpass', freq: 900 } }
     ]
   },
-  helicoptero_rotor: {       // pás do rotor: quatro "tuc" graves (repetido durante o voo)
-    volume: 0.5, prioridade: 2, maxSimultaneos: 1,
+  helicoptero_rotor_continuo: { // SOM CONTÍNUO: pás batendo (o volume pulsa 11 vezes por segundo)
+    continuo: true,
+    volume: 0.6,
+    suavidade: 0.15,         // segundos para acompanhar a distância
+    atualizarCada: 0.1,
+    entrar: 0.25,            // segundos para aparecer
+    soltar: 0.5,             // segundos para sumir quando o helicóptero sai
+    // intensidade 0 = longe da câmera, 1 = perto (ficha do especial: rotorDistancia)
     camadas: [
-      { tipo: 'ruido', volume: 0.8, ataque: 0.004, duracao: 0.06, filtro: { tipo: 'lowpass', freq: 320 } },
-      { tipo: 'ruido', volume: 0.8, atraso: 0.1, ataque: 0.004, duracao: 0.06, filtro: { tipo: 'lowpass', freq: 320 } },
-      { tipo: 'ruido', volume: 0.8, atraso: 0.2, ataque: 0.004, duracao: 0.06, filtro: { tipo: 'lowpass', freq: 320 } },
-      { tipo: 'ruido', volume: 0.8, atraso: 0.3, ataque: 0.004, duracao: 0.06, filtro: { tipo: 'lowpass', freq: 320 } }
+      { tipo: 'ruido', volumeMin: 0.1, volumeMax: 0.85,
+        filtro: { tipo: 'bandpass', freqMin: 450, freqMax: 1300, q: 0.9 },
+        modulacao: { freq: 11, profundidade: 0.9 } },
+      { tipo: 'onda', onda: 'sawtooth', freqMin: 52, freqMax: 66, volumeMin: 0.08, volumeMax: 0.3,
+        filtro: { tipo: 'lowpass', freqMin: 260, freqMax: 800, q: 1 },
+        modulacao: { freq: 11, profundidade: 0.6 } },
+      { tipo: 'onda', onda: 'triangle', freqMin: 820, freqMax: 1050, volumeMin: 0.015, volumeMax: 0.05 } // turbina
     ]
   },
-  helicoptero_saida: {       // helicóptero indo embora: chiado sumindo
-    volume: 0.5, prioridade: 2,
+  helicoptero_saida: {       // indo embora: sopro descendo
+    volume: 0.95, prioridade: 2,
     camadas: [
-      { tipo: 'ruido', volume: 0.6, ataque: 0.01, duracao: 1.0, filtro: { tipo: 'lowpass', freq: 1200, freqFinal: 300 } }
+      { tipo: 'ruido', volume: 0.9, ataque: 0.05, duracao: 1.1, filtro: { tipo: 'bandpass', freq: 1500, freqFinal: 450, q: 1 } }
+    ]
+  },
+  missil_helicoptero: {      // disparo de cada míssil do helicóptero: "fssh" curto e brilhante
+    volume: 0.85, prioridade: 3, intervaloMinimo: 0.06, maxSimultaneos: 4,
+    variacao: { tom: 1.5, volume: 0.1 },
+    camadas: [
+      { tipo: 'ruido', volume: 0.9, ataque: 0.004, duracao: 0.26, filtro: { tipo: 'bandpass', freq: 1300, freqFinal: 3200, q: 1.4 } },
+      { tipo: 'onda', onda: 'sine', freq: 320, freqFinal: 120, volume: 0.45, ataque: 0.003, duracao: 0.12 }
     ]
   },
   especial_pronto: {         // especial carregado: arpejo brilhante

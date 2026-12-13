@@ -105,7 +105,9 @@ export default {
   //                      duracao (s), altura (m acima do tanque), arma, misseis,
   //                      inicioDisparo/fimDisparo (fração do voo em que atira),
   //                      anguloSaida (graus abaixo da horizontal), curvaMaxima,
-  //                      som (chegada), somRotor + intervaloRotor, somSaida,
+  //                      som (chegada), somRotorContinuo (som contínuo do rotor,
+  //                      mais alto perto da câmera) + rotorDistancia { perto, longe }
+  //                      (m), somSaida,
   //                      aparencia (cores, tamanho, opacidade)
   // Carga do especial: enche com o DANO que os jogadores causam.
   //   carga = quanto dano enche a barra; pesoTanque / pesoDrone = quanto vale cada
@@ -141,7 +143,9 @@ export default {
       carga: 500, pesoTanque: 1, pesoDrone: 1, pesoChefe: 0.06, somPronto: 'especial_pronto',  // v0.2.4: 7000, sem pesoChefe
       duracao: 5, altura: 7.5, arma: 'missil-helicoptero', misseis: 10,
       inicioDisparo: 0.25, fimDisparo: 0.7, anguloSaida: 35, curvaMaxima: 220,
-      som: 'helicoptero_chegada', somRotor: 'helicoptero_rotor', intervaloRotor: 0.4,
+      // v0.5.1: o rotor era um "tuc" grave repetido, 26 dB abaixo do canhão (inaudível).
+      som: 'helicoptero_chegada', somRotorContinuo: 'helicoptero_rotor_continuo',
+      rotorDistancia: { perto: 8, longe: 45 },
       somSaida: 'helicoptero_saida',
       // Helicóptero aliado, na mesma linguagem do drone (src/engine/arte-aereos.js):
       // corpo azul-claro/branco, cabine ciano, rotores com marcas de giro, esquis.
