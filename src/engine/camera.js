@@ -16,15 +16,16 @@ export class Camera {
     this.antecipacao = 0;
     this.trauma = 0;
     this.dx = 0; this.dy = 0;
+    this.pulso = 0;         // zoom rápido que volta sozinho (ex.: arrancada do nitro)
   }
 
-  get ppm() { return this.ppmBase * this.zoom; }
+  get ppm() { return this.ppmBase * this.zoom * (1 + this.pulso); }
 
   // Metros entre o alvo e o centro da tela (o alvo fica abaixo do centro).
   get acimaDoAlvo() { return (this.cfg.posicaoVertical - 0.5) * this.H / this.ppm; }
 
   posicionar(x, y) {
-    this.zoom = this.zoomAlvo = 1;
+    this.zoom = this.zoomAlvo = 1; this.pulso = 0;
     this.x = x; this.y = y + this.acimaDoAlvo; this.antecipacao = 0; this.trauma = 0;
   }
 
@@ -41,12 +42,16 @@ export class Camera {
     this.x = suavizar(this.x, x + this.antecipacao, c.suavidade, dt);
     this.y = suavizar(this.y, y + this.acimaDoAlvo, c.suavidade, dt);
     this.trauma = Math.max(0, this.trauma - c.tremorDecaimento * dt);
+    this.pulso = suavizar(this.pulso, 0, c.suavidadePulso || 4, dt);
     const s = this.trauma * this.trauma * c.tremorMaximoPx;
     this.dx = (Math.random() * 2 - 1) * s;
     this.dy = (Math.random() * 2 - 1) * s;
   }
 
   tremer(q) { this.trauma = Math.min(1, this.trauma + q); }
+
+  // Zoom rápido: q < 0 afasta (sensação de velocidade), q > 0 aproxima. Volta sozinho.
+  pulsar(q) { this.pulso = q; }
 
   get meiaLargura() { return this.W / 2 / this.ppm; }
   get meiaAltura() { return this.H / 2 / this.ppm; }

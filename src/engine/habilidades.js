@@ -8,7 +8,9 @@
 // O jogo fornece "acoes" (o que uma habilidade pode fazer no mundo):
 //   arma(id), disparar(arma, x, y, vx, vy, mult, alvo, curva),
 //   alvoNoCone(x, y, angulo, cone, alcance), chamarApoio(def, veiculo),
-//   som(id, x), rastro(x, y, vx, vy, cor)
+//   som(id, x), rastro(x, y, vx, vy, cor),
+//   efeitoImpulso(veiculo, def, dir, k, comecou)  (chama, linhas de velocidade, câmera)
+// E o estado do controle de quem usa: op = { eixoX } (analógico esquerdo, -1..1).
 // ============================================================================
 import { grausParaRad, limitar } from './matematica.js';
 
@@ -57,41 +59,73 @@ export class Habilidades {
   }
 
   // Usa a habilidade do encaixe no veículo v. Retorna a definição usada ou null.
-  usar(enc, v, acoes) {
+  // op.eixoX: analógico esquerdo na hora do acionamento (o nitro segue esse lado).
+  usar(enc, v, acoes, op) {
     if (!this.podeUsar(enc)) return null;
     const d = this.defs[enc];
     if (enc === 'especial') this.carga = 0; else this.recargas[enc] = d.recarga;
     switch (d.tipo) {
       case 'missil_teleguiado': lancarMissil(v, d, acoes); break;
-      case 'impulso':
-        this.impulso = { def: d, restante: d.duracao };
-        acoes.som(d.som, v.x);
-        break;
+      case 'impulso': this.comecarImpulso(v, d, acoes, op); break;
       case 'apoio_aereo': acoes.chamarApoio(d, v); acoes.som(d.som, v.x); break;
     }
     return d;
   }
 
-  // Impulso (nitro) em andamento: força na direção do casco, aplicada no centro
-  // de massa (não faz o veículo empinar), com o giro limitado (não capota).
-  atualizarImpulso(v, dt, acoes) {
+  // Impulso (nitro). Lado: o do analógico esquerdo na hora (|eixoX| >= limiarDirecao);
+  // neutro = para a frente do veículo. Começa com um tranco (impulsoInicial, m/s),
+  // empurra por "duracao" segundos com o limite de velocidade das rodas multiplicado
+  // por multVelocidade (sem isso o próprio motor freava o tanque na velocidade normal)
+  // e depois volta ao limite normal aos poucos em "retorno" segundos.
+  comecarImpulso(v, d, acoes, op) {
+    if (!v.chassi) return;
+    const eixo = op && op.eixoX ? op.eixoX : 0;
+    const dir = Math.abs(eixo) >= (d.limiarDirecao === undefined ? 0.3 : d.limiarDirecao) ? Math.sign(eixo) : v.direcao;
+    const massa = massaTotal(v);
+    v.aplicarImpulso(dir * (d.impulsoInicial || 0) * massa, (d.vertical || 0) * massa);
+    this.impulso = { def: d, dir, restante: d.duracao, retorno: d.retorno || 0 };
+    acoes.som(d.som, v.x);
+    if (acoes.efeitoImpulso) acoes.efeitoImpulso(v, d, dir, 1, true);
+  }
+
+  // Chamado a cada passo depois do controle do jogador (mover = analógico, -1..1).
+  atualizarImpulso(v, dt, acoes, mover = 0) {
     const imp = this.impulso;
     if (!imp) return false;
-    imp.restante -= dt;
-    if (imp.restante <= 0 || !v.vivo || !v.chassi) { this.impulso = null; return false; }
-    const d = imp.def;
-    const a = v.angulo, dir = v.direcao;
-    const massa = v.chassi.getMass();
-    v.empurrar(Math.cos(a) * dir * d.aceleracao * massa, Math.sin(a) * dir * d.aceleracao * massa);
-    v.acelerar(dir);
+    if (!v.vivo || !v.chassi) { this.impulso = null; return false; }
+    const d = imp.def, dir = imp.dir, mult = d.multVelocidade || 1;
+    if (imp.restante > 0) {
+      imp.restante -= dt;
+      // Força ao longo do casco no lado escolhido, até a velocidade máxima da ficha.
+      const a = v.angulo, ca = Math.cos(a), massa = massaTotal(v);
+      const sentido = ca >= 0 ? dir : -dir;
+      if (!d.velocidadeMaxima || v.vx * dir < d.velocidadeMaxima) {
+        v.empurrar(ca * sentido * d.aceleracao * massa, Math.sin(a) * sentido * d.aceleracao * massa);
+      }
+      v.acelerar(dir * mult);
+      if (d.rastro) acoes.rastro(v.x - dir * v.hw, v.y, -dir * 6, 0, d.rastro);
+      if (acoes.efeitoImpulso) acoes.efeitoImpulso(v, d, dir, 1, false);
+    } else if (imp.retorno > 0) {
+      // Volta suave: o limite de velocidade desce de "mult" até 1. Só vale enquanto o
+      // jogador segue no mesmo lado (soltar ou inverter freia como sempre).
+      imp.retorno -= dt;
+      const k = Math.max(0, imp.retorno / (d.retorno || 1));
+      if (mover * dir > 0) v.acelerar(mover * (1 + (mult - 1) * k));
+      if (acoes.efeitoImpulso) acoes.efeitoImpulso(v, d, dir, k, false);
+    } else { this.impulso = null; return false; }
     if (d.giroMaximo !== undefined) {
       const w = v.chassi.getAngularVelocity(), lim = grausParaRad(d.giroMaximo);
       if (Math.abs(w) > lim) v.chassi.setAngularVelocity(limitar(w, -lim, lim));
     }
-    if (d.rastro) acoes.rastro(v.x - Math.cos(a) * dir * v.hw, v.y - Math.sin(a) * dir * v.hw,
-      -Math.cos(a) * dir * 6, -Math.sin(a) * dir * 6, d.rastro);
     return true;
   }
+}
+
+// Massa do casco + rodas (o impulso move o veículo inteiro).
+function massaTotal(v) {
+  let m = v.chassi.getMass();
+  for (let i = 0; i < v.rodas.length; i++) m += v.rodas[i].getMass();
+  return m;
 }
 
 // Míssil teleguiado: sai do cano e persegue o inimigo mais próximo dentro do

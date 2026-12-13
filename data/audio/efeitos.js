@@ -199,6 +199,16 @@ export default {
       { tipo: 'onda', onda: 'sawtooth', freq: 90, freqFinal: 220, volume: 0.25, ataque: 0.02, duracao: 0.7, filtro: { tipo: 'lowpass', freq: 900 } }
     ]
   },
+  nitro_turbina: {           // nitro (v0.5.1): estouro grave + turbina subindo + sopro
+    volume: 0.8, prioridade: 3,
+    camadas: [
+      { tipo: 'onda', onda: 'sine', freq: 110, freqFinal: 45, tempoVarredura: 0.15, volume: 0.8, ataque: 0.003, duracao: 0.22 },
+      { tipo: 'ruido', volume: 0.7, ataque: 0.01, duracao: 0.9, filtro: { tipo: 'bandpass', freq: 600, freqFinal: 2600, q: 1.4 } },
+      { tipo: 'onda', onda: 'sawtooth', freq: 240, freqFinal: 1300, volume: 0.16, ataque: 0.05, duracao: 1.1,
+        filtro: { tipo: 'bandpass', freq: 1200, freqFinal: 3200, q: 4 } },
+      { tipo: 'onda', onda: 'triangle', freq: 480, freqFinal: 2100, volume: 0.12, ataque: 0.05, duracao: 1.0 }
+    ]
+  },
   helicoptero_chegada: {     // helicóptero entrando: chiado crescendo
     volume: 0.6, prioridade: 3,
     camadas: [

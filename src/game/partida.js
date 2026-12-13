@@ -8,7 +8,7 @@ import { gerarTerreno } from '../engine/terreno.js';
 import { Camera } from '../engine/camera.js';
 import { configurarArte } from '../engine/arte-veiculo.js';
 import { Cenario } from '../engine/cenario.js';
-import { Particulas, FUMACA } from '../engine/particulas.js';
+import { Particulas, FUMACA, FOGO, FAISCA } from '../engine/particulas.js';
 import { Projeteis } from '../engine/projeteis.js';
 import { Veiculo } from '../engine/veiculo.js';
 import { Suporte } from '../engine/suporte.js';
@@ -92,7 +92,8 @@ export class Partida {
       chamarApoio: (def, v) => this.chamarApoio(def, v),
       som: (id, x) => this.sons.tocar(id, x),
       rastro: (x, y, vx, vy, cor) => this.particulas.emitir(x, y + aleatorioEntre(-0.3, 0.3),
-        vx + aleatorioEntre(-1, 1), vy + aleatorioEntre(-1, 1), 0.35, 0.22, cor, 0)
+        vx + aleatorioEntre(-1, 1), vy + aleatorioEntre(-1, 1), 0.35, 0.22, cor, 0),
+      efeitoImpulso: (v, def, dir, k, comecou) => this.efeitoImpulso(v, def, dir, k, comecou)
     };
 
     this.estado = 'inicio';
@@ -376,15 +377,17 @@ export class Partida {
         t.girarMira(j1.girarMira, dt);
         if (j1.seg.atirar) this.atirarVeiculo(t);
         const hab = this.habTanque;
-        if (j1.apertou.habilidadeLb) hab.usar('lb', t, this.acoesHab);
-        if (j1.apertou.habilidadeRb) hab.usar('rb', t, this.acoesHab);
+        const op = this.opHab || (this.opHab = { eixoX: 0 });
+        op.eixoX = j1.mover;
+        if (j1.apertou.habilidadeLb) hab.usar('lb', t, this.acoesHab, op);
+        if (j1.apertou.habilidadeRb) hab.usar('rb', t, this.acoesHab, op);
         // Y: capotado, só desvira (nunca dispara o especial).
-        if (j1.apertou.especial && !t.capotado && !t.precisaDesvirar) hab.usar('especial', t, this.acoesHab);
+        if (j1.apertou.especial && !t.capotado && !t.precisaDesvirar) hab.usar('especial', t, this.acoesHab, op);
       } else {
         t.acelerar(0);
       }
       this.habTanque.atualizar(dt);
-      this.habTanque.atualizarImpulso(t, dt, this.acoesHab);
+      this.habTanque.atualizarImpulso(t, dt, this.acoesHab, jogando ? j1.mover : 0);
       this.continuarRajada(t, dt);
       t.atualizar(dt, this.fichaDrone.iaAutomatica.janelaDano);
       // Desvirar: segurar o botão enche a barra; soltar esvazia aos poucos.
@@ -539,6 +542,37 @@ export class Partida {
     v.dados.rajada--;
     v.dados.tempoRajada = v.arma.turbo.intervalo;
     this.dispararCanhao(v, v.arma.turbo.multiplicadorDano);
+  }
+
+  // Nitro: chama no escapamento, linhas de velocidade passando pelo tanque e, ao
+  // começar, tranco + zoom rápido da câmera. Números em ficha.habilidades.rb.visual.
+  // k = 1 durante o impulso, descendo até 0 na volta ao normal.
+  efeitoImpulso(v, def, dir, k, comecou) {
+    const vis = def.visual;
+    if (!vis || !v.anim) return;
+    const pt = this.particulas, tmp = this.tmpNitro || (this.tmpNitro = { x: 0, y: 0 });
+    if (comecou) {
+      if (vis.tremor) this.camera.tremer(vis.tremor);
+      if (vis.zoom) this.camera.pulsar(vis.zoom);
+      this.entrada.vibrar(0, 0.6, 180);
+    }
+    // Chama: sai do escapamento, para trás do movimento. Indo de ré (nitro para o
+    // lado de trás do tanque), sai da ponta da frente, rente ao casco.
+    const arte = v.arte;
+    if (dir === v.direcao) arte.pontoNoMundo(v, arte.escape, tmp);
+    else { const pf = this.pontoFrente || (this.pontoFrente = { x: 0, y: 0 }); pf.x = arte.hw * 0.95; pf.y = 0.05; arte.pontoNoMundo(v, pf, tmp); }
+    const n = comecou ? 6 : (Math.random() < k ? 2 : 0);
+    for (let i = 0; i < n; i++) {
+      pt.emitir(tmp.x, tmp.y - 0.15, v.vx - dir * (5 + Math.random() * 4), (Math.random() - 0.3) * 1.5,
+        0.12 + Math.random() * 0.12, vis.tamanhoChama * (0.6 + Math.random() * 0.6) * (0.5 + 0.5 * k),
+        vis.coresChama[i % vis.coresChama.length], 0, FOGO);
+    }
+    // Linhas de velocidade: riscos brancos que passam pelo tanque no sentido contrário.
+    if (Math.random() < vis.linhas * k) {
+      const lado = (Math.random() * 2 - 1);
+      pt.emitir(v.x + dir * (v.hw + 1 + Math.random() * 3), v.y + lado * 1.6 + 0.4, v.vx - dir * 26, 0,
+        0.16, 0.05, vis.corLinhas, 0, FAISCA);
+    }
   }
 
   // Fumacinha do escapamento (mais forte ao acelerar) e fumaça preta com vida baixa.

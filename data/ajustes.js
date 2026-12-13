@@ -23,6 +23,7 @@ export default {
                             // 0,77 deixa ~17% de terra visível embaixo (medido na fase 1)
     suavidade: 4,           // rapidez para seguir o tanque
     suavidadeZoom: 2,       // rapidez da troca de zoom (chefe e combate), sem trancos
+    suavidadePulso: 4,      // rapidez com que um zoom rápido (arrancada do nitro) volta ao normal
     // Luta de chefe: a câmera afasta um pouco e enquadra o tanque e o chefe juntos.
     chefe: {
       zoom: 0.8,            // zoom da luta (multiplica pixelsPorMetro)

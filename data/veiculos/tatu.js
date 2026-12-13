@@ -87,9 +87,17 @@ export default {
   // Cada uma usa um TIPO do motor:
   //   missil_teleguiado: arma, alcance (m), cone (graus para cada lado do cano),
   //                      curvaMaxima (graus/s que o míssil consegue virar), som
-  //   impulso:           duracao (s), aceleracao (m/s² extra na direção do casco),
-  //                      giroMaximo (graus/s: limita o giro durante o impulso, para
-  //                      não capotar), rastro (cor), som
+  //   impulso:           nitro. Vai para o lado do analógico esquerdo na hora do
+  //                      acionamento (neutro = para a frente do tanque).
+  //                      impulsoInicial (m/s de tranco na saída), duracao (s),
+  //                      aceleracao (m/s² extra ao longo do casco), multVelocidade
+  //                      (o limite de velocidade das rodas vezes isto durante o nitro),
+  //                      velocidadeMaxima (m/s: acima disso para de empurrar),
+  //                      retorno (s para voltar ao limite normal, sem tranco),
+  //                      vertical (m/s para cima no tranco; 0 = desligado),
+  //                      limiarDirecao (quanto inclinar o analógico para escolher o lado),
+  //                      giroMaximo (graus/s: limita o giro, para não capotar),
+  //                      rastro (cor), som, visual (chama, linhas, câmera)
   //   apoio_aereo:       aeronave que cruza a tela atirando mísseis guiados.
   //                      duracao (s), altura (m acima do tanque), arma, misseis,
   //                      inicioDisparo/fimDisparo (fração do voo em que atira),
@@ -104,8 +112,24 @@ export default {
   habilidades: {
     lb: { nome: 'Míssil', tipo: 'missil_teleguiado', recarga: 6, arma: 'missil-tatu',
       alcance: 45, cone: 35, curvaMaxima: 140, som: 'missil_lancamento' },
-    rb: { nome: 'Nitro', tipo: 'impulso', recarga: 8, duracao: 0.9, aceleracao: 18,  // 30 já capota (medido)
-      giroMaximo: 60, rastro: '#7fd3ff', som: 'nitro' },
+    // Nitro (v0.5.1): antes o motor das rodas segurava o tanque nos ~9 m/s normais e
+    // ele só ia para a direita. Medido: velocidade máxima ~9,7 m/s normal.
+    rb: { nome: 'Nitro', tipo: 'impulso', recarga: 8,
+      impulsoInicial: 6,       // tranco na saída (m/s a mais na hora)
+      duracao: 0.9, aceleracao: 16,
+      multVelocidade: 1.8,     // rodas podem girar 1,8x mais rápido durante o nitro
+      velocidadeMaxima: 17,    // m/s
+      retorno: 0.8,            // segundos voltando ao normal
+      vertical: 0,             // sem pulo (ex.: 3 = dá um pulinho)
+      limiarDirecao: 0.3,
+      giroMaximo: 60, rastro: '#7fd3ff', som: 'nitro_turbina',
+      visual: {
+        coresChama: ['#ffd23f', '#ff7b39', '#fff3b0'], tamanhoChama: 0.32,
+        linhas: 0.7,           // chance por passo de surgir uma linha de velocidade (0 a 1)
+        corLinhas: '#ffffff',
+        tremor: 0.35,          // tranco da câmera (0 a 1)
+        zoom: -0.07            // zoom rápido na arrancada (negativo = afasta 7% e volta)
+      } },
     especial: {
       nome: 'Apoio aéreo', tipo: 'apoio_aereo',
       carga: 500, pesoTanque: 1, pesoDrone: 1, pesoChefe: 0.06, somPronto: 'especial_pronto',  // v0.2.4: 7000, sem pesoChefe
