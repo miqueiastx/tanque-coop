@@ -9,6 +9,7 @@ export default {
   nome: 'Picos Gelados',
   descricao: 'Neve, gelo escorregadio e o Mamute.',
   mapa: 'picos-gelados',
+  musica: 'picos',           // faixa de data/audio/musica.js (fria e épica)
   modo: 'ondas',
   ajustesModo: { maxSimultaneos: 5 },   // até 5 inimigos vivos ao mesmo tempo (no modo base: 4)
 

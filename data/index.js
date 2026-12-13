@@ -101,7 +101,7 @@ export const partida = {
   tanque: 'tatu',            // ficha de data/veiculos/ do Jogador 1
   drone: 'beija-flor',       // ficha de data/suportes/ do Jogador 2
   // Menu principal > "Modo sem fim": mapa (data/mapas/) e modo (data/modos/)
-  semFim: { mapa: 'campos-ondulados', modo: 'sem-fim' }
+  semFim: { mapa: 'campos-ondulados', modo: 'sem-fim', musica: 'campos' }
 };
 
 export const audio = { efeitos: efeitosAudio, musica: musicaAudio, volumes: volumesAudio };

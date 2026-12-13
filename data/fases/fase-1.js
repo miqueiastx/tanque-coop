@@ -11,6 +11,7 @@ export default {
   nome: 'Campos Ondulados',
   descricao: 'Morros verdes e o primeiro chefão.',   // aparece no card da seleção de fase
   mapa: 'campos-ondulados',  // ficha de data/mapas/
+  musica: 'campos',          // faixa de data/audio/musica.js (alegre e rural)
   modo: 'ondas',             // tempos das ondas (pausas, distância de surgimento...) vêm desta ficha de data/modos/
   // (opcional) ajustesModo: { maxSimultaneos: 5 } troca só alguns números do modo nesta fase.
 

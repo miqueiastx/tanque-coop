@@ -7,11 +7,11 @@
 // ============================================================================
 import { criarMixer } from '../engine/audio/mixer.js';
 import { criarEfeitos } from '../engine/audio/efeitos.js';
-import { criarMusica } from '../engine/audio/musica.js';
+import { criarTocador } from '../engine/audio/musica.js';
 
 // Substituto silencioso (testes e partidas sem áudio).
 export const sonsMudos = {
-  tocar() {}, interface() {}, motor() {}, continuo() {}, nivelMusica() {}, definirOuvinte() {}, liberar() {},
+  tocar() {}, interface() {}, motor() {}, continuo() {}, nivelMusica() {}, faixaMusica() {}, definirOuvinte() {}, liberar() {},
   volume() { return 0; }, mudarVolume() {}, alternarMudo() {}, get somBloqueado() { return false; }
 };
 
@@ -38,6 +38,7 @@ export function criarSons(audio, opcoes = {}) {
   const antesDoMudo = { musica: vol.musica || cfg.musica, efeitos: vol.efeitos || cfg.efeitos };
   let ouvinteX = 0, meiaLargura = 0;
   let nivelPedido = opcoes.nivelInicial || 'calmo';
+  let faixaPedida = opcoes.faixaInicial || audio.musica.faixaInicial;
 
   const ganho = (v) => Math.pow(v / 10, cfg.curvaVolume);
 
@@ -51,10 +52,10 @@ export function criarSons(audio, opcoes = {}) {
     if (!efeitos) {
       efeitos = criarEfeitos(mixer, audio.efeitos, cfg);
       if (!opcoes.semPreGerar) efeitos.preparar();
-      musica = criarMusica(mixer, audio.musica);
+      musica = criarTocador(mixer, audio.musica, { semRelogio: opcoes.semRelogio });
       aplicarVolumes();
       musica.definirNivel(nivelPedido);
-      musica.iniciar(opcoes.semRelogio);
+      musica.tocar(faixaPedida);
     }
   });
 
@@ -107,6 +108,11 @@ export function criarSons(audio, opcoes = {}) {
     nivelMusica(nome) {
       nivelPedido = nome;
       if (musica) musica.definirNivel(nome);
+    },
+    // Faixa de data/audio/musica.js (faixas). A mesma faixa não reinicia.
+    faixaMusica(id) {
+      faixaPedida = id;
+      if (musica) musica.tocar(id);
     },
 
     // ---- volumes (0 a 10) ----

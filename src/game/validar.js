@@ -1,6 +1,7 @@
 import { ONDAS, FILTROS } from '../engine/audio/sintetizador.js';
 import { TIPOS_ATAQUE } from '../engine/chefe.js';
 import { TIPOS_HABILIDADE, ENCAIXES } from '../engine/habilidades.js';
+import { montarFaixa } from '../engine/audio/musica.js';
 
 // Confere as fichas antes de começar e devolve uma lista de erros em português.
 // Assim, se uma ficha nova tiver um erro de digitação, a tela diz exatamente qual.
@@ -332,18 +333,35 @@ function validarAudio(f, exigir, faltando) {
   for (const [k, v] of Object.entries(vo.sonsInterface || {})) som(v, `data/audio/volumes.js, sonsInterface.${k}`, false);
 
   const om = 'data/audio/musica.js';
-  faltando(mu, ['bpm', 'passosPorCompasso', 'tonica', 'escala', 'progressao', 'transicao', 'instrumentos', 'camadas', 'niveis'], om);
-  for (const [id, inst] of Object.entries(mu.instrumentos || {})) validarCamadas(inst.camadas, `${om}, instrumento "${id}"`, exigir, false);
-  for (const [id, c] of Object.entries(mu.camadas || {})) {
-    exigir(mu.instrumentos && mu.instrumentos[c.instrumento], `${om}, camada "${id}": o instrumento "${c.instrumento}" não existe em "instrumentos"`);
-    exigir(typeof c.padrao === 'string' && /^[Xx.]+$/.test(c.padrao), `${om}, camada "${id}": o padrão só pode ter X, x e ponto`);
+  faltando(mu, ['faixaMenu', 'faixaInicial', 'troca', 'comum', 'faixas'], om);
+  const faixas = mu.faixas || {};
+  for (const k of ['faixaMenu', 'faixaInicial']) exigir(faixas[mu[k]], `${om}: "${k}" aponta para a faixa "${mu[k]}", que não existe em "faixas"`);
+  for (const [id, inst] of Object.entries((mu.comum && mu.comum.instrumentos) || {})) validarCamadas(inst.camadas, `${om}, instrumento "${id}"`, exigir, false);
+  // Faixas usadas pelas fases (e pelo modo sem fim) precisam de todos os níveis.
+  const usadas = new Set();
+  for (const [id, fase] of Object.entries(f.fases || {})) {
+    exigir(typeof fase.musica === 'string', `fase "${id}": falta "musica" (nome de uma faixa de ${om})`);
+    if (fase.musica) { exigir(faixas[fase.musica], `fase "${id}": a faixa "${fase.musica}" não existe em ${om}`); usadas.add(fase.musica); }
   }
-  for (const [id, n] of Object.entries(mu.niveis || {})) {
-    exigir(n.filtro > 0, `${om}, nível "${id}": falta "filtro" (Hz)`);
-    for (const c of Object.keys(n.volumes || {})) exigir(mu.camadas && mu.camadas[c], `${om}, nível "${id}": a camada "${c}" não existe em "camadas"`);
+  const sf = f.partida && f.partida.semFim;
+  if (sf && sf.musica) { exigir(faixas[sf.musica], `data/index.js, semFim: a faixa "${sf.musica}" não existe em ${om}`); usadas.add(sf.musica); }
+  if (!mu.comum) return;
+  for (const [fid, fx] of Object.entries(faixas)) {
+    const o = `${om}, faixa "${fid}"`;
+    const mf = montarFaixa(mu, fid);
+    faltando(mf, ['bpm', 'passosPorCompasso', 'tonica', 'escala', 'progressao', 'transicao', 'camadas', 'niveis'], o);
+    for (const [id, inst] of Object.entries(fx.instrumentos || {})) validarCamadas(inst.camadas, `${o}, instrumento "${id}"`, exigir, false);
+    for (const [id, c] of Object.entries(mf.camadas || {})) {
+      exigir(mf.instrumentos[c.instrumento], `${o}, camada "${id}": o instrumento "${c.instrumento}" não existe (nem na faixa nem em comum.instrumentos)`);
+      exigir(typeof c.padrao === 'string' && /^[Xx.]+$/.test(c.padrao), `${o}, camada "${id}": o padrão só pode ter X, x e ponto`);
+    }
+    for (const [id, n] of Object.entries(mf.niveis || {})) {
+      exigir(n.filtro > 0, `${o}, nível "${id}": falta "filtro" (Hz)`);
+      for (const c of Object.keys(n.volumes || {})) exigir(mf.camadas && mf.camadas[c], `${o}, nível "${id}": a camada "${c}" não existe em "camadas"`);
+    }
+    const precisa = usadas.has(fid) ? ['calmo', 'combate', 'tenso', 'pausa', 'fim'].concat(f.chefes && Object.keys(f.chefes).length ? ['chefe'] : []) : ['calmo'];
+    for (const n of precisa) exigir(mf.niveis && mf.niveis[n], `${o}: falta o nível "${n}" em "niveis"${usadas.has(fid) ? ' (faixa usada numa fase)' : ''}`);
   }
-  for (const n of ['calmo', 'combate', 'tenso', 'pausa', 'fim']) exigir(mu.niveis && mu.niveis[n], `${om}: falta o nível "${n}" em "niveis"`);
-  if (f.chefes && Object.keys(f.chefes).length) exigir(mu.niveis && mu.niveis.chefe, `${om}: falta o nível "chefe" em "niveis" (usado na luta contra chefões)`);
 }
 
 // Bloco "visual" (desenho em partes): o estilo precisa existir em data/visuais.js

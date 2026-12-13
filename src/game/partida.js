@@ -318,6 +318,15 @@ export class Partida {
     }
   }
 
+  // Faixa da música: a dos menus fora da partida; na partida, a da fase
+  // (campo "musica" da ficha da fase; no modo sem fim, partida.semFim.musica).
+  faixaMusica() {
+    const mu = this.f.audio.musica;
+    if (this.estado === 'inicio' || ESTADOS_MENU.includes(this.estado)) return mu.faixaMenu;
+    const sel = this.fase ? this.fase.musica : this.f.partida.semFim.musica;
+    return sel || mu.faixaMenu;
+  }
+
   // Nível da música para a situação atual.
   nivelMusica() {
     switch (this.estado) {
@@ -339,7 +348,8 @@ export class Partida {
     const b = this.entrada.contadorBotoes;
     if (b !== this.botoesAntes) { this.botoesAntes = b; s.liberar('controle'); }
     s.definirOuvinte(this.camera.x, this.camera.meiaLargura);
-    s.nivelMusica(this.nivelMusica());
+    s.nivelMusica(this.nivelMusica());   // nível antes da faixa: a faixa nova já entra no nível certo
+    s.faixaMusica(this.faixaMusica());
     // Motor: acompanha a velocidade e o acelerador.
     const ligado = t.vivo && (this.estado === 'jogando' || this.estado === 'inicio');
     let k = 0;

@@ -1,7 +1,8 @@
 // ============================================================================
-// MÚSICA (motor) — sequenciador que gera a música em tempo real a partir da
-// ficha data/audio/musica.js: andamento, escala, sequência de acordes,
+// MÚSICA (motor) — sequenciador que gera a música em tempo real a partir das
+// faixas de data/audio/musica.js: andamento, escala, sequência de acordes,
 // instrumentos (sintetizados) e camadas com padrões de 'x'.
+// criarMusica = uma faixa; criarTocador = troca de faixa com cruzamento suave.
 // A intensidade muda trocando o volume de cada camada ("níveis") com rampas
 // suaves, opcionalmente esperando o próximo compasso.
 // As notas são agendadas um pouco à frente (antecedencia) no relógio do
@@ -11,12 +12,13 @@ import { tocarCamadas } from './sintetizador.js';
 
 const midiParaHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
+// ficha = a faixa já completa (com transicao, antecedencia, instrumentos...).
 export function criarMusica(mixer, ficha) {
   const dPasso = 60 / ficha.bpm / 4;                  // semicolcheia
   const dCompasso = dPasso * ficha.passosPorCompasso;
   const nomes = Object.keys(ficha.camadas);
   const camadas = {};
-  let filtro = null;
+  let filtro = null, saida = null;
   let passo = 0, tProx = 0, t0 = 0;
   let nivel = null, tTroca = -1e9;
   let timer = null;
@@ -42,7 +44,10 @@ export function criarMusica(mixer, ficha) {
     filtro.type = 'lowpass';
     filtro.Q.value = 0.7;
     filtro.frequency.value = 20000;
-    filtro.connect(mixer.saidaMusica);
+    saida = ctx.createGain();          // volume da faixa inteira (para cruzar faixas)
+    saida.gain.value = 1;
+    filtro.connect(saida);
+    saida.connect(mixer.saidaMusica);
     for (const nome of nomes) {
       const g = ctx.createGain();
       g.gain.value = 0;
@@ -99,7 +104,7 @@ export function criarMusica(mixer, ficha) {
   }
 
   function tique() {
-    if (!mixer.ativo() || !montar()) return;
+    if (!iniciado || !mixer.ativo() || !montar()) return;
     const agora = mixer.agora();
     if (tProx < agora) {               // atrasou (aba escondida): pula os passos perdidos
       const n = Math.ceil((agora - tProx) / dPasso);
@@ -109,15 +114,32 @@ export function criarMusica(mixer, ficha) {
     agendarAte(agora + ficha.antecedencia);
   }
 
-  // Começa a tocar (chamar quando o som for liberado). semRelogio: para testes offline.
+  // Começa a tocar do início (chamar quando o som for liberado). semRelogio: para
+  // testes offline. entrada: segundos para a faixa subir do silêncio (0 = já cheia).
   let iniciado = false;
-  function iniciar(semRelogio) {
+  function iniciar(semRelogio, entrada) {
     if (iniciado || !montar()) return;
     iniciado = true;
     t0 = tProx = mixer.agora() + 0.1;
     passo = 0;
+    const g = saida.gain, agora = mixer.agora();
+    g.cancelScheduledValues(agora);
+    if (entrada > 0) { g.setValueAtTime(0, agora); g.setTargetAtTime(1, agora, entrada / 3); } else g.setValueAtTime(1, agora);
     if (nivel) aplicarNivel(nivel, true);
     if (!semRelogio && !timer) timer = setInterval(tique, ficha.intervaloAgendamento * 1000);
+  }
+
+  // Abaixa a faixa até o silêncio em "tempo" segundos e para de agendar notas.
+  // As notas já agendadas terminam sozinhas (o volume da faixa já estará baixo).
+  let timerSaida = null;
+  function sair(tempo) {
+    if (!iniciado) return;
+    iniciado = false;
+    if (timer) { clearInterval(timer); timer = null; }
+    const g = saida.gain, agora = mixer.agora();
+    g.cancelScheduledValues(agora);
+    g.setValueAtTime(g.value, agora);
+    g.setTargetAtTime(0, agora, Math.max(0.01, tempo / 3));
   }
 
   function aplicarNivel(nome, imediato) {
@@ -150,22 +172,84 @@ export function criarMusica(mixer, ficha) {
 
   // Pede um nível de intensidade (nome de ficha.niveis). Chamado a cada quadro;
   // só troca de verdade quando muda, respeitando o tempo mínimo entre trocas.
-  function definirNivel(nome) {
+  function definirNivel(nome, forcar) {
     if (nome === nivel) return;
     const agora = mixer.agora();
     const urgente = (ficha.niveis[nome] && ficha.niveis[nome].imediato) ||
       (nivel && ficha.niveis[nivel] && ficha.niveis[nivel].imediato);
-    if (!urgente && nivel && agora - tTroca < ficha.transicao.tempoMinimoNivel) return;
+    if (!forcar && !urgente && nivel && agora - tTroca < ficha.transicao.tempoMinimoNivel) return;
     nivel = nome;
     tTroca = agora;
     aplicarNivel(nome, false);
   }
 
   return {
-    iniciar, tique, agendarAte, definirNivel,
+    iniciar, tique, agendarAte, definirNivel, sair,
     get nivel() { return nivel; },
     get notas() { return notas; },
+    get tocando() { return iniciado; },
+    get volume() { return saida ? saida.gain.value : 0; },
     volumeCamada(nome) { const L = camadas[nome]; return L && L.ganho ? L.ganho.gain.value : 0; },
-    parar() { if (timer) clearInterval(timer); timer = null; }
+    parar() { if (timer) clearInterval(timer); timer = null; iniciado = false; }
+  };
+}
+
+// Junta a faixa com o que é comum a todas (transicao, agendamento, instrumentos).
+// A faixa pode trocar qualquer campo comum e acrescentar/trocar instrumentos.
+export function montarFaixa(fichaMusica, id) {
+  const comum = fichaMusica.comum, f = fichaMusica.faixas[id];
+  return {
+    ...comum, ...f,
+    transicao: { ...comum.transicao, ...(f.transicao || {}) },
+    instrumentos: { ...comum.instrumentos, ...(f.instrumentos || {}) },
+    niveis: { ...comum.niveis, ...f.niveis }
+  };
+}
+
+// Tocador: uma faixa por vez. Pedir a mesma faixa não reinicia nada; pedir outra
+// cruza as duas (a velha desce e a nova sobe em fichaMusica.troca.tempo segundos).
+// "registro" guarda as últimas trocas de faixa e nível (para conferir nos testes).
+export function criarTocador(mixer, fichaMusica, opcoes = {}) {
+  const faixas = {};
+  let atual = null, idAtual = null, nivel = null, notasAntigas = 0;
+  const registro = [];
+  const anotar = (o) => { registro.push({ t: +mixer.agora().toFixed(2), ...o }); if (registro.length > 60) registro.shift(); };
+
+  function faixa(id) {
+    if (!faixas[id]) faixas[id] = criarMusica(mixer, montarFaixa(fichaMusica, id));
+    return faixas[id];
+  }
+
+  return {
+    // Troca para a faixa "id" (já no nível pedido por último).
+    tocar(id) {
+      if (id === idAtual || !fichaMusica.faixas[id]) return;
+      const tr = fichaMusica.troca.tempo;
+      const velha = atual;
+      if (velha) velha.sair(tr);
+      atual = faixa(id);
+      idAtual = id;
+      if (atual.tocando) atual.parar();   // voltou antes de a anterior terminar de sumir
+      if (nivel) atual.definirNivel(nivel, true);
+      atual.iniciar(opcoes.semRelogio, velha ? tr : 0);
+      anotar({ faixa: id, nivel });
+    },
+    definirNivel(nome) {
+      if (atual) {
+        const antes = atual.nivel;
+        atual.definirNivel(nome);
+        if (atual.nivel !== antes) anotar({ faixa: idAtual, nivel: atual.nivel });
+      }
+      nivel = nome;
+    },
+    tique() { if (atual) atual.tique(); },
+    agendarAte(t) { if (atual) atual.agendarAte(t); },
+    get faixa() { return idAtual; },
+    get atual() { return atual; },
+    get nivel() { return atual ? atual.nivel : nivel; },
+    get notas() { let n = notasAntigas; for (const k in faixas) n += faixas[k].notas; return n; },
+    get registro() { return registro; },
+    volumeCamada(nome) { return atual ? atual.volumeCamada(nome) : 0; },
+    parar() { for (const k in faixas) faixas[k].parar(); }
   };
 }

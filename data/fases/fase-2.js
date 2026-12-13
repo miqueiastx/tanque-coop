@@ -8,6 +8,7 @@ export default {
   nome: 'Cânion Dourado',
   descricao: 'Areia, cânions e uma fortaleza que não se move.',
   mapa: 'canion-dourado',
+  musica: 'canion',          // faixa de data/audio/musica.js (faroeste)
   modo: 'ondas',
 
   ondas: [

@@ -26,7 +26,9 @@ export function tocarCamadas(mixer, camadas, op) {
   const ctx = mixer.ctx;
   if (!ctx) return 0;
   if (!mixer.reservar(camadas.length, op.prioridade || 1, op.canal)) return 0;
-  const agora = ctx.currentTime;
+  // Relógio do mixer (igual a ctx.currentTime no jogo; virtual nas gravações offline,
+  // onde os canais reaproveitados não podem apagar as notas já agendadas).
+  const agora = Math.max(ctx.currentTime, mixer.agora());
   const quando = Math.max(op.quando || 0, agora);
   const fator = op.fatorTom || 1;
   const pan = op.pan ? Math.max(-1, Math.min(1, op.pan)) : 0;
