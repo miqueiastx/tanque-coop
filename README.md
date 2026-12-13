@@ -1,9 +1,9 @@
-# Tanque Coop
+# War Machine
 
 Jogo web 2D cooperativo para 2 jogadores, com física de tanque em morros. Um jogador pilota o **tanque**,
 o outro controla o **drone** de apoio, que mira, atira e dá escudo, conserto e turbo ao tanque.
 Feito para o navegador Edge do Xbox com 2 controles, e hospedado no GitHub Pages. Não tem etapa de build:
-é só HTML e módulos JavaScript.
+é só HTML e módulos JavaScript. (O repositório e o endereço continuam com o nome antigo, `tanque-coop`.)
 
 - **Jogar:** https://miqueiastx.github.io/tanque-coop/
 - **Testar o controle:** https://miqueiastx.github.io/tanque-coop/teste-controle.html

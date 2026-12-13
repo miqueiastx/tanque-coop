@@ -17,6 +17,7 @@ export function criarAtivacao(textos, entrada, partida, sons) {
   const desenho = caixa.querySelector('svg');
   const botao = caixa.querySelector('button.teclado');
   const botaoSom = caixa.querySelector('button.som');
+  caixa.querySelector('.jogo').textContent = textos.titulo;
   caixa.querySelector('.esperando').textContent = textos.ativacaoEsperando;
   botao.textContent = textos.botaoTeclado;
 

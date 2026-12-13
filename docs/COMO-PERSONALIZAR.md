@@ -1,4 +1,4 @@
-# Como personalizar o Tanque Coop
+# Como personalizar o War Machine
 
 Este guia é para quem **não programa**. Para criar um tanque, uma arma ou um mapa novos, você só mexe em
 **fichas**: arquivos dentro da pasta `data/`. Você nunca precisa mexer em `src/` (o "motor" do jogo).

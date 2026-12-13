@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>Tanque Coop</title>
+<title>War Machine</title>
 <style>
   /* Fredoka: SIL Open Font License 1.1 (vendor/fontes/fredoka/OFL.txt). Sem CDN. */
   @font-face {
@@ -32,6 +32,7 @@
   #ativacao .painel { width: min(88vw, 1500px); display: flex; gap: 4vw; align-items: center; margin: auto; padding: 3vh 3vw;
     background: #fff3dc; border: 6px solid #4e3020; border-radius: 34px; box-shadow: 0 12px 0 rgba(78,48,32,0.3); }
   #ativacao svg { width: 34vw; max-width: 560px; height: auto; flex: none; }
+  #ativacao .jogo { font-size: clamp(22px, min(2.6vw, 3.6vh), 44px); font-weight: 700; letter-spacing: 0.12em; color: #4e3020; margin: 0 0 1vh; }
   #ativacao .titulo { font-size: clamp(28px, min(4.4vw, 6.2vh), 76px); font-weight: 700; color: #e0533a; margin: 0 0 2vh; }
   #ativacao ol { font-size: clamp(20px, min(2.6vw, 3.1vh), 46px); line-height: 1.35; margin: 0; padding-left: 1.3em; }
   #ativacao li { margin-bottom: 1.4vh; }
@@ -88,6 +89,7 @@
       <path d="M90 160 L90 205 L101 194 L110 214 L118 210 L109 190 L124 190 Z" fill="#fff" stroke="#16242f" stroke-width="3"/>
     </svg>
     <div>
+      <p class="jogo"></p>
       <p class="titulo"></p>
       <ol></ol>
       <p class="dica"></p>
