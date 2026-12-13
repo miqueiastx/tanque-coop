@@ -308,6 +308,11 @@ robô, antena, escapamento). Ninguém precisa desenhar nada: a aparência sai de
 | `escape` | `{ x, y }`: de onde sai a fumacinha (ex.: topo de uma chaminé) |
 | `formas`, `formasAtras` | desenhos extras na frente/atrás do casco: `circulo`, `retangulo`, `poligono` e `listras` (faixa de perigo); coordenadas em metros a partir do centro do casco, x para a frente |
 | `fumacaEscape` | `{ intervalo, tamanho, vida, cor }` da fumacinha |
+| `rodagem` | rodas **só de desenho** (a física continua com as rodas de `rodas`): `{ rodas, raioRoda, abertura, motriz: { raio, altura, x }, guia: { raio, altura, x }, roletes: [frações de 0 a 1], raioRolete, corDentro }`. O Tatu usa 5 rodas de apoio, motriz dentada atrás, roda-guia na frente e 2 roletes. Sem `rodagem`, aparecem só as rodas reais |
+
+Também na ficha (fora do `visual`): `piscarDano: { duracao, intensidade }` muda a piscada vermelha ao
+levar dano (padrão 0,15 s e 0,45; os chefes usam 0,06 s e 0,18). `cores.pneu` (opcional) desenha um aro
+de borracha escura em volta das rodas.
 
 As animações (recuo do cano, clarão, piscar dos olhos, piloto abaixando ao levar dano, balanço da
 suspensão e da antena) e a fumaça preta de vida baixa ficam em `data/visuais.js` (`animacao` e
@@ -370,16 +375,64 @@ números. Trocar uma habilidade, ou dar habilidades diferentes a outro tanque, �
 
 | tipo | o que faz | campos |
 |---|---|---|
-| `missil_teleguiado` | míssil sai do cano e persegue o inimigo mais próximo dentro do cone (inclusive o chefe); sem alvo, vai reto | `arma`, `alcance` (m), `cone` (graus para cada lado do cano), `curvaMaxima` (graus/s que ele consegue virar), `som` |
-| `impulso` | empurra o tanque na direção do casco (nitro), com rastro | `duracao`, `aceleracao` (m/s²; acima de ~25 o Tatu começa a capotar), `giroMaximo` (graus/s), `rastro` (cor), `som` |
-| `apoio_aereo` | aeronave cruza a tela e dispara mísseis guiados, repartidos entre os inimigos na tela | `duracao`, `altura`, `arma`, `misseis`, `inicioDisparo`/`fimDisparo` (fração do voo), `anguloSaida`, `curvaMaxima`, `som`, `somRotor`, `intervaloRotor`, `somSaida`, `aparencia` |
+| `missil_teleguiado` | mísseis saem do cano e perseguem o inimigo mais próximo dentro do cone (inclusive o chefe); sem alvo, vão retos | `arma`, `alcance` (m), `cone` (graus para cada lado do cano), `curvaMaxima` (graus/s que ele consegue virar), `som`, `quantidade` (mísseis por aperto, padrão 1), `intervalo` (segundos entre eles; obrigatório com quantidade maior que 1) |
+| `impulso` | nitro: arranca para o lado do analógico esquerdo na hora do aperto (neutro = para a frente do tanque), com chama, linhas de velocidade, tranco de câmera e rastro | veja a tabela do nitro abaixo |
+| `apoio_aereo` | aeronave cruza a tela e dispara mísseis guiados, repartidos entre os inimigos na tela | `duracao`, `altura`, `arma`, `misseis`, `inicioDisparo`/`fimDisparo` (fração do voo), `anguloSaida`, `curvaMaxima`, `som` (chegada), `somRotorContinuo` (som contínuo do rotor) + `rotorDistancia: { perto, longe }` (m: volume cheio até "perto" da câmera, some em "longe"), `somSaida`, `aparencia`. O som de cada míssil vem da arma (`sons.tiro`) |
 
-Todas têm `nome` (aparece no painel) e, se forem `lb`/`rb`, `recarga`. O especial tem ainda `carga`,
+Todas têm `nome` (aparece no painel) e, se forem `lb`/`rb`, `recarga`. Qualquer uma aceita
+`piscarPronto: true`: o botão pisca amarelo quando ela está pronta, como o Y do especial (que sempre pisca;
+`piscarPronto: false` desliga). A cor e o ritmo do pisca ficam em `data/ajustes.js`, `hud.prontoPiscando`
+(`cor`, `velocidade`, `minimo`).
+
+**Campos do nitro (`impulso`):**
+
+| campo | o que faz |
+|---|---|
+| `impulsoInicial` | tranco na hora do aperto (m/s de velocidade somada de uma vez) |
+| `duracao` | segundos de força total |
+| `aceleracao` | força durante o nitro (m/s²) |
+| `velocidadeMaxima` | limite de velocidade com o nitro (m/s; o Tatu normal anda ~9,7) |
+| `multVelocidade` | quanto o giro das rodas pode passar do normal durante o nitro (1,8 = 80% a mais) |
+| `retorno` | segundos para voltar suave ao limite normal depois do nitro |
+| `limiarDirecao` | quanto o analógico precisa estar inclinado para escolher o lado (0 a 1) |
+| `vertical` | empurrão para cima (m/s), **desligado (0) no padrão**; um pouco faz o tanque "saltar" |
+| `giroMaximo` | trava o giro do casco (graus/s) para não capotar |
+| `rastro`, `som` | cor do rastro e som (o Tatu usa `nitro_turbina`) |
+| `visual` | `{ coresChama, tamanhoChama, linhas, corLinhas, tremor, zoom }`: chama no escapamento (ou na frente, indo de ré), quantas linhas de velocidade (0 a 1), tranco e zoom da câmera (negativo = afasta) | O especial tem ainda `carga`,
 `pesoTanque` e `pesoDrone` (quanto cada ponto de dano do tanque / do drone enche a barra) e `somPronto`.
 O turbo do drone pode encher a barra mais rápido com `cargaEspecialMult` no efeito dele.
 
 Dano, raio, velocidade e visual do míssil ficam na **ficha da arma** (`data/armas/missil-tatu.js`).
 Projéteis com `forma: 'missil'` são desenhados como míssil (com chama e rastro).
+
+Números atuais do Tatu (v0.5.1): **LB** solta 3 mísseis de 35 de dano (raio 2,2 m), um a cada 0,18 s, com
+recarga de 7 s. **RB** (nitro): tranco de 6 m/s, 0,9 s de força, até 17 m/s (normal ~9,7), recarga 8 s.
+
+### Exemplo 10 — LB em leque: 5 mísseis mais fracos (testado e desfeito)
+
+Testado no navegador (um aperto de LB lançou 5 mísseis, um a cada 0,1 s, e o botão piscou amarelo de
+novo depois de 9 s) e desfeito: o jogo continua com 3 mísseis. Em `data/veiculos/tatu.js`, no `lb`:
+
+```js
+    lb: { nome: 'Míssil', tipo: 'missil_teleguiado', recarga: 9, arma: 'missil-tatu',
+      quantidade: 5, intervalo: 0.1, piscarPronto: true,
+      alcance: 45, cone: 35, curvaMaxima: 140, som: 'missil_lancamento' },
+```
+
+Para cada míssil ficar mais fraco, baixe `dano` em `data/armas/missil-tatu.js` (ex.: 35 → 22). Cada
+míssil procura o alvo de novo ao sair, então eles se espalham entre os inimigos do cone.
+
+### Exemplo 11 — Nitro que dá um pulinho (testado e desfeito)
+
+Testado (o tanque arrancou para o lado do analógico e saiu do chão por um instante) e desfeito. No `rb`
+de `data/veiculos/tatu.js`, troque só estes números:
+
+```js
+      impulsoInicial: 8, vertical: 3.5, velocidadeMaxima: 19,
+```
+
+`vertical` acima de ~5 faz o Tatu capotar em morro. Para um nitro só para a frente, ignorando o analógico,
+use `limiarDirecao: 2` (o analógico nunca passa de 1).
 
 ### Exemplo 6 — Trocar o nitro por um "Foguete pesado"
 
@@ -559,6 +612,7 @@ tempos entre ondas), a **lista de ondas** (a última costuma ser o chefe), as **
 | `nome`, `descricao` | o que aparece no painel da fase escolhida no mapa de fases |
 | `mapa` | id de uma ficha de `data/mapas/` |
 | `modo` | id de uma ficha de `data/modos/` (use `'ondas'`) |
+| `musica` | id de uma faixa de `data/audio/musica.js` (`faixas`): a música da fase |
 | `ajustesModo` | (opcional) troca só alguns números do modo nesta fase, ex.: `{ maxSimultaneos: 5 }` |
 | `ondas` | lista de ondas; cada uma tem `inimigos` (tipo + quantidade) **ou** `chefe` (id de `data/chefes/`). `multiplicadorVida` e `multiplicadorDano` deixam a onda mais forte |
 | `torres` | lista de `{ tipo, x }`: id de `data/torres/` e posição em metros desde o começo do mapa |
@@ -672,7 +726,7 @@ ficam em três fichas:
 | Arquivo | O que tem |
 |---|---|
 | `data/audio/efeitos.js` | cada efeito sonoro (tiro, explosão, escudo, motor, sons de menu...) |
-| `data/audio/musica.js` | a música: andamento, tom, instrumentos, partes e o volume de cada parte em cada situação |
+| `data/audio/musica.js` | as músicas, uma **faixa** por ambiente (menu e cada fase): andamento, tom, instrumentos, partes e o volume de cada parte em cada situação |
 | `data/audio/volumes.js` | volumes padrão do menu, limite de sons simultâneos, limitador e sons da interface |
 
 ### Mudar um som que já existe
@@ -733,20 +787,69 @@ Apague uma linha de `sons` para deixar aquela ação em silêncio.
 
 ### Mudar a música
 
-Em `data/audio/musica.js`:
+`data/audio/musica.js` tem uma **faixa** por ambiente, em `faixas`:
+
+| faixa | onde toca | clima |
+|---|---|---|
+| `menu` | entrada, menu, mapa de fases, opções (e a futura garagem) | ré maior, 96 bpm, dedilhado e flauta |
+| `campos` | Fase 1, Campos Ondulados (e o modo sem fim) | sol maior, 132 bpm, alegre e rural |
+| `canion` | Fase 2, Cânion Dourado | lá menor harmônico, 108 bpm, faroeste |
+| `picos` | Fase 3, Picos Gelados | ré menor, 96 bpm, fria e épica |
+
+A faixa do menu continua tocando ao trocar de tela (não recomeça). Ao entrar numa fase, ela desce e a
+faixa da fase sobe (`troca.tempo` segundos); ao voltar ao menu, o contrário. A ficha da fase escolhe a
+faixa no campo `musica`. `comum` tem o que vale para todas (transições, agendamento e os instrumentos);
+uma faixa pode trocar qualquer um desses e criar instrumentos próprios no bloco `instrumentos` dela.
+
+Dentro de uma faixa:
 
 - **Mais rápida ou mais lenta:** `bpm`.
-- **Outro tom:** `tonica` (57 = lá; cada +1 sobe meio tom). **Alegre em vez de sombria:** troque `escala`
-  por `[0, 2, 4, 5, 7, 9, 11]` (maior).
+- **Outro tom:** `tonica` (57 = lá; cada +1 sobe meio tom). **Alegre ou sombria:** `escala`
+  (`[0, 2, 4, 5, 7, 9, 11]` = maior; `[0, 2, 3, 5, 7, 8, 10]` = menor).
 - **Outros acordes:** `progressao` (um grau da escala por compasso).
-- **Ritmo de uma parte:** o `padrao` da camada, com 16 caracteres por compasso: `X` nota forte, `x` nota fraca,
-  `.` silêncio. Ex.: bumbo em todo tempo = `'X...X...X...X...'`.
-- **O que toca em cada situação:** `niveis`. O jogo escolhe `calmo` (início e entre ondas), `combate`
-  (onda em andamento), `tenso` (última onda ou vida baixa), `pausa` e `fim`. Cada nível dá um volume (0 a 1)
-  para cada camada; camada fora da lista fica muda. `filtro` deixa a música mais abafada (número baixo) ou
-  mais aberta (alto).
-- **Transições:** `transicao.tempo` (segundos para uma parte entrar ou sair) e `tempoMinimoNivel` (tempo
-  mínimo antes de trocar de novo).
+- **Ritmo de uma parte:** o `padrao` da camada, com 16 caracteres por compasso (ou 32 para dois): `X` nota
+  forte, `x` nota fraca, `.` silêncio. Ex.: bumbo em todo tempo = `'X...X...X...X...'`.
+- **O que toca em cada situação:** `niveis`. O jogo escolhe `calmo` (menus e entre ondas), `combate`
+  (onda em andamento), `tenso` (última onda ou vida baixa), `chefe`, `pausa` e `fim`. Cada nível dá um volume
+  (0 a 1) para cada camada; camada fora da lista fica muda. `filtro` deixa a música mais abafada (número
+  baixo) ou mais aberta (alto). A faixa do menu só precisa de `calmo`; as das fases, de todos.
+- **Transições:** `transicao.tempo` (segundos para uma parte entrar ou sair) e `tempoMinimoNivel`.
+- **Limite:** até 22 vozes de música ao mesmo tempo (`maxVozesMusica` em `volumes.js`). Cada camada de
+  instrumento é uma voz e um acorde de 3 notas usa 3. Notas além do limite são puladas.
+
+### Exemplo 12 — Uma faixa nova para a Fase 2 (testado e desfeito)
+
+Testado (a Fase 2 começou com a faixa nova e o registro do áudio mostrou `deserto2/calmo`, depois
+`deserto2/combate`) e desfeito. **1.** Em `data/audio/musica.js`, dentro de `faixas`, acrescente:
+
+```js
+    deserto2: {
+      bpm: 90,
+      tonica: 52,                         // mi 3
+      escala: [0, 1, 4, 5, 7, 8, 10],     // frígio dominante (sabor árabe/deserto)
+      progressao: [0, 1, 0, 6],
+      camadas: {
+        pad:    { instrumento: 'pad',    padrao: 'X...............', acorde: true, passos: 16 },
+        baixo:  { instrumento: 'baixo',  padrao: 'X..x..X.X..x..x.', notas: [0, 0, 2, 0], oitava: -1, passos: 1 },
+        corda:  { instrumento: 'violao', padrao: 'x.xxX.x.x.xxX.x.', notas: [0, 1, 2, 3, 2, 1] },
+        tambor: { instrumento: 'tambor', padrao: 'X.....X.X.......' },
+        caixa:  { instrumento: 'caixa',  padrao: '....X.......X...' }
+      },
+      niveis: {
+        calmo:   { filtro: 2500, volumes: { pad: 0.6, corda: 0.4 } },
+        combate: { filtro: 9000, volumes: { pad: 0.3, baixo: 0.8, corda: 0.5, tambor: 0.9, caixa: 0.6 } },
+        tenso:   { filtro: 12000, volumes: { pad: 0.3, baixo: 0.85, corda: 0.55, tambor: 1, caixa: 0.7 } },
+        chefe:   { filtro: 14000, volumes: { baixo: 0.9, corda: 0.6, tambor: 1, caixa: 0.8 } },
+        pausa:   { filtro: 800, imediato: true, volumes: { pad: 0.5 } },
+        fim:     { filtro: 1200, imediato: true, volumes: { pad: 0.35 } }
+      }
+    },
+```
+
+**2.** Em `data/fases/fase-2.js`, troque `musica: 'canion'` por `musica: 'deserto2'`.
+
+Se a faixa não existir ou faltar um nível, a tela vermelha diz qual (ex.: `fase "fase-2": a faixa
+"deserto2" não existe em data/audio/musica.js`).
 
 ### Volumes
 
@@ -787,7 +890,14 @@ estado do som e o que conseguiu liberá-lo.
   - `barraTanque` / `barraInimigo`: tamanho e altura das barras de vida que flutuam sobre os veículos (a
     dos inimigos só aparece depois de levarem dano);
   - a energia e os ícones A/B/X do drone ficam só no canto superior direito (painel do Jogador 2);
-  - `cores`: todas as cores da interface, inclusive `dano` (a piscada do veículo ao levar dano).
+  - `cores`: todas as cores da interface, inclusive `dano` (a piscada do veículo ao levar dano);
+  - `mensagens`: a mensagem grande do centro ("ONDA 3", "ESPECIAL PRONTO (Y)"). Aparece uma por vez; as
+    outras esperam numa fila de até `fila`. `linha` é a altura na tela (0 = topo, 1 = base); entre ondas
+    ela desce para `linhaEntreOndas` (ou `linhaEntreOndasChefe`), abaixo de "Onda N completa!";
+  - `prontoPiscando: { cor, velocidade, minimo }`: o anel amarelo que pisca nos botões de habilidade prontos.
+- **Botão "Tela cheia":** é do próprio jogo (canto de cima, à direita). Só aparece na tela de entrada e nos
+  menus, e some sozinho quando a página já está em tela cheia (inclusive a tela cheia do navegador, como o
+  botão Exibir do Edge no Xbox).
 - **Tamanho do mapa:** `comprimento` na ficha do mapa. Os inimigos sempre surgem **à frente** do tanque;
   perto do fim do mapa eles surgem no último trecho antes da parede.
 - **Habilidades do drone:** `data/suportes/beija-flor.js`, bloco `habilidades`. Custo, duração, recarga e o
