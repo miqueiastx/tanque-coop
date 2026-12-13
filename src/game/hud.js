@@ -21,6 +21,7 @@ export class Hud {
     this.alvoDiamantes = { x: 1920 / 2, y: 200 };
     this.pulsoDiamante = 0;
     this.msgTempo = 0;
+    this.filaMsg = [];        // mensagens esperando a vez (uma por vez no centro)
     this.dicaLinhas = null;   // dica única (ex.: como o especial carrega)
     this.dicaTempo = 0;
     this.cache = {};
@@ -28,14 +29,26 @@ export class Hud {
     this.telas = new Telas(this);   // menus e tela de resultado (src/game/telas.js)
   }
 
-  mensagem(txt, tempo) { this.msg = txt; this.msgTempo = tempo || 2.2; }
+  // Mensagem central. Se já houver uma na tela, entra na fila (no máximo
+  // ajustes.hud.mensagens.fila esperando; repetidas são ignoradas).
+  mensagem(txt, tempo) {
+    const m = { txt, tempo: tempo || 2.2 };
+    if (!(this.msgTempo > 0)) { this.msg = m.txt; this.msgTempo = m.tempo; return; }
+    if (txt === this.msg || this.filaMsg.some((f) => f.txt === txt)) return;
+    if (this.filaMsg.length >= this.cfg.mensagens.fila) this.filaMsg.shift();
+    this.filaMsg.push(m);
+  }
   dica(linhas, tempo) { this.dicaLinhas = linhas; this.dicaTempo = tempo; }
   atualizar(dt) {
     if (this.msgTempo > 0) this.msgTempo -= dt;
+    if (!(this.msgTempo > 0) && this.filaMsg.length) {
+      const m = this.filaMsg.shift();
+      this.msg = m.txt; this.msgTempo = m.tempo;
+    }
     if (this.dicaTempo > 0) this.dicaTempo -= dt;
     if (this.pulsoDiamante > 0) this.pulsoDiamante -= dt;
   }
-  limpar() { this.msgTempo = 0; this.dicaTempo = 0; }
+  limpar() { this.msgTempo = 0; this.dicaTempo = 0; this.filaMsg.length = 0; }
 
   // Quadro da dica, embaixo do painel do Jogador 1 (aponta para a barra do especial).
   desenharDica(ctx) {
@@ -190,10 +203,14 @@ export class Hud {
     if (p.chefe) this.barraChefe(ctx, p); else this.andamentoOnda(ctx, p);
     this.diamantesVoando(ctx, p);
 
-    // --- Mensagem central (ex.: "ONDA 3") ---
+    // --- Mensagem central (ex.: "ONDA 3"); entre ondas ela desce para não
+    // cobrir "Onda N completa!" (posições em ajustes.hud.mensagens) ---
     if (this.msgTempo > 0) {
+      const M = this.cfg.mensagens;
+      const entre = p.estado === 'jogando' && p.ondas.estado === 'pausa';
+      const linha = entre ? (p.ondas.proximaEChefe ? M.linhaEntreOndasChefe : M.linhaEntreOndas) : M.linha;
       ctx.globalAlpha = Math.min(1, this.msgTempo * 2);
-      this.escrever(ctx, this.msg, W / 2, H * 0.3, 110, 'center', this.cores.destaque);
+      this.escrever(ctx, this.msg, W / 2, H * linha, entre ? M.tamanhoEntreOndas : M.tamanho, 'center', this.cores.destaque);
       ctx.globalAlpha = 1;
     }
     this.desenharDica(ctx);

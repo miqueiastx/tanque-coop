@@ -15,6 +15,9 @@ export default {
   diamantes: 55,
   duracaoDerrota: 2.4,
   sons: { entrada: 'chefe_entrada', estagio: 'chefe_estagio', destruido: 'chefe_derrotado' },
+  // Piscada ao levar dano (v0.5.1: mais curta e leve; o padrão dos veículos é
+  // duracao 0.15 s e intensidade 0.45). intensidade = força da tinta vermelha (0 a 1).
+  piscarDano: { duracao: 0.06, intensidade: 0.18 },
 
   // ----------------------------------------------------------- corpo
   // Rodas pequenas e escondidas (aparencia.semRodas): só servem para apoiar no chão.

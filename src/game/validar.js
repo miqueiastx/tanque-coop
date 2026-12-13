@@ -74,6 +74,8 @@ export function validarFichas(f) {
   }
   const diamantes = (v, onde) => { if (v !== undefined) exigir(Number.isInteger(v) && v >= 0, `${onde}: "diamantes" precisa ser um número inteiro (0 ou mais)`); };
   for (const [id, v] of Object.entries(f.veiculos)) diamantes(v.diamantes, `veículo "${id}"`);
+  for (const [id, v] of Object.entries(f.veiculos)) validarPiscarDano(v, `veículo "${id}"`, exigir);
+  for (const [id, v] of Object.entries(f.chefes || {})) validarPiscarDano(v, `chefe "${id}"`, exigir);
   for (const [id, c] of Object.entries(f.chefes || {})) diamantes(c.diamantes, `chefe "${id}"`);
 
   if (f.audio) validarAudio(f, exigir, faltando);
@@ -189,6 +191,12 @@ const CAMPOS_TIPO_HAB = {
   impulso: ['duracao', 'aceleracao'],
   apoio_aereo: ['duracao', 'altura', 'arma', 'misseis', 'inicioDisparo', 'fimDisparo', 'anguloSaida', 'curvaMaxima', 'aparencia']
 };
+function validarPiscarDano(f, onde, exigir) {
+  const pd = f.piscarDano;
+  if (pd === undefined) return;
+  exigir(pd.duracao > 0 && pd.intensidade >= 0 && pd.intensidade <= 1,
+    `${onde}: piscarDano precisa de duracao (segundos, maior que 0) e intensidade (0 a 1)`);
+}
 function validarHabilidades(f, habs, onde, exigir, faltando) {
   const ef = f.audio ? f.audio.efeitos : {};
   const som = (id, o) => { if (id) exigir(ef[id] && !ef[id].continuo, `${o}: o som "${id}" não existe em data/audio/efeitos.js (ou é contínuo)`); };

@@ -182,7 +182,8 @@ export class Veiculo {
     this.vida -= real;
     this.danoRecente += real;
     this.tomouDano = true;
-    this.piscar = 0.15;
+    // Piscada de dano: duração e força na ficha (piscarDano), senão o padrão.
+    this.piscar = this.ficha.piscarDano ? this.ficha.piscarDano.duracao : 0.15;
     danoAnimacao(this);
     if (this.vida <= 0) { this.vida = 0; this.vivo = false; }
     return real;

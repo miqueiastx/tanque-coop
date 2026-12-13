@@ -106,6 +106,11 @@ export default {
     // na ficha da habilidade, como o LB do Tatu). velocidade = rapidez do pisca;
     // minimo = transparência mais fraca do anel (0 a 1).
     prontoPiscando: { cor: '#ffc23a', velocidade: 8, minimo: 0.2 },
+    // Mensagem central ("ONDA 3", "ESPECIAL PRONTO (Y)"...). Uma por vez: as outras
+    // esperam na fila (no máximo "fila"). linha = altura na tela (0 = topo, 1 = base).
+    // Entre ondas ela desce para baixo de "Onda N completa!" / "Prepare-se: CHEFE!".
+    mensagens: { linha: 0.3, tamanho: 110, fila: 3,
+      linhaEntreOndas: 0.5, linhaEntreOndasChefe: 0.6, tamanhoEntreOndas: 80 },
     // Energia e habilidades A/B/X do drone ficam só no canto superior direito (painel do Jogador 2).
     // Ícone desenhado no selo de cada botão de habilidade (pelo tipo da habilidade
     // do tanque ou pelo nome da do drone). Ícones: foguete, chama, helice, escudo, chave, raio.

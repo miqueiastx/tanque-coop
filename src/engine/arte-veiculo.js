@@ -74,16 +74,18 @@ function peca(chave, caixa, desenhar) {
 }
 
 // Versão "piscando" da peça (dano): mesma silhueta coberta pela cor.
-function comFlash(p, cor) {
-  if (p.flash && p.corFlash === cor) return p.flash;
+// "f" é a cor, ou { cor, alfa } (alfa = força da tinta, padrão 0.45).
+function comFlash(p, f) {
+  const cor = f.cor || f, alfa = f.alfa === undefined ? 0.45 : f.alfa, chave = cor + '|' + alfa;
+  if (p.flash && p.corFlash === chave) return p.flash;
   p.flash = preRenderizar(p.canvas.width, p.canvas.height, (g) => {
     g.drawImage(p.canvas, 0, 0);
     g.globalCompositeOperation = 'source-atop';
-    g.globalAlpha = 0.45;   // tinge sem apagar as cores (o Tatu continua verde)
+    g.globalAlpha = alfa;   // tinge sem apagar as cores (o Tatu continua verde)
     g.fillStyle = cor;
     g.fillRect(0, 0, p.canvas.width, p.canvas.height);
   });
-  p.corFlash = cor;
+  p.corFlash = chave;
   return p.flash;
 }
 
@@ -590,7 +592,8 @@ class ArteVeiculo {
   // ---------------------------------------------------------- desenho
   desenhar(ctx, v, tempo, corDano) {
     const s = v.anim, dir = v.direcao, ang = v.angulo, x = v.x, y = v.y;
-    const flash = v.piscar > 0 ? corDano : null;
+    const pd = v.ficha.piscarDano;
+    const flash = v.piscar > 0 ? (pd ? { cor: corDano, alfa: pd.intensidade } : corDano) : null;
     const ca = Math.cos(ang), sa = Math.sin(ang);
     ctx.save();
     ctx.translate(x, y);

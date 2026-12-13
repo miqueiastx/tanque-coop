@@ -17,6 +17,9 @@ export default {
   // Sons (ids de data/audio/efeitos.js)
   //   entrada = quando aparece; estagio = ao mudar de estágio; destruido = explosão final
   sons: { entrada: 'chefe_entrada', estagio: 'chefe_estagio', destruido: 'chefe_derrotado' },
+  // Piscada ao levar dano (v0.5.1: mais curta e leve; o padrão dos veículos é
+  // duracao 0.15 s e intensidade 0.45). intensidade = força da tinta vermelha (0 a 1).
+  piscarDano: { duracao: 0.06, intensidade: 0.18 },
 
   // ----------------------------------------------------------- corpo (veículo)
   chassi: {
