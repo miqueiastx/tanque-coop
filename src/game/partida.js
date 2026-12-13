@@ -18,7 +18,7 @@ import { Habilidades } from '../engine/habilidades.js';
 import { ApoioAereo } from '../engine/apoio.js';
 import { Torre } from '../engine/torre.js';
 import { aplicarModificador, multiplicador, temEfeito } from '../engine/modificadores.js';
-import { grausParaRad, aleatorioEntre, normalizarAngulo, formatar } from '../engine/matematica.js';
+import { grausParaRad, aleatorioEntre, normalizarAngulo, formatar, limitar } from '../engine/matematica.js';
 import { ControleOndas } from './ondas.js';
 import { controlarInimigo, controlarDroneAutomatico, anguloBalistico } from './ia.js';
 import { Hud, ITENS_MENU } from './hud.js';
@@ -461,8 +461,29 @@ export class Partida {
       const meio = this.focoChefe > 0 ? 0.5 : cc.seguirMeio;
       cam.seguir(this.focoX + (ch.x - this.focoX) * meio, this.focoY, 0, dt);
     } else {
-      if (!this.chefe) cam.definirZoom(1);
-      cam.seguir(this.focoX, this.focoY, t.vivo ? t.vx : 0, dt);
+      // Combate comum: puxa o foco para o alvo mais próximo e afasta um pouco se precisar.
+      const cb = this.f.ajustes.camera.combate;
+      let alvo = null, melhor = cb.alcance;
+      if (t.vivo) {
+        for (let i = 0; i < this.alvos.length; i++) {
+          const e = this.alvos[i];
+          if (!e.vivo) continue;
+          const d = Math.abs(e.x - this.focoX);
+          if (d < melhor) { melhor = d; alvo = e; }
+        }
+      }
+      // Com alvo, o "olhar à frente" da câmera é anulado (recuando, ele empurraria o
+      // inimigo para fora). O tanque nunca sai da tela: deslocamento ≤ meia tela - margem.
+      const lim = Math.max(0, cam.W / (2 * cam.ppm) - cb.margem);
+      const desloc = alvo ? limitar((alvo.x - this.focoX) * cb.seguirMeio, -lim, lim) - cam.antecipacao : 0;
+      this.deslocCombate = (this.deslocCombate || 0) + (desloc - (this.deslocCombate || 0)) * Math.min(1, cb.suavidade * dt);
+      let zoom = 1;
+      if (alvo) {
+        const precisa = melhor + 2 * cb.margem;
+        zoom = Math.max(cb.zoomMinimo, Math.min(1, cam.W / (precisa * cam.ppmBase)));
+      }
+      if (!this.chefe) cam.definirZoom(zoom);
+      cam.seguir(this.focoX + this.deslocCombate, this.focoY, t.vivo ? t.vx : 0, dt);
     }
     this.hud.atualizar(dt);
   }

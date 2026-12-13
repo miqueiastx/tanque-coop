@@ -79,7 +79,7 @@ function comFlash(p, cor) {
   p.flash = preRenderizar(p.canvas.width, p.canvas.height, (g) => {
     g.drawImage(p.canvas, 0, 0);
     g.globalCompositeOperation = 'source-atop';
-    g.globalAlpha = 0.7;
+    g.globalAlpha = 0.45;   // tinge sem apagar as cores (o Tatu continua verde)
     g.fillStyle = cor;
     g.fillRect(0, 0, p.canvas.width, p.canvas.height);
   });

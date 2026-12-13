@@ -22,13 +22,24 @@ export default {
     posicaoVertical: 0.77,  // altura do tanque na tela: 0 = topo, 1 = base.
                             // 0,77 deixa ~17% de terra visível embaixo (medido na fase 1)
     suavidade: 4,           // rapidez para seguir o tanque
-    suavidadeZoom: 1.2,     // rapidez da troca de zoom (luta de chefe), sem trancos
+    suavidadeZoom: 2,       // rapidez da troca de zoom (chefe e combate), sem trancos
     // Luta de chefe: a câmera afasta um pouco e enquadra o tanque e o chefe juntos.
     chefe: {
       zoom: 0.8,            // zoom da luta (multiplica pixelsPorMetro)
       zoomMinimo: 0.6,      // se os dois ainda não couberem, afasta até este limite
       margem: 7,            // metros de folga nas laterais (tanque + chefe inteiros)
       seguirMeio: 0.5       // 0 = segue só o tanque; 0,5 = meio do caminho até o chefe
+    },
+    // Combate comum: com a câmera mais perto, os inimigos ficariam logo fora da
+    // tela (eles preferem 16 a 22 m de distância). Se houver um inimigo ou torre
+    // até "alcance" metros, a câmera puxa o foco na direção dele e, se preciso,
+    // afasta o zoom até "zoomMinimo" para mostrar os dois.
+    combate: {
+      alcance: 38,          // metros (= alcance de tiro do Rinoceronte): alvos mais longe são ignorados
+      seguirMeio: 0.5,      // quanto o foco anda na direção do alvo (0 a 0,5)
+      margem: 3,            // metros de folga nas laterais
+      zoomMinimo: 0.8,      // nunca afasta mais que isto no combate comum (igual à luta de chefe)
+      suavidade: 3          // rapidez com que o foco vai e volta (sem trancos)
     },
     antecipacao: 0.7,       // segundos de "olhar à frente" na direção do movimento
     antecipacaoMaxima: 8,   // limite desse olhar à frente, em metros
