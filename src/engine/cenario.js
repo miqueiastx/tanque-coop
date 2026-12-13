@@ -76,22 +76,36 @@ export class Cenario {
       }
     }
     const ppm = this.ppm, t = this.terreno, afundar = ob.afundar || 0;
+    // Tamanho no mundo: "escala 1" = tamanho original da imagem com a câmera em
+    // ppmReferencia px/m (assim o zoom da câmera não muda o tamanho das coisas).
+    const mundo = ob.ppmReferencia ? ppm / ob.ppmReferencia : 1;
+    const fr = ob.frente || {};
     for (const o of lista) {
       const info = this.paisagem.objetos[o.objeto];
       o.info = info;
-      o.wPx = info.largura * o.escala;
-      o.hPx = info.altura * o.escala;
+      let esc = o.escala * mundo;
+      // Frente: nunca mais alto que fr.alturaMaxima (metros); diminui se precisar.
+      if (o.camada === 'frente' && fr.alturaMaxima && info.altura * esc / ppm > fr.alturaMaxima) {
+        esc = fr.alturaMaxima * ppm / info.altura;
+      }
+      o.esc = esc;
+      o.wPx = info.largura * esc;
+      o.hPx = info.altura * esc;
       const peX = o.espelhar ? 1 - info.peX : info.peX;
       o.peXPx = peX * o.wPx;
-      const w = o.wPx / ppm;
-      if (o.camada === 'atras') {
-        // Atrás: o pé fica no ponto MAIS BAIXO do chão embaixo dele (o lado mais
-        // alto some atrás do morro, sem nada flutuando).
-        let y = Infinity;
-        for (let xx = o.x - peX * w; xx <= o.x + (1 - peX) * w; xx += 0.5) y = Math.min(y, t.alturaEm(xx));
-        o.y = y - afundar;
+      const w = o.wPx / ppm, h = o.hPx / ppm;
+      // Ponto MAIS BAIXO do chão embaixo do objeto (nada flutua em morro).
+      let yMin = Infinity, yMax = -Infinity;
+      for (let xx = o.x - peX * w; xx <= o.x + (1 - peX) * w + 0.001; xx += 0.25) {
+        const a = t.alturaEm(xx); yMin = Math.min(yMin, a); yMax = Math.max(yMax, a);
+      }
+      if (o.camada === 'frente') {
+        // Frente: o topo fica no máximo "topoAcimaDoChao" metros acima do chão mais
+        // baixo embaixo dele, então o objeto nunca cobre um veículo (que anda em cima do chão).
+        o.y = Math.min(yMin - afundar, yMin + (fr.topoAcimaDoChao || 0) - h);
       } else {
-        o.y = t.alturaEm(o.x) - afundar;
+        // Atrás: pé no ponto mais baixo (o lado mais alto some atrás do morro).
+        o.y = yMin - afundar;
       }
       o.esq = o.x - peX * w;
       o.dir = o.x + (1 - peX) * w;
@@ -101,7 +115,7 @@ export class Cenario {
   }
 
   imagemObjeto(o) {
-    const chave = o.objeto + '|' + o.escala + '|' + (o.espelhar ? 1 : 0);
+    const chave = o.objeto + '|' + o.esc.toFixed(3) + '|' + (o.espelhar ? 1 : 0);
     let c = this.imagensObjetos.get(chave);
     if (c) return c;
     const im = imagem(o.info.arquivo);

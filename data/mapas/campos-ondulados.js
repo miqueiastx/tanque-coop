@@ -65,20 +65,30 @@ export default {
     ceu: '#61c1f1',
     camadas: [
       { imagem: 'montanhas', escala: 1.45, topo: -200, paralaxe: 0.06, paralaxeAltura: 0.04, preencherAbaixo: '#8aa35a' },
-      { imagem: 'campos', escala: 1.35, topo: 470, paralaxe: 0.22, paralaxeAltura: 0.14, preencherAbaixo: '#6f9339' }
+      // 'campos-alternado' = com moinho + sem moinho numa tira só: um moinho a cada
+      // 1468 x 1,35 = 1982 px, então nunca aparecem dois moinhos na mesma tela.
+      { imagem: 'campos-alternado', escala: 1.35, topo: 470, paralaxe: 0.22, paralaxeAltura: 0.14, preencherAbaixo: '#6f9339' }
     ],
     // Objetos de decoração (sem física). Pé no chão automaticamente.
-    //   escala: 1 = tamanho original da imagem; camada: 'atras' (atrás do tanque) ou 'frente'.
+    //   escala: 1 = tamanho original da imagem com a câmera a "ppmReferencia" px/m
+    //   (o tamanho no mundo não muda quando o zoom da câmera muda).
+    //   camada: 'atras' (atrás dos veículos) ou 'frente' (na frente).
     //   afundar: metros que o pé entra no chão (esconde a base na grama).
     //   "casa-destruida" fica reservada para a etapa do terreno destrutível.
     objetos: {
       afundar: 0.35,
+      ppmReferencia: 42,
+      // REGRA da camada da frente: nada nela cobre um veículo. O topo do objeto
+      // fica no máximo "topoAcimaDoChao" metros acima do chão (0 = rente à grama;
+      // o objeto aparece "na frente", sobre a terra) e a altura é limitada.
+      frente: { topoAcimaDoChao: -0.05, alturaMaxima: 1.1 },
       lista: [
         { objeto: 'placa', x: 22, escala: 0.6, camada: 'atras' },
         { objeto: 'arvore', x: 4, escala: 0.95, camada: 'atras' },
         { objeto: 'cerca', x: 34, escala: 0.6, camada: 'atras' },
         { objeto: 'casa', x: 58, escala: 0.95, camada: 'atras' },
-        { objeto: 'feno', x: 70, escala: 0.55, camada: 'frente' }
+        { objeto: 'feno', x: 70, escala: 0.55, camada: 'atras' },
+        { objeto: 'pedra-pequena', x: 46, escala: 0.6, camada: 'frente' }
       ],
       // Sorteio com semente para o resto do mapa: um objeto a cada "distancia" metros.
       espalhar: {
