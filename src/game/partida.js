@@ -546,6 +546,15 @@ export class Partida {
         }
       }
     }
+    for (let i = 0; i < this.torres.length; i++) {
+      const t = this.torres[i];
+      if (!t.vivo || t.vida >= t.vidaMax * fv.abaixoDe) continue;
+      t.fumacaPreta = (t.fumacaPreta || 0) - dt;
+      if (t.fumacaPreta > 0) continue;
+      t.fumacaPreta = fv.intervalo * 1.5;
+      pt.emitir(t.x + (Math.random() - 0.5) * t.hw, t.topo, (Math.random() - 0.5) * 0.4, 1.4 + Math.random(), 1.4,
+        fv.tamanho * (0.7 + Math.random() * 0.6), fv.cor, 0.8, FUMACA);
+    }
   }
 
   dispararCanhao(v, k) {

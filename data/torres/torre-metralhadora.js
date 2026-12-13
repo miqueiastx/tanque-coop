@@ -34,8 +34,10 @@ export default {
   sons: { ativar: 'torre_alerta', destruido: 'explosao_inimigo' },
   explosaoMorte: { particulas: 26, cores: ['#ffd166', '#ff7b39', '#6b6b6b'], tamanho: 0.32, tremor: 0.35 },
 
+  // Desenho em partes (src/engine/arte-torre.js): pé de concreto, corpo blindado,
+  // cabeça com visor que segue a mira. corMetal = espinhos; corLuz = visor.
   aparencia: {
-    corBase: '#7d7466', corCorpo: '#8f8a7a', corCabeca: '#a39d8a', corCano: '#3a3a3a',
-    corBorda: '#2e2b25', corFaixa: '#f2c14b', corLuz: '#ff3b30'
+    corBase: '#8d8780', corCorpo: '#7a3328', corCabeca: '#5a5254', corCano: '#3a3436',
+    corMetal: '#6d6567', corFaixa: '#f2c230', corLuz: '#ff3b30'
   }
 };

@@ -11,6 +11,8 @@
 // ============================================================================
 import { grausParaRad, aleatorioEntre, anguloBalistico, girarPara, limitar } from './matematica.js';
 import { multiplicador } from './modificadores.js';
+import { arteTorre } from './arte-torre.js';
+import { configVisual } from './arte-veiculo.js';
 
 export class Torre {
   // yChao = altura do chão na posição x (o pé da torre fica "enterrado" um pouco).
@@ -35,6 +37,7 @@ export class Torre {
     this.dados = {};
     this.multDano = 1;
     this.piscar = 0;
+    this.recuo = 0; this.clarao = 0;   // só visual (cano volta e clarão ao atirar)
     this.tomouDano = false;
     this.ativa = false;       // alvo dentro do alcance
     this.tempoAtiva = 0;
@@ -74,6 +77,8 @@ export class Torre {
 
   atualizar(dt, alvo, acoes) {
     this.piscar -= dt;
+    const an = configVisual() && configVisual().animacao;
+    if (an) { this.recuo = Math.max(0, this.recuo - dt / an.tempoRecuo); this.clarao = Math.max(0, this.clarao - dt); }
     this.recarga -= dt;
     if (!this.vivo) return;
     const f = this.ficha, mira = f.mira;
@@ -103,6 +108,7 @@ export class Torre {
       this.pontaCano(tmp);
       acoes.disparar(this.arma, tmp.x, tmp.y, Math.cos(a) * v, Math.sin(a) * v, this.multDano);
       acoes.efeitoDisparo(tmp.x, tmp.y, a, this.arma);
+      this.recuo = 1; this.clarao = an ? an.tempoClarao : 0.09;
       if (this.arma.sons) acoes.som(this.arma.sons.tiro, this.x);
       this.tirosRajada++;
       this.recarga = this.arma.intervaloTiro;
@@ -110,54 +116,9 @@ export class Torre {
     }
   }
 
-  // Desenho original em vetor: pé de concreto, corpo, cabeça giratória e cano.
+  // Desenho em partes (src/engine/arte-torre.js), peças em cache por ficha.
   desenhar(ctx, tempo, corDano) {
-    const f = this.ficha, c = f.corpo, ap = f.aparencia;
-    const branco = this.piscar > 0;
-    const x = this.x, b = this.base, t = this.topo, hw = this.hw;
-    ctx.lineWidth = 0.08;
-    ctx.strokeStyle = ap.corBorda;
-    ctx.lineJoin = 'round';
-    // pé alargado (enterrado no chão)
-    ctx.fillStyle = branco ? corDano : ap.corBase;
-    ctx.beginPath();
-    ctx.moveTo(x - hw * 1.35, b);
-    ctx.lineTo(x + hw * 1.35, b);
-    ctx.lineTo(x + hw * 1.05, b + c.enterrar + 0.35);
-    ctx.lineTo(x - hw * 1.05, b + c.enterrar + 0.35);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    // corpo
-    ctx.fillStyle = branco ? corDano : ap.corCorpo;
-    ctx.beginPath();
-    ctx.moveTo(x - hw, b + c.enterrar + 0.35);
-    ctx.lineTo(x + hw, b + c.enterrar + 0.35);
-    ctx.lineTo(x + hw * 0.8, t);
-    ctx.lineTo(x - hw * 0.8, t);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    // faixas de aviso
-    ctx.fillStyle = ap.corFaixa;
-    const yf = (b + c.enterrar + 0.35 + t) / 2;
-    ctx.fillRect(x - hw * 0.85, yf - 0.12, hw * 1.7, 0.24);
-    // cano
-    ctx.save();
-    ctx.translate(x, t);
-    ctx.rotate(this.anguloCano);
-    ctx.fillStyle = branco ? corDano : ap.corCano;
-    ctx.fillRect(0, -c.espessuraCano / 2, c.comprimentoCano, c.espessuraCano);
-    if (c.canos === 2) ctx.fillRect(0, c.espessuraCano * 0.7, c.comprimentoCano * 0.9, c.espessuraCano * 0.8);
-    ctx.restore();
-    // cabeça (cúpula)
-    ctx.fillStyle = branco ? corDano : ap.corCabeca;
-    ctx.beginPath();
-    ctx.arc(x, t, c.raioCabeca, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-    // luz: vermelha piscando quando o alvo está no alcance
-    ctx.fillStyle = this.ativa ? (Math.sin(tempo * 12) > 0 ? ap.corLuz : '#3a0d0d') : '#2a3a2a';
-    ctx.beginPath();
-    ctx.arc(x, t + c.raioCabeca * 0.35, c.raioCabeca * 0.28, 0, Math.PI * 2);
-    ctx.fill();
+    arteTorre(this.ficha).desenhar(ctx, this, tempo, corDano);
   }
 }
 
