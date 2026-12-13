@@ -69,9 +69,27 @@ export function validarFichas(f) {
       exigir(mk && typeof mk.x === 'number' && typeof mk.y === 'number', `data/mapa-fases.js: falta o marcador da fase "${id}" ({ x, y })`);
       if (mk) exigir(mk.x >= 0 && mk.x <= mf.largura, `data/mapa-fases.js: o marcador da fase "${id}" passa da "largura" do mapa (${mf.largura})`);
     }
-    const cen = f.cenarios && f.cenarios[mf.cenario];
-    exigir(cen, `data/mapa-fases.js: cenario "${mf.cenario}" não existe em data/cenarios`);
-    if (cen) (mf.decoracao || []).forEach((d, i) => exigir(cen.objetos[d.objeto], `data/mapa-fases.js, decoracao[${i}]: o objeto "${d.objeto}" não existe`));
+    const regs = mf.regioes || [];
+    exigir(regs.length > 0, 'data/mapa-fases.js: "regioes" precisa ter pelo menos uma região');
+    exigir(Array.isArray(mf.morros), 'data/mapa-fases.js: falta a lista "morros"');
+    regs.forEach((r, i) => {
+      const onde = `data/mapa-fases.js, regioes[${i}]`;
+      const cen = f.cenarios && f.cenarios[r.cenario];
+      exigir(cen, `${onde}: cenario "${r.cenario}" não existe em data/cenarios`);
+      exigir(typeof r.ate === 'number' && (i === 0 || r.ate > regs[i - 1].ate), `${onde}: "ate" precisa ser um número maior que o da região anterior`);
+      for (const k of ['fundo', 'meio']) {
+        exigir(r[k] && r[k].escala > 0, `${onde}: falta "${k}" com "escala" maior que 0`);
+        if (cen && r[k]) exigir(cen.camadas[r[k].imagem], `${onde}, ${k}: a imagem "${r[k].imagem}" não existe no cenário "${r.cenario}"`);
+        if (r[k]) validarVeu(r[k].veu, `${onde}, ${k}.veu`, exigir);
+      }
+      exigir(Array.isArray(r.morros) && Array.isArray(mf.morros) && r.morros.length === mf.morros.length,
+        `${onde}: "morros" precisa ter uma cor para cada morro (${(mf.morros || []).length})`);
+    });
+    (mf.decoracao || []).forEach((d, i) => {
+      const reg = regs.find((r) => d.x < r.ate) || regs[regs.length - 1];
+      const id = d.cenario || (reg && reg.cenario), cen = f.cenarios && f.cenarios[id];
+      exigir(cen && cen.objetos[d.objeto], `data/mapa-fases.js, decoracao[${i}]: o objeto "${d.objeto}" não existe no cenário "${id}"`);
+    });
   }
   const diamantes = (v, onde) => { if (v !== undefined) exigir(Number.isInteger(v) && v >= 0, `${onde}: "diamantes" precisa ser um número inteiro (0 ou mais)`); };
   for (const [id, v] of Object.entries(f.veiculos)) diamantes(v.diamantes, `veículo "${id}"`);

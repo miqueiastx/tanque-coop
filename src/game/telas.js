@@ -127,28 +127,72 @@ export class Telas {
   }
 
   // ------------------------------------------------------------ mapa de fases
-  // Ilustração do mapa, desenhada uma vez num canvas fora da tela
-  // (espera as imagens chegarem; até lá, só o céu).
+  // Ilustração do mapa, desenhada uma vez num canvas fora da tela (espera as
+  // imagens chegarem; até lá, só o céu). O mapa é dividido em REGIÕES (faixas
+  // na horizontal, cada uma com um cenário de data/cenarios): céu, camadas de
+  // imagem, cor dos morros e objetos de cada região, misturados nas divisas.
   ilustracaoMapa(p) {
     if (this.mapaPronto) return this.mapaPronto;
-    const mf = p.f.mapaFases, cen = p.f.cenarios[mf.cenario];
-    const ims = { montanhas: imagem(cen.camadas.montanhas.arquivo), campos: imagem(cen.camadas.campos.arquivo) };
-    for (const d of mf.decoracao) ims[d.objeto] = imagem(cen.objetos[d.objeto].arquivo);
-    for (const k in ims) if (!ims[k].pronta && !ims[k].erro) return null;
-    const e = this.e, f = mf.fundo, L = mf.largura;
+    const mf = p.f.mapaFases, cens = p.f.cenarios, L = mf.largura, e = this.e;
+    const regioes = mf.regioes, t = mf.transicao;
+    const regiaoEm = (x) => regioes.find((r) => x < r.ate) || regioes[regioes.length - 1];
+    const deco = mf.decoracao.map((d) => {
+      const cen = cens[d.cenario || regiaoEm(d.x).cenario];
+      return { d, info: cen.objetos[d.objeto], im: imagem(cen.objetos[d.objeto].arquivo) };
+    });
+    const camadas = [];
+    for (const r of regioes) for (const k of ['fundo', 'meio']) {
+      const info = cens[r.cenario].camadas[r[k].imagem];
+      camadas.push(imagem(info.arquivo));
+    }
+    if ([...camadas, ...deco.map((o) => o.im)].some((im) => !im.pronta && !im.erro)) return null;
+    // começo de cada região (a primeira começa em 0)
+    const inicio = regioes.map((r, i) => (i ? regioes[i - 1].ate : 0));
+
     this.mapaPronto = preRenderizar(L, H, (g) => {
-      g.fillStyle = e.paleta.ceuTopo;
-      g.fillRect(0, 0, L, H);
       g.imageSmoothingQuality = 'high';
-      const faixa = (im, info, cfg) => {
-        if (!im.pronta) return;
-        const w = info.largura * cfg.escala, hh = info.altura * cfg.escala;
-        for (let x = 0; x < L; x += w) g.drawImage(im.img, Math.round(x), cfg.topo, Math.ceil(w) + 1, hh);
-      };
-      faixa(ims.montanhas, cen.camadas.montanhas, f.montanhas);
-      faixa(ims.campos, cen.camadas.campos, f.campos);
-      // morros por código, com contorno marrom
-      f.morros.forEach((m, i) => {
+      // 1) céu + camadas de imagem de cada região, cada uma por cima da anterior,
+      //    aparecendo aos poucos ao longo de "transicao" px em volta da divisa.
+      regioes.forEach((r, i) => {
+        const cen = cens[r.cenario];
+        const reg = preRenderizar(L, H, (c) => {
+          c.imageSmoothingQuality = 'high';
+          c.fillStyle = r.ceu;
+          c.fillRect(0, 0, L, H);
+          for (const k of ['fundo', 'meio']) {
+            const cf = r[k], info = cen.camadas[cf.imagem], im = imagem(info.arquivo);
+            if (!im.pronta) continue;
+            const w = info.largura * cf.escala, hh = info.altura * cf.escala;
+            for (let x = -((((cf.deslocamento || 0) % w) + w) % w); x < L; x += w) c.drawImage(im.img, Math.round(x), cf.topo, Math.ceil(w) + 1, hh);
+            if (cf.veu) {
+              c.globalAlpha = cf.veu.alfa; c.fillStyle = cf.veu.cor;
+              c.fillRect(0, k === 'fundo' ? 0 : cf.topo, L, k === 'fundo' ? cf.topo + hh : hh);
+              c.globalAlpha = 1;
+            }
+          }
+          if (i > 0) {
+            const a = Math.max(0, inicio[i] - t / 2), b = Math.min(L, inicio[i] + t / 2);
+            const gr = c.createLinearGradient(a, 0, b, 0);
+            gr.addColorStop(0, 'rgba(0,0,0,0)');
+            gr.addColorStop(1, 'rgba(0,0,0,1)');
+            c.globalCompositeOperation = 'destination-in';
+            c.fillStyle = gr;
+            c.fillRect(0, 0, L, H);
+            c.clearRect(0, 0, a, H);
+          }
+        });
+        g.drawImage(reg, 0, 0);
+      });
+      // 2) morros por código, com contorno marrom; a cor muda de região para região
+      mf.morros.forEach((m, i) => {
+        const gr = g.createLinearGradient(0, 0, L, 0);
+        regioes.forEach((r, k) => {
+          const cor = r.morros[i];
+          if (k > 0) gr.addColorStop(Math.min(1, Math.max(0, (inicio[k] + t / 2) / L)), cor);
+          if (k < regioes.length - 1) gr.addColorStop(Math.min(1, Math.max(0, (r.ate - t / 2) / L)), cor);
+          else gr.addColorStop(1, cor);
+          if (k === 0) gr.addColorStop(0, cor);
+        });
         g.beginPath();
         g.moveTo(-10, H + 10);
         for (let x = -10; x <= L + 10; x += 10) {
@@ -157,19 +201,21 @@ export class Telas {
         }
         g.lineTo(L + 10, H + 10);
         g.closePath();
-        g.fillStyle = m.cor;
+        g.fillStyle = gr;
         g.fill();
-        g.lineWidth = 5;
+        g.lineWidth = mf.contornoMorros;
         g.lineJoin = 'round';
         g.strokeStyle = e.paleta.contorno;
         g.stroke();
       });
-      // objetos da folha, de trás (y menor) para a frente
-      [...mf.decoracao].sort((a, b) => a.y - b.y).forEach((d) => {
-        const im = ims[d.objeto], info = cen.objetos[d.objeto];
+      // 3) objetos das folhas, de trás (y menor) para a frente
+      deco.sort((a, b) => a.d.y - b.d.y).forEach(({ d, info, im }) => {
         if (!im.pronta) return;
         const w = info.largura * d.escala, hh = info.altura * d.escala;
+        g.save();
+        if (d.espelhar) { g.translate(d.x * 2, 0); g.scale(-1, 1); }
         g.drawImage(im.img, d.x - info.peX * w, d.y - hh, w, hh);
+        g.restore();
       });
     });
     return this.mapaPronto;
