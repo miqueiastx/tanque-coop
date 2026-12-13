@@ -68,9 +68,9 @@ export class ArteDrone {
         g.lineWidth = t * 0.09; g.strokeStyle = a.corMetal; g.stroke();
       }
       g.beginPath();
-      g.moveTo(-t * 1.0, -t * 1.32);
-      g.quadraticCurveTo(-t * 1.12, -t * 1.4, -t * 1.08, -t * 1.28);
-      g.moveTo(-t * 1.0, -t * 1.38); g.lineTo(t * 1.0, -t * 1.38);
+      g.moveTo(-t * 1.12, -t * 1.24);
+      g.quadraticCurveTo(-t * 1.15, -t * 1.38, -t * 1.0, -t * 1.38);
+      g.lineTo(t * 1.0, -t * 1.38);
       g.quadraticCurveTo(t * 1.15, -t * 1.38, t * 1.12, -t * 1.24);
       g.lineWidth = t * 0.1 + ESP * 2; g.strokeStyle = contorno(); g.stroke();
       g.lineWidth = t * 0.1; g.strokeStyle = a.corMetal; g.stroke();
