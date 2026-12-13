@@ -44,10 +44,11 @@ Para ter noção de tamanho: o Tatu tem 3,4 m de comprimento e a tela mostra uns
 | `data/cenarios/` | imagens de cenário processadas (GERADO por `ferramentas/processar_cenario.py`) |
 | `data/mapa-fases.js` | a tela "Escolha a fase": marcadores, caminho e ilustração |
 | `data/estilo.js` | paleta, contornos, fonte e tamanhos do visual (ver `docs/GUIA-DE-ESTILO.md`) |
+| `data/visuais.js` | estilos de veículo ("amigavel" e "brutal"), animações e fumaças (ver "Como mudar a aparência de um veículo") |
 | `data/modos/` | modos base: tempos das ondas ("ondas") e o "sem-fim" |
 | `data/index.js` | registro de todas as fichas, a ordem das fases e o mapa do modo sem fim |
 | `data/controles.js` | qual botão/tecla faz cada coisa |
-| `data/ajustes.js` | câmera, desempenho, física geral |
+| `data/ajustes.js` | câmera (zoom, horizonte, enquadramento de chefe e de combate em `camera.combate`), desempenho, física geral |
 | `data/textos.js` | todos os textos mostrados na tela |
 | `data/audio/` | sons e música (gerados por código): `efeitos.js`, `musica.js`, `volumes.js` |
 
@@ -273,6 +274,81 @@ bloco `paisagem` de `data/mapas/campos-ondulados.js` (os comentários explicam c
 Sobre o relevo: o chão é a **soma das camadas**. `amplitude` é a altura dos morros daquela camada e
 `comprimentoOnda` é a largura de cada morro. Poucas camadas grandes = colinas suaves; camadas pequenas e
 curtas = chão esburacado (mais difícil de dirigir).
+
+---
+
+## Como mudar a aparência de um veículo
+
+Os veículos são **desenhados por código, em partes** (casco, esteira, rodas, torre, cano, escotilha, piloto
+robô, antena, escapamento). Ninguém precisa desenhar nada: a aparência sai de três lugares.
+
+1. **O tamanho** vem das medidas físicas da ficha: `chassi` (largura, altura, chanfro), `rodas`
+   (raio, posições), `torre` (posição e raio) e `canhao` (comprimento, espessura). Mudou o chassi, o desenho
+   acompanha.
+2. **O estilo** vem de um molde em `data/visuais.js`: `'amigavel'` (verde, arredondado, robô de cabeça
+   redonda e olhos ciano, o Tatu) ou `'brutal'` (vermelho-escuro e carvão, angular, espinhos, ferrugem e
+   robô de visor vermelho, os inimigos e chefes). Sem bloco `visual`, um veículo do jogador nasce
+   `'amigavel'` e um inimigo nasce `'brutal'`.
+3. **Os ajustes** ficam no bloco `visual` da ficha: qualquer valor do molde pode ser trocado ali.
+
+### Os campos do bloco `visual`
+
+| Campo | O que muda |
+|---|---|
+| `estilo` | o molde: `'amigavel'` ou `'brutal'` |
+| `casco`, `torre` | forma: `'arredondado'`/`'arredondada'` ou `'angular'` |
+| `piloto` | robô na escotilha: `'redondo'`, `'visor'` ou `null` (sem piloto) |
+| `escalaPiloto` | tamanho do robô (1 = normal; o padrão acompanha o raio da torre) |
+| `cores` | só as cores que quiser trocar: `casco`, `cascoClaro`, `cascoEscuro`, `torre`, `torreClaro`, `torreEscuro`, `cano`, `canoClaro`, `canoEscuro`, `esteira`, `esteiraElos`, `rodas`, `rodasMiolo`, `metal`, `detalhe`, `ferrugem`, `farol`, `piloto`, `pilotoEscuro`, `olhos`, `fundoOlhos` |
+| `detalhes` | `rebites`, `caixas`, `farol`, `escapamento`, `antena` (sim/não); `paineis`, `espinhos`, `ferrugem`, `rachaduras` (quantidade) |
+| `cano` | `{ anel: true/false, freio: true/false }` (anel de reforço e freio de boca) |
+| `contorno`, `esteira`, `elo` | espessura do contorno, da esteira e tamanho dos elos (metros) |
+| `torreLargura`, `torreAltura` | proporção da torre em relação ao raio |
+| `semRodas` | `true` = casamata sem esteira (como a Fortaleza) |
+| `escape` | `{ x, y }`: de onde sai a fumacinha (ex.: topo de uma chaminé) |
+| `formas`, `formasAtras` | desenhos extras na frente/atrás do casco: `circulo`, `retangulo`, `poligono` e `listras` (faixa de perigo); coordenadas em metros a partir do centro do casco, x para a frente |
+| `fumacaEscape` | `{ intervalo, tamanho, vida, cor }` da fumacinha |
+
+As animações (recuo do cano, clarão, piscar dos olhos, piloto abaixando ao levar dano, balanço da
+suspensão e da antena) e a fumaça preta de vida baixa ficam em `data/visuais.js` (`animacao` e
+`fumacaVidaBaixa`), e valem para todos.
+
+### Exemplo 9 — Um Tatu azul com piloto de visor (testado e desfeito)
+
+Em `data/veiculos/tatu.js`, troque o bloco `visual` por:
+
+```js
+  visual: {
+    estilo: 'amigavel',
+    piloto: 'visor',                         // robô de visor no lugar da cabeça redonda
+    cores: {
+      casco: '#4f86b5', cascoClaro: '#7fb3dd', cascoEscuro: '#35628a',
+      cano: '#3f6f99', canoClaro: '#6a9cc6', canoEscuro: '#2b4f70',
+      olhos: '#ffe066'                       // visor amarelo
+    },
+    detalhes: { espinhos: 3, caixas: false } // uns espinhos e sem o tambor de combustível
+  },
+```
+
+Salve e recarregue o jogo (Ctrl+F5): o Tatu aparece azul, com espinhos no para-lama e um robô de visor amarelo.
+Formas, rodas, esteira e animações continuam iguais. Para voltar, deixe só `estilo: 'amigavel'`.
+Se o estilo tiver um nome que não existe, a tela de erros avisa qual ficha está errada.
+
+### Drone, helicóptero, torres e projéteis
+
+- **Drone** (`data/suportes/beija-flor.js`, bloco `aparencia`): `tamanho`, cores do corpo
+  (`corCorpo`, `corClaro`, `corEscuro`), `corOlho` (lente), `corHelice`, `corArma`, `corMetal`,
+  `corDetalhe` e a inclinação ao andar (`inclinacaoMaxima` em graus, `inclinacaoPorVelocidade`).
+- **Helicóptero do especial** (`data/veiculos/tatu.js`, `habilidades.especial.aparencia`): `tamanho`,
+  `opacidade`, `corCorpo`, `corClaro`, `corEscuro`, `corVidro`, `corFaixa`, `corRotor`, `corMetal`.
+- **Torres** (`data/torres/`, bloco `aparencia`): `corBase` (concreto), `corCorpo`, `corCabeca`, `corCano`,
+  `corMetal` (espinhos), `corFaixa` (faixa de perigo) e `corLuz` (visor). O tamanho vem do bloco `corpo`.
+- **Projéteis** (`data/armas/`, bloco `projetil`): `forma` escolhe o desenho. Sem `forma`, é uma granada;
+  `'bala'` é um traçante, `'missil'` tem aletas, chama e rastro de fumaça (`fumacaCada` = segundos entre
+  baforadas), e `'bomba'` é uma bomba redonda girando com faíscas no pavio. Cores: `cor`, `corRastro`,
+  `corPonta`, `corChama`.
+- **Explosões** (`explosao` de cada arma e `explosaoMorte` dos veículos): `particulas` é o total (clarão +
+  fogo + fumaça + faíscas). As cores quentes de `cores` viram fogo e as acinzentadas viram fumaça.
 
 ---
 

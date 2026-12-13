@@ -75,17 +75,46 @@ Botão 26 px, painel 34 px, ícone 18 px, barra 12 px (`raios`).
 | `diamante`, `estrela` | ícones |
 | `preRenderizar(w, h, desenhar)` | desenha uma vez num canvas fora da tela (para o que é estático) |
 
+## Veículos, aeronaves, torres e efeitos (v0.5.0)
+
+Todos desenhados **por código, de perfil**, seguindo as referências em `imagens/referencias/` (que não entram
+no jogo). Mesma regra do resto: contorno marrom-escuro, cores chapadas com um tom de luz e um de sombra,
+sem degradê.
+
+- **Lado do jogador** (`'amigavel'` em `data/visuais.js`): verde-oliva claro, formas arredondadas, rebites
+  claros, tambor no para-lama, farol, robô de cabeça redonda branca com olhos ciano que brilham e piscam.
+- **Lado inimigo** (`'brutal'`): vermelho-escuro e carvão, formas angulares, espinhos de metal, manchas de
+  ferrugem, riscos, robô de visor vermelho. Os chefes usam a mesma linguagem, maiores, cada um com uma
+  marca própria (Colosso: carvão, aríete e chaminés; Fortaleza: casamata de concreto com sacos de areia;
+  Mamute: neve no teto, presas de marfim, visor azul-gelo). As torres seguem o lado inimigo (pé de concreto,
+  corpo blindado, faixa de perigo, visor).
+- **Aliados no ar** (drone e helicóptero): azul-claro e branco, arredondados, olho/cabine ciano, rotores com
+  marcas de giro, esquis cinza.
+- **Projéteis e efeitos**: granada ogival com cinta de latão; traçante amarelo; míssil branco com aletas e
+  rastro de fumaça; bomba redonda com faixa colorida. Explosão = clarão creme + bolas de fogo nas cores
+  quentes da ficha + fumaça nas cores acinzentadas + faíscas amarelas (`#ffd23f`).
+- **Peças separadas**: casco, torre, cano, rodas, esteira, tampa, piloto e antena são peças com âncora
+  própria (`src/engine/arte-veiculo.js`), prontas para a futura etapa de destruição (peças voando).
+- **Dano**: a piscada tinge a silhueta em 45% (o Tatu continua verde); o piloto se abaixa na escotilha; com
+  menos de 30% de vida sai fumaça preta.
+
 ## Desempenho (Xbox One)
 
 - Nada de `shadowBlur`, filtros ou gradientes criados a cada quadro.
 - O que é estático (terreno, objetos, fundos, ícones repetidos) é **pré-renderizado** uma vez em canvases fora
   da tela e desenhado com `drawImage`.
+- Veículos, torres, aeronaves e projéteis: cada peça parada é pré-renderizada uma vez por ficha (cache) no
+  tamanho do zoom normal e depois só movida/girada/espelhada. Por quadro, só a esteira (um caminho com
+  traço pontilhado andando), os olhos e a antena são desenhados. Partículas são bolinhas pré-desenhadas
+  por cor; o limite total está em `data/ajustes.js` (`limites.particulas`) e cada explosão usa o
+  `particulas` da sua ficha.
 - Imagens em WebP (suportado pelo Edge do Xbox).
 
 ## Para as próximas etapas
 
 - **Etapa 2 (garagem):** usar `painel`, `botao`, `texto`, `diamante`; cartões creme com contorno.
-- **Etapa 3 (tanques, drone, inimigos, projéteis, efeitos):** formas com `forma()`, cores de `times`,
-  contorno `contornoMundo`; explosões em 2–3 tons chapados (amarelo `#ffd23f`, laranja, marrom), sem degradê.
+- **Etapa 3 (tanques, drone, inimigos, projéteis, efeitos):** feita na v0.5.0 (seção acima).
+- **Destruição:** `pecasDoVeiculo(v)` em `src/engine/arte-veiculo.js` já devolve cada peça com posição e
+  ângulo no mundo; falta só soltá-las como corpos/partículas.
 - **Etapa 4 (terreno destrutível):** o terreno já é desenhado em blocos pré-renderizados (faixa de grama
   com contorno + camadas de terra); um buraco só precisa redesenhar os blocos afetados.

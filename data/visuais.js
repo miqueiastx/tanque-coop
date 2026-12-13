@@ -1,8 +1,9 @@
 // ============================================================================
 // ESTILOS DE VEÍCULO — "moldes" de aparência usados pelo desenho em partes
-// (src/engine/arte-veiculo.js). Cada ficha de veículo, chefe ou torre escolhe
-// um estilo em "visual.estilo" e pode trocar qualquer valor daqui (cores,
-// proporções, detalhes, piloto). Um tanque novo criado por ficha, sem bloco
+// (src/engine/arte-veiculo.js). Cada ficha de veículo ou chefe escolhe um
+// estilo em "visual.estilo" e pode trocar qualquer valor daqui (cores,
+// proporções, detalhes, piloto). Torres, drone e helicóptero usam o bloco
+// "aparencia" das próprias fichas. Um tanque novo criado por ficha, sem bloco
 // "visual", já nasce no estilo "amigavel" (time do jogador) ou "brutal"
 // (inimigos e chefes), com tamanhos tirados do chassi, rodas, torre e canhão.
 //
@@ -41,8 +42,10 @@ export default {
       metal: '#b9b39a', detalhe: '#f2d14b', ferrugem: '#8a4a2a', farol: '#fff3b0',
       piloto: '#c9cdd2', pilotoEscuro: '#8d939b', olhos: '#5ff3ff', fundoOlhos: '#1d2a33',
       sombraBaixo: '#2f2a26'
+      // torre, torreClaro, torreEscuro: opcionais (sem elas, a torre usa as cores do casco)
     },
-    // Fumacinha do escapamento: a cada "intervalo" segundos (metade parado).
+    // Fumacinha do escapamento: uma baforada a cada "intervalo" segundos (mais
+    // frequente andando); "vida" = segundos até sumir.
     fumacaEscape: { intervalo: 0.3, tamanho: 0.16, vida: 0.55, cor: '#e2ddd2' }
   },
 
