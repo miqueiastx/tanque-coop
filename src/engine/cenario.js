@@ -4,7 +4,9 @@
 //  - objetos de decoração (casas, árvores...) atrás ou na frente do tanque;
 //  - chão jogável estilizado (faixa de grama com contorno, camadas de terra,
 //    pedrinhas e tufos), desenhado em BLOCOS pré-renderizados;
-//  - clima (neve caindo ou poeira passando).
+//  - clima (neve caindo ou poeira passando);
+//  - "véu" opcional (cor por cima de uma camada ou dos objetos de trás), para
+//    escurecer/azular um cenário claro e dar contraste aos veículos.
 // Desempenho: imagens, objetos e blocos de chão são pré-renderizados uma vez
 // no tamanho final (canvas fora da tela) e só copiados com drawImage depois.
 import { criarAleatorio } from './matematica.js';
@@ -20,6 +22,28 @@ function sorteioFixo(i, semente) {
   let h = (i * 374761393 + semente * 668265263) | 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+// Pinta "veu" ({ cor, alfa }) por cima do que já está desenhado em g, só onde há pixel.
+function aplicarVeu(g, veu, w, h) {
+  if (!veu) return;
+  g.globalCompositeOperation = 'source-atop';
+  g.globalAlpha = veu.alfa;
+  g.fillStyle = veu.cor;
+  g.fillRect(0, 0, w, h);
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = 'source-over';
+}
+
+// Retângulo de cor com o véu da camada por cima (céu e "preencherAbaixo").
+function preencher(ctx, cor, veu, x, y, w, h) {
+  ctx.fillStyle = cor;
+  ctx.fillRect(x, y, w, h);
+  if (!veu) return;
+  ctx.globalAlpha = veu.alfa;
+  ctx.fillStyle = veu.cor;
+  ctx.fillRect(x, y, w, h);
+  ctx.globalAlpha = 1;
 }
 
 export class Cenario {
@@ -51,6 +75,7 @@ export class Cenario {
     this.camadas = pais ? pais.camadas.map((cf) => ({ cf, info: this.paisagem.camadas[cf.imagem], tela: null })) : [];
     // Objetos de decoração: lista fixa + espalhados por sorteio com semente.
     this.objetos = pais ? this.montarObjetos(pais) : [];
+    this.veuAtras = pais && pais.objetos ? pais.objetos.veuAtras : null;
     this.imagensObjetos = new Map();   // "nome|escala|espelhar" -> canvas no tamanho final
     this.blocos = new Map();           // índice do bloco -> { canvas, topo }
   }
@@ -125,6 +150,8 @@ export class Cenario {
       g.imageSmoothingQuality = 'high';
       if (o.espelhar) { g.translate(w, 0); g.scale(-1, 1); }
       g.drawImage(im.img, 0, 0, w, h);
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      if (o.camada === 'atras') aplicarVeu(g, this.veuAtras, w, h);
     });
     this.imagensObjetos.set(chave, c);
     return c;
@@ -197,6 +224,7 @@ export class Cenario {
           c.tela = preRenderizar(c.info.largura * cf.escala * k, c.info.altura * cf.escala * k, (g, w, h) => {
             g.imageSmoothingQuality = 'high';
             g.drawImage(im.img, 0, 0, w, h);
+            aplicarVeu(g, cf.veu, w, h);
           });
         }
       }
@@ -209,8 +237,7 @@ export class Cenario {
           ctx.fillRect(0, 0, tela.W, tela.H);
           ctx.setTransform(1, 0, 0, 1, 0, 0);
         } else if (y > 0) {
-          ctx.fillStyle = pais.ceu;
-          ctx.fillRect(0, 0, W, y + 1);
+          preencher(ctx, pais.ceu, cf.veu, 0, 0, W, y + 1);
         }
         primeira = false;
       }
@@ -221,8 +248,7 @@ export class Cenario {
       x = Math.round(x);
       for (; x < W; x += w) ctx.drawImage(c.tela, x, y);
       if (cf.preencherAbaixo && y + h < H) {
-        ctx.fillStyle = cf.preencherAbaixo;
-        ctx.fillRect(0, y + h - 1, W, H - (y + h) + 1);
+        preencher(ctx, cf.preencherAbaixo, cf.veu, 0, y + h - 1, W, H - (y + h) + 1);
       }
     }
   }

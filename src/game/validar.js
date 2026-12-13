@@ -145,8 +145,10 @@ function validarMapas(f, exigir, faltando) {
     (p.camadas || []).forEach((cm, i) => {
       exigir(cen.camadas[cm.imagem], `${onde}, paisagem.camadas[${i}]: a imagem "${cm.imagem}" não existe no cenário "${p.cenario}"`);
       exigir(cm.escala > 0, `${onde}, paisagem.camadas[${i}]: "escala" precisa ser maior que 0`);
+      validarVeu(cm.veu, `${onde}, paisagem.camadas[${i}].veu`, exigir);
     });
     const ob = p.objetos || {};
+    validarVeu(ob.veuAtras, `${onde}, paisagem.objetos.veuAtras`, exigir);
     const conferir = (nome, camada, o) => {
       exigir(cen.objetos[nome], `${o}: o objeto "${nome}" não existe no cenário "${p.cenario}"`);
       exigir(camada === 'atras' || camada === 'frente', `${o}: "camada" precisa ser 'atras' ou 'frente'`);
@@ -154,6 +156,13 @@ function validarMapas(f, exigir, faltando) {
     (ob.lista || []).forEach((o, i) => conferir(o.objeto, o.camada, `${onde}, objetos.lista[${i}]`));
     if (ob.espalhar) (ob.espalhar.opcoes || []).forEach((o, i) => conferir(o.objeto, o.camada, `${onde}, objetos.espalhar.opcoes[${i}]`));
   }
+}
+
+// Véu de cor por cima de uma camada do cenário: { cor, alfa (0 a 1) }.
+function validarVeu(v, onde, exigir) {
+  if (v === undefined || v === null) return;
+  exigir(typeof v.cor === 'string', `${onde}: falta "cor" (ex.: '#33507e')`);
+  exigir(typeof v.alfa === 'number' && v.alfa >= 0 && v.alfa <= 1, `${onde}: "alfa" precisa ser um número de 0 a 1`);
 }
 
 // ---------------------------------------------------------------- fases
