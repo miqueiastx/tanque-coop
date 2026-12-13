@@ -9,6 +9,7 @@ import { criarAtivacao } from './game/ativacao.js';
 import { criarSons } from './game/sons.js';
 import { criarProgressoJogo } from './game/progresso-jogo.js';
 import { preCarregarCenario } from './engine/imagens.js';
+import { ESTADOS_MENU } from './game/menus.js';
 
 // Espera a fonte do jogo (data/estilo.js) carregar, no máximo alguns segundos:
 // o canvas não troca a fonte sozinho depois. Se falhar, usa a fonte reserva.
@@ -47,6 +48,16 @@ if (erros.length) {
   const botao = document.getElementById('telaCheia');
   botao.textContent = fichas.textos.telaCheia;
   botao.addEventListener('click', () => { tela.alternarTelaCheia(); botao.blur(); });
+  // O botão só aparece na tela de entrada e nos menus, e fora da tela cheia. "Tela cheia" vale tanto a do
+  // jogo (fullscreenElement) quanto a do navegador (no Edge do Xbox, botão View):
+  // nesse caso a janela fica do tamanho da tela.
+  let botaoVisivel = true;
+  const atualizarBotao = () => {
+    const cheia = !!(document.fullscreenElement || document.webkitFullscreenElement) ||
+      (window.innerWidth >= screen.width - 2 && window.innerHeight >= screen.height - 2);
+    const ver = !cheia && (partida.estado === 'inicio' || ESTADOS_MENU.includes(partida.estado));
+    if (ver !== botaoVisivel) { botaoVisivel = ver; botao.style.display = ver ? '' : 'none'; }
+  };
   document.addEventListener('visibilitychange', () => { if (document.hidden) partida.pausar(); });
   const ativacao = criarAtivacao(fichas.textos, entrada, partida, sons);
   window.tanqueCoop = partida; // acesso para depuração no console
@@ -58,6 +69,6 @@ if (erros.length) {
     passo: f.passo,
     maxPassos: f.maxPassosPorQuadro,
     atualizar: (dt) => partida.atualizar(dt),
-    desenhar: () => { ativacao.atualizar(); partida.desenhar(); }
+    desenhar: () => { ativacao.atualizar(); partida.desenhar(); atualizarBotao(); }
   });
 }
