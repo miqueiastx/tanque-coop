@@ -208,6 +208,14 @@ function validarHabilidades(f, habs, onde, exigir, faltando) {
     if (CAMPOS_TIPO_HAB[h.tipo]) faltando(h, CAMPOS_TIPO_HAB[h.tipo], `${o} (tipo ${h.tipo})`);
     if (h.arma !== undefined) exigir(f.armas[h.arma], `${o}: a arma "${h.arma}" não existe em data/armas`);
     for (const k of ['som', 'somRotor', 'somSaida']) som(h[k], o);
+    if (h.quantidade !== undefined) {
+      exigir(Number.isInteger(h.quantidade) && h.quantidade >= 1, `${o}: "quantidade" precisa ser um número inteiro (1 ou mais)`);
+      if (h.quantidade > 1) exigir(h.intervalo > 0, `${o}: com quantidade maior que 1, falta "intervalo" (segundos entre os mísseis, maior que 0)`);
+    }
+    if (h.tipo === 'impulso') {
+      if (h.multVelocidade !== undefined) exigir(h.multVelocidade >= 1, `${o}: "multVelocidade" precisa ser 1 ou mais`);
+      if (h.visual) faltando(h.visual, ['coresChama', 'tamanhoChama', 'linhas', 'corLinhas'], `${o} (bloco visual)`);
+    }
     if (h.tipo === 'apoio_aereo') exigir(h.inicioDisparo >= 0 && h.fimDisparo <= 1 && h.inicioDisparo < h.fimDisparo,
       `${o}: inicioDisparo e fimDisparo são frações do voo (0 a 1), com inicioDisparo menor`);
   }

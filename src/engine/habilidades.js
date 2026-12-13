@@ -23,6 +23,7 @@ export class Habilidades {
     this.recargas = { lb: 0, rb: 0 };
     this.carga = 0;          // carga do especial (pontos de dano)
     this.impulso = null;     // impulso em andamento: { def, restante }
+    this.salva = null;       // mísseis ainda por sair: { def, restantes, timer }
   }
 
   tem(enc) { return !!this.defs[enc]; }
@@ -65,11 +66,29 @@ export class Habilidades {
     const d = this.defs[enc];
     if (enc === 'especial') this.carga = 0; else this.recargas[enc] = d.recarga;
     switch (d.tipo) {
-      case 'missil_teleguiado': lancarMissil(v, d, acoes); break;
+      case 'missil_teleguiado':
+        lancarMissil(v, d, acoes);
+        // Vários mísseis por acionamento (quantidade), um a cada "intervalo" segundos.
+        this.salva = (d.quantidade || 1) > 1 ? { def: d, restantes: d.quantidade - 1, timer: d.intervalo || 0.2 } : null;
+        break;
       case 'impulso': this.comecarImpulso(v, d, acoes, op); break;
       case 'apoio_aereo': acoes.chamarApoio(d, v); acoes.som(d.som, v.x); break;
     }
     return d;
+  }
+
+  // Salva de mísseis em andamento (cada um procura o alvo de novo ao sair).
+  atualizarSalva(v, dt, acoes) {
+    const sv = this.salva;
+    if (!sv) return;
+    if (!v.vivo || !v.chassi) { this.salva = null; return; }
+    sv.timer -= dt;
+    while (sv.timer <= 0 && sv.restantes > 0) {
+      lancarMissil(v, sv.def, acoes);
+      sv.restantes--;
+      sv.timer += sv.def.intervalo || 0.2;
+    }
+    if (sv.restantes <= 0) this.salva = null;
   }
 
   // Impulso (nitro). Lado: o do analógico esquerdo na hora (|eixoX| >= limiarDirecao);

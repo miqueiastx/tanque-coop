@@ -342,7 +342,10 @@ export class Hud {
   botaoHabilidade(ctx, x, y, r, o) {
     const e = this.estilo;
     if (o.anel) {
-      if (o.pulsar) ctx.globalAlpha = 0.6 + 0.4 * Math.sin(o.tempo * 8);
+      if (o.pulsar) {
+        const pp = this.cfg.prontoPiscando;
+        ctx.globalAlpha = pp.minimo + (1 - pp.minimo) * (0.5 + 0.5 * Math.sin(o.tempo * pp.velocidade));
+      }
       caminhoCirculo(ctx, x, y, r + Math.max(6, r * 0.18));
       ctx.fillStyle = o.anel; ctx.fill();
       ctx.globalAlpha = 1;
@@ -418,7 +421,8 @@ export class Hud {
     });
   }
 
-  // Habilidade do tanque (LB, RB, Y): o especial pulsa dourado quando está pronto.
+  // Habilidade do tanque (LB, RB, Y): o especial, e quem tiver "piscarPronto" na ficha,
+  // pisca amarelo quando está pronto (cor e ritmo em ajustes.hud.prontoPiscando).
   habilidadeTanque(ctx, x, y, r, p, enc) {
     const hab = p.habTanque, def = hab.defs[enc];
     if (!def) return;
@@ -427,10 +431,11 @@ export class Hud {
     const t = p.tanque;
     const pode = t.vivo && hab.podeUsar(enc) && !(enc === 'especial' && (t.capotado || t.precisaDesvirar));
     const ativo = (def.tipo === 'impulso' && hab.impulso) || (def.tipo === 'apoio_aereo' && p.apoios.length > 0);
-    const esp = enc === 'especial' && pode && !ativo;
+    const piscar = enc === 'especial' ? def.piscarPronto !== false : !!def.piscarPronto;
+    const esp = piscar && pode && !ativo && !(enc !== 'especial' && hab.salva);
     this.botaoHabilidade(ctx, x, y, r, {
       rotulo, cor: this.c.coresRotulos[rotulo] || '#8e8070', pode,
-      anel: ativo ? '#ffffff' : (esp ? this.cores.especial : null), pulsar: esp, tempo: p.tempo,
+      anel: ativo ? '#ffffff' : (esp ? this.cfg.prontoPiscando.cor : null), pulsar: esp, tempo: p.tempo,
       falta: 1 - hab.prontidao(enc), icone: def.tipo, nome: null
     });
   }

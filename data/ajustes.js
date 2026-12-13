@@ -102,6 +102,10 @@ export default {
     // Dica do especial: aparece só nas primeiras partidas e some de vez quando o
     // especial enche pela primeira vez (contagem guardada no progresso salvo).
     partidasDicaEspecial: 2,
+    // Botão de habilidade pronta piscando (Y do especial e quem tiver "piscarPronto: true"
+    // na ficha da habilidade, como o LB do Tatu). velocidade = rapidez do pisca;
+    // minimo = transparência mais fraca do anel (0 a 1).
+    prontoPiscando: { cor: '#ffc23a', velocidade: 8, minimo: 0.2 },
     // Energia e habilidades A/B/X do drone ficam só no canto superior direito (painel do Jogador 2).
     // Ícone desenhado no selo de cada botão de habilidade (pelo tipo da habilidade
     // do tanque ou pelo nome da do drone). Ícones: foguete, chama, helice, escudo, chave, raio.

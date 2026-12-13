@@ -86,7 +86,10 @@ export default {
   //                a carga chega ao valor "carga")
   // Cada uma usa um TIPO do motor:
   //   missil_teleguiado: arma, alcance (m), cone (graus para cada lado do cano),
-  //                      curvaMaxima (graus/s que o míssil consegue virar), som
+  //                      curvaMaxima (graus/s que o míssil consegue virar), som,
+  //                      quantidade (mísseis por acionamento), intervalo (s entre eles)
+  // Qualquer encaixe aceita piscarPronto: true = o botão pisca amarelo quando pronto
+  // (o Y do especial sempre pisca; cor e ritmo em data/ajustes.js, hud.prontoPiscando).
   //   impulso:           nitro. Vai para o lado do analógico esquerdo na hora do
   //                      acionamento (neutro = para a frente do tanque).
   //                      impulsoInicial (m/s de tranco na saída), duracao (s),
@@ -110,7 +113,10 @@ export default {
   //   (ele tem muita vida; sem isso o especial enche demais na luta do chefe);
   //   somPronto = som quando enche.
   habilidades: {
-    lb: { nome: 'Míssil', tipo: 'missil_teleguiado', recarga: 6, arma: 'missil-tatu',
+    // v0.5.1: 3 mísseis por acionamento. Antes: 1 míssil de 90 a cada 6 s (15 de dano/s).
+    // Agora: 3 x 35 = 105 a cada 7 s (também 15/s): a salva derruba um Besouro (80).
+    lb: { nome: 'Míssil', tipo: 'missil_teleguiado', recarga: 7, arma: 'missil-tatu',
+      quantidade: 3, intervalo: 0.18, piscarPronto: true,
       alcance: 45, cone: 35, curvaMaxima: 140, som: 'missil_lancamento' },
     // Nitro (v0.5.1): antes o motor das rodas segurava o tanque nos ~9 m/s normais e
     // ele só ia para a direita. Medido: velocidade máxima ~9,7 m/s normal.

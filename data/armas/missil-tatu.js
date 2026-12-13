@@ -16,9 +16,10 @@ export default {
   dispersao: 0,
   tempoVida: 4,            // segundos de voo; depois some
 
-  dano: 90,
-  raioExplosao: 2.6,
-  impulso: 14,
+  // v0.5.1: a habilidade solta 3 mísseis por vez (era 1 de dano 90, raio 2,6, impulso 14).
+  dano: 35,
+  raioExplosao: 2.2,
+  impulso: 8,
 
   // forma 'missil' = corpo alongado com chama; comprimento em metros;
   // rastro = segundos de rastro desenhado atrás.

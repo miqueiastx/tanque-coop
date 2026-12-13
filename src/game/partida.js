@@ -388,6 +388,7 @@ export class Partida {
       }
       this.habTanque.atualizar(dt);
       this.habTanque.atualizarImpulso(t, dt, this.acoesHab, jogando ? j1.mover : 0);
+      this.habTanque.atualizarSalva(t, dt, this.acoesHab);
       this.continuarRajada(t, dt);
       t.atualizar(dt, this.fichaDrone.iaAutomatica.janelaDano);
       // Desvirar: segurar o botão enche a barra; soltar esvazia aos poucos.
