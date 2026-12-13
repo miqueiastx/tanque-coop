@@ -151,5 +151,5 @@ pela ficha.
 - Física: [Planck.js](https://github.com/piqnt/planck.js) (MIT), port do Box2D para JavaScript.
 - Fonte: [Fredoka](https://github.com/hafontia/Fredoka-One) (SIL Open Font License 1.1), copiada para
   `vendor/fontes/fredoka/` com a licença.
-- Cenário da fase 1: imagens originais do projeto, processadas por `ferramentas/processar_cenario.py`.
+- Cenários das fases 1, 2 e 3: imagens originais do projeto, processadas por `ferramentas/processar_cenario.py`.
 - Tanques, drone, efeitos, menus, HUD e ícones são desenhados por código (formas vetoriais no canvas).

@@ -42,7 +42,7 @@ Para ter noção de tamanho: o Tatu tem 3,4 m de comprimento e a tela mostra uns
 | `data/armas/` | armas e projéteis |
 | `data/mapas/` | mapas (relevo, chão estilizado, paisagem com imagens ou cores, sol e clima) |
 | `data/cenarios/` | imagens de cenário processadas (GERADO por `ferramentas/processar_cenario.py`) |
-| `data/mapa-fases.js` | a tela "Escolha a fase": marcadores, caminho e ilustração |
+| `data/mapa-fases.js` | a tela "Escolha a fase": marcadores, caminho e ilustração por regiões (campos, deserto, neve) |
 | `data/estilo.js` | paleta, contornos, fonte e tamanhos do visual (ver `docs/GUIA-DE-ESTILO.md`) |
 | `data/visuais.js` | estilos de veículo ("amigavel" e "brutal"), animações e fumaças (ver "Como mudar a aparência de um veículo") |
 | `data/modos/` | modos base: tempos das ondas ("ondas") e o "sem-fim" |
@@ -265,11 +265,52 @@ export const mapas = porId([camposOndulados, dunas]);
 mapa: 'dunas',
 ```
 
-Quer o fundo com **imagens** em paralaxe e objetos de decoração (casas, árvores...), como a fase 1? Copie o
-bloco `paisagem` de `data/mapas/campos-ondulados.js` (os comentários explicam cada campo). As imagens vêm de
-`data/cenarios/` — para gerar um cenário novo a partir de imagens com fundo magenta, veja
-`ferramentas/processar_cenario.py`. Se a fase nova entrar no mapa de fases, acrescente o marcador dela em
-`data/mapa-fases.js`.
+Quer o fundo com **imagens** em paralaxe e objetos de decoração (casas, árvores...), como as fases 1, 2 e
+3? Copie o bloco `paisagem` de um dos mapas (os comentários de `data/mapas/campos-ondulados.js` explicam
+cada campo) e troque `cenario` por um dos três que existem:
+
+| cenário | usado em | camadas | objetos |
+|---|---|---|---|
+| `campos` | fase 1 | `montanhas`, `campos`, `campos-sem-moinho`, `campos-alternado` | casa, arvore, cipreste, arbusto, cerca, pedra-grande, pedra-pequena, feno, placa |
+| `canion` | fase 2 | `fundo`, `meio`, `meio-alternado` | casa-adobe, caixa-dagua, saguaro, cacto-redondo, moita-seca, roda-carroca, pedra-grande, pedra-pequena, barril, placa |
+| `neve` | fase 3 | `fundo`, `meio`, `meio-alternado` | cabana, pinheiro-grande, pinheiro-pequeno, boneco-neve, cristal-gelo, pedra-grande, pedra-pequena, treno, cerca |
+
+As versões destruídas (`casa-destruida`, `casa-adobe-destruida`, `cabana-destruida`) já estão processadas,
+mas ficam guardadas para a etapa de destruição. Os "alternados" juntam a imagem do meio com um trecho dela
+sem o elemento marcante (moinho, arco, lago), para ele não aparecer duas vezes na mesma tela: com a escala
+das fichas, cada um aparece no máximo uma vez a cada ~2000 px.
+
+**Cenário claro demais?** Cada camada aceita um `veu`: uma cor pintada por cima da imagem, com força
+`alfa` de 0 a 1 (`objetos.veuAtras` faz o mesmo nos objetos de trás). É assim que a fase 3 escurece a
+neve para o drone, os tiros e o HUD aparecerem (veja os comentários de `data/mapas/picos-gelados.js`). O
+véu é aplicado uma vez só, quando a imagem é preparada: não pesa no jogo.
+
+#### Exemplo 13 — Neve mais escura na fase 3 (testado e desfeito)
+
+Em `data/mapas/picos-gelados.js`, no bloco `paisagem`, aumente o `alfa` dos véus das duas camadas:
+
+```js
+      { imagem: 'fundo', ..., veu: { cor: '#33507e', alfa: 0.6 } },        // era 0.4
+      { imagem: 'meio-alternado', ..., veu: { cor: '#3a5a88', alfa: 0.35 } } // era 0.24
+```
+
+Aperte F5 e jogue a fase 3: as montanhas ficam bem mais azuis e escuras e os pinheiros do meio um pouco
+mais. Para a neve original, sem ajuste, apague os dois `veu`. Para um tom diferente, troque a `cor` (um
+véu `'#5b3a6e'`, roxo, dá um entardecer). `alfa` fora de 0 a 1 mostra o erro
+`mapa "picos-gelados" (data/mapas), paisagem.camadas[0].veu: "alfa" precisa ser um número de 0 a 1`.
+
+**Imagens novas.** As imagens originais ficam em `imagens/cenarios/<cenario>/` (fora do git, veja
+`imagens/LEIAME.md`). Depois de trocar uma, rode na pasta do projeto:
+
+```
+python ferramentas/processar_cenario.py          (todos os cenários)
+python ferramentas/processar_cenario.py canion   (só um)
+```
+
+O script recorta o magenta, emenda as pontas das camadas, separa os objetos da folha e grava
+`assets/cenarios/<cenario>/` e `data/cenarios/<cenario>.js`. As provas (emendas e bordas ampliadas) vão para
+`capturas/processamento/`. A ordem dos objetos na folha e os trechos do "alternado" ficam na receita
+`CENARIOS`, no começo do script. Se a fase nova entrar no mapa de fases, veja "Mapa de fases", mais abaixo.
 
 Sobre o relevo: o chão é a **soma das camadas**. `amplitude` é a altura dos morros daquela camada e
 `comprimentoOnda` é a largura de cada morro. Poucas camadas grandes = colinas suaves; camadas pequenas e
@@ -602,7 +643,7 @@ tempos entre ondas), a **lista de ondas** (a última costuma ser o chefe), as **
 
 - As fases aparecem na tela "Escolha a fase" (o mapa com caminho) na ordem da lista `listaFases` em
   `data/index.js`. Cada fase precisa de um marcador `{ x, y }` em `data/mapa-fases.js` (o validador avisa
-  se faltar); se passar da borda, aumente `largura` lá e o mapa passa a rolar.
+  se faltar); se passar da borda, aumente `largura` lá e o mapa passa a rolar (veja "Mapa de fases").
 - A primeira está sempre liberada; cada uma é liberada ao **vencer** a anterior.
 - Vencer a última onda conclui a fase e mostra a tela de resultado (pontos, estrelas e diamantes).
 
@@ -631,6 +672,7 @@ export default {
   descricao: 'Fase de teste: duas ondas, três torres e o Colosso na neve.',
   mapa: 'picos-gelados',
   modo: 'ondas',
+  musica: 'picos',          // faixa de data/audio/musica.js (a mesma da fase 3)
   ondas: [
     { inimigos: [{ tipo: 'besouro', quantidade: 3 }] },
     { inimigos: [{ tipo: 'besouro', quantidade: 2 }, { tipo: 'rinoceronte', quantidade: 1 }] },
@@ -654,8 +696,23 @@ import fase4 from './fases/fase-4.js';
 const listaFases = [fase1, fase2, fase3, fase4];
 ```
 
-**Passo 3.** Crie também a torre `torre-guarita` do exemplo seguinte (ou troque `'torre-guarita'` por
-`'torre-metralhadora'`). Aperte F5: a fase 4 aparece **bloqueada** depois da fase 3. Para testá-la logo, no
+**Passo 3.** Ponha o marcador da fase 4 em `data/mapa-fases.js`. O mapa tem 1920 px e a fase 3 já está
+perto da borda, então aumente a `largura` (o mapa passa a rolar) e acrescente o marcador:
+
+```js
+  largura: 2500,
+  marcadores: {
+    'fase-1': { x: 360, y: 650 },
+    'fase-2': { x: 960, y: 490 },
+    'fase-3': { x: 1560, y: 650 },
+    'fase-4': { x: 2160, y: 520 }
+  },
+```
+
+A última região (`neve`) vai até a borda sozinha, então a fase 4 já fica na neve.
+
+**Passo 4.** Crie também a torre `torre-guarita` do exemplo seguinte (ou troque `'torre-guarita'` por
+`'torre-metralhadora'`). Aperte F5: a fase 4 aparece na neve, depois da fase 3 (**bloqueada** até você vencer a fase 3). Para testá-la logo, no
 console do navegador (F12) rode `tanqueCoop.jogar({ tipo: 'fase', id: 'fase-4' })`.
 
 **Erros comuns** (o jogo mostra a lista vermelha):
@@ -664,7 +721,29 @@ console do navegador (F12) rode `tanqueCoop.jogar({ tipo: 'fase', id: 'fase-4' }
 - `fase "fase-4" (data/fases), onda 3: o chefe "dragao" não existe em data/chefes`;
 - `fase "fase-4" (data/fases), torre 2: a posição x = 2000 está fora do mapa "picos-gelados" (use entre 14 e 1486)`;
 - `fase "fase-4" (data/fases): "recompensa.diamantes" precisa ser um número inteiro (0 ou mais)`;
+- `fase "fase-4": falta "musica" (nome de uma faixa de data/audio/musica.js)`;
+- `data/mapa-fases.js: falta o marcador da fase "fase-4" ({ x, y })` (ou "passa da largura": aumente `largura`);
 - `data/index.js, ordemFases: a fase "fase-5" não existe`: a lista aponta para uma fase sem ficha.
+
+### Mapa de fases
+
+A tela "Escolha a fase" é desenhada a partir de `data/mapa-fases.js`:
+
+| Campo | O que é |
+|---|---|
+| `largura` | largura do mapa em px (1920 = uma tela; maior = o mapa rola acompanhando a fase escolhida) |
+| `marcadores` | centro `{ x, y }` do marcador de cada fase |
+| `regioes` | faixas da esquerda para a direita, cada uma com um cenário: `ate` (px onde termina), `ceu`, `fundo` e `meio` (`imagem`, `escala`, `topo`, `deslocamento` para escolher o pedaço da imagem, `veu` opcional) e `morros` (uma cor para cada morro) |
+| `transicao` | px de mistura suave entre duas regiões vizinhas |
+| `morros` | morros desenhados por código: altura do topo (`y`), largura das ondas e altura; a cor vem da região |
+| `decoracao` | objetos `{ objeto, x, y, escala, espelhar }` com o pé em (x, y); o cenário é o da região onde o objeto está (ou `cenario: 'campos'` para escolher outro) |
+| `caminho`, `cores` | o tracejado entre os marcadores e as cores dos marcadores |
+
+Para uma região nova (por exemplo, um cenário de praia para uma fase 4): processe as imagens (veja o
+Exemplo 3), mude o `ate` da última região para onde a nova começa e acrescente a região no fim da lista.
+Não ponha objetos embaixo do caminho tracejado nem do painel de baixo (y acima de ~850).
+
+---
 
 ## Como criar uma torre
 

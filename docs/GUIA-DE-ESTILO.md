@@ -110,6 +110,15 @@ sem degradê.
   `particulas` da sua ficha.
 - Imagens em WebP (suportado pelo Edge do Xbox).
 
+## Legibilidade sobre cenários claros
+
+Veículos, projéteis e HUD precisam se destacar do fundo na TV. Num cenário claro (a neve da fase 3), o fundo
+recebe um **véu** de cor na ficha do mapa (`veu: { cor, alfa }` em cada camada, `veuAtras` nos objetos de
+trás): mais forte no distante (perspectiva atmosférica azulada) e mais fraco perto. Regra prática: o branco
+do drone/HUD deve ter contraste de luminância de pelo menos ~2,5 com a média do fundo atrás da área de jogo,
+e o chão jogável deve ter contorno marcado e camadas mais escuras que a faixa de cima. O véu é pré-aplicado
+uma vez (sem custo por quadro).
+
 ## Para as próximas etapas
 
 - **Etapa 2 (garagem):** usar `painel`, `botao`, `texto`, `diamante`; cartões creme com contorno.
