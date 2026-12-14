@@ -2,10 +2,12 @@
 // MENUS — menu principal, seleção de fase, opções, "apagar progresso" e as
 // escolhas da tela de resultado. Tudo pelo direcional + A (confirmar) e
 // B (voltar). Os textos vêm de data/textos.js; o desenho fica em src/game/telas.js.
+// A garagem tem controle próprio (src/game/garagem.js).
 // ============================================================================
+import { Garagem } from './garagem.js';
 
-export const ESTADOS_MENU = ['menu', 'fases', 'opcoes', 'apagar'];
-export const ITENS_PRINCIPAL = ['fases', 'semFim', 'opcoes', 'apagar'];
+export const ESTADOS_MENU = ['menu', 'fases', 'garagem', 'opcoes', 'apagar'];
+export const ITENS_PRINCIPAL = ['fases', 'garagem', 'semFim', 'opcoes', 'apagar'];
 export const ITENS_OPCOES = ['musica', 'efeitos', 'voltar'];
 
 export class Menus {
@@ -16,6 +18,7 @@ export class Menus {
     this.apagar = { etapa: 1, sim: false };  // confirmação dupla
     this.aviso = '';        // mensagem curta (ex.: "Progresso apagado")
     this.avisoTempo = 0;
+    this.garagem = new Garagem();
   }
 
   abrir() { this.avisoTempo = 0; }
@@ -35,6 +38,7 @@ export class Menus {
     };
 
     switch (p.estado) {
+      case 'garagem': this.garagem.atualizar(p, dt); return;
       case 'menu': {
         this.principal = navegar(this.principal, ITENS_PRINCIPAL.length, 'menuCima', 'menuBaixo');
         if (ap('sair')) { p.irParaEntrada(); return; }
@@ -42,6 +46,7 @@ export class Menus {
         s.interface('menuConfirmar');
         const item = ITENS_PRINCIPAL[this.principal];
         if (item === 'fases') { p.estado = 'fases'; this.fase = this.faseSugerida(p); }
+        else if (item === 'garagem') this.abrirGaragem(p);
         else if (item === 'semFim') p.jogar({ tipo: 'semFim' });
         else if (item === 'opcoes') { p.estado = 'opcoes'; this.opcoes = 0; }
         else if (item === 'apagar') { p.estado = 'apagar'; this.apagar = { etapa: 1, sim: false }; }
@@ -92,6 +97,8 @@ export class Menus {
     }
   }
 
+  abrirGaragem(p) { p.estado = 'garagem'; this.garagem.abrir(p); }
+
   vizinhoNoCaminho(p, dir) {
     const ordem = p.f.ordemFases, mk = p.f.mapaFases.marcadores, i = this.fase, a = mk[ordem[i]];
     let melhor = i, nota = 0.25;
@@ -120,7 +127,7 @@ export class Menus {
     return ultima;
   }
 
-  // Tela de resultado: Próxima fase / Jogar de novo / Menu.
+  // Tela de resultado: Próxima fase / Jogar de novo / Garagem / Menu.
   atualizarResultado(p) {
     const r = p.resultado;
     if (!r) return;
@@ -136,6 +143,7 @@ export class Menus {
     const op = r.opcoes[r.indice];
     if (op === 'proxima') { this.fase = p.f.ordemFases.indexOf(r.proxima); p.jogar({ tipo: 'fase', id: r.proxima }); }
     else if (op === 'denovo') p.jogar(p.selecao);
+    else if (op === 'garagem') { p.irParaMenu(); this.abrirGaragem(p); }
     else p.irParaMenu();
   }
 }

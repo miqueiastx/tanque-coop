@@ -28,6 +28,7 @@ export class Telas {
     switch (p.estado) {
       case 'menu': this.menuPrincipal(ctx, p); break;
       case 'fases': this.mapaFases(ctx, p); break;
+      case 'garagem': p.menus.garagem.desenhar(ctx, p, this); break;
       case 'opcoes': this.opcoes(ctx, p); break;
       case 'apagar': this.apagar(ctx, p); break;
     }
@@ -99,6 +100,20 @@ export class Telas {
     texto(ctx, this.e, s, W / 2, H - 61, tam, { cor: this.e.ui.texto });
   }
 
+  // "Tanque: Jabuti" numa pílula escura (só leitura; a escolha é feita na garagem).
+  tanqueEmUso(ctx, p, x, y, alinhamento) {
+    const f = p.f.veiculos[p.tanqueEscolhido()];
+    const s = this.h.texto('tanqueUso', this.t.tanqueEmUso, { nome: f.garagem ? f.garagem.nome : f.nome }, f.id);
+    const tam = 36;
+    ctx.font = fonteCss(this.e, tam, false);
+    const w = ctx.measureText(s).width + 60, x0 = alinhamento === 'left' ? x : x - w / 2;
+    caminhoRetanguloArredondado(ctx, x0, y - 32, w, 64, 32);
+    ctx.fillStyle = this.e.ui.painelEscuro;
+    ctx.fill();
+    ctx.lineWidth = 4; ctx.strokeStyle = this.e.paleta.contorno; ctx.stroke();
+    texto(ctx, this.e, s, x0 + w / 2, y, tam, { cor: this.e.ui.texto });
+  }
+
   // Aviso curto numa pílula amarela.
   aviso(ctx, s, y) {
     const tam = 46;
@@ -115,10 +130,10 @@ export class Telas {
     this.titulo(ctx, t.titulo, 175, 150);
     texto(ctx, this.e, t.menuPrincipalSub, W / 2, 285, 48, { cor: this.e.ui.texto });
     if (p.progresso) this.saldoCanto(ctx, p.progresso.diamantes);
-    const nomes = { fases: t.menuJogarFases, semFim: t.menuSemFim, opcoes: t.menuOpcoes, apagar: t.menuApagar };
+    const nomes = { fases: t.menuJogarFases, garagem: t.menuGaragem, semFim: t.menuSemFim, opcoes: t.menuOpcoes, apagar: t.menuApagar };
     for (let i = 0; i < ITENS_PRINCIPAL.length; i++) {
       const item = ITENS_PRINCIPAL[i], foco = i === m.principal;
-      botao(ctx, this.e, nomes[item], W / 2, 450 + i * 135, 780, 108, {
+      botao(ctx, this.e, nomes[item], W / 2, 410 + i * 116, 780, 96, {
         foco, tempo: p.tempo, cor: item === 'apagar' ? (foco ? '#f7b3a1' : '#e99a85') : null
       });
     }
@@ -267,6 +282,7 @@ export class Telas {
     const tw = ctx.measureText(t.escolhaFase).width + 90;
     painel(ctx, e, 40, 30, tw, 96, { cor: e.ui.botao, sombra: e.ui.botaoSombra, raio: 48 });
     texto(ctx, e, t.escolhaFase, 40 + tw / 2, 76, tam, { titulo: true });
+    this.tanqueEmUso(ctx, p, 40 + tw + 30, 78, 'left');
     if (pr) this.saldoCanto(ctx, pr.diamantes);
     if (this.rolagem > 4) texto(ctx, e, '◀', 50, 600, 80, { cor: e.ui.textoDestaque });
     if (this.rolagem < mf.largura - W - 4) texto(ctx, e, '▶', W - 50, 600, 80, { cor: e.ui.textoDestaque });
@@ -437,8 +453,8 @@ export class Telas {
     }
     // Botões (aparecem depois de um instante, para ninguém pular sem querer).
     if (p.tempoFim > p.f.ajustes.hud.tempoAntesResultado) {
-      const nomes = { proxima: t.proximaFase, denovo: t.jogarDeNovo, menu: t.irMenu };
-      const n = r.opcoes.length, bw = 500, gap = 50, x0 = W / 2 - (n * bw + (n - 1) * gap) / 2;
+      const nomes = { proxima: t.proximaFase, denovo: t.jogarDeNovo, garagem: t.irGaragem, menu: t.irMenu };
+      const n = r.opcoes.length, bw = n > 3 ? 410 : 500, gap = n > 3 ? 34 : 50, x0 = W / 2 - (n * bw + (n - 1) * gap) / 2;
       for (let i = 0; i < n; i++) {
         botao(ctx, e, nomes[r.opcoes[i]], x0 + i * (bw + gap) + bw / 2, 950, bw, 112, { foco: i === r.indice, tempo: p.tempo });
       }

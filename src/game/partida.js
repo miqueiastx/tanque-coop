@@ -18,6 +18,7 @@ import { Habilidades } from '../engine/habilidades.js';
 import { ApoioAereo } from '../engine/apoio.js';
 import { Torre } from '../engine/torre.js';
 import { aplicarModificador, multiplicador, temEfeito } from '../engine/modificadores.js';
+import { aplicarMelhorias } from '../engine/melhorias.js';
 import { grausParaRad, aleatorioEntre, normalizarAngulo, formatar, limitar } from '../engine/matematica.js';
 import { ControleOndas } from './ondas.js';
 import { controlarInimigo, controlarDroneAutomatico, anguloBalistico } from './ia.js';
@@ -41,9 +42,7 @@ export class Partida {
     this.modsAntes = [];
     this.tela = tela;
     this.entrada = entrada;
-    const sel = fichas.partida;
-    this.fichaTanque = fichas.veiculos[sel.tanque];
-    this.fichaDrone = fichas.suportes[sel.drone];
+    this.fichasMelhoradas = new Map();   // cópias das fichas com as melhorias da garagem
     this.mapa = null;            // definidos por configurar() (fase ou modo sem fim)
     this.modo = null;
     this.fase = null;
@@ -135,8 +134,33 @@ export class Partida {
     this.comecar();
   }
 
+  // Tanque escolhido na garagem (se ainda for do jogador) ou o tanque inicial.
+  tanqueEscolhido() {
+    const f = this.f, pr = this.progresso, ini = f.partida.tanque;
+    const id = pr ? pr.tanqueSelecionado : ini;
+    const ficha = f.veiculos[id];
+    if (!ficha || !ficha.garagem) return ini;
+    return !pr || pr.possui(id, ficha.garagem.preco) ? id : ini;
+  }
+
+  // Ficha com as melhorias compradas (uma cópia por combinação de níveis).
+  fichaMelhorada(ficha, niveis) {
+    const chave = ficha.id + '|' + JSON.stringify(niveis || {});
+    let r = this.fichasMelhoradas.get(chave);
+    if (!r) { r = aplicarMelhorias(ficha, niveis); this.fichasMelhoradas.set(chave, r); }
+    return r;
+  }
+
+  // Fichas da próxima partida: tanque escolhido e drone, com as melhorias.
+  escolherFichas() {
+    const f = this.f, pr = this.progresso, id = this.tanqueEscolhido();
+    this.fichaTanque = this.fichaMelhorada(f.veiculos[id], pr ? pr.niveis(id) : null);
+    this.fichaDrone = this.fichaMelhorada(f.suportes[f.partida.drone], pr ? pr.niveis(null) : null);
+  }
+
   // (Re)cria o mundo físico e as entidades para uma partida nova.
   montar() {
+    this.escolherFichas();
     this.mundo = criarMundo(this.mapa.gravidade);
     criarChao(this.mundo, this.terreno, this.mapa.atritoChao);
     const x = this.mapa.posicaoInicial;
@@ -330,7 +354,7 @@ export class Partida {
   // Nível da música para a situação atual.
   nivelMusica() {
     switch (this.estado) {
-      case 'inicio': case 'menu': case 'fases': case 'opcoes': case 'apagar': return 'calmo';
+      case 'inicio': case 'menu': case 'fases': case 'garagem': case 'opcoes': case 'apagar': return 'calmo';
       case 'pausa': return 'pausa';
       case 'fim': case 'vitoria': return 'fim';
     }
@@ -657,8 +681,8 @@ export class Partida {
     const ang = d.angulo + grausParaRad(aleatorioEntre(-a.dispersao, a.dispersao));
     const g = a.guiado;
     const alvo = g ? this.alvoNoCone(tmp.x, tmp.y, ang, grausParaRad(g.cone), g.alcance) : null;
-    this.projeteis.disparar(a, tmp.x, tmp.y, Math.cos(ang) * a.velocidade, Math.sin(ang) * a.velocidade, EQUIPE_JOGADOR, 1,
-      alvo, g ? grausParaRad(g.curvaMaxima) : 0);
+    this.projeteis.disparar(a, tmp.x, tmp.y, Math.cos(ang) * a.velocidade, Math.sin(ang) * a.velocidade, EQUIPE_JOGADOR,
+      d.ficha.multiplicadorDano || 1, alvo, g ? grausParaRad(g.curvaMaxima) : 0);
     d.registrarTiro(a);
     this.sons.tocar(som(a, 'tiro'), d.x);
     this.efeitoDisparo(tmp.x, tmp.y, ang, a);
@@ -1005,7 +1029,7 @@ export class Partida {
     const proxima = venceu && fase && pr ? pr.proximaFase(fase.id) : null;
     const opcoes = [];
     if (proxima && pr.liberada(proxima)) opcoes.push('proxima');
-    opcoes.push('denovo', 'menu');
+    opcoes.push('denovo', 'garagem', 'menu');
     this.resultado = {
       venceu, abandonou: !!abandonou, pontos: this.pontos, diamantes: this.diamantesPartida, bonus, estrelas,
       recorde: reg.recorde, novaLiberada: reg.novaLiberada, proxima,
@@ -1017,6 +1041,8 @@ export class Partida {
   desenhar() {
     const ctx = this.tela.ctx;
     const cam = this.camera;
+    // Garagem: tela própria (fundo do hangar), sem o mundo do jogo atrás.
+    if (this.estado === 'garagem') { this.tela.modoTela(); this.hud.desenhar(ctx, this); return; }
     this.cenario.desenharFundo(ctx, cam);
     this.cenario.desenharObjetos(ctx, cam, 'atras');
     cam.aplicar(ctx, this.tela.escala);

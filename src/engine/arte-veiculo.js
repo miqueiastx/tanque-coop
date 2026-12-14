@@ -24,7 +24,7 @@ let RES = 63;                 // pixels por metro das peças pré-renderizadas
 let VISUAIS = null;           // data/visuais.js
 let CONTORNO = '#4e3020';     // cor do contorno (data/estilo.js)
 let EQUIPE_JOGADOR = 0;
-const pecas = new Map();      // chave -> { canvas, ox, oy, flash, corFlash }
+const pecas = new Map();      // chave@resolução -> { canvas, ox, oy, flash, corFlash }
 const artes = new Map();      // id da ficha -> ArteVeiculo
 
 // Chamado uma vez pelo jogo. ppm = pixels por metro da câmera (zoom normal).
@@ -34,6 +34,15 @@ export function configurarArte(op) {
   EQUIPE_JOGADOR = op.equipeJogador;
   const res = op.ppm * (op.escala || 1);
   if (Math.abs(res - RES) > 0.01) { RES = res; pecas.clear(); }
+}
+
+// Troca a resolução das peças (pixels por metro) e devolve a anterior. A garagem
+// desenha os veículos bem maiores: com isto as peças são feitas na resolução
+// certa (sem borrar) e as da partida continuam guardadas para a volta.
+export function resolucaoArte(res) {
+  const antes = RES;
+  RES = res;
+  return antes;
 }
 
 // Estilo final de uma ficha: molde de data/visuais.js + o bloco "visual" da ficha.
@@ -57,6 +66,7 @@ export function visualDe(ficha, estiloPadrao) {
 // Cria uma peça (uma vez): "caixa" em metros {x0, y0, x1, y1} no sistema da
 // peça (x para a frente, y para cima); a âncora é a origem (0, 0).
 function peca(chave, caixa, desenhar) {
+  chave += '@' + RES;
   let p = pecas.get(chave);
   if (p) return p;
   const pad = 4;
