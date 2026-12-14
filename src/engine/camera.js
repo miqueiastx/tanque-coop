@@ -2,6 +2,7 @@
 // Tudo ajustável na ficha (data/ajustes.js, bloco "camera"):
 //   pixelsPorMetro = zoom normal; posicaoVertical = onde o alvo fica na altura
 //   da tela (0 = topo, 1 = base); o zoom pode mudar devagar (luta de chefe).
+//   tremor: multiplicador geral, máximo em pixels, decaimento e limite da soma.
 //   rampa (v0.6.0): em subida, sobe o enquadramento para a terra não passar de
 //   "chaoMaximo" da altura da tela (média das colunas), sem o alvo descer além
 //   de "margemAlvo" da base.
@@ -75,14 +76,21 @@ export class Camera {
     let yAlvo = y + this.acimaDoAlvo;
     if (alturaEm && c.rampa) yAlvo = this.compensarRampa(this.x, yAlvo, y, alturaEm, c.rampa);
     this.y = suavizar(this.y, yAlvo, c.suavidade, dt);
-    this.trauma = Math.max(0, this.trauma - c.tremorDecaimento * dt);
+    const tr = c.tremor;
+    this.trauma = Math.max(0, this.trauma - tr.decaimento * dt);
     this.pulso = suavizar(this.pulso, 0, c.suavidadePulso || 4, dt);
-    const s = this.trauma * this.trauma * c.tremorMaximoPx;
+    const s = this.trauma * this.trauma * tr.maximoPx * tr.geral;
     this.dx = (Math.random() * 2 - 1) * s;
     this.dy = (Math.random() * 2 - 1) * s;
   }
 
-  tremer(q) { this.trauma = Math.min(1, this.trauma + q); }
+  // Soma um tremor (trauma 0 a 1). Somas param em tremor.limiteSoma, mas um tremor
+  // sozinho maior que isso (bomba gigante) ainda vale inteiro.
+  tremer(q) {
+    if (!(q > 0)) return;
+    const lim = this.cfg.tremor.limiteSoma ?? 1;
+    this.trauma = Math.min(1, Math.max(q, Math.min(lim, this.trauma + q), this.trauma));
+  }
 
   // Zoom rápido: q < 0 afasta (sensação de velocidade), q > 0 aproxima. Volta sozinho.
   pulsar(q) { this.pulso = q; }

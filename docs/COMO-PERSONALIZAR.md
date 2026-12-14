@@ -1038,13 +1038,22 @@ estado do som e o que conseguiu liberá-lo.
 - **Modo sem fim:** `data/modos/sem-fim.js` usa as ondas de `data/modos/ondas.js` e, depois da última,
   continua para sempre repetindo-a cada vez mais forte (`crescimentoPorRepeticao`). O mapa dele fica em
   `data/index.js` (`partida.semFim`).
+- **Tremor de tela:** `data/ajustes.js`, bloco `camera.tremor`. `geral` multiplica todos os tremores
+  (1 = forte como até a v0.6.0; 0 = desliga); `maximoPx` é o deslocamento da bomba gigante; `decaimento`
+  diz quão rápido ele acaba; `limiteSoma` segura vários tremores somados (um evento sozinho maior, como a
+  bomba gigante, passa disso). Cada explosão/habilidade tem seu `tremor` (0 a 1) na própria ficha; os
+  eventos sem ficha (chegada e fúria do chefe) ficam em `eventos`.
 - **Mira do drone:** `data/suportes/beija-flor.js`, bloco `mira`:
   - `velocidadeMaxima`: graus por segundo com o analógico todo empurrado;
   - `expoente`: curva do analógico (1 = linear; maior = mais fino no começo, rápido no fim);
   - `limiarAnalogico`: abaixo dessa inclinação (0 a 1) o analógico é ignorado (contra tremidas);
+  - `aproximacao`: perto da direção apontada a mira desacelera (graus/s por grau que falta), para o tremor
+    da mão não sacudir a mira; `0` desliga;
   - `suavidade`: quão rápido o drone acompanha a mira (maior = mais seco; menor = mais suave);
-  - `assistencia: { forca, cone, alcance }`: puxa a mira de leve para o inimigo mais alinhado dentro do
-    `cone` (graus) e do `alcance` (m). `forca: 0` desliga;
+  - `assistencia: { forca, freio, puxarParado, cone, alcance }`: com o inimigo mais alinhado dentro do
+    `cone` (graus) e do `alcance` (m), a mira gira `freio` mais devagar (0,2 = 20%) e é puxada de leve
+    para ele (`forca`) só enquanto o jogador mexe no analógico (`puxarParado: true` puxa sempre). `forca: 0`
+    e `freio: 0` desligam;
   - `reticula: { distancia, raio, espessura, cor, corContorno }`: o alvo desenhado na frente do drone.
     Vem **desligado** (`reticula: null`); o exemplo para religar está comentado na ficha. A assistência
     de mira continua funcionando sem a retícula.

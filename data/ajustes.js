@@ -52,8 +52,19 @@ export default {
     antecipacao: 0.7,       // segundos de "olhar à frente" na direção do movimento
     antecipacaoMaxima: 8,   // limite desse olhar à frente, em metros
     suavidadeAntecipacao: 1.5,
-    tremorMaximoPx: 22,     // tremor máximo em pixels
-    tremorDecaimento: 1.6   // rapidez com que o tremor some
+    // TREMOR DE TELA (v0.6.1: estava forte demais). Cada coisa que treme (explosão,
+    // tiro, nitro, investida...) soma um "trauma" de 0 a 1 (campo "tremor" na ficha da
+    // arma/habilidade/veículo); o deslocamento é trauma² x maximoPx x geral.
+    tremor: {
+      geral: 0.55,          // MULTIPLICADOR GERAL: 1 = forte como até a v0.6.0; 0 = sem tremor
+      maximoPx: 22,         // deslocamento com trauma 1 (bomba gigante), antes do "geral"
+      decaimento: 2.2,      // trauma perdido por segundo (era 1,6: agora acaba ~27% antes)
+      // Vários tremores juntos somam só até "limiteSoma"; um evento sozinho maior
+      // (a bomba gigante, 1) ainda passa disso — ela continua sendo o maior tremor.
+      limiteSoma: 0.8,
+      // Tremores de eventos sem ficha própria (trauma de 0 a 1):
+      eventos: { chegadaChefe: 0.5, estagioChefe: 0.6, explosoesChefeMorrendo: 0.2, investidaPadrao: 0.4 }
+    }
   },
 
   limites: {

@@ -763,7 +763,7 @@ export class Partida {
         this.particulas.emitir(px, py + aleatorioEntre(-0.4, 0.6), dir * aleatorioEntre(2, 8), aleatorioEntre(1, 6),
           0.3 + Math.random() * 0.3, 0.12, k % 2 ? '#ffd23f' : '#fff3b0', 1, FAISCA);
       }
-      this.camera.tremer(d.tremor || 0.4);
+      this.camera.tremer(d.tremor ?? this.f.ajustes.camera.tremor.eventos.investidaPadrao);
       this.sons.tocar(d.somImpacto, px);
       this.entrada.vibrar(0, 0.8, 180);
     }
@@ -907,7 +907,7 @@ export class Partida {
     this.focoChefe = en.tempoCamera;
     this.hud.mensagem(formatar(this.f.textos.chefeChegou, { nome: ficha.nome }), 3);
     this.sons.tocar(som(ficha, 'entrada'), x);
-    this.camera.tremer(0.5);
+    this.camera.tremer(this.f.ajustes.camera.tremor.eventos.chegadaChefe);
   }
 
   // Torre fixa no chão (posição da fase ou chamada por um chefe).
@@ -952,7 +952,7 @@ export class Partida {
   chefeMudouEstagio(def, c) {
     if (def.mensagem) this.hud.mensagem(def.mensagem, 2.5);
     this.sons.tocar(som(c.ficha, 'estagio'), c.x);
-    this.camera.tremer(0.6);
+    this.camera.tremer(this.f.ajustes.camera.tremor.eventos.estagioChefe);
     const cor = def.brilho || '#ff3b30';
     this.particulas.anel(c.x, c.y, c.hw + 2, cor);
     this.particulas.anel(c.x, c.y, c.hw + 4, cor);
@@ -991,7 +991,7 @@ export class Partida {
       const x = c.x + aleatorioEntre(-c.hw, c.hw), y = c.y + aleatorioEntre(-c.hh, c.hh * 2);
       this.particulas.explosao(x, y, c.ficha.explosaoMorte, 2);
       this.sons.tocar('explosao', x);
-      this.camera.tremer(0.2);
+      this.camera.tremer(this.f.ajustes.camera.tremor.eventos.explosoesChefeMorrendo);
     }
     if (this.chefeMorrendo <= 0) {
       this.chefeMorrendo = 0;
