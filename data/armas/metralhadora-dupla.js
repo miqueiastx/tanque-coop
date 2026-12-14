@@ -14,7 +14,7 @@ export default {
   recuo: 0.6,
   tempoVida: 2.2,          // alcance ~90 m
 
-  dano: 7,                 // ~64 de dano por segundo segurando o gatilho (o Tatu: ~53)
+  dano: 8,                 // ~73 de dano por segundo segurando o gatilho (o Tatu: ~53)
   raioExplosao: 0.7,
   impulso: 1.2,
 

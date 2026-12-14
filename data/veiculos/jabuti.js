@@ -9,7 +9,7 @@ export default {
   id: 'jabuti',
   nome: 'Jabuti Pesado',
   sons: { motor: 'motor_tanque', dano: 'impacto_tanque', destruido: 'explosao_jogador', desvirar: 'desvirar' },
-  vida: 450,
+  vida: 600,              // v0.6.0 balanceamento: com 450 perdia todas na fase 3 (bots)
 
   chassi: { largura: 3.9, altura: 1.05, chanfro: 0.3, densidade: 1.45, atrito: 0.45, amortecimentoGiro: 0.45 },
   torre: { x: -0.15, y: 0.6, raio: 0.72 },
@@ -19,8 +19,8 @@ export default {
     alturaY: -0.68,
     densidade: 1.2, atrito: 0.95, suspensaoHz: 4.2, amortecimento: 0.75
   },
-  // ~7,5 m/s (o Tatu: ~9). Torque alto porque ele é pesado.
-  motor: { velocidade: 17, torque: 58 },
+  // ~8,8 m/s (o Tatu: ~9). Torque alto porque ele é pesado.
+  motor: { velocidade: 20, torque: 64 },
 
   canhao: {
     arma: 'canhao-jabuti',

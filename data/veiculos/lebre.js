@@ -9,7 +9,7 @@ export default {
   id: 'lebre',
   nome: 'Lebre Veloz',
   sons: { motor: 'motor_tanque', dano: 'impacto_tanque', destruido: 'explosao_jogador', desvirar: 'desvirar' },
-  vida: 200,
+  vida: 280,              // v0.6.0 balanceamento: com 200 perdia todas na fase 3 (bots)
 
   chassi: { largura: 3.3, altura: 0.85, chanfro: 0.3, densidade: 0.95, atrito: 0.4, amortecimentoGiro: 0.35 },
   torre: { x: -0.1, y: 0.45, raio: 0.6 },

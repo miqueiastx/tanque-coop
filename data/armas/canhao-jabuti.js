@@ -14,7 +14,7 @@ export default {
   recuo: 9,
   tempoVida: 6,
 
-  dano: 72,                // o Tatu: 40
+  dano: 78,                // o Tatu: 40
   raioExplosao: 3.2,       // o Tatu: 2,6
   impulso: 24,
 
