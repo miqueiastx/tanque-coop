@@ -109,8 +109,13 @@ export default {
     // Mensagem central ("ONDA 3", "ESPECIAL PRONTO (Y)"...). Uma por vez: as outras
     // esperam na fila (no máximo "fila"). linha = altura na tela (0 = topo, 1 = base).
     // Entre ondas ela desce para baixo de "Onda N completa!" / "Prepare-se: CHEFE!".
-    mensagens: { linha: 0.3, tamanho: 110, fila: 3,
-      linhaEntreOndas: 0.5, linhaEntreOndasChefe: 0.6, tamanhoEntreOndas: 80 },
+    // v0.6.0: metade do tamanho e logo abaixo do HUD (antes: linha 0,3 e tamanho 110,
+    // cobria os veículos em subida).
+    mensagens: { linha: 0.19, tamanho: 56, fila: 3,
+      linhaEntreOndas: 0.32, linhaEntreOndasChefe: 0.37, tamanhoEntreOndas: 42 },
+    // Entre ondas: "Onda N completa! +250" (linha1), "Próxima onda em 3" (linha2) e
+    // "Prepare-se: CHEFE!" (linhaChefe). v0.6.0: antes 0,27/0,36/0,47 com 100/64/90.
+    entreOndas: { linha1: 0.2, tamanho1: 58, linha2: 0.255, tamanho2: 38, linhaChefe: 0.31, tamanhoChefe: 52 },
     // Energia e habilidades A/B/X do drone ficam só no canto superior direito (painel do Jogador 2).
     // Ícone desenhado no selo de cada botão de habilidade (pelo tipo da habilidade
     // do tanque ou pelo nome da do drone). Uma habilidade pode escolher outro com

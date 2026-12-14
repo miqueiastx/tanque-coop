@@ -323,11 +323,12 @@ export class Hud {
       l1 = this.t.prepareSe;
       l2 = this.texto('prox1', this.t.primeiraOnda, { n: seg }, seg);
     }
-    this.escrever(ctx, l1, W / 2, H * 0.27, 100, 'center', this.cores.vitoria);
-    this.escrever(ctx, l2, W / 2, H * 0.36, 64, 'center');
+    const E = this.cfg.entreOndas;
+    this.escrever(ctx, l1, W / 2, H * E.linha1, E.tamanho1, 'center', this.cores.vitoria);
+    this.escrever(ctx, l2, W / 2, H * E.linha2, E.tamanho2, 'center');
     if (o.proximaEChefe) {
       ctx.globalAlpha = 0.65 + 0.35 * Math.sin(p.tempo * 6);
-      this.escrever(ctx, this.t.prepareChefe, W / 2, H * 0.47, 90, 'center', this.cores.derrota);
+      this.escrever(ctx, this.t.prepareChefe, W / 2, H * E.linhaChefe, E.tamanhoChefe, 'center', this.cores.derrota);
       ctx.globalAlpha = 1;
     }
   }
