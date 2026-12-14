@@ -44,7 +44,10 @@ export default {
       { profundidade: 1.6, cor: '#687f9f' },
       { profundidade: 3.0, cor: '#526683' }
     ],
-    pedrinhas: { espaco: 1.7, chance: 0.4, raio: [0.12, 0.28], cor: '#a9bcd3' },
+    // pedrinhas: forma 'angular' = pedras escuras com quinas (v0.6.0; antes eram
+    // "bolhas" redondas claras, cor '#a9bcd3'). Sem "forma" = redondas com brilho.
+    pedrinhas: { espaco: 1.7, chance: 0.4, raio: [0.12, 0.28], forma: 'angular',
+      cor: '#3e4d63', corClara: '#566a86', corContorno: '#2a3445' },
     tufos: { espaco: 3, chance: 0, altura: 0.3, largura: 0.3, cor: '#ffffff' }
   },
 

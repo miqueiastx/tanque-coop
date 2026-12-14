@@ -390,6 +390,36 @@ export class Cenario {
           const prof = ch.grama.espessura + 0.35 + sorteioFixo(i, semente + 2) * (ch.profundidade - ch.grama.espessura - 0.7);
           const r = p.raio[0] + sorteioFixo(i, semente + 3) * (p.raio[1] - p.raio[0]);
           const cx = px(x), cy = py(t.alturaEm(x) - prof);
+          if (p.forma === 'angular') {
+            // Pedra angulosa (v0.6.0, fase 3): 5 a 7 vértices sorteados, face
+            // escura e uma faceta de luz em cima (corClara), sem brilho redondo.
+            const n = 5 + Math.floor(sorteioFixo(i, semente + 4) * 3), giro = sorteioFixo(i, semente + 5) * Math.PI;
+            const pts = [];
+            for (let k = 0; k < n; k++) {
+              const a = giro + k / n * Math.PI * 2, rr = r * ppm * (0.7 + 0.5 * sorteioFixo(i * 7 + k, semente + 6));
+              pts.push(cx + Math.cos(a) * rr * 1.25, cy + Math.sin(a) * rr);
+            }
+            g.beginPath();
+            g.moveTo(pts[0], pts[1]);
+            for (let k = 2; k < pts.length; k += 2) g.lineTo(pts[k], pts[k + 1]);
+            g.closePath();
+            g.fillStyle = p.cor;
+            g.fill();
+            g.lineWidth = fino;
+            g.strokeStyle = p.corContorno || est.paleta.contornoSuave;
+            g.stroke();
+            if (p.corClara) {
+              g.beginPath();
+              g.moveTo(cx - r * ppm * 0.6, cy - r * ppm * 0.15);
+              g.lineTo(cx - r * ppm * 0.1, cy - r * ppm * 0.6);
+              g.lineTo(cx + r * ppm * 0.5, cy - r * ppm * 0.3);
+              g.lineTo(cx, cy - r * ppm * 0.05);
+              g.closePath();
+              g.fillStyle = p.corClara;
+              g.fill();
+            }
+            continue;
+          }
           g.beginPath();
           g.ellipse(cx, cy, r * ppm * 1.3, r * ppm, 0, 0, Math.PI * 2);
           g.fillStyle = p.cor;
