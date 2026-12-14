@@ -73,6 +73,7 @@ export default {
     descricao: 'Pesado: muita blindagem, canhão forte, minas e investida. Lento.',
     preco: 1500,           // v0.7.0: era 500 (economia mais lenta: ~4-6 partidas)
     atributos: { vida: 7, ataque: 6.5, velocidade: 3 },
+    poder: 104,            // Poder sem melhorias (data/garagem.js, bloco "poder")
     melhorias: {
       vida: { nome: 'Blindagem', icone: 'vida', atributo: 'vida', texto: '+{n}% de vida',
         campos: ['vida'], niveis: [1.1, 1.2, 1.3, 1.4, 1.5] },

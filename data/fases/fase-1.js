@@ -37,5 +37,8 @@ export default {
   ],
 
   // Diamantes extras ao concluir a fase (além dos diamantes de cada inimigo e torre).
+  // Poder recomendado (v0.7.0): mostrado no mapa em verde (seu Poder alcança),
+  // amarelo (perto) ou vermelho (abaixo). Derrota com Poder abaixo = dica da garagem.
+  poderRecomendado: 95,
   recompensa: { diamantes: 60 }
 };

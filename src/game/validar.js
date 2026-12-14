@@ -209,6 +209,9 @@ function validarFases(f, exigir, faltando) {
           `${o}: a posição x = ${t.x} está fora do mapa "${fase.mapa}" (use entre ${Math.ceil(borda)} e ${Math.floor(fim)})`);
       }
     });
+    if (fase.poderRecomendado !== undefined) {
+      exigir(Number.isFinite(fase.poderRecomendado) && fase.poderRecomendado > 0, `${onde}: "poderRecomendado" precisa ser um número maior que 0`);
+    }
     if (fase.recompensa !== undefined) {
       exigir(fase.recompensa && Number.isInteger(fase.recompensa.diamantes) && fase.recompensa.diamantes >= 0,
         `${onde}: "recompensa.diamantes" precisa ser um número inteiro (0 ou mais)`);
@@ -444,7 +447,11 @@ function validarGaragem(f, exigir, faltando) {
   const g = f.garagem, og = 'data/garagem.js';
   exigir(g, `${og} não foi encontrado`);
   if (!g) return;
-  faltando(g, ['tanques', 'drone', 'fundo', 'plataforma', 'veiculo', 'troca', 'layout', 'escalaAtributos', 'custosPadrao', 'sons', 'festa'], og);
+  faltando(g, ['tanques', 'drone', 'fundo', 'plataforma', 'veiculo', 'troca', 'layout', 'poder', 'escalaAtributos', 'custosPadrao', 'sons', 'festa'], og);
+  if (g.poder) {
+    faltando(g.poder, ['base', 'pesosTanque', 'pesosDrone', 'pesoPadrao', 'faixaPerto', 'cores'], `${og}, bloco poder`);
+    exigir(g.poder.faixaPerto > 0 && g.poder.faixaPerto <= 1, `${og}, poder.faixaPerto: precisa ser maior que 0 e no máximo 1`);
+  }
   const cp = g.custosPadrao;
   exigir(Array.isArray(cp) && cp.length > 0 && cp.every((c) => Number.isInteger(c) && c > 0),
     `${og}: "custosPadrao" precisa ser uma lista de números inteiros maiores que 0`);

@@ -169,6 +169,7 @@ export default {
     descricao: 'Equilibrado: canhão firme, mísseis teleguiados e nitro.',
     preco: 0,
     atributos: { vida: 4.5, ataque: 4.5, velocidade: 5 },
+    poder: 100,            // Poder sem melhorias (data/garagem.js, bloco "poder")
     melhorias: {
       vida: { nome: 'Blindagem', icone: 'vida', atributo: 'vida', texto: '+{n}% de vida',
         campos: ['vida'], niveis: [1.1, 1.2, 1.3, 1.4, 1.5] },

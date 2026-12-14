@@ -104,7 +104,8 @@ export class Telas {
   // "Tanque: Jabuti" numa pílula escura (só leitura; a escolha é feita na garagem).
   tanqueEmUso(ctx, p, x, y, alinhamento) {
     const f = p.f.veiculos[p.tanqueEscolhido()];
-    const s = this.h.texto('tanqueUso', this.t.tanqueEmUso, { nome: f.garagem ? f.garagem.nome : f.nome }, f.id);
+    const poder = p.poder(f.id);
+    const s = this.h.texto('tanqueUso', this.t.tanqueEmUso, { nome: f.garagem ? f.garagem.nome : f.nome, poder }, f.id + poder);
     const tam = 36;
     ctx.font = fonteCss(this.e, tam, false);
     const w = ctx.measureText(s).width + 60, x0 = alinhamento === 'left' ? x : x - w / 2;
@@ -364,12 +365,25 @@ export class Telas {
       linha = chefe ? h.texto('lin' + i, '{r}  •  {c}', { r: rec, c: h.texto('ch' + i, t.faseChefe, { nome: p.f.chefes[chefe].nome }, chefe) }, rec) : rec;
     }
     this.textoPainel(ctx, linha, x + 44, y + 92, 32, 'left', liberada ? null : e.ui.perigo);
-    // prêmio da fase: cheio na primeira vitória; repetida paga menos
+    // Poder recomendado (verde: seu Poder alcança; amarelo: perto; vermelho: abaixo)
+    // e prêmio da fase (cheio na primeira vitória; repetida paga menos).
+    if (liberada && fase.poderRecomendado) {
+      const cp = p.f.garagem.poder, faixa = p.faixaPoderFase(fase), cor = cp.cores[faixa];
+      const s = h.texto('poderRec' + i, t.fasePoderRecomendado, { n: fase.poderRecomendado }, fase.poderRecomendado);
+      const xr = x + w - 40;
+      ctx.font = fonteCss(e, 30, false);
+      const ws = ctx.measureText(s).width;
+      caminhoRetanguloArredondado(ctx, xr - ws - 70, y + 16, ws + 70, 50, 25);
+      ctx.fillStyle = cor; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = e.paleta.contorno; ctx.stroke();
+      caminhoCirculo(ctx, xr - ws - 40, y + 41, 11);
+      ctx.fillStyle = '#ffffff'; ctx.fill();
+      texto(ctx, e, s, xr - 18, y + 41, 30, { cor: '#ffffff', alinhamento: 'right' });
+    }
     if (liberada && fase.recompensa && fase.recompensa.diamantes) {
       const rep = pr && pr.concluida(id);
       const valor = rep ? Math.round(fase.recompensa.diamantes * (fase.recompensa.repetida ?? p.f.ajustes.progresso.bonusRepetido)) : fase.recompensa.diamantes;
-      this.textoPainel(ctx, rep ? t.faseRecompensaRepetida : t.faseRecompensa, x + w - 190, y + 62, 34, 'right');
-      this.saldo(ctx, valor, x + w - 170, y + 62, 46, 'left');
+      this.textoPainel(ctx, rep ? t.faseRecompensaRepetida : t.faseRecompensa, x + w - 150, y + 94, 28, 'right');
+      this.saldo(ctx, valor, x + w - 135, y + 94, 36, 'left');
     }
   }
 
@@ -453,6 +467,12 @@ export class Telas {
     y += 70;
     this.textoPainel(ctx, t.resultadoSaldo, W / 2 - 40, y, 38, 'right');
     this.saldo(ctx, r.saldo, W / 2 - 10, y, 42, 'left');
+    if (r.dicaGaragem) {
+      // derrota com Poder abaixo do recomendado: "Melhore seu tanque na garagem"
+      this.aviso(ctx, t.dicaGaragemPoder, 690, 40);
+      const d = r.dicaGaragem, cor = p.f.garagem.poder.cores.abaixo;
+      this.textoPainel(ctx, h.texto('resPoder', t.dicaGaragemPoderNumeros, d, d.poder * 1000 + d.recomendado), W / 2, 765, 32, 'center', cor);
+    }
     if (r.novaLiberada) {
       ctx.globalAlpha = k * (0.75 + 0.25 * Math.sin(p.tempo * 5));
       this.aviso(ctx, h.texto('resLib', t.faseNovaLiberada, { nome: p.f.fases[r.novaLiberada].nome }, r.novaLiberada), 742);

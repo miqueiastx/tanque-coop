@@ -19,7 +19,7 @@ import { ApoioAereo } from '../engine/apoio.js';
 import { Minas } from '../engine/minas.js';
 import { Torre } from '../engine/torre.js';
 import { aplicarModificador, multiplicador, temEfeito } from '../engine/modificadores.js';
-import { aplicarMelhorias } from '../engine/melhorias.js';
+import { aplicarMelhorias, poderConjunto, faixaPoder } from '../engine/melhorias.js';
 import { grausParaRad, aleatorioEntre, normalizarAngulo, formatar, limitar } from '../engine/matematica.js';
 import { ControleOndas } from './ondas.js';
 import { controlarInimigo, controlarDroneAutomatico, anguloBalistico } from './ia.js';
@@ -152,6 +152,16 @@ export class Partida {
     if (!ficha || !ficha.garagem) return ini;
     return !pr || pr.possui(id, ficha.garagem.preco) ? id : ini;
   }
+
+  // Poder do conjunto (tanque "id" ou o escolhido + drone), com as melhorias compradas.
+  poder(id) {
+    const f = this.f, pr = this.progresso;
+    id = id || this.tanqueEscolhido();
+    return poderConjunto(f.veiculos[id], pr ? pr.niveis(id) : null, f.suportes[f.partida.drone], pr ? pr.niveis(null) : null, f.garagem.poder);
+  }
+
+  // 'acima' | 'perto' | 'abaixo' do Poder recomendado da fase (sem recomendado: 'acima').
+  faixaPoderFase(fase) { return faixaPoder(this.poder(), fase && fase.poderRecomendado, this.f.garagem.poder); }
 
   // Ficha com as melhorias compradas (uma cópia por combinação de níveis).
   fichaMelhorada(ficha, niveis) {
@@ -1084,11 +1094,15 @@ export class Partida {
       : { recorde: false, novaLiberada: null };
     const proxima = venceu && fase && pr ? pr.proximaFase(fase.id) : null;
     const opcoes = [];
+    // Derrota com Poder abaixo do recomendado: dica da garagem e o atalho vem primeiro.
+    const dicaGaragem = !venceu && !abandonou && fase && fase.poderRecomendado && this.poder() < fase.poderRecomendado
+      ? { poder: this.poder(), recomendado: fase.poderRecomendado } : null;
     if (proxima && pr.liberada(proxima)) opcoes.push('proxima');
-    opcoes.push('denovo', 'garagem', 'menu');
+    if (dicaGaragem) opcoes.push('garagem', 'denovo', 'menu');
+    else opcoes.push('denovo', 'garagem', 'menu');
     this.resultado = {
       venceu, abandonou: !!abandonou, pontos: this.pontos, diamantes: this.diamantesPartida, bonus, bonusRepetido, estrelas,
-      recorde: reg.recorde, novaLiberada: reg.novaLiberada, proxima,
+      recorde: reg.recorde, novaLiberada: reg.novaLiberada, proxima, dicaGaragem,
       saldo: pr ? pr.diamantes : this.diamantesPartida, opcoes, indice: 0, somLiberada: false
     };
   }

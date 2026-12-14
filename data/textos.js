@@ -137,7 +137,12 @@ export default {
   garagemProximo: 'Próximo: {efeito}',
   ajudaGaragem: '◀ ▶: trocar  •  ▲ ▼: escolher  •  A: confirmar  •  B: voltar ao menu',
   ajudaGaragemLista: '◀ ▶: trocar  •  ▲ ▼: escolher  •  A: melhorar  •  B: voltar',
-  tanqueEmUso: 'Tanque: {nome}',
+  tanqueEmUso: 'Tanque: {nome}  •  Poder {poder}',
+  garagemPoder: 'Poder {n}',
+  garagemPoderConjunto: 'Poder com {tanque}: {n}',
+  fasePoderRecomendado: 'Poder recomendado: {n}',
+  dicaGaragemPoder: 'Melhore seu tanque na garagem!',
+  dicaGaragemPoderNumeros: 'Seu Poder: {poder}  •  Recomendado: {recomendado}',
 
   // Tela de ativação dos controles (aparece quando nenhum controle chega ao jogo).
   ativacaoTituloXbox: 'Ative os controles do jogo',

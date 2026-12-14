@@ -64,6 +64,37 @@ export function aplicarMelhorias(ficha, niveis) {
   return r;
 }
 
+// PODER (v0.7.0): pontos que as melhorias compradas somam ao conjunto.
+// Cada melhoria vale (peso x percentual ganho): Blindagem nível 3 (+30%) com peso
+// 0,4 = 12 pontos. Peso: campo "poder" da própria melhoria, senão pesos[id], senão
+// pesoPadrao (data/garagem.js, bloco "poder").
+export function poderMelhorias(ficha, niveis, pesos, pesoPadrao) {
+  const g = ficha && ficha.garagem;
+  if (!g || !g.melhorias || !niveis) return 0;
+  let soma = 0;
+  for (const [id, def] of Object.entries(g.melhorias)) {
+    const n = niveis[id] || 0;
+    if (!n) continue;
+    const peso = def.poder ?? (pesos && pesos[id]) ?? pesoPadrao ?? 0;
+    soma += peso * Math.abs(fatorMelhoria(def, n) - 1) * 100;
+  }
+  return soma;
+}
+
+// Poder do conjunto tanque + drone: poder base do tanque (garagem.poder) + melhorias
+// dos dois. cfg = data/garagem.js, bloco "poder".
+export function poderConjunto(tanque, niveisTanque, drone, niveisDrone, cfg) {
+  const base = (tanque.garagem && tanque.garagem.poder) ?? cfg.base;
+  return Math.round(base + poderMelhorias(tanque, niveisTanque, cfg.pesosTanque, cfg.pesoPadrao)
+    + poderMelhorias(drone, niveisDrone, cfg.pesosDrone, cfg.pesoPadrao));
+}
+
+// Faixa do Poder em relação ao recomendado: 'acima' (verde), 'perto' (amarelo), 'abaixo' (vermelho).
+export function faixaPoder(poder, recomendado, cfg) {
+  if (!recomendado || poder >= recomendado) return 'acima';
+  return poder >= recomendado * cfg.faixaPerto ? 'perto' : 'abaixo';
+}
+
 // Valor de um atributo para as barras da garagem (0 a escala): o valor base da
 // ficha (garagem.atributos) vezes as melhorias ligadas àquele atributo.
 export function atributoComMelhorias(ficha, atributo, niveis) {

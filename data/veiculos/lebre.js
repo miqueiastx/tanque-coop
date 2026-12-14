@@ -64,6 +64,7 @@ export default {
     descricao: 'Leve e veloz: metralhadora dupla, leque de foguetes e nitro. Frágil.',
     preco: 2500,           // v0.7.0: era 800 (bem depois do Jabuti; ~4000 fica para o futuro robô)
     atributos: { vida: 3, ataque: 5, velocidade: 8 },
+    poder: 102,            // Poder sem melhorias (data/garagem.js, bloco "poder")
     melhorias: {
       vida: { nome: 'Blindagem', icone: 'vida', atributo: 'vida', texto: '+{n}% de vida',
         campos: ['vida'], niveis: [1.1, 1.2, 1.3, 1.4, 1.5] },

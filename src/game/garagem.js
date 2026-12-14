@@ -525,6 +525,17 @@ export class Garagem {
     telas.textoPainel(ctx, nome, x + r * 4.8, y + 1, L.habilidade, 'left');
   }
 
+  // "Poder 112" numa pílula escura, alinhada pela direita em (xd, y).
+  pilulaPoder(ctx, p, telas, s, xd, y) {
+    const e = telas.e, L = p.f.garagem.layout, tam = L.poder;
+    ctx.font = fonteCss(e, tam, false);
+    const w = ctx.measureText(s).width + tam * 1.4;
+    caminhoRetanguloArredondado(ctx, xd - w, y - tam * 0.8, w, tam * 1.6, tam * 0.8);
+    ctx.fillStyle = e.ui.painelEscuro; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = e.paleta.contorno; ctx.stroke();
+    texto(ctx, e, s, xd - w / 2, y + 1, tam, { cor: e.ui.textoDestaque });
+  }
+
   // Painel da esquerda: nome, descrição, barras e habilidades do tanque.
   painelTanque(ctx, p, telas, f) {
     const e = telas.e, t = p.f.textos, g = p.f.garagem, L = g.layout, P = painelEsq(L), gb = f.garagem;
@@ -536,6 +547,8 @@ export class Garagem {
     painel(ctx, e, P.x, P.y, P.w, h, {});
     let y = P.y + pad + L.nome * 0.5;
     telas.textoPainel(ctx, gb.nome, x, y, L.nome, 'left');
+    // Poder deste tanque + drone, com as melhorias compradas
+    this.pilulaPoder(ctx, p, telas, formatar(t.garagemPoder, { n: p.poder(f.id) }), P.x + P.w - pad, y);
     y += L.nome * 0.6 + L.descricao * 0.75;
     for (const l of linhas) { telas.textoPainel(ctx, l, x, y, L.descricao, 'left'); y += L.descricao * 1.3; }
     y += 14 - L.descricao * 0.75 + L.linhaBarra * 0.5;
@@ -662,11 +675,17 @@ export class Garagem {
     const pad = 20, x = P.x + pad;
     const linhas = this.quebrar(ctx, e, gb.descricao, L.descricao, P.w - 2 * pad);
     const nomes = Object.keys(fd.habilidades);
-    painel(ctx, e, P.x, P.y, P.w, pad * 2.2 + L.nome * 1.1 + linhas.length * L.descricao * 1.3 + nomes.length * L.linhaHabilidade, {});
+    painel(ctx, e, P.x, P.y, P.w, pad * 2.2 + L.nome * 1.1 + linhas.length * L.descricao * 1.3 + L.poder * 2
+      + nomes.length * L.linhaHabilidade, {});
     let y = P.y + pad + L.nome * 0.5;
     telas.textoPainel(ctx, gb.nome, x, y, L.nome, 'left');
     y += L.nome * 0.6 + L.descricao * 0.75;
     for (const l of linhas) { telas.textoPainel(ctx, l, x, y, L.descricao, 'left'); y += L.descricao * 1.3; }
+    // Poder do conjunto com o tanque em uso (as melhorias do drone valem para todos)
+    const emUso = p.tanqueEscolhido(), nomeUso = p.f.veiculos[emUso].garagem.nome;
+    y += L.poder * 0.7 - L.descricao * 0.3;
+    this.pilulaPoder(ctx, p, telas, formatar(p.f.textos.garagemPoderConjunto, { tanque: nomeUso, n: p.poder(emUso) }), P.x + P.w - pad, y);
+    y += L.poder * 1.3;
     y += L.linhaHabilidade * 0.5 - L.descricao * 0.5;
     for (const nome of nomes) {
       const h2 = fd.habilidades[nome];

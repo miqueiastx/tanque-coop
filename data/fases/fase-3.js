@@ -35,5 +35,8 @@ export default {
     { tipo: 'torre-canhao', x: 410 }
   ],
 
+  // Poder recomendado (v0.7.0): mostrado no mapa em verde (seu Poder alcança),
+  // amarelo (perto) ou vermelho (abaixo). Derrota com Poder abaixo = dica da garagem.
+  poderRecomendado: 135,
   recompensa: { diamantes: 150 }
 };

@@ -50,7 +50,7 @@ export default {
     tituloHabilidades: 21, habilidade: 20, raioIcone: 19, linhaHabilidade: 46,
     status: 22, alturaBotao: 62, linhaBotao: 84,
     tituloMelhorias: 24, linhaMelhoria: 82, nomeMelhoria: 21, efeitoMelhoria: 16, precoMelhoria: 22,
-    saldo: 36, rodape: 22, aviso: 30, cadeado: 44, pontos: 8
+    saldo: 36, rodape: 22, aviso: 30, cadeado: 44, pontos: 8, poder: 20
   },
 
   // Barras de atributo (vida, ataque, velocidade): valores das fichas de 0 a "escala".
@@ -62,6 +62,23 @@ export default {
   // 2950; as 4 de um tanque, 11800. Preços dos tanques: bloco "garagem" de cada ficha
   // (Jabuti 1500, Lebre 2500; faixa de ~4000 reservada para o futuro robô).
   custosPadrao: [150, 300, 500, 800, 1200],
+
+  // PODER do conjunto tanque + drone (v0.7.0): aparece na garagem, na tela de
+  // entrada e no mapa, comparado com o "poderRecomendado" de cada fase (data/fases/).
+  //   Poder = poder base do tanque (campo "poder" do bloco garagem da ficha; sem ele, "base")
+  //         + soma, em cada melhoria comprada, de (peso x percentual ganho).
+  //   Ex.: Blindagem nível 3 = +30% x 0,4 = 12 pontos.
+  // Peso de cada melhoria: campo "poder" na própria melhoria, senão estas listas
+  // (pela chave da melhoria), senão pesoPadrao.
+  // Referência: Tatu sem melhorias = 100; tudo no máximo (tanque + drone) ~ 190.
+  poder: {
+    base: 100,
+    pesosTanque: { vida: 0.4, dano: 0.4, velocidade: 0.3, recarga: 0.5 },
+    pesosDrone: { energia: 0.1, regeneracao: 0.1, escudo: 0.15, conserto: 0.1, dano: 0.15 },
+    pesoPadrao: 0.3,
+    faixaPerto: 0.92,       // de 92% a 100% do recomendado = "perto" (amarelo)
+    cores: { acima: '#3f9a2a', perto: '#c98a10', abaixo: '#c0392b' }   // verde, amarelo, vermelho
+  },
 
   // Sons (ids de data/audio/efeitos.js)
   sons: { comprar: 'garagem_compra', melhorar: 'garagem_melhoria', negado: 'garagem_negado', trocar: 'garagem_troca' },

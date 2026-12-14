@@ -548,6 +548,20 @@ Em `data/garagem.js` ficam ainda: fundo (imagem do hangar), posição da platafo
 `layout` (tamanho de cada texto e a posição/largura dos painéis laterais), `custosPadrao`, sons de
 compra/melhoria e a festa (faíscas, tempo do contador de diamantes).
 
+### Poder e economia (v0.7.0)
+
+- **Poder** do conjunto tanque + drone: `data/garagem.js`, bloco `poder`. Poder = `poder` do bloco
+  `garagem` do tanque (sem ele, `base`) + soma, em cada melhoria comprada, de *peso x percentual ganho*
+  (Blindagem nível 3 = +30% x 0,4 = 12). Pesos em `pesosTanque` / `pesosDrone` (pela chave da
+  melhoria) ou no campo `poder` da própria melhoria.
+- **Poder recomendado** de cada fase: campo `poderRecomendado` da ficha da fase. No mapa ele fica verde
+  (seu Poder alcança), amarelo (a partir de `faixaPerto` do recomendado) ou vermelho. Perdeu com o Poder
+  abaixo do recomendado: a tela de derrota mostra "Melhore seu tanque na garagem" e o botão Garagem vem
+  primeiro.
+- **Preços:** `preco` no bloco `garagem` de cada tanque; níveis das melhorias em `custosPadrao`.
+- **Bônus de vitória:** `recompensa.diamantes` da fase, cheio só na primeira vitória; as repetidas pagam
+  `progresso.bonusRepetido` de `data/ajustes.js` (ou `recompensa.repetida` da fase).
+
 ### Exemplo 14 — Um tanque "Coelho" para a garagem (testado e desfeito)
 
 Testado no navegador: apareceu como 4ª página da garagem, com cadeado e preço 300, foi comprado,
