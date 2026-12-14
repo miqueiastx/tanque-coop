@@ -41,22 +41,33 @@ export class Suporte {
 
   // Mira com o analógico: a mira GIRA em direção para onde ele aponta, com
   // velocidade que cresce com a inclinação (curva de resposta da ficha).
+  // v0.6.1: perto do destino ela desacelera ("aproximacao": graus/s por grau
+  // que falta), então o tremor da mão no analógico mexe pouco a mira; e com um
+  // inimigo dentro do cone da assistência ela gira mais devagar ("freio").
   mirarPara(vx, vy, dt) {
     const m = this.ficha.mira;
     const inc = Math.hypot(vx, vy);
-    if (inc < m.limiarAnalogico) return;
+    this.mexendo = inc >= m.limiarAnalogico;
+    if (!this.mexendo) return;
     const k = Math.min(1, (inc - m.limiarAnalogico) / (1 - m.limiarAnalogico));
-    const vel = grausParaRad(m.velocidadeMaxima) * Math.pow(k, m.expoente);
-    this.anguloAlvo = girarPara(this.anguloAlvo, Math.atan2(vy, vx), vel, dt);
+    const destino = Math.atan2(vy, vx);
+    let vel = grausParaRad(m.velocidadeMaxima) * Math.pow(k, m.expoente);
+    if (m.aproximacao) vel = Math.min(vel, Math.abs(normalizarAngulo(destino - this.anguloAlvo)) * m.aproximacao);
+    const a = m.assistencia;
+    if (a && a.freio && this.noAlvo) vel *= 1 - a.freio;
+    this.anguloAlvo = girarPara(this.anguloAlvo, destino, vel, dt);
   }
 
-  // Assistência de mira: se "anguloAteAlvo" estiver dentro do cone, puxa a mira de leve para ele.
+  // Assistência de mira: se "anguloAteAlvo" estiver dentro do cone, puxa a mira de
+  // leve para ele — só enquanto o jogador mexe no analógico (parado, a mira não anda sozinha).
   assistir(anguloAteAlvo, dt) {
     const a = this.ficha.mira.assistencia;
-    if (!a || !a.forca) return;
+    this.noAlvo = false;
+    if (!a) return;
     const d = normalizarAngulo(anguloAteAlvo - this.anguloAlvo);
     if (Math.abs(d) > grausParaRad(a.cone)) return;
-    this.anguloAlvo += d * Math.min(1, a.forca * dt);
+    this.noAlvo = true;
+    if (a.forca && (this.mexendo || a.puxarParado)) this.anguloAlvo += d * Math.min(1, a.forca * dt);
   }
 
   atualizar(dt) {

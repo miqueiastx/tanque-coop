@@ -565,7 +565,8 @@ export class Partida {
   assistirMiraDrone(dt) {
     const d = this.drone;
     const a = d.ficha.mira.assistencia;
-    if (!a || !a.forca) return;
+    d.noAlvo = false;
+    if (!a || (!a.forca && !a.freio)) return;
     let melhor = Infinity, alvoAng = 0;
     for (let i = 0; i < this.alvos.length; i++) {
       const e = this.alvos[i];
