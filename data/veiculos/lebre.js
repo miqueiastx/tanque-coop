@@ -1,0 +1,130 @@
+// ============================================================================
+// FICHA DE VEÍCULO — "Lebre" (tanque LEVE da garagem)
+// Rápido e frágil: metralhadora dupla, leque de foguetes e nitro. Especial: caças.
+// Referência de desenho: imagens/referencias/tanque-lebre.jpeg (azul e branco
+// com listras, 4 rodas, aerofólio, canos duplos, robô branco de olhos ciano).
+// Campos explicados em data/veiculos/tatu.js; aqui só o que muda.
+// ============================================================================
+export default {
+  id: 'lebre',
+  nome: 'Lebre Veloz',
+  sons: { motor: 'motor_tanque', dano: 'impacto_tanque', destruido: 'explosao_jogador', desvirar: 'desvirar' },
+  vida: 200,
+
+  chassi: { largura: 3.3, altura: 0.85, chanfro: 0.3, densidade: 0.95, atrito: 0.4, amortecimentoGiro: 0.35 },
+  torre: { x: -0.1, y: 0.45, raio: 0.6 },
+  rodas: {
+    raio: 0.4,
+    posicoesX: [-1.2, 0, 1.2],
+    alturaY: -0.56,
+    densidade: 0.9, atrito: 0.95, suspensaoHz: 4.8, amortecimento: 0.7
+  },
+  // ~11,5 m/s (o Tatu: ~9).
+  motor: { velocidade: 29, torque: 30 },
+
+  canhao: {
+    arma: 'metralhadora-dupla',
+    anguloMin: -30, anguloMax: 80, anguloInicial: 12,
+    velocidadeGiro: 85, expoenteGiro: 1.5,
+    linhaMira: null,
+    comprimento: 1.6,
+    espessura: 0.26,
+    multiplicadorDano: 1
+  },
+
+  // Tipo novo (v0.6.0):
+  //   leque: vários foguetes NÃO guiados, espalhados em leque em volta do cano.
+  //          arma, quantidade, abertura (graus do leque inteiro), intervalo
+  //          (s entre um foguete e outro; 0 = todos juntos), dispersao (graus
+  //          de erro extra), recuo, som (ao acionar; cada foguete toca o da arma)
+  //   apoio_aereo com aeronave 'caca', disparo 'rajada' e formacao: dois caças
+  //          passando baixo e atirando no inimigo mais perto à frente.
+  habilidades: {
+    lb: { nome: 'Foguetes', tipo: 'leque', icone: 'leque', recarga: 6, arma: 'foguete-lebre', piscarPronto: true,
+      quantidade: 6, abertura: 32, intervalo: 0.05, dispersao: 3, recuo: 0.5 },
+    rb: { nome: 'Nitro', tipo: 'impulso', recarga: 7,
+      impulsoInicial: 7, duracao: 0.9, aceleracao: 18, multVelocidade: 1.8, velocidadeMaxima: 20,
+      retorno: 0.8, vertical: 0, limiarDirecao: 0.3,
+      giroMaximo: 60, rastro: '#7fd3ff', som: 'nitro_turbina',
+      visual: { coresChama: ['#7fd3ff', '#ffffff', '#3fa0ff'], tamanhoChama: 0.3, linhas: 0.8, corLinhas: '#ffffff', tremor: 0.3, zoom: -0.07 } },
+    especial: {
+      nome: 'Caças', tipo: 'apoio_aereo', icone: 'jatos',
+      carga: 450, pesoTanque: 1, pesoDrone: 1, pesoChefe: 0.06, somPronto: 'especial_pronto',
+      aeronave: 'caca', disparo: 'rajada', formacao: [{ x: -4.5, y: -1.3 }],
+      duracao: 2.6, altura: 5.5, arma: 'tiro-jato', misseis: 30,
+      inicioDisparo: 0.15, fimDisparo: 0.8, anguloSaida: 25, curvaMaxima: 0, dispersao: 3,
+      som: 'jatos_passagem',
+      aparencia: { tamanho: 1.0, opacidade: 0.95, corCorpo: '#3a7fd0', corClaro: '#e8f0f6', corEscuro: '#255a9c',
+        corVidro: '#5ff3ff', corFaixa: '#ffffff', corMetal: '#8d99a6', corHelice: '#dfe8ef' }
+    }
+  },
+
+  garagem: {
+    nome: 'Lebre',
+    descricao: 'Leve e veloz: metralhadora dupla, leque de foguetes e nitro. Frágil.',
+    preco: 800,
+    atributos: { vida: 3, ataque: 5, velocidade: 8 },
+    melhorias: {
+      vida: { nome: 'Blindagem', icone: 'vida', atributo: 'vida', texto: '+{n}% de vida',
+        campos: ['vida'], niveis: [1.1, 1.2, 1.3, 1.4, 1.5] },
+      dano: { nome: 'Munição', icone: 'dano', atributo: 'ataque', texto: '+{n}% de dano',
+        campos: ['canhao.multiplicadorDano'], niveis: [1.08, 1.16, 1.25, 1.35, 1.45] },
+      velocidade: { nome: 'Motor', icone: 'velocidade', atributo: 'velocidade', texto: '+{n}% de velocidade',
+        campos: ['motor.velocidade', 'motor.torque'], niveis: [1.04, 1.08, 1.12, 1.17, 1.22] },
+      recarga: { nome: 'Oficina', icone: 'recarga', texto: '-{n}% de recarga (LB RB Y)',
+        campos: ['habilidades.lb.recarga', 'habilidades.rb.recarga', 'habilidades.especial.carga'],
+        niveis: [0.94, 0.88, 0.82, 0.76, 0.7] }
+    }
+  },
+
+  desvirar: { anguloLimite: 75, tempoConfirmar: 1, tempoSegurar: 1, tempoAutomatico: 5, penalidadeVida: 15, alturaReposicao: 2 },
+  explosaoMorte: { particulas: 36, cores: ['#ffd166', '#ff7b39', '#7a7a7a', '#3d3d3d'], tamanho: 0.38, tremor: 0.6 },
+
+  visual: {
+    estilo: 'amigavel',
+    torre: 'angular',
+    cano: { anel: false, freio: false, duplo: true },   // metralhadora: dois canos finos
+    esteira: 0.15,
+    cores: {
+      casco: '#2f7fd1', cascoClaro: '#5aa2e8', cascoEscuro: '#1f5a9a',
+      cano: '#8d939b', canoClaro: '#b9bec4', canoEscuro: '#5f656c',
+      torre: '#3388dc', torreClaro: '#64aaee', torreEscuro: '#1f5a9a',
+      rodas: '#9aa3ad', rodasMiolo: '#5f6770', pneu: '#3b3733',
+      esteira: '#3f3a36', esteiraElos: '#6e665e',
+      piloto: '#e9edf1', pilotoEscuro: '#9aa3ad', olhos: '#5ff3ff'
+    },
+    detalhes: { paineis: 0, caixas: true, espinhos: 0, ferrugem: 0, rachaduras: 0 },
+    rodagem: {
+      rodas: 4, raioRoda: 0.3, abertura: -0.1,
+      motriz: { raio: 0.32, altura: 0.1, x: 0.05 },
+      guia: { raio: 0.26, altura: 0.14, x: 0 },
+      roletes: [0.4, 0.62], raioRolete: 0.09,
+      corDentro: '#2a3442'
+    },
+    // Aerofólio atrás (desenhado antes do casco) — dois suportes e a asa listrada.
+    formasAtras: [
+      { tipo: 'poligono', cor: '#8d939b', contorno: true, pontos: [-1.3, 0.3, -1.18, 0.3, -1.32, 1.0, -1.44, 1.0] },
+      { tipo: 'poligono', cor: '#8d939b', contorno: true, pontos: [-0.9, 0.3, -0.78, 0.3, -0.92, 0.98, -1.04, 0.98] },
+      { tipo: 'listras', cor: '#2f7fd1', cor2: '#ffffff', x: -1.3, y: 1.06, largura: 1.05, altura: 0.16, passo: 0.14 },
+      { tipo: 'poligono', cor: '#1f5a9a', contorno: true, pontos: [-1.85, 0.94, -1.77, 1.3, -1.67, 1.3, -1.73, 0.98] }
+    ],
+    // Listras brancas diagonais no casco e saias azuis parafusadas.
+    formas: [
+      { tipo: 'retangulo', cor: '#2a74c2', x: -0.95, y: -0.28, largura: 1.0, altura: 0.42, contorno: true },
+      { tipo: 'retangulo', cor: '#2a74c2', x: 0.05, y: -0.28, largura: 1.0, altura: 0.42, contorno: true },
+      { tipo: 'poligono', cor: '#2a74c2', contorno: true, pontos: [0.55, -0.07, 1.35, -0.07, 1.6, -0.28, 1.35, -0.49, 0.55, -0.49] },
+      { tipo: 'poligono', cor: '#ffffff', pontos: [-0.55, 0.4, -0.3, 0.4, -0.62, -0.49, -0.87, -0.49] },
+      { tipo: 'poligono', cor: '#ffffff', pontos: [-0.2, 0.4, -0.08, 0.4, -0.4, -0.49, -0.52, -0.49] },
+      { tipo: 'poligono', cor: '#ffffff', pontos: [1.05, 0.3, 1.3, 0.3, 1.12, -0.49, 0.87, -0.49] },
+      { tipo: 'poligono', cor: '#ffffff', pontos: [1.4, 0.22, 1.52, 0.18, 1.35, -0.4, 1.23, -0.49] },
+      { tipo: 'circulo', cor: '#1f5a9a', x: -1.35, y: -0.13, raio: 0.04, contorno: true },
+      { tipo: 'circulo', cor: '#1f5a9a', x: -0.55, y: -0.13, raio: 0.04, contorno: true },
+      { tipo: 'circulo', cor: '#1f5a9a', x: 0.45, y: -0.13, raio: 0.04, contorno: true },
+      { tipo: 'circulo', cor: '#1f5a9a', x: 1.3, y: -0.13, raio: 0.04, contorno: true }
+    ]
+  },
+  aparencia: {
+    corChassi: '#2f7fd1', corBorda: '#173f6b', corTorre: '#3388dc',
+    corCano: '#5f656c', corRodas: '#c9c2a8', corEsteira: '#2b2b2b', corDetalhe: '#5ff3ff'
+  }
+};

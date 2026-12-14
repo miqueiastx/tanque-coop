@@ -23,7 +23,7 @@ export default {
     elo: 0.16,                // comprimento de cada elo da esteira (metros)
     torreLargura: 2.3,        // largura da torre = raio da torre x isto
     torreAltura: 1.05,        // altura da torre = raio x isto
-    cano: { anel: true, freio: true },   // anel de reforço e freio de boca (ponta larga)
+    cano: { anel: true, freio: true },   // anel de reforço e freio de boca (ponta larga); duplo: true = dois canos finos
     detalhes: {
       rebites: true,          // fileira de rebites no casco e na torre
       paineis: 1,             // placas parafusadas na lateral

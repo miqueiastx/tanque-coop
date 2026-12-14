@@ -514,6 +514,16 @@ class ArteVeiculo {
     const v = this.vis, c = v.cores, esp = v.contorno, L = this.cL, E = this.cE;
     const freio = v.cano.freio ? Math.max(E * 1.7, 0.25) : 0;
     return peca(this.chave + 'cano', { x0: -0.1, y0: -E * 1.2, x1: L + 0.1, y1: E * 1.2 }, (g) => {
+      if (v.cano.duplo) {
+        // Dois canos finos lado a lado (metralhadora dupla), com bocal mais escuro.
+        const e = E * 0.44;
+        for (const dy of [E * 0.36, -E * 0.36]) {
+          sombreado(g, (gg) => retArred(gg, 0, dy - e / 2, L, e, e * 0.4), c.cano, c.canoClaro, c.canoEscuro, dy - e / 2, dy + e / 2, esp, 0.3, 0.3);
+          sombreado(g, (gg) => retArred(gg, L - e * 1.6, dy - e * 0.62, e * 1.6, e * 1.24, e * 0.3), c.canoEscuro, c.cano, c.canoEscuro, dy - e * 0.62, dy + e * 0.62, esp, 0.25, 0.2);
+        }
+        sombreado(g, (gg) => retArred(gg, L * 0.18, -E * 0.75, E * 0.8, E * 1.5, E * 0.25), c.cano, c.canoClaro, c.canoEscuro, -E * 0.75, E * 0.75, esp, 0.3, 0.3);
+        return;
+      }
       const tubo = (gg) => retArred(gg, 0, -E / 2, L - freio * 0.9, E, E * 0.35);
       sombreado(g, tubo, c.cano, c.canoClaro, c.canoEscuro, -E / 2, E / 2, esp, 0.3, 0.3);
       if (v.cano.anel) {
