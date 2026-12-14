@@ -157,4 +157,10 @@ export class Particulas {
   }
 
   limpar() { this.vida.fill(0); this.avida.fill(0); }
+
+  // Cria (e manda para a GPU, desenhando em ctx) as bolinhas destas cores e das
+  // cores fixas da explosão, para não criá-las no meio da ação (ver preaquecer.js).
+  preparar(ctx, cores) {
+    for (const c of ['#fff6c8', '#ffd23f', '#fff3b0', '#6d645d', '#544c47', ...cores]) ctx.drawImage(bola(c), 0, 0, 1, 1);
+  }
 }

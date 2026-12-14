@@ -173,6 +173,15 @@ export class Cenario {
       if (Math.abs(z - 1) < 0.002) ctx.drawImage(c, Math.round(sx), Math.round(sy));
       else ctx.drawImage(c, sx, sy, c.width * z, c.height * z);
     }
+    // Prepara com antecedência (uma por quadro) as imagens que caberiam na visão
+    // mais aberta da câmera, para não criá-las todas quando o zoom abre.
+    const ml = (camera.meiaLarguraMaxima || camera.meiaLargura) + 2;
+    for (let i = 0; i < this.objetos.length; i++) {
+      const o = this.objetos[i];
+      if (o.camada !== camada || o.dir < camera.x - ml || o.esq > camera.x + ml) continue;
+      const chave = o.objeto + '|' + o.esc.toFixed(3) + '|' + (o.espelhar ? 1 : 0);
+      if (!this.imagensObjetos.has(chave)) { this.imagemObjeto(o); break; }
+    }
   }
 
   // ------------------------------------------------------------------ fundo
@@ -311,9 +320,17 @@ export class Cenario {
       if (Math.abs(z - 1) < 0.002) ctx.drawImage(bl.canvas, Math.round(sx), Math.round(sy));
       else ctx.drawImage(bl.canvas, sx, sy, bl.canvas.width * z + 1, bl.canvas.height * z);   // +1 px: sem fresta entre blocos
     }
-    // Prepara com antecedência o próximo bloco na direção em que a câmera vai (um por quadro).
-    if (!this.blocos.has(b1 + 1)) this.bloco(b1 + 1);
-    else if (!this.blocos.has(b0 - 1)) this.bloco(b0 - 1);
+    // Prepara com antecedência (um bloco por quadro, o mais perto primeiro) todo o
+    // chão que caberia na visão mais aberta da câmera (luta de chefe com zoom mínimo).
+    // Antes era só um bloco à frente: quando o zoom abria na chegada do chefe, os
+    // blocos que faltavam eram desenhados todos no mesmo quadro (travada).
+    const ml = (camera.meiaLarguraMaxima || camera.meiaLargura) + 2;
+    const p0 = Math.floor((camera.x - ml) / LARGURA_BLOCO), p1 = Math.floor((camera.x + ml) / LARGURA_BLOCO);
+    const bc = Math.floor(camera.x / LARGURA_BLOCO);
+    for (let d = 1; d <= Math.max(bc - p0, p1 - bc) + 1; d++) {
+      if (bc + d <= p1 + 1 && !this.blocos.has(bc + d)) { this.bloco(bc + d); break; }
+      if (bc - d >= p0 - 1 && !this.blocos.has(bc - d)) { this.bloco(bc - d); break; }
+    }
     camera.aplicar(ctx, k);
   }
 

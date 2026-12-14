@@ -112,6 +112,14 @@ export class Camera {
   pulsar(q) { this.pulso = q; }
 
   get meiaLargura() { return this.W / 2 / this.ppm; }
+  // Meia largura da visão mais aberta possível (menor zoomMinimo/zoom da ficha):
+  // o cenário prepara o chão até aí com antecedência.
+  get meiaLarguraMaxima() {
+    const c = this.cfg;
+    let z = 1;
+    for (const k of ['chefe', 'combate']) if (c[k]) z = Math.min(z, c[k].zoomMinimo ?? c[k].zoom ?? 1);
+    return this.W / 2 / (this.ppmBase * z);
+  }
   get meiaAltura() { return this.H / 2 / this.ppm; }
 
   // Coloca o contexto em coordenadas de mundo (metros, Y para cima).

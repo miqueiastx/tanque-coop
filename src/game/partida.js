@@ -7,6 +7,7 @@ import { criarMundo, criarChao } from '../engine/fisica.js';
 import { gerarTerreno } from '../engine/terreno.js';
 import { Camera } from '../engine/camera.js';
 import { configurarArte } from '../engine/arte-veiculo.js';
+import { preaquecer } from './preaquecer.js';
 import { Cenario } from '../engine/cenario.js';
 import { Particulas, FUMACA, FOGO, FAISCA } from '../engine/particulas.js';
 import { Projeteis } from '../engine/projeteis.js';
@@ -217,6 +218,8 @@ export class Partida {
     this.projeteis.limpar();
     this.camera.posicionar(x, this.tanque.y);
     this.hud.limpar();
+    // Cria agora as peças de tudo o que pode aparecer (sem travadas no meio da luta).
+    this.preaquecimento = preaquecer(this, EQUIPE_INIMIGA);
   }
 
   alturaMaxima(x, meia) {
