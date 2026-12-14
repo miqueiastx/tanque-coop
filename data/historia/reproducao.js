@@ -42,8 +42,10 @@ export default {
     cameraIda: 0.9,       // a câmera desliza até o chefe
     cameraVolta: 0.8,     // e volta para o tanque no fim
     zoom: 1.05,           // zoom da câmera no chefe (1 = normal; maior = mais perto)
-    pose: { inicio: 0.9, duracao: 2.2 },   // canhão erguendo, fumaça e luzes
-    cartao: { inicio: 0.8, tamanho: 120, subtitulo: 44 },
+    // pose: canhão erguendo até "angulo" (graus; a ficha do chefe pode pedir outro:
+    // apresentacao.anguloPose), fumaça do escape (chance por quadro) e o som de entrada
+    pose: { inicio: 0.9, duracao: 2.4, angulo: 45, fumaca: 0.7 },
+    cartao: { inicio: 0.8, tamanho: 120, subtitulo: 44, altura: 0.4 },  // altura = centro do cartão (fração da tela)
     atrasoFala: 1.0,
     travaPular: 0.5       // A só pula depois disto
   }

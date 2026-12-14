@@ -204,6 +204,12 @@ function validarHistoria(f, exigir, faltando) {
       exigir(!q.quem || h.personagens[q.quem], `${oq}: o personagem "${q.quem}" não existe em data/historia/personagens.js`);
     });
   }
+  for (const [id, ch] of Object.entries(f.chefes)) {
+    const ap = ch.apresentacao;
+    if (!ap) continue;
+    exigir(!ap.quem || h.personagens[ap.quem], `chefe "${id}" (data/chefes), apresentacao: o personagem "${ap.quem}" não existe em data/historia/personagens.js`);
+    if (ap.fala && !(arq.falas || {})[ap.fala]) console.warn(`chefe "${id}", apresentacao: a fala "${ap.fala}" não está em data/historia/arquivos.js (rode o script)`);
+  }
   for (const [id, fase] of Object.entries(f.fases || {})) {
     for (const k of ['cenaAntes', 'cenaVitoria']) {
       exigir(!fase[k] || h.cenas[fase[k]], `fase "${id}" (data/fases): ${k} "${fase[k]}" não existe em data/historia`);

@@ -133,6 +133,8 @@ export class Hud {
     if (ESTADOS_MENU.includes(p.estado)) { this.telas.desenhar(ctx, p); this.avisoSom(ctx, p); return; }
     // Pausa e resultado: só o menu por cima do jogo (o HUD da partida sai, para não embolar).
     if (p.estado === 'pausa') { this.menuPausa(ctx, p); this.avisoSom(ctx, p); return; }
+    // Apresentação do chefão: só as faixas, o cartão e a fala (sem o HUD da partida).
+    if (p.estado === 'apresentacao' && p.apres) { p.apres.desenhar(ctx); this.avisoSom(ctx, p); return; }
     if (p.estado === 'fim' || p.estado === 'vitoria') { this.diamantesVoando(ctx, p); this.telas.resultado(ctx, p); this.avisoSom(ctx, p); return; }
     const t = p.tanque, d = p.drone, cam = p.camera, cfg = this.cfg;
 

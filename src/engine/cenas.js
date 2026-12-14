@@ -253,7 +253,8 @@ export class ReprodutorCena {
     const alt = linhas.length * L.tamanho * 1.25 + L.folga * 2 + (p && !comRetrato ? L.tamanhoNome * 1.1 : 0);
     const extra = comRetrato ? L.retrato * 0.4 : 0;   // espaço do retrato que entra na caixa
     const bw = largura + L.folga * 2.4 + extra, bx = W / 2 - bw / 2 + (comRetrato ? L.retrato * 0.3 : 0);
-    const by = H - c.faixas * H - alt - L.acimaDaFaixa;
+    // embaixo (cenas) ou em cima (apresentação do chefe, que fica na parte de baixo da tela)
+    const by = this.legendaNoTopo ? c.faixas * H + L.acimaDaFaixa : H - c.faixas * H - alt - L.acimaDaFaixa;
     ctx.globalAlpha = alfa;
     caminhoRetanguloArredondado(ctx, bx, by, bw, alt, 26);
     ctx.fillStyle = L.fundo;

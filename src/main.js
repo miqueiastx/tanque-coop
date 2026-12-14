@@ -8,7 +8,7 @@ import { validarFichas } from './game/validar.js';
 import { criarAtivacao } from './game/ativacao.js';
 import { criarSons } from './game/sons.js';
 import { criarProgressoJogo } from './game/progresso-jogo.js';
-import { preCarregarCenario } from './engine/imagens.js';
+import { preCarregarCenario, imagem } from './engine/imagens.js';
 import { ESTADOS_MENU } from './game/menus.js';
 
 // Espera a fonte do jogo (data/estilo.js) carregar, no máximo alguns segundos:
@@ -22,6 +22,8 @@ try {
 } catch (e) { /* segue com a fonte reserva */ }
 // Imagens dos cenários começam a baixar já (são pequenas; o jogo não espera).
 for (const id in fichas.cenarios) preCarregarCenario(fichas.cenarios[id]);
+// Retratos da história (pequenos): usados nas cenas e na apresentação dos chefões.
+for (const id in fichas.historia.arquivos.retratos) imagem(fichas.historia.arquivos.retratos[id].arquivo);
 
 const canvas = document.getElementById('jogo');
 const tela = criarTela(canvas, fichas.ajustes);

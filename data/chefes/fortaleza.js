@@ -15,6 +15,15 @@ export default {
   diamantes: 55,
   duracaoDerrota: 2.4,
   sons: { entrada: 'chefe_entrada', estagio: 'chefe_estagio', destruido: 'chefe_derrotado' },
+  // Apresentação quando chega (v0.8.0; tempos em data/historia/reproducao.js):
+  //   fala = arquivo de voz (falas/<nome>.wav pelo script); legenda = texto na tela;
+  //   quem = personagem (data/historia/personagens.js); subtitulo = embaixo do nome;
+  //   anguloPose = até onde o canhão sobe na pose (graus)
+  apresentacao: {
+    fala: 'chefe-fortaleza-vortex', quem: 'vortex',
+    legenda: 'Ninguém passa pela minha Fortaleza! Nem tentem!',
+    subtitulo: 'O bunker que não se mexe', anguloPose: 35
+  },
   // Piscada ao levar dano (v0.5.1: mais curta e leve; o padrão dos veículos é
   // duracao 0.15 s e intensidade 0.45). intensidade = força da tinta vermelha (0 a 1).
   piscarDano: { duracao: 0.06, intensidade: 0.18 },

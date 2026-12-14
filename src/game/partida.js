@@ -29,6 +29,7 @@ import { Menus, ESTADOS_MENU } from './menus.js';
 import { sonsMudos } from './sons.js';
 import { TECLADO } from '../engine/entrada.js';
 import { ReprodutorCena } from '../engine/cenas.js';
+import { ApresentacaoChefe } from '../engine/apresentacao.js';
 
 export const EQUIPE_JOGADOR = 0;
 export const EQUIPE_INIMIGA = 1;
@@ -169,6 +170,38 @@ export class Partida {
     this.estado = 'cena';
   }
 
+  // Apresentação do chefão (src/engine/apresentacao.js): o mundo segue (o chefe cai e
+  // assenta), mas ninguém se mexe nem atira e os projéteis ficam parados no ar.
+  atualizarApresentacao(dt) {
+    const ap = this.apres, ent = this.entrada, segura = (a) => ent.jogador(0).seg[a] || ent.jogador(1).seg[a];
+    ap.atualizar(dt, { segA: segura('confirmar'), segMenu: segura('pausa') });
+    const c = this.chefe;
+    while (ap.eventos.length) {
+      if (ap.eventos.shift() === 'pose' && c) {
+        this.sons.tocar(som(c.ficha, 'entrada'), c.x);
+        this.camera.tremer(this.f.ajustes.camera.tremor.eventos.chegadaChefe);
+      }
+    }
+    // pose: canhão sobe e desce; fumaça forte saindo do escape
+    if (c && c.vivo) {
+      const pose = ap.pose, pa = this.f.historia.reproducao.apresentacao;
+      const ang = grausParaRad(c.ficha.apresentacao && c.ficha.apresentacao.anguloPose !== undefined ? c.ficha.apresentacao.anguloPose : pa.pose.angulo);
+      c.anguloAlvo = c.anguloInicialPose + (ang - c.anguloInicialPose) * pose;
+      const esc = (c.ficha.visual && c.ficha.visual.escape) || { x: 0, y: 2 * c.hh };
+      if (pose > 0.05 && esc && Math.random() < pose * pa.pose.fumaca * dt * 60) {
+        this.particulas.emitir(c.x + esc.x * c.direcao, c.y + esc.y, aleatorioEntre(-1, 1), aleatorioEntre(3, 6),
+          1.2 + Math.random(), 0.35 + Math.random() * 0.4, '#8a8488', -0.5, FUMACA);
+      }
+    }
+    this.simular(dt, false);
+    if (ap.terminou) {
+      if (c) c.anguloAlvo = c.anguloInicialPose;
+      if (this.progresso && c) this.progresso.marcarApresentacao(c.ficha.id);
+      this.apres = null;
+      this.estado = 'jogando';
+    }
+  }
+
   atualizarCena(dt) {
     const ent = this.entrada, segura = (a) => ent.jogador(0).seg[a] || ent.jogador(1).seg[a];
     this.cena.atualizar(dt, { segA: segura('confirmar'), segMenu: segura('pausa') });
@@ -252,6 +285,7 @@ export class Partida {
     this.pontos = 0;
     this.tempoFim = 0;
     this.chefe = null;          // chefão em jogo (vivo ou explodindo)
+    this.apres = null;          // apresentação do chefão em andamento (src/engine/apresentacao.js)
     this.chefeMorrendo = 0;     // segundos restantes da explosão final do chefe
     this.proximaExplosaoChefe = 0;
     this.focoChefe = 0;         // segundos em que a câmera mostra o chefe
@@ -304,6 +338,9 @@ export class Partida {
         break;
       case 'cena':
         this.atualizarCena(dt);
+        break;
+      case 'apresentacao':
+        this.atualizarApresentacao(dt);
         break;
       case 'fim':
       case 'vitoria':
@@ -568,11 +605,13 @@ export class Partida {
     const p = this.f.ajustes.fisica;
     this.atualizarPassagemChefe();
     this.mundo.step(dt, p.iteracoesVelocidade, p.iteracoesPosicao);
-    this.projeteis.atualizar(dt, g, this.terreno, this.veiculos, this.impactar);
-    this.avisos.atualizar(this.tempo, this.aoAparecerAviso);
+    if (!this.apres) {   // apresentação do chefe: tiros e avisos ficam parados
+      this.projeteis.atualizar(dt, g, this.terreno, this.veiculos, this.impactar);
+      this.avisos.atualizar(this.tempo, this.aoAparecerAviso);
+    }
     if (this.minas.lista.length) this.minas.atualizar(dt, this.alvos, this.alturaChao, this.acoesMinas);
     const cA = this.camera, mApoio = this.f.ajustes.apoioAereo.margem;
-    for (let i = this.apoios.length - 1; i >= 0; i--) {
+    for (let i = this.apres ? -1 : this.apoios.length - 1; i >= 0; i--) {
       const a = this.apoios[i];
       a.seguirCamera(cA.x - cA.meiaLargura, cA.x + cA.meiaLargura, cA.y + cA.meiaAltura, mApoio);
       a.atualizar(dt, this.alturaChao, this.acoesHab);
@@ -592,8 +631,15 @@ export class Partida {
       const caber = cam.W / (dist * cam.ppmBase);
       cam.definirZoom(Math.max(cc.zoomMinimo, Math.min(cc.zoom, caber)));
       if (this.focoChefe > 0) this.focoChefe -= dt;
-      const meio = this.focoChefe > 0 ? 0.5 : cc.seguirMeio;
-      cam.seguir(this.focoX + (ch.x - this.focoX) * meio, this.focoY, 0, dt, this.alturaChao, t.vivo ? t : null);
+      if (this.apres) {
+        // apresentação: a câmera desliza até o chefe (kCamera 0 -> 1) e volta no fim
+        const k = this.apres.kCamera, za = this.f.historia.reproducao.apresentacao.zoom;
+        cam.definirZoom(cam.zoomAlvo + (za - cam.zoomAlvo) * k);
+        cam.seguir(this.focoX + (ch.x - this.focoX) * (cc.seguirMeio + (1 - cc.seguirMeio) * k), this.focoY + (ch.y - this.focoY) * k, 0, dt, this.alturaChao, k > 0.2 ? null : (t.vivo ? t : null));
+      } else {
+        const meio = this.focoChefe > 0 ? 0.5 : cc.seguirMeio;
+        cam.seguir(this.focoX + (ch.x - this.focoX) * meio, this.focoY, 0, dt, this.alturaChao, t.vivo ? t : null);
+      }
     } else {
       // Combate comum: puxa o foco para o alvo mais próximo e afasta um pouco se precisar.
       const cb = this.f.ajustes.camera.combate;
@@ -1007,6 +1053,19 @@ export class Partida {
     this.veiculos.push(c);
     this.chefe = c;
     c.ladoJogador = Math.sign(this.tanque.x - c.x) || c.direcao;   // ver atualizarPassagemChefe
+    c.anguloInicialPose = c.anguloAlvo;
+    // Apresentação (Opções: sempre / só a primeira vez de cada chefe). Sem ela, a entrada curta de antes.
+    const modoAp = this.opcaoHistoria('apresentacaoChefe');
+    if (ficha.apresentacao && this.estado === 'jogando' &&
+        (modoAp === 'sempre' || !this.progresso || !this.progresso.apresentacaoVista(id))) {
+      const h = this.f.historia;
+      this.apres = new ApresentacaoChefe(ficha, {
+        arquivos: h.arquivos, personagens: h.personagens, cfg: h.reproducao, textos: this.f.textos,
+        estilo: this.f.estilo, sons: this.sons, legendas: this.opcaoHistoria('legendas'), W: this.tela.W, H: this.tela.H
+      });
+      this.estado = 'apresentacao';
+      return;
+    }
     this.focoChefe = en.tempoCamera;
     this.hud.mensagem(formatar(this.f.textos.chefeChegou, { nome: ficha.nome }), 3);
     this.sons.tocar(som(ficha, 'entrada'), x);

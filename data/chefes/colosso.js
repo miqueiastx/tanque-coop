@@ -17,6 +17,15 @@ export default {
   // Sons (ids de data/audio/efeitos.js)
   //   entrada = quando aparece; estagio = ao mudar de estágio; destruido = explosão final
   sons: { entrada: 'chefe_entrada', estagio: 'chefe_estagio', destruido: 'chefe_derrotado' },
+  // Apresentação quando chega (v0.8.0; tempos em data/historia/reproducao.js):
+  //   fala = arquivo de voz (falas/<nome>.wav pelo script); legenda = texto na tela;
+  //   quem = personagem (data/historia/personagens.js); subtitulo = embaixo do nome;
+  //   anguloPose = até onde o canhão sobe na pose (graus)
+  apresentacao: {
+    fala: 'chefe-colosso-vortex', quem: 'vortex',
+    legenda: 'Conheçam o Colosso, o tanque mais gigante que eu já construí!',
+    subtitulo: 'O tanque gigante', anguloPose: 50
+  },
   // Piscada ao levar dano (v0.5.1: mais curta e leve; o padrão dos veículos é
   // duracao 0.15 s e intensidade 0.45). intensidade = força da tinta vermelha (0 a 1).
   piscarDano: { duracao: 0.06, intensidade: 0.18 },

@@ -15,6 +15,15 @@ export default {
   diamantes: 80,
   duracaoDerrota: 2.6,
   sons: { entrada: 'chefe_entrada', estagio: 'chefe_estagio', destruido: 'chefe_derrotado' },
+  // Apresentação quando chega (v0.8.0; tempos em data/historia/reproducao.js):
+  //   fala = arquivo de voz (falas/<nome>.wav pelo script); legenda = texto na tela;
+  //   quem = personagem (data/historia/personagens.js); subtitulo = embaixo do nome;
+  //   anguloPose = até onde o canhão sobe na pose (graus)
+  apresentacao: {
+    fala: 'chefe-mamute-vortex', quem: 'vortex',
+    legenda: 'No gelo, quem manda é o Mamute! Brrr, que medo... de vocês não!',
+    subtitulo: 'O tanque das presas de gelo', anguloPose: 45
+  },
   // Piscada ao levar dano (v0.5.1: mais curta e leve; o padrão dos veículos é
   // duracao 0.15 s e intensidade 0.45). intensidade = força da tinta vermelha (0 a 1).
   piscarDano: { duracao: 0.06, intensidade: 0.18 },
