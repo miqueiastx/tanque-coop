@@ -7,7 +7,8 @@
 //   bomba_gigante -> projétil em arco alto; aviso no chão antes do impacto
 //   invocar       -> chama inimigos de uma ficha (veículo ou torre), com limite de vivos
 // Movimento (ficha: "movimento"): anda até a distância preferida; com fixo: true
-// fica parado onde caiu (ex.: bunker).
+// fica parado onde caiu (ex.: bunker); com tempoVirar, vira para o tanque se ele
+// ficar pelas costas esse tanto de segundos.
 // Estágios por vida (ficha: "estagios"): multiplicadores e/ou outra lista de ataques.
 //
 // O jogo entrega um objeto "acoes" com o que o chefe pode fazer no mundo:
@@ -98,9 +99,14 @@ export class Chefe extends Veiculo {
   // Aproxima até a distância preferida e mantém. Se travar, dá ré um pouco.
   mover(dt, alvo) {
     const m = this.ficha.movimento;
-    if (m.fixo) { this.acelerar(0); return; }
     const dx = alvo.x - this.x;
     const dist = Math.abs(dx);
+    // Tanque pelas costas por mais de "tempoVirar" segundos: o chefe vira para ele.
+    if (m.tempoVirar !== undefined && dx * this.direcao < 0) {
+      this.costas = (this.costas || 0) + dt;
+      if (this.costas >= m.tempoVirar) { this.virar(); this.costas = 0; }
+    } else this.costas = 0;
+    if (m.fixo) { this.acelerar(0); return; }
     let dir = 0;
     if (dist > m.distanciaPreferida + m.tolerancia) dir = Math.sign(dx);
     else if (dist < m.distanciaPreferida - m.tolerancia && m.recuar) dir = -Math.sign(dx);

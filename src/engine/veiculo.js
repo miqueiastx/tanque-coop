@@ -80,6 +80,21 @@ export class Veiculo {
     this.anguloAlvo = this.anguloCano;
   }
 
+  // Vira o veículo para o outro lado (o casco é simétrico; só o centro de massa da
+  // ficha, se tiver x, troca de lado). Usado pelos chefes para encarar o tanque.
+  virar() {
+    this.direcao = -this.direcao;
+    const c = this.ficha.chassi.centroMassa;
+    if (c && c.x && this.chassi) {
+      const md = { mass: 0, center: new planck.Vec2(0, 0), I: 0 };
+      this.chassi.getMassData(md);
+      const iCentro = md.I - md.mass * (md.center.x * md.center.x + md.center.y * md.center.y);
+      md.center = new planck.Vec2(c.x * this.direcao, c.y);
+      md.I = iCentro + md.mass * (md.center.x * md.center.x + md.center.y * md.center.y);
+      this.chassi.setMassData(md);
+    }
+  }
+
   // Depois de destruir() o veículo não tem mais corpo físico (chassi = null),
   // mas o objeto pode continuar referenciado por um instante (HUD, câmera,
   // efeitos atrasados). Ele vira um objeto INERTE: posição e ângulo ficam

@@ -91,7 +91,10 @@ export default {
   comportamento: { primeiroAtaque: 2.2, pausaEntreAtaques: 1.4 },
   movimento: {
     distanciaPreferida: 21, tolerancia: 3, recuar: true,
-    velocidadeTravado: 0.3, tempoTravado: 2, tempoDestravar: 1
+    velocidadeTravado: 0.3, tempoTravado: 2, tempoDestravar: 1,
+    // Se o tanque ficar pelas costas (passou por cima, foi lançado...) este tanto de
+    // segundos, o chefe vira para ele. Apague para o chefe nunca virar.
+    tempoVirar: 1.5
   },
   entrada: { distancia: 40, alturaQueda: 3, tempoCamera: 1.8 },
 

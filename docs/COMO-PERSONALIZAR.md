@@ -646,6 +646,13 @@ Um chefão é um veículo grande com "cérebro" próprio, descrito **só por fic
 - **`movimento`** — `distanciaPreferida` do tanque, `tolerancia`, `recuar` (dá ré se o tanque chegar perto).
   Se ele tentar andar e ficar parado (`velocidadeTravado` por `tempoTravado` s), dá ré por
   `tempoDestravar` s e tenta de novo: é assim que ele sai de um buraco ou morro.
+  `tempoVirar` (s): se o tanque ficar pelas costas do chefe esse tempo, o chefe vira para ele
+  (sem o campo, nunca vira).
+- **Lado do jogador (regra geral, `data/ajustes.js` → `fisica.passagemChefe`)** — do lado em que o tanque
+  estava quando o chefe chegou, o chefe é uma parede; se o tanque subir em cima dele, é derrubado de volta
+  (`derrubar`, m/s). Se mesmo assim for parar do outro lado, atravessa o chefe para voltar (o contato só
+  volta quando ele está de novo do seu lado, `folga` metros fora do chefe). Assim o chefe nunca prende o
+  tanque contra a borda do mapa.
 - **`entrada`** — `distancia` à frente do tanque onde aparece, `alturaQueda`, `tempoCamera` (segundos em que
   a câmera mostra o chefe; os jogadores continuam no controle — use até 2).
 

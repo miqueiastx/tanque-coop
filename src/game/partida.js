@@ -3,7 +3,7 @@
 // fim/vitória), fase ou modo sem fim em jogo, controle dos dois jogadores,
 // tiros, explosões, pontos, diamantes, ondas e torres.
 // ============================================================================
-import { criarMundo, criarChao } from '../engine/fisica.js';
+import { criarMundo, criarChao, planck } from '../engine/fisica.js';
 import { gerarTerreno } from '../engine/terreno.js';
 import { Camera } from '../engine/camera.js';
 import { configurarArte } from '../engine/arte-veiculo.js';
@@ -184,6 +184,14 @@ export class Partida {
     this.escolherFichas();
     this.mundo = criarMundo(this.mapa.gravidade);
     criarChao(this.mundo, this.terreno, this.mapa.atritoChao);
+    // Passagem pelas costas do chefe (ver atualizarPassagemChefe): desliga o contato
+    // físico entre o tanque e o chefe enquanto ela estiver aberta.
+    this.mundo.on('pre-solve', (contato) => {
+      const c = this.chefe;
+      if (!c || !c.passagem) return;
+      const a = contato.getFixtureA().getBody().getUserData(), b = contato.getFixtureB().getBody().getUserData();
+      if ((a === c && b === this.tanque) || (a === this.tanque && b === c)) contato.setEnabled(false);
+    });
     const x = this.mapa.posicaoInicial;
     const ft = this.fichaTanque;
     this.tanque = new Veiculo(this.mundo, ft, this.f.armas[ft.canhao.arma], x,
@@ -511,6 +519,7 @@ export class Partida {
     d.atualizar(dt);
 
     const p = this.f.ajustes.fisica;
+    this.atualizarPassagemChefe();
     this.mundo.step(dt, p.iteracoesVelocidade, p.iteracoesPosicao);
     this.projeteis.atualizar(dt, g, this.terreno, this.veiculos, this.impactar);
     this.avisos.atualizar(this.tempo, this.aoAparecerAviso);
@@ -902,6 +911,32 @@ export class Partida {
     if (i >= 0) this.veiculos.splice(i, 1);
   }
 
+  // Regra geral dos chefes: do lado em que o tanque estava quando o chefe chegou
+  // ("ladoJogador"), o chefe é uma parede (o tanque não o atravessa). Se o tanque for
+  // parar do outro lado (subiu por cima, foi lançado por uma explosão, investida,
+  // nitro...), o contato físico entre os dois fica desligado até ele voltar para o
+  // seu lado e sair de dentro do chefe: dá sempre para voltar, e o chefe nunca o
+  // prende contra a borda do mapa. Com "tempoVirar" na ficha o chefe ainda vira para
+  // encarar o tanque (ver src/engine/chefe.js), então ficar atrás dele não é esconderijo.
+  atualizarPassagemChefe() {
+    const c = this.chefe, t = this.tanque, cfg = this.f.ajustes.fisica.passagemChefe;
+    if (!c || !cfg) return;
+    if (!c.vivo || !c.chassi || !t.chassi) { c.passagem = false; return; }
+    const dx = t.x - c.x;
+    if (dx * c.ladoJogador < 0) c.passagem = true;                     // do outro lado
+    else if (c.passagem && Math.abs(dx) > c.hw + t.hw + cfg.folga) c.passagem = false;   // de volta e fora
+    // Em cima do chefe (subiu pela frente com investida/nitro ou caiu de um pulo),
+    // ainda do seu lado: o chefe o derruba de volta para esse lado, em vez de deixá-lo
+    // passar por cima para as costas dele.
+    if (!c.passagem && cfg.derrubar && Math.abs(dx) < c.hw + t.hw && t.y > c.y + c.hh) {
+      const v = c.ladoJogador * cfg.derrubar;
+      for (const b of [t.chassi, ...t.rodas]) {
+        const vel = b.getLinearVelocity();
+        if (vel.x * c.ladoJogador < cfg.derrubar) b.setLinearVelocity(new planck.Vec2(v, vel.y));
+      }
+    }
+  }
+
   // ------------------------------------------------------- usado pelas ondas
   inimigosVivos() { return this.inimigos.length + (this.chefeMorrendo > 0 ? 1 : 0); }
 
@@ -918,6 +953,7 @@ export class Partida {
     this.inimigos.push(c);
     this.veiculos.push(c);
     this.chefe = c;
+    c.ladoJogador = Math.sign(this.tanque.x - c.x) || c.direcao;   // ver atualizarPassagemChefe
     this.focoChefe = en.tempoCamera;
     this.hud.mensagem(formatar(this.f.textos.chefeChegou, { nome: ficha.nome }), 3);
     this.sons.tocar(som(ficha, 'entrada'), x);

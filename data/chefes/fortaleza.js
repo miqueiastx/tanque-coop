@@ -100,7 +100,10 @@ export default {
   movimento: {
     fixo: true,               // não anda: fica onde caiu
     distanciaPreferida: 0, tolerancia: 0,
-    velocidadeTravado: 0.3, tempoTravado: 2, tempoDestravar: 1
+    velocidadeTravado: 0.3, tempoTravado: 2, tempoDestravar: 1,
+    // Se o tanque ficar pelas costas (passou por cima, foi lançado...) este tanto de
+    // segundos, o chefe vira para ele. Apague para o chefe nunca virar.
+    tempoVirar: 1.5
   },
   entrada: { distancia: 42, alturaQueda: 3, tempoCamera: 2 },
 

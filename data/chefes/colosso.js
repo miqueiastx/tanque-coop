@@ -103,7 +103,10 @@ export default {
     tolerancia: 3,            // folga antes de andar de novo
     recuar: true,             // se o tanque chegar perto demais, dá ré
     // Se tentar andar e ficar parado (preso num morro), dá ré um pouco e tenta de novo.
-    velocidadeTravado: 0.3, tempoTravado: 2, tempoDestravar: 1
+    velocidadeTravado: 0.3, tempoTravado: 2, tempoDestravar: 1,
+    // Se o tanque ficar pelas costas (passou por cima, foi lançado...) este tanto de
+    // segundos, o chefe vira para ele. Apague para o chefe nunca virar.
+    tempoVirar: 1.5
   },
   entrada: {
     distancia: 40,            // metros à frente do tanque onde aparece

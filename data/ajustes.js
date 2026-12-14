@@ -13,7 +13,15 @@ export default {
     passo: 1 / 60,          // passo fixo da simulação (segundos)
     maxPassosPorQuadro: 4,  // limite para o jogo não "engasgar" depois de um travamento
     iteracoesVelocidade: 8, // precisão do Planck.js (mais = mais preciso e mais pesado)
-    iteracoesPosicao: 3
+    iteracoesPosicao: 3,
+    // Chefes: do lado em que o tanque estava quando o chefe chegou, o chefe é uma
+    // parede; se o tanque for parar do outro lado, ele atravessa o chefe para voltar
+    // (nunca fica preso atrás dele, contra a borda do mapa). O contato volta quando o
+    // tanque está de novo do seu lado e a "folga" (metros) fora do chefe.
+    // Apague o bloco para o chefe ser sólido dos dois lados (como até a v0.7.0).
+    // "derrubar": se o tanque subir em cima do chefe (investida, nitro, pulo) ainda do
+    // seu lado, é empurrado de volta para esse lado a esta velocidade (m/s); 0 = não.
+    passagemChefe: { folga: 1, derrubar: 5 }
   },
 
   camera: {
