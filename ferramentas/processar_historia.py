@@ -5,6 +5,7 @@ em arquivos prontos para o jogo. Reprodutível: rode de novo sempre que trocar
 um arquivo (mesmo nome), sem mexer em código.
 
     python ferramentas/processar_cenario.py historia      (ou: python ferramentas/processar_historia.py)
+    (uma fala só é convertida de novo se o WAV for mais novo que o .m4a; --falas-todas força todas)
 
 Entradas (NÃO vão para o git; veja imagens/LEIAME.md e falas/LEIAME.md):
   imagens/historia/<nome>.jpg|.jpeg|.png    quadros das cenas (abertura-01, vitoria-colosso...)
@@ -226,12 +227,17 @@ def processar_falas():
             continue
         origem = os.path.join(entrada, n)
         destino = os.path.join(saida, base + '.m4a')
+        dur = duracao_wav(origem)
+        falas[base] = {'arquivo': 'assets/falas/%s.m4a' % base, 'duracao': round(dur, 2)}
+        # O codificador do Windows não gera bytes idênticos a cada vez: só converte de novo
+        # se o WAV for mais novo que o .m4a (ou com --falas-todas), para não sujar o git.
+        if os.path.exists(destino) and os.path.getmtime(destino) >= os.path.getmtime(origem) and '--falas-todas' not in sys.argv:
+            print('  fala    %-28s %5.2f s  (já convertida)' % (base, dur))
+            continue
         r = subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script,
                             origem, destino, str(KBPS_FALA)], capture_output=True, text=True)
         if r.returncode != 0 or not os.path.exists(destino):
             sys.exit('Falha ao converter %s:\n%s%s' % (n, r.stdout, r.stderr))
-        dur = duracao_wav(origem)
-        falas[base] = {'arquivo': 'assets/falas/%s.m4a' % base, 'duracao': round(dur, 2)}
         print('  fala    %-28s %5.2f s  %6.1f KB  (WAV %.0f KB)' % (
             base, dur, os.path.getsize(destino) / 1024, os.path.getsize(origem) / 1024))
     return falas

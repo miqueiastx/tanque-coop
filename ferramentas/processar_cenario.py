@@ -750,7 +750,7 @@ def processar_garagem():
 
 
 def main():
-    pedidos = sys.argv[1:] or ['campos'] + list(CENARIOS) + ['garagem', 'historia']
+    pedidos = [a for a in sys.argv[1:] if not a.startswith('--')] or ['campos'] + list(CENARIOS) + ['garagem', 'historia']
     for ident in pedidos:
         if ident == 'historia':
             # Quadros, retratos e falas da história (ferramentas/processar_historia.py)
