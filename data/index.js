@@ -9,6 +9,7 @@
 
 // --- Veículos (tanque do jogador e inimigos) ---
 import tatu from './veiculos/tatu.js';
+import jabuti from './veiculos/jabuti.js';
 import besouro from './veiculos/besouro.js';
 import rinoceronte from './veiculos/rinoceronte.js';
 
@@ -28,6 +29,9 @@ import canhaoColosso from './armas/canhao-colosso.js';
 import bombaColosso from './armas/bomba-colosso.js';
 import missilTatu from './armas/missil-tatu.js';
 import missilHelicoptero from './armas/missil-helicoptero.js';
+import canhaoJabuti from './armas/canhao-jabuti.js';
+import minaJabuti from './armas/mina-jabuti.js';
+import bombaBombardeiro from './armas/bomba-bombardeiro.js';
 import missilBeijaFlor from './armas/missil-beija-flor.js';
 import metralhadoraTorre from './armas/metralhadora-torre.js';
 import canhaoTorre from './armas/canhao-torre.js';
@@ -71,12 +75,12 @@ function porId(lista) {
   return mapa;
 }
 
-export const veiculos = porId([tatu, besouro, rinoceronte]);
+export const veiculos = porId([tatu, jabuti, besouro, rinoceronte]);
 export const chefes = porId([colosso, fortaleza, mamute]);
 export const suportes = porId([beijaFlor]);
 export const armas = porId([canhaoTatu, metralhadoraBeijaFlor, canhaoInimigo, canhaoColosso, bombaColosso,
   missilTatu, missilHelicoptero, missilBeijaFlor, metralhadoraTorre, canhaoTorre,
-  canhaoFortaleza, morteiroFortaleza, canhaoMamute, bombaMamute]);
+  canhaoFortaleza, morteiroFortaleza, canhaoMamute, bombaMamute, canhaoJabuti, minaJabuti, bombaBombardeiro]);
 export const torres = porId([torreMetralhadora, torreCanhao]);
 export const mapas = porId([camposOndulados, canionDourado, picosGelados]);
 export const modos = porId([ondas, semFim]);

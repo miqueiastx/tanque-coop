@@ -8,7 +8,7 @@
 // ============================================================================
 export default {
   // Páginas, na ordem do direcional ◀ ▶. O drone é a última página.
-  tanques: ['tatu'],
+  tanques: ['tatu', 'jabuti'],
   drone: 'beija-flor',
 
   // Fundo: imagem processada por ferramentas/processar_cenario.py (data/cenarios/garagem.js).

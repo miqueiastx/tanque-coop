@@ -16,6 +16,7 @@ import { Chefe } from '../engine/chefe.js';
 import { AvisosSolo } from '../engine/avisos.js';
 import { Habilidades } from '../engine/habilidades.js';
 import { ApoioAereo } from '../engine/apoio.js';
+import { Minas } from '../engine/minas.js';
 import { Torre } from '../engine/torre.js';
 import { aplicarModificador, multiplicador, temEfeito } from '../engine/modificadores.js';
 import { aplicarMelhorias } from '../engine/melhorias.js';
@@ -92,7 +93,16 @@ export class Partida {
       som: (id, x) => this.sons.tocar(id, x),
       rastro: (x, y, vx, vy, cor) => this.particulas.emitir(x, y + aleatorioEntre(-0.3, 0.3),
         vx + aleatorioEntre(-1, 1), vy + aleatorioEntre(-1, 1), 0.35, 0.22, cor, 0),
-      efeitoImpulso: (v, def, dir, k, comecou) => this.efeitoImpulso(v, def, dir, k, comecou)
+      efeitoImpulso: (v, def, dir, k, comecou) => this.efeitoImpulso(v, def, dir, k, comecou),
+      soltarMina: (v, def) => this.soltarMina(v, def),
+      contatoInvestida: (v, def, atingidos) => this.contatoInvestida(v, def, atingidos)
+    };
+    // Minas do jogador no chão (habilidade 'mina').
+    this.minas = new Minas();
+    this.acoesMinas = {
+      explodir: (arma, x, y, mult) => this.explodir(arma, x, y, EQUIPE_JOGADOR, mult),
+      arma: (id) => this.f.armas[id],
+      som: (id, x) => this.sons.tocar(id, x)
     };
 
     this.estado = 'inicio';
@@ -173,6 +183,7 @@ export class Partida {
     this.drone.armaTurbo = this.fichaDrone.armaTurbo ? this.f.armas[this.fichaDrone.armaTurbo] : null;
     this.habTanque = new Habilidades(ft.habilidades);
     this.apoios = [];
+    this.minas.limpar();
     this.torres = [];
     this.alvos.length = 0;
     for (const t of (this.fase && this.fase.torres) || []) this.criarTorre(t.tipo, t.x, false);
@@ -435,6 +446,7 @@ export class Partida {
       this.habTanque.atualizar(dt);
       this.habTanque.atualizarImpulso(t, dt, this.acoesHab, jogando ? j1.mover : 0);
       this.habTanque.atualizarSalva(t, dt, this.acoesHab);
+      this.habTanque.atualizarInvestida(t, dt, this.acoesHab);
       this.continuarRajada(t, dt);
       t.atualizar(dt, this.fichaDrone.iaAutomatica.janelaDano);
       // Desvirar: segurar o botão enche a barra; soltar esvazia aos poucos.
@@ -489,6 +501,7 @@ export class Partida {
     this.mundo.step(dt, p.iteracoesVelocidade, p.iteracoesPosicao);
     this.projeteis.atualizar(dt, g, this.terreno, this.veiculos, this.impactar);
     this.avisos.atualizar(this.tempo, this.aoAparecerAviso);
+    if (this.minas.lista.length) this.minas.atualizar(dt, this.alvos, this.alturaChao, this.acoesMinas);
     for (let i = this.apoios.length - 1; i >= 0; i--) {
       const a = this.apoios[i];
       a.atualizar(dt, this.alturaChao, this.acoesHab);
@@ -721,11 +734,46 @@ export class Partida {
     this.apoios.push(new ApoioAereo(def, c.x - dir * m, c.x + dir * m, v.y));
   }
 
+  // Mina: cai atrás do tanque (distanciaAtras metros depois da traseira), no chão.
+  soltarMina(v, d) {
+    const x = v.x - v.direcao * (v.hw + (d.distanciaAtras || 0));
+    const mult = (v.ficha.canhao.multiplicadorDano || 1) * v.multDano;
+    this.minas.soltar(d, x, this.terreno.alturaEm(x), mult, this.acoesMinas);
+    this.particulas.anel(x, this.terreno.alturaEm(x) + 0.2, 0.8, '#ffd23f');
+  }
+
+  // Investida: inimigo (ou torre) encostado na frente do tanque leva dano e
+  // empurrão, uma vez por investida. Números na ficha da habilidade.
+  contatoInvestida(v, d, atingidos) {
+    const dir = v.direcao;
+    for (let i = 0; i < this.alvos.length; i++) {
+      const e = this.alvos[i];
+      if (!e.vivo || atingidos.includes(e)) continue;
+      const dx = (e.x - v.x) * dir;
+      if (dx < 0 || dx > v.hw + e.hw + (d.alcance || 0.3) || Math.abs(e.y - v.y) > v.hh + e.hh + 1) continue;
+      atingidos.push(e);
+      const mult = (v.ficha.canhao.multiplicadorDano || 1) * v.multDano * multiplicador(v, 'danoCausadoMult');
+      const real = this.estado === 'vitoria' ? 0 : e.receberDano(d.dano * mult);
+      if (real > 0) this.carregarEspecial(d, real, e);
+      e.aplicarImpulso(dir * d.empurrao, d.empurraoVertical || 0);
+      if (d.recuo) v.aplicarImpulso(-dir * d.recuo, 0);
+      const px = v.x + dir * v.hw, py = v.y;
+      this.particulas.anel(px, py, 1.6, '#ffffff');
+      for (let k = 0; k < 14; k++) {
+        this.particulas.emitir(px, py + aleatorioEntre(-0.4, 0.6), dir * aleatorioEntre(2, 8), aleatorioEntre(1, 6),
+          0.3 + Math.random() * 0.3, 0.12, k % 2 ? '#ffd23f' : '#fff3b0', 1, FAISCA);
+      }
+      this.camera.tremer(d.tremor || 0.4);
+      this.sons.tocar(d.somImpacto, px);
+      this.entrada.vibrar(0, 0.8, 180);
+    }
+  }
+
   // Dano causado pelos jogadores enche o especial do tanque (pesos da ficha).
   // Dano em chefão conta "pesoChefe" (a luta do chefe tem muito mais vida para tirar).
   carregarEspecial(arma, real, alvo) {
     const esp = this.habTanque.defs.especial;
-    if (!esp || arma.id === esp.arma) return;   // o próprio especial não recarrega
+    if (!esp || (arma.id && arma.id === esp.arma)) return;   // o próprio especial não recarrega
     // Tiros que ainda estavam no ar (ou o helicóptero) acertando depois da derrota não carregam nada.
     if (!this.tanque.vivo) return;
     const d = this.drone;
@@ -1047,6 +1095,7 @@ export class Partida {
     this.cenario.desenharObjetos(ctx, cam, 'atras');
     cam.aplicar(ctx, this.tela.escala);
     this.cenario.desenharChao(ctx, cam);
+    if (this.minas.lista.length) this.minas.desenhar(ctx, this.tempo, this.f.estilo.paleta.contorno);
     const limite = cam.meiaLargura + 6;
     // Torres primeiro: ficam atrás dos veículos (que passam na frente delas).
     for (let i = 0; i < this.torres.length; i++) {

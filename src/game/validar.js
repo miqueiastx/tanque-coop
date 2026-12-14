@@ -220,8 +220,12 @@ function validarFases(f, exigir, faltando) {
 const CAMPOS_TIPO_HAB = {
   missil_teleguiado: ['arma', 'alcance', 'cone', 'curvaMaxima'],
   impulso: ['duracao', 'aceleracao'],
-  apoio_aereo: ['duracao', 'altura', 'arma', 'misseis', 'inicioDisparo', 'fimDisparo', 'anguloSaida', 'curvaMaxima', 'aparencia']
+  apoio_aereo: ['duracao', 'altura', 'arma', 'misseis', 'inicioDisparo', 'fimDisparo', 'anguloSaida', 'curvaMaxima', 'aparencia'],
+  mina: ['arma', 'armar', 'duracao', 'raioGatilho', 'maximo', 'aparencia'],
+  investida: ['duracao', 'aceleracao', 'dano', 'empurrao'],
+  leque: ['arma', 'quantidade', 'abertura']
 };
+const AERONAVES = ['helicoptero', 'bombardeiro', 'caca'], DISPAROS_APOIO = ['missil', 'bomba', 'rajada'];
 function validarPiscarDano(f, onde, exigir) {
   const pd = f.piscarDano;
   if (pd === undefined) return;
@@ -246,7 +250,20 @@ function validarHabilidades(f, habs, onde, exigir, faltando) {
     }
     if (CAMPOS_TIPO_HAB[h.tipo]) faltando(h, CAMPOS_TIPO_HAB[h.tipo], `${o} (tipo ${h.tipo})`);
     if (h.arma !== undefined) exigir(f.armas[h.arma], `${o}: a arma "${h.arma}" não existe em data/armas`);
-    for (const k of ['som', 'somRotor', 'somSaida']) som(h[k], o);
+    for (const k of ['som', 'somRotor', 'somSaida', 'somArmada', 'somImpacto']) som(h[k], o);
+    if (h.tipo === 'apoio_aereo') {
+      if (h.aeronave !== undefined) exigir(AERONAVES.includes(h.aeronave), `${o}: "aeronave" precisa ser ${AERONAVES.join(', ')}`);
+      if (h.disparo !== undefined) exigir(DISPAROS_APOIO.includes(h.disparo), `${o}: "disparo" precisa ser ${DISPAROS_APOIO.join(', ')}`);
+      if (h.formacao !== undefined) exigir(Array.isArray(h.formacao) && h.formacao.every((q) => typeof q.x === 'number' && typeof q.y === 'number'),
+        `${o}: "formacao" precisa ser uma lista de { x, y } (metros)`);
+    }
+    if (h.tipo === 'mina') {
+      exigir(h.armar >= 0 && h.duracao > h.armar, `${o}: "duracao" (s) precisa ser maior que "armar" (s)`);
+      exigir(Number.isInteger(h.maximo) && h.maximo >= 1, `${o}: "maximo" (minas ativas) precisa ser um número inteiro (1 ou mais)`);
+      if (h.aparencia) faltando(h.aparencia, ['raio', 'cor', 'corBase', 'corLuz'], `${o} (aparencia)`);
+    }
+    if (h.tipo === 'investida') exigir(h.duracao > 0 && h.dano >= 0, `${o}: "duracao" precisa ser maior que 0 e "dano" 0 ou mais`);
+    if (h.tipo === 'leque') exigir(h.abertura >= 0 && h.abertura <= 180, `${o}: "abertura" (graus) precisa ficar entre 0 e 180`);
     if (h.somRotorContinuo) exigir(ef[h.somRotorContinuo] && ef[h.somRotorContinuo].continuo,
       `${o}: "somRotorContinuo" precisa ser um som contínuo (continuo: true) de data/audio/efeitos.js`);
     if (h.quantidade !== undefined) {

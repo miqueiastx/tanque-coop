@@ -417,7 +417,8 @@ export class Hud {
     // Tanque destruído: nenhuma habilidade dele pode ser usada (e o corpo dele já não existe).
     const t = p.tanque;
     const pode = t.vivo && hab.podeUsar(enc) && !(enc === 'especial' && (t.capotado || t.precisaDesvirar));
-    const ativo = (def.tipo === 'impulso' && hab.impulso) || (def.tipo === 'apoio_aereo' && p.apoios.length > 0);
+    const ativo = (def.tipo === 'impulso' && hab.impulso) || (def.tipo === 'investida' && hab.investida) ||
+      (def.tipo === 'apoio_aereo' && p.apoios.length > 0);
     const piscar = enc === 'especial' ? def.piscarPronto !== false : !!def.piscarPronto;
     const esp = piscar && pode && !ativo && !(enc !== 'especial' && hab.salva);
     this.botaoHabilidade(ctx, x, y, r, {

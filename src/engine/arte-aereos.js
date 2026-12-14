@@ -215,3 +215,85 @@ export class ArteHelicoptero {
     ctx.globalAlpha = 1;
   }
 }
+
+// ----------------------------------------------------------------- AVIÕES
+// Bombardeiro (hélices, barriga de bombas) e caça (jato com asa delta), em perfil,
+// na mesma linguagem do helicóptero: corpo claro com faixas, cabine ciano.
+// aparencia: tamanho, opacidade, corCorpo, corClaro, corEscuro, corVidro, corFaixa, corMetal, corHelice
+export class ArteAviao {
+  constructor(def, chave) {
+    this.a = def.aparencia;
+    this.tipo = def.aeronave;
+    this.chave = 'aviao|' + this.tipo + '|' + chave + '|';
+  }
+
+  get pecaCorpo() {
+    const a = this.a, bomb = this.tipo === 'bombardeiro';
+    const caixa = bomb ? { x0: -3.6, y0: -1.0, x1: 3.0, y1: 1.5 } : { x0: -2.9, y0: -0.7, x1: 2.8, y1: 1.2 };
+    return peca(this.chave + 'corpo', caixa, (g) => {
+      const corpo = bomb
+        ? (gg) => { gg.beginPath(); gg.moveTo(2.7, 0.05); gg.quadraticCurveTo(2.6, 0.55, 1.6, 0.6); gg.lineTo(-2.4, 0.38); gg.lineTo(-3.3, 0.3); gg.lineTo(-3.3, 0.05); gg.lineTo(-2.4, -0.2); gg.lineTo(1.6, -0.5); gg.quadraticCurveTo(2.6, -0.45, 2.7, 0.05); gg.closePath(); }
+        : (gg) => { gg.beginPath(); gg.moveTo(2.7, -0.02); gg.quadraticCurveTo(1.6, 0.32, 0.6, 0.36); gg.lineTo(-2.2, 0.3); gg.lineTo(-2.6, 0.14); gg.lineTo(-2.6, -0.16); gg.lineTo(-2.0, -0.25); gg.lineTo(0.6, -0.28); gg.quadraticCurveTo(1.6, -0.24, 2.7, -0.02); gg.closePath(); };
+      // deriva (cauda)
+      const deriva = bomb ? [-2.3, 0.35, -3.1, 1.35, -3.45, 1.35, -3.25, 0.3] : [-1.5, 0.3, -2.45, 1.1, -2.75, 1.1, -2.55, 0.14];
+      sombreado(g, (gg) => { gg.beginPath(); gg.moveTo(deriva[0], deriva[1]); for (let k = 2; k < 8; k += 2) gg.lineTo(deriva[k], deriva[k + 1]); gg.closePath(); },
+        a.corCorpo, a.corClaro, a.corEscuro, 0.3, 1.35, ESP);
+      sombreado(g, corpo, a.corClaro, '#ffffff', a.corCorpo, -0.5, 0.6, ESP);
+      // faixa e barriga
+      g.save(); corpo(g); g.clip();
+      g.fillStyle = a.corCorpo; g.fillRect(-3.4, bomb ? -0.6 : -0.35, 6.2, bomb ? 0.32 : 0.18);
+      g.fillStyle = a.corFaixa; g.fillRect(bomb ? -1.9 : -1.2, -0.1, bomb ? 0.5 : 0.35, 0.8);
+      g.restore();
+      corpo(g); g.lineWidth = ESP; g.strokeStyle = contorno(); g.stroke();
+      // cabine
+      g.beginPath();
+      if (bomb) g.ellipse(1.9, 0.3, 0.55, 0.3, -0.15, 0, Math.PI * 2);
+      else g.ellipse(0.9, 0.36, 0.75, 0.26, -0.05, Math.PI, 0);
+      g.fillStyle = a.corVidro; g.fill(); g.lineWidth = ESP * 0.8; g.strokeStyle = contorno(); g.stroke();
+      g.fillStyle = 'rgba(255,255,255,0.7)';
+      g.beginPath(); g.ellipse(bomb ? 1.8 : 0.75, bomb ? 0.42 : 0.47, 0.16, 0.06, 0, 0, Math.PI * 2); g.fill();
+      if (bomb) {
+        // asa (perfil grosso) com motor e porta de bombas
+        sombreado(g, (gg) => retArred(gg, -0.6, -0.08, 1.9, 0.22, 0.1), a.corCorpo, a.corClaro, a.corEscuro, -0.08, 0.14, ESP);
+        sombreado(g, (gg) => retArred(gg, 0.35, -0.3, 1.0, 0.42, 0.18), a.corMetal, '#c4ccd4', '#5f6a75', -0.3, 0.12, ESP);
+        sombreado(g, (gg) => retArred(gg, -1.1, -0.68, 1.4, 0.24, 0.08), a.corEscuro, a.corCorpo, a.corEscuro, -0.68, -0.44, ESP);
+        for (let k = 0; k < 3; k++) circulo(g, -0.85 + k * 0.45, -0.56, 0.06, a.corMetal, ESP * 0.6);
+      } else {
+        // asa delta e tomada de ar
+        sombreado(g, (gg) => { gg.beginPath(); gg.moveTo(0.4, -0.12); gg.lineTo(-1.6, -0.55); gg.lineTo(-1.9, -0.5); gg.lineTo(-1.3, -0.1); gg.closePath(); },
+          a.corCorpo, a.corClaro, a.corEscuro, -0.55, -0.1, ESP);
+        sombreado(g, (gg) => retArred(gg, -0.3, -0.24, 0.7, 0.2, 0.08), a.corMetal, '#c4ccd4', '#5f6a75', -0.24, -0.04, ESP);
+        circulo(g, -2.6, -0.01, 0.13, a.corMetal, ESP * 0.8);
+      }
+    });
+  }
+
+  desenhar(ctx, h, tempo) {
+    const a = this.a, s = a.tamanho, bomb = this.tipo === 'bombardeiro';
+    ctx.save();
+    ctx.globalAlpha = a.opacidade;
+    ctx.translate(h.x, h.y);
+    ctx.scale(h.direcao * s, s);
+    ctx.rotate(bomb ? 0 : -0.04);
+    desenharPeca(ctx, this.pecaCorpo, 0, 0, 0, null);
+    if (bomb) {
+      // hélice do motor (de lado: um risco que muda de tamanho) + disco borrado
+      const gc = Math.abs(Math.sin(tempo * 47)) * 0.55 + 0.12;
+      ctx.globalAlpha = 0.3 * a.opacidade;
+      ctx.fillStyle = a.corHelice;
+      ctx.beginPath(); ctx.ellipse(1.42, -0.09, 0.08, 0.7, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = a.opacidade;
+      ctx.fillRect(1.38, -0.09 - gc, 0.09, gc * 2);
+      ctx.lineWidth = ESP * 0.7; ctx.strokeStyle = contorno(); ctx.strokeRect(1.38, -0.09 - gc, 0.09, gc * 2);
+    } else {
+      // chama do jato tremendo
+      const L = 0.5 + Math.abs(Math.sin(tempo * 37)) * 0.35;
+      ctx.fillStyle = '#ffb347';
+      ctx.beginPath(); ctx.moveTo(-2.7, 0.1); ctx.lineTo(-2.7 - L, -0.01); ctx.lineTo(-2.7, -0.12); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fff3b0';
+      ctx.beginPath(); ctx.moveTo(-2.7, 0.05); ctx.lineTo(-2.7 - L * 0.55, -0.01); ctx.lineTo(-2.7, -0.07); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+    ctx.globalAlpha = 1;
+  }
+}

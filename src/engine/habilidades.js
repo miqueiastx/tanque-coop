@@ -10,11 +10,12 @@
 //   alvoNoCone(x, y, angulo, cone, alcance), chamarApoio(def, veiculo),
 //   som(id, x), rastro(x, y, vx, vy, cor),
 //   efeitoImpulso(veiculo, def, dir, k, comecou)  (chama, linhas de velocidade, câmera)
+//   soltarMina(veiculo, def), contatoInvestida(veiculo, def, atingidos)  (v0.6.0)
 // E o estado do controle de quem usa: op = { eixoX } (analógico esquerdo, -1..1).
 // ============================================================================
-import { grausParaRad, limitar } from './matematica.js';
+import { grausParaRad, limitar, normalizarAngulo } from './matematica.js';
 
-export const TIPOS_HABILIDADE = ['missil_teleguiado', 'impulso', 'apoio_aereo'];
+export const TIPOS_HABILIDADE = ['missil_teleguiado', 'impulso', 'apoio_aereo', 'mina', 'investida', 'leque'];
 export const ENCAIXES = ['lb', 'rb', 'especial'];
 
 export class Habilidades {
@@ -23,7 +24,8 @@ export class Habilidades {
     this.recargas = { lb: 0, rb: 0 };
     this.carga = 0;          // carga do especial (pontos de dano)
     this.impulso = null;     // impulso em andamento: { def, restante }
-    this.salva = null;       // mísseis ainda por sair: { def, restantes, timer }
+    this.salva = null;       // mísseis/foguetes ainda por sair: { def, restantes, timer, i }
+    this.investida = null;   // investida em andamento: { def, dir, restante, atingidos }
   }
 
   tem(enc) { return !!this.defs[enc]; }
@@ -73,6 +75,14 @@ export class Habilidades {
         break;
       case 'impulso': this.comecarImpulso(v, d, acoes, op); break;
       case 'apoio_aereo': acoes.chamarApoio(d, v); acoes.som(d.som, v.x); break;
+      case 'mina': acoes.soltarMina(v, d); acoes.som(d.som, v.x); break;
+      case 'investida': this.comecarInvestida(v, d, acoes); break;
+      case 'leque':
+        // Foguetes em leque: o primeiro sai já; os outros, um a cada "intervalo".
+        lancarFoguete(v, d, 0, acoes);
+        this.salva = d.quantidade > 1 ? { def: d, restantes: d.quantidade - 1, timer: d.intervalo || 0, i: 1 } : null;
+        if (this.salva && !(d.intervalo > 0)) this.atualizarSalva(v, 0, acoes);
+        break;
     }
     return d;
   }
@@ -84,9 +94,9 @@ export class Habilidades {
     if (!v.vivo || !v.chassi) { this.salva = null; return; }
     sv.timer -= dt;
     while (sv.timer <= 0 && sv.restantes > 0) {
-      lancarMissil(v, sv.def, acoes);
+      if (sv.def.tipo === 'leque') { lancarFoguete(v, sv.def, sv.i++, acoes); sv.timer += sv.def.intervalo || 0; }
+      else { lancarMissil(v, sv.def, acoes); sv.timer += sv.def.intervalo || 0.2; }
       sv.restantes--;
-      sv.timer += sv.def.intervalo || 0.2;
     }
     if (sv.restantes <= 0) this.salva = null;
   }
@@ -140,6 +150,47 @@ export class Habilidades {
   }
 }
 
+// Investida: arrancada curta para a FRENTE do veículo. Durante "duracao" s,
+// empurra ao longo do casco (aceleracao, até velocidadeMaxima) e, a cada passo,
+// pede ao jogo para conferir o contato com inimigos (cada um leva dano e
+// empurrão uma vez só por investida). giroMaximo segura o casco para ele não
+// capotar com a pancada; estabilizar (0 a 1) puxa o casco de volta para o nível.
+Habilidades.prototype.comecarInvestida = function (v, d, acoes) {
+  if (!v.chassi) return;
+  const dir = v.direcao, massa = massaTotal(v);
+  v.aplicarImpulso(dir * (d.impulsoInicial || 0) * massa, 0);
+  this.investida = { def: d, dir, restante: d.duracao, atingidos: [] };
+  acoes.som(d.som, v.x);
+  if (acoes.efeitoImpulso && d.visual) acoes.efeitoImpulso(v, d, dir, 1, true);
+};
+
+Habilidades.prototype.atualizarInvestida = function (v, dt, acoes) {
+  const inv = this.investida;
+  if (!inv) return false;
+  if (!v.vivo || !v.chassi) { this.investida = null; return false; }
+  const d = inv.def, dir = inv.dir, a = v.angulo, ca = Math.cos(a), massa = massaTotal(v);
+  inv.restante -= dt;
+  if (!d.velocidadeMaxima || v.vx * dir < d.velocidadeMaxima) {
+    const sentido = ca >= 0 ? dir : -dir;
+    v.empurrar(ca * sentido * d.aceleracao * massa, Math.sin(a) * sentido * d.aceleracao * massa);
+  }
+  v.acelerar(dir * (d.multVelocidade || 1));
+  acoes.contatoInvestida(v, d, inv.atingidos);
+  if (acoes.efeitoImpulso && d.visual) acoes.efeitoImpulso(v, d, dir, 1, false);
+  segurarGiro(v, d);
+  if (inv.restante <= 0) { this.investida = null; return false; }
+  return true;
+};
+
+// Limita o giro do casco (giroMaximo, graus/s) e o puxa de volta para o nível
+// (estabilizar: 0 = nada, 1 = forte). Usado pela investida.
+function segurarGiro(v, d) {
+  let w = v.chassi.getAngularVelocity();
+  if (d.estabilizar) w -= normalizarAngulo(v.angulo) * d.estabilizar * 4;
+  if (d.giroMaximo !== undefined) { const lim = grausParaRad(d.giroMaximo); w = limitar(w, -lim, lim); }
+  v.chassi.setAngularVelocity(w);
+}
+
 // Massa do casco + rodas (o impulso move o veículo inteiro).
 function massaTotal(v) {
   let m = v.chassi.getMass();
@@ -160,4 +211,18 @@ function lancarMissil(v, d, acoes) {
     alvo, grausParaRad(d.curvaMaxima));
   acoes.som(d.som, v.x);                          // lançamento
   acoes.som(arma.sons && arma.sons.tiro, v.x);    // voo
+}
+
+// Foguete i de um leque: sai da boca do cano, numa direção espalhada em volta
+// do cano (abertura = ângulo total do leque, em graus). Não é teleguiado.
+function lancarFoguete(v, d, i, acoes) {
+  const arma = acoes.arma(d.arma);
+  const p = v.pontaCano({ x: 0, y: 0 });
+  const n = d.quantidade || 1, ab = grausParaRad(d.abertura || 0);
+  const frac = n > 1 ? i / (n - 1) - 0.5 : 0;
+  const ang = v.anguloMundoCano() + frac * ab * (v.direcao === 1 ? 1 : -1) + grausParaRad((Math.random() - 0.5) * (d.dispersao || 0));
+  const mult = (v.ficha.canhao.multiplicadorDano || 1) * v.multDano;
+  acoes.disparar(arma, p.x, p.y, Math.cos(ang) * arma.velocidade, Math.sin(ang) * arma.velocidade, mult, null, 0);
+  acoes.som(arma.sons && arma.sons.tiro, v.x);
+  if (d.recuo) v.aplicarImpulso(-Math.cos(ang) * d.recuo, -Math.sin(ang) * d.recuo);
 }

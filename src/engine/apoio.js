@@ -1,13 +1,18 @@
 // ============================================================================
-// APOIO AÉREO genérico (habilidade 'apoio_aereo'): uma aeronave entra por uma
-// borda da tela, sobrevoa a área à frente do tanque, dispara mísseis guiados
-// contra os inimigos na tela (repartidos entre eles) e sai pela outra borda.
-// Não é corpo físico: não colide, não leva dano. Tudo vem da ficha (def).
+// APOIO AÉREO genérico (habilidade 'apoio_aereo'): aeronaves entram por uma
+// borda da tela, sobrevoam a área à frente do tanque, atacam e saem pela outra.
+// Não é corpo físico: não colide, não leva dano. Tudo vem da ficha (def):
+//   aeronave: 'helicoptero' (padrão) | 'bombardeiro' | 'caca'  (desenho)
+//   disparo:  'missil' (padrão: mísseis guiados repartidos entre os alvos na tela)
+//             'bomba'  (solta bombas que caem, numa fileira ao longo do voo)
+//             'rajada' (tiros retos mirando o alvo mais perto, à frente e embaixo)
+//   formacao: lista de posições extras { x, y } (metros) — ex.: dois caças
+//   misseis:  quantos disparos no total (repartidos entre as aeronaves)
 //
 // acoes: arma(id), disparar(...), alvosNaTela(lista), som(id, x)
 // ============================================================================
 import { grausParaRad } from './matematica.js';
-import { ArteHelicoptero } from './arte-aereos.js';
+import { ArteHelicoptero, ArteAviao } from './arte-aereos.js';
 
 export class ApoioAereo {
   // xEntrada/xSaida: pontos fora da tela; yBase: altura de referência (do tanque).
@@ -23,6 +28,8 @@ export class ApoioAereo {
     this.ativo = true;
     this.alvos = [];
     this.tempoRotor = 0;
+    this.vx = 0;
+    this.formacao = [{ x: 0, y: 0 }, ...(def.formacao || [])];
   }
 
   atualizar(dt, alturaChao, acoes) {
@@ -31,7 +38,9 @@ export class ApoioAereo {
     const k = Math.min(1, this.t / d.duracao);
     // Entra rápido, passa mais devagar pelo meio (onde atira) e sai rápido.
     const suave = k < 0.5 ? 0.5 * Math.pow(k * 2, 0.75) : 1 - 0.5 * Math.pow((1 - k) * 2, 0.75);
+    const xAntes = this.x;
     this.x = this.x0 + (this.x1 - this.x0) * suave;
+    if (dt > 0) this.vx = (this.x - xAntes) / dt;
     const alvoY = Math.max(this.yBase, alturaChao(this.x)) + d.altura;
     this.y += (alvoY - this.y) * Math.min(1, dt * 2);
     // Rotor antigo (som curto repetido a cada intervaloRotor). O rotor contínuo
@@ -47,6 +56,8 @@ export class ApoioAereo {
 
   disparar(acoes) {
     const d = this.def;
+    if (d.disparo === 'bomba') { this.soltarBomba(acoes); return; }
+    if (d.disparo === 'rajada') { this.atirarRajada(acoes); return; }
     const arma = acoes.arma(d.arma);
     acoes.alvosNaTela(this.alvos);
     const alvo = this.alvos.length ? this.alvos[this.disparados % this.alvos.length] : null;
@@ -59,10 +70,51 @@ export class ApoioAereo {
     this.disparados++;
   }
 
-  // Desenho vetorial: cabine arredondada, cauda, rotor girando, esquis.
+  // Posição da aeronave i da formação (a primeira é a líder).
+  posicao(i, saida) {
+    const f = this.formacao[i % this.formacao.length];
+    saida.x = this.x + f.x * this.direcao;
+    saida.y = this.y + f.y;
+    return saida;
+  }
+
+  // Bomba: cai da barriga com a velocidade do avião (não é guiada).
+  soltarBomba(acoes) {
+    const d = this.def, arma = acoes.arma(d.arma), p = this.posicao(this.disparados, this.tmp || (this.tmp = { x: 0, y: 0 }));
+    acoes.disparar(arma, p.x, p.y - 0.7, this.vx * (d.inerciaBomba === undefined ? 1 : d.inerciaBomba), -1, 1, null, 0);
+    acoes.som(arma.sons && arma.sons.tiro, p.x);
+    this.disparados++;
+  }
+
+  // Tiro reto da aeronave da vez, mirando o alvo mais perto à frente e embaixo.
+  atirarRajada(acoes) {
+    const d = this.def, arma = acoes.arma(d.arma), p = this.posicao(this.disparados, this.tmp || (this.tmp = { x: 0, y: 0 }));
+    acoes.alvosNaTela(this.alvos);
+    let alvo = null, melhor = Infinity;
+    for (const e of this.alvos) {
+      const dx = (e.x - p.x) * this.direcao;
+      if (dx < 1 || e.y > p.y) continue;
+      if (dx < melhor) { melhor = dx; alvo = e; }
+    }
+    const disp = grausParaRad((Math.random() - 0.5) * 2 * (d.dispersao || 0));
+    const ang = alvo ? Math.atan2(alvo.y + 0.3 - p.y, alvo.x - p.x) + disp
+      : (this.direcao === 1 ? -grausParaRad(d.anguloSaida) : Math.PI + grausParaRad(d.anguloSaida)) + disp;
+    acoes.disparar(arma, p.x + Math.cos(ang) * 1.2, p.y + Math.sin(ang) * 1.2, Math.cos(ang) * arma.velocidade + this.vx * 0.5,
+      Math.sin(ang) * arma.velocidade, 1, null, 0);
+    acoes.som(arma.sons && arma.sons.tiro, p.x);
+    this.disparados++;
+  }
+
+  // Desenho em partes (src/engine/arte-aereos.js), peças em cache por ficha.
   desenhar(ctx, tempo) {
-    // Desenho em partes (src/engine/arte-aereos.js), peças em cache por ficha.
-    if (!this.arte) this.arte = new ArteHelicoptero(this.def, this.def.nome);
-    this.arte.desenhar(ctx, this, tempo);
+    const d = this.def;
+    if (!this.arte) this.arte = d.aeronave && d.aeronave !== 'helicoptero' ? new ArteAviao(d, d.nome) : new ArteHelicoptero(d, d.nome);
+    if (this.formacao.length === 1) { this.arte.desenhar(ctx, this, tempo); return; }
+    const p = this.pos || (this.pos = { x: 0, y: 0, direcao: 1 });
+    for (let i = this.formacao.length - 1; i >= 0; i--) {
+      this.posicao(i, p);
+      p.direcao = this.direcao;
+      this.arte.desenhar(ctx, p, tempo + i * 0.37);
+    }
   }
 }
