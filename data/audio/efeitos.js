@@ -427,5 +427,133 @@ export default {
     camadas: [
       { tipo: 'onda', onda: 'square', freq: 660, freqFinal: 990, volume: 0.4, ataque: 0.002, duracao: 0.1, filtro: { tipo: 'lowpass', freq: 3000 } }
     ]
+  },
+
+  // ---------------------------------------------------------------- tanques novos (v0.6.0)
+  canhao_jabuti: {           // canhão pesado do Jabuti: estouro mais grave e longo que o do Tatu
+    volume: 0.95, prioridade: 3, intervaloMinimo: 0.08, maxSimultaneos: 2,
+    variacao: { tom: 1, volume: 0.06 },
+    camadas: [
+      { tipo: 'ruido', volume: 1, ataque: 0.002, duracao: 0.5, filtro: { tipo: 'lowpass', freq: 1900, freqFinal: 160, q: 0.9 } },
+      { tipo: 'onda', onda: 'sine', freq: 95, freqFinal: 32, volume: 1, ataque: 0.002, duracao: 0.45 },
+      { tipo: 'onda', onda: 'square', freq: 600, freqFinal: 180, volume: 0.15, ataque: 0.001, duracao: 0.06 }
+    ]
+  },
+  metralhadora_dupla: {      // metralhadora dupla da Lebre: estalo curto (toca um tiro sim, um não)
+    volume: 0.32, prioridade: 1, intervaloMinimo: 0.15, maxSimultaneos: 2,
+    variacao: { tom: 1.5, volume: 0.2 },
+    camadas: [
+      { tipo: 'onda', onda: 'square', freq: 760, freqFinal: 300, volume: 0.45, ataque: 0.001, duracao: 0.06, filtro: { tipo: 'lowpass', freq: 2600 } },
+      { tipo: 'ruido', volume: 0.7, ataque: 0.001, duracao: 0.05, filtro: { tipo: 'bandpass', freq: 1800, q: 0.8 } }
+    ]
+  },
+  mina_soltar: {             // mina caindo atrás do Jabuti: "clonc" metálico
+    volume: 0.6, prioridade: 2, intervaloMinimo: 0.1,
+    camadas: [
+      { tipo: 'onda', onda: 'triangle', freq: 320, freqFinal: 180, volume: 0.7, ataque: 0.001, duracao: 0.14 },
+      { tipo: 'ruido', volume: 0.4, ataque: 0.001, duracao: 0.06, filtro: { tipo: 'bandpass', freq: 2400, q: 3 } }
+    ]
+  },
+  mina_armada: {             // mina armada: bipe agudo duplo
+    volume: 0.35, prioridade: 1, intervaloMinimo: 0.1,
+    camadas: [
+      { tipo: 'onda', onda: 'square', freq: 1760, volume: 0.35, ataque: 0.001, duracao: 0.05, filtro: { tipo: 'lowpass', freq: 4000 } },
+      { tipo: 'onda', onda: 'square', freq: 1760, volume: 0.35, atraso: 0.09, ataque: 0.001, duracao: 0.05, filtro: { tipo: 'lowpass', freq: 4000 } }
+    ]
+  },
+  mina_explosao: {           // mina explodindo: baque seco com terra
+    volume: 0.9, prioridade: 3, intervaloMinimo: 0.06, maxSimultaneos: 3,
+    variacao: { tom: 1.5, volume: 0.1 },
+    camadas: [
+      { tipo: 'ruido', volume: 1, ataque: 0.002, duracao: 0.6, filtro: { tipo: 'lowpass', freq: 1500, freqFinal: 120, q: 1 } },
+      { tipo: 'onda', onda: 'sine', freq: 85, freqFinal: 30, volume: 1, ataque: 0.002, duracao: 0.5 }
+    ]
+  },
+  investida: {               // investida do Jabuti: ronco de motor subindo + sopro
+    volume: 0.75, prioridade: 3, intervaloMinimo: 0.2,
+    camadas: [
+      { tipo: 'onda', onda: 'sawtooth', freq: 70, freqFinal: 160, volume: 0.6, ataque: 0.02, duracao: 0.45, filtro: { tipo: 'lowpass', freq: 600 } },
+      { tipo: 'ruido', volume: 0.6, ataque: 0.05, duracao: 0.4, filtro: { tipo: 'bandpass', freq: 700, freqFinal: 1600, q: 0.8 } }
+    ]
+  },
+  investida_impacto: {       // investida batendo num inimigo: pancada metálica
+    volume: 0.85, prioridade: 3, intervaloMinimo: 0.08,
+    camadas: [
+      { tipo: 'ruido', volume: 0.9, ataque: 0.001, duracao: 0.25, filtro: { tipo: 'lowpass', freq: 3000, freqFinal: 400 } },
+      { tipo: 'onda', onda: 'triangle', freq: 210, freqFinal: 120, volume: 0.8, ataque: 0.001, duracao: 0.3 },
+      { tipo: 'onda', onda: 'square', freq: 1300, freqFinal: 900, volume: 0.12, ataque: 0.001, duracao: 0.12 }
+    ]
+  },
+  foguetes_leque: {          // leque de foguetes da Lebre: chiado rasgado subindo
+    volume: 0.6, prioridade: 2, intervaloMinimo: 0.05, maxSimultaneos: 3,
+    variacao: { tom: 2, volume: 0.15 },
+    camadas: [
+      { tipo: 'ruido', volume: 0.8, ataque: 0.004, duracao: 0.22, filtro: { tipo: 'bandpass', freq: 1500, freqFinal: 4200, q: 1.2 } },
+      { tipo: 'onda', onda: 'square', freq: 500, freqFinal: 900, volume: 0.12, ataque: 0.002, duracao: 0.08 }
+    ]
+  },
+  bombardeiro_chegada: {     // bombardeiro chegando: hélices graves pulsando
+    volume: 0.7, prioridade: 2, intervaloMinimo: 1,
+    camadas: [
+      { tipo: 'onda', onda: 'sawtooth', freq: 55, freqFinal: 62, volume: 0.6, ataque: 0.4, duracao: 1.6, filtro: { tipo: 'lowpass', freq: 380 } },
+      { tipo: 'ruido', volume: 0.4, ataque: 0.5, duracao: 1.4, filtro: { tipo: 'bandpass', freq: 300, q: 1.5 } }
+    ]
+  },
+  bomba_aviao: {             // bomba do bombardeiro caindo: assobio curto descendo
+    volume: 0.35, prioridade: 1, intervaloMinimo: 0.12, maxSimultaneos: 2,
+    camadas: [
+      { tipo: 'onda', onda: 'sine', freq: 1500, freqFinal: 600, volume: 0.5, ataque: 0.05, duracao: 0.6 }
+    ]
+  },
+  jatos_passagem: {          // dois caças em voo rasante: rugido de turbina que passa
+    volume: 0.8, prioridade: 2, intervaloMinimo: 1,
+    camadas: [
+      { tipo: 'ruido', volume: 1, ataque: 0.5, duracao: 1.3, filtro: { tipo: 'bandpass', freq: 900, freqFinal: 350, q: 0.7 } },
+      { tipo: 'onda', onda: 'sawtooth', freq: 420, freqFinal: 160, volume: 0.25, ataque: 0.5, duracao: 1.2, filtro: { tipo: 'lowpass', freq: 1200 } }
+    ]
+  },
+  tiro_jato: {               // canhão dos caças: estalos rápidos
+    volume: 0.3, prioridade: 1, intervaloMinimo: 0.12, maxSimultaneos: 2,
+    variacao: { tom: 2, volume: 0.2 },
+    camadas: [
+      { tipo: 'ruido', volume: 0.8, ataque: 0.001, duracao: 0.04, filtro: { tipo: 'highpass', freq: 1800 } },
+      { tipo: 'onda', onda: 'square', freq: 520, freqFinal: 260, volume: 0.25, ataque: 0.001, duracao: 0.04 }
+    ]
+  },
+
+  // ---------------------------------------------------------------- garagem (v0.6.0)
+  garagem_compra: {          // tanque comprado: catraca + "plim-plim" de caixa registradora
+    volume: 0.7, prioridade: 3, intervaloMinimo: 0.3,
+    camadas: [
+      { tipo: 'ruido', volume: 0.5, ataque: 0.001, duracao: 0.05, filtro: { tipo: 'bandpass', freq: 3000, q: 4 } },
+      { tipo: 'ruido', volume: 0.5, atraso: 0.06, ataque: 0.001, duracao: 0.05, filtro: { tipo: 'bandpass', freq: 3000, q: 4 } },
+      { tipo: 'onda', onda: 'triangle', freq: 1319, volume: 0.6, atraso: 0.14, ataque: 0.002, duracao: 0.35 },
+      { tipo: 'onda', onda: 'triangle', freq: 1760, volume: 0.6, atraso: 0.24, ataque: 0.002, duracao: 0.5 },
+      { tipo: 'onda', onda: 'sine', freq: 2637, volume: 0.25, atraso: 0.24, ataque: 0.002, duracao: 0.6 }
+    ]
+  },
+  garagem_melhoria: {        // melhoria: três apertos de chave inglesa + nota subindo
+    volume: 0.65, prioridade: 3, intervaloMinimo: 0.2,
+    camadas: [
+      { tipo: 'ruido', volume: 0.6, ataque: 0.001, duracao: 0.04, filtro: { tipo: 'bandpass', freq: 2200, q: 5 } },
+      { tipo: 'ruido', volume: 0.6, atraso: 0.09, ataque: 0.001, duracao: 0.04, filtro: { tipo: 'bandpass', freq: 2400, q: 5 } },
+      { tipo: 'ruido', volume: 0.6, atraso: 0.18, ataque: 0.001, duracao: 0.04, filtro: { tipo: 'bandpass', freq: 2600, q: 5 } },
+      { tipo: 'ruido', volume: 0.25, atraso: 0.25, ataque: 0.01, duracao: 0.35, filtro: { tipo: 'highpass', freq: 4000 } },
+      { tipo: 'onda', onda: 'square', freq: 660, freqFinal: 1320, volume: 0.3, atraso: 0.28, ataque: 0.002, duracao: 0.18, filtro: { tipo: 'lowpass', freq: 3000 } }
+    ]
+  },
+  garagem_negado: {          // sem diamantes suficientes: dois "bom" graves
+    volume: 0.5, prioridade: 3, intervaloMinimo: 0.2,
+    camadas: [
+      { tipo: 'onda', onda: 'square', freq: 220, volume: 0.4, ataque: 0.002, duracao: 0.1, filtro: { tipo: 'lowpass', freq: 1200 } },
+      { tipo: 'onda', onda: 'square', freq: 165, volume: 0.4, atraso: 0.12, ataque: 0.002, duracao: 0.16, filtro: { tipo: 'lowpass', freq: 1200 } }
+    ]
+  },
+  garagem_troca: {           // plataforma girando ao trocar de tanque: sopro + clique
+    volume: 0.45, prioridade: 2, intervaloMinimo: 0.08,
+    camadas: [
+      { tipo: 'ruido', volume: 0.5, ataque: 0.03, duracao: 0.25, filtro: { tipo: 'bandpass', freq: 600, freqFinal: 1400, q: 1 } },
+      { tipo: 'onda', onda: 'square', freq: 990, volume: 0.25, atraso: 0.22, ataque: 0.001, duracao: 0.03, filtro: { tipo: 'lowpass', freq: 2500 } }
+    ]
   }
 };

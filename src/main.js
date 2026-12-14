@@ -42,7 +42,7 @@ if (erros.length) {
 } else {
   const entrada = criarEntrada({ ...fichas.controles, vibracaoAtiva: fichas.ajustes.vibracao });
   // Progresso salvo (fases, diamantes, dicas e volumes). Sem localStorage, o jogo segue sem salvar.
-  const progresso = criarProgressoJogo(fichas.ordemFases || []);
+  const progresso = criarProgressoJogo(fichas.ordemFases || [], { tanqueInicial: fichas.partida.tanque });
   const sons = criarSons(fichas.audio, { volumes: progresso.volumes });
   const partida = new Partida(fichas, tela, entrada, sons, progresso);
   const botao = document.getElementById('telaCheia');

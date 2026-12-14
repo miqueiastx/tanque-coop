@@ -95,12 +95,16 @@ export { default as visuais } from './visuais.js';
 import cenarioCampos from './cenarios/campos.js';
 import cenarioCanion from './cenarios/canion.js';
 import cenarioNeve from './cenarios/neve.js';
-export const cenarios = porId([cenarioCampos, cenarioCanion, cenarioNeve]);
+import cenarioGaragem from './cenarios/garagem.js';
+export const cenarios = porId([cenarioCampos, cenarioCanion, cenarioNeve, cenarioGaragem]);
+// Garagem (compra de tanques e melhorias): páginas, fundo, preços padrão
+export { default as garagem } from './garagem.js';
 // Tela "Escolha a fase": posições dos marcadores e ilustração
 export { default as mapaFases } from './mapa-fases.js';
 
 export const partida = {
-  tanque: 'tatu',            // ficha de data/veiculos/ do Jogador 1
+  tanque: 'tatu',            // tanque INICIAL do Jogador 1 (já vem com o jogo; os outros
+                             // são comprados na garagem, e o escolhido fica no progresso salvo)
   drone: 'beija-flor',       // ficha de data/suportes/ do Jogador 2
   // Menu principal > "Modo sem fim": mapa (data/mapas/) e modo (data/modos/)
   semFim: { mapa: 'campos-ondulados', modo: 'sem-fim', musica: 'campos' }

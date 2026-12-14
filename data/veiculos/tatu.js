@@ -1,9 +1,10 @@
 // ============================================================================
-// FICHA DE VEÍCULO — "Tatu Blindado" (tanque do Jogador 1)
+// FICHA DE VEÍCULO — "Tatu Blindado" (tanque inicial do Jogador 1)
 // ----------------------------------------------------------------------------
 // Unidades: distâncias em METROS, tempos em SEGUNDOS, ângulos em GRAUS.
 // O motor do jogo lê esta ficha e monta o tanque sozinho. Para criar outro
-// tanque, copie este arquivo, mude o "id" e registre-o em data/index.js.
+// tanque, copie este arquivo, mude o "id" e registre-o em data/index.js
+// (e em data/garagem.js, lista "tanques", para ele aparecer na garagem).
 // ============================================================================
 export default {
   // Identificador único (minúsculas, sem espaços). Outras fichas usam este nome.
@@ -151,6 +152,33 @@ export default {
       // corpo azul-claro/branco, cabine ciano, rotores com marcas de giro, esquis.
       aparencia: { tamanho: 1.1, opacidade: 0.92, corCorpo: '#7fb3dd', corClaro: '#e8f0f6',
         corEscuro: '#4f86b5', corVidro: '#5ff3ff', corFaixa: '#f2a33b', corRotor: '#dfe8ef', corMetal: '#8d99a6' }
+    }
+  },
+
+  // GARAGEM (v0.6.0): como o tanque aparece na loja e o que dá para melhorar.
+  //   nome/descricao: textos da tela; preco: diamantes (0 = já vem com o jogo).
+  //   atributos: barras de 0 a 10 (data/garagem.js, escalaAtributos) — só aparência;
+  //              as melhorias ligadas a um atributo aumentam a barra junto.
+  //   melhorias: cada uma multiplica os "campos" da ficha (caminho com pontos)
+  //              pelo valor do nível: niveis[0] = nível 1 ... niveis[4] = nível 5.
+  //              texto: efeito mostrado ({n} = percentual); icone: desenho do HUD
+  //              (vida, dano, velocidade, recarga, energia, escudo, chave);
+  //              custos (opcional): preços próprios; sem ele, vale custosPadrao de data/garagem.js.
+  garagem: {
+    nome: 'Tatu',
+    descricao: 'Equilibrado: canhão firme, mísseis teleguiados e nitro.',
+    preco: 0,
+    atributos: { vida: 4.5, ataque: 4.5, velocidade: 5 },
+    melhorias: {
+      vida: { nome: 'Blindagem', icone: 'vida', atributo: 'vida', texto: '+{n}% de vida',
+        campos: ['vida'], niveis: [1.1, 1.2, 1.3, 1.4, 1.5] },
+      dano: { nome: 'Munição', icone: 'dano', atributo: 'ataque', texto: '+{n}% de dano',
+        campos: ['canhao.multiplicadorDano'], niveis: [1.08, 1.16, 1.25, 1.35, 1.45] },
+      velocidade: { nome: 'Motor', icone: 'velocidade', atributo: 'velocidade', texto: '+{n}% de velocidade',
+        campos: ['motor.velocidade', 'motor.torque'], niveis: [1.04, 1.08, 1.12, 1.17, 1.22] },
+      recarga: { nome: 'Oficina', icone: 'recarga', texto: '-{n}% de recarga (LB RB Y)',
+        campos: ['habilidades.lb.recarga', 'habilidades.rb.recarga', 'habilidades.especial.carga'],
+        niveis: [0.94, 0.88, 0.82, 0.76, 0.7] }
     }
   },
 

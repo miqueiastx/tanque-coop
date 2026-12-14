@@ -113,9 +113,13 @@ export default {
       linhaEntreOndas: 0.5, linhaEntreOndasChefe: 0.6, tamanhoEntreOndas: 80 },
     // Energia e habilidades A/B/X do drone ficam só no canto superior direito (painel do Jogador 2).
     // Ícone desenhado no selo de cada botão de habilidade (pelo tipo da habilidade
-    // do tanque ou pelo nome da do drone). Ícones: foguete, chama, helice, escudo, chave, raio.
+    // do tanque ou pelo nome da do drone). Uma habilidade pode escolher outro com
+    // "icone" na ficha (ex.: o especial do Jabuti usa 'bombardeiro').
+    // Ícones (src/game/icones.js): foguete, chama, helice, escudo, chave, raio, mina,
+    // investida, leque, bombardeiro, jatos, vida, dano, velocidade, recarga, energia.
     icones: {
       missil_teleguiado: 'foguete', impulso: 'chama', apoio_aereo: 'helice',
+      mina: 'mina', investida: 'investida', leque: 'leque',
       escudo: 'escudo', conserto: 'chave', turbo: 'raio'
     },
     // Cores do HUD (seguem a paleta de data/estilo.js)

@@ -3,6 +3,7 @@
 import { formatar } from '../engine/matematica.js';
 import { fonteCss, texto, painel, botao, forma, caminhoCirculo, caminhoRetanguloArredondado, barra as barraEstilo } from '../engine/desenho.js';
 import { Telas } from './telas.js';
+import { desenharIcone } from './icones.js';
 import { ESTADOS_MENU } from './menus.js';
 
 // Opções do menu de pausa, na ordem em que aparecem.
@@ -380,7 +381,7 @@ export class Hud {
       ctx.fill();
     }
     this.escrever(ctx, o.rotulo, x, y + 2, Math.round(r * (o.rotulo.length > 1 ? 0.78 : 1.05)), 'center', o.pode ? '#ffffff' : '#d9cbb3');
-    const ic = o.icone && this.cfg.icones[o.icone];
+    const ic = o.icone;
     if (ic) {
       const bx = x + r * 0.74, by = y + r * 0.7, br = r * 0.4;
       caminhoCirculo(ctx, bx, by, br);
@@ -391,39 +392,8 @@ export class Hud {
     if (o.nome) this.escrever(ctx, o.nome, x, y + r + 32, 30, 'center');
   }
 
-  // Ícones simples, desenhados por código (cor do contorno do estilo).
-  icone(ctx, nome, x, y, s) {
-    const c = this.estilo.paleta.contorno;
-    ctx.fillStyle = c; ctx.strokeStyle = c; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    ctx.beginPath();
-    if (nome === 'foguete') {
-      ctx.save(); ctx.translate(x, y); ctx.rotate(-Math.PI / 4);
-      ctx.moveTo(s, 0); ctx.lineTo(s * 0.3, -s * 0.38); ctx.lineTo(-s * 0.6, -s * 0.38); ctx.lineTo(-s, -s * 0.7);
-      ctx.lineTo(-s * 0.85, 0); ctx.lineTo(-s, s * 0.7); ctx.lineTo(-s * 0.6, s * 0.38); ctx.lineTo(s * 0.3, s * 0.38);
-      ctx.closePath(); ctx.fill(); ctx.restore();
-    } else if (nome === 'chama') {
-      ctx.moveTo(x, y - s); ctx.quadraticCurveTo(x + s * 1.1, y - s * 0.1, x + s * 0.55, y + s * 0.8);
-      ctx.quadraticCurveTo(x, y + s * 1.1, x - s * 0.55, y + s * 0.8);
-      ctx.quadraticCurveTo(x - s * 1.0, y, x - s * 0.2, y - s * 0.3);
-      ctx.quadraticCurveTo(x - s * 0.1, y - s * 0.6, x, y - s); ctx.fill();
-    } else if (nome === 'helice') {
-      ctx.lineWidth = s * 0.32;
-      ctx.moveTo(x - s, y - s * 0.45); ctx.lineTo(x + s, y - s * 0.45);
-      ctx.moveTo(x, y - s * 0.45); ctx.lineTo(x, y); ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(x, y + s * 0.35, s * 0.62, s * 0.45, 0, 0, Math.PI * 2); ctx.fill();
-    } else if (nome === 'escudo') {
-      ctx.moveTo(x, y - s); ctx.lineTo(x + s * 0.85, y - s * 0.6); ctx.quadraticCurveTo(x + s * 0.8, y + s * 0.6, x, y + s);
-      ctx.quadraticCurveTo(x - s * 0.8, y + s * 0.6, x - s * 0.85, y - s * 0.6); ctx.closePath(); ctx.fill();
-    } else if (nome === 'chave') {
-      ctx.lineWidth = s * 0.38;
-      ctx.moveTo(x - s * 0.55, y + s * 0.55); ctx.lineTo(x + s * 0.3, y - s * 0.3); ctx.stroke();
-      ctx.beginPath(); ctx.arc(x + s * 0.45, y - s * 0.45, s * 0.48, Math.PI * 0.95, Math.PI * 2.55); ctx.lineWidth = s * 0.3; ctx.stroke();
-    } else if (nome === 'raio') {
-      ctx.moveTo(x + s * 0.2, y - s); ctx.lineTo(x - s * 0.6, y + s * 0.15); ctx.lineTo(x - s * 0.05, y + s * 0.15);
-      ctx.lineTo(x - s * 0.25, y + s); ctx.lineTo(x + s * 0.6, y - s * 0.2); ctx.lineTo(x + s * 0.05, y - s * 0.2);
-      ctx.closePath(); ctx.fill();
-    }
-  }
+  // Ícones simples, desenhados por código (src/game/icones.js), na cor do contorno.
+  icone(ctx, nome, x, y, s) { desenharIcone(ctx, nome, x, y, s, this.estilo.paleta.contorno); }
 
   habilidade(ctx, x, y, r, drone, tanque, nome, comNome) {
     const h = drone.ficha.habilidades[nome];
@@ -434,7 +404,7 @@ export class Hud {
     this.botaoHabilidade(ctx, x, y, r, {
       rotulo, cor: this.c.coresRotulos[rotulo] || '#8e8070', pode: drone.podeUsar(nome),
       anel: ativo ? (h.visual ? h.visual.cor : '#ffffff') : null,
-      falta: rec > 0 ? rec / h.recarga : 0, icone: nome, nome: comNome ? h.nome : null, tempo: 0
+      falta: rec > 0 ? rec / h.recarga : 0, icone: h.icone || this.cfg.icones[nome], nome: comNome ? h.nome : null, tempo: 0
     });
   }
 
@@ -453,7 +423,7 @@ export class Hud {
     this.botaoHabilidade(ctx, x, y, r, {
       rotulo, cor: this.c.coresRotulos[rotulo] || '#8e8070', pode,
       anel: ativo ? '#ffffff' : (esp ? this.cfg.prontoPiscando.cor : null), pulsar: esp, tempo: p.tempo,
-      falta: 1 - hab.prontidao(enc), icone: def.tipo, nome: null
+      falta: 1 - hab.prontidao(enc), icone: def.icone || this.cfg.icones[def.tipo], nome: null
     });
   }
 
@@ -487,6 +457,7 @@ export class Hud {
     texto(ctx, e, t.subtitulo, W / 2, 200, 44, { cor: e.ui.texto });
     this.vagaEntrada(ctx, p, 0, W * 0.27, t.vagaJogador1, pulso);
     this.vagaEntrada(ctx, p, 1, W * 0.73, t.vagaJogador2, pulso);
+    this.telas.tanqueEmUso(ctx, p, W * 0.27, 722, 'center');   // escolhido na garagem
     if (ent.vaga(0) !== null) {
       const k = 1 + 0.03 * Math.sin(p.tempo * 5);
       ctx.font = fonteCss(e, 60, true);

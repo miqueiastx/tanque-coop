@@ -1,29 +1,41 @@
 // ============================================================================
 // PROGRESSO DO JOGO — o que é salvo entre uma visita e outra (localStorage,
 // via src/engine/progresso.js): fases liberadas/concluídas, melhor pontuação e
-// estrelas por fase, diamantes, dicas já vistas e volumes.
+// estrelas por fase, diamantes, dicas já vistas, volumes e a GARAGEM (tanques
+// comprados, tanque escolhido e níveis das melhorias).
 //
-// Formato (versão 2):
-//   { versao: 2,
+// Formato (versão 3):
+//   { versao: 3,
 //     fases: { 'fase-1': { concluida: true, melhorPontos: 5200, estrelas: 2 } },
 //     diamantes: 340,
 //     dicasVistas: { especial: true },   // dica encerrada de vez
 //     dicasVezes: { especial: 1 },       // em quantas partidas a dica já apareceu (v0.5.0)
-//     volumes: { musica: 6, efeitos: 8 } }   // null = padrão de data/audio/volumes.js
+//     volumes: { musica: 6, efeitos: 8 },  // null = padrão de data/audio/volumes.js
+//     garagem: {                          // v0.6.0
+//       possuidos: ['tatu', 'jabuti'],    // tanques comprados (o de preço 0 vale sempre)
+//       selecionado: 'jabuti',            // tanque usado na partida
+//       niveis: { jabuti: { vida: 2, dano: 1 } },   // nível de cada melhoria, por tanque
+//       drone: { energia: 1 } } }         // níveis das melhorias do drone (compartilhadas)
 // Versão 1 (até a v0.3.x) guardava "moedas": a migração passa o saldo para
-// "diamantes", sem perder nada.
+// "diamantes", sem perder nada. Versão 2 (v0.4 a v0.5.2) não tinha "garagem":
+// a migração cria a garagem só com o tanque inicial, sem mexer no resto.
 // Para mudar o formato no futuro: suba VERSAO e escreva a conversão em migrar().
 // ============================================================================
 import { criarProgresso } from '../engine/progresso.js';
 
 const CHAVE = 'tanqueCoop.progresso';
 const CHAVE_VOLUMES_ANTIGA = 'tanqueCoop.volumes'; // até a v0.2.4 os volumes ficavam aqui
-const VERSAO = 2;
+const VERSAO = 3;
 
-const padrao = () => ({ versao: VERSAO, fases: {}, diamantes: 0, dicasVistas: {}, dicasVezes: {}, volumes: null });
+// tanqueInicial: o tanque que todo jogador já tem (data/index.js, partida.tanque).
+const garagemNova = (tanqueInicial) => ({ possuidos: [tanqueInicial], selecionado: tanqueInicial, niveis: {}, drone: {} });
 
 // ordemFases: lista de ids de fase, na ordem em que liberam (data/index.js).
+// opcoes.tanqueInicial: id do tanque que já vem na garagem (padrão 'tatu').
 export function criarProgressoJogo(ordemFases, opcoes = {}) {
+  const inicial = opcoes.tanqueInicial || 'tatu';
+  const padrao = () => ({ versao: VERSAO, fases: {}, diamantes: 0, dicasVistas: {}, dicasVezes: {}, volumes: null,
+    garagem: garagemNova(inicial) });
   const prog = criarProgresso({
     chave: opcoes.chave || CHAVE,
     versao: VERSAO,
@@ -35,6 +47,7 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
         d.diamantes = (Number.isFinite(d.diamantes) ? d.diamantes : 0) + saldo;
         delete d.moedas;
       }
+      if (versao < 3) d.garagem = garagemNova(inicial);
       d.versao = VERSAO;
       return d;
     },
@@ -46,6 +59,14 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
     }
   });
   const d = () => prog.dados;
+  // Garagem sempre válida (salvo corrompido ou editado à mão volta ao começo).
+  const gar = () => {
+    const g = d().garagem;
+    if (!g || !Array.isArray(g.possuidos) || typeof g.niveis !== 'object' || !g.niveis || typeof g.drone !== 'object' || !g.drone) {
+      d().garagem = garagemNova(inicial);
+    } else if (!g.possuidos.includes(g.selecionado)) g.selecionado = inicial;
+    return d().garagem;
+  };
   const registro = (id) => d().fases[id] || null;
 
   return {
@@ -99,7 +120,41 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
       gravar: (v) => { d().volumes = { musica: v.musica, efeitos: v.efeitos }; prog.salvar(); }
     },
 
-    // "Apagar progresso": fases, diamantes e dicas voltam ao zero; os volumes ficam.
+    // ------------------------------------------------------------ garagem
+    // preco = ficha.garagem.preco do tanque; preço 0 = já vem com o jogo (sempre possuído).
+    get garagem() { return gar(); },
+    possui(id, preco) { return preco === 0 || gar().possuidos.includes(id); },
+    get tanqueSelecionado() { return gar().selecionado; },
+    selecionar(id) { gar().selecionado = id; prog.salvar(); },
+    // Gasta diamantes; devolve false (sem gastar nada) se não houver o bastante.
+    gastar(n) {
+      n = Math.max(0, Math.floor(n));
+      if (d().diamantes < n) return false;
+      d().diamantes -= n;
+      return true;
+    },
+    comprarTanque(id, preco) {
+      if (this.possui(id, preco) || !this.gastar(preco)) return false;
+      gar().possuidos.push(id);
+      prog.salvar();
+      return true;
+    },
+    // Níveis das melhorias de um tanque ({ vida: 2, ... }) ou do drone (id = null).
+    niveis(id) {
+      const g = gar();
+      if (id === null) return g.drone;
+      return g.niveis[id] || (g.niveis[id] = {});
+    },
+    // Sobe uma melhoria em 1 nível pagando "custo". maximo = número de níveis.
+    melhorar(id, melhoria, custo, maximo) {
+      const n = this.niveis(id), atual = n[melhoria] || 0;
+      if (atual >= maximo || !this.gastar(custo)) return false;
+      n[melhoria] = atual + 1;
+      prog.salvar();
+      return true;
+    },
+
+    // "Apagar progresso": fases, diamantes, dicas e garagem voltam ao zero; os volumes ficam.
     apagar() {
       const vol = d().volumes;
       prog.apagar();

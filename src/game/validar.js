@@ -2,6 +2,8 @@ import { ONDAS, FILTROS } from '../engine/audio/sintetizador.js';
 import { TIPOS_ATAQUE } from '../engine/chefe.js';
 import { TIPOS_HABILIDADE, ENCAIXES } from '../engine/habilidades.js';
 import { montarFaixa } from '../engine/audio/musica.js';
+import { lerCampo } from '../engine/melhorias.js';
+import { ICONES } from './icones.js';
 
 // Confere as fichas antes de começar e devolve uma lista de erros em português.
 // Assim, se uma ficha nova tiver um erro de digitação, a tela diz exatamente qual.
@@ -56,6 +58,7 @@ export function validarFichas(f) {
 
   validarChefes(f, exigir, faltando);
   validarVisuais(f, exigir);
+  validarGaragem(f, exigir, faltando);
 
   for (const [id, m] of Object.entries(f.modos)) validarOndas(f, m.ondas, `modo "${id}"`, exigir);
   validarTorres(f, exigir, faltando);
@@ -416,4 +419,58 @@ function validarVisuais(f, exigir) {
   };
   for (const [id, v] of Object.entries(f.veiculos)) conferir(v, `veículo "${id}"`);
   for (const [id, c] of Object.entries(f.chefes)) conferir(c, `chefe "${id}"`);
+}
+
+// ---------------------------------------------------------------- garagem
+// data/garagem.js + bloco "garagem" das fichas de tanque e de drone.
+function validarGaragem(f, exigir, faltando) {
+  const g = f.garagem, og = 'data/garagem.js';
+  exigir(g, `${og} não foi encontrado`);
+  if (!g) return;
+  faltando(g, ['tanques', 'drone', 'fundo', 'plataforma', 'veiculo', 'escalaAtributos', 'custosPadrao', 'sons', 'festa'], og);
+  const cp = g.custosPadrao;
+  exigir(Array.isArray(cp) && cp.length > 0 && cp.every((c) => Number.isInteger(c) && c > 0),
+    `${og}: "custosPadrao" precisa ser uma lista de números inteiros maiores que 0`);
+  const ef = f.audio ? f.audio.efeitos : {};
+  for (const [k, id] of Object.entries(g.sons || {})) exigir(ef[id] && !ef[id].continuo, `${og}, sons.${k}: o som "${id}" não existe em data/audio/efeitos.js`);
+  const cen = g.fundo && f.cenarios && f.cenarios[g.fundo.cenario];
+  exigir(cen && cen.camadas[g.fundo.camada], `${og}, fundo: a camada "${g.fundo && g.fundo.camada}" do cenário "${g.fundo && g.fundo.cenario}" não existe em data/cenarios`);
+  exigir(Array.isArray(g.tanques) && g.tanques.length > 0, `${og}: "tanques" precisa ter pelo menos um tanque`);
+  for (const id of g.tanques || []) {
+    const v = f.veiculos[id];
+    exigir(v, `${og}, tanques: "${id}" não existe em data/veiculos`);
+    if (v) exigir(v.garagem, `veículo "${id}": está na garagem mas não tem o bloco "garagem"`);
+  }
+  const inicial = f.partida && f.veiculos[f.partida.tanque];
+  if (inicial) {
+    exigir((g.tanques || []).includes(f.partida.tanque), `${og}, tanques: falta o tanque inicial "${f.partida.tanque}" (data/index.js, partida.tanque)`);
+    exigir(inicial.garagem && inicial.garagem.preco === 0, `veículo "${f.partida.tanque}": é o tanque inicial (data/index.js), então garagem.preco precisa ser 0`);
+  }
+  exigir(f.suportes[g.drone] && f.suportes[g.drone].garagem, `${og}, drone: "${g.drone}" não existe em data/suportes ou não tem o bloco "garagem"`);
+  for (const [id, v] of Object.entries(f.veiculos)) if (v.garagem) validarBlocoGaragem(v, `veículo "${id}", garagem`, true, g, exigir, faltando);
+  for (const [id, s] of Object.entries(f.suportes)) if (s.garagem) validarBlocoGaragem(s, `suporte "${id}", garagem`, false, g, exigir, faltando);
+}
+
+function validarBlocoGaragem(ficha, o, tanque, g, exigir, faltando) {
+  const b = ficha.garagem;
+  faltando(b, tanque ? ['nome', 'descricao', 'preco', 'atributos', 'melhorias'] : ['nome', 'descricao', 'melhorias'], o);
+  if (tanque) {
+    exigir(Number.isInteger(b.preco) && b.preco >= 0, `${o}: "preco" precisa ser um número inteiro (0 = já vem com o jogo)`);
+    for (const k of ['vida', 'ataque', 'velocidade']) {
+      const a = b.atributos && b.atributos[k];
+      exigir(typeof a === 'number' && a >= 0 && a <= g.escalaAtributos, `${o}, atributos.${k}: precisa ser um número de 0 a ${g.escalaAtributos}`);
+    }
+  }
+  for (const [id, m] of Object.entries(b.melhorias || {})) {
+    const om = `${o}, melhoria "${id}"`;
+    faltando(m, ['nome', 'texto', 'campos', 'niveis', 'icone'], om);
+    exigir(ICONES.includes(m.icone), `${om}: o ícone "${m.icone}" não existe (use ${ICONES.join(', ')})`);
+    for (const c of m.campos || []) exigir(typeof lerCampo(ficha, c) === 'number', `${om}: o campo "${c}" não existe na ficha (ou não é um número)`);
+    const n = Array.isArray(m.niveis) ? m.niveis.length : 0;
+    exigir(n > 0 && m.niveis.every((k) => typeof k === 'number' && k > 0), `${om}: "niveis" precisa ser uma lista de multiplicadores maiores que 0`);
+    if (m.custos !== undefined) exigir(Array.isArray(m.custos) && m.custos.length === n && m.custos.every((c) => Number.isInteger(c) && c > 0),
+      `${om}: "custos" precisa ter um preço (inteiro maior que 0) para cada nível`);
+    else exigir(Array.isArray(g.custosPadrao) && g.custosPadrao.length >= n, `${om}: tem ${n} níveis, mas data/garagem.js, custosPadrao, só tem ${g.custosPadrao && g.custosPadrao.length} preços`);
+    if (m.atributo !== undefined) exigir(['vida', 'ataque', 'velocidade'].includes(m.atributo), `${om}: "atributo" precisa ser vida, ataque ou velocidade`);
+  }
 }
