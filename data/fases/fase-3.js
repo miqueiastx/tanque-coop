@@ -13,17 +13,19 @@ export default {
   modo: 'ondas',
   ajustesModo: { maxSimultaneos: 5 },   // até 5 inimigos vivos ao mesmo tempo (no modo base: 4)
 
+  // v0.7.0 (progressão): a fase 3 ficou bem mais dura para valer a pena ir à garagem.
+  // Medido com bots: sem melhorias perde quase sempre; com ~9 níveis no tanque + ~5 no
+  // drone (Poder ~135) vence a maioria. Era vida 1,2-1,35 / dano 1,1-1,2 e Mamute sem extra.
   ondas: [
-    { inimigos: [{ tipo: 'besouro', quantidade: 4 }, { tipo: 'rinoceronte', quantidade: 1 }], multiplicadorVida: 1.2, multiplicadorDano: 1.1 },
-    { inimigos: [{ tipo: 'besouro', quantidade: 4 }, { tipo: 'rinoceronte', quantidade: 2 }], multiplicadorVida: 1.2, multiplicadorDano: 1.1 },
-    { inimigos: [{ tipo: 'besouro', quantidade: 5 }, { tipo: 'rinoceronte', quantidade: 2 }], multiplicadorVida: 1.25, multiplicadorDano: 1.15 },
-    { inimigos: [{ tipo: 'besouro', quantidade: 5 }, { tipo: 'rinoceronte', quantidade: 3 }], multiplicadorVida: 1.3, multiplicadorDano: 1.15 },
-    { inimigos: [{ tipo: 'besouro', quantidade: 6 }, { tipo: 'rinoceronte', quantidade: 3 }], multiplicadorVida: 1.3, multiplicadorDano: 1.2 },
-    { inimigos: [{ tipo: 'besouro', quantidade: 6 }, { tipo: 'rinoceronte', quantidade: 4 }], multiplicadorVida: 1.35, multiplicadorDano: 1.2 },
-    { chefe: 'mamute' }
+    { inimigos: [{ tipo: 'besouro', quantidade: 4 }, { tipo: 'rinoceronte', quantidade: 1 }], multiplicadorVida: 1.3, multiplicadorDano: 1.34 },
+    { inimigos: [{ tipo: 'besouro', quantidade: 4 }, { tipo: 'rinoceronte', quantidade: 2 }], multiplicadorVida: 1.3, multiplicadorDano: 1.34 },
+    { inimigos: [{ tipo: 'besouro', quantidade: 5 }, { tipo: 'rinoceronte', quantidade: 2 }], multiplicadorVida: 1.35, multiplicadorDano: 1.4 },
+    { inimigos: [{ tipo: 'besouro', quantidade: 5 }, { tipo: 'rinoceronte', quantidade: 3 }], multiplicadorVida: 1.4, multiplicadorDano: 1.4 },
+    { inimigos: [{ tipo: 'besouro', quantidade: 6 }, { tipo: 'rinoceronte', quantidade: 3 }], multiplicadorVida: 1.4, multiplicadorDano: 1.46 },
+    { inimigos: [{ tipo: 'besouro', quantidade: 6 }, { tipo: 'rinoceronte', quantidade: 4 }], multiplicadorVida: 1.45, multiplicadorDano: 1.46 },
+    { chefe: 'mamute', multiplicadorVida: 1.1, multiplicadorDano: 1.12 }   // Mamute 10% mais vida e 12% mais dano
   ],
 
-  // Todas antes de ~420 m: o chefe costuma aparecer depois disso, e torre na arena do chefe pesa demais.
   torres: [
     { tipo: 'torre-canhao', x: 60 },
     { tipo: 'torre-metralhadora', x: 110 },
@@ -38,5 +40,6 @@ export default {
   // Poder recomendado (v0.7.0): mostrado no mapa em verde (seu Poder alcança),
   // amarelo (perto) ou vermelho (abaixo). Derrota com Poder abaixo = dica da garagem.
   poderRecomendado: 135,
-  recompensa: { diamantes: 150 }
+  // Bônus de vitória: cheio na 1ª vitória; repetida paga 30% (data/ajustes.js). Era 150 até a v0.6.
+  recompensa: { diamantes: 300 }
 };

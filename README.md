@@ -35,10 +35,16 @@ direcional + A (confirmar) / B (voltar).
   **Comprar** (pede confirmação; sem diamantes suficientes o botão fica apagado e diz quanto falta). Tanque
   comprado: **Selecionar** (é o que vai para as partidas) e **Melhorar** (4 melhorias de 5 níveis: blindagem,
   munição, motor e oficina). A página do drone tem 5 melhorias (bateria, gerador, escudo, conserto, mira) que
-  valem para todos os tanques. O tanque escolhido aparece na tela de entrada e no mapa ("Tanque: Jabuti").
+  valem para todos os tanques. Ao trocar de página o veículo sai andando e o próximo entra até a
+  plataforma (apertar de novo pula). O tanque escolhido aparece na tela de entrada e no mapa
+  ("Tanque: Jabuti • Poder 120").
+- **Poder:** número do conjunto tanque + drone, que sobe com as melhorias. Cada fase tem um **Poder
+  recomendado** no mapa (verde: você alcança; amarelo: perto; vermelho: abaixo). A fase 3 é feita para
+  ser muito difícil sem melhorias; perdeu com o Poder abaixo do recomendado, a tela de derrota sugere a
+  garagem e o botão dela vem primeiro.
 - **Escolha da fase:** um mapa ilustrado com um caminho tracejado ligando marcadores numerados
   (bloqueada com cadeado / liberada / concluída com estrelas; coroa nas fases com chefe). O direcional
-  segue o caminho; o painel embaixo mostra nome, recorde, chefe e prêmio. A primeira fase já vem
+  segue o caminho; o painel embaixo mostra nome, recorde, chefe, Poder recomendado e prêmio. A primeira fase já vem
   liberada; vencer uma fase libera a próxima.
 - **Resultado:** vitória ou derrota, pontos (e "novo recorde"), estrelas, diamantes ganhos e o total guardado,
   com **Próxima fase**, **Jogar de novo**, **Garagem** e **Menu**.
@@ -59,8 +65,10 @@ vai cair: saia dele ou use o escudo do drone.
 **Torres** ficam presas no chão ao longo do caminho e só atiram com o tanque por perto. Dá para passar
 direto, mas elas continuam atirando enquanto o tanque estiver no alcance. Destruídas, dão pontos e diamantes.
 
-**Diamantes** vêm de inimigos, torres, chefes e do bônus por vencer a fase (aparece "+N" subindo) e são
-gastos na garagem.
+**Diamantes** vêm de inimigos, torres, chefes (também na derrota) e do bônus por vencer a fase (aparece
+"+N" subindo) e são gastos na garagem. O bônus é cheio só na **primeira** vitória de cada fase (fases 1, 2
+e 3: 150, 250 e 300); vitórias repetidas pagam 30%. Preços: Jabuti 1500, Lebre 2500; cada melhoria custa
+150, 300, 500, 800 e 1200 por nível.
 
 **Especial (Y):** a barra dourada do tanque enche com o dano que tanque e drone causam (mostra a
 porcentagem e "Cause dano para carregar"). Cheia, Y chama o apoio aéreo do tanque (helicóptero, bombardeiro ou caças).
@@ -86,8 +94,8 @@ O painel do Jogador 1 (canto superior esquerdo) mostra a vida, a **barra do espe
 | Tanque | Preço | Jeito | LB | RB | Y (especial) |
 |---|---|---|---|---|---|
 | **Tatu** | já vem | equilibrado, 300 de vida, canhão | 3 mísseis teleguiados | nitro | helicóptero com 10 mísseis |
-| **Jabuti** | 500 💎 | pesado e lento, 600 de vida, canhão forte e lento | mina atrás do tanque (arma em 0,5 s, até 3) | investida: arrancada com pancada, sem capotar | bombardeiro solta uma fileira de bombas |
-| **Lebre** | 800 💎 | leve e rápido, 280 de vida, metralhadora dupla | leque de 6 foguetes | nitro | dois caças passam baixo metralhando |
+| **Jabuti** | 1500 💎 | pesado e lento, 600 de vida, canhão forte e lento | mina atrás do tanque (arma em 0,5 s, até 3) | investida: arrancada com pancada, sem capotar | bombardeiro solta uma fileira de bombas |
+| **Lebre** | 2500 💎 | leve e rápido, 280 de vida, metralhadora dupla | leque de 6 foguetes | nitro | dois caças passam baixo metralhando |
 
 A barra do especial enche com o dano que tanque e drone causam (mais rápido durante o turbo); cheia,
 aparece "ESPECIAL PRONTO (Y)". Capotado, Y só desvira.
