@@ -418,9 +418,13 @@ números. Trocar uma habilidade, ou dar habilidades diferentes a outro tanque, �
 |---|---|---|
 | `missil_teleguiado` | mísseis saem do cano e perseguem o inimigo mais próximo dentro do cone (inclusive o chefe); sem alvo, vão retos | `arma`, `alcance` (m), `cone` (graus para cada lado do cano), `curvaMaxima` (graus/s que ele consegue virar), `som`, `quantidade` (mísseis por aperto, padrão 1), `intervalo` (segundos entre eles; obrigatório com quantidade maior que 1) |
 | `impulso` | nitro: arranca para o lado do analógico esquerdo na hora do aperto (neutro = para a frente do tanque), com chama, linhas de velocidade, tranco de câmera e rastro | veja a tabela do nitro abaixo |
-| `apoio_aereo` | aeronave cruza a tela e dispara mísseis guiados, repartidos entre os inimigos na tela | `duracao`, `altura`, `arma`, `misseis`, `inicioDisparo`/`fimDisparo` (fração do voo), `anguloSaida`, `curvaMaxima`, `som` (chegada), `somRotorContinuo` (som contínuo do rotor) + `rotorDistancia: { perto, longe }` (m: volume cheio até "perto" da câmera, some em "longe"), `somSaida`, `aparencia`. O som de cada míssil vem da arma (`sons.tiro`) |
+| `apoio_aereo` | aeronaves cruzam a tela e atacam. `aeronave`: `'helicoptero'` (padrão, Tatu), `'bombardeiro'` (Jabuti) ou `'caca'` (Lebre); `disparo`: `'missil'` (padrão: mísseis guiados repartidos entre os inimigos na tela), `'bomba'` (bombas caem da barriga, uma fileira ao longo do voo; `inerciaBomba` = quanto da velocidade do avião a bomba leva) ou `'rajada'` (tiros retos no inimigo mais perto à frente e embaixo; `dispersao` em graus); `formacao: [{ x, y }]` = aeronaves extras (metros atrás/abaixo da líder) | `duracao`, `altura`, `arma`, `misseis`, `inicioDisparo`/`fimDisparo` (fração do voo), `anguloSaida`, `curvaMaxima`, `som` (chegada), `somRotorContinuo` (som contínuo do rotor) + `rotorDistancia: { perto, longe }` (m: volume cheio até "perto" da câmera, some em "longe"), `somSaida`, `aparencia`. O som de cada míssil vem da arma (`sons.tiro`) |
+| `mina` | solta uma mina atrás do tanque; ela arma depois de `armar` s e explode quando um inimigo chega a `raioGatilho` m dela, ou sozinha depois de `duracao` s. No máximo `maximo` minas ao mesmo tempo (soltar mais uma explode a mais antiga) | `arma` (só a explosão dela importa), `distanciaAtras` (m depois da traseira), `armar`, `duracao`, `raioGatilho`, `maximo`, `som`, `somArmada`, `aparencia: { raio, cor, corBase, corLuz }` |
+| `investida` | arrancada curta **para a frente**; inimigo (ou torre) que encostar na frente leva dano e empurrão, uma vez por investida. O casco é seguro para não capotar | `duracao`, `aceleracao`, `impulsoInicial`, `velocidadeMaxima`, `multVelocidade`, `dano`, `empurrao`, `empurraoVertical`, `alcance` (m além da frente), `recuo`, `giroMaximo` + `estabilizar` (0 a 1), `tremor`, `som`, `somImpacto`, `visual` (igual ao do nitro) |
+| `leque` | vários foguetes **não guiados** saindo em leque em volta do cano | `arma`, `quantidade`, `abertura` (graus do leque inteiro), `intervalo` (s entre eles; 0 = todos juntos), `dispersao` (graus extras de erro), `recuo` |
 
-Todas têm `nome` (aparece no painel) e, se forem `lb`/`rb`, `recarga`. Qualquer uma aceita
+Todas têm `nome` (aparece no painel) e, se forem `lb`/`rb`, `recarga`. `icone` (opcional) escolhe outro
+desenho para o botão do HUD e da garagem (lista em `data/ajustes.js`, `hud.icones`; sem ele, vale o do tipo). Qualquer uma aceita
 `piscarPronto: true`: o botão pisca amarelo quando ela está pronta, como o Y do especial (que sempre pisca;
 `piscarPronto: false` desliga). A cor e o ritmo do pisca ficam em `data/ajustes.js`, `hud.prontoPiscando`
 (`cor`, `velocidade`, `minimo`).
@@ -524,6 +528,85 @@ Durante o turbo (efeito `armasTurbo: true` na ficha do drone):
   `guiado: { cone, alcance, curvaMaxima }` procura sozinha um alvo ao atirar.
 
 ---
+
+## Como criar um tanque novo para a garagem
+
+Os tanques que os jogadores podem comprar ficam na lista `tanques` de `data/garagem.js`, na ordem das
+páginas da garagem. Cada um é uma ficha normal de veículo (`data/veiculos/`) com um bloco **`garagem`**:
+
+| campo | o que faz |
+|---|---|
+| `nome`, `descricao` | textos da página do tanque (a descrição quebra em linhas sozinha) |
+| `preco` | diamantes para comprar; **0 = já vem com o jogo** (o tanque inicial, `partida.tanque` em `data/index.js`, precisa ter preço 0) |
+| `atributos` | `{ vida, ataque, velocidade }` de 0 a 10 (`escalaAtributos`): só as barras da tela |
+| `melhorias` | até 4 (ou mais) melhorias; cada uma multiplica `campos` da ficha (caminho com pontos, ex.: `'canhao.multiplicadorDano'`) pelo valor de `niveis` (5 níveis: `niveis[0]` = nível 1). `texto` usa `{n}` (percentual), `icone` vem da lista de ícones, `atributo` (opcional) faz a barra crescer junto, `custos` (opcional) troca os preços de `custosPadrao` |
+
+As melhorias são aplicadas numa **cópia** da ficha na hora da partida: a ficha original nunca muda. O
+drone tem o mesmo bloco `garagem` (`data/suportes/beija-flor.js`), com melhorias que valem para todos os tanques.
+Em `data/garagem.js` ficam ainda: fundo (imagem do hangar), posição da plataforma, tamanho do veículo,
+`custosPadrao`, sons de compra/melhoria e a festa (faíscas, tempo do contador de diamantes).
+
+### Exemplo 14 — Um tanque "Coelho" para a garagem (testado e desfeito)
+
+Testado no navegador: apareceu como 4ª página da garagem, com cadeado e preço 300, foi comprado,
+selecionado e jogado; depois tudo foi desfeito.
+
+**1.** Copie `data/veiculos/lebre.js` para `data/veiculos/coelho.js` e troque o começo e o bloco `garagem`:
+
+```js
+  id: 'coelho',
+  nome: 'Coelho',
+  ...
+  garagem: {
+    nome: 'Coelho',
+    descricao: 'Treino: uma Lebre rosa e mais barata.',
+    preco: 300,
+    atributos: { vida: 3, ataque: 4, velocidade: 8 },
+    melhorias: { ... }       // pode copiar as da Lebre
+  },
+```
+
+e, no bloco `visual.cores`, troque `casco: '#2f7fd1'` por `casco: '#e07aa8'` (e `cascoClaro`/`cascoEscuro`).
+
+**2.** Em `data/index.js`: `import coelho from './veiculos/coelho.js';` e ponha `coelho` na lista `veiculos`.
+
+**3.** Em `data/garagem.js`: `tanques: ['tatu', 'jabuti', 'lebre', 'coelho']`.
+
+Um tanque da lista sem bloco `garagem`, um campo de melhoria que não existe na ficha ou um ícone
+desconhecido aparecem na tela de erro com o arquivo e o campo.
+
+## Como criar um tipo de habilidade
+
+Os **tipos** (`missil_teleguiado`, `impulso`, `apoio_aereo`, `mina`, `investida`, `leque`) são código, em
+`src/engine/habilidades.js`; as fichas só escolhem um tipo e dão os números. Para um tipo novo:
+
+1. ponha o nome em `TIPOS_HABILIDADE` (no topo de `src/engine/habilidades.js`);
+2. escreva o que ele faz no `switch (d.tipo)` do método `usar` (o `d` é o bloco da ficha, o `v` é o
+   tanque; para mexer no mundo — atirar, explodir, chamar avião — use as `acoes` que a partida entrega,
+   listadas no comentário do topo do arquivo);
+3. em `src/game/validar.js`, `CAMPOS_TIPO_HAB`, liste os campos obrigatórios (a tela de erro avisa se faltar);
+4. em `data/ajustes.js`, `hud.icones`, escolha o ícone do botão (`tipo: 'nomeDoIcone'`).
+
+### Exemplo 15 — Tipo "cura": conserta o próprio tanque (testado e desfeito)
+
+Testado: com o RB do Tatu trocado, a vida subiu de 150 para 230 na hora, com som e recarga de 10 s no painel.
+
+```js
+// 1. src/engine/habilidades.js
+export const TIPOS_HABILIDADE = [..., 'cura'];
+// 2. dentro de usar(), no switch:
+      case 'cura': v.vida = Math.min(v.vidaMax, v.vida + d.vida); acoes.som(d.som, v.x); break;
+// 3. src/game/validar.js, CAMPOS_TIPO_HAB:
+  cura: ['vida'],
+// 4. data/ajustes.js, hud.icones:
+  cura: 'chave',
+```
+
+E na ficha do tanque (`data/veiculos/tatu.js`):
+
+```js
+    rb: { nome: 'Remendo', tipo: 'cura', recarga: 10, vida: 80, som: 'conserto' },
+```
 
 ## Como criar um chefão
 
@@ -788,14 +871,16 @@ Registre em `data/index.js`: `import torreGuarita from './torres/torre-guarita.j
 
 Cada inimigo (`data/veiculos/`), torre (`data/torres/`) e chefe (`data/chefes/`) tem um campo `diamantes`; a
 fase tem `recompensa.diamantes`, pago só ao vencer. Os diamantes ganhos numa partida são guardados mesmo se os
-jogadores perderem ou voltarem ao menu. Por enquanto elas só se acumulam: a loja/garagem vem na v0.3.1.
+jogadores perderem ou voltarem ao menu. Eles são gastos na **garagem** (tanques e melhorias; veja
+"Como criar um tanque novo para a garagem").
 
 ## Progresso salvo
 
 O jogo guarda no navegador (`localStorage`, chave `tanqueCoop.progresso`): fases concluídas, recorde e
-estrelas de cada fase, diamantes, dicas já vistas e volumes. Se o navegador não deixar salvar, o jogo
+estrelas de cada fase, diamantes, dicas já vistas, volumes e a garagem (tanques comprados, tanque escolhido,
+níveis das melhorias de cada tanque e do drone). Saves antigos (v0.5) são convertidos sozinhos, sem perder nada. Se o navegador não deixar salvar, o jogo
 funciona normalmente e mostra "Progresso não será salvo". "Apagar progresso", no menu principal (com
-confirmação dupla), zera tudo menos os volumes. Estrelas: `data/ajustes.js`, bloco `progresso`.
+confirmação dupla), zera tudo menos os volumes (inclusive a garagem: volta só o tanque inicial). Estrelas: `data/ajustes.js`, bloco `progresso`.
 
 ## Como mudar ou criar um som
 

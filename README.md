@@ -7,7 +7,7 @@ Feito para o navegador Edge do Xbox com 2 controles, e hospedado no GitHub Pages
 
 - **Jogar:** https://miqueiastx.github.io/tanque-coop/
 - **Testar o controle:** https://miqueiastx.github.io/tanque-coop/teste-controle.html
-- **Criar tanques, armas, mapas, fases e torres:** [docs/COMO-PERSONALIZAR.md](docs/COMO-PERSONALIZAR.md)
+- **Criar tanques (inimigos e da garagem), habilidades, armas, mapas, fases e torres:** [docs/COMO-PERSONALIZAR.md](docs/COMO-PERSONALIZAR.md)
 
 ## Tela de entrada dos jogadores
 
@@ -29,16 +29,22 @@ A partida começa numa tela com dois espaços: **Jogador 1 — Tanque** e **Joga
 Fluxo: **tela de entrada → menu principal → escolha da fase → partida → resultado**. Tudo com o
 direcional + A (confirmar) / B (voltar).
 
-- **Menu principal:** Jogar fases • Modo sem fim • Opções (volumes) • Apagar progresso (pede confirmação
-  duas vezes). O saldo de diamantes fica no canto.
+- **Menu principal:** Jogar fases • Garagem • Modo sem fim • Opções (volumes) • Apagar progresso (pede
+  confirmação duas vezes). O saldo de diamantes fica no canto.
+- **Garagem:** num hangar, ◀ ▶ troca entre os tanques e o drone. Tanque bloqueado mostra cadeado, preço e
+  **Comprar** (pede confirmação; sem diamantes suficientes o botão fica apagado e diz quanto falta). Tanque
+  comprado: **Selecionar** (é o que vai para as partidas) e **Melhorar** (4 melhorias de 5 níveis: blindagem,
+  munição, motor e oficina). A página do drone tem 5 melhorias (bateria, gerador, escudo, conserto, mira) que
+  valem para todos os tanques. O tanque escolhido aparece na tela de entrada e no mapa ("Tanque: Jabuti").
 - **Escolha da fase:** um mapa ilustrado com um caminho tracejado ligando marcadores numerados
   (bloqueada com cadeado / liberada / concluída com estrelas; coroa nas fases com chefe). O direcional
   segue o caminho; o painel embaixo mostra nome, recorde, chefe e prêmio. A primeira fase já vem
   liberada; vencer uma fase libera a próxima.
 - **Resultado:** vitória ou derrota, pontos (e "novo recorde"), estrelas, diamantes ganhos e o total guardado,
-  com **Próxima fase**, **Jogar de novo** e **Menu**.
+  com **Próxima fase**, **Jogar de novo**, **Garagem** e **Menu**.
 - **Modo sem fim:** as ondas de sempre, repetindo cada vez mais fortes, sempre disponível.
-- **Progresso salvo no navegador:** fases, recordes, estrelas, diamantes, dicas vistas e volumes. Se o
+- **Progresso salvo no navegador:** fases, recordes, estrelas, diamantes, dicas vistas, volumes e a
+  garagem (tanques, escolha e melhorias). Saves da v0.5 são convertidos sem perder nada. Se o
   navegador não deixar salvar, o jogo funciona e avisa "Progresso não será salvo".
 
 | Fase | Mapa | Chefe |
@@ -53,17 +59,17 @@ vai cair: saia dele ou use o escudo do drone.
 **Torres** ficam presas no chão ao longo do caminho e só atiram com o tanque por perto. Dá para passar
 direto, mas elas continuam atirando enquanto o tanque estiver no alcance. Destruídas, dão pontos e diamantes.
 
-**Diamantes** vêm de inimigos, torres, chefes e do bônus por vencer a fase (aparece "+N" subindo). Por
-enquanto só se acumulam: a garagem chega na próxima versão.
+**Diamantes** vêm de inimigos, torres, chefes e do bônus por vencer a fase (aparece "+N" subindo) e são
+gastos na garagem.
 
 **Especial (Y):** a barra dourada do tanque enche com o dano que tanque e drone causam (mostra a
-porcentagem e "Cause dano para carregar"). Cheia, Y chama o helicóptero.
+porcentagem e "Cause dano para carregar"). Cheia, Y chama o apoio aéreo do tanque (helicóptero, bombardeiro ou caças).
 
 ## Controles
 
 | | Controle | Teclado |
 |---|---|---|
-| **Jogador 1 — Tanque** | Analógico esq.: andar/ré • Analógico dir. para cima/baixo: **gira** a mira (solto, ela fica) • RT: atirar • LB: míssil teleguiado • RB: nitro • Y: especial (apoio aéreo) • capotado, **segure** Y: desvirar | A/D andar • setas cima/baixo giram a mira • Espaço atirar • Q míssil • E nitro • R especial (capotado, segure R para desvirar) |
+| **Jogador 1 — Tanque** | Analógico esq.: andar/ré • Analógico dir. para cima/baixo: **gira** a mira (solto, ela fica) • RT: atirar • LB / RB: habilidades do tanque • Y: especial • capotado, **segure** Y: desvirar | A/D andar • setas cima/baixo giram a mira • Espaço atirar • Q habilidade LB • E habilidade RB • R especial (capotado, segure R para desvirar) |
 | **Jogador 2 — Drone** | Qualquer analógico: mirar • RT: atirar • A: escudo • B: conserto • X: turbo | I/J/K/L mirar • U atirar • 1/2/3 habilidades |
 | **Sozinho (sem Jogador 2)** | O drone segue, mira e atira sozinho; o **Jogador 1** aciona as habilidades dele no próprio controle: A escudo • B conserto • X turbo (o painel do drone mostra "J1") | Z escudo • X conserto • C turbo |
 | **Geral** | Menu: pausa • View: tela cheia | Esc ou P pausa • F tela cheia |
@@ -72,18 +78,21 @@ porcentagem e "Cause dano para carregar"). Cheia, Y chama o helicóptero.
 O menu de pausa tem **Continuar**, **Volume da música**, **Volume dos efeitos** (0 a 10, salvos no navegador),
 **Voltar ao lobby** e **Voltar ao menu** (os diamantes já ganhos na partida ficam guardadas). Toda a música e os sons são gerados por código (Web Audio), sem arquivos de áudio.
 
-### Habilidades do tanque
+### Os tanques e as habilidades
 
 O painel do Jogador 1 (canto superior esquerdo) mostra a vida, a **barra do especial** (dourada) e os
-ícones **LB**, **RB** e **Y** com a recarga de cada um.
+ícones **LB**, **RB** e **Y** com a recarga de cada um (o desenho muda com o tanque).
 
-- **LB — Míssil teleguiado** (recarga 6 s): persegue o inimigo mais próximo à frente do cano, inclusive o chefe.
-- **RB — Nitro** (recarga 8 s): empurrão forte para a frente por 0,9 s.
-- **Y — Apoio aéreo** (especial): um helicóptero cruza a tela e dispara 10 mísseis nos inimigos à vista.
-  A barra enche com o dano que tanque e drone causam (mais rápido durante o turbo); cheia, aparece
-  "ESPECIAL PRONTO (Y)". Capotado, Y só desvira.
-- **Turbo do drone (X)**: por 5 s o canhão do tanque atira em rajadas de 3 e o drone troca a metralhadora
-  por mísseis pequenos que procuram o alvo.
+| Tanque | Preço | Jeito | LB | RB | Y (especial) |
+|---|---|---|---|---|---|
+| **Tatu** | já vem | equilibrado, 300 de vida, canhão | 3 mísseis teleguiados | nitro | helicóptero com 10 mísseis |
+| **Jabuti** | 500 💎 | pesado e lento, 600 de vida, canhão forte e lento | mina atrás do tanque (arma em 0,5 s, até 3) | investida: arrancada com pancada, sem capotar | bombardeiro solta uma fileira de bombas |
+| **Lebre** | 800 💎 | leve e rápido, 280 de vida, metralhadora dupla | leque de 6 foguetes | nitro | dois caças passam baixo metralhando |
+
+A barra do especial enche com o dano que tanque e drone causam (mais rápido durante o turbo); cheia,
+aparece "ESPECIAL PRONTO (Y)". Capotado, Y só desvira.
+**Turbo do drone (X)**: por 5 s o canhão do tanque atira em rajadas e o drone troca a metralhadora por
+mísseis pequenos que procuram o alvo.
 
 Capotado, o tanque mostra "Segure Y para desvirar"; se ninguém segurar, ele desvira sozinho depois de
 alguns segundos.
@@ -123,13 +132,16 @@ teste-controle.html     diagnóstico do controle (letras grandes, para a TV)
 src/engine/             MOTOR: laço, física (Planck.js), câmera, entrada, terreno, veículo, drone,
                         projéteis, partículas, áudio (mixer, sintetizador, música).
                         Sem números de balanceamento e sem conteúdo.
-                        Também: torre (inimigo parado) e progresso salvo (localStorage).
-src/game/               lógica de partida: estados, ondas, IA, HUD, menus, telas, validação das fichas
+                        Também: torre (inimigo parado), minas, apoio aéreo, melhorias da garagem
+                        e progresso salvo (localStorage).
+src/game/               lógica de partida: estados, ondas, IA, HUD, menus, garagem, ícones, telas,
+                        validação das fichas
 data/                   FICHAS: todo o conteúdo e todos os números de balanceamento
   veiculos/ chefes/ suportes/ armas/ mapas/ modos/ fases/ torres/
   cenarios/             imagens de cenário processadas (gerado por ferramentas/processar_cenario.py)
   estilo.js             paleta, contornos e fonte do visual (docs/GUIA-DE-ESTILO.md)
   mapa-fases.js         a tela "Escolha a fase" (marcadores, caminho, ilustração)
+  garagem.js            a garagem: tanques à venda, drone, hangar, custos e festa da compra
   index.js              registro central, ordem das fases, tanque/drone e mapa do modo sem fim
   controles.js          botão/tecla de cada ação
   ajustes.js            câmera, desempenho, passo de física, interface (HUD)
