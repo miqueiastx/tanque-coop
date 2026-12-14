@@ -2,6 +2,9 @@
 // Tudo ajustável na ficha (data/ajustes.js, bloco "camera"):
 //   pixelsPorMetro = zoom normal; posicaoVertical = onde o alvo fica na altura
 //   da tela (0 = topo, 1 = base); o zoom pode mudar devagar (luta de chefe).
+//   rampa (v0.6.0): em subida, sobe o enquadramento para a terra não passar de
+//   "chaoMaximo" da altura da tela (média das colunas), sem o alvo descer além
+//   de "margemAlvo" da base.
 import { limitar, suavizar } from './matematica.js';
 
 export class Camera {
@@ -32,15 +35,46 @@ export class Camera {
   // Zoom desejado (multiplicador); a câmera chega nele devagar.
   definirZoom(z) { this.zoomAlvo = z; }
 
+  // Fração da altura da tela coberta de terra (média de "amostras" colunas)
+  // com a câmera centrada em (cx, cy).
+  fracaoChao(cx, cy, alturaEm, n) {
+    const mw = this.meiaLargura, mh = this.meiaAltura, base = cy - mh;
+    let soma = 0;
+    for (let i = 0; i < n; i++) {
+      const h = alturaEm(cx - mw + (i + 0.5) * 2 * mw / n);
+      soma += limitar((h - base) / (2 * mh), 0, 1);
+    }
+    return soma / n;
+  }
+
+  // Altura do centro para (cx, yAlvo) mostrando no máximo rp.chaoMaximo de terra.
+  compensarRampa(cx, yCentro, yAlvo, alturaEm, rp) {
+    const n = rp.amostras || 16;
+    if (this.fracaoChao(cx, yCentro, alturaEm, n) <= rp.chaoMaximo) return yCentro;
+    // o alvo não pode descer além de margemAlvo da base da tela
+    const maxY = yAlvo + (0.5 - rp.margemAlvo) * this.H / this.ppm;
+    if (maxY <= yCentro) return yCentro;
+    if (this.fracaoChao(cx, maxY, alturaEm, n) > rp.chaoMaximo) return maxY;
+    let a = yCentro, b = maxY;
+    for (let k = 0; k < 10; k++) {
+      const m = (a + b) / 2;
+      if (this.fracaoChao(cx, m, alturaEm, n) > rp.chaoMaximo) a = m; else b = m;
+    }
+    return b;
+  }
+
   // Segue (x, y) olhando à frente na direção da velocidade vx.
-  seguir(x, y, vx, dt) {
+  // alturaEm(x) (opcional) = altura do chão, para a compensação de rampa.
+  seguir(x, y, vx, dt, alturaEm) {
     const c = this.cfg;
     this.zoom = suavizar(this.zoom, this.zoomAlvo, c.suavidadeZoom, dt);
     if (Math.abs(this.zoom - this.zoomAlvo) < 0.001) this.zoom = this.zoomAlvo;
     const alvoAnt = limitar(vx * c.antecipacao, -c.antecipacaoMaxima, c.antecipacaoMaxima);
     this.antecipacao = suavizar(this.antecipacao, alvoAnt, c.suavidadeAntecipacao, dt);
     this.x = suavizar(this.x, x + this.antecipacao, c.suavidade, dt);
-    this.y = suavizar(this.y, y + this.acimaDoAlvo, c.suavidade, dt);
+    let yAlvo = y + this.acimaDoAlvo;
+    if (alturaEm && c.rampa) yAlvo = this.compensarRampa(this.x, yAlvo, y, alturaEm, c.rampa);
+    this.y = suavizar(this.y, yAlvo, c.suavidade, dt);
     this.trauma = Math.max(0, this.trauma - c.tremorDecaimento * dt);
     this.pulso = suavizar(this.pulso, 0, c.suavidadePulso || 4, dt);
     const s = this.trauma * this.trauma * c.tremorMaximoPx;

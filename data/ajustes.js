@@ -42,6 +42,13 @@ export default {
       zoomMinimo: 0.8,      // nunca afasta mais que isto no combate comum (igual à luta de chefe)
       suavidade: 3          // rapidez com que o foco vai e volta (sem trancos)
     },
+    // RAMPAS (v0.6.0): em subida a terra chegava a cobrir metade da tela. Quando a
+    // terra visível (média das colunas) passa de chaoMaximo, a câmera sobe até
+    // caber — sem deixar o tanque a menos de margemAlvo da base da tela.
+    // Para desligar, apague o bloco "rampa".
+    // chaoMaximo fica abaixo de 0,2 porque a câmera chega no alvo com suavidade (atraso):
+    // medido com 0,17 o máximo fica perto de 20%.
+    rampa: { chaoMaximo: 0.17, margemAlvo: 0.1, amostras: 16 },
     antecipacao: 0.7,       // segundos de "olhar à frente" na direção do movimento
     antecipacaoMaxima: 8,   // limite desse olhar à frente, em metros
     suavidadeAntecipacao: 1.5,
