@@ -52,35 +52,61 @@ export default {
   desvirar: { anguloLimite: 75, tempoConfirmar: 1, tempoSegurar: 1, tempoAutomatico: 2, penalidadeVida: 0, alturaReposicao: 2 },
   explosaoMorte: { particulas: 90, cores: ['#fff1a8', '#ffb347', '#d9822b', '#6b5a43'], tamanho: 0.7, tremor: 1 },
 
-  // Desenho em partes: casamata de concreto sem esteira, torre vermelha,
-  // seteiras acesas, sacos de areia e alicerce.
+  // Desenho em partes (v0.8.0, redesenhado da referência imagens/referencias/chefe-fortaleza):
+  // bunker parado de concreto com placas vermelhas, sacos de areia, torre giratória com canhão,
+  // tubos de morteiro atrás (as bombas saem deles), janela blindada com o robô comandante,
+  // nichos de onde saem as torres chamadas e luzes de alerta nas pontas. Só desenho.
   visual: {
     estilo: 'brutal',
     semRodas: true,
     contorno: 0.12,
     escalaPiloto: 0.85,
     cores: {
-      casco: '#8d8780', cascoClaro: '#a9a39b', cascoEscuro: '#67625c',
-      torre: '#9c3a2c', torreClaro: '#bf5440', torreEscuro: '#6e2519'
+      casco: '#9a948c', cascoClaro: '#b8b2a9', cascoEscuro: '#6c6760',
+      torre: '#a3372a', torreClaro: '#c9553f', torreEscuro: '#6a2018',
+      cano: '#3a3535', canoClaro: '#5c5656', canoEscuro: '#211d1d'
     },
-    detalhes: { espinhos: 0, ferrugem: 9, rachaduras: 5, paineis: 0, escapamento: false },
+    cano: { anel: true, freio: true },
+    detalhes: { espinhos: 0, ferrugem: 9, rachaduras: 6, paineis: 0, escapamento: false },
+    morteiro: { x: -3.0, y: 1.75, angulo: 118, tubos: 2, espessura: 0.42, comprimento: 1.7, base: { largura: 1.7, altura: 0.5 } },
+    luzes: [
+      { x: -4.15, y: 2.0, raio: 0.2, cor: '#ff3b30', piscar: 1.1 },
+      { x: 4.15, y: 2.0, raio: 0.2, cor: '#ff3b30', piscar: 1.1, fase: 0.5 }
+    ],
     formasAtras: [
-      { tipo: 'poligono', pontos: [-4.9, -1.6, 4.9, -1.6, 5.6, -2.25, -5.6, -2.25], cor: '#5d5349', contorno: true }  // alicerce
+      { tipo: 'poligono', pontos: [-4.9, -1.6, 4.9, -1.6, 5.6, -2.25, -5.6, -2.25], cor: '#6e675e', claro: '#8a8278', escuro: '#4f4943', contorno: true },  // laje da base
+      { tipo: 'retangulo', x: -4.15, y: 1.9, largura: 0.22, altura: 0.35, cor: '#3a3535', contorno: true },   // postes das luzes
+      { tipo: 'retangulo', x: 4.15, y: 1.9, largura: 0.22, altura: 0.35, cor: '#3a3535', contorno: true }
     ],
     formas: [
-      { tipo: 'listras', x: 0, y: 1.2, largura: 7.6, altura: 0.4, cor: '#f2c230', cor2: '#2b2729' },   // faixa de perigo
-      { tipo: 'retangulo', x: 2.4, y: 0.2, largura: 1.8, altura: 0.36, cor: '#1c140b', contorno: true }, // seteiras
-      { tipo: 'retangulo', x: -0.8, y: 0.2, largura: 1.8, altura: 0.36, cor: '#1c140b', contorno: true },
-      { tipo: 'retangulo', x: 2.4, y: 0.2, largura: 1.2, altura: 0.12, cor: '#ff8c1a' },
-      { tipo: 'retangulo', x: -0.8, y: 0.2, largura: 1.2, altura: 0.12, cor: '#ff8c1a' },
-      { tipo: 'circulo', x: -3.7, y: -1.25, raio: 0.42, cor: '#c9a66b', contorno: true },              // sacos de areia
-      { tipo: 'circulo', x: -2.9, y: -1.3, raio: 0.42, cor: '#bf9a5e', contorno: true },
-      { tipo: 'circulo', x: -3.3, y: -0.6, raio: 0.42, cor: '#c9a66b', contorno: true },
-      { tipo: 'circulo', x: 3.0, y: -1.3, raio: 0.42, cor: '#bf9a5e', contorno: true },
-      { tipo: 'circulo', x: 3.8, y: -1.25, raio: 0.42, cor: '#c9a66b', contorno: true },
-      { tipo: 'circulo', x: 3.4, y: -0.6, raio: 0.42, cor: '#bf9a5e', contorno: true },
-      { tipo: 'poligono', pontos: [-1.3, -0.75, 1.3, -0.75, 1.0, -1.45, -1.0, -1.45], cor: '#2b2729', contorno: true }, // portão
-      { tipo: 'retangulo', x: 0, y: -1.1, largura: 1.6, altura: 0.1, cor: '#ff3b30' }
+      // placas vermelhas parafusadas
+      { tipo: 'poligono', pontos: [-4.2, 0.55, -1.3, 0.55, -1.3, 1.35, -4.0, 1.35], cor: '#a3372a', claro: '#c9553f', escuro: '#6a2018', contorno: true },
+      { tipo: 'poligono', pontos: [2.6, 0.55, 4.25, 0.55, 3.9, 1.35, 2.6, 1.35], cor: '#a3372a', claro: '#c9553f', escuro: '#6a2018', contorno: true },
+      { tipo: 'listras', x: 0, y: 1.6, largura: 8.2, altura: 0.3, cor: '#f2c230', cor2: '#2b2729' },     // faixa de perigo no topo
+      // janela blindada com o robô comandante (visor vermelho)
+      { tipo: 'retangulo', x: 0.65, y: 0.85, largura: 3.2, altura: 1.05, cor: '#4a4545', contorno: true },
+      { tipo: 'retangulo', x: 0.65, y: 0.85, largura: 2.7, altura: 0.7, cor: '#1c1616', contorno: true },
+      { tipo: 'poligono', pontos: [0.15, 0.5, 1.15, 0.5, 1.1, 1.05, 0.2, 1.05], cor: '#6e6a6a', contorno: true },
+      { tipo: 'retangulo', x: 0.65, y: 0.85, largura: 0.75, altura: 0.14, cor: '#ff3b30' },
+      { tipo: 'retangulo', x: -0.35, y: 0.85, largura: 0.1, altura: 0.7, cor: '#4a4545' },              // grade da janela
+      { tipo: 'retangulo', x: 1.65, y: 0.85, largura: 0.1, altura: 0.7, cor: '#4a4545' },
+      // nichos das torres chamadas (arco escuro com uma torre pequena dentro)
+      { tipo: 'retangulo', x: -2.55, y: -0.9, largura: 1.9, altura: 1.3, cor: '#6c6760', contorno: true },
+      { tipo: 'retangulo', x: -2.55, y: -0.95, largura: 1.5, altura: 1.0, cor: '#241d1a', contorno: true },
+      { tipo: 'circulo', x: -2.55, y: -1.1, raio: 0.36, cor: '#6c6760', claro: '#8a8278', escuro: '#4f4943', contorno: true },
+      { tipo: 'retangulo', x: -3.0, y: -1.0, largura: 0.5, altura: 0.14, cor: '#3a3535', contorno: true },
+      { tipo: 'retangulo', x: 2.75, y: -0.9, largura: 1.9, altura: 1.3, cor: '#6c6760', contorno: true },
+      { tipo: 'retangulo', x: 2.75, y: -0.95, largura: 1.5, altura: 1.0, cor: '#241d1a', contorno: true },
+      { tipo: 'circulo', x: 2.75, y: -1.1, raio: 0.36, cor: '#6c6760', claro: '#8a8278', escuro: '#4f4943', contorno: true },
+      { tipo: 'retangulo', x: 2.3, y: -1.0, largura: 0.5, altura: 0.14, cor: '#3a3535', contorno: true },
+      // sacos de areia (com volume)
+      { tipo: 'circulo', x: -4.55, y: -1.25, raio: 0.42, cor: '#c9a66b', claro: '#dcbd86', escuro: '#a2814d', contorno: true },
+      { tipo: 'circulo', x: -3.75, y: -1.3, raio: 0.42, cor: '#bf9a5e', claro: '#d4b078', escuro: '#987744', contorno: true },
+      { tipo: 'circulo', x: -4.15, y: -0.65, raio: 0.42, cor: '#c9a66b', claro: '#dcbd86', escuro: '#a2814d', contorno: true },
+      { tipo: 'circulo', x: 4.0, y: -1.3, raio: 0.42, cor: '#bf9a5e', claro: '#d4b078', escuro: '#987744', contorno: true },
+      { tipo: 'circulo', x: 4.8, y: -1.25, raio: 0.42, cor: '#c9a66b', claro: '#dcbd86', escuro: '#a2814d', contorno: true },
+      { tipo: 'circulo', x: 4.4, y: -0.65, raio: 0.42, cor: '#bf9a5e', claro: '#d4b078', escuro: '#987744', contorno: true },
+      { tipo: 'retangulo', x: 0.65, y: -1.1, largura: 1.7, altura: 0.12, cor: '#ff3b30' }                   // fresta de luz
     ]
   },
   aparencia: {
