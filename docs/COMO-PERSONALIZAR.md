@@ -691,6 +691,41 @@ estágio pode ter `cadencia` (>1 ataca mais seguido), `dano` e `velocidade` (mul
 sua própria lista de `ataques` (senão continua com a anterior). A barra de vida mostra uma marca em cada
 limite.
 
+### Desenho do chefe: peças extras (v0.8.0)
+
+Além de `formas`/`formasAtras` (desenho fixo no casco), o bloco `visual` de um chefe aceita:
+
+- **`canhoesExtras`**: `[{ x, y, comprimento, espessura, angulo, segueMira, freio }]` — canhões a mais (a
+  segunda torre do Colosso). `segueMira` (0 a 1) = quanto acompanham a mira do canhão principal; recuam
+  junto quando ele atira. Só desenho: os tiros continuam saindo do canhão principal.
+- **`morteiro`**: `{ x, y, angulo, tubos, espessura, comprimento, base: { largura, altura } }` — tubos nas
+  costas. Com morteiro, o ataque `bomba_gigante` **sai dele** (com coice) e o canhão principal continua mirando.
+- **`luzes`**: `[{ x, y, raio, cor, piscar, fase }]` — luzes com brilho; `piscar` = vezes por segundo
+  (0 = sempre acesa). No estágio furioso piscam duas vezes mais rápido.
+- Formas novas: **`tipo: 'curva'`** (pontos `[x0,y0, cx,cy, x1,y1, cx,cy, x2,y2…]`, curvas suaves: as presas
+  do Mamute) e, em qualquer forma, **`claro` + `escuro`** (ganha volume) e **`alfa`** (transparência: gelo).
+
+Tudo isso é só desenho: corpo, rodas, vida e ataques da física não mudam.
+
+### Apresentação do chefe (v0.8.0)
+
+Quando o chefe chega, a partida pausa e ele é apresentado (faixas de cinema, câmera vai até ele, pose,
+cartão com o nome e a fala de quem apresenta). O texto fica no bloco `apresentacao` da ficha do chefe:
+
+```js
+apresentacao: {
+  fala: 'chefe-colosso-vortex',   // arquivo de voz (falas/<nome>.wav, processado pelo script)
+  quem: 'vortex',                 // personagem (data/historia/personagens.js): retrato e nome
+  legenda: 'Conheçam o Colosso...',
+  subtitulo: 'O tanque gigante',  // embaixo do nome no cartão
+  anguloPose: 50                  // até onde o canhão sobe na pose (graus)
+},
+```
+
+Os tempos (duração, câmera, pose, cartão) ficam em `data/historia/reproducao.js`, bloco `apresentacao`.
+Chefe sem o bloco `apresentacao` entra do jeito antigo (câmera mostra o chefe por `entrada.tempoCamera`).
+O jogador escolhe em **Opções › Apresentação dos chefões**: *Sempre* ou *Só a primeira vez* (padrão).
+
 ### Exemplo 5 — Um segundo chefe: "Ouriço"
 
 Este exemplo foi testado de verdade no navegador (apareceu na onda 5, atacou com rajada e invocar, entrou
@@ -752,6 +787,32 @@ ordem, som que não existe), a tela de erro diz o arquivo e o campo.
 chefe, cada vez mais forte, e o chefe volta a cada `chefeACada` ondas extras (0 = não volta).
 
 ---
+
+## História: cenas, quadros e falas (v0.8.0)
+
+A história é contada em **cenas** de quadrinhos animados (tela cheia, faixas de cinema, câmera lenta em
+cada quadro, legenda grande e o retrato de quem fala). Tudo fica em `data/historia/`:
+
+| Arquivo | O que tem |
+|---|---|
+| `abertura.js`, `vitoria-*.js` | as cenas: lista de quadros (imagem, duração mínima, câmera, fala, legenda, quem) |
+| `personagens.js` | quem fala: nome, retrato, cor; ajuste do retrato no círculo |
+| `reproducao.js` | tempos e tamanhos (dissolve, respiro depois da fala, segurar para pular, legenda...) |
+| `arquivos.js` | **GERADO** pelo script: tamanhos dos quadros e duração das falas (não edite) |
+
+- **Quando cada cena toca:** na ficha da fase, `cenaAntes: 'abertura'` (antes da fase, só na primeira vez)
+  e `cenaVitoria: 'vitoria-colosso'` (na primeira vitória, antes da tela de resultado). As cenas vistas ficam
+  salvas; o menu principal tem **História** para assistir de novo as liberadas.
+- **O quadro avança** quando a fala termina (mais `respiro`) ou depois de `duracaoMinima`, o que vier por
+  último. **A** = próximo quadro; **segurar A ou Menu** = pula a cena.
+- **Câmera do quadro:** `camera: { de: { zoom, x, y }, para: { zoom, x, y } }` — zoom 1 = imagem inteira;
+  x e y = centro (0 a 1). Use zoom ≥ 1 (menor que 1 mostraria barras pretas).
+- **Trocar um quadro ou uma fala:** salve o arquivo novo com o mesmo nome em `imagens/historia/` ou `falas/`
+  e rode `python ferramentas/processar_cenario.py historia` (veja `imagens/LEIAME.md` e `falas/LEIAME.md`).
+  Nenhum código muda.
+- **Cena nova:** crie `data/historia/<id>.js` (copie `vitoria-colosso.js`), importe em `data/index.js` e ponha
+  o id em `historia.cenas` e `historia.ordem`; depois aponte uma fase para ela.
+- **Opções do jogador:** *Legendas* (ligadas/desligadas) e *Volume das vozes*, salvos no progresso.
 
 ## Como criar uma fase
 
@@ -1053,8 +1114,10 @@ Se a faixa não existir ou faltar um nível, a tela vermelha diz qual (ex.: `fas
 ### Volumes
 
 - O jogador muda os volumes no **menu de pausa** (botão Menu): **Volume da música** e **Volume dos efeitos**,
-  de 0 a 10 com ◀ ▶; **A** liga/desliga. A escolha fica salva no navegador.
-- Os valores da primeira vez ficam em `data/audio/volumes.js` (`musica`, `efeitos`).
+  de 0 a 10 com ◀ ▶; **A** liga/desliga. Em **Opções** (menu principal) também há o **Volume das vozes**
+  (falas da história). A escolha fica salva no navegador.
+- Os valores da primeira vez ficam em `data/audio/volumes.js` (`musica`, `efeitos`, `vozes`). O bloco `falas`
+  do mesmo arquivo diz quanto a música baixa enquanto alguém fala (`abafarMusica`) e a velocidade.
 - **Som picotando ou jogo pesado no Xbox One:** baixe `maxVozes` e `maxVozesMusica` em `volumes.js`, ou
   aumente o `intervaloMinimo` dos efeitos que tocam muito (`metralhadora_leve`, `impacto_bala`).
 

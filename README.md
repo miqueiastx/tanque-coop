@@ -7,7 +7,7 @@ Feito para o navegador Edge do Xbox com 2 controles, e hospedado no GitHub Pages
 
 - **Jogar:** https://miqueiastx.github.io/tanque-coop/
 - **Testar o controle:** https://miqueiastx.github.io/tanque-coop/teste-controle.html
-- **Criar tanques (inimigos e da garagem), habilidades, armas, mapas, fases e torres:** [docs/COMO-PERSONALIZAR.md](docs/COMO-PERSONALIZAR.md)
+- **Criar tanques (inimigos e da garagem), habilidades, armas, mapas, fases, torres e cenas da história:** [docs/COMO-PERSONALIZAR.md](docs/COMO-PERSONALIZAR.md)
 
 ## Tela de entrada dos jogadores
 
@@ -29,8 +29,15 @@ A partida começa numa tela com dois espaços: **Jogador 1 — Tanque** e **Joga
 Fluxo: **tela de entrada → menu principal → escolha da fase → partida → resultado**. Tudo com o
 direcional + A (confirmar) / B (voltar).
 
-- **Menu principal:** Jogar fases • Garagem • Modo sem fim • Opções (volumes) • Apagar progresso (pede
+- **Menu principal:** Jogar fases • Garagem • Modo sem fim • História • Opções • Apagar progresso (pede
   confirmação duas vezes). O saldo de diamantes fica no canto.
+- **História (v0.8.0):** a abertura (VÓRTEX, a IA trapalhona, contra AURORA, da Base Esperança) toca antes
+  da fase 1 na primeira vez, e cada chefe vencido pela primeira vez ganha uma cena de vitória. São quadrinhos
+  animados com voz e legenda; **A** avança, **segurar A ou Menu** pula. O item **História** do menu
+  reprisa as cenas liberadas. Cada chefe é **apresentado** quando chega (câmera, pose, nome e fala do Vórtex;
+  A pula).
+- **Opções:** volumes (música, efeitos, vozes), legendas liga/desliga e apresentação dos chefões (sempre / só a
+  primeira vez).
 - **Garagem:** num hangar, ◀ ▶ troca entre os tanques e o drone. Tanque bloqueado mostra cadeado, preço e
   **Comprar** (pede confirmação; sem diamantes suficientes o botão fica apagado e diz quanto falta). Tanque
   comprado: **Selecionar** (é o que vai para as partidas) e **Melhorar** (4 melhorias de 5 níveis: blindagem,
@@ -49,8 +56,8 @@ direcional + A (confirmar) / B (voltar).
 - **Resultado:** vitória ou derrota, pontos (e "novo recorde"), estrelas, diamantes ganhos e o total guardado,
   com **Próxima fase**, **Jogar de novo**, **Garagem** e **Menu**.
 - **Modo sem fim:** as ondas de sempre, repetindo cada vez mais fortes, sempre disponível.
-- **Progresso salvo no navegador:** fases, recordes, estrelas, diamantes, dicas vistas, volumes e a
-  garagem (tanques, escolha e melhorias). Saves da v0.5 são convertidos sem perder nada. Se o
+- **Progresso salvo no navegador:** fases, recordes, estrelas, diamantes, dicas vistas, volumes, opções,
+  cenas vistas e a garagem (tanques, escolha e melhorias). Saves da v0.5 são convertidos sem perder nada. Se o
   navegador não deixar salvar, o jogo funciona e avisa "Progresso não será salvo".
 
 | Fase | Mapa | Chefe |
