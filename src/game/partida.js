@@ -28,6 +28,7 @@ import { Hud, ITENS_MENU } from './hud.js';
 import { Menus, ESTADOS_MENU } from './menus.js';
 import { sonsMudos } from './sons.js';
 import { TECLADO } from '../engine/entrada.js';
+import { ReprodutorCena } from '../engine/cenas.js';
 
 export const EQUIPE_JOGADOR = 0;
 export const EQUIPE_INIMIGA = 1;
@@ -139,10 +140,45 @@ export class Partida {
     this.montar();
   }
 
-  // Começa a jogar o que foi escolhido (menus e "jogar de novo").
+  // Começa a jogar o que foi escolhido (menus e "jogar de novo"). Fase com
+  // "cenaAntes" (ex.: a abertura na fase 1) toca a cena antes, só na primeira vez.
   jogar(sel) {
     this.configurar(sel);
-    this.comecar();
+    const cena = this.fase && this.fase.cenaAntes;
+    if (cena && this.progresso && !this.progresso.cenaVista(cena)) this.tocarCena(cena, () => this.comecar());
+    else this.comecar();
+  }
+
+  // ------------------------------------------------------------- história (v0.8.0)
+  // Opções da história (Opções > Legendas / Apresentação dos chefões), salvas no progresso.
+  opcaoHistoria(nome) {
+    const padrao = this.f.historia.reproducao.padroes[nome];
+    return this.progresso ? this.progresso.opcao(nome, padrao) : padrao;
+  }
+
+  // Toca a cena "id" (data/historia/) por cima de tudo; "depois" roda quando ela acaba.
+  tocarCena(id, depois) {
+    const h = this.f.historia, cena = h.cenas[id];
+    if (!cena) { if (depois) depois(); return; }
+    this.cena = new ReprodutorCena(cena, {
+      arquivos: h.arquivos, personagens: h.personagens, cfg: h.reproducao, textos: this.f.textos,
+      estilo: this.f.estilo, sons: this.sons, legendas: this.opcaoHistoria('legendas'), W: this.tela.W, H: this.tela.H
+    });
+    this.cenaDepois = depois;
+    this.cenaEstadoAntes = this.estado;
+    this.estado = 'cena';
+  }
+
+  atualizarCena(dt) {
+    const ent = this.entrada, segura = (a) => ent.jogador(0).seg[a] || ent.jogador(1).seg[a];
+    this.cena.atualizar(dt, { segA: segura('confirmar'), segMenu: segura('pausa') });
+    if (!this.cena.terminou) return;
+    if (this.progresso) this.progresso.marcarCena(this.cena.cena.id);
+    const depois = this.cenaDepois;
+    this.cena = null;
+    this.cenaDepois = null;
+    this.estado = this.cenaEstadoAntes;
+    if (depois) depois();
   }
 
   // Tanque escolhido na garagem (se ainda for do jogador) ou o tanque inicial.
@@ -266,10 +302,20 @@ export class Partida {
       case 'pausa':
         this.atualizarMenu();
         break;
+      case 'cena':
+        this.atualizarCena(dt);
+        break;
       case 'fim':
       case 'vitoria':
         this.tempoFim += dt;
         this.simular(dt, false);
+        // Primeira vitória da fase: a cena da vitória (ficha da fase: cenaVitoria)
+        // entra antes da tela de resultado.
+        if (this.estado === 'vitoria' && this.tempoFim > this.f.ajustes.hud.tempoAntesResultado && this.fase &&
+            this.fase.cenaVitoria && this.progresso && !this.progresso.cenaVista(this.fase.cenaVitoria)) {
+          this.tocarCena(this.fase.cenaVitoria);
+          break;
+        }
         // Tela de resultado: Próxima fase / Jogar de novo / Menu.
         if (this.tempoFim > this.f.ajustes.hud.tempoAntesResultado) this.menus.atualizarResultado(this);
         break;
@@ -379,6 +425,7 @@ export class Partida {
   faixaMusica() {
     const mu = this.f.audio.musica;
     if (this.estado === 'inicio' || ESTADOS_MENU.includes(this.estado)) return mu.faixaMenu;
+    if (this.estado === 'cena' && this.cenaEstadoAntes !== 'vitoria') return mu.faixaMenu;
     const sel = this.fase ? this.fase.musica : this.f.partida.semFim.musica;
     return sel || mu.faixaMenu;
   }
@@ -386,7 +433,7 @@ export class Partida {
   // Nível da música para a situação atual.
   nivelMusica() {
     switch (this.estado) {
-      case 'inicio': case 'menu': case 'fases': case 'garagem': case 'opcoes': case 'apagar': return 'calmo';
+      case 'inicio': case 'menu': case 'fases': case 'garagem': case 'opcoes': case 'apagar': case 'historia': case 'cena': return 'calmo';
       case 'pausa': return 'pausa';
       case 'fim': case 'vitoria': return 'fim';
     }
@@ -1158,6 +1205,8 @@ export class Partida {
     const cam = this.camera;
     // Garagem: tela própria (fundo do hangar), sem o mundo do jogo atrás.
     if (this.estado === 'garagem') { this.tela.modoTela(); this.hud.desenhar(ctx, this); return; }
+    // Cena da história: tela cheia própria (src/engine/cenas.js).
+    if (this.estado === 'cena') { this.tela.modoTela(); this.cena.desenhar(ctx); return; }
     this.cenario.desenharFundo(ctx, cam);
     this.cenario.desenharObjetos(ctx, cam, 'atras');
     cam.aplicar(ctx, this.tela.escala);

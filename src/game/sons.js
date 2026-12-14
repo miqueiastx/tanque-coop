@@ -8,18 +8,19 @@
 import { criarMixer } from '../engine/audio/mixer.js';
 import { criarEfeitos } from '../engine/audio/efeitos.js';
 import { criarTocador } from '../engine/audio/musica.js';
+import { criarFalas } from '../engine/audio/falas.js';
 
 // Substituto silencioso (testes e partidas sem áudio).
 export const sonsMudos = {
-  tocar() {}, interface() {}, motor() {}, continuo() {}, nivelMusica() {}, faixaMusica() {}, definirOuvinte() {}, liberar() {},
+  tocar() {}, interface() {}, motor() {}, carregarFala() {}, falar() { return { terminou: true, comSom: false, parar() {} }; }, pararFalas() {}, continuo() {}, nivelMusica() {}, faixaMusica() {}, definirOuvinte() {}, liberar() {},
   volume() { return 0; }, mudarVolume() {}, alternarMudo() {}, get somBloqueado() { return false; }
 };
 
 function lerVolumes(padrao, guarda) {
-  const v = { musica: padrao.musica, efeitos: padrao.efeitos };
+  const v = { musica: padrao.musica, efeitos: padrao.efeitos, vozes: padrao.vozes };
   try {
     const s = guarda ? guarda.ler() : null;
-    for (const k of ['musica', 'efeitos']) {
+    for (const k of ['musica', 'efeitos', 'vozes']) {
       if (s && Number.isInteger(s[k]) && s[k] >= 0 && s[k] <= 10) v[k] = s[k];
     }
   } catch (e) { /* valor estragado: usa os padrões da ficha */ }
@@ -35,7 +36,8 @@ export function criarSons(audio, opcoes = {}) {
   const guarda = opcoes.volumes || null;
   const salvarVolumes = (v) => { if (guarda) { try { guarda.gravar(v); } catch (e) { /* não salvou */ } } };
   const vol = lerVolumes(cfg, guarda);
-  const antesDoMudo = { musica: vol.musica || cfg.musica, efeitos: vol.efeitos || cfg.efeitos };
+  const antesDoMudo = { musica: vol.musica || cfg.musica, efeitos: vol.efeitos || cfg.efeitos, vozes: vol.vozes || cfg.vozes };
+  const falas = criarFalas(mixer, cfg.falas);
   let ouvinteX = 0, meiaLargura = 0;
   let nivelPedido = opcoes.nivelInicial || 'calmo';
   let faixaPedida = opcoes.faixaInicial || audio.musica.faixaInicial;
@@ -45,6 +47,7 @@ export function criarSons(audio, opcoes = {}) {
   function aplicarVolumes() {
     mixer.definirVolume('musica', ganho(vol.musica));
     mixer.definirVolume('efeitos', ganho(vol.efeitos));
+    mixer.definirVolume('vozes', ganho(vol.vozes));
   }
 
   // Quando o navegador libera o som: prepara efeitos e começa a música.
@@ -82,6 +85,11 @@ export function criarSons(audio, opcoes = {}) {
       else efeitos.tocar(id, { x, ouvinteX, meiaLargura });
     },
     interface(evento) { this.tocar(cfg.sonsInterface[evento]); },
+
+    // Falas da história (canal "vozes"; a música baixa enquanto alguém fala).
+    carregarFala: (url) => falas.carregar(url),
+    falar: (url) => falas.tocar(url),
+    pararFalas: () => falas.pararTudo(),
     definirOuvinte(x, meia) { ouvinteX = x; meiaLargura = meia; },
 
     // Motor contínuo: id da ficha do veículo, intensidade 0..1, ligado sim/não.
@@ -134,7 +142,7 @@ export function criarSons(audio, opcoes = {}) {
 
     // Som ainda bloqueado pelo navegador (e o jogador não desligou tudo).
     get somBloqueado() {
-      return mixer.suportado && !mixer.ativo() && (vol.musica > 0 || vol.efeitos > 0);
+      return mixer.suportado && !mixer.ativo() && (vol.musica > 0 || vol.efeitos > 0 || vol.vozes > 0);
     }
   };
 }

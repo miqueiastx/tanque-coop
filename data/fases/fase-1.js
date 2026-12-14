@@ -13,6 +13,8 @@ export default {
   mapa: 'campos-ondulados',  // ficha de data/mapas/
   musica: 'campos',          // faixa de data/audio/musica.js (alegre e rural)
   modo: 'ondas',             // tempos das ondas (pausas, distância de surgimento...) vêm desta ficha de data/modos/
+  cenaAntes: 'abertura',      // cena da história antes da fase, só na primeira vez (data/historia/)
+  cenaVitoria: 'vitoria-colosso',  // cena da história na primeira vitória (antes da tela de resultado)
   // (opcional) ajustesModo: { maxSimultaneos: 5 } troca só alguns números do modo nesta fase.
 
   // Ondas, na ordem (mesmo formato de data/modos/ondas.js). A última costuma ser o chefe:

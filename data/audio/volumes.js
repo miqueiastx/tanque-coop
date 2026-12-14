@@ -9,6 +9,7 @@ export default {
   // navegador não deixar salvar a escolha do jogador.
   musica: 6,
   efeitos: 8,
+  vozes: 9,                 // falas da história (v0.8.0; Opções > Volume das vozes)
   master: 0.9,              // volume geral (0 a 1), antes do limitador
   curvaVolume: 2,           // 1 = linear; 2 = os degraus do menu soam mais por igual ao ouvido
 
@@ -35,6 +36,13 @@ export default {
     distanciaFim: 70,       // a partir desta distância: volume mínimo
     volumeMinimo: 0.2,      // fração do volume lá longe
     estereo: 0.6            // 0 = mono; 1 = som totalmente para o lado do inimigo
+  },
+
+  // Falas da história: a música baixa enquanto alguém fala ("ducking") e volta depois.
+  falas: {
+    abafarMusica: 0.3,      // volume da música durante a fala (fração: 0.3 = 30%)
+    rampaAbaixar: 0.25,     // segundos para baixar
+    rampaVoltar: 0.8        // segundos para voltar depois que a fala acaba
   },
 
   // Latência pedida ao navegador: 'interactive' (resposta rápida) ou

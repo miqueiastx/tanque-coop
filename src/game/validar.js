@@ -63,6 +63,7 @@ export function validarFichas(f) {
   for (const [id, m] of Object.entries(f.modos)) validarOndas(f, m.ondas, `modo "${id}"`, exigir);
   validarTorres(f, exigir, faltando);
   validarFases(f, exigir, faltando);
+  if (f.historia) validarHistoria(f, exigir, faltando);
   validarMapas(f, exigir, faltando);
   const mf = f.mapaFases;
   exigir(mf, 'data/mapa-fases.js não foi encontrado');
@@ -187,6 +188,29 @@ function validarVeu(v, onde, exigir) {
 }
 
 // ---------------------------------------------------------------- fases
+// História (v0.8.0): cenas, quadros, falas e quem fala existem; as fases apontam para cenas que existem.
+function validarHistoria(f, exigir, faltando) {
+  const h = f.historia, arq = h.arquivos || {}, onde0 = 'data/historia';
+  for (const id of h.ordem) exigir(h.cenas[id], `${onde0} (data/index.js, historia.ordem): a cena "${id}" não existe`);
+  for (const [id, cena] of Object.entries(h.cenas)) {
+    const onde = `cena "${id}" (data/historia/${id}.js)`;
+    faltando(cena, ['titulo', 'quadros'], onde);
+    exigir(Array.isArray(cena.quadros) && cena.quadros.length, `${onde}: "quadros" precisa ser uma lista com pelo menos um quadro`);
+    (cena.quadros || []).forEach((q, i) => {
+      const oq = `${onde}, quadro ${i + 1}`;
+      // imagem/fala que faltam só avisam: o jogo segue (quadro preto / sem voz) até rodar o script
+      if (!(arq.quadros || {})[q.imagem]) console.warn(`${oq}: a imagem "${q.imagem}" não está em data/historia/arquivos.js (rode ferramentas/processar_cenario.py historia)`);
+      if (q.fala && !(arq.falas || {})[q.fala]) console.warn(`${oq}: a fala "${q.fala}" não está em data/historia/arquivos.js (rode o script)`);
+      exigir(!q.quem || h.personagens[q.quem], `${oq}: o personagem "${q.quem}" não existe em data/historia/personagens.js`);
+    });
+  }
+  for (const [id, fase] of Object.entries(f.fases || {})) {
+    for (const k of ['cenaAntes', 'cenaVitoria']) {
+      exigir(!fase[k] || h.cenas[fase[k]], `fase "${id}" (data/fases): ${k} "${fase[k]}" não existe em data/historia`);
+    }
+  }
+}
+
 function validarFases(f, exigir, faltando) {
   const ordem = f.ordemFases || [];
   for (const id of ordem) exigir(f.fases && f.fases[id], `data/index.js, ordemFases: a fase "${id}" não existe`);

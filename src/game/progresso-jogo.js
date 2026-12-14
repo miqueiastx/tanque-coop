@@ -10,7 +10,10 @@
 //     diamantes: 340,
 //     dicasVistas: { especial: true },   // dica encerrada de vez
 //     dicasVezes: { especial: 1 },       // em quantas partidas a dica já apareceu (v0.5.0)
-//     volumes: { musica: 6, efeitos: 8 },  // null = padrão de data/audio/volumes.js
+//     volumes: { musica: 6, efeitos: 8, vozes: 9 },  // null = padrão de data/audio/volumes.js
+//     cenasVistas: { abertura: true },   // cenas da história já vistas (v0.8.0)
+//     apresentacoesVistas: { colosso: true },  // apresentação do chefe já vista (v0.8.0)
+//     opcoes: { legendas: true, apresentacaoChefe: 'primeira' },  // Opções (v0.8.0)
 //     garagem: {                          // v0.6.0
 //       possuidos: ['tatu', 'jabuti'],    // tanques comprados (o de preço 0 vale sempre)
 //       selecionado: 'jabuti',            // tanque usado na partida
@@ -19,6 +22,8 @@
 // Versão 1 (até a v0.3.x) guardava "moedas": a migração passa o saldo para
 // "diamantes", sem perder nada. Versão 2 (v0.4 a v0.5.2) não tinha "garagem":
 // a migração cria a garagem só com o tanque inicial, sem mexer no resto.
+// Campos novos da v0.8.0 (cenasVistas, apresentacoesVistas, opcoes) não mudam a versão:
+// saves antigos simplesmente não os têm e valem os padrões (data/historia/reproducao.js).
 // Para mudar o formato no futuro: suba VERSAO e escreva a conversão em migrar().
 // ============================================================================
 import { criarProgresso } from '../engine/progresso.js';
@@ -117,8 +122,17 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
     // Para criarSons(): onde os volumes ficam guardados.
     volumes: {
       ler: () => d().volumes,
-      gravar: (v) => { d().volumes = { musica: v.musica, efeitos: v.efeitos }; prog.salvar(); }
+      gravar: (v) => { d().volumes = { musica: v.musica, efeitos: v.efeitos, vozes: v.vozes }; prog.salvar(); }
     },
+
+    // ------------------------------------------------------------ história (v0.8.0)
+    cenaVista(id) { return !!(d().cenasVistas && d().cenasVistas[id]); },
+    marcarCena(id) { (d().cenasVistas || (d().cenasVistas = {}))[id] = true; prog.salvar(); },
+    apresentacaoVista(id) { return !!(d().apresentacoesVistas && d().apresentacoesVistas[id]); },
+    marcarApresentacao(id) { (d().apresentacoesVistas || (d().apresentacoesVistas = {}))[id] = true; prog.salvar(); },
+    // Opções (legendas, apresentação dos chefes): "padrao" vale quando nunca foi mudada.
+    opcao(nome, padrao) { const o = d().opcoes; return o && o[nome] !== undefined ? o[nome] : padrao; },
+    definirOpcao(nome, valor) { (d().opcoes || (d().opcoes = {}))[nome] = valor; prog.salvar(); },
 
     // ------------------------------------------------------------ garagem
     // preco = ficha.garagem.preco do tanque; preço 0 = já vem com o jogo (sempre possuído).
@@ -154,11 +168,13 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
       return true;
     },
 
-    // "Apagar progresso": fases, diamantes, dicas e garagem voltam ao zero; os volumes ficam.
+    // "Apagar progresso": fases, diamantes, dicas, garagem e cenas vistas voltam ao zero;
+    // os volumes e as opções ficam.
     apagar() {
-      const vol = d().volumes;
+      const vol = d().volumes, op = d().opcoes;
       prog.apagar();
       d().volumes = vol;
+      if (op) d().opcoes = op;
       return prog.salvar();
     }
   };

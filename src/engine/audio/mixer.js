@@ -1,8 +1,9 @@
 // ============================================================================
 // MIXER DE ÁUDIO (motor) — cria o AudioContext e os canais:
-//   efeitos ─┐
-//            ├─> compressor/limitador ─> master ─> alto-falantes
-//   música  ─┘
+//   efeitos ──────────────┐
+//   música ─> abafador ───┼─> compressor/limitador ─> master ─> alto-falantes
+//   vozes (falas) ────────┘
+// O "abafador" baixa a música enquanto alguém fala (ducking) e volta depois.
 // Também controla o limite de vozes simultâneas (cada oscilador ou ruído
 // tocando conta como 1 voz) e a "liberação" do som pelo navegador.
 // Os números (volumes, limites, compressor) vêm de data/audio/volumes.js.
@@ -17,13 +18,13 @@ export function audioSuportado() {
 // opcoes.offline + opcoes.relogio: medição offline (relógio virtual, sem esperar liberação).
 export function criarMixer(cfg, opcoes = {}) {
   let ctx = null;
-  let master, efeitos, musica, compressor, ruido = null;
+  let master, efeitos, musica, canalFalas, abafador, compressor, ruido = null;
   const vozes = [];             // { fim, prioridade, canal, parar }
   let picoVozes = 0;
   let origem = '';              // o que liberou o som por último: clique, tecla, controle, automatico
   const tentativas = { clique: 0, tecla: 0, controle: 0 };
   const ouvintes = [];          // avisados quando o contexto passa a 'running'
-  let volMusica = 1, volEfeitos = 1;
+  let volMusica = 1, volEfeitos = 1, volVozes = 1;
 
   function montarGrafo() {
     compressor = ctx.createDynamicsCompressor();
@@ -37,10 +38,15 @@ export function criarMixer(cfg, opcoes = {}) {
     master.gain.value = cfg.master;
     efeitos = ctx.createGain();
     musica = ctx.createGain();
+    canalFalas = ctx.createGain();
+    abafador = ctx.createGain();
     efeitos.gain.value = volEfeitos;
     musica.gain.value = volMusica;
+    canalFalas.gain.value = volVozes;
     efeitos.connect(compressor);
-    musica.connect(compressor);
+    musica.connect(abafador);
+    abafador.connect(compressor);
+    canalFalas.connect(compressor);
     compressor.connect(master);
     master.connect(ctx.destination);
     // Ruído branco compartilhado (2 s em laço), usado por todos os sons de ruído.
@@ -90,13 +96,22 @@ export function criarMixer(cfg, opcoes = {}) {
 
   // Volumes de 0 a 1 (já com a curva aplicada por quem chama).
   function definirVolume(canal, v) {
-    if (canal === 'musica') volMusica = v; else volEfeitos = v;
+    if (canal === 'musica') volMusica = v; else if (canal === 'vozes') volVozes = v; else volEfeitos = v;
     if (!ctx) return;
-    const g = canal === 'musica' ? musica.gain : efeitos.gain;
+    const g = canal === 'musica' ? musica.gain : canal === 'vozes' ? canalFalas.gain : efeitos.gain;
     const t = ctx.currentTime;
     g.cancelScheduledValues(t);
     g.setValueAtTime(g.value, t);
     g.linearRampToValueAtTime(v, t + 0.05);
+  }
+
+  // Ducking: leva o volume da música a "fator" (0..1) em "rampa" segundos.
+  function abafarMusica(fator, rampa) {
+    if (!ctx) return;
+    const g = abafador.gain, t = ctx.currentTime;
+    g.cancelScheduledValues(t);
+    g.setValueAtTime(g.value, t);
+    g.linearRampToValueAtTime(fator, t + Math.max(0.01, rampa));
   }
 
   // ---- vozes ----
@@ -195,6 +210,7 @@ export function criarMixer(cfg, opcoes = {}) {
     ativo,
     agora,
     definirVolume,
+    abafarMusica,
     reservar,
     registrar,
     contar,
@@ -208,6 +224,7 @@ export function criarMixer(cfg, opcoes = {}) {
     get tentativas() { return tentativas; },
     get saidaEfeitos() { return efeitos; },
     get saidaMusica() { return musica; },
+    get saidaVozes() { return canalFalas; },
     get ruido() { return ruido; },
     get picoVozes() { return picoVozes; },
     zerarPico() { picoVozes = 0; },

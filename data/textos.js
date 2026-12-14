@@ -163,5 +163,25 @@ export default {
   botaoSom: '🔊 Ativar som',
   somAtivado: '✓ Som ativado',
   somRecusado: 'Som ainda bloqueado — clique de novo',
-  erroFichas: 'Erro nas fichas — veja a lista abaixo'
+  erroFichas: 'Erro nas fichas — veja a lista abaixo',
+
+  // História (v0.8.0): cenas, menu "História" e Opções novas
+  cenaAjuda: 'A: avançar   •   Segure A: pular',
+  cenaPulando: 'Pulando…',
+  cenaCarregando: 'Carregando…',
+  menuHistoria: 'História',
+  historiaTitulo: 'HISTÓRIA',
+  historiaVazia: 'Jogue as fases para liberar as cenas da história!',
+  historiaBloqueada: 'Ainda não vista',
+  ajudaHistoria: 'Direcional: escolher  •  A: assistir  •  B: voltar',
+  menuVozes: 'Volume das vozes',
+  menuLegendas: 'Legendas',
+  legendasLigadas: 'Ligadas',
+  legendasDesligadas: 'Desligadas',
+  menuApresentacao: 'Apresentação dos chefões',
+  apresentacaoSempre: 'Sempre',
+  apresentacaoPrimeira: 'Só a primeira vez',
+  ajudaOpcoesNovas: 'Direcional: escolher  •  ◀ ▶: mudar  •  A: liga/desliga  •  B: voltar',
+  apresentacaoPular: 'A: pular',
+  chefaoCartao: 'CHEFÃO'
 };

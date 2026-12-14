@@ -11,6 +11,7 @@ export default {
   mapa: 'picos-gelados',
   musica: 'picos',           // faixa de data/audio/musica.js (fria e épica)
   modo: 'ondas',
+  cenaVitoria: 'vitoria-mamute',  // cena da história na primeira vitória (antes da tela de resultado)
   ajustesModo: { maxSimultaneos: 5 },   // até 5 inimigos vivos ao mesmo tempo (no modo base: 4)
 
   // v0.7.0 (progressão): a fase 3 ficou bem mais dura para valer a pena ir à garagem.

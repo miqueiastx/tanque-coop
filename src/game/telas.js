@@ -31,6 +31,7 @@ export class Telas {
       case 'garagem': p.menus.garagem.desenhar(ctx, p, this); break;
       case 'opcoes': this.opcoes(ctx, p); break;
       case 'apagar': this.apagar(ctx, p); break;
+      case 'historia': this.historia(ctx, p); break;
     }
     const m = p.menus;
     if (m.avisoTempo > 0) {
@@ -132,10 +133,12 @@ export class Telas {
     this.titulo(ctx, t.titulo, 175, 150);
     texto(ctx, this.e, t.menuPrincipalSub, W / 2, 285, 48, { cor: this.e.ui.texto });
     if (p.progresso) this.saldoCanto(ctx, p.progresso.diamantes);
-    const nomes = { fases: t.menuJogarFases, garagem: t.menuGaragem, semFim: t.menuSemFim, opcoes: t.menuOpcoes, apagar: t.menuApagar };
+    const nomes = { fases: t.menuJogarFases, garagem: t.menuGaragem, semFim: t.menuSemFim, historia: t.menuHistoria, opcoes: t.menuOpcoes, apagar: t.menuApagar };
+    // espaçamento cabe até 6 botões acima do rodapé
+    const passo = Math.min(116, 500 / Math.max(1, ITENS_PRINCIPAL.length - 1)), alt = Math.min(96, passo - 12);
     for (let i = 0; i < ITENS_PRINCIPAL.length; i++) {
       const item = ITENS_PRINCIPAL[i], foco = i === m.principal;
-      botao(ctx, this.e, nomes[item], W / 2, 410 + i * 116, 780, 96, {
+      botao(ctx, this.e, nomes[item], W / 2, 395 + i * passo, 780, alt, {
         foco, tempo: p.tempo, cor: item === 'apagar' ? (foco ? '#f7b3a1' : '#e99a85') : null
       });
     }
@@ -391,15 +394,63 @@ export class Telas {
   opcoes(ctx, p) {
     const t = this.t, m = p.menus;
     this.veu(ctx, 0.45);
-    this.titulo(ctx, t.menuOpcoes, 170, 120);
-    painel(ctx, this.e, W / 2 - 720, 290, 1440, 540, {});
-    const nomes = { musica: t.menuMusica, efeitos: t.menuEfeitos, voltar: t.voltar };
+    this.titulo(ctx, t.menuOpcoes, 120, 110);
+    painel(ctx, this.e, W / 2 - 720, 215, 1440, 740, {});
+    const nomes = { musica: t.menuMusica, efeitos: t.menuEfeitos, vozes: t.menuVozes, legendas: t.menuLegendas,
+      apresentacaoChefe: t.menuApresentacao, voltar: t.voltar };
+    const valores = {
+      legendas: (v) => (v ? t.legendasLigadas : t.legendasDesligadas),
+      apresentacaoChefe: (v) => (v === 'sempre' ? t.apresentacaoSempre : t.apresentacaoPrimeira)
+    };
     for (let i = 0; i < ITENS_OPCOES.length; i++) {
-      const item = ITENS_OPCOES[i], y = 400 + i * 160, sel = i === m.opcoes;
-      if (item === 'voltar') botao(ctx, this.e, nomes[item], W / 2, y, 520, 104, { foco: sel, tempo: p.tempo });
+      const item = ITENS_OPCOES[i], y = 290 + i * 116, sel = i === m.opcoes;
+      if (item === 'voltar') botao(ctx, this.e, nomes[item], W / 2, y + 10, 520, 96, { foco: sel, tempo: p.tempo });
+      else if (valores[item]) this.linhaEscolha(ctx, p, nomes[item], valores[item](p.opcaoHistoria(item)), y, sel);
       else this.h.linhaVolume(ctx, p, item, nomes[item], y, sel);
     }
-    this.rodape(ctx, t.ajudaOpcoes);
+    this.rodape(ctx, t.ajudaOpcoesNovas);
+  }
+
+  // Linha de escolha das Opções (legendas, apresentação): nome à esquerda, valor à direita com ◀ ▶.
+  linhaEscolha(ctx, p, nome, valor, y, sel) {
+    const e = this.e, u = e.ui, x = W / 2 - 640, w = 1280, h = 104;
+    if (sel) {
+      caminhoRetanguloArredondado(ctx, x - 12, y - h / 2 - 12, w + 24, h + 24, e.raios.botao + 12);
+      ctx.fillStyle = u.focoBrilho; ctx.fill();
+      caminhoRetanguloArredondado(ctx, x - 6, y - h / 2 - 6, w + 12, h + 12, e.raios.botao + 6);
+      ctx.fillStyle = u.foco; ctx.fill();
+    }
+    painel(ctx, e, x, y - h / 2, w, h, { cor: sel ? u.botaoClaro : '#f1e2c4', raio: e.raios.botao });
+    this.textoPainel(ctx, nome, x + 40, y, 46, 'left');
+    const cx = x + w - 300;
+    caminhoRetanguloArredondado(ctx, cx - 220, y - 30, 440, 60, 30);
+    ctx.fillStyle = sel ? u.botaoSombra : u.sucesso;
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = e.paleta.contorno;
+    ctx.stroke();
+    texto(ctx, e, valor, cx, y, 38, { cor: '#ffffff', titulo: true });
+    if (sel) {
+      texto(ctx, e, '◀', cx - 252, y, 44, { cor: u.textoDestaque });
+      texto(ctx, e, '▶', cx + 252, y, 44, { cor: u.textoDestaque });
+    }
+  }
+
+  // ------------------------------------------------------------ história
+  // Lista simples das cenas (data/historia/): liberadas com o título; as outras bloqueadas.
+  historia(ctx, p) {
+    const t = this.t, m = p.menus, h = p.f.historia, e = this.e;
+    this.veu(ctx, 0.45);
+    this.titulo(ctx, t.historiaTitulo, 150, 120);
+    const n = h.ordem.length, passo = Math.min(130, 560 / Math.max(1, n - 1));
+    for (let i = 0; i < n; i++) {
+      const id = h.ordem[i], livre = m.cenaLiberada(p, id);
+      botao(ctx, e, livre ? h.cenas[id].titulo : '🔒  ' + t.historiaBloqueada, W / 2, 330 + i * passo, 900, Math.min(104, passo - 18), {
+        foco: i === m.historia, ativo: livre, tempo: p.tempo
+      });
+    }
+    if (m.avisoTempo > 0) this.aviso(ctx, m.aviso, 930, 40);
+    this.rodape(ctx, t.ajudaHistoria);
   }
 
   // ------------------------------------------------------------ apagar progresso

@@ -121,4 +121,23 @@ export const partida = {
 
 export const audio = { efeitos: efeitosAudio, musica: musicaAudio, volumes: volumesAudio };
 
+// --- História (v0.8.0): cenas em quadrinhos, personagens e como tocar ---
+// Cena nova: crie data/historia/<id>.js, importe aqui e ponha na lista "cenas".
+// Para tocar numa fase: cenaAntes / cenaVitoria na ficha da fase.
+import historiaArquivos from './historia/arquivos.js';     // GERADO pelo script
+import historiaPersonagens from './historia/personagens.js';
+import historiaReproducao from './historia/reproducao.js';
+import cenaAbertura from './historia/abertura.js';
+import cenaVitoriaColosso from './historia/vitoria-colosso.js';
+import cenaVitoriaFortaleza from './historia/vitoria-fortaleza.js';
+import cenaVitoriaMamute from './historia/vitoria-mamute.js';
+export const historia = {
+  arquivos: historiaArquivos,
+  personagens: historiaPersonagens,
+  reproducao: historiaReproducao,
+  // NA ORDEM em que aparecem no menu "História"
+  cenas: porId([cenaAbertura, cenaVitoriaColosso, cenaVitoriaFortaleza, cenaVitoriaMamute]),
+  ordem: ['abertura', 'vitoria-colosso', 'vitoria-fortaleza', 'vitoria-mamute']
+};
+
 export { ajustes, controles, textos };

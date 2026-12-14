@@ -10,6 +10,7 @@ export default {
   mapa: 'canion-dourado',
   musica: 'canion',          // faixa de data/audio/musica.js (faroeste)
   modo: 'ondas',
+  cenaVitoria: 'vitoria-fortaleza',  // cena da história na primeira vitória (antes da tela de resultado)
 
   ondas: [
     { inimigos: [{ tipo: 'besouro', quantidade: 3 }] },
