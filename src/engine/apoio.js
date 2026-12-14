@@ -32,6 +32,21 @@ export class ApoioAereo {
     this.formacao = [{ x: 0, y: 0 }, ...(def.formacao || [])];
   }
 
+  // Percurso preso à câmera ATUAL (chamar a cada quadro, antes de atualizar):
+  // esq/dir/topo = bordas visíveis (metros); margem = metros além da borda onde
+  // a aeronave nasce e some. Assim ela sempre entra por uma borda e sai pela outra,
+  // visível o voo todo, mesmo que a câmera ande ou mude o zoom no meio da passagem.
+  // A margem cobre a formação inteira (aviões atrás e à frente do líder).
+  seguirCamera(esq, dir, topo, margem) {
+    let frente = 0, tras = 0;
+    for (const f of this.formacao) { frente = Math.max(frente, f.x); tras = Math.max(tras, -f.x); }
+    const d = this.direcao;
+    const bordaTras = d === 1 ? esq : dir, bordaFrente = d === 1 ? dir : esq;
+    this.x0 = bordaTras - d * (margem + frente);
+    this.x1 = bordaFrente + d * (margem + tras);
+    this.topo = topo;
+  }
+
   atualizar(dt, alturaChao, acoes) {
     const d = this.def;
     this.t += dt;
@@ -41,7 +56,8 @@ export class ApoioAereo {
     const xAntes = this.x;
     this.x = this.x0 + (this.x1 - this.x0) * suave;
     if (dt > 0) this.vx = (this.x - xAntes) / dt;
-    const alvoY = Math.max(this.yBase, alturaChao(this.x)) + d.altura;
+    let alvoY = Math.max(this.yBase, alturaChao(this.x)) + d.altura;
+    if (this.topo !== undefined) alvoY = Math.min(alvoY, this.topo - (d.folgaTopo ?? 1.5));   // não sai por cima da tela
     this.y += (alvoY - this.y) * Math.min(1, dt * 2);
     // Rotor antigo (som curto repetido a cada intervaloRotor). O rotor contínuo
     // (somRotorContinuo) é tocado pela partida, que sabe a distância até a câmera.

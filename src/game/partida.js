@@ -524,8 +524,10 @@ export class Partida {
     this.projeteis.atualizar(dt, g, this.terreno, this.veiculos, this.impactar);
     this.avisos.atualizar(this.tempo, this.aoAparecerAviso);
     if (this.minas.lista.length) this.minas.atualizar(dt, this.alvos, this.alturaChao, this.acoesMinas);
+    const cA = this.camera, mApoio = this.f.ajustes.apoioAereo.margem;
     for (let i = this.apoios.length - 1; i >= 0; i--) {
       const a = this.apoios[i];
+      a.seguirCamera(cA.x - cA.meiaLargura, cA.x + cA.meiaLargura, cA.y + cA.meiaAltura, mApoio);
       a.atualizar(dt, this.alturaChao, this.acoesHab);
       if (!a.ativo) this.apoios.splice(i, 1);
     }
@@ -751,10 +753,14 @@ export class Partida {
     return lista;
   }
 
-  // Apoio aéreo: entra pela borda de trás da tela e sai pela da frente.
+  // Apoio aéreo: entra pela borda de trás da tela e sai pela da frente. O percurso
+  // acompanha a câmera a cada quadro (ApoioAereo.seguirCamera).
   chamarApoio(def, v) {
-    const c = this.camera, m = c.meiaLargura + 6, dir = v.direcao;
-    this.apoios.push(new ApoioAereo(def, c.x - dir * m, c.x + dir * m, v.y));
+    const c = this.camera, m = c.meiaLargura + this.f.ajustes.apoioAereo.margem, dir = v.direcao;
+    const a = new ApoioAereo(def, c.x - dir * m, c.x + dir * m, v.y);
+    a.seguirCamera(c.x - c.meiaLargura, c.x + c.meiaLargura, c.y + c.meiaAltura, this.f.ajustes.apoioAereo.margem);
+    a.x = a.x0;
+    this.apoios.push(a);
   }
 
   // Mina: cai atrás do tanque (distanciaAtras metros depois da traseira), no chão.

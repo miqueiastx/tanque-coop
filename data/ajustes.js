@@ -81,6 +81,11 @@ export default {
     }
   },
 
+  // Apoio aéreo (especial Y): a aeronave nasce "margem" metros além de uma borda da
+  // tela e some a "margem" metros além da outra (a margem cobre o tamanho do desenho;
+  // a formação de vários aviões é somada sozinha). O percurso acompanha a câmera.
+  apoioAereo: { margem: 6 },
+
   limites: {
     particulas: 350,        // máximo de partículas na tela (desempenho!)
     projeteis: 160,
