@@ -4,7 +4,7 @@ Processa as imagens de cenário (geradas pelo usuário) em arquivos prontos
 para o jogo. Reprodutível: rode de novo sempre que trocar uma imagem.
 
     python ferramentas/processar_cenario.py            (todos os cenários)
-    python ferramentas/processar_cenario.py canion     (só um: campos, canion ou neve)
+    python ferramentas/processar_cenario.py canion     (só um: campos, canion, neve ou garagem)
 
 Cada cenário tem uma pasta em imagens/cenarios/<id>/ e gera assets/cenarios/<id>/
 e data/cenarios/<id>.js. Campos tem um caminho próprio (duas imagens do meio,
@@ -30,6 +30,10 @@ Cânion e neve (imagens/cenarios/canion/ e imagens/cenarios/neve/):
   fundo.jpg, meio.jpg (topo em magenta), objetos-folha.jpg (fundo magenta)
   -> assets/cenarios/<id>/fundo.webp, meio.webp, meio-alternado.webp, objetos/<nome>.webp
   -> data/cenarios/<id>.js;  provas em capturas/processamento/<id>/
+
+Garagem (imagens/garagem/hangar.jpg ou .jpeg): só convertida para WebP, sem recorte
+  -> assets/garagem/hangar.webp  e  data/cenarios/garagem.js (camada "hangar")
+    python ferramentas/processar_cenario.py garagem
 
 Só usa Pillow (sem numpy), para não exigir mais instalações.
 """
@@ -727,15 +731,34 @@ def processar_padrao(ident, cfg):
     imprimir_relatorio(ident, relatorio)
 
 
+def processar_garagem():
+    """Fundo da garagem: a imagem inteira, sem recorte nem emenda (só vira WebP)."""
+    pasta = os.path.join(RAIZ, 'imagens', 'garagem')
+    origem = next((os.path.join(pasta, n) for n in ('hangar.jpg', 'hangar.jpeg', 'hangar.png')
+                   if os.path.exists(os.path.join(pasta, n))), None)
+    if not origem:
+        sys.exit('Falta imagens/garagem/hangar.jpg')
+    img = Image.open(origem).convert('RGB')
+    destino = os.path.join(RAIZ, 'assets', 'garagem', 'hangar.webp')
+    tam = salvar_webp(img, destino)
+    escrever_manifesto('garagem', {
+        'camadas': {'hangar': {'arquivo': 'assets/garagem/hangar.webp', 'largura': img.width, 'altura': img.height}},
+        'objetos': {}
+    }, ['Fundo da tela da garagem (sem recorte). Onde fica a plataforma: data/garagem.js.'])
+    print('garagem: %s -> assets/garagem/hangar.webp  %dx%d  %.1f KB' % (os.path.basename(origem), img.width, img.height, tam / 1024))
+
+
 def main():
-    pedidos = sys.argv[1:] or ['campos'] + list(CENARIOS)
+    pedidos = sys.argv[1:] or ['campos'] + list(CENARIOS) + ['garagem']
     for ident in pedidos:
         if ident == 'campos':
             main_campos()
+        elif ident == 'garagem':
+            processar_garagem()
         elif ident in CENARIOS:
             processar_padrao(ident, CENARIOS[ident])
         else:
-            sys.exit('Cenário desconhecido: %s (use campos, %s)' % (ident, ', '.join(CENARIOS)))
+            sys.exit('Cenário desconhecido: %s (use campos, %s ou garagem)' % (ident, ', '.join(CENARIOS)))
 
 
 if __name__ == '__main__':

@@ -23,11 +23,17 @@ imagens/
       objetos-folha.jpg            cabana (inteira e destruída), pinheiro grande, pinheiro pequeno,
                                    boneco de neve, cristal de gelo, pedra nevada grande e pequena,
                                    trenó, cerca — fundo magenta
+  garagem/                         tela da GARAGEM (menu principal > Garagem)
+    hangar.jpg (ou .jpeg)          interior de hangar com a plataforma giratória vazia no centro
+                                   → só convertido para WebP, sem recorte
   referencias/         SÓ MODELO DE DESENHO — NÃO entram no jogo
     tanque-jogador.jpg   referência do Tatu (verde, robô de olhos ciano)
     tanque-inimigo.jpg   referência dos inimigos (vermelho-escuro, espinhos)
     drone.jpg            referência do Beija-Flor
+    tanque-jabuti.jpg    referência do Jabuti (pesado: casco de tartaruga areia/oliva, saias, robô laranja)
+    tanque-lebre.jpg     referência da Lebre (leve: azul e branco com faixas, aerofólio, cano duplo)
 ```
+(As imagens podem ter a extensão `.jpeg` — o script aceita as duas.)
 
 ## Cenários
 `python ferramentas/processar_cenario.py` lê `imagens/cenarios/<id>/` (campos,
@@ -55,6 +61,13 @@ mesma tela. No fundo do cânion, os dois arcos pequenos ao longe são cobertos
 por um trecho de paredão da própria imagem ("carimbos" no script), para o arco
 grande do meio ser o único. Se trocar uma imagem, confira essas posições
 (em px da imagem original) na receita `CENARIOS` do script.
+
+## Garagem
+`python ferramentas/processar_cenario.py garagem` converte `imagens/garagem/hangar.jpg`
+em `assets/garagem/hangar.webp` (mesmo tamanho, sem recorte nem emenda) e gera
+`data/cenarios/garagem.js` (camada `hangar`). A posição e o tamanho da plataforma
+giratória na imagem (onde o tanque aparece) ficam em `data/garagem.js`: se trocar
+a imagem, confira esses números.
 
 ## Referências
 São imagens de inspiração (geradas por IA, em três-quartos). Os veículos do
