@@ -359,6 +359,13 @@ As animações (recuo do cano, clarão, piscar dos olhos, piloto abaixando ao le
 suspensão e da antena) e a fumaça preta de vida baixa ficam em `data/visuais.js` (`animacao` e
 `fumacaVidaBaixa`), e valem para todos.
 
+**Volume** (v0.7.1), também em `data/visuais.js`, bloco `volume`, para tudo que é desenhado em partes
+(tanques, inimigos, chefes, torres, drone, aeronaves e projéteis): `meioTom` e `larguraMeioTom` (faixas
+de meio-tom entre a luz, a cor base e a sombra — 3 tons), `luzCima` e `sombraBaixo` (degradê leve de luz
+de cima), `brilho` (reflexo do metal nas bordas de cima e nas curvas), `sombraContato` e `alturaContato`
+(sombra sob a torre, do casco na esteira, sob o piloto e do colar das torres). Tudo é pré-renderizado
+junto com as peças: não custa nada por quadro. Ponha 0 para desligar um efeito.
+
 ### Exemplo 9 — Um Tatu azul com piloto de visor (testado e desfeito)
 
 Em `data/veiculos/tatu.js`, troque o bloco `visual` por:
@@ -548,7 +555,10 @@ drone tem o mesmo bloco `garagem` (`data/suportes/beija-flor.js`), com melhorias
 Em `data/garagem.js` ficam ainda: fundo (imagem do hangar), posição da plataforma, tamanho do veículo,
 `troca` (o veículo sai e entra andando ao trocar de página: tempos de saída e entrada, distância, poeira),
 `layout` (tamanho de cada texto e a posição/largura dos painéis laterais), `custosPadrao`, sons de
-compra/melhoria e a festa (faíscas, tempo do contador de diamantes).
+compra/melhoria e a festa (faíscas, tempo do contador de diamantes). Desde a v0.7.1 também `vida`
+(o veículo "vivo" na plataforma: torre virando para a câmera, piloto olhando em volta e acenando,
+fumacinha do escapamento, trancos do motor ligado, drone flutuando) e `luz` (luz quente do hangar em
+cima do veículo, mais fria embaixo, e a sombra projetada na plataforma).
 
 ### Poder e economia (v0.7.0)
 

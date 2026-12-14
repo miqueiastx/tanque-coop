@@ -24,6 +24,7 @@ let RES = 63;                 // pixels por metro das peças pré-renderizadas
 let VISUAIS = null;           // data/visuais.js
 let CONTORNO = '#4e3020';     // cor do contorno (data/estilo.js)
 let EQUIPE_JOGADOR = 0;
+let VOLUME = null;            // data/visuais.js → volume (luz, meio-tom, brilho, sombra de contato)
 const pecas = new Map();      // chave@resolução -> { canvas, ox, oy, flash, corFlash }
 const artes = new Map();      // id da ficha -> ArteVeiculo
 
@@ -31,6 +32,7 @@ const artes = new Map();      // id da ficha -> ArteVeiculo
 export function configurarArte(op) {
   VISUAIS = op.visuais;
   CONTORNO = op.estilo.paleta.contorno;
+  VOLUME = op.visuais.volume || null;
   EQUIPE_JOGADOR = op.equipeJogador;
   const res = op.ppm * (op.escala || 1);
   if (Math.abs(res - RES) > 0.01) { RES = res; pecas.clear(); }
@@ -136,25 +138,86 @@ function retArred(g, x, y, w, h, r) {
   g.closePath();
 }
 
-// Preenche um caminho com a cor base + faixa de luz em cima e de sombra embaixo
-// (cores chapadas, sem degradê) e passa o contorno.
-function sombreado(g, caminho, cor, claro, escuro, y0, y1, esp, luz = 0.24, sombra = 0.28) {
+// Preenche um caminho com volume (pré-renderizado, uma vez por peça):
+//   3 tons — faixa clara em cima, cor base, faixa escura embaixo, com meio-tons entre
+//   elas; degradê leve de luz de cima; brilho especular de metal nas bordas de cima e
+//   nas curvas (o próprio contorno deslocado para dentro, sumindo para baixo); e o
+//   contorno por fora, como no guia. Os números vêm de data/visuais.js → volume.
+// "pintura" (opcional): desenha camuflagem/desgaste por cima dos tons e por baixo da
+// luz e do brilho, para a pintura também ganhar volume.
+function sombreado(g, caminho, cor, claro, escuro, y0, y1, esp, luz = 0.24, sombra = 0.28, pintura = null) {
+  const vol = VOLUME, h = y1 - y0;
   caminho(g);
   g.fillStyle = cor;
   g.fill();
   g.save();
   caminho(g);
   g.clip();
-  const h = y1 - y0;
+  if (vol && vol.meioTom && h > 0) {
+    const m = h * vol.larguraMeioTom;
+    g.globalAlpha = vol.meioTom;
+    if (luz > 0) { g.fillStyle = claro; g.fillRect(-60, y1 - h * luz - m, 120, m + 0.001); }
+    if (sombra > 0) { g.fillStyle = escuro; g.fillRect(-60, y0 + h * sombra, 120, m); }
+    g.globalAlpha = 1;
+  }
   g.fillStyle = claro;
   g.fillRect(-60, y1 - h * luz, 120, h * luz + 1);
   g.fillStyle = escuro;
   g.fillRect(-60, y0 - 1, 120, h * sombra + 1);
+  if (pintura) pintura(g);
+  if (vol && h > 0) {
+    if (vol.luzCima || vol.sombraBaixo) {
+      const gr = g.createLinearGradient(0, y1, 0, y0);
+      gr.addColorStop(0, 'rgba(255,255,255,' + vol.luzCima + ')');
+      gr.addColorStop(0.5, 'rgba(255,255,255,0)');
+      gr.addColorStop(0.75, 'rgba(0,0,0,0)');
+      gr.addColorStop(1, 'rgba(0,0,0,' + vol.sombraBaixo + ')');
+      g.fillStyle = gr;
+      g.fillRect(-60, y0 - 0.01, 120, h + 0.02);
+    }
+    const d = Math.min((esp || 0.05) * 1.35, h * 0.14);
+    if (vol.brilho && d > 0.004) {
+      g.save();
+      g.translate(0, -d);
+      caminho(g);
+      g.restore();
+      const gb = g.createLinearGradient(0, y1, 0, y0 + h * 0.4);
+      gb.addColorStop(0, 'rgba(255,255,255,' + vol.brilho + ')');
+      gb.addColorStop(1, 'rgba(255,255,255,0)');
+      g.strokeStyle = gb;
+      g.lineWidth = Math.max(d * 0.7, 0.012);
+      g.stroke();
+    }
+  }
   g.restore();
   caminho(g);
   g.lineWidth = esp;
   g.strokeStyle = CONTORNO;
   g.stroke();
+}
+
+// Sombra de contato (oclusão): degradê escuro de "y" para baixo (ou para cima, com
+// altura negativa), entre x0 e x1, recortado pelo caminho "dentro" se houver.
+function sombraContato(g, x0, x1, y, altura, dentro) {
+  const vol = VOLUME;
+  if (!vol || !vol.sombraContato) return;
+  const a = altura === undefined ? vol.alturaContato : altura;
+  g.save();
+  if (dentro) { dentro(g); g.clip(); }
+  const gr = g.createLinearGradient(0, y, 0, y - a);
+  gr.addColorStop(0, 'rgba(0,0,0,' + vol.sombraContato + ')');
+  gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr;
+  // pontas arredondadas: a sombra some nas laterais
+  const w = x1 - x0, r = Math.min(Math.abs(a), w * 0.3);
+  g.beginPath();
+  g.moveTo(x0, y);
+  g.quadraticCurveTo(x0, y - a, x0 + r, y - a);
+  g.lineTo(x1 - r, y - a);
+  g.quadraticCurveTo(x1, y - a, x1, y);
+  g.closePath();
+  g.fill();
+  g.restore();
 }
 
 function circulo(g, x, y, r, cor, esp) {
@@ -373,8 +436,10 @@ class ArteVeiculo {
           circulo(g, ex + dx, ey - l * 0.15 - i * 0.1, 0.075, c.canoEscuro, esp * 0.8);
         }
       }
-      sombreado(g, corpo, c.casco, c.cascoClaro, c.cascoEscuro, yb, hh, esp);
-      desgaste(g, corpo, v, this.chave + 'c', { x0: -hw, y0: yb, x1: hw, y1: hh });
+      sombreado(g, corpo, c.casco, c.cascoClaro, c.cascoEscuro, yb, hh, esp, undefined, undefined,
+        (gg) => desgaste(gg, corpo, v, this.chave + 'c', { x0: -hw, y0: yb, x1: hw, y1: hh }));
+      // sombra de contato: a torre sobre o casco
+      if (this.tBase >= hh - 0.25) sombraContato(g, this.tx - this.tw * 0.8, this.tx + this.tw * 0.38, hh, undefined, corpo);
       // linha de painel e rebites
       g.lineWidth = esp * 0.55;
       g.strokeStyle = CONTORNO;
@@ -403,8 +468,9 @@ class ArteVeiculo {
         circulo(g, hw - H * 0.45, yb + H * 0.62, H * 0.16, c.metal, esp * 0.8);
         circulo(g, hw - H * 0.45, yb + H * 0.62, H * 0.1, c.farol, esp * 0.5);
       }
-      // para-lama por cima da esteira
+      // para-lama por cima da esteira (com a sombra do casco caindo na esteira)
       if (!this.semRodas) {
+        sombraContato(g, -hw - 0.1, hw + 0.2, y0 - 0.02, 0.22);
         const pl = angular ? [-hw - 0.2, y0 - 0.02, hw + 0.3, y0 - 0.02, hw + 0.45, y0 + 0.13, -hw - 0.3, y0 + 0.13]
           : [-hw - 0.15, y0 - 0.04, hw + 0.25, y0 - 0.04, hw + 0.38, y0 + 0.02, hw + 0.3, y0 + 0.1, -hw - 0.2, y0 + 0.1];
         sombreado(g, (gg) => poligono(gg, pl), c.casco, c.cascoClaro, c.cascoEscuro, y0 - 0.04, y0 + 0.13, esp, 0.4, 0.35);
@@ -485,8 +551,10 @@ class ArteVeiculo {
       if (angular && v.detalhes.espinhos) {
         for (let i = 0; i < 3; i++) espinho(g, x0 - th * 0.05, b + th * (0.25 + i * 0.25), -1, 0.15, 0.2 + this.tr * 0.08, c.metal, esp * 0.7);
       }
-      sombreado(g, corpo, c.torre, c.torreClaro, c.torreEscuro, b, top, esp);
-      desgaste(g, corpo, v, this.chave + 't', { x0, y0: b, x1, y1: top });
+      sombreado(g, corpo, c.torre, c.torreClaro, c.torreEscuro, b, top, esp, undefined, undefined,
+        (gg) => desgaste(gg, corpo, v, this.chave + 't', { x0, y0: b, x1, y1: top }));
+      // sombra de contato: escotilha e piloto em cima da torre
+      sombraContato(g, this.hx - this.tx - this.ps * 0.45, this.hx - this.tx + this.ps * 0.45, top, 0.14, corpo);
       // placa lateral e rebites
       const pw = tw * 0.32, ph = th * 0.38, px = x0 + tw * 0.2, py = b + th * 0.25;
       retArred(g, px, py, pw, ph, 0.05);
@@ -681,6 +749,10 @@ class ArteVeiculo {
     const am = this.vis.animacao || VISUAIS.animacao;
     const recuo = s.recuo * am.recuo * Math.min(1, this.cL / 3);
     const ac = v.anguloCano, cc = Math.cos(ac), sc = Math.sin(ac);
+    // giroTorre (só na garagem): a torre vira um pouco para a câmera e volta — o cano
+    // e o mantelete encurtam (perspectiva) e a torre estreita de leve.
+    const giroT = v.giroTorre || 0, enc = giroT ? Math.cos(giroT) : 1;
+    if (giroT) { ctx.save(); ctx.translate(this.tx, this.ty); ctx.scale(enc, 1); ctx.translate(-this.tx, -this.ty); }
     const turbo = v.visualAtivo('brilho');
     if (turbo) {
       ctx.save();
@@ -693,8 +765,11 @@ class ArteVeiculo {
       ctx.restore();
     }
     desenharPeca(ctx, this.pecaCano, this.tx - cc * recuo, this.ty - sc * recuo, ac, flash);
+    if (giroT) { ctx.restore(); ctx.save(); ctx.translate(this.tx, this.ty); ctx.scale(0.94 + 0.06 * enc, 1); ctx.translate(-this.tx, -this.ty); }
     desenharPeca(ctx, this.pecaTorre, this.tx, this.ty, 0, flash);
+    if (giroT) { ctx.restore(); ctx.save(); ctx.translate(this.tx, this.ty); ctx.scale(enc, 1); ctx.translate(-this.tx, -this.ty); }
     desenharPeca(ctx, this.pecaMantelete, this.tx - cc * recuo * 0.4, this.ty - sc * recuo * 0.4, ac, flash);
+    if (giroT) ctx.restore();
     if (s.clarao > 0) {
       const k = s.clarao / VISUAIS.animacao.tempoClarao;
       ctx.save();
@@ -809,7 +884,7 @@ class ArteVeiculo {
     desenharPeca(ctx, this.pecaPilotoCorpo, this.hx, y0, 0, null);
     const hy = y0 + ps * 0.34 + ps * 0.2;
     // a cabeça acompanha um pouco a mira
-    const ac = v.anguloCano;
+    const ac = v.anguloCano + (v.olhar || 0);
     desenharPeca(ctx, this.pecaPilotoCabeca, this.hx, hy, ac * 0.12, null);
     // olhos (desenhados por quadro: brilham, piscam e olham para o alvo)
     const fechado = s.piscar < 0;
@@ -832,6 +907,18 @@ class ArteVeiculo {
         ctx.beginPath(); ctx.ellipse(ex, ey, ps * 0.05, ry, 0, 0, Math.PI * 2); ctx.fill();
         if (!fechado) { ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ex - ps * 0.015, ey + ps * 0.018, ps * 0.016, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = c.olhos; }
       }
+    }
+    // aceno (só na garagem): braço de lado, balançando
+    if (v.acenar > 0) {
+      const ombroX = this.hx + ps * 0.17, ombroY = y0 + ps * 0.22;
+      const ang = -0.2 + v.acenar * (1.15 + Math.sin(v.tempoAceno * 11) * 0.35), L = ps * 0.36;
+      const mx = ombroX + Math.cos(ang) * L, my = ombroY + Math.sin(ang) * L;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(ombroX, ombroY); ctx.lineTo(mx, my);
+      ctx.lineWidth = ps * 0.1 + this.vis.contorno * 2; ctx.strokeStyle = CONTORNO; ctx.stroke();
+      ctx.lineWidth = ps * 0.1; ctx.strokeStyle = c.piloto; ctx.stroke();
+      ctx.beginPath(); ctx.arc(mx, my, ps * 0.075, 0, Math.PI * 2);
+      ctx.fillStyle = c.piloto; ctx.fill(); ctx.lineWidth = this.vis.contorno * 0.8; ctx.strokeStyle = CONTORNO; ctx.stroke();
     }
   }
 
@@ -878,6 +965,6 @@ export function danoAnimacao(v) {
 }
 
 export function configVisual() { return VISUAIS; }
-export { peca, desenharPeca, sombreado, retArred, poligono, circulo, rebite, espinho, desgaste };
+export { peca, desenharPeca, sombreado, sombraContato, retArred, poligono, circulo, rebite, espinho, desgaste };
 export function contorno() { return CONTORNO; }
 export function resolucao() { return RES; }

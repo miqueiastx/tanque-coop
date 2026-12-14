@@ -220,16 +220,8 @@ export class ArteHelicoptero {
         g.globalAlpha = 1;
         g.restore();
       };
-      const parte = (forma, y0, y1) => {
-        forma(g); g.fillStyle = a.corCorpo; g.fill();
-        camuflar(forma);
-        g.save(); forma(g); g.clip();
-        const h = y1 - y0;
-        g.globalAlpha = 0.35; g.fillStyle = a.corClaro; g.fillRect(-5, y1 - h * 0.25, 10, h * 0.25 + 0.1);
-        g.globalAlpha = 0.45; g.fillStyle = a.corEscuro; g.fillRect(-5, y0 - 0.1, 10, h * 0.28 + 0.1);
-        g.globalAlpha = 1; g.restore();
-        forma(g); g.lineWidth = ESP; g.strokeStyle = contorno(); g.stroke();
-      };
+      // cada parte: tons + camuflagem por baixo da luz e do brilho (volume)
+      const parte = (forma, y0, y1) => sombreado(g, forma, a.corCorpo, a.corClaro, a.corEscuro, y0, y1, ESP, 0.2, 0.24, () => camuflar(forma));
       // aleta de baixo, deriva, cauda e, por cima, a fuselagem
       sombreado(g, HELI.ventral, a.corEscuro, a.corCorpo, a.corEscuro, -0.36, 0.1, ESP);
       parte(HELI.deriva, 0.2, 1.1);

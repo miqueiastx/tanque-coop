@@ -76,6 +76,18 @@ export default {
     fumacaEscape: { intervalo: 0.3, tamanho: 0.2, vida: 0.6, cor: '#8f8580' }
   },
 
+  // Volume (v0.7.1): para as peças não parecerem papel. Vale para tudo que é desenhado
+  // em partes (tanques, inimigos, chefes, torres, drone, aeronaves, projéteis) e é
+  // pré-renderizado junto com as peças: não custa nada por quadro. 0 desliga cada efeito.
+  volume: {
+    meioTom: 0.5,          // força da faixa de meio-tom entre a luz/sombra e a cor base (3 tons)
+    larguraMeioTom: 0.14,  // altura da faixa de meio-tom (fração da altura da peça)
+    luzCima: 0.24,         // degradê de luz de cima (branco, no topo de cada peça)
+    sombraBaixo: 0.2,      // degradê de sombra embaixo (preto, na base de cada peça)
+    brilho: 0.85,          // brilho especular do metal nas bordas de cima e curvas
+    sombraContato: 0.38,   // sombra de contato: sob a torre, sob o casco na esteira, entre peças
+    alturaContato: 0.2     // altura dessa sombra (metros)
+  },
   // Fumaça preta quando a vida está baixa (todos os veículos e torres).
   fumacaVidaBaixa: { abaixoDe: 0.3, intervalo: 0.09, tamanho: 0.55, cor: '#2e2a28' },
   // Animações (segundos e metros)

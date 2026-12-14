@@ -335,15 +335,76 @@ export class Garagem {
     ctx.fillRect(0, 0, W, H);
   }
 
-  // Sombra oval embaixo do veículo (acompanha o veículo na troca). Sem brilho/luz
-  // passando (tirado na v0.7.0 a pedido).
-  sombraPlataforma(ctx, p, larguraPx, desloc) {
-    const pl = p.f.garagem.plataforma, cx = pl.x * W + desloc, cy = pl.y * H;
+  // Sombra projetada na plataforma (acompanha o veículo na troca): penumbra larga e
+  // clara + sombra mais escura no meio, deslocada para o lado oposto à lâmpada.
+  // "altura" (0..1) afasta o objeto do chão: a sombra fica menor e mais clara (drone).
+  // Sem faixa de luz passando (tirada na v0.7.0 a pedido).
+  sombraPlataforma(ctx, p, larguraPx, desloc, altura = 0) {
+    const pl = p.f.garagem.plataforma, so = p.f.garagem.luz.sombra;
+    const cx = pl.x * W + desloc + so.deslocX * (1 + altura), cy = pl.y * H + 4;
+    const k = 1 - altura * 0.35, rx = larguraPx * 0.55 * k, ry = pl.altura * H * so.achatar * k;
     ctx.save();
-    ctx.globalAlpha = 0.35;
-    ctx.fillStyle = '#20150d';
-    ctx.beginPath(); ctx.ellipse(cx, cy + 4, larguraPx * 0.55, pl.altura * H * 0.32, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1a110a';
+    ctx.globalAlpha = so.penumbra * k;
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx * 1.15, ry * 1.35, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = so.opacidade * k;
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = so.opacidade * 0.6 * k;
+    ctx.beginPath(); ctx.ellipse(cx - so.deslocX * 0.5, cy - ry * 0.15, rx * 0.8, ry * 0.55, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
+  }
+
+  // Desenha o veículo numa camada à parte e passa a luz do hangar só nele (quente em
+  // cima, fria embaixo), depois copia para a tela. caixa = {x0, y0, x1, y1} em px.
+  comLuz(ctx, p, caixa, desenhar) {
+    const e = p.tela.escala || 1, lz = p.f.garagem.luz;
+    const x0 = Math.floor(caixa.x0), y0 = Math.floor(caixa.y0);
+    const cw = Math.ceil((caixa.x1 - x0) * e), ch = Math.ceil((caixa.y1 - y0) * e);
+    if (cw <= 0 || ch <= 0) return;
+    let c = this.canvasLuz;
+    if (!c || c.width < cw || c.height < ch) {
+      c = this.canvasLuz = document.createElement('canvas');
+      c.width = cw; c.height = ch;
+      this.gLuz = c.getContext('2d');
+    }
+    const g = this.gLuz;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = 'source-over';
+    g.clearRect(0, 0, cw, ch);
+    g.setTransform(e, 0, 0, e, -x0 * e, -y0 * e);
+    desenhar(g);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = 'source-atop';
+    const gr = g.createLinearGradient(0, 0, 0, ch);
+    gr.addColorStop(0, lz.topo); gr.addColorStop(0.45, 'rgba(0,0,0,0)'); gr.addColorStop(1, lz.base);
+    g.fillStyle = gr;
+    g.fillRect(0, 0, cw, ch);
+    g.globalCompositeOperation = 'source-over';
+    ctx.drawImage(c, 0, 0, cw, ch, x0, y0, cw / e, ch / e);
+  }
+
+  // Fumacinha do escapamento (px da tela): sobe, cresce e some.
+  soltarFumaca(p, x, y) {
+    const fu = p.f.garagem.vida.fumaca;
+    this.tFumaca = (this.tFumaca || 0) + 1 / 60;
+    if (this.tFumaca < fu.intervalo) return;
+    this.tFumaca = 0;
+    (this.fumaca || (this.fumaca = [])).push({ x, y, t: 0, vx: -8 - Math.random() * 10, r: fu.tamanho[0] + Math.random() * (fu.tamanho[1] - fu.tamanho[0]) });
+  }
+
+  desenharFumaca(ctx, p) {
+    const fu = p.f.garagem.vida.fumaca, l = this.fumaca;
+    if (!l) return;
+    for (let i = l.length - 1; i >= 0; i--) {
+      const k = l[i];
+      k.t += 1 / 60; k.x += k.vx / 60; k.y -= fu.subida / 60;
+      if (k.t > fu.vida) { l.splice(i, 1); continue; }
+      const a = k.t / fu.vida;
+      ctx.globalAlpha = fu.opacidade * (a < 0.15 ? a / 0.15 : 1 - a);
+      ctx.fillStyle = fu.cor;
+      ctx.beginPath(); ctx.arc(k.x, k.y, k.r * (0.6 + a * 1.2), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
   }
 
   // Poeirinha saindo de trás das esteiras enquanto o veículo anda na troca.
@@ -377,25 +438,37 @@ export class Garagem {
     const dir = Math.max(a.hw + 0.5, a.tx + a.cL + 0.2);
     const ppm = Math.min(gv.pixelsPorMetro, gv.larguraMaxima / (dir - esq));
     const cx = pl.x * W - (esq + dir) / 2 * ppm + pos.desloc;
-    const andando = pos.vel !== 0;
-    const chao = pl.y * H + (andando ? Math.sin(p.tempo * 40) * 1.5 : Math.sin(p.tempo * gv.velocidadeBalanco * Math.PI * 2) * gv.balanco) - 8;
+    const andando = pos.vel !== 0, vi = g.vida;
+    // parado: motor ligado dá um tranquinho de vez em quando (a esteira anda um tiquinho)
+    const fs = p.tempo % vi.solavanco.cada, tranco = !andando && fs < vi.solavanco.duracao ? Math.sin(fs / vi.solavanco.duracao * Math.PI) : 0;
+    const chao = pl.y * H + (andando ? Math.sin(p.tempo * 40) * 1.5 : Math.sin(p.tempo * gv.velocidadeBalanco * Math.PI * 2) * gv.balanco) - 8 - tranco * vi.solavanco.px;
     this.sombraPlataforma(ctx, p, (dir - esq) * ppm, pos.desloc);
-    // animação: cano subindo e descendo, olhos piscando, antena; andando, rodas e esteiras giram
+    // animação: cano subindo e descendo, torre virando para a câmera, piloto olhando em
+    // volta e acenando, olhos piscando, antena; andando, rodas e esteiras giram
     v.anguloCano = ((ficha.canhao.anguloInicial || 10) + Math.sin(p.tempo * 0.7) * gv.giroCano) * Math.PI / 180;
+    v.giroTorre = andando ? 0 : Math.sin(p.tempo * vi.giroTorre.velocidade * Math.PI * 2) * vi.giroTorre.amplitude * Math.PI / 180;
+    v.olhar = andando ? 0 : Math.sin(p.tempo * vi.olhar.velocidade * Math.PI * 2 + 1) * vi.olhar.amplitude;
+    const fa = p.tempo % vi.acenar.cada;
+    v.acenar = !andando && fa < vi.acenar.duracao ? Math.min(1, fa / 0.25, (vi.acenar.duracao - fa) / 0.25) : 0;
+    v.tempoAceno = fa;
     v.vx = pos.vel / ppm;
-    v.giro -= v.vx / 60 / ficha.rodas.raio;
+    v.giro -= v.vx / 60 / ficha.rodas.raio + tranco * 0.012;
     a.atualizar(v, 1 / 60);
     if (andando) this.soltarPoeira(p, cx + (pos.vel > 0 ? esq : dir) * ppm, chao, pos.vel);
     const solo = a.rodaY - a.r - a.vis.contorno;
     const escala = p.tela.escala || 1;
     const antes = resolucaoArte(ppm * escala);
-    ctx.save();
-    ctx.translate(cx, chao);
-    ctx.scale(ppm, -ppm);
-    ctx.translate(0, -solo);
-    a.desenhar(ctx, v, p.tempo, '#ff3b30');
-    ctx.restore();
+    const topo = chao - (a.tTopo - solo + a.antenaAltura + a.ps * 1.4 + 0.3) * ppm;
+    this.comLuz(ctx, p, { x0: cx + esq * ppm - 30, x1: cx + dir * ppm + 40, y0: topo, y1: chao + 12 }, (g2) => {
+      g2.translate(cx, chao);
+      g2.scale(ppm, -ppm);
+      g2.translate(0, -solo);
+      a.desenhar(g2, v, p.tempo, '#ff3b30');
+    });
     resolucaoArte(antes);
+    // fumacinha do escapamento (parado, motor ligado)
+    if (!andando && a.vis.detalhes.escapamento && !a.semRodas) this.soltarFumaca(p, cx + a.escape.x * ppm, chao - (a.escape.y - solo) * ppm);
+    this.desenharFumaca(ctx, p);
     // caixa na tela (para as faíscas)
     this.caixaVeiculo = { x0: cx + esq * ppm, x1: cx + dir * ppm, y0: chao - (a.tTopo + 0.6 - solo) * ppm, y1: chao - 20 };
     if (andando) return;
@@ -416,17 +489,18 @@ export class Garagem {
     const d = this.droneVitrine;
     d.anguloAlvo = -0.35 + Math.sin(p.tempo * 0.6) * 0.5;
     d.atualizar(1 / 60);
-    const ppm = g.veiculo.pixelsPorMetro * g.droneGrande.escala;
-    const cx = pl.x * W + pos.desloc, cy = pl.y * H - g.droneGrande.altura;
-    this.sombraPlataforma(ctx, p, 2.2 * ppm * 0.6, pos.desloc);
+    const ppm = g.veiculo.pixelsPorMetro * g.droneGrande.escala, fl = g.vida.droneFlutuar;
+    const sobe = Math.sin(p.tempo * fl.velocidade * Math.PI * 2);   // -1..1
+    const cx = pl.x * W + pos.desloc, cy = pl.y * H - g.droneGrande.altura - sobe * fl.px;
+    this.sombraPlataforma(ctx, p, 2.2 * ppm * 0.6, pos.desloc, 0.5 + sobe * 0.25);
     const antes = resolucaoArte(ppm * (p.tela.escala || 1));
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(-pos.vel / 30000);   // inclina um pouco voando de lado
-    ctx.scale(ppm, -ppm);
-    d.posicionar(0, 0);
-    d.desenhar(ctx, p.tempo);
-    ctx.restore();
+    this.comLuz(ctx, p, { x0: cx - 1.8 * ppm, x1: cx + 1.8 * ppm, y0: cy - 1.4 * ppm, y1: cy + 1.4 * ppm }, (g2) => {
+      g2.translate(cx, cy);
+      g2.rotate(-pos.vel / 30000);   // inclina um pouco voando de lado
+      g2.scale(ppm, -ppm);
+      d.posicionar(0, 0);
+      d.desenhar(g2, p.tempo);
+    });
     resolucaoArte(antes);
     this.caixaVeiculo = { x0: cx - 1.3 * ppm, x1: cx + 1.3 * ppm, y0: cy - 0.9 * ppm, y1: cy + 0.9 * ppm };
     if (this.festa && pos.vel === 0) this.desenharFesta(ctx, p);

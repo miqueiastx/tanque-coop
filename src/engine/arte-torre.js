@@ -5,7 +5,7 @@
 // periscópio e lâmpada de alerta, e cano com recuo e clarão. Peças pré-renderizadas por ficha (cache); por
 // quadro só giram/movem. Medidas em ficha.corpo, cores em ficha.aparencia.
 // ============================================================================
-import { peca, desenharPeca, sombreado, retArred, poligono, circulo, rebite, espinho, desgaste, contorno, configVisual } from './arte-veiculo.js';
+import { peca, desenharPeca, sombreado, sombraContato, retArred, poligono, circulo, rebite, espinho, desgaste, contorno, configVisual } from './arte-veiculo.js';
 
 const artes = new Map();
 export function arteTorre(ficha) {
@@ -44,6 +44,8 @@ class ArteTorre {
       const bunker = (gg) => poligono(gg, [-hw * 1.3, 0, hw * 1.3, 0, hw * 1.02, yc, -hw * 1.02, yc]);
       sombreado(g, bunker, concreto, tom(concreto, 1.18), tom(concreto, 0.72), 0, yc, esp);
       desgaste(g, bunker, this.vis, this.chave + 'b', { x0: -hw * 1.3, y0: 0, x1: hw * 1.3, y1: yc });
+      // sombra de contato: o colar blindado sobre o concreto
+      sombraContato(g, -hw * 1.05, hw * 1.05, yc, 0.24, bunker);
       // blocos do concreto
       g.strokeStyle = tom(concreto, 0.7); g.lineWidth = esp * 0.45;
       for (let k = 1; k < 3; k++) {

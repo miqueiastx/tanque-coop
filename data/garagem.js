@@ -38,6 +38,21 @@ export default {
   },
   // Drone na página dele: escala = zoom em relação ao dos tanques; altura = px acima da plataforma.
   droneGrande: { escala: 1.25, altura: 260 },
+  // Veículo "vivo" na plataforma (v0.7.1). Tudo só na garagem; a partida não muda.
+  vida: {
+    giroTorre: { amplitude: 26, velocidade: 0.4 },  // graus que a torre vira para a câmera e volta; velocidade em ciclos/s
+    olhar: { amplitude: 0.3, velocidade: 0.5 },     // quanto o piloto vira a cabeça (radianos) olhando em volta
+    acenar: { cada: 6, duracao: 1.8 },             // o piloto acena a cada 6 s, por 1,8 s
+    fumaca: { intervalo: 0.3, cor: '#8f8983', tamanho: [9, 18], subida: 60, vida: 1.5, opacidade: 0.5 },  // fumacinha do escapamento (px)
+    solavanco: { cada: 2.4, px: 4, duracao: 0.22 }, // trancos pequenos do motor ligado: a cada 2,4 s, 4 px, a esteira anda um tiquinho
+    droneFlutuar: { px: 16, velocidade: 0.5 }       // sobe-e-desce do drone na vitrine (px, ciclos/s); a sombra acompanha
+  },
+  // Luz do hangar no veículo e sombra projetada na plataforma (v0.7.1).
+  luz: {
+    topo: 'rgba(255,226,165,0.24)',   // luz quente das lâmpadas, de cima para baixo
+    base: 'rgba(22,28,52,0.22)',      // embaixo, mais frio e escuro
+    sombra: { opacidade: 0.42, penumbra: 0.18, deslocX: 22, achatar: 0.3 }  // sombra na plataforma (deslocX px: a lâmpada fica um pouco à esquerda)
+  },
 
   // TAMANHOS DA TELA (v0.7.0: textos ~40% menores que na v0.6, painéis laterais
   // estreitos). Em pixels da tela 1920x1080. painelEsquerdo = nome, descrição,
