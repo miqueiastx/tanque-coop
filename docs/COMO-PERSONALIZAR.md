@@ -544,7 +544,9 @@ páginas da garagem. Cada um é uma ficha normal de veículo (`data/veiculos/`) 
 As melhorias são aplicadas numa **cópia** da ficha na hora da partida: a ficha original nunca muda. O
 drone tem o mesmo bloco `garagem` (`data/suportes/beija-flor.js`), com melhorias que valem para todos os tanques.
 Em `data/garagem.js` ficam ainda: fundo (imagem do hangar), posição da plataforma, tamanho do veículo,
-`custosPadrao`, sons de compra/melhoria e a festa (faíscas, tempo do contador de diamantes).
+`troca` (o veículo sai e entra andando ao trocar de página: tempos de saída e entrada, distância, poeira),
+`layout` (tamanho de cada texto e a posição/largura dos painéis laterais), `custosPadrao`, sons de
+compra/melhoria e a festa (faíscas, tempo do contador de diamantes).
 
 ### Exemplo 14 — Um tanque "Coelho" para a garagem (testado e desfeito)
 

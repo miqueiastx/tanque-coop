@@ -59,17 +59,18 @@ export class Telas {
   }
 
   // Saldo guardado no canto superior direito, numa pílula escura.
-  saldoCanto(ctx, valor) {
-    const tam = 50;
+  // tam (opcional): tamanho do número (padrão 50; a garagem usa menor).
+  saldoCanto(ctx, valor, tam = 50) {
+    const k = tam / 50;
     ctx.font = fonteCss(this.e, tam, false);
-    const w = ctx.measureText(String(valor)).width + tam * 1.5 + 60;
-    caminhoRetanguloArredondado(ctx, W - 40 - w, 30, w, 84, 42);
+    const w = ctx.measureText(String(valor)).width + tam * 1.5 + 60 * k;
+    caminhoRetanguloArredondado(ctx, W - 40 * k - w, 30 * k, w, 84 * k, 42 * k);
     ctx.fillStyle = this.e.ui.painelEscuro;
     ctx.fill();
-    ctx.lineWidth = 5;
+    ctx.lineWidth = 5 * k;
     ctx.strokeStyle = this.e.paleta.contorno;
     ctx.stroke();
-    this.saldo(ctx, valor, W - 40 - w / 2, 72, tam, 'center');
+    this.saldo(ctx, valor, W - 40 * k - w / 2, 72 * k, tam, 'center');
   }
 
   // Véu marrom por cima do jogo (atrás dos menus).
@@ -90,14 +91,14 @@ export class Telas {
   }
 
   // Faixa escura de ajuda no pé da tela.
-  rodape(ctx, s) {
-    const tam = 32;
+  rodape(ctx, s, tam = 32) {
+    const k = tam / 32;
     ctx.font = fonteCss(this.e, tam, false);
-    const w = Math.min(W - 80, ctx.measureText(s).width + 80);
-    caminhoRetanguloArredondado(ctx, W / 2 - w / 2, H - 92, w, 62, 31);
+    const w = Math.min(W - 80, ctx.measureText(s).width + 80 * k);
+    caminhoRetanguloArredondado(ctx, W / 2 - w / 2, H - 30 - 62 * k, w, 62 * k, 31 * k);
     ctx.fillStyle = this.e.ui.painelEscuro;
     ctx.fill();
-    texto(ctx, this.e, s, W / 2, H - 61, tam, { cor: this.e.ui.texto });
+    texto(ctx, this.e, s, W / 2, H - 30 - 31 * k, tam, { cor: this.e.ui.texto });
   }
 
   // "Tanque: Jabuti" numa pílula escura (só leitura; a escolha é feita na garagem).
@@ -115,11 +116,11 @@ export class Telas {
   }
 
   // Aviso curto numa pílula amarela.
-  aviso(ctx, s, y) {
-    const tam = 46;
+  aviso(ctx, s, y, tam = 46) {
+    const k = tam / 46;
     ctx.font = fonteCss(this.e, tam, true);
-    const w = ctx.measureText(s).width + 100;
-    painel(ctx, this.e, W / 2 - w / 2, y - 50, w, 100, { cor: this.e.ui.botaoClaro, raio: 50 });
+    const w = ctx.measureText(s).width + 100 * k;
+    painel(ctx, this.e, W / 2 - w / 2, y - 50 * k, w, 100 * k, { cor: this.e.ui.botaoClaro, raio: 50 * k });
     this.textoPainel(ctx, s, W / 2, y, tam, 'center');
   }
 

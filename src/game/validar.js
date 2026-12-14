@@ -444,7 +444,7 @@ function validarGaragem(f, exigir, faltando) {
   const g = f.garagem, og = 'data/garagem.js';
   exigir(g, `${og} não foi encontrado`);
   if (!g) return;
-  faltando(g, ['tanques', 'drone', 'fundo', 'plataforma', 'veiculo', 'escalaAtributos', 'custosPadrao', 'sons', 'festa'], og);
+  faltando(g, ['tanques', 'drone', 'fundo', 'plataforma', 'veiculo', 'troca', 'layout', 'escalaAtributos', 'custosPadrao', 'sons', 'festa'], og);
   const cp = g.custosPadrao;
   exigir(Array.isArray(cp) && cp.length > 0 && cp.every((c) => Number.isInteger(c) && c > 0),
     `${og}: "custosPadrao" precisa ser uma lista de números inteiros maiores que 0`);

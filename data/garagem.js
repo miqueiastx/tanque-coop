@@ -17,17 +17,41 @@ export default {
   //   x, y = centro da superfície da plataforma; largura = largura da elipse.
   plataforma: { x: 0.5, y: 0.83, largura: 0.5, altura: 0.11 },
   // Veículo em cima da plataforma: pixels por metro (zoom), com limite de largura
-  // (o veículo maior encolhe para caber), balanço e giro leve.
+  // (o veículo maior encolhe para caber), balanço e cano subindo e descendo.
+  // v0.7.0: veículo maior (era 150 px/m e 760 px) — ele e o hangar são os protagonistas.
   veiculo: {
-    pixelsPorMetro: 150,
-    larguraMaxima: 760,     // px: nenhum veículo passa disto
-    balanco: 4,             // px de sobe-e-desce
-    velocidadeBalanco: 1.6, // ciclos por segundo (x 2π)
-    giroCano: 12,           // graus que o cano sobe e desce devagar
-    tempoTroca: 0.45        // segundos da "virada" ao trocar de página (a plataforma gira)
+    pixelsPorMetro: 180,
+    larguraMaxima: 920,     // px: nenhum veículo passa disto
+    balanco: 3,             // px de sobe-e-desce
+    velocidadeBalanco: 1.2, // ciclos por segundo (x 2π)
+    giroCano: 10            // graus que o cano sobe e desce devagar
+  },
+  // TROCA DE PÁGINA (v0.7.0; antes o veículo "virava como papel"): o veículo atual
+  // sai andando pela lateral e o próximo entra andando até a plataforma (esteiras
+  // girando e poeirinha). Apertar ◀ ▶ de novo no meio da troca pula para a próxima;
+  // A ou B terminam a troca na hora.
+  troca: {
+    saida: 0.2,             // segundos saindo
+    entrada: 0.3,           // segundos entrando (desacelera até parar na plataforma)
+    distancia: 1150,        // px que o veículo anda para sair/entrar (passa da borda da tela)
+    poeira: { porSegundo: 70, cores: ['#c9b08a', '#a89272', '#d8c6a3'], tamanho: [10, 26], vida: 0.5 }
   },
   // Drone na página dele: escala = zoom em relação ao dos tanques; altura = px acima da plataforma.
-  droneGrande: { escala: 1.7, altura: 270 },
+  droneGrande: { escala: 1.25, altura: 260 },
+
+  // TAMANHOS DA TELA (v0.7.0: textos ~40% menores que na v0.6, painéis laterais
+  // estreitos). Em pixels da tela 1920x1080. painelEsquerdo = nome, descrição,
+  // barras e habilidades; painelDireito = botões / lista de melhorias.
+  layout: {
+    titulo: 58,
+    painelEsquerdo: { x: 30, y: 124, largura: 430 },
+    painelDireito: { x: 1460, y: 124, largura: 430 },
+    nome: 38, descricao: 19, rotulo: 19, alturaBarra: 16, linhaBarra: 36,
+    tituloHabilidades: 21, habilidade: 20, raioIcone: 19, linhaHabilidade: 46,
+    status: 22, alturaBotao: 62, linhaBotao: 84,
+    tituloMelhorias: 24, linhaMelhoria: 82, nomeMelhoria: 21, efeitoMelhoria: 16, precoMelhoria: 22,
+    saldo: 36, rodape: 22, aviso: 30, cadeado: 44, pontos: 8
+  },
 
   // Barras de atributo (vida, ataque, velocidade): valores das fichas de 0 a "escala".
   escalaAtributos: 10,
