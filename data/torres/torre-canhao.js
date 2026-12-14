@@ -21,15 +21,16 @@ export default {
   },
   rajada: { tiros: 1, pausa: 2.8 },   // um tiro forte de cada vez
 
-  corpo: { largura: 2.6, altura: 3.2, raioCabeca: 1.0, comprimentoCano: 2.4, espessuraCano: 0.38, canos: 1, enterrar: 0.5 },
+  corpo: { largura: 3.2, altura: 2.6, raioCabeca: 1.0, comprimentoCano: 2.4, espessuraCano: 0.38, canos: 1, enterrar: 0.5 },
 
   sons: { ativar: 'torre_alerta', destruido: 'explosao_inimigo' },
   explosaoMorte: { particulas: 40, cores: ['#fff1a8', '#ffb347', '#ff5e3a', '#5a5a5a'], tamanho: 0.42, tremor: 0.5 },
 
-  // Desenho em partes (src/engine/arte-torre.js): pé de concreto, corpo blindado,
-  // cabeça com visor que segue a mira. corMetal = espinhos; corLuz = visor.
+  // Desenho em partes (src/engine/arte-torre.js): casamata de concreto (corConcreto)
+  // com sacos de areia (corSacos), colar blindado (corCorpo, corFaixa), cúpula
+  // giratória (corCabeca). corMetal = espinhos; corLuz = lâmpada de alerta.
   aparencia: {
-    corBase: '#8d8780', corCorpo: '#9c3a2c', corCabeca: '#47403f', corCano: '#3a3436',
+    corBase: '#8d8780', corConcreto: '#8f8a82', corSacos: '#b8a27a', corCorpo: '#9c3a2c', corCabeca: '#47403f', corCano: '#3a3436',
     corMetal: '#6d6567', corFaixa: '#f2c230', corLuz: '#ff3b30'
   }
 };
