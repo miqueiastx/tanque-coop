@@ -522,7 +522,7 @@ export class Partida {
       cam.definirZoom(Math.max(cc.zoomMinimo, Math.min(cc.zoom, caber)));
       if (this.focoChefe > 0) this.focoChefe -= dt;
       const meio = this.focoChefe > 0 ? 0.5 : cc.seguirMeio;
-      cam.seguir(this.focoX + (ch.x - this.focoX) * meio, this.focoY, 0, dt, this.alturaChao);
+      cam.seguir(this.focoX + (ch.x - this.focoX) * meio, this.focoY, 0, dt, this.alturaChao, t.vivo ? t : null);
     } else {
       // Combate comum: puxa o foco para o alvo mais próximo e afasta um pouco se precisar.
       const cb = this.f.ajustes.camera.combate;
@@ -546,7 +546,7 @@ export class Partida {
         zoom = Math.max(cb.zoomMinimo, Math.min(1, cam.W / (precisa * cam.ppmBase)));
       }
       if (!this.chefe) cam.definirZoom(zoom);
-      cam.seguir(this.focoX + this.deslocCombate, this.focoY, t.vivo ? t.vx : 0, dt, this.alturaChao);
+      cam.seguir(this.focoX + this.deslocCombate, this.focoY, t.vivo ? t.vx : 0, dt, this.alturaChao, t.vivo ? t : null);
     }
     this.hud.atualizar(dt);
   }
@@ -830,7 +830,7 @@ export class Partida {
       if (frac <= 0) continue;
       if (arma.impulso) {
         const n = dist > 0.01 ? dist : 1;
-        v.aplicarImpulso(dx / n * arma.impulso * frac, (dy / n + 0.5) * arma.impulso * frac);
+        v.empurrar(dx / n * arma.impulso * frac, (dy / n + 0.5) * arma.impulso * frac);
       }
       // Depois da vitória, projéteis ainda no ar não causam dano (não vira "fim de jogo").
       if (v.equipe !== equipe && this.estado !== 'vitoria') {

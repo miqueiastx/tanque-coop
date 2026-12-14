@@ -1038,6 +1038,13 @@ estado do som e o que conseguiu liberá-lo.
 - **Modo sem fim:** `data/modos/sem-fim.js` usa as ondas de `data/modos/ondas.js` e, depois da última,
   continua para sempre repetindo-a cada vez mais forte (`crescimentoPorRepeticao`). O mapa dele fica em
   `data/index.js` (`partida.semFim`).
+- **Tanque sempre na tela:** `data/ajustes.js`, bloco `camera.manterNaTela` (`margem`, `margemTopo`,
+  `margemBase`, frações da tela). Em qualquer luta (chefe ou combate), se o enquadramento deixaria o tanque
+  do jogador sair, a câmera é corrigida para ele ficar inteiro na tela; se tanque e chefe não cabem juntos,
+  o chefe é que sai em parte.
+- **Empurrão das explosões no tanque:** campo `empurraoMaximo` na ficha do veículo (m/s): a velocidade do
+  casco muda no máximo isso por explosão, por mais forte que ela seja (Tatu 5, Jabuti 4, Lebre 5). Sem o
+  campo, não há limite (inimigos voam à vontade).
 - **Tremor de tela:** `data/ajustes.js`, bloco `camera.tremor`. `geral` multiplica todos os tremores
   (1 = forte como até a v0.6.0; 0 = desliga); `maximoPx` é o deslocamento da bomba gigante; `decaimento`
   diz quão rápido ele acaba; `limiteSoma` segura vários tremores somados (um evento sozinho maior, como a

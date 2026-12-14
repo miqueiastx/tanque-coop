@@ -176,6 +176,18 @@ export class Veiculo {
     this.chassi.applyLinearImpulse(new planck.Vec2(ix, iy), this.chassi.getWorldCenter(), true);
   }
 
+  // Empurrão de explosão: como aplicarImpulso, mas limitado pela ficha
+  // ("empurraoMaximo" = mudança máxima de velocidade do casco, em m/s, por explosão).
+  empurrar(ix, iy) {
+    if (!this.chassi) return;
+    const lim = this.ficha.empurraoMaximo;
+    if (lim > 0) {
+      const dv = Math.hypot(ix, iy) / this.chassi.getMass();
+      if (dv > lim) { const k = lim / dv; ix *= k; iy *= k; }
+    }
+    this.aplicarImpulso(ix, iy);
+  }
+
   receberDano(d) {
     if (!this.vivo) return 0;
     const real = d * multiplicador(this, 'danoRecebidoMult');

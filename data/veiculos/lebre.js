@@ -77,6 +77,10 @@ export default {
     }
   },
 
+  // Empurrão máximo de uma explosão (v0.6.1): a velocidade do casco muda no máximo
+  // isto (m/s) por explosão, por mais forte que ela seja (morteiro, bomba do chefe).
+  // Sem o campo, não há limite. Mais alto = voa mais longe com as explosões.
+  empurraoMaximo: 5,
   desvirar: { anguloLimite: 75, tempoConfirmar: 1, tempoSegurar: 1, tempoAutomatico: 5, penalidadeVida: 15, alturaReposicao: 2 },
   explosaoMorte: { particulas: 36, cores: ['#ffd166', '#ff7b39', '#7a7a7a', '#3d3d3d'], tamanho: 0.38, tremor: 0.6 },
 

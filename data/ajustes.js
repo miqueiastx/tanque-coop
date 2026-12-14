@@ -24,6 +24,12 @@ export default {
     suavidade: 4,           // rapidez para seguir o tanque
     suavidadeZoom: 2,       // rapidez da troca de zoom (chefe e combate), sem trancos
     suavidadePulso: 4,      // rapidez com que um zoom rápido (arrancada do nitro) volta ao normal
+    // REGRA GERAL (v0.6.1): o tanque do jogador nunca sai da tela. Depois de seguir o
+    // foco (chefe, combate), a câmera é corrigida para o tanque ficar a pelo menos
+    // "margem" das laterais (fração da largura), "margemTopo" do topo e "margemBase"
+    // da base (frações da altura). Se tanque e chefe não couberem juntos, o chefe
+    // é que fica parcialmente de fora. Para desligar, apague o bloco.
+    manterNaTela: { margem: 0.08, margemTopo: 0.12, margemBase: 0.06 },
     // Luta de chefe: a câmera afasta um pouco e enquadra o tanque e o chefe juntos.
     chefe: {
       zoom: 0.8,            // zoom da luta (multiplica pixelsPorMetro)

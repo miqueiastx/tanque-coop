@@ -73,6 +73,7 @@ export class Torre {
   }
 
   aplicarImpulso() { /* presa no chão */ }
+  empurrar() { /* presa no chão */ }
   destruir() { this.chassi = null; this.vivo = false; }
 
   atualizar(dt, alvo, acoes) {

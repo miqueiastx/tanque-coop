@@ -182,6 +182,11 @@ export default {
     }
   },
 
+  // Empurrão máximo de uma explosão (v0.6.1): a velocidade do casco muda no máximo
+  // isto (m/s) por explosão, por mais forte que ela seja (morteiro, bomba do chefe).
+  // Sem o campo, não há limite. Mais alto = voa mais longe com as explosões.
+  empurraoMaximo: 5,
+
   // Desvirar quando capotado (segurar Y / tecla R).
   desvirar: {
     anguloLimite: 75,      // inclinação (graus) a partir da qual o tanque conta como capotado

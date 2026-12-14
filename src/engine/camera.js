@@ -6,6 +6,9 @@
 //   rampa (v0.6.0): em subida, sobe o enquadramento para a terra não passar de
 //   "chaoMaximo" da altura da tela (média das colunas), sem o alvo descer além
 //   de "margemAlvo" da base.
+//   manterNaTela (v0.6.1): regra geral — o tanque do jogador NUNCA sai do
+//   enquadramento (luta de chefe, combate, empurrões): depois de suavizar, a
+//   câmera é corrigida para ele ficar a pelo menos "margem" (fração da tela) das bordas.
 import { limitar, suavizar } from './matematica.js';
 
 export class Camera {
@@ -66,7 +69,8 @@ export class Camera {
 
   // Segue (x, y) olhando à frente na direção da velocidade vx.
   // alturaEm(x) (opcional) = altura do chão, para a compensação de rampa.
-  seguir(x, y, vx, dt, alturaEm) {
+  // obrigatorio (opcional) = { x, y, hw }: veículo que tem de ficar inteiro na tela.
+  seguir(x, y, vx, dt, alturaEm, obrigatorio) {
     const c = this.cfg;
     this.zoom = suavizar(this.zoom, this.zoomAlvo, c.suavidadeZoom, dt);
     if (Math.abs(this.zoom - this.zoomAlvo) < 0.001) this.zoom = this.zoomAlvo;
@@ -76,12 +80,24 @@ export class Camera {
     let yAlvo = y + this.acimaDoAlvo;
     if (alturaEm && c.rampa) yAlvo = this.compensarRampa(this.x, yAlvo, y, alturaEm, c.rampa);
     this.y = suavizar(this.y, yAlvo, c.suavidade, dt);
+    if (obrigatorio && c.manterNaTela) this.manterNaTela(obrigatorio, c.manterNaTela);
     const tr = c.tremor;
     this.trauma = Math.max(0, this.trauma - tr.decaimento * dt);
     this.pulso = suavizar(this.pulso, 0, c.suavidadePulso || 4, dt);
     const s = this.trauma * this.trauma * tr.maximoPx * tr.geral;
     this.dx = (Math.random() * 2 - 1) * s;
     this.dy = (Math.random() * 2 - 1) * s;
+  }
+
+  // Corrige o centro para o veículo "o" ficar inteiro na tela, com folga "m.margem"
+  // (fração da largura/altura) nas laterais, "m.margemTopo" em cima e "m.margemBase" embaixo.
+  manterNaTela(o, m) {
+    const k = this.ppm, r = (o.hw || 0) * k;
+    const fx = Math.max(0, this.W / 2 - m.margem * this.W - r) / k;
+    this.x = limitar(this.x, o.x - fx, o.x + fx);
+    const acima = Math.max(0, this.H / 2 - m.margemTopo * this.H - r) / k;   // tanque até aqui acima do centro
+    const abaixo = Math.max(0, this.H / 2 - m.margemBase * this.H) / k;      // e até aqui abaixo
+    this.y = limitar(this.y, o.y - acima, o.y + abaixo);
   }
 
   // Soma um tremor (trauma 0 a 1). Somas param em tremor.limiteSoma, mas um tremor
