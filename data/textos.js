@@ -65,6 +65,7 @@ export default {
   semRecorde: 'Sem recorde ainda',
   faseChefe: 'Chefe: {nome}',
   faseRecompensa: 'Prêmio:',
+  faseRecompensaRepetida: 'Prêmio (repetida):',
   ajudaFases: 'Direcional: seguir o caminho  •  A: jogar  •  B: voltar',
   // Opções e apagar progresso
   voltar: 'Voltar',
@@ -86,6 +87,7 @@ export default {
   novoRecorde: 'NOVO RECORDE!',
   resultadoDiamantes: 'Diamantes ganhos:',
   resultadoBonus: '(bônus da fase: {n})',
+  resultadoBonusRepetido: '(bônus de fase repetida: {n})',
   resultadoSaldo: 'Total guardado:',
   faseNovaLiberada: 'Nova fase liberada: {nome}!',
   proximaFase: 'Próxima fase',

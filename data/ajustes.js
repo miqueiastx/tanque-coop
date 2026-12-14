@@ -85,7 +85,12 @@ export default {
   // Progresso das fases: estrelas ao vencer, pela vida que sobrou no tanque.
   //   1 estrela = venceu; 2 = terminou com pelo menos "duas" da vida; 3 = pelo menos "tres".
   progresso: {
-    estrelas: { duas: 0.4, tres: 0.7 }
+    estrelas: { duas: 0.4, tres: 0.7 },
+    // Bônus de vitória (recompensa.diamantes da fase): cheio só na PRIMEIRA vitória de
+    // cada fase; vitórias repetidas pagam esta fração (v0.7.0). Uma fase pode ter
+    // "recompensa.repetida" própria. Diamantes de inimigos, torres e chefes não mudam
+    // e continuam valendo na derrota.
+    bonusRepetido: 0.3
   },
 
   // Interface (HUD). Tamanhos em pixels da tela 1920x1080.

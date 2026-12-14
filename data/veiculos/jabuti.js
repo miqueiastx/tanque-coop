@@ -71,7 +71,7 @@ export default {
   garagem: {
     nome: 'Jabuti',
     descricao: 'Pesado: muita blindagem, canhão forte, minas e investida. Lento.',
-    preco: 500,
+    preco: 1500,           // v0.7.0: era 500 (economia mais lenta: ~4-6 partidas)
     atributos: { vida: 7, ataque: 6.5, velocidade: 3 },
     melhorias: {
       vida: { nome: 'Blindagem', icone: 'vida', atributo: 'vida', texto: '+{n}% de vida',

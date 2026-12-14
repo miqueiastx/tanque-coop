@@ -1067,8 +1067,15 @@ export class Partida {
     if (this.resultado) return;
     const fase = this.fase;
     let bonus = 0, estrelas = 0;
+    let bonusRepetido = false;
     if (venceu && fase) {
-      bonus = (fase.recompensa && fase.recompensa.diamantes) || 0;
+      // bônus cheio só na primeira vitória da fase; repetida paga uma fração (ficha)
+      const rc = fase.recompensa || {};
+      bonus = rc.diamantes || 0;
+      if (this.progresso && this.progresso.concluida(fase.id)) {
+        bonusRepetido = true;
+        bonus = Math.round(bonus * (rc.repetida ?? this.f.ajustes.progresso.bonusRepetido));
+      }
       this.diamantesPartida += bonus;
       estrelas = this.calcularEstrelas();
     }
@@ -1080,7 +1087,7 @@ export class Partida {
     if (proxima && pr.liberada(proxima)) opcoes.push('proxima');
     opcoes.push('denovo', 'garagem', 'menu');
     this.resultado = {
-      venceu, abandonou: !!abandonou, pontos: this.pontos, diamantes: this.diamantesPartida, bonus, estrelas,
+      venceu, abandonou: !!abandonou, pontos: this.pontos, diamantes: this.diamantesPartida, bonus, bonusRepetido, estrelas,
       recorde: reg.recorde, novaLiberada: reg.novaLiberada, proxima,
       saldo: pr ? pr.diamantes : this.diamantesPartida, opcoes, indice: 0, somLiberada: false
     };

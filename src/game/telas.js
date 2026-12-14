@@ -364,9 +364,12 @@ export class Telas {
       linha = chefe ? h.texto('lin' + i, '{r}  •  {c}', { r: rec, c: h.texto('ch' + i, t.faseChefe, { nome: p.f.chefes[chefe].nome }, chefe) }, rec) : rec;
     }
     this.textoPainel(ctx, linha, x + 44, y + 92, 32, 'left', liberada ? null : e.ui.perigo);
+    // prêmio da fase: cheio na primeira vitória; repetida paga menos
     if (liberada && fase.recompensa && fase.recompensa.diamantes) {
-      this.textoPainel(ctx, t.faseRecompensa, x + w - 190, y + 62, 34, 'right');
-      this.saldo(ctx, fase.recompensa.diamantes, x + w - 170, y + 62, 46, 'left');
+      const rep = pr && pr.concluida(id);
+      const valor = rep ? Math.round(fase.recompensa.diamantes * (fase.recompensa.repetida ?? p.f.ajustes.progresso.bonusRepetido)) : fase.recompensa.diamantes;
+      this.textoPainel(ctx, rep ? t.faseRecompensaRepetida : t.faseRecompensa, x + w - 190, y + 62, 34, 'right');
+      this.saldo(ctx, valor, x + w - 170, y + 62, 46, 'left');
     }
   }
 
@@ -443,7 +446,10 @@ export class Telas {
     y += 85;
     this.textoPainel(ctx, t.resultadoDiamantes, W / 2 - 40, y, 48, 'right');
     this.saldo(ctx, '+' + r.diamantes, W / 2 - 10, y, 54, 'left');
-    if (r.bonus) this.textoPainel(ctx, h.texto('resBonus', t.resultadoBonus, { n: r.bonus }, r.bonus), W / 2 + 230, y, 32, 'left');
+    if (r.bonus) {
+      const s = r.bonusRepetido ? t.resultadoBonusRepetido : t.resultadoBonus;
+      this.textoPainel(ctx, h.texto(r.bonusRepetido ? 'resBonusR' : 'resBonus', s, { n: r.bonus }, r.bonus), W / 2 + 230, y, 32, 'left');
+    }
     y += 70;
     this.textoPainel(ctx, t.resultadoSaldo, W / 2 - 40, y, 38, 'right');
     this.saldo(ctx, r.saldo, W / 2 - 10, y, 42, 'left');

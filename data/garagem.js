@@ -58,8 +58,10 @@ export default {
 
   // Preço padrão de cada nível das melhorias (1 → 5), em diamantes.
   // Uma melhoria pode ter "custos" próprios na ficha para trocar estes.
-  // Referência de ganho: uma fase dá de ~220 a ~490 diamantes.
-  custosPadrao: [50, 100, 175, 275, 400],
+  // v0.7.0 (economia mais lenta): era 50/100/175/275/400. Uma melhoria completa custa
+  // 2950; as 4 de um tanque, 11800. Preços dos tanques: bloco "garagem" de cada ficha
+  // (Jabuti 1500, Lebre 2500; faixa de ~4000 reservada para o futuro robô).
+  custosPadrao: [150, 300, 500, 800, 1200],
 
   // Sons (ids de data/audio/efeitos.js)
   sons: { comprar: 'garagem_compra', melhorar: 'garagem_melhoria', negado: 'garagem_negado', trocar: 'garagem_troca' },

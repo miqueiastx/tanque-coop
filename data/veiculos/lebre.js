@@ -62,7 +62,7 @@ export default {
   garagem: {
     nome: 'Lebre',
     descricao: 'Leve e veloz: metralhadora dupla, leque de foguetes e nitro. Frágil.',
-    preco: 800,
+    preco: 2500,           // v0.7.0: era 800 (bem depois do Jabuti; ~4000 fica para o futuro robô)
     atributos: { vida: 3, ataque: 5, velocidade: 8 },
     melhorias: {
       vida: { nome: 'Blindagem', icone: 'vida', atributo: 'vida', texto: '+{n}% de vida',
