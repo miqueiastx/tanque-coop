@@ -446,7 +446,7 @@ function validarAudio(f, exigir, faltando) {
 
 // Bloco "visual" (desenho em partes): o estilo precisa existir em data/visuais.js
 // e as formas extras precisam ter um tipo conhecido.
-const TIPOS_FORMA = ['circulo', 'retangulo', 'poligono', 'listras'];
+const TIPOS_FORMA = ['circulo', 'retangulo', 'poligono', 'listras', 'curva'];
 const CAMPOS_ESTILO = ['casco', 'torre', 'contorno', 'esteira', 'elo', 'torreLargura', 'torreAltura', 'cano', 'detalhes', 'cores'];
 function validarVisuais(f, exigir) {
   const ids = Object.keys(f.visuais).filter((k) => f.visuais[k] && f.visuais[k].cores);

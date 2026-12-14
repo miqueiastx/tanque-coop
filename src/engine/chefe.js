@@ -41,6 +41,17 @@ export class Chefe extends Veiculo {
     this.contagemAtaques = { rajada: 0, bomba_gigante: 0, invocar: 0 };
   }
 
+  get temMorteiro() { return !!(this.ficha.visual && this.ficha.visual.morteiro); }
+
+  // Boca do morteiro (visual.morteiro) no mundo.
+  bocaMorteiro(saida) {
+    const loc = this.arte.bocaMorteiro(this._boca || (this._boca = { x: 0, y: 0 }));
+    const lx = loc.x * this.direcao, ca = Math.cos(this.angulo), sa = Math.sin(this.angulo);
+    saida.x = this.x + lx * ca - loc.y * sa;
+    saida.y = this.y + lx * sa + loc.y * ca;
+    return saida;
+  }
+
   get defEstagio() { return this.estagio > 0 ? this.ficha.estagios[this.estagio - 1] : null; }
   mult(nome) { const e = this.defEstagio; return e && e[nome] !== undefined ? e[nome] : 1; }
 
@@ -175,7 +186,8 @@ export class Chefe extends Veiculo {
       // Levanta o cano; depois de "preparo", lança as bombas uma a uma.
       const lado = Math.sign(alvo.x - this.x) || -1;
       const th = grausParaRad(def.anguloLancamento);
-      this.mirarAngulo(lado > 0 ? th : Math.PI - th);
+      // Com morteiro desenhado (visual.morteiro), as bombas saem dele e o canhão segue mirando.
+      if (!this.temMorteiro) this.mirarAngulo(lado > 0 ? th : Math.PI - th);
       const prep = (def.preparo || 0) / cad;
       const quantas = def.quantidade || 1;
       while (at.feitos < quantas && at.t >= prep + at.feitos * (def.intervalo || 0.3)) {
@@ -205,7 +217,7 @@ export class Chefe extends Veiculo {
   lancarBomba(def, alvo, acoes, k, quantas) {
     const arma = this.armaDe(def.arma, def.escalaRaio);
     const g = acoes.gravidade * arma.gravidadeMult;
-    this.pontaCano(tmp);
+    if (this.temMorteiro) { this.bocaMorteiro(tmp); this.anim.morteiro = 1; } else this.pontaCano(tmp);
     const x0 = tmp.x, y0 = tmp.y;
     // Alvo: onde o tanque estará (previsão) + espalhamento entre bombas.
     const esp = (k - (quantas - 1) / 2) * (def.espalhamento || 0);
@@ -227,7 +239,7 @@ export class Chefe extends Veiculo {
     const queda = prever(x0, y0, vx, vy, g, acoes.alturaEm, arma.tempoVida);
     acoes.disparar(arma, x0, y0, vx, vy, this.multDano * this.mult('dano'));
     acoes.efeitoDisparo(x0, y0, Math.atan2(vy, vx), arma);
-    this.marcarTiro();
+    if (!this.temMorteiro) this.marcarTiro();   // com morteiro, quem dá o coice é ele
     acoes.som(arma.sons && arma.sons.tiro, this.x);
     if (queda) {
       const agora = acoes.agora();

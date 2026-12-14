@@ -120,6 +120,8 @@ function sorteio(txt, i) {
   return ((h ^ (h >>> 13)) >>> 0) / 4294967296;
 }
 
+const grausParaRadLocal = (g) => g * Math.PI / 180;
+
 function poligono(g, pts) {
   g.beginPath();
   g.moveTo(pts[0], pts[1]);
@@ -285,21 +287,40 @@ function espinho(g, x, y, nx, ny, tam, cor, esp) {
 }
 
 // Formas extras da ficha (aríete, chaminés, presas...) no estilo do jogo.
+//   tipo: 'circulo' | 'retangulo' | 'poligono' | 'listras' | 'curva'
+//   curva: pontos = [x0,y0, cx1,cy1, x1,y1, cx2,cy2, x2,y2 ...] (curvas suaves; cx/cy puxam a curva)
+//   claro + escuro (opcionais): a forma ganha volume (meio-tom, luz em cima, sombra embaixo)
+//   alfa (opcional): transparência (gelo, vidro)
 function formasExtras(g, formas, esp) {
   for (const f of formas) {
     if (f.tipo === 'listras') { listras(g, f, esp); continue; }
-    g.beginPath();
-    if (f.tipo === 'circulo') g.arc(f.x, f.y, f.raio, 0, Math.PI * 2);
-    else if (f.tipo === 'retangulo') g.rect(f.x - f.largura / 2, f.y - f.altura / 2, f.largura, f.altura);
-    else {
-      const p = f.pontos;
-      g.moveTo(p[0], p[1]);
-      for (let k = 2; k < p.length; k += 2) g.lineTo(p[k], p[k + 1]);
-      g.closePath();
+    const caminho = (gg) => {
+      gg.beginPath();
+      if (f.tipo === 'circulo') gg.arc(f.x, f.y, f.raio, 0, Math.PI * 2);
+      else if (f.tipo === 'retangulo') gg.rect(f.x - f.largura / 2, f.y - f.altura / 2, f.largura, f.altura);
+      else if (f.tipo === 'curva') {
+        const p = f.pontos;
+        gg.moveTo(p[0], p[1]);
+        for (let k = 2; k + 3 < p.length; k += 4) gg.quadraticCurveTo(p[k], p[k + 1], p[k + 2], p[k + 3]);
+        gg.closePath();
+      } else {
+        const p = f.pontos;
+        gg.moveTo(p[0], p[1]);
+        for (let k = 2; k < p.length; k += 2) gg.lineTo(p[k], p[k + 1]);
+        gg.closePath();
+      }
+    };
+    if (f.alfa !== undefined) g.globalAlpha = f.alfa;
+    if (f.claro && f.escuro) {
+      const cx = caixaDasFormas([f], { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity });
+      sombreado(g, caminho, f.cor, f.claro, f.escuro, cx.y0, cx.y1, f.contorno ? esp : 0);
+    } else {
+      caminho(g);
+      g.fillStyle = f.cor;
+      g.fill();
+      if (f.contorno) { g.lineWidth = esp; g.strokeStyle = CONTORNO; g.stroke(); }
     }
-    g.fillStyle = f.cor;
-    g.fill();
-    if (f.contorno) { g.lineWidth = esp; g.strokeStyle = CONTORNO; g.stroke(); }
+    g.globalAlpha = 1;
   }
 }
 
@@ -690,6 +711,7 @@ class ArteVeiculo {
     const an = VISUAIS.animacao, s = v.anim;
     s.recuo = Math.max(0, s.recuo - dt / an.tempoRecuo);
     s.clarao = Math.max(0, s.clarao - dt);
+    if (s.morteiro) s.morteiro = Math.max(0, s.morteiro - dt / 0.35);
     s.abaixar = Math.max(0, s.abaixar - dt);
     s.piscar -= dt;
     if (s.piscar < -an.tempoPiscar) s.piscar = an.piscarCada[0] + Math.random() * (an.piscarCada[1] - an.piscarCada[0]);
@@ -737,6 +759,8 @@ class ArteVeiculo {
     const bal = VISUAIS.animacao.balancoSuspensao * Math.min(1, Math.abs(v.vx) / 3) * Math.sin(tempo * 17 + this.hw);
     ctx.translate(0, bal);
     desenharPeca(ctx, this.pecaCasco, 0, 0, 0, flash);
+    if (this.vis.morteiro) this.desenharMorteiro(ctx, v, flash);
+    if (this.vis.canhoesExtras) this.desenharCanhoesExtras(ctx, v, flash);
 
     // --- torre: antena, tampa, piloto, cano, corpo da torre, mantelete
     if (this.vis.detalhes.antena) this.desenharAntena(ctx, s);
@@ -770,6 +794,7 @@ class ArteVeiculo {
     if (giroT) { ctx.restore(); ctx.save(); ctx.translate(this.tx, this.ty); ctx.scale(enc, 1); ctx.translate(-this.tx, -this.ty); }
     desenharPeca(ctx, this.pecaMantelete, this.tx - cc * recuo * 0.4, this.ty - sc * recuo * 0.4, ac, flash);
     if (giroT) ctx.restore();
+    if (this.vis.luzes) this.desenharLuzes(ctx, v, tempo);
     if (s.clarao > 0) {
       const k = s.clarao / VISUAIS.animacao.tempoClarao;
       ctx.save();
@@ -781,6 +806,90 @@ class ArteVeiculo {
       ctx.restore();
     }
     ctx.restore();
+  }
+
+  // ---------------------------------------------------------- peças extras dos chefes
+  // visual.canhoesExtras: [{ x, y, comprimento, espessura, angulo (graus), segueMira (0..1),
+  //   freio (true/false) }] — canhões a mais (ex.: a segunda torre do Colosso). Seguem a mira
+  //   do canhão principal na fração "segueMira"; recuam junto quando ele atira.
+  pecaCanoExtra(i) {
+    const ce = this.vis.canhoesExtras[i], v = this.vis, c = v.cores, esp = v.contorno, L = ce.comprimento, E = ce.espessura;
+    const fr = ce.freio ? E * 1.6 : 0;
+    return peca(this.chave + 'cextra' + i, { x0: -E * 1.2, y0: -E * 1.3, x1: L + 0.1, y1: E * 1.3 }, (g) => {
+      sombreado(g, (gg) => retArred(gg, 0, -E / 2, L - fr * 0.9, E, E * 0.35), c.cano, c.canoClaro, c.canoEscuro, -E / 2, E / 2, esp, 0.3, 0.3);
+      if (fr) {
+        sombreado(g, (gg) => retArred(gg, L - fr, -E * 0.75, fr, E * 1.5, E * 0.3), c.canoEscuro, c.cano, c.canoEscuro, -E * 0.75, E * 0.75, esp, 0.25, 0.2);
+        g.fillStyle = CONTORNO; g.fillRect(L - fr * 0.55, -E * 0.45, fr * 0.16, E * 0.9);
+      }
+      sombreado(g, (gg) => { gg.beginPath(); gg.arc(0, 0, E * 1.05, 0, Math.PI * 2); }, c.torre, c.torreClaro, c.torreEscuro, -E, E, esp);
+      rebite(g, 0, 0, E * 0.25, c.metal);
+    });
+  }
+  desenharCanhoesExtras(ctx, v, flash) {
+    const lista = this.vis.canhoesExtras, s = v.anim, base = grausParaRadLocal(v.ficha.canhao.anguloInicial || 0);
+    const recuo = s.recuo * (VISUAIS.animacao.recuo || 0.3) * 0.6;
+    for (let i = 0; i < lista.length; i++) {
+      const ce = lista[i], a = grausParaRadLocal(ce.angulo || 0) + (v.anguloCano - base) * (ce.segueMira || 0);
+      desenharPeca(ctx, this.pecaCanoExtra(i), ce.x - Math.cos(a) * recuo, ce.y - Math.sin(a) * recuo, a, flash);
+    }
+  }
+
+  // visual.morteiro: { x, y, angulo (graus, 90 = para cima; >90 = inclinado para trás),
+  //   tubos, espessura, comprimento, base: { largura, altura } } — tubos de morteiro nas costas.
+  //   As bombas do ataque "bomba_gigante" saem da boca dele (src/engine/chefe.js) e ele dá um
+  //   coice para baixo (v.anim.morteiro).
+  get pecaMorteiroBase() {
+    const m = this.vis.morteiro, c = this.vis.cores, esp = this.vis.contorno, b = m.base || { largura: 1.4, altura: 0.6 };
+    return peca(this.chave + 'mbase', { x0: -b.largura / 2 - 0.1, y0: -0.1, x1: b.largura / 2 + 0.1, y1: b.altura + 0.1 }, (g) => {
+      sombreado(g, (gg) => poligono(gg, [-b.largura / 2, 0, b.largura / 2, 0, b.largura * 0.38, b.altura, -b.largura * 0.38, b.altura]), c.torre, c.torreClaro, c.torreEscuro, 0, b.altura, esp);
+      rebite(g, -b.largura * 0.25, b.altura * 0.45, 0.05, c.metal);
+      rebite(g, b.largura * 0.25, b.altura * 0.45, 0.05, c.metal);
+    });
+  }
+  get pecaMorteiroTubos() {
+    const m = this.vis.morteiro, c = this.vis.cores, esp = this.vis.contorno, n = m.tubos || 1, E = m.espessura, L = m.comprimento;
+    return peca(this.chave + 'mtubos', { x0: -0.2, y0: -E * n * 0.6 - 0.1, x1: L + 0.2, y1: E * n * 0.6 + 0.1 }, (g) => {
+      for (let i = 0; i < n; i++) {
+        const dy = (i - (n - 1) / 2) * E * 1.05;
+        sombreado(g, (gg) => retArred(gg, 0, dy - E / 2, L, E, E * 0.3), c.cano, c.canoClaro, c.canoEscuro, dy - E / 2, dy + E / 2, esp, 0.3, 0.3);
+        sombreado(g, (gg) => retArred(gg, L - E * 0.5, dy - E * 0.6, E * 0.5, E * 1.2, E * 0.2), c.canoEscuro, c.cano, c.canoEscuro, dy - E * 0.6, dy + E * 0.6, esp, 0.25, 0.2);
+        g.fillStyle = CONTORNO; g.beginPath(); g.ellipse(L - 0.02, dy, E * 0.1, E * 0.32, 0, 0, Math.PI * 2); g.fill();
+      }
+    });
+  }
+  // Boca do morteiro no sistema do casco (x para a frente, y para cima).
+  bocaMorteiro(saida) {
+    const m = this.vis.morteiro, a = grausParaRadLocal(m.angulo), b = m.base || { altura: 0.6 };
+    saida.x = m.x + Math.cos(a) * m.comprimento;
+    saida.y = m.y + b.altura * 0.7 + Math.sin(a) * m.comprimento;
+    saida.angulo = a;
+    return saida;
+  }
+  desenharMorteiro(ctx, v, flash) {
+    const m = this.vis.morteiro, a = grausParaRadLocal(m.angulo), b = m.base || { altura: 0.6 };
+    const k = v.anim.morteiro || 0, coice = Math.sin(Math.min(1, k) * Math.PI) * (m.coice ?? 0.35);
+    desenharPeca(ctx, this.pecaMorteiroTubos, m.x - Math.cos(a) * coice, m.y + b.altura * 0.7 - Math.sin(a) * coice, a, flash);
+    desenharPeca(ctx, this.pecaMorteiroBase, m.x, m.y, 0, flash);
+  }
+
+  // visual.luzes: [{ x, y, raio, cor, piscar (vezes por segundo; 0 = acesa), fase }] — luzes de
+  //   alerta com brilho. No estágio furioso piscam mais rápido.
+  desenharLuzes(ctx, v, tempo) {
+    const lista = this.vis.luzes, furia = v.estagio > 0 ? 2 : 1;
+    for (let i = 0; i < lista.length; i++) {
+      const l = lista[i];
+      const k = l.piscar ? 0.5 + 0.5 * Math.sin((tempo * l.piscar * furia + (l.fase || 0)) * Math.PI * 2) : 1;
+      ctx.globalAlpha = 0.25 + 0.35 * k;
+      ctx.fillStyle = l.cor;
+      ctx.beginPath(); ctx.arc(l.x, l.y, l.raio * (1.8 + k), 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.beginPath(); ctx.arc(l.x, l.y, l.raio, 0, Math.PI * 2);
+      ctx.fillStyle = k > 0.5 ? l.cor : (l.corApagada || '#5a2a22'); ctx.fill();
+      ctx.lineWidth = this.vis.contorno * 0.8; ctx.strokeStyle = CONTORNO; ctx.stroke();
+      ctx.globalAlpha = 0.7 * k; ctx.fillStyle = '#fff6e0';
+      ctx.beginPath(); ctx.arc(l.x - l.raio * 0.3, l.y + l.raio * 0.3, l.raio * 0.35, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
   }
 
   // Rodagem desenhada (visual.rodagem): rodas de apoio na altura das rodas reais.
