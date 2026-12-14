@@ -50,6 +50,7 @@ export class ApoioAereo {
   atualizar(dt, alturaChao, acoes) {
     const d = this.def;
     this.t += dt;
+    if (this.clarao > 0) this.clarao -= dt;
     const k = Math.min(1, this.t / d.duracao);
     // Entra rápido, passa mais devagar pelo meio (onde atira) e sai rápido.
     const suave = k < 0.5 ? 0.5 * Math.pow(k * 2, 0.75) : 1 - 0.5 * Math.pow((1 - k) * 2, 0.75);
@@ -79,7 +80,10 @@ export class ApoioAereo {
     const alvo = this.alvos.length ? this.alvos[this.disparados % this.alvos.length] : null;
     // Sai para baixo e para a frente; o guiamento faz a curva até o alvo.
     const ang = this.direcao === 1 ? -grausParaRad(d.anguloSaida) : Math.PI + grausParaRad(d.anguloSaida);
-    const x = this.x, y = this.y - 0.8;
+    // Sai da boca do casulo (aparencia.casulo, em metros antes de "tamanho"), se houver.
+    const cas = d.aparencia && d.aparencia.casulo, esc = (d.aparencia && d.aparencia.tamanho) || 1;
+    const x = cas ? this.x + this.direcao * cas.x * esc : this.x, y = cas ? this.y + cas.y * esc : this.y - 0.8;
+    this.clarao = 0.12;
     acoes.disparar(arma, x, y, Math.cos(ang) * arma.velocidade, Math.sin(ang) * arma.velocidade, 1,
       alvo, grausParaRad(d.curvaMaxima));
     acoes.som(arma.sons && arma.sons.tiro, x);

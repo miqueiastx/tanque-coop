@@ -386,7 +386,9 @@ Se o estilo tiver um nome que não existe, a tela de erros avisa qual ficha est�
   (`corCorpo`, `corClaro`, `corEscuro`), `corOlho` (lente), `corHelice`, `corArma`, `corMetal`,
   `corDetalhe` e a inclinação ao andar (`inclinacaoMaxima` em graus, `inclinacaoPorVelocidade`).
 - **Helicóptero do especial** (`data/veiculos/tatu.js`, `habilidades.especial.aparencia`): `tamanho`,
-  `opacidade`, `corCorpo`, `corClaro`, `corEscuro`, `corVidro`, `corFaixa`, `corRotor`, `corMetal`.
+  `opacidade`, `corCorpo` (oliva), `corAreia` (camuflagem), `corClaro`, `corEscuro`, `corVidro`, `corMetal`,
+  `corMetalEscuro`, `corRotor`, `corPontaPa`, `corRobo` e `corOlhos` (piloto), `corFuro` e `corMissil`
+  (casulo), `velocidadeRotor`, `raioRotor` e `casulo: { x, y }` — a boca do casulo, de onde saem os mísseis.
 - **Torres** (`data/torres/`, bloco `aparencia`): `corBase` (concreto), `corCorpo`, `corCabeca`, `corCano`,
   `corMetal` (espinhos), `corFaixa` (faixa de perigo) e `corLuz` (visor). O tamanho vem do bloco `corpo`.
 - **Projéteis** (`data/armas/`, bloco `projetil`): `forma` escolhe o desenho. Sem `forma`, é uma granada;

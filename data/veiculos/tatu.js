@@ -148,10 +148,17 @@ export default {
       som: 'helicoptero_chegada', somRotorContinuo: 'helicoptero_rotor_continuo',
       rotorDistancia: { perto: 8, longe: 45 },
       somSaida: 'helicoptero_saida',
-      // Helicóptero aliado, na mesma linguagem do drone (src/engine/arte-aereos.js):
-      // corpo azul-claro/branco, cabine ciano, rotores com marcas de giro, esquis.
-      aparencia: { tamanho: 1.1, opacidade: 0.92, corCorpo: '#7fb3dd', corClaro: '#e8f0f6',
-        corEscuro: '#4f86b5', corVidro: '#5ff3ff', corFaixa: '#f2a33b', corRotor: '#dfe8ef', corMetal: '#8d99a6' }
+      // Helicóptero de guerra (v0.7.1, imagens/referencias/helicoptero.jpeg; desenho em
+      // src/engine/arte-aereos.js): corpo oliva com camuflagem de areia, cabine-bolha com
+      // robô piloto de olhos ciano, rotor de 4 pás, rotor de cauda, casulo de foguetes,
+      // metralhadora no queixo e patins. Até a v0.7.0 era azul-claro, no estilo do drone.
+      //   tamanho: escala do desenho; casulo: boca do casulo (metros, x para a frente) —
+      //   é de lá que os mísseis saem; velocidadeRotor: giro das pás (rad/s); raioRotor (m).
+      aparencia: { tamanho: 1.1, opacidade: 1, velocidadeRotor: 22, raioRotor: 2.9,
+        corCorpo: '#6f7d3c', corAreia: '#c9b47c', corClaro: '#93a257', corEscuro: '#4c5828',
+        corVidro: '#bfe9f5', corMetal: '#8a9198', corMetalEscuro: '#5b6168', corRotor: '#5f666c',
+        corPontaPa: '#c9b47c', corRobo: '#eef2f5', corOlhos: '#3ff0ff', corFuro: '#c0392b',
+        corMissil: '#e0b23a', casulo: { x: 0.55, y: -0.4 } }
     }
   },
 
