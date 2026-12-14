@@ -4,7 +4,8 @@ Processa as imagens de cenário (geradas pelo usuário) em arquivos prontos
 para o jogo. Reprodutível: rode de novo sempre que trocar uma imagem.
 
     python ferramentas/processar_cenario.py            (todos os cenários)
-    python ferramentas/processar_cenario.py canion     (só um: campos, canion, neve ou garagem)
+    python ferramentas/processar_cenario.py canion     (só um: campos, canion, neve, garagem ou historia)
+    python ferramentas/processar_cenario.py historia   (quadros, retratos e falas: ver processar_historia.py)
 
 Cada cenário tem uma pasta em imagens/cenarios/<id>/ e gera assets/cenarios/<id>/
 e data/cenarios/<id>.js. Campos tem um caminho próprio (duas imagens do meio,
@@ -749,16 +750,21 @@ def processar_garagem():
 
 
 def main():
-    pedidos = sys.argv[1:] or ['campos'] + list(CENARIOS) + ['garagem']
+    pedidos = sys.argv[1:] or ['campos'] + list(CENARIOS) + ['garagem', 'historia']
     for ident in pedidos:
-        if ident == 'campos':
+        if ident == 'historia':
+            # Quadros, retratos e falas da história (ferramentas/processar_historia.py)
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            from processar_historia import processar_historia
+            processar_historia()
+        elif ident == 'campos':
             main_campos()
         elif ident == 'garagem':
             processar_garagem()
         elif ident in CENARIOS:
             processar_padrao(ident, CENARIOS[ident])
         else:
-            sys.exit('Cenário desconhecido: %s (use campos, %s ou garagem)' % (ident, ', '.join(CENARIOS)))
+            sys.exit('Cenário desconhecido: %s (use campos, %s, garagem ou historia)' % (ident, ', '.join(CENARIOS)))
 
 
 if __name__ == '__main__':

@@ -26,12 +26,21 @@ imagens/
   garagem/                         tela da GARAGEM (menu principal > Garagem)
     hangar.jpg (ou .jpeg)          interior de hangar com a plataforma giratória vazia no centro
                                    → só convertido para WebP, sem recorte
+  historia/                        QUADROS DA HISTÓRIA (v0.8.0) → assets/historia/<nome>.webp
+    abertura-01 … abertura-04      abertura (antes da fase 1, na primeira vez)
+    vitoria-colosso                depois de vencer o Colosso (fase 1)
+    vitoria-fortaleza              depois de vencer a Fortaleza (fase 2)
+    vitoria-mamute                 depois de vencer o Mamute (fase 3)
+  personagens/                     FICHAS DE PERSONAGEM em fundo BRANCO, com duas vistas
+    aurora, vortex                 → a vista da ESQUERDA vira o retrato (assets/historia/retratos/)
   referencias/         SÓ MODELO DE DESENHO — NÃO entram no jogo
     tanque-jogador.jpg   referência do Tatu (verde, robô de olhos ciano)
     tanque-inimigo.jpg   referência dos inimigos (vermelho-escuro, espinhos)
     drone.jpg            referência do Beija-Flor
     tanque-jabuti.jpg    referência do Jabuti (pesado: casco de tartaruga areia/oliva, saias, robô laranja)
     tanque-lebre.jpg     referência da Lebre (leve: azul e branco com faixas, aerofólio, cano duplo)
+    helicoptero.jpeg     referência do helicóptero do especial do Tatu (v0.7.1)
+    chefe-colosso.jpeg, chefe-fortaleza.jpeg, chefe-mamute.jpeg   referências dos chefões (v0.8.0)
 ```
 (As imagens podem ter a extensão `.jpeg` — o script aceita as duas.)
 
@@ -68,6 +77,28 @@ em `assets/garagem/hangar.webp` (mesmo tamanho, sem recorte nem emenda) e gera
 `data/cenarios/garagem.js` (camada `hangar`). A posição e o tamanho da plataforma
 giratória na imagem (onde o tanque aparece) ficam em `data/garagem.js`: se trocar
 a imagem, confira esses números.
+
+## História (quadros e retratos)
+`python ferramentas/processar_cenario.py historia` processa tudo da história (o script
+de verdade é `ferramentas/processar_historia.py`; ele também converte as falas, veja
+`falas/LEIAME.md`):
+
+- **Quadros**: cada imagem de `imagens/historia/` vira `assets/historia/<nome>.webp`
+  (WebP qualidade 84; largura até 1920 — imagens menores ficam do tamanho que estão).
+- **Retratos**: cada ficha de `imagens/personagens/` tem o fundo branco recortado (só o
+  branco que toca a borda da imagem e os bolsões de branco liso; o branco do desenho,
+  cercado pelo contorno, continua) e a vista da ESQUERDA é guardada em
+  `assets/historia/retratos/<id>.webp` (transparente, até 480 px de altura). Provas
+  sobre fundo escuro e claro em `capturas/processamento/historia/`.
+- O script escreve `data/historia/arquivos.js` (tamanhos e durações, GERADO).
+
+**Como trocar um quadro** (ex.: as vitórias provisórias): salve a imagem nova com o
+MESMO nome em `imagens/historia/` (`.jpg`, `.jpeg` ou `.png`, de preferência 16:9),
+rode `python ferramentas/processar_cenario.py historia` e faça commit de
+`assets/historia/` e `data/historia/arquivos.js`. Nenhum código muda. O movimento de
+câmera de cada quadro (zoom e deslizamento) fica na ficha da cena em
+`data/historia/` — confira se o enquadramento ainda faz sentido com a imagem nova.
+Para um quadro NOVO (outro nome), acrescente-o também na lista `quadros` da ficha da cena.
 
 ## Referências
 São imagens de inspiração (geradas por IA, em três-quartos). Os veículos do

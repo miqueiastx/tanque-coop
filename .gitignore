@@ -12,6 +12,7 @@ capturas/
 # Cache do Python
 __pycache__/
 
-# Falas da história (áudios gerados pelo usuário): fora do git até o pacote da história
-# decidir o formato final (veja falas/LEIAME.md, que fica só no disco por enquanto)
-falas/
+# Falas originais da história (WAV, fora do git). O jogo usa as versões comprimidas
+# em assets/falas/ (geradas por ferramentas/processar_historia.py). O LEIAME entra.
+/falas/*
+!/falas/LEIAME.md
