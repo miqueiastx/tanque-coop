@@ -231,7 +231,7 @@ export class Hud {
   topoEmCamada(ctx, p) {
     const n = this.topoCada || 1;
     if (n <= 1) { this.topo(ctx, p); return; }
-    const k = this.escalaTexto || 1, alt = this.cfg.topo.alturaCamada;
+    const k = this.escalaTexto || 1, alt = this.cfg.topo.alturaCamada || 190;
     if (!this.camadaTopo) {
       this.camadaTopo = document.createElement('canvas');
       this.camadaTopo.width = Math.ceil(W * k); this.camadaTopo.height = Math.ceil(alt * k);
