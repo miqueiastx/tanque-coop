@@ -1,4 +1,4 @@
-# BACKLOG — War Machine
+# BACKLOG — Steel Fauna
 
 Lista de tudo que foi combinado e ainda não terminou (e o que já foi conferido como feito).
 **Regra: todo pacote atualiza este arquivo no último commit.**

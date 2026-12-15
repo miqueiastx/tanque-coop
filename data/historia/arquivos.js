@@ -28,6 +28,11 @@ export default {
       largura: 1344,
       altura: 756
     },
+    titulo: {
+      arquivo: 'assets/historia/titulo.webp',
+      largura: 1344,
+      altura: 756
+    },
     'vitoria-colosso': {
       arquivo: 'assets/historia/vitoria-colosso.webp',
       largura: 1344,

@@ -94,6 +94,16 @@ em `assets/garagem/hangar.webp` (mesmo tamanho, sem recorte nem emenda) e gera
 giratória na imagem (onde o tanque aparece) ficam em `data/garagem.js`: se trocar
 a imagem, confira esses números.
 
+**Vitrines (v0.9.0)**: `imagens/garagem/vitrine-tatu.jpeg`, `vitrine-jabuti.jpeg`, `vitrine-lebre.jpeg`
+e `vitrine-drone.jpeg` (veículo de lado, virado para a direita, fundo magenta #FF00FF) viram
+`assets/garagem/vitrine-<nome>.webp` recortados, e o script gera `data/garagem-vitrines.js`. Falta
+`vitrine-drone`: enquanto não existir, a garagem mostra o drone desenhado por código. Quando a imagem
+chegar, basta rodar o mesmo comando e fazer commit de `assets/garagem/` e `data/garagem-vitrines.js`.
+Tamanho e posição na tela: `data/garagem.js`, bloco `vitrine`.
+
+`imagens/historia/titulo.jpeg` é o fundo da tela de título e do menu (céu livre no alto, no centro,
+para o logotipo); é processada junto com os quadros da história.
+
 ## História (quadros e retratos)
 `python ferramentas/processar_cenario.py historia` processa tudo da história (o script
 de verdade é `ferramentas/processar_historia.py`; ele também converte as falas, veja

@@ -3183,7 +3183,7 @@ var SimplexCache = (
     return SimplexCache2;
   })()
 );
-/* War Machine v0.8.3: listas reaproveitadas (sem lixo de memoria por chamada) */
+/* Steel Fauna v0.8.3: listas reaproveitadas (sem lixo de memoria por chamada) */
 var saveA_reuse = [0, 0, 0];
 var saveB_reuse = [0, 0, 0];
 var Distance = function(output2, cache2, input2) {
@@ -10518,7 +10518,7 @@ var WheelJoint = (
     WheelJoint2.prototype.getReactionTorque = function(inv_dt) {
       return inv_dt * this.m_motorImpulse;
     };
-    /* War Machine v0.8.3: vetores reaproveitados (mesmas contas, sem lixo de memoria) */
+    /* Steel Fauna v0.8.3: vetores reaproveitados (mesmas contas, sem lixo de memoria) */
     var P_roda = Vec2.zero(), rA_roda = Vec2.zero(), rB_roda = Vec2.zero(), d_roda = Vec2.zero(), ay_roda = Vec2.zero(), soma_roda = Vec2.zero();
     var qA_roda = Rot.identity(), qB_roda = Rot.identity();
     function girar_roda(out, q, x, y) {
@@ -10962,7 +10962,7 @@ function EdgeCircleContact(manifold, xfA2, fixtureA, indexA, xfB2, fixtureB, ind
   var shapeB = fixtureB.getShape();
   CollideEdgeCircle(manifold, shapeA, xfA2, shapeB, xfB2);
 }
-/* War Machine v0.8.3: forma reaproveitada (getChildEdge preenche todos os campos) */
+/* Steel Fauna v0.8.3: forma reaproveitada (getChildEdge preenche todos os campos) */
 var edge_circle_reuse = new EdgeShape();
 function ChainCircleContact(manifold, xfA2, fixtureA, indexA, xfB2, fixtureB, indexB) {
   var chain = fixtureA.getShape();

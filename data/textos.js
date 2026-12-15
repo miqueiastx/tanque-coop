@@ -2,7 +2,7 @@
 // TEXTOS mostrados na tela. {n} é trocado por um número.
 // ============================================================================
 export default {
-  titulo: 'WAR MACHINE',
+  titulo: 'STEEL FAUNA',
   subtitulo: 'Tanque + Drone contra as ondas',
   ajudaTeclado: 'Teclado — J1: A/D anda, setas miram, Espaço atira, R desvira  •  J2: I/J/K/L mira, U atira, 1/2/3 habilidades  •  Esc pausa  •  F tela cheia',
   // Tela de entrada dos jogadores

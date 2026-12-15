@@ -1,0 +1,23 @@
+// ============================================================================
+// GERADO por ferramentas/processar_cenario.py — NÃO edite à mão (rode o script:
+//   python ferramentas/processar_cenario.py garagem).
+// Ilustrações da vitrine da garagem. Veículo sem imagem aqui aparece desenhado
+// por código. Tamanho e posição na tela: data/garagem.js, bloco "vitrine".
+// ============================================================================
+export default {
+  tatu: {
+    arquivo: 'assets/garagem/vitrine-tatu.webp',
+    largura: 776,
+    altura: 585
+  },
+  jabuti: {
+    arquivo: 'assets/garagem/vitrine-jabuti.webp',
+    largura: 1067,
+    altura: 586
+  },
+  lebre: {
+    arquivo: 'assets/garagem/vitrine-lebre.webp',
+    largura: 876,
+    altura: 589
+  }
+};

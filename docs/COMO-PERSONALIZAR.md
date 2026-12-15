@@ -1,4 +1,4 @@
-# Como personalizar o War Machine
+# Como personalizar o Steel Fauna
 
 Este guia é para quem **não programa**. Para criar um tanque, uma arma ou um mapa novos, você só mexe em
 **fichas**: arquivos dentro da pasta `data/`. Você nunca precisa mexer em `src/` (o "motor" do jogo).
@@ -722,7 +722,7 @@ um não, sempre com 2 passos de física por quadro: é o último recurso para um
   (`src/engine/atlas.js`), para a placa de vídeo desenhar tudo em poucos lotes.
 - O topo do HUD é uma camada dividida em regiões; cada uma só é refeita quando o número que ela mostra muda.
 - O cenário não pinta o pedaço de céu ou de morro que a camada da frente ou o chão cobrem.
-- `vendor/planck/planck.mjs` tem pequenos trechos marcados "War Machine v0.8.3" que reaproveitam
+- `vendor/planck/planck.mjs` tem pequenos trechos marcados "Steel Fauna v0.8.3" que reaproveitam
   objetos. As contas são as mesmas; ao trocar a versão do Planck eles se perdem sem quebrar nada.
 
 ### Qualidade: perfis "alta" e "leve" (v0.8.2)

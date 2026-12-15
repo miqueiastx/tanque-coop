@@ -750,6 +750,47 @@ def processar_garagem():
     print('garagem: %s -> assets/garagem/hangar.webp  %dx%d  %.1f KB' % (os.path.basename(origem), img.width, img.height, tam / 1024))
 
 
+# Vitrines da garagem: ilustrações dos veículos em fundo magenta.
+VITRINES = ('tatu', 'jabuti', 'lebre', 'drone')
+VITRINE_ALTURA = 640     # px: altura máxima guardada (na tela aparece menor ou igual)
+
+
+def processar_vitrines():
+    """imagens/garagem/vitrine-<nome>.jpeg -> assets/garagem/vitrine-<nome>.webp (recortada, transparente)
+    e data/garagem-vitrines.js (GERADO). Imagem que ainda não existe é só pulada: o jogo usa o
+    desenho por código no lugar. Chegou uma nova? Rode: python ferramentas/processar_cenario.py garagem"""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from processar_chefes import recortar_magenta as recortar   # limpa a franja sem engrossar o contorno
+    pasta = os.path.join(RAIZ, 'imagens', 'garagem')
+    feitas = {}
+    for nome in VITRINES:
+        origem = next((os.path.join(pasta, 'vitrine-' + nome + e) for e in ('.jpeg', '.jpg', '.png')
+                       if os.path.exists(os.path.join(pasta, 'vitrine-' + nome + e))), None)
+        if not origem:
+            print('vitrine %-7s (ainda sem imagem em imagens/garagem/: o jogo usa o desenho por código)' % nome)
+            continue
+        img = recortar(Image.open(origem))
+        # ruído solto do JPG (alfa muito baixo) some; sobra só o veículo
+        img.putalpha(img.getchannel('A').point(lambda v: 0 if v < 20 else v))
+        img = img.crop(caixa_alfa(img))
+        if img.height > VITRINE_ALTURA:
+            img = img.resize((round(img.width * VITRINE_ALTURA / img.height), VITRINE_ALTURA), Image.LANCZOS)
+        destino = os.path.join(RAIZ, 'assets', 'garagem', 'vitrine-%s.webp' % nome)
+        tam = salvar_webp(img, destino)
+        prova_borda(img, (0, img.height // 2, min(260, img.width), min(img.height, img.height // 2 + 200)),
+                    'vitrine-%s.png' % nome, 4, os.path.join(RAIZ, 'capturas', 'processamento', 'garagem'))
+        feitas[nome] = {'arquivo': 'assets/garagem/vitrine-%s.webp' % nome, 'largura': img.width, 'altura': img.height}
+        print('vitrine %-7s %dx%d  %.1f KB' % (nome, img.width, img.height, tam / 1024))
+    with open(os.path.join(RAIZ, 'data', 'garagem-vitrines.js'), 'w', encoding='utf-8', newline='\n') as f:
+        f.write('// ============================================================================\n')
+        f.write('// GERADO por ferramentas/processar_cenario.py — NÃO edite à mão (rode o script:\n')
+        f.write('//   python ferramentas/processar_cenario.py garagem).\n')
+        f.write('// Ilustrações da vitrine da garagem. Veículo sem imagem aqui aparece desenhado\n')
+        f.write('// por código. Tamanho e posição na tela: data/garagem.js, bloco "vitrine".\n')
+        f.write('// ============================================================================\n')
+        f.write('export default %s;\n' % js(feitas, ''))
+
+
 def main():
     pedidos = [a for a in sys.argv[1:] if not a.startswith('--')] or ['campos'] + list(CENARIOS) + ['garagem', 'historia', 'chefes']
     for ident in pedidos:
@@ -767,6 +808,7 @@ def main():
             main_campos()
         elif ident == 'garagem':
             processar_garagem()
+            processar_vitrines()
         elif ident in CENARIOS:
             processar_padrao(ident, CENARIOS[ident])
         else:

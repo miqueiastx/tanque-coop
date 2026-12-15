@@ -1,4 +1,4 @@
-# Falas da história (War Machine)
+# Falas da história (Steel Fauna)
 
 Áudios das falas da história, gerados com IA. Os WAV desta pasta são os ORIGINAIS e ficam fora do git
 (`.gitignore`); o jogo usa as versões comprimidas em `assets/falas/` (essas vão para o git).

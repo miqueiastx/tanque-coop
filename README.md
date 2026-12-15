@@ -1,4 +1,7 @@
-# War Machine
+# Steel Fauna
+
+**Steel Fauna**: todos os veículos são animais brasileiros (Tatu, Jabuti, Lebre, Beija-Flor...) pilotados
+pelos robôs da Aurora.
 
 Jogo web 2D cooperativo para 2 jogadores, com física de tanque em morros. Um jogador pilota o **tanque**,
 o outro controla o **drone** de apoio, que mira, atira e dá escudo, conserto e turbo ao tanque.
