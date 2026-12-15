@@ -86,6 +86,14 @@ export default {
   // a formação de vários aviões é somada sozinha). O percurso acompanha a câmera.
   apoioAereo: { margem: 6 },
 
+  // Efeitos que o perfil "leve" (data/qualidade.js) reduz. Aqui: qualidade alta (PC).
+  graficos: {
+    densidadeParticulas: 1,   // fração das partículas de cada explosão (1 = todas)
+    fumaca: 1,                // fração da fumaça dos escapamentos
+    furiaTinta: true,         // chefe por imagem furioso: tinta vermelha pulsando por cima
+    hudTopoCada: 1            // topo do HUD redesenhado a cada N quadros (1 = todo quadro)
+  },
+
   limites: {
     particulas: 350,        // máximo de partículas na tela (desempenho!)
     projeteis: 160,
@@ -132,6 +140,7 @@ export default {
       linha2: 80,           // y do centro da 2ª linha (especial)
       textoBarra: 28,       // tamanho do texto dentro das barras (mínimo legível a 3 m)
       linhaDica: 122,       // y da dica curta do especial (só nas primeiras partidas)
+      alturaCamada: 190,    // perfil leve: altura (px) da faixa do topo desenhada em camada
       raioBotao: 34,        // botões LB/RB/Y e A/B/X
       espacoBotoes: 88,     // distância entre os centros dos botões
       yBotoes: 58,

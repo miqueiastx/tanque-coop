@@ -178,6 +178,8 @@ export default {
   apresentacaoSempre: 'Sempre',
   // Medidor de desempenho (v0.8.2)
   menuDesempenho: 'Mostrar desempenho',
+  menuQualidade: 'Qualidade',
+  qualidadeAuto: 'Automática ({perfil})', qualidadeAlta: 'Alta', qualidadeLeve: 'Leve (Xbox)',
   desempenhoLigado: 'Ligado', desempenhoDesligado: 'Desligado',
   medidorQuadro: 'quadro', medidorPior: 'pior', medidorTrabalho: 'trabalho do jogo',
   medidorRegistro: 'Pior do último minuto:', medidorHa: 'há',

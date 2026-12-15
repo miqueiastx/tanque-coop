@@ -699,6 +699,24 @@ quadro, partículas, projéteis, veículos, vozes de áudio e o que está aconte
 fúria, ataque, aeronave). Embaixo fica o **pior quadro do último minuto** e o que acontecia nele — dá
 para fotografar a TV. Posição, tamanho, cores e o atalho ficam em `data/qualidade.js` (bloco `medidor`).
 
+### Qualidade: perfis "alta" e "leve" (v0.8.2)
+
+Opções > **Qualidade**: *Automática* (leve no Xbox, alta no resto — pelo nome do navegador, `auto.xbox`),
+*Alta* ou *Leve (Xbox)*. Ao sair das Opções com a qualidade trocada, o jogo reabre (a resolução interna
+só muda ao abrir). Cada perfil em `data/qualidade.js > perfis` **sobrepõe** valores de outras fichas:
+`ajustes` vai para `data/ajustes.js` e `audio` para `data/audio/volumes.js`. O perfil "alta" não muda
+nada. O "leve" hoje:
+
+- `escalaRender: 2/3` — desenha em 1280x720 e estica para a tela;
+- `fisica`: no máximo 2 passos de física por quadro e menos iterações do Planck;
+- `limites.particulas: 120`, `graficos.densidadeParticulas: 0.5` (metade das partículas por explosão),
+  `graficos.fumaca: 0.5` (metade da fumaça de escapamento);
+- `graficos.furiaTinta: false` — chefe furioso só com a aura (sem a 2ª passada vermelha);
+- `graficos.hudTopoCada: 3` — barras e botões do topo redesenhados a cada 3 quadros (copiados nos outros);
+- `audio.maxVozes: 14`, `maxVozesMusica: 12` — menos sons ao mesmo tempo.
+
+Os valores padrão (qualidade alta) dos `graficos` ficam em `data/ajustes.js > graficos`.
+
 ### Chefe desenhado por IMAGEM (v0.8.1)
 
 Os três chefões são desenhados a partir das imagens em `imagens/chefes/` (perfil virado para a

@@ -53,6 +53,7 @@ export class Particulas {
     this.tipo = new Uint8Array(limite);
     this.cor = new Array(limite).fill('#fff');
     this.cursor = 0;
+    this.densidade = 1;   // fração das partículas de cada explosão (perfil de qualidade)
 
     this.na = limiteAneis;
     this.ax = new Float32Array(limiteAneis); this.ay = new Float32Array(limiteAneis);
@@ -79,7 +80,7 @@ export class Particulas {
   // Explosão a partir de uma descrição de ficha (explosao: { particulas, tamanho, cores }):
   // clarão + bola de fogo + fumaça + faíscas. O total respeita "particulas" (+1 do clarão).
   explosao(x, y, def, raio) {
-    const { quentes, cinzas } = separar(def.cores), n = def.particulas, r = Math.max(0.3, raio);
+    const { quentes, cinzas } = separar(def.cores), n = Math.max(4, Math.round(def.particulas * this.densidade)), r = Math.max(0.3, raio);
     const fogo = Math.max(2, Math.round(n * 0.3));
     const fumaca = Math.max(1, Math.round(n * 0.25));
     const faiscas = Math.max(2, n - fogo - fumaca);

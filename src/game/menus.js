@@ -8,9 +8,9 @@ import { Garagem } from './garagem.js';
 
 export const ESTADOS_MENU = ['menu', 'fases', 'garagem', 'opcoes', 'apagar'];
 export const ITENS_PRINCIPAL = ['fases', 'garagem', 'semFim', 'opcoes', 'apagar'];
-export const ITENS_OPCOES = ['musica', 'efeitos', 'vozes', 'legendas', 'apresentacaoChefe', 'desempenho', 'voltar'];
+export const ITENS_OPCOES = ['musica', 'efeitos', 'vozes', 'legendas', 'apresentacaoChefe', 'desempenho', 'qualidade', 'voltar'];
 // Opções de escolha (não volume): valores possíveis, na ordem em que ◀ ▶ alternam.
-export const ESCOLHAS_OPCOES = { legendas: [true, false], apresentacaoChefe: ['primeira', 'sempre'], desempenho: [false, true] };
+export const ESCOLHAS_OPCOES = { legendas: [true, false], apresentacaoChefe: ['primeira', 'sempre'], desempenho: [false, true], qualidade: ['auto', 'alta', 'leve'] };
 
 export class Menus {
   constructor() {
@@ -50,7 +50,7 @@ export class Menus {
         if (item === 'fases') { p.estado = 'fases'; this.fase = this.faseSugerida(p); }
         else if (item === 'garagem') this.abrirGaragem(p);
         else if (item === 'semFim') p.jogar({ tipo: 'semFim' });
-        else if (item === 'opcoes') { p.estado = 'opcoes'; this.opcoes = 0; }
+        else if (item === 'opcoes') { p.estado = 'opcoes'; this.opcoes = 0; this.qualidadeAoAbrir = p.opcaoHistoria('qualidade'); }
         else if (item === 'apagar') { p.estado = 'apagar'; this.apagar = { etapa: 1, sim: false }; }
         return;
       }
@@ -82,7 +82,7 @@ export class Menus {
             if (p.progresso) p.progresso.definirOpcao(item, escolhas[(i + d + escolhas.length) % escolhas.length]);
             s.interface(ap('confirmar') ? 'menuConfirmar' : 'menuNavegar');
           }
-          if (ap('sair')) { p.estado = 'menu'; s.interface('menuConfirmar'); }
+          if (ap('sair')) this.sairOpcoes(p);
           return;
         }
         if (item !== 'voltar') {
@@ -91,7 +91,7 @@ export class Menus {
           if (ap('menuDireita')) d = 1;
           if (d && s.mudarVolume(item, d)) s.interface('menuNavegar');
         }
-        if (ap('sair') || (ap('confirmar') && item === 'voltar')) { p.estado = 'menu'; s.interface('menuConfirmar'); return; }
+        if (ap('sair') || (ap('confirmar') && item === 'voltar')) { this.sairOpcoes(p); return; }
         if (ap('confirmar')) { s.alternarMudo(item); s.interface('menuConfirmar'); }
         return;
       }
@@ -112,6 +112,13 @@ export class Menus {
   }
 
 
+
+  // Saindo das Opções: se a qualidade mudou, o jogo reabre (a resolução interna só muda ao abrir).
+  sairOpcoes(p) {
+    p.estado = 'menu';
+    p.sons.interface('menuConfirmar');
+    if (this.qualidadeAoAbrir !== undefined && p.opcaoHistoria('qualidade') !== this.qualidadeAoAbrir && p.reabrir) p.reabrir();
+  }
 
   abrirGaragem(p) { p.estado = 'garagem'; this.garagem.abrir(p); }
 

@@ -396,25 +396,26 @@ export class Telas {
     this.titulo(ctx, t.menuOpcoes, 120, 110);
     painel(ctx, this.e, W / 2 - 720, 215, 1440, 740, {});
     const nomes = { musica: t.menuMusica, efeitos: t.menuEfeitos, vozes: t.menuVozes, legendas: t.menuLegendas,
-      apresentacaoChefe: t.menuApresentacao, desempenho: t.menuDesempenho, voltar: t.voltar };
+      apresentacaoChefe: t.menuApresentacao, desempenho: t.menuDesempenho, qualidade: t.menuQualidade, voltar: t.voltar };
     const valores = {
       legendas: (v) => (v ? t.legendasLigadas : t.legendasDesligadas),
       apresentacaoChefe: (v) => (v === 'sempre' ? t.apresentacaoSempre : t.apresentacaoPrimeira),
-      desempenho: (v) => (v ? t.desempenhoLigado : t.desempenhoDesligado)
+      desempenho: (v) => (v ? t.desempenhoLigado : t.desempenhoDesligado),
+      qualidade: (v) => (v === 'leve' ? t.qualidadeLeve : v === 'alta' ? t.qualidadeAlta : t.qualidadeAuto.replace('{perfil}', p.perfilQualidade === 'leve' ? t.qualidadeLeve : t.qualidadeAlta))
     };
     const passo = Math.min(116, 690 / ITENS_OPCOES.length);   // mais itens: linhas mais juntas
     for (let i = 0; i < ITENS_OPCOES.length; i++) {
       const item = ITENS_OPCOES[i], y = 270 + i * passo, sel = i === m.opcoes;
       if (item === 'voltar') botao(ctx, this.e, nomes[item], W / 2, y + 10, 520, 96, { foco: sel, tempo: p.tempo });
-      else if (valores[item]) this.linhaEscolha(ctx, p, nomes[item], valores[item](p.opcaoHistoria(item)), y, sel);
-      else this.h.linhaVolume(ctx, p, item, nomes[item], y, sel);
+      else if (valores[item]) this.linhaEscolha(ctx, p, nomes[item], valores[item](p.opcaoHistoria(item)), y, sel, Math.min(104, passo - 14));
+      else this.h.linhaVolume(ctx, p, item, nomes[item], y, sel, Math.min(104, passo - 14));
     }
     this.rodape(ctx, t.ajudaOpcoesNovas);
   }
 
   // Linha de escolha das Opções (legendas, apresentação): nome à esquerda, valor à direita com ◀ ▶.
-  linhaEscolha(ctx, p, nome, valor, y, sel) {
-    const e = this.e, u = e.ui, x = W / 2 - 640, w = 1280, h = 104;
+  linhaEscolha(ctx, p, nome, valor, y, sel, h = 104) {
+    const e = this.e, u = e.ui, x = W / 2 - 640, w = 1280;
     if (sel) {
       caminhoRetanguloArredondado(ctx, x - 12, y - h / 2 - 12, w + 24, h + 24, e.raios.botao + 12);
       ctx.fillStyle = u.focoBrilho; ctx.fill();

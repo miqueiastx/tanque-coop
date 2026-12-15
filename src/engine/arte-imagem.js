@@ -42,6 +42,10 @@ const PADRAO = {
   furia: { cor: '#ff2a1a', tinta: 0.35, aura: 0.55, raioAura: 14, pulso: 4, fumaca: 2.5 }
 };
 
+// Qualidade (data/qualidade.js): tinta = segunda passada vermelha da fúria.
+let TINTA = true;
+export function configurarArteImagem(op) { TINTA = op.tinta !== false; }
+
 // Fábrica (com cache por ficha), usada por arteDe em arte-veiculo.js.
 export function criarArteImagem(ficha) { return new ArteImagem(ficha); }
 
@@ -244,7 +248,7 @@ class ArteImagem {
     const bal = ((an.balanco * vel) * Math.sin(tempo * an.frequencia + this.hw) + an.balancoParado * Math.sin(tempo * 41)) / e;
 
     this.camadas(ctx, v, atlas, tempo, bal);
-    if (furia && furia.tinta > 0) {
+    if (furia && furia.tinta > 0 && TINTA) {
       // tinta da fúria: silhueta vermelha lisa por cima, sem repetir o que se sobrepõe
       ctx.globalAlpha = furia.tinta * (0.4 + 0.6 * pulso);
       this.camadas(ctx, v, this.tingido(furia.cor, 1), tempo, bal, true);
@@ -359,15 +363,14 @@ class ArteImagem {
       return;
     }
     const k = 0.6 + 0.4 * Math.sin(tempo * (furia ? 9 : 3));
+    const spr = brilho(d.corOlhos || '#ff4030', true);   // pré-desenhado (sem gradiente por quadro)
     ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = k;
     for (const o of d.olhos) {
-      const g = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r * (1.5 + an.brilhoOlhos * k));
-      g.addColorStop(0, 'rgba(255,240,220,' + (0.55 * k) + ')');
-      g.addColorStop(0.35, hexAlfa(d.corOlhos || '#ff4030', 0.5 * k));
-      g.addColorStop(1, hexAlfa(d.corOlhos || '#ff4030', 0));
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(o.x, o.y, o.r * (1.5 + an.brilhoOlhos * k), 0, Math.PI * 2); ctx.fill();
+      const R = o.r * (1.5 + an.brilhoOlhos * k);
+      ctx.drawImage(spr, o.x - R, o.y - R, R * 2, R * 2);
     }
+    ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
   }
 
@@ -387,11 +390,9 @@ class ArteImagem {
       }
       const R = l.r * (2.2 + 1.4 * k);
       ctx.globalCompositeOperation = 'lighter';
-      const g = ctx.createRadialGradient(l.x, l.y, l.r * 0.3, l.x, l.y, R);
-      g.addColorStop(0, hexAlfa(l.cor, 0.75 * k));
-      g.addColorStop(1, hexAlfa(l.cor, 0));
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(l.x, l.y, R, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = k;
+      ctx.drawImage(brilho(l.cor, false), l.x - R, l.y - R, R * 2, R * 2);
+      ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
     }
   }
@@ -437,6 +438,24 @@ function clarao(ctx, x, y, ang, r, alfa) {
   ctx.closePath();
   ctx.fill();
   ctx.restore();
+}
+
+// Brilho redondo pré-desenhado por cor (olhos: miolo claro; luzes: cor lisa).
+const brilhos = new Map();
+function brilho(cor, olho) {
+  const chave = cor + (olho ? '|o' : '|l');
+  let c = brilhos.get(chave);
+  if (c) return c;
+  c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, olho ? 0 : 3, 32, 32, 32);
+  if (olho) { gr.addColorStop(0, 'rgba(255,240,220,0.55)'); gr.addColorStop(0.35, hexAlfa(cor, 0.5)); }
+  else gr.addColorStop(0, hexAlfa(cor, 0.75));
+  gr.addColorStop(1, hexAlfa(cor, 0));
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 64, 64);
+  brilhos.set(chave, c);
+  return c;
 }
 
 function hexAlfa(hex, a) {

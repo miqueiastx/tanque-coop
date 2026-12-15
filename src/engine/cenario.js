@@ -271,6 +271,7 @@ export class Cenario {
     const W = this.tela.W, H = this.tela.H;
     ctx.fillStyle = c.cor;
     const desl = camera.x * camera.ppm * 0.6;
+    ctx.beginPath();          // todos os flocos num caminho só: uma chamada de desenho
     for (let i = 0; i < this.flocos.length; i++) {
       const f = this.flocos[i];
       let x, y;
@@ -284,8 +285,9 @@ export class Cenario {
       x = ((x % W) + W) % W;
       y = ((y % H) + H) % H;
       const t = c.tamanho * f.k;
-      ctx.fillRect(x - t / 2, y - t / 2, t, t);
+      ctx.rect(x - t / 2, y - t / 2, t, t);
     }
+    ctx.fill();
   }
 
   // ------------------------------------------------------------------ chão

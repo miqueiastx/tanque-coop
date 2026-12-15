@@ -25,8 +25,42 @@ export default {
     atalho: { botoes: [4, 8], segundos: 2, tecla: 'F8' }
   },
 
+  // PERFIS DE QUALIDADE. Opções > "Qualidade": Automática / Alta / Leve.
+  // "Automática" escolhe "leve" quando o navegador se identifica como Xbox
+  // (userAgent com a palavra abaixo) e "alta" no resto. Trocar a qualidade
+  // reinicia o jogo (a resolução interna só muda ao abrir).
+  // Cada perfil SOBREPÕE valores de outras fichas:
+  //   ajustes -> data/ajustes.js     audio -> data/audio/volumes.js
+  auto: { xbox: 'Xbox', padrao: 'alta' },
+  perfis: {
+    // PC: exatamente como o jogo já era (nada sobreposto).
+    alta: { ajustes: {}, audio: {} },
+    // Xbox (v0.8.2): medido com a CPU 4x e 6x mais lenta (relatório da v0.8.2).
+    leve: {
+      ajustes: {
+        // Desenha em 1280x720 e estica para a tela: 2,25x menos pixels para a placa de vídeo.
+        escalaRender: 2 / 3,
+        fisica: {
+          // Com quadros lentos o jogo NÃO tenta recuperar com 3-4 passos de física por
+          // quadro (isso deixava o quadro seguinte ainda mais lento: a "lentidão do chefe").
+          maxPassosPorQuadro: 2,
+          iteracoesVelocidade: 6, iteracoesPosicao: 2
+        },
+        limites: { particulas: 120, aneis: 8 },
+        graficos: {
+          densidadeParticulas: 0.5,   // fração das partículas de cada explosão
+          fumaca: 0.5,                // fração da fumaça dos escapamentos
+          furiaTinta: false,          // fúria do chefe só com a aura (sem a 2ª passada vermelha)
+          hudTopoCada: 3              // barras e botões do topo: redesenhados a cada 3 quadros
+        }
+      },
+      audio: { maxVozes: 14, maxVozesMusica: 12 }
+    }
+  },
+
   // Opções novas e seus valores padrão.
   padroes: {
-    desempenho: false     // medidor desligado
+    desempenho: false,    // medidor desligado
+    qualidade: 'auto'     // 'auto' | 'alta' | 'leve'
   }
 };

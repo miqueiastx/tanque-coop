@@ -20,6 +20,8 @@ export class Hud {
     this.cores = cfg.cores;
     this.msg = '';
     this.alvoDiamantes = { x: 1920 / 2, y: 200 };
+    this.textos = new Map();        // textos prontos (escrever)
+    this.escalaTexto = 1;           // resolução interna (tela.escala): definida pela partida
     this.pulsoDiamante = 0;
     this.msgTempo = 0;
     this.filaMsg = [];        // mensagens esperando a vez (uma por vez no centro)
@@ -83,7 +85,44 @@ export class Hud {
     return s;
   }
 
+  // Texto com contorno. v0.8.2: cada texto (texto + tamanho + cor) é desenhado UMA vez num
+  // canvas pequeno e depois só copiado — strokeText a cada quadro pesava no Xbox. Mesmo visual.
   escrever(ctx, s, x, y, tam, alinhamento, cor) {
+    // tamanho animado (não inteiro): desenha direto, senão criaria um canvas por quadro
+    if (tam !== (tam | 0)) { this.escreverDireto(ctx, s, x, y, tam, alinhamento, cor); return; }
+    const k = this.escalaTexto || 1, chave = s + '\u0001' + tam + '\u0001' + (cor || '');
+    let e = this.textos.get(chave);
+    if (e === undefined || typeof e === 'number') {
+      // Só guarda um texto que já apareceu em alguns quadros (números que mudam toda hora
+      // não viram canvas à toa): até lá, desenha direto.
+      const vezes = (e || 0) + 1;
+      if (vezes < 4) {
+        if (this.textos.size >= 600) this.textos.delete(this.textos.keys().next().value);
+        this.textos.set(chave, vezes);
+        this.escreverDireto(ctx, s, x, y, tam, alinhamento, cor);
+        return;
+      }
+      const f = this.estilo.fonte, lw = Math.max(f.contornoMinimo, tam * f.contorno);
+      ctx.save();
+      ctx.font = fonteCss(this.estilo, tam, tam >= f.tamanhos.subtitulo);
+      const w = ctx.measureText(s).width;
+      ctx.restore();
+      const pad = Math.ceil(lw) + 2, h = Math.ceil(tam * 1.5) + pad * 2;
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.ceil((w + pad * 2) * k)); c.height = Math.max(1, Math.ceil(h * k));
+      const g = c.getContext('2d');
+      g.scale(k, k);
+      this.escreverDireto(g, s, pad, h / 2, tam, 'left', cor);
+      e = { c, w, pad, h };
+      this.textos.delete(chave);
+      if (this.textos.size >= 600) this.textos.delete(this.textos.keys().next().value);   // mais antigo sai
+      this.textos.set(chave, e);
+    }
+    const x0 = alinhamento === 'center' ? x - e.w / 2 : alinhamento === 'right' ? x - e.w : x;
+    ctx.drawImage(e.c, Math.round((x0 - e.pad) * k) / k, Math.round((y - e.h / 2) * k) / k, e.c.width / k, e.c.height / k);
+  }
+
+  escreverDireto(ctx, s, x, y, tam, alinhamento, cor) {
     const f = this.estilo.fonte;
     ctx.font = fonteCss(this.estilo, tam, tam >= f.tamanhos.subtitulo);
     ctx.textAlign = alinhamento;
@@ -165,7 +204,52 @@ export class Hud {
     }
     if (t.vivo && t.precisaDesvirar) this.avisoDesvirar(ctx, p, t);
 
-    // --- Topo compacto (tamanhos em ajustes.hud.topo): cantos colados, sem painéis escuros ---
+    // --- Topo (barras, botões, onda/chefe): direto ou numa camada redesenhada a cada N quadros ---
+    this.topoEmCamada(ctx, p);
+    this.diamantesVoando(ctx, p);
+
+    // --- Mensagem central (ex.: "ONDA 3"); entre ondas ela desce para não
+    // cobrir "Onda N completa!" (posições em ajustes.hud.mensagens) ---
+    if (this.msgTempo > 0) {
+      const M = this.cfg.mensagens;
+      const entre = p.estado === 'jogando' && p.ondas.estado === 'pausa';
+      const linha = entre ? (p.ondas.proximaEChefe ? M.linhaEntreOndasChefe : M.linhaEntreOndas) : M.linha;
+      ctx.globalAlpha = Math.min(1, this.msgTempo * 2);
+      this.escrever(ctx, this.msg, W / 2, H * linha, entre ? M.tamanhoEntreOndas : M.tamanho, 'center', this.cores.destaque);
+      ctx.globalAlpha = 1;
+    }
+    this.desenharDica(ctx);
+    // --- Entre ondas: "Onda 2 completa!" + contagem ---
+    if (p.estado === 'jogando' && p.ondas.estado === 'pausa') this.entreOndas(ctx, p);
+
+    this.avisoSom(ctx, p);
+  }
+
+  // Perfil leve (data/qualidade.js -> ajustes.graficos.hudTopoCada): o topo do HUD é
+  // desenhado numa camada só a cada N quadros e copiado nos outros (barras e botões
+  // mudam devagar; o olho não percebe 20 atualizações por segundo). N = 1: direto.
+  topoEmCamada(ctx, p) {
+    const n = this.topoCada || 1;
+    if (n <= 1) { this.topo(ctx, p); return; }
+    const k = this.escalaTexto || 1, alt = this.cfg.topo.alturaCamada;
+    if (!this.camadaTopo) {
+      this.camadaTopo = document.createElement('canvas');
+      this.camadaTopo.width = Math.ceil(W * k); this.camadaTopo.height = Math.ceil(alt * k);
+      this.quadroTopo = 0;
+    }
+    if (this.quadroTopo++ % n === 0) {
+      const g = this.camadaTopo.getContext('2d');
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.clearRect(0, 0, this.camadaTopo.width, this.camadaTopo.height);
+      g.setTransform(k, 0, 0, k, 0, 0);
+      this.topo(g, p);
+    }
+    ctx.drawImage(this.camadaTopo, 0, 0, W, alt);
+  }
+
+  // Topo compacto (tamanhos em ajustes.hud.topo): cantos colados, sem painéis escuros.
+  topo(ctx, p) {
+    const t = p.tanque, d = p.drone, cfg = this.cfg;
     const L = cfg.topo;
     // Esquerda: Jogador 1 (tanque): vida, carga do especial e botões LB/RB/Y.
     const fv = t.vida / t.vidaMax;
@@ -204,23 +288,6 @@ export class Hud {
 
     // Centro: onda, progresso e pontos; na luta do chefe, a barra dele.
     if (p.chefe) this.barraChefe(ctx, p); else this.andamentoOnda(ctx, p);
-    this.diamantesVoando(ctx, p);
-
-    // --- Mensagem central (ex.: "ONDA 3"); entre ondas ela desce para não
-    // cobrir "Onda N completa!" (posições em ajustes.hud.mensagens) ---
-    if (this.msgTempo > 0) {
-      const M = this.cfg.mensagens;
-      const entre = p.estado === 'jogando' && p.ondas.estado === 'pausa';
-      const linha = entre ? (p.ondas.proximaEChefe ? M.linhaEntreOndasChefe : M.linhaEntreOndas) : M.linha;
-      ctx.globalAlpha = Math.min(1, this.msgTempo * 2);
-      this.escrever(ctx, this.msg, W / 2, H * linha, entre ? M.tamanhoEntreOndas : M.tamanho, 'center', this.cores.destaque);
-      ctx.globalAlpha = 1;
-    }
-    this.desenharDica(ctx);
-    // --- Entre ondas: "Onda 2 completa!" + contagem ---
-    if (p.estado === 'jogando' && p.ondas.estado === 'pausa') this.entreOndas(ctx, p);
-
-    this.avisoSom(ctx, p);
   }
 
   // Aviso discreto no canto quando o navegador ainda não liberou o som.
@@ -249,8 +316,8 @@ export class Hud {
 
   // Linha de volume (0 a 10) do menu de pausa e das opções: faixa arredondada
   // com o nome à esquerda e 10 gomos à direita. Escolhida: anel branco + brilho.
-  linhaVolume(ctx, p, item, nome, y, sel) {
-    const e = this.estilo, u = e.ui, x = W / 2 - 640, w = 1280, h = 104;
+  linhaVolume(ctx, p, item, nome, y, sel, h = 104) {
+    const e = this.estilo, u = e.ui, x = W / 2 - 640, w = 1280;
     if (sel) {
       caminhoRetanguloArredondado(ctx, x - 12, y - h / 2 - 12, w + 24, h + 24, e.raios.botao + 12);
       ctx.fillStyle = u.focoBrilho; ctx.fill();

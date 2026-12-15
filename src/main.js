@@ -1,4 +1,5 @@
 // Ponto de entrada: confere as fichas, cria tela, entrada e partida, e liga o laço.
+import { escolherPerfil, aplicarQualidade } from './game/qualidade.js';
 import { criarDesempenho } from './game/desempenho.js';
 import { arteDe } from './engine/arte-veiculo.js';
 import * as fichas from '../data/index.js';
@@ -30,6 +31,14 @@ for (const id in fichas.historia.arquivos.retratos) imagem(fichas.historia.arqui
 // bem antes da luta.
 for (const id in fichas.chefes) if (fichas.chefes[id].visual && fichas.chefes[id].visual.imagem) arteDe(fichas.chefes[id]).preparar();
 
+// Qualidade (data/qualidade.js): escolhida ANTES de montar a tela, o áudio e a partida.
+// "auto" = leve no Xbox. A opção fica no progresso salvo (lido aqui sem criar o progresso de novo).
+let opcaoQualidade = 'auto';
+try { const sv = JSON.parse(localStorage.getItem('tanqueCoop.progresso') || 'null'); if (sv && sv.opcoes && sv.opcoes.qualidade) opcaoQualidade = sv.opcoes.qualidade; } catch (e) { /* sem progresso */ }
+const perfilQualidade = escolherPerfil(fichas.qualidade, opcaoQualidade, navigator.userAgent);
+aplicarQualidade(fichas, perfilQualidade);
+window.tanqueCoopQualidade = { perfil: perfilQualidade, opcao: opcaoQualidade };
+
 const canvas = document.getElementById('jogo');
 const tela = criarTela(canvas, fichas.ajustes);
 const erros = validarFichas(fichas);
@@ -53,6 +62,8 @@ if (erros.length) {
   // Fala que não tocou em nenhum formato: aparece na faixa de erros (index.html) para dar para fotografar.
   const sons = criarSons(fichas.audio, { volumes: progresso.volumes, aoErro: (m) => { console.error(m); if (window.mostrarErro) window.mostrarErro(m); } });
   const partida = new Partida(fichas, tela, entrada, sons, progresso);
+  partida.perfilQualidade = perfilQualidade;
+  partida.reabrir = () => location.reload();
   const botao = document.getElementById('telaCheia');
   botao.textContent = fichas.textos.telaCheia;
   botao.addEventListener('click', () => { tela.alternarTelaCheia(); botao.blur(); });

@@ -64,6 +64,17 @@ export function validarFichas(f) {
   validarTorres(f, exigir, faltando);
   validarFases(f, exigir, faltando);
   if (f.historia) validarHistoria(f, exigir, faltando);
+  // Qualidade (data/qualidade.js): perfis "alta" e "leve", padrão válido.
+  if (f.qualidade) {
+    const q = f.qualidade;
+    exigir(q.perfis && q.perfis.alta && q.perfis.leve, 'data/qualidade.js: perfis precisa ter "alta" e "leve"');
+    exigir(q.auto && q.perfis && q.perfis[q.auto.padrao], 'data/qualidade.js: auto.padrao deve ser um dos perfis');
+    exigir(['auto', 'alta', 'leve'].includes(q.padroes && q.padroes.qualidade), 'data/qualidade.js: padroes.qualidade deve ser "auto", "alta" ou "leve"');
+    for (const nome in (q.perfis || {})) {
+      const e = q.perfis[nome].ajustes && q.perfis[nome].ajustes.escalaRender;
+      exigir(e === undefined || (e >= 0.3 && e <= 1), `data/qualidade.js: perfis.${nome}.ajustes.escalaRender deve ficar entre 0.3 e 1`);
+    }
+  }
   validarMapas(f, exigir, faltando);
   const mf = f.mapaFases;
   exigir(mf, 'data/mapa-fases.js não foi encontrado');

@@ -3,6 +3,7 @@
 // fim/vitória), fase ou modo sem fim em jogo, controle dos dois jogadores,
 // tiros, explosões, pontos, diamantes, ondas e torres.
 // ============================================================================
+import { configurarArteImagem } from '../engine/arte-imagem.js';
 import { criarMundo, criarChao, planck } from '../engine/fisica.js';
 import { gerarTerreno } from '../engine/terreno.js';
 import { Camera } from '../engine/camera.js';
@@ -55,10 +56,17 @@ export class Partida {
     configurarArte({ visuais: fichas.visuais, estilo: fichas.estilo, equipeJogador: EQUIPE_JOGADOR, ppm: this.camera.ppmBase, escala: tela.escala });
     const lim = fichas.ajustes.limites;
     this.particulas = new Particulas(lim.particulas, lim.aneis);
+    // Perfil de qualidade (data/qualidade.js -> ajustes.graficos)
+    const gr = fichas.ajustes.graficos || {};
+    this.particulas.densidade = gr.densidadeParticulas ?? 1;
+    this.fracaoFumaca = gr.fumaca ?? 1;
+    configurarArteImagem({ tinta: gr.furiaTinta !== false });
     this.projeteis = new Projeteis(lim.projeteis);
     this.projeteis.particulas = this.particulas;   // rastros de fumaça dos mísseis
     this.avisos = new AvisosSolo(lim.avisos);
     this.hud = new Hud(fichas.textos, fichas.controles, fichas.ajustes.hud, fichas.estilo);
+    this.hud.escalaTexto = tela.escala;
+    this.hud.topoCada = (fichas.ajustes.graficos || {}).hudTopoCada || 1;
     this.menus = new Menus();
     this.torres = [];
     this.alvos = [];             // inimigos + torres vivos (mísseis, helicóptero, mira do drone)
@@ -771,7 +779,7 @@ export class Partida {
         const maisFumaca = v.estagio > 0 && arte.vis.furia ? arte.vis.furia.fumaca : 1;
         an.fumaca -= dt * (1 + Math.min(2, Math.abs(v.vx) * 0.4)) * maisFumaca;
         if (an.fumaca <= 0) {
-          an.fumaca = fe.intervalo;
+          an.fumaca = fe.intervalo / this.fracaoFumaca;
           arte.pontoNoMundo(v, arte.escape, tmp);
           pt.emitir(tmp.x, tmp.y, -v.direcao * 0.4 + v.vx * 0.5, 0.9, fe.vida, fe.tamanho * (0.8 + Math.random() * 0.4), fe.cor, 0.6, FUMACA);
         }
