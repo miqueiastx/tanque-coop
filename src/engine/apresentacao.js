@@ -50,6 +50,11 @@ export class ApresentacaoChefe extends ReprodutorCena {
     if (k <= 0 || k >= 1 || this.fase !== 'ida') return 0;
     return Math.sin(Math.PI * k);
   }
+  // Aproximação lenta do close: 0 quando a câmera chega no chefe, 1 no fim do close.
+  get avanco() {
+    if (this.fase !== 'ida') return 1;
+    return suave((this.t - this.a.cameraIda) / Math.max(0.1, this.duracao - this.a.cameraIda));
+  }
   get faixasK() {
     if (this.fase === 'volta') return 1 - suave(this.tVolta / this.a.cameraVolta);
     return suave(this.t / this.cfg.entrada);
@@ -84,7 +89,8 @@ export class ApresentacaoChefe extends ReprodutorCena {
   // Desenha por cima do jogo (modo tela, 1920x1080).
   desenhar(ctx) {
     const { W, H } = this.r, c = this.cfg, e = this.r.estilo, a = this.a;
-    const fx = c.faixas * H * this.faixasK;
+    const fx = (a.faixas ?? c.faixas) * H * this.faixasK;
+    this.legendaFlutuante = a.legendaFlutuante ? { ...a.legendaFlutuante, base: H - fx } : null;
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, W, fx);
     ctx.fillRect(0, H - fx, W, fx);

@@ -273,14 +273,23 @@ export class ReprodutorCena {
       linhas.forEach((l, i) => { largura = Math.max(largura, ctx.measureText(l).width + (i ? 0 : recuo)); });
     }
     const altTexto = semTexto ? 0 : linhas.length * passo;
-    const alt = Math.max(c.faixas * H, Math.max(altTexto, comRetrato ? L.retrato : 0) + L.folga * 2);
-    const by = H - alt;
-    ctx.globalAlpha = alfa;
-    // faixa (por cima da faixa de cinema; se a legenda for mais alta, invade pouco o quadro)
-    ctx.fillStyle = L.fundo;
-    ctx.fillRect(0, by, W, alt);
     const blocoL = (comRetrato ? L.retrato + L.espaco : 0) + largura;
-    let x0 = semTexto ? L.margem : W / 2 - blocoL / 2;
+    const fl = this.legendaFlutuante;   // apresentação do chefe: caixa acima da faixa de baixo
+    let alt, by, x0 = semTexto ? L.margem : W / 2 - blocoL / 2;
+    ctx.globalAlpha = alfa;
+    if (fl) {
+      alt = Math.max(altTexto, comRetrato ? L.retrato : 0) + L.folga * 2;
+      by = fl.base - fl.margem - alt;
+      caminhoRetanguloArredondado(ctx, x0 - fl.folgaLados, by, blocoL + fl.folgaLados * 2, alt, fl.raio);
+      ctx.fillStyle = L.fundo;
+      ctx.fill();
+    } else {
+      alt = Math.max(c.faixas * H, Math.max(altTexto, comRetrato ? L.retrato : 0) + L.folga * 2);
+      by = H - alt;
+      // faixa (por cima da faixa de cinema; se a legenda for mais alta, invade pouco o quadro)
+      ctx.fillStyle = L.fundo;
+      ctx.fillRect(0, by, W, alt);
+    }
     const cy = by + alt / 2;
     if (comRetrato) {
       this.desenharRetrato(ctx, q.quem, x0 + rr, cy, alfa, rr, false);

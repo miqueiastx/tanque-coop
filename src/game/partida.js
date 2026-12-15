@@ -643,12 +643,15 @@ export class Partida {
       if (this.focoChefe > 0) this.focoChefe -= dt;
       if (this.apres) {
         // apresentação: a câmera desliza até o chefe (kCamera 0 -> 1) e volta no fim
-        const ra = this.f.historia.reproducao.apresentacao, k = this.apres.kCamera, za = ra.zoom;
+        const ra = this.f.historia.reproducao.apresentacao, k = this.apres.kCamera;
+        const za = ra.zoom + ((ra.zoomFinal ?? ra.zoom) - ra.zoom) * this.apres.avanco;
         cam.definirZoom(cam.zoomAlvo + (za - cam.zoomAlvo) * k);
         // o chefe fica em "posicaoChefe" da largura da tela (sobra o lado esquerdo para o cartão)
         const alvoX = ch.x - ((ra.posicaoChefe || 0.5) - 0.5) * 2 * cam.meiaLargura;
         const normalX = this.focoX + (ch.x - this.focoX) * cc.seguirMeio;
-        cam.seguir(normalX + (alvoX - normalX) * k, this.focoY + (ch.y - this.focoY) * k, 0, dt, this.alturaChao, k > 0.2 ? null : (t.vivo ? t : null));
+        // e o chão embaixo dele em "pisoChefe" da altura (a esteira não fica atrás da faixa)
+        const alvoY = ra.pisoChefe ? this.alturaChao(ch.x) + (ra.pisoChefe - 0.5) * 2 * cam.meiaAltura - cam.acimaDoAlvo : ch.y;
+        cam.seguir(normalX + (alvoX - normalX) * k, this.focoY + (alvoY - this.focoY) * k, 0, dt, k > 0.2 ? null : this.alturaChao, k > 0.2 ? null : (t.vivo ? t : null));
       } else {
         const meio = this.focoChefe > 0 ? 0.5 : cc.seguirMeio;
         cam.seguir(this.focoX + (ch.x - this.focoX) * meio, this.focoY, 0, dt, this.alturaChao, t.vivo ? t : null);

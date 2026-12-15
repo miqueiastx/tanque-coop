@@ -7,12 +7,18 @@ export function criarTela(canvas, ajustes) {
   canvas.height = Math.round(H * escala);
   const ctx = canvas.getContext('2d', { alpha: false });
 
+  // Usa a área VISÍVEL da janela (visualViewport): no Edge do Xbox, antes da tela cheia,
+  // a janela pode ser maior que o que aparece; o canvas fica centrado, faixas iguais.
   function ajustar() {
-    const s = Math.min(window.innerWidth / W, window.innerHeight / H);
+    const vv = window.visualViewport;
+    const lw = vv ? vv.width : window.innerWidth, lh = vv ? vv.height : window.innerHeight;
+    const s = Math.min(lw / W, lh / H);
     canvas.style.width = Math.floor(W * s) + 'px';
     canvas.style.height = Math.floor(H * s) + 'px';
+    document.body.style.height = Math.floor(lh) + 'px';
   }
   window.addEventListener('resize', ajustar);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', ajustar);
   document.addEventListener('fullscreenchange', ajustar);
   ajustar();
 
