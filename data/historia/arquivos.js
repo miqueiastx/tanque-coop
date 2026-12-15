@@ -58,47 +58,80 @@ export default {
   },
   falas: {
     'abertura-01-narrador': {
-      arquivo: 'assets/falas/abertura-01-narrador.m4a',
+      arquivos: {
+        mp3: 'assets/falas/abertura-01-narrador.mp3',
+        m4a: 'assets/falas/abertura-01-narrador.m4a'
+      },
       duracao: 9.85
     },
     'abertura-02-vortex': {
-      arquivo: 'assets/falas/abertura-02-vortex.m4a',
+      arquivos: {
+        mp3: 'assets/falas/abertura-02-vortex.mp3',
+        m4a: 'assets/falas/abertura-02-vortex.m4a'
+      },
       duracao: 6.63
     },
     'abertura-03-narrador': {
-      arquivo: 'assets/falas/abertura-03-narrador.m4a',
+      arquivos: {
+        mp3: 'assets/falas/abertura-03-narrador.mp3',
+        m4a: 'assets/falas/abertura-03-narrador.m4a'
+      },
       duracao: 8.27
     },
     'abertura-04-aurora': {
-      arquivo: 'assets/falas/abertura-04-aurora.m4a',
+      arquivos: {
+        mp3: 'assets/falas/abertura-04-aurora.mp3',
+        m4a: 'assets/falas/abertura-04-aurora.m4a'
+      },
       duracao: 5.93
     },
     'chefe-colosso-vortex': {
-      arquivo: 'assets/falas/chefe-colosso-vortex.m4a',
+      arquivos: {
+        mp3: 'assets/falas/chefe-colosso-vortex.mp3',
+        m4a: 'assets/falas/chefe-colosso-vortex.m4a'
+      },
       duracao: 4.5
     },
     'chefe-fortaleza-vortex': {
-      arquivo: 'assets/falas/chefe-fortaleza-vortex.m4a',
+      arquivos: {
+        mp3: 'assets/falas/chefe-fortaleza-vortex.mp3',
+        m4a: 'assets/falas/chefe-fortaleza-vortex.m4a'
+      },
       duracao: 3.42
     },
     'chefe-mamute-vortex': {
-      arquivo: 'assets/falas/chefe-mamute-vortex.m4a',
+      arquivos: {
+        mp3: 'assets/falas/chefe-mamute-vortex.mp3',
+        m4a: 'assets/falas/chefe-mamute-vortex.m4a'
+      },
       duracao: 5.28
     },
     'vitoria-colosso-aurora': {
-      arquivo: 'assets/falas/vitoria-colosso-aurora.m4a',
+      arquivos: {
+        mp3: 'assets/falas/vitoria-colosso-aurora.mp3',
+        m4a: 'assets/falas/vitoria-colosso-aurora.m4a'
+      },
       duracao: 4.97
     },
     'vitoria-fortaleza-aurora': {
-      arquivo: 'assets/falas/vitoria-fortaleza-aurora.m4a',
+      arquivos: {
+        mp3: 'assets/falas/vitoria-fortaleza-aurora.mp3',
+        m4a: 'assets/falas/vitoria-fortaleza-aurora.m4a'
+      },
       duracao: 5.52
     },
     'vitoria-mamute-01-vortex': {
-      arquivo: 'assets/falas/vitoria-mamute-01-vortex.m4a',
+      arquivos: {
+        mp3: 'assets/falas/vitoria-mamute-01-vortex.mp3',
+        m4a: 'assets/falas/vitoria-mamute-01-vortex.m4a'
+      },
       duracao: 5.33
     },
     'vitoria-mamute-02-aurora': {
-      arquivo: 'assets/falas/vitoria-mamute-02-aurora.m4a',
+      arquivos: {
+        mp3: 'assets/falas/vitoria-mamute-02-aurora.mp3',
+        m4a: 'assets/falas/vitoria-mamute-02-aurora.m4a'
+      },
       duracao: 3.12
     }
   }

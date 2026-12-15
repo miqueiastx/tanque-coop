@@ -1,23 +1,34 @@
 # Falas da história (War Machine)
 
 Áudios das falas da história, gerados com IA. Os WAV desta pasta são os ORIGINAIS e ficam fora do git
-(`.gitignore`); o jogo usa as versões comprimidas em `assets/falas/<nome>.m4a` (essas vão para o git).
+(`.gitignore`); o jogo usa as versões comprimidas em `assets/falas/` (essas vão para o git).
 
 Formato dos originais: WAV, mono, 24 000 Hz, 16 bits.
 
-## Formato no jogo (v0.8.0)
+## Formato no jogo (v0.8.1)
 
-**AAC-LC em .m4a, mono, 24 000 Hz, 48 kbit/s** (~6 KB por segundo; as 11 falas somam ~260 KB, contra
-~3 MB em WAV). Por quê: o Edge (Windows e Xbox) decodifica AAC nativamente, a qualidade de voz a 48 kbit/s
-é limpa na TV, e o codificador é o do próprio Windows (Media Foundation), então a conversão não exige
-instalar nada (`ferramentas/converter_fala.ps1`, chamado pelo script). Opus seria um pouco menor, mas
-precisaria de um programa a mais para codificar.
+Cada fala vai em **dois formatos**, os dois feitos pelos codificadores do próprio Windows (Media
+Foundation, `ferramentas/converter_fala.ps1`, chamado pelo script — nada a instalar):
+
+| Arquivo | Formato | Tamanho (11 falas) | Papel |
+|---|---|---|---|
+| `<nome>.mp3` | MP3, mono, 32 000 Hz, 48 kbit/s | ~380 KB | **principal**: o Edge/Chromium decodifica MP3 com decodificador próprio, em qualquer aparelho |
+| `<nome>.m4a` | AAC-LC, mono, 24 000 Hz, 48 kbit/s | ~270 KB | **reserva**: depende do decodificador AAC do sistema |
+
+O jogo pergunta ao navegador quais formatos ele toca (`canPlayType`), tenta na ordem da lista
+(`FORMATOS_FALA` no script) e, se baixar ou decodificar falhar, passa para o próximo. Se nenhum tocar,
+a legenda aparece normalmente, a cena segue pelo tempo da ficha e a **faixa vermelha de erros** embaixo da
+tela mostra "Fala não tocou: ... — motivo" (dá para fotografar). Opus seria menor, mas o Windows não tem
+codificador Opus embutido.
+
+**Testar no Xbox:** abra `teste-controle.html` e use **🗣 Testar fala**: mostra o formato escolhido, o estado
+(tocando/terminou/erro), o erro e o nível medido na saída ("saiu som").
 
 ## Como trocar uma fala
 
 1. Salve o WAV novo nesta pasta com o MESMO nome (ex.: `abertura-02-vortex.wav`). Qualquer taxa serve.
-2. Rode `python ferramentas/processar_cenario.py historia` (converte todas as falas e atualiza as durações
-   em `data/historia/arquivos.js`).
+2. Rode `python ferramentas/processar_cenario.py historia` (converte a fala nos dois formatos e atualiza as
+   durações em `data/historia/arquivos.js`; só reconverte WAV mais novo que a saída, `--falas-todas` força).
 3. Faça commit de `assets/falas/` e `data/historia/arquivos.js`.
 4. Se o TEXTO mudou, atualize a legenda na ficha da cena (`data/historia/*.js`) ou, nas falas dos chefes,
    no bloco `apresentacao` da ficha do chefe (`data/chefes/*.js`), e a tabela abaixo.

@@ -34,6 +34,10 @@
 <div class="info">Som (AudioContext): <b id="som">não criado</b> &nbsp;•&nbsp; liberado por: <b id="somOrigem">—</b> &nbsp;•&nbsp; tentativas: <span id="somTent">clique 0, tecla 0, controle 0</span></div>
 <div class="info"><button id="botaoSom" type="button" style="font:bold 30px 'Segoe UI',Arial,sans-serif;padding:10px 24px;background:#3a2a08;color:#ffe066;border:3px solid #ffe066;border-radius:12px;cursor:pointer">🔊 Ativar som (clique)</button>
   <span class="neutro" style="font-size:24px">&nbsp;Para testar o controle: abra esta página já em "controles do jogo" e aperte um botão ANTES de clicar aqui. Quando o som liberar, toca um bipe.</span></div>
+<div class="info"><button id="botaoFala" type="button" style="font:bold 30px 'Segoe UI',Arial,sans-serif;padding:10px 24px;background:#1a1440;color:#c9b8ff;border:3px solid #c9b8ff;border-radius:12px;cursor:pointer">🗣 Testar fala</button>
+  <span style="font-size:24px">&nbsp;Toca a fala <b>abertura-04-aurora</b> (Aurora). Formato: <b id="falaFmt">—</b> &nbsp;•&nbsp; estado: <b id="falaEstado">—</b> &nbsp;•&nbsp; nível na saída: <b id="falaNivel">—</b></span>
+  <div id="falaErro" class="ruim" style="font-size:24px"></div>
+  <div id="falaFormatos" class="neutro" style="font-size:22px"></div></div>
 <div class="info neutro">Dica: aperte B. Se o contador "voltar" subir, o B está agindo como "voltar" do navegador (o jogo se protege disso).</div>
 <div class="pad" id="salvamento">
   <h2>Salvamento</h2>
@@ -153,6 +157,7 @@
   window.addEventListener('pointerdown', function () { tentarSom('clique'); }, true);
   window.addEventListener('keydown', function () { tentarSom('tecla'); }, true);
   $('botaoSom').addEventListener('click', function () { tentarSom('clique'); });
+  window.contextoSom = function (de) { tentarSom(de || 'clique'); return actx; };
   mostrarSom();
   var botoesAntes = {};
 
@@ -222,6 +227,51 @@
   }
   requestAnimationFrame(quadro);
 })();
+</script>
+<script type="module">
+  // 3c) Fala da história: usa o MESMO motor de falas do jogo (src/engine/audio/falas.js)
+  //     e a lista de arquivos gerada pelo script (data/historia/arquivos.js). Mostra o
+  //     formato escolhido, o estado, o erro (se houver) e o nível medido na saída.
+  import { criarFalas, opcoesFala } from './src/engine/audio/falas.js';
+  import arquivos from './data/historia/arquivos.js';
+  const $ = (id) => document.getElementById(id);
+  const fonte = arquivos.falas['abertura-04-aurora'] && arquivos.falas['abertura-04-aurora'].arquivos;
+  const tipos = { mp3: 'audio/mpeg', m4a: 'audio/mp4; codecs="mp4a.40.2"' };
+  $('falaFormatos').textContent = 'O navegador diz tocar: ' + Object.keys(tipos).map((f) => f + ' = "' + (new Audio().canPlayType(tipos[f]) || 'não') + '"').join(', ') +
+    ' • ordem de tentativa: ' + opcoesFala(fonte).map((o) => o.fmt).join(' → ');
+  let falas = null, saida = null, medidor = null, pico = 0;
+  $('botaoFala').addEventListener('click', () => {
+    const ctx = window.contextoSom('clique');
+    if (!ctx) { $('falaErro').textContent = 'Este navegador não tem Web Audio.'; return; }
+    if (!falas) {
+      saida = ctx.createGain();
+      medidor = ctx.createAnalyser(); medidor.fftSize = 2048;
+      saida.connect(medidor); medidor.connect(ctx.destination);
+      const mixer = { get ctx() { return ctx; }, ativo: () => ctx.state === 'running', get estado() { return ctx.state; }, saidaVozes: saida, abafarMusica() {} };
+      falas = criarFalas(mixer, {}, (m) => { $('falaErro').textContent = m; });
+    }
+    $('falaErro').textContent = ''; pico = 0;
+    const tentar = () => {
+      if (ctx.state !== 'running') { $('falaEstado').textContent = 'som bloqueado (' + ctx.state + ') — clique de novo'; return; }
+      const h = falas.tocar(fonte);
+      if (h.erro) $('falaErro').textContent = h.erro;
+    };
+    if (ctx.state === 'running') tentar(); else ctx.resume().then(tentar, tentar);
+  });
+  const buf = new Float32Array(2048);
+  (function medir() {
+    if (falas) {
+      const u = falas.ultimo;
+      $('falaFmt').textContent = u.formato || '—';
+      $('falaEstado').innerHTML = '<span class="' + (u.estado === 'erro' ? 'ruim' : u.estado === 'tocando' || u.estado === 'terminou' ? 'ok' : 'neutro') + '">' + u.estado + '</span>';
+      if (u.estado === 'tocando') {
+        medidor.getFloatTimeDomainData(buf);
+        for (let i = 0; i < buf.length; i++) pico = Math.max(pico, Math.abs(buf[i]));
+      }
+      $('falaNivel').textContent = pico ? 'pico ' + pico.toFixed(2) + (pico > 0.05 ? ' (saiu som)' : ' (muito baixo)') : '—';
+    }
+    requestAnimationFrame(medir);
+  })();
 </script>
 </body>
 </html>

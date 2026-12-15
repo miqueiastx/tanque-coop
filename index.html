@@ -106,6 +106,7 @@
   (function () {
     var caixa = document.getElementById('erros');
     function mostrar(msg) { caixa.style.display = 'block'; caixa.textContent += msg + '\n'; }
+    window.mostrarErro = mostrar;
     window.addEventListener('error', function (e) { mostrar('Erro: ' + e.message + (e.filename ? ' (' + e.filename + ':' + e.lineno + ')' : '')); });
     window.addEventListener('unhandledrejection', function (e) { mostrar('Erro: ' + (e.reason && e.reason.message || e.reason)); });
   })();

@@ -1,9 +1,11 @@
 ﻿# ============================================================================
-# Converte UMA fala WAV em AAC (.m4a), usando o codificador do próprio Windows
-# (Media Foundation, via Windows.Media.Transcoding). Não precisa instalar nada.
-# Chamado por ferramentas/processar_historia.py (não precisa rodar à mão):
+# Converte UMA fala WAV em AAC (.m4a) ou MP3 (.mp3), usando os codificadores do
+# próprio Windows (Media Foundation, via Windows.Media.Transcoding). Não precisa
+# instalar nada. Chamado por ferramentas/processar_historia.py (não rode à mão):
 #   powershell -NoProfile -ExecutionPolicy Bypass -File ferramentas/converter_fala.ps1 entrada.wav saida.m4a 48
-# Saída: AAC-LC, mono, 24 000 Hz, <kbps> kbit/s.
+# O formato sai da extensão da saída:
+#   .m4a -> AAC-LC, mono, 24 000 Hz, <kbps> kbit/s
+#   .mp3 -> MP3, mono, 32 000 Hz, <kbps> kbit/s (o MP3 só aceita 32/44,1/48 kHz)
 # ============================================================================
 param([string]$entrada, [string]$saida, [int]$kbps = 48)
 $ErrorActionPreference = 'Stop'
@@ -17,9 +19,14 @@ $asTaskAcao = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Obje
 $src = Esperar ([Windows.Storage.StorageFile]::GetFileFromPathAsync($entrada)) ([Windows.Storage.StorageFile])
 $pasta = Esperar ([Windows.Storage.StorageFolder]::GetFolderFromPathAsync([IO.Path]::GetDirectoryName($saida))) ([Windows.Storage.StorageFolder])
 $dst = Esperar ($pasta.CreateFileAsync([IO.Path]::GetFileName($saida), [Windows.Storage.CreationCollisionOption]::ReplaceExisting)) ([Windows.Storage.StorageFile])
-$perfil = [Windows.Media.MediaProperties.MediaEncodingProfile]::CreateM4a([Windows.Media.MediaProperties.AudioEncodingQuality]::Low)
+if ($saida.ToLower().EndsWith('.mp3')) {
+  $perfil = [Windows.Media.MediaProperties.MediaEncodingProfile]::CreateMp3([Windows.Media.MediaProperties.AudioEncodingQuality]::Low)
+  $perfil.Audio.SampleRate = 32000
+} else {
+  $perfil = [Windows.Media.MediaProperties.MediaEncodingProfile]::CreateM4a([Windows.Media.MediaProperties.AudioEncodingQuality]::Low)
+  $perfil.Audio.SampleRate = 24000
+}
 $perfil.Audio.ChannelCount = 1
-$perfil.Audio.SampleRate = 24000
 $perfil.Audio.Bitrate = $kbps * 1000
 $tr = New-Object Windows.Media.Transcoding.MediaTranscoder
 $prep = Esperar ($tr.PrepareFileTranscodeAsync($src, $dst, $perfil)) ([Windows.Media.Transcoding.PrepareTranscodeResult])

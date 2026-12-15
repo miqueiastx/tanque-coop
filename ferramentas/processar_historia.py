@@ -5,7 +5,7 @@ em arquivos prontos para o jogo. Reprodutível: rode de novo sempre que trocar
 um arquivo (mesmo nome), sem mexer em código.
 
     python ferramentas/processar_cenario.py historia      (ou: python ferramentas/processar_historia.py)
-    (uma fala só é convertida de novo se o WAV for mais novo que o .m4a; --falas-todas força todas)
+    (uma fala só é convertida de novo se o WAV for mais novo que a saída; --falas-todas força todas)
 
 Entradas (NÃO vão para o git; veja imagens/LEIAME.md e falas/LEIAME.md):
   imagens/historia/<nome>.jpg|.jpeg|.png    quadros das cenas (abertura-01, vitoria-colosso...)
@@ -16,7 +16,9 @@ Entradas (NÃO vão para o git; veja imagens/LEIAME.md e falas/LEIAME.md):
 Saídas (vão para o git):
   assets/historia/<nome>.webp               quadro (largura até LARGURA_MAX, sem aumentar)
   assets/historia/retratos/<id>.webp        retrato recortado do fundo branco (transparente)
-  assets/falas/<nome>.m4a                   fala em AAC (codificador do Windows, ver converter_fala.ps1)
+  assets/falas/<nome>.mp3 e <nome>.m4a      fala em MP3 e em AAC (codificadores do Windows, ver
+                                            converter_fala.ps1). O jogo escolhe o formato que o
+                                            navegador toca e, se um falhar, tenta o outro.
   data/historia/arquivos.js                 tamanhos e durações (GERADO; as fichas das cenas usam os nomes)
   capturas/processamento/historia/          provas: retratos sobre fundo escuro e claro (fora do git)
 
@@ -46,7 +48,11 @@ VAO_ENTRE_VISTAS = 20  # colunas vazias que separam as duas vistas
 LARGURA_MINIMA = 150   # grupos de colunas mais estreitos (brilhos soltos) não contam como vista
 
 # ---- falas
-KBPS_FALA = 48         # AAC mono: 48 kbit/s = voz limpa, ~6 KB por segundo
+KBPS_FALA = 48         # mono, 48 kbit/s = voz limpa, ~6 KB por segundo
+# Formatos gerados, na ORDEM em que o jogo tenta: MP3 primeiro (o Chromium/Edge decodifica
+# MP3 com decodificador próprio, em qualquer aparelho); AAC (.m4a) de reserva, que depende
+# do decodificador do sistema.
+FORMATOS_FALA = ('mp3', 'm4a')
 
 
 def achar(pasta, nome):
@@ -226,20 +232,24 @@ def processar_falas():
         if ext.lower() != '.wav':
             continue
         origem = os.path.join(entrada, n)
-        destino = os.path.join(saida, base + '.m4a')
         dur = duracao_wav(origem)
-        falas[base] = {'arquivo': 'assets/falas/%s.m4a' % base, 'duracao': round(dur, 2)}
-        # O codificador do Windows não gera bytes idênticos a cada vez: só converte de novo
-        # se o WAV for mais novo que o .m4a (ou com --falas-todas), para não sujar o git.
-        if os.path.exists(destino) and os.path.getmtime(destino) >= os.path.getmtime(origem) and '--falas-todas' not in sys.argv:
-            print('  fala    %-28s %5.2f s  (já convertida)' % (base, dur))
-            continue
-        r = subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script,
-                            origem, destino, str(KBPS_FALA)], capture_output=True, text=True)
-        if r.returncode != 0 or not os.path.exists(destino):
-            sys.exit('Falha ao converter %s:\n%s%s' % (n, r.stdout, r.stderr))
-        print('  fala    %-28s %5.2f s  %6.1f KB  (WAV %.0f KB)' % (
-            base, dur, os.path.getsize(destino) / 1024, os.path.getsize(origem) / 1024))
+        falas[base] = {'arquivos': {f: 'assets/falas/%s.%s' % (base, f) for f in FORMATOS_FALA},
+                       'duracao': round(dur, 2)}
+        tamanhos = []
+        for fmt in FORMATOS_FALA:
+            destino = os.path.join(saida, base + '.' + fmt)
+            # O codificador do Windows não gera bytes idênticos a cada vez: só converte de novo
+            # se o WAV for mais novo que a saída (ou com --falas-todas), para não sujar o git.
+            if os.path.exists(destino) and os.path.getmtime(destino) >= os.path.getmtime(origem) and '--falas-todas' not in sys.argv:
+                tamanhos.append('%s já convertido' % fmt)
+                continue
+            r = subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script,
+                                origem, destino, str(KBPS_FALA)], capture_output=True, text=True)
+            if r.returncode != 0 or not os.path.exists(destino):
+                sys.exit('Falha ao converter %s em %s:\n%s%s' % (n, fmt, r.stdout, r.stderr))
+            tamanhos.append('%s %.1f KB' % (fmt, os.path.getsize(destino) / 1024))
+        print('  fala    %-28s %5.2f s  %s  (WAV %.0f KB)' % (
+            base, dur, ', '.join(tamanhos), os.path.getsize(origem) / 1024))
     return falas
 
 

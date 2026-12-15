@@ -37,7 +37,7 @@ export function criarSons(audio, opcoes = {}) {
   const salvarVolumes = (v) => { if (guarda) { try { guarda.gravar(v); } catch (e) { /* não salvou */ } } };
   const vol = lerVolumes(cfg, guarda);
   const antesDoMudo = { musica: vol.musica || cfg.musica, efeitos: vol.efeitos || cfg.efeitos, vozes: vol.vozes || cfg.vozes };
-  const falas = criarFalas(mixer, cfg.falas);
+  const falas = criarFalas(mixer, cfg.falas, opcoes.aoErro);
   let ouvinteX = 0, meiaLargura = 0;
   let nivelPedido = opcoes.nivelInicial || 'calmo';
   let faixaPedida = opcoes.faixaInicial || audio.musica.faixaInicial;
@@ -90,6 +90,7 @@ export function criarSons(audio, opcoes = {}) {
     carregarFala: (url) => falas.carregar(url),
     falar: (url) => falas.tocar(url),
     pararFalas: () => falas.pararTudo(),
+    get ultimaFala() { return falas.ultimo; },
     definirOuvinte(x, meia) { ouvinteX = x; meiaLargura = meia; },
 
     // Motor contínuo: id da ficha do veículo, intensidade 0..1, ligado sim/não.

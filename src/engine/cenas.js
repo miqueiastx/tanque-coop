@@ -47,7 +47,8 @@ export class ReprodutorCena {
   }
 
   urlQuadro(q) { const a = this.r.arquivos.quadros[q.imagem]; return a ? a.arquivo : null; }
-  urlFala(q) { const a = this.r.arquivos.falas[q.fala]; return a ? a.arquivo : null; }
+  // { mp3: url, m4a: url } (o motor escolhe o formato que o navegador toca)
+  urlFala(q) { const a = this.r.arquivos.falas[q.fala]; return a ? (a.arquivos || a.arquivo) : null; }
   urlRetrato(id) {
     const p = this.r.personagens[id], a = p && p.retrato ? this.r.arquivos.retratos[p.retrato] : null;
     return a ? a.arquivo : null;

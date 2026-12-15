@@ -45,7 +45,8 @@ if (erros.length) {
   const entrada = criarEntrada({ ...fichas.controles, vibracaoAtiva: fichas.ajustes.vibracao });
   // Progresso salvo (fases, diamantes, dicas e volumes). Sem localStorage, o jogo segue sem salvar.
   const progresso = criarProgressoJogo(fichas.ordemFases || [], { tanqueInicial: fichas.partida.tanque });
-  const sons = criarSons(fichas.audio, { volumes: progresso.volumes });
+  // Fala que não tocou em nenhum formato: aparece na faixa de erros (index.html) para dar para fotografar.
+  const sons = criarSons(fichas.audio, { volumes: progresso.volumes, aoErro: (m) => { console.error(m); if (window.mostrarErro) window.mostrarErro(m); } });
   const partida = new Partida(fichas, tela, entrada, sons, progresso);
   const botao = document.getElementById('telaCheia');
   botao.textContent = fichas.textos.telaCheia;
