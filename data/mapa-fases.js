@@ -14,9 +14,9 @@ export default {
 
   // Um marcador por fase (id da fase -> centro do marcador).
   marcadores: {
-    'fase-1': { x: 360, y: 650 },
-    'fase-2': { x: 960, y: 490 },
-    'fase-3': { x: 1560, y: 650 }
+    'fase-1': { x: 360, y: 610 },
+    'fase-2': { x: 960, y: 460 },
+    'fase-3': { x: 1560, y: 610 }
   },
   raioMarcador: 64,
 

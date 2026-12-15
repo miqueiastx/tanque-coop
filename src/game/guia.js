@@ -1,0 +1,39 @@
+// AURORA COMO GUIA: um balão curto (retrato + 1 frase) na PRIMEIRA visita a cada tela.
+// Ligada só por data/ui.js (aurora.guia); não existe opção para o jogador. O que já foi visto
+// fica no progresso (dicasVistas: 'guia-<tela>'). Frases: data/textos.js, bloco "guia".
+import { imagem } from '../engine/imagens.js';
+
+const TELAS = { inicio: 'entrada', menu: 'menu', fases: 'fases', garagem: 'garagem', opcoes: 'opcoes' };
+const MINIMO = 1.2;   // segundos antes de A/B poder fechar (para dar tempo de ver que ela apareceu)
+
+export class Guia {
+  constructor(fichas) { this.f = fichas; this.estado = null; this.atual = null; this.saindo = 0; }
+
+  retrato() { return imagem(this.f.historia.arquivos.retratos[this.f.ui.aurora.retrato].arquivo); }
+
+  atualizar(p, dt) {
+    const c = this.f.ui.aurora;
+    if (p.estado !== this.estado) {
+      this.estado = p.estado; this.atual = null;
+      const tela = TELAS[p.estado], frase = tela && this.f.textos.guia[tela];
+      const pr = p.progresso;
+      if (c.guia && frase && pr && !(p.estado === 'opcoes' && p.menus.opcoesDe === 'pausa') && !pr.dicaVista('guia-' + tela)) this.atual = { tela, frase, t: 0, fim: 0 };
+    }
+    const a = this.atual;
+    if (!a) return;
+    const antes = a.t;
+    a.t += dt;
+    if (antes < c.atraso && a.t >= c.atraso) p.progresso.marcarDica('guia-' + a.tela);   // só conta como vista se apareceu mesmo
+    const e = p.entrada;
+    if (!a.fim && (a.t > c.atraso + c.tempo || (a.t > c.atraso + MINIMO && (e.alguemApertou('confirmar') || e.alguemApertou('sair'))))) a.fim = a.t;
+    if (a.fim && a.t - a.fim > 0.15) this.atual = null;
+  }
+
+  desenhar(ctx, ui) {
+    const a = this.atual, c = this.f.ui.aurora;
+    if (!a) return;
+    const u = a.fim ? 1 - (a.t - a.fim) / 0.15 : Math.min(1, (a.t - c.atraso) / 0.22), q = c.posicoes[a.tela];
+    if (!a.cfg) a.cfg = { ...c, ...q };
+    ui.balao(ctx, q.retrato === false ? null : this.retrato(), a.frase, q.x, q.y, a.cfg, q.lado, u);
+  }
+}

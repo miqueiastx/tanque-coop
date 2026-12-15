@@ -6,6 +6,8 @@
 // Aqui ficam: a ordem das páginas, o fundo, onde fica a plataforma na imagem,
 // os preços padrão das melhorias e a aparência da tela.
 // ============================================================================
+import vitrines from './garagem-vitrines.js';   // GERADO pelo script
+
 export default {
   // Páginas, na ordem do direcional ◀ ▶. O drone é a última página.
   tanques: ['tatu', 'jabuti', 'lebre'],
@@ -25,6 +27,16 @@ export default {
     balanco: 3,             // px de sobe-e-desce
     velocidadeBalanco: 1.2, // ciclos por segundo (x 2π)
     giroCano: 10            // graus que o cano sobe e desce devagar
+  },
+  // VITRINE (v0.9.0): ilustração do veículo em destaque (imagens/garagem/vitrine-*.jpeg).
+  // Sem imagem (hoje: o drone), aparece o desenho por código. Na partida, sempre por código.
+  vitrine: {
+    imagens: vitrines,
+    escala: 0.78,           // tamanho na tela em relação à imagem processada
+    larguraMaxima: 690,     // px: nenhum veículo passa disto
+    flutuar: { px: 3, velocidade: 0.45 },    // sobe-e-desce leve (px, ciclos/s)
+    respirar: 0.007,        // quanto "enche" e "esvazia" na altura (fração)
+    inclinar: 1.6           // graus que inclina acelerando/freando na troca
   },
   // TROCA DE PÁGINA (v0.7.0; antes o veículo "virava como papel"): o veículo atual
   // sai andando pela lateral e o próximo entra andando até a plataforma (esteiras
@@ -54,18 +66,19 @@ export default {
     sombra: { opacidade: 0.42, penumbra: 0.18, deslocX: 22, achatar: 0.3 }  // sombra na plataforma (deslocX px: a lâmpada fica um pouco à esquerda)
   },
 
-  // TAMANHOS DA TELA (v0.7.0: textos ~40% menores que na v0.6, painéis laterais
-  // estreitos). Em pixels da tela 1920x1080. painelEsquerdo = nome, descrição,
-  // barras e habilidades; painelDireito = botões / lista de melhorias.
+  // TAMANHOS DA TELA (v0.9.0: componentes novos, dentro da margem segura da TV). Em pixels da
+  // tela 1920x1080. painelEsquerdo = nome, Poder, barras e habilidades; painelDireito =
+  // botões / lista de melhorias. Cores e botões: data/ui.js.
   layout: {
-    titulo: 58,
-    painelEsquerdo: { x: 30, y: 124, largura: 430 },
-    painelDireito: { x: 1460, y: 124, largura: 430 },
-    nome: 38, descricao: 19, rotulo: 19, alturaBarra: 16, linhaBarra: 36,
-    tituloHabilidades: 21, habilidade: 20, raioIcone: 19, linhaHabilidade: 46,
-    status: 22, alturaBotao: 62, linhaBotao: 84,
-    tituloMelhorias: 24, linhaMelhoria: 82, nomeMelhoria: 21, efeitoMelhoria: 16, precoMelhoria: 22,
-    saldo: 36, rodape: 22, aviso: 30, cadeado: 44, pontos: 8, poder: 20
+    titulo: 56,
+    painelEsquerdo: { x: 96, y: 180, largura: 430 },
+    painelDireito: { x: 1394, y: 180, largura: 430 },
+    nome: 58, poder: 34, alturaBarra: 34, linhaBarra: 62,
+    habilidade: 32, raioIcone: 24, linhaHabilidade: 62,
+    alturaBotao: 126, linhaBotao: 156,
+    linhaMelhoria: 112, nomeMelhoria: 32, efeitoMelhoria: 30, precoMelhoria: 36,
+    pontos: 11, pontosY: 90, aviso: 190,
+    setas: { x: [578, 1342], y: 560, tamanho: 38 }   // ◀ ▶ dos lados do veículo
   },
 
   // Barras de atributo (vida, ataque, velocidade): valores das fichas de 0 a "escala".

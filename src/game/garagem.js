@@ -3,32 +3,28 @@
 // Páginas (◀ ▶): um tanque por página (ordem em data/garagem.js) e, no fim, o drone.
 //   Tanque bloqueado: "Comprar" (com confirmação). Sem diamantes, o botão fica
 //   apagado e diz quanto falta.
-//   Tanque do jogador: "Selecionar" (vai para as partidas) e "Melhorar" (lista
-//   das melhorias com nível, efeito do próximo nível e preço).
+//   Tanque do jogador: "Usar" (vai para as partidas) e "Melhorar" (lista das melhorias
+//   com nível e preço; o efeito da escolhida aparece embaixo). B volta.
 //   Drone: a lista de melhorias direto (valem para todos os tanques).
 // Números, textos e sons: data/garagem.js, fichas (bloco "garagem"), data/textos.js.
-// O veículo grande é desenhado pelas mesmas peças do jogo (src/engine/arte-veiculo.js),
-// numa resolução maior, em cima da plataforma da imagem do hangar.
-// v0.7.0: painéis laterais compactos (tamanhos em data/garagem.js, bloco "layout") e
-// troca de página com o veículo saindo e entrando andando (bloco "troca").
+// v0.9.0: o veículo em destaque é a ILUSTRAÇÃO da vitrine (assets/garagem/vitrine-*.webp),
+// parada na plataforma "respirando" de leve, e entra/sai deslizando. Sem imagem, vale o
+// desenho por código (é o caso do drone hoje). Painéis e botões: src/engine/ui/.
 // ============================================================================
-import { arteDe, novoEstadoAnimacao, resolucaoArte } from '../engine/arte-veiculo.js';
+import { resolucaoArte } from '../engine/arte-veiculo.js';
 import { Suporte } from '../engine/suporte.js';
 import { atributoComMelhorias, percentualMelhoria } from '../engine/melhorias.js';
 import { formatar } from '../engine/matematica.js';
 import { imagem } from '../engine/imagens.js';
-import {
-  fonteCss, texto, painel, botao, caminhoCirculo, caminhoRetanguloArredondado, forma, barra
-} from '../engine/desenho.js';
+import { caminhoCirculo, caminhoRetanguloArredondado, forma, diamante } from '../engine/desenho.js';
+import { imagemVitrine, veiculoParado } from './figuras.js';
 import { desenharIcone } from './icones.js';
 
 const W = 1920, H = 1080;
 const ENCAIXES = ['lb', 'rb', 'especial'];
 const ATRIBUTOS = ['vida', 'ataque', 'velocidade'];
+const ICONE_ATRIBUTO = { vida: 'vida', ataque: 'dano', velocidade: 'velocidade' };
 const CORES_ATRIBUTO = { vida: '#6fd24a', ataque: '#f2865f', velocidade: '#41b8f0' };
-const painelEsq = (L) => ({ x: L.painelEsquerdo.x, y: L.painelEsquerdo.y, w: L.painelEsquerdo.largura });
-const painelDir = (L) => ({ x: L.painelDireito.x, y: L.painelDireito.y, w: L.painelDireito.largura });
-
 export class Garagem {
   constructor() {
     this.pagina = 0;
@@ -67,10 +63,10 @@ export class Garagem {
     return this.possui(p, id) ? ['selecionar', 'melhorar'] : ['comprar'];
   }
 
-  // Linhas da lista de melhorias (tanque: + "voltar").
+  // Linhas da lista de melhorias.
   linhas(p) {
-    if (this.ehDrone(p)) return Object.keys(this.fichaDrone(p).garagem.melhorias);
-    return [...Object.keys(p.f.veiculos[this.idPagina(p)].garagem.melhorias), 'voltar'];
+    const f = this.ehDrone(p) ? this.fichaDrone(p) : p.f.veiculos[this.idPagina(p)];
+    return Object.keys(f.garagem.melhorias);
   }
 
   // Abre a garagem (do menu principal ou da tela de resultado) na página do tanque em uso.
@@ -91,8 +87,9 @@ export class Garagem {
     this.animar(p, dt);
     if (this.modo === 'confirmar') {
       if (ap('menuEsquerda') || ap('menuDireita') || ap('menuCima') || ap('menuBaixo')) { this.confirmarSim = !this.confirmarSim; s.interface('menuNavegar'); }
-      if (ap('sair')) { this.modo = 'pagina'; s.interface('menuConfirmar'); return; }
+      if (ap('sair')) { this.modo = 'pagina'; s.interface('menuVoltar'); return; }
       if (!ap('confirmar')) return;
+      p.hud.telas.ui.apertar(this.confirmarSim ? 'gar-sim' : 'gar-nao');
       this.modo = 'pagina';
       if (this.confirmarSim) this.comprar(p); else s.interface('menuConfirmar');
       return;
@@ -122,13 +119,12 @@ export class Garagem {
       if (ap('menuCima')) { this.focoLista = (this.focoLista + n - 1) % n; s.interface('menuNavegar'); }
       if (ap('menuBaixo')) { this.focoLista = (this.focoLista + 1) % n; s.interface('menuNavegar'); }
       if (ap('sair')) {
-        if (this.modo === 'melhorias') { this.modo = 'pagina'; this.foco = 1; s.interface('menuConfirmar'); }
+        if (this.modo === 'melhorias') { this.modo = 'pagina'; this.foco = 1; s.interface('menuVoltar'); }
         else this.sair(p);
         return;
       }
       if (!ap('confirmar')) return;
       const item = this.linhas(p)[this.focoLista];
-      if (item === 'voltar') { this.modo = 'pagina'; this.foco = 1; s.interface('menuConfirmar'); return; }
       this.melhorar(p, item);
       return;
     }
@@ -138,6 +134,7 @@ export class Garagem {
     if (ap('sair')) { this.sair(p); return; }
     if (!ap('confirmar')) return;
     const b = bts[this.foco], id = this.idPagina(p);
+    p.hud.telas.ui.apertar('gar-' + b);
     if (b === 'selecionar') {
       if (p.progresso && p.progresso.tanqueSelecionado !== id) {
         p.progresso.selecionar(id);
@@ -153,7 +150,7 @@ export class Garagem {
     }
   }
 
-  sair(p) { p.irParaMenu(); }
+  sair(p) { p.irParaMenu(true); p.sons.interface('menuVoltar'); }
 
   comprar(p) {
     const id = this.idPagina(p), f = p.f.veiculos[id], g = p.f.garagem;
@@ -247,71 +244,79 @@ export class Garagem {
     }
   }
 
-  // Veículo de mostruário: o mesmo desenho do jogo, sem física (rodas paradas no lugar).
+  // Veículo por código (só quando a ilustração não existe).
   vitrine(ficha) {
     let v = this.vitrines.get(ficha.id);
-    if (v) return v;
-    const r = ficha.rodas;
-    v = {
-      ficha, direcao: 1, x: 0, y: 0, angulo: 0, vx: 0, piscar: 0, mods: [], giro: 0,
-      anguloCano: (ficha.canhao.anguloInicial || 10) * Math.PI / 180,
-      anim: novoEstadoAnimacao(r.posicoesX.length),
-      visualAtivo: () => null
-    };
-    v.rodas = r.posicoesX.map((px) => {
-      const pos = { x: px, y: r.alturaY };
-      return { getPosition: () => pos, getAngle: () => v.giro };
-    });
-    v.arte = arteDe(ficha, 0);
-    this.vitrines.set(ficha.id, v);
+    if (!v) { v = veiculoParado(ficha); this.vitrines.set(ficha.id, v); }
     return v;
   }
 
   // ------------------------------------------------------------ desenho
   desenhar(ctx, p, telas) {
-    const e = telas.e, t = p.f.textos, g = p.f.garagem, L = g.layout;
+    const t = p.f.textos, g = p.f.garagem, L = g.layout, ui = telas.ui, u = p.f.ui, mg = u.margem, d = t.dicas;
     this.fundo(ctx, p);
-    // veículo (ou drone) na plataforma; na troca, sai e entra andando
-    const pos = this.posicaoTroca(p);
-    const id = this.paginas(p)[pos.pagina];
-    if (id === 'drone') this.desenharDrone(ctx, p, pos);
+    // veículo (ou drone) na plataforma; na troca, sai e entra deslizando
+    const pos = this.posicaoTroca(p), id = this.paginas(p)[pos.pagina], im = imagemVitrine(p, id);
+    if (im && !im.erro) this.desenharIlustracao(ctx, p, ui, id, im, pos);
+    else if (id === 'drone') this.desenharDrone(ctx, p, pos);
     else this.desenharVeiculo(ctx, p, p.f.veiculos[id], pos);
     this.desenharPoeira(ctx);
     this.desenharFaiscas(ctx, p);
 
     // topo: título, páginas e diamantes
-    texto(ctx, e, t.garagem, W / 2, L.titulo * 0.95, L.titulo, { cor: e.ui.textoDestaque, titulo: true });
-    const yPontos = L.titulo * 1.95;
-    this.pontosPagina(ctx, p, e, yPontos, L.pontos);
-    telas.saldoCanto(ctx, this.saldoMostrado, L.saldo);
-    // setas ◀ ▶ dos dois lados dos pontinhos das páginas
-    const dx = this.paginas(p).length * L.pontos * 2.6 + L.pontos * 4;
-    this.seta(ctx, e, W / 2 - dx, yPontos, -1, p.tempo, L.pontos * 2.4);
-    this.seta(ctx, e, W / 2 + dx, yPontos, 1, p.tempo, L.pontos * 2.4);
+    ui.faixa(ctx, t.garagem, mg.x + (ui.largura(t.garagem, L.titulo) + L.titulo * 2.65) / 2, mg.y + 46, L.titulo, 'laranja', 'garagem');
+    this.pontosPagina(ctx, p, ui, L.pontos);
+    const muda = this.saldoT < 1;
+    ui.pilula(ctx, this.saldoMostrado, W - mg.x, mg.y + u.pilula.altura / 2, { muda });
+    const bal = Math.sin(p.tempo * 4) * 5;
+    ui.icone(ctx, 'anterior', L.setas.x[0] - bal, L.setas.y, L.setas.tamanho, { cor: u.foco.cor });
+    ui.icone(ctx, 'jogar', L.setas.x[1] + bal, L.setas.y, L.setas.tamanho, { cor: u.foco.cor });
 
-    if (this.ehDrone(p)) {
-      this.painelDrone(ctx, p, telas);
-    } else {
-      const id2 = this.idPagina(p), f = p.f.veiculos[id2];
-      this.painelTanque(ctx, p, telas, f);
-      if (this.modo === 'melhorias') this.listaMelhorias(ctx, p, telas, f, id2);
-      else this.painelAcoes(ctx, p, telas, f, id2);
-    }
+    const drone = this.ehDrone(p), id2 = this.idPagina(p), f = drone ? this.fichaDrone(p) : p.f.veiculos[id2];
+    this.painelFicha(ctx, p, telas, f, drone);
+    if (drone || this.modo === 'melhorias') this.listaMelhorias(ctx, p, telas, f, drone ? null : id2);
+    else this.painelAcoes(ctx, p, telas, f, id2);
     // "-500" saindo do contador de diamantes
     if (this.gasto) {
-      const a = Math.min(1, (1.4 - this.gasto.t) * 2);
-      ctx.globalAlpha = Math.max(0, a);
-      telas.h.escrever(ctx, '-' + this.gasto.valor, W - 40 - L.saldo * 5, L.saldo * 1.4 + this.gasto.t * 30, L.saldo, 'right', '#ff8a6b');
+      ctx.globalAlpha = Math.max(0, Math.min(1, (1.4 - this.gasto.t) * 2));
+      ui.texto(ctx, '-' + this.gasto.valor, W - mg.x - 262, mg.y + 38 + Math.round(this.gasto.t * 14), 42, { alinhar: 'right', cor: '#ff8a6b' });
       ctx.globalAlpha = 1;
     }
     if (this.modo === 'confirmar') this.confirmar(ctx, p, telas);
-    if (this.avisoTempo > 0) {
-      ctx.globalAlpha = Math.min(1, this.avisoTempo * 2);
-      telas.aviso(ctx, this.aviso, H - 150, L.aviso);
-      ctx.globalAlpha = 1;
+    if (this.avisoTempo > 0) telas.aviso(ctx, this.aviso, L.aviso, Math.min(1, this.avisoTempo * 3));
+    const acao = this.modo === 'confirmar' ? d.confirmar : drone || this.modo === 'melhorias' ? d.melhorar : this.botoes(p)[this.foco] === 'comprar' ? d.comprar : this.botoes(p)[this.foco] === 'melhorar' ? d.melhorar : d.usar;
+    ui.dicas(ctx, this.modo === 'confirmar' ? [['A', acao], ['B', d.cancelar]] : [['DIR', d.trocar], ['A', acao], ['B', d.voltar]], W);
+  }
+
+  // Ilustração da vitrine: peça pronta já com a luz do hangar (quente em cima, fria embaixo);
+  // bloqueado = escurecida, com cadeado. Parada, sobe/desce e "respira" de leve.
+  desenharIlustracao(ctx, p, ui, id, im, pos) {
+    const g = p.f.garagem, v = g.vitrine, pl = g.plataforma, info = v.imagens[id], drone = id === 'drone';
+    const esc = Math.min(v.escala, v.larguraMaxima / info.largura), w = Math.round(info.largura * esc), h = Math.round(info.altura * esc);
+    const andando = pos.vel !== 0, preso = !drone && !this.possui(p, id), cx = pl.x * W + pos.desloc;
+    const onda = Math.sin(p.tempo * (drone ? g.vida.droneFlutuar.velocidade : v.flutuar.velocidade) * Math.PI * 2);
+    const sobe = andando ? 0 : onda * (drone ? g.vida.droneFlutuar.px : v.flutuar.px), base = pl.y * H - (drone ? g.droneGrande.altura - h / 2 : 2);
+    this.sombraPlataforma(ctx, p, w * (drone ? 0.7 : 1.02), pos.desloc, drone ? 0.5 + onda * 0.25 : 0);
+    if (im.pronta) {
+      const pc = ui.peca('vl|' + id + '|' + preso, w, h, 2, (c) => {
+        c.imageSmoothingQuality = 'high'; c.drawImage(im.img, 0, 0, w, h);
+        c.globalCompositeOperation = 'source-atop';
+        const gr = c.createLinearGradient(0, 0, 0, h);
+        gr.addColorStop(0, g.luz.topo); gr.addColorStop(0.45, 'rgba(0,0,0,0)'); gr.addColorStop(1, g.luz.base);
+        c.fillStyle = gr; c.fillRect(0, 0, w, h);
+        if (preso) { c.fillStyle = 'rgba(34,24,30,0.62)'; c.fillRect(0, 0, w, h); }
+      });
+      const resp = andando ? 1 : 1 + onda * v.respirar, inc = pos.vel / (2 * g.troca.distancia / g.troca.entrada) * v.inclinar * Math.PI / 180;
+      ctx.save();
+      ctx.translate(cx, base - sobe); ctx.rotate(-inc); ctx.scale(1, resp);
+      ctx.drawImage(pc.c, -w / 2 - 2, -h - 2, pc.lw, pc.lh);
+      ctx.restore();
     }
-    telas.rodape(ctx, this.modo === 'confirmar' ? t.ajudaApagar
-      : (this.ehDrone(p) || this.modo === 'melhorias' ? t.ajudaGaragemLista : t.ajudaGaragem), L.rodape);
+    if (andando && !drone) this.soltarPoeira(p, cx - Math.sign(pos.vel) * w * 0.45, base, pos.vel);
+    this.caixaVeiculo = { x0: cx - w / 2, x1: cx + w / 2, y0: base - h, y1: base - 20 };
+    if (andando) return;
+    if (preso) ui.icone(ctx, 'cadeado', cx, base - h * 0.45, 74, { cor: p.f.ui.cores.amarelo.face });
+    if (this.festa) this.desenharFesta(ctx, p, ui);
   }
 
   fundo(ctx, p) {
@@ -472,11 +477,7 @@ export class Garagem {
     // caixa na tela (para as faíscas)
     this.caixaVeiculo = { x0: cx + esq * ppm, x1: cx + dir * ppm, y0: chao - (a.tTopo + 0.6 - solo) * ppm, y1: chao - 20 };
     if (andando) return;
-    // bloqueado: cadeado em cima
-    if (!this.possui(p, ficha.id)) {
-      const by = this.caixaVeiculo.y0 - 10, L = g.layout;
-      this.cadeado(ctx, p, pl.x * W, Math.max(200, by), L.cadeado);
-    }
+    if (!this.possui(p, ficha.id)) p.hud.telas.ui.icone(ctx, 'cadeado', pl.x * W, chao - 170, 74, { cor: p.f.ui.cores.amarelo.face });
     // chave inglesa girando (melhoria) ou selo "NOVO!" (compra)
     if (this.festa) this.desenharFesta(ctx, p);
   }
@@ -506,25 +507,17 @@ export class Garagem {
     if (this.festa && pos.vel === 0) this.desenharFesta(ctx, p);
   }
 
-  desenharFesta(ctx, p) {
-    const f = this.festa, c = this.caixaVeiculo, e = p.f.estilo, dur = p.f.garagem.festa.duracao;
+  desenharFesta(ctx, p, ui = p.hud.telas.ui) {
+    const f = this.festa, c = this.caixaVeiculo, dur = p.f.garagem.festa.duracao;
     if (!c) return;
-    const a = Math.min(1, (dur - f.t) * 3);
     ctx.save();
-    ctx.globalAlpha = Math.max(0, a);
+    ctx.globalAlpha = Math.max(0, Math.min(1, (dur - f.t) * 3));
+    const x = (c.x0 + c.x1) / 2, y = Math.max(250, c.y0);
     if (f.tipo === 'melhoria') {
-      // chave inglesa apertando (vai e volta) num selo creme
-      const x = (c.x0 + c.x1) / 2, y = c.y0 - 30, r = 44;
-      forma(ctx, () => caminhoCirculo(ctx, x, y, r), { cor: e.ui.painel, contorno: e.paleta.contorno, espessura: 6, sombra: 'rgba(40,24,14,0.35)', deslocamento: 8 });
-      ctx.translate(x, y);
-      ctx.rotate(Math.sin(f.t * 14) * 0.5);
-      desenharIcone(ctx, 'chave', 0, 0, r * 0.62, e.paleta.contorno);
-    } else {
-      const x = (c.x0 + c.x1) / 2, y = c.y0 - 10, s = 1 + Math.max(0, 0.4 - f.t) * 1.5;
-      ctx.translate(x, y); ctx.rotate(-0.08); ctx.scale(s, s);
-      painel(ctx, e, -130, -34, 260, 68, { cor: e.ui.sucesso, raio: 34 });
-      texto(ctx, e, p.f.textos.garagemNovo, 0, 0, 40, { titulo: true });
-    }
+      // chave inglesa apertando (vai e volta)
+      ctx.translate(x, y); ctx.rotate(Math.sin(f.t * 14) * 0.5);
+      ui.icone(ctx, 'chave', 0, 0, 58, { cor: p.f.ui.foco.cor });
+    } else ui.faixa(ctx, p.f.textos.garagemNovo, x, y, 64, 'verde', 'estrela');
     ctx.restore();
   }
 
@@ -539,244 +532,124 @@ export class Garagem {
     ctx.globalAlpha = 1;
   }
 
-  cadeado(ctx, p, x, y, s) {
-    const e = p.f.estilo;
-    ctx.lineWidth = s * 0.24; ctx.strokeStyle = e.paleta.contorno;
-    ctx.beginPath(); ctx.arc(x, y - s * 0.35, s * 0.5, Math.PI, 0); ctx.stroke();
-    ctx.lineWidth = s * 0.13; ctx.strokeStyle = '#d9cbb3';
-    ctx.beginPath(); ctx.arc(x, y - s * 0.35, s * 0.5, Math.PI, 0); ctx.stroke();
-    forma(ctx, () => caminhoRetanguloArredondado(ctx, x - s * 0.8, y - s * 0.4, s * 1.6, s * 1.25, s * 0.2), {
-      cor: e.ui.botao, contorno: e.paleta.contorno, espessura: 6, sombra: 'rgba(40,24,14,0.35)', deslocamento: 6
-    });
-    ctx.fillStyle = e.paleta.contorno;
-    ctx.beginPath(); ctx.arc(x, y + s * 0.1, s * 0.17, 0, Math.PI * 2); ctx.fill();
-    ctx.fillRect(x - s * 0.07, y + s * 0.1, s * 0.14, s * 0.4);
-  }
-
-  seta(ctx, e, x, y, dir, tempo, tam) {
-    const s = tam + Math.sin(tempo * 4) * tam * 0.07;
-    forma(ctx, () => {
-      ctx.beginPath();
-      ctx.moveTo(x + dir * s, y); ctx.lineTo(x - dir * s * 0.6, y - s * 0.9); ctx.lineTo(x - dir * s * 0.6, y + s * 0.9);
-      ctx.closePath();
-    }, { cor: e.ui.botao, contorno: e.paleta.contorno, espessura: 4, sombra: 'rgba(40,24,14,0.35)', deslocamento: 3 });
-  }
-
-  pontosPagina(ctx, p, e, y, r) {
-    const n = this.paginas(p).length;
-    for (let i = 0; i < n; i++) {
-      const x = W / 2 + (i - (n - 1) / 2) * r * 4.4, sel = i === this.pagina;
-      caminhoCirculo(ctx, x, y, sel ? r * 1.4 : r);
-      ctx.fillStyle = sel ? e.ui.textoDestaque : e.ui.painel; ctx.fill();
-      ctx.lineWidth = 3; ctx.strokeStyle = e.paleta.contorno; ctx.stroke();
-    }
-  }
-
-  // Quebra um texto em linhas que cabem em "largura" px.
-  quebrar(ctx, e, s, tam, largura) {
-    ctx.font = fonteCss(e, tam, false);
-    const palavras = s.split(' '), linhas = [];
-    let atual = '';
-    for (const w of palavras) {
-      const prova = atual ? atual + ' ' + w : w;
-      if (ctx.measureText(prova).width > largura && atual) { linhas.push(atual); atual = w; } else atual = prova;
-    }
-    if (atual) linhas.push(atual);
-    return linhas;
-  }
-
-  // Botão de controle (LB, RB, Y, A...) + ícone da habilidade + nome, numa linha.
-  linhaHabilidade(ctx, p, telas, x, y, rot, icone, nome) {
-    const e = telas.e, L = p.f.garagem.layout, r = L.raioIcone;
-    forma(ctx, () => caminhoCirculo(ctx, x + r, y, r), {
-      cor: p.f.controles.coresRotulos[rot] || '#8e8070', contorno: e.paleta.contorno, espessura: 3, sombra: 'rgba(40,24,14,0.3)', deslocamento: 3
-    });
-    telas.h.escrever(ctx, rot, x + r, y + 1, rot.length > 1 ? r * 0.85 : r * 1.1, 'center');
-    caminhoCirculo(ctx, x + r * 3.25, y, r);
-    ctx.fillStyle = e.ui.botaoInativo; ctx.fill();
-    ctx.lineWidth = 3; ctx.strokeStyle = e.paleta.contorno; ctx.stroke();
-    desenharIcone(ctx, icone, x + r * 3.25, y, r * 0.63, e.paleta.contorno);
-    telas.textoPainel(ctx, nome, x + r * 4.8, y + 1, L.habilidade, 'left');
-  }
-
-  // "Poder 112" numa pílula escura, alinhada pela direita em (xd, y).
-  pilulaPoder(ctx, p, telas, s, xd, y) {
-    const e = telas.e, L = p.f.garagem.layout, tam = L.poder;
-    ctx.font = fonteCss(e, tam, false);
-    const w = ctx.measureText(s).width + tam * 1.4;
-    caminhoRetanguloArredondado(ctx, xd - w, y - tam * 0.8, w, tam * 1.6, tam * 0.8);
-    ctx.fillStyle = e.ui.painelEscuro; ctx.fill();
-    ctx.lineWidth = 3; ctx.strokeStyle = e.paleta.contorno; ctx.stroke();
-    texto(ctx, e, s, xd - w / 2, y + 1, tam, { cor: e.ui.textoDestaque });
-  }
-
-  // Painel da esquerda: nome, descrição, barras e habilidades do tanque.
-  painelTanque(ctx, p, telas, f) {
-    const e = telas.e, t = p.f.textos, g = p.f.garagem, L = g.layout, P = painelEsq(L), gb = f.garagem;
-    const pad = 20, x = P.x + pad, larg = P.w - 2 * pad;
-    const linhas = this.quebrar(ctx, e, gb.descricao, L.descricao, larg);
-    const habs = ENCAIXES.filter((enc) => f.habilidades && f.habilidades[enc]);
-    const h = pad + L.nome * 1.1 + linhas.length * L.descricao * 1.3 + 14 + ATRIBUTOS.length * L.linhaBarra
-      + L.tituloHabilidades * 1.6 + 12 + habs.length * L.linhaHabilidade + pad * 0.4;
-    painel(ctx, e, P.x, P.y, P.w, h, {});
-    let y = P.y + pad + L.nome * 0.5;
-    telas.textoPainel(ctx, gb.nome, x, y, L.nome, 'left');
-    // Poder deste tanque + drone, com as melhorias compradas
-    this.pilulaPoder(ctx, p, telas, formatar(t.garagemPoder, { n: p.poder(f.id) }), P.x + P.w - pad, y);
-    y += L.nome * 0.6 + L.descricao * 0.75;
-    for (const l of linhas) { telas.textoPainel(ctx, l, x, y, L.descricao, 'left'); y += L.descricao * 1.3; }
-    y += 14 - L.descricao * 0.75 + L.linhaBarra * 0.5;
-    // barras de atributo (já com as melhorias)
-    const niv = this.niveis(p, f.id), nomes = { vida: t.garagemVida, ataque: t.garagemAtaque, velocidade: t.garagemVelocidade };
-    const xb = x + larg * 0.36, wb = larg * 0.64;
-    for (const k of ATRIBUTOS) {
-      telas.textoPainel(ctx, nomes[k], x, y, L.rotulo, 'left');
-      const v = atributoComMelhorias(f, k, niv), base = gb.atributos[k];
-      barra(ctx, e, xb, y - L.alturaBarra / 2, wb, L.alturaBarra, v / g.escalaAtributos, CORES_ATRIBUTO[k]);
-      if (v > base + 0.01) {
-        // parte ganha com melhorias: risquinho mostrando onde era a base
-        const xr = xb + wb * Math.min(1, base / g.escalaAtributos);
-        ctx.fillStyle = e.paleta.contorno; ctx.fillRect(xr - 1.5, y - L.alturaBarra / 2 + 2, 3, L.alturaBarra - 4);
+  pontosPagina(ctx, p, ui, r) {
+    const n = this.paginas(p).length, w = n * r * 4.4, u = p.f.ui, K = p.f.estilo.paleta.contorno;
+    ui.colar(ctx, ui.peca('pag|' + n + '|' + this.pagina, w, r * 4, 4, (g) => {
+      for (let i = 0; i < n; i++) {
+        const sel = i === this.pagina;
+        caminhoCirculo(g, (i + 0.5) * r * 4.4, r * 2, sel ? r * 1.5 : r);
+        g.fillStyle = sel ? u.foco.cor : '#fff3dc'; g.fill(); g.lineWidth = 5; g.strokeStyle = K; g.stroke();
       }
-      y += L.linhaBarra;
-    }
-    y += L.tituloHabilidades * 0.6 - L.linhaBarra * 0.5 + 12;
-    telas.textoPainel(ctx, t.garagemHabilidades, x, y, L.tituloHabilidades, 'left');
-    y += L.tituloHabilidades * 0.6 + L.linhaHabilidade * 0.5;
-    for (const enc of habs) {
-      const h2 = f.habilidades[enc];
-      this.linhaHabilidade(ctx, p, telas, x, y, p.f.controles.rotulos[enc], h2.icone || p.f.ajustes.hud.icones[h2.tipo], h2.nome);
-      y += L.linhaHabilidade;
-    }
+    }), W / 2 - w / 2, p.f.garagem.layout.pontosY - r * 2);
   }
 
-  // Painel da direita (página do tanque): comprar / selecionar / melhorar.
+  // Painel da esquerda: nome, Poder, barras grossas (vida, ataque, velocidade) e habilidades.
+  // Uma peça só, refeita quando algo muda (página, compra, nível).
+  painelFicha(ctx, p, telas, f, drone) {
+    const ui = telas.ui, t = p.f.textos, g = p.f.garagem, L = g.layout, P = L.painelEsquerdo, gb = f.garagem, K = p.f.estilo.paleta.contorno;
+    const habs = drone ? Object.keys(f.habilidades) : ENCAIXES.filter((e) => f.habilidades && f.habilidades[e]);
+    const niv = this.niveis(p, drone ? null : f.id), poder = p.poder(drone ? undefined : f.id);
+    const yb = 24 + L.nome * 1.1 + L.poder * 2, nb = drone ? 0 : ATRIBUTOS.length, yh = yb + nb * L.linhaBarra + 10, h = yh + habs.length * L.linhaHabilidade + 34;
+    ui.painel(ctx, P.x, P.y, P.largura, h);
+    ui.colar(ctx, ui.peca('ficha|' + f.id + '|' + poder + '|' + JSON.stringify(niv), P.largura, h, 0, (c) => {
+      const w = P.largura, pad = 28;
+      ui.escrita(c, gb.nome, pad, 26 + L.nome * 0.5, L.nome, '#fff', K, 'left');
+      // Poder deste conjunto, com as melhorias compradas
+      const s = formatar(t.garagemPoder, { n: poder }), lp = ui.largura(s, L.poder) + L.poder * 2.5, yp = 30 + L.nome * 1.1 + L.poder * 0.8;
+      caminhoRetanguloArredondado(c, pad, yp - L.poder * 0.8, lp, L.poder * 1.6, L.poder * 0.8);
+      c.fillStyle = p.f.ui.cores.laranja.face; c.fill(); c.lineWidth = 5; c.strokeStyle = K; c.stroke();
+      ui.iconeContornado(c, 'raio', pad + L.poder, yp, L.poder * 0.46, '#fff', 3);
+      ui.escrita(c, s, pad + L.poder * 1.75, yp + 2, L.poder, '#fff', K, 'left');
+      if (!drone) ATRIBUTOS.forEach((k, i) => {
+        const y = yb + (i + 0.5) * L.linhaBarra, v = atributoComMelhorias(f, k, niv), base = gb.atributos[k];
+        ui.iconeContornado(c, ICONE_ATRIBUTO[k], pad + 24, y, 21, CORES_ATRIBUTO[k], 4);
+        ui.barra(c, pad + 64, y - L.alturaBarra / 2, w - pad * 2 - 64, L.alturaBarra, v / g.escalaAtributos, CORES_ATRIBUTO[k], v > base + 0.01 ? base / g.escalaAtributos : undefined);
+      });
+      habs.forEach((nome, i) => {
+        const y = yh + (i + 0.5) * L.linhaHabilidade, h2 = f.habilidades[nome], r = L.raioIcone, b = p.f.controles.rotulos[nome];
+        ui.pintarBotaoControle(c, b, pad + r * 1.35, y, r);
+        caminhoCirculo(c, pad + r * 4, y, r); c.fillStyle = '#f0dcb4'; c.fill(); c.lineWidth = 4; c.strokeStyle = K; c.stroke();
+        desenharIcone(c, h2.icone || p.f.ajustes.hud.icones[drone ? nome : h2.tipo], pad + r * 4, y, r * 0.62, K);
+        ui.escrita(c, h2.nome, pad + r * 5.5, y + 2, L.habilidade, K, null, 'left');
+      });
+    }), P.x, P.y);
+  }
+
+  // Direita (página do tanque): botões "Usar" e "Melhorar", ou preço e "Comprar".
   painelAcoes(ctx, p, telas, f, id) {
-    const e = telas.e, t = p.f.textos, L = p.f.garagem.layout, P = painelDir(L), gb = f.garagem;
-    const possui = this.possui(p, id), sel = p.progresso ? p.progresso.tanqueSelecionado === id : id === p.f.partida.tanque;
-    const bts = this.botoes(p), cx = P.x + P.w / 2, wb = P.w - 60;
-    const yStatus = P.y + 20 + L.status * 0.6, y1 = yStatus + L.status * 0.6 + 18 + L.alturaBotao / 2;
-    if (possui) {
-      painel(ctx, e, P.x, P.y, P.w, y1 - P.y + (bts.length - 1) * L.linhaBotao + L.alturaBotao / 2 + 26, {});
-      telas.textoPainel(ctx, sel ? t.garagemEmUso : t.garagemPossuido, cx, yStatus, L.status, 'center', sel ? '#3f7a1f' : null);
-      const nomes = { selecionar: sel ? t.garagemSelecionado : t.garagemSelecionar, melhorar: t.garagemMelhorar };
+    const ui = telas.ui, t = p.f.textos, L = p.f.garagem.layout, P = L.painelDireito, b = t.botoes, cx = P.x + P.largura / 2, wb = P.largura;
+    if (this.possui(p, id)) {
+      const sel = p.progresso ? p.progresso.tanqueSelecionado === id : id === p.f.partida.tanque, bts = this.botoes(p);
       for (let i = 0; i < bts.length; i++) {
-        botao(ctx, e, nomes[bts[i]], cx, y1 + i * L.linhaBotao, wb, L.alturaBotao, {
-          foco: this.modo === 'pagina' && i === this.foco, tempo: p.tempo,
-          cor: bts[i] === 'selecionar' && sel ? e.ui.sucesso : null
+        const usar = bts[i] === 'selecionar';
+        ui.botao(ctx, 'gar-' + bts[i], cx, P.y + L.alturaBotao / 2 + i * L.linhaBotao, wb, L.alturaBotao, {
+          texto: usar ? (sel ? b.emUso : b.selecionar) : b.melhorar, icone: usar ? (sel ? 'certo' : 'controle') : 'mais',
+          cor: usar ? (sel ? 'cinza' : 'verde') : 'laranja', foco: this.modo === 'pagina' && i === this.foco, tam: 48
         });
       }
-    } else {
-      const falta = gb.preco - this.saldo(p);
-      const yPreco = yStatus + L.status * 1.5, yBotao = yPreco + L.precoMelhoria * 0.8 + 18 + L.alturaBotao / 2;
-      const yFalta = yBotao + L.alturaBotao / 2 + 18 + L.status * 0.6;
-      painel(ctx, e, P.x, P.y, P.w, (falta > 0 ? yFalta + L.status * 0.6 : yBotao + L.alturaBotao / 2) + 22 - P.y, {});
-      telas.textoPainel(ctx, t.garagemBloqueado, cx, yStatus, L.status, 'center', '#93331f');
-      telas.textoPainel(ctx, t.garagemPreco, cx - 10, yPreco, L.status, 'right');
-      telas.saldo(ctx, gb.preco, cx, yPreco, L.precoMelhoria * 1.3, 'left');
-      botao(ctx, e, falta > 0 ? t.garagemSemDiamantes : t.garagemComprar, cx, yBotao, wb, L.alturaBotao, {
-        foco: this.modo !== 'melhorias', tempo: p.tempo, ativo: falta <= 0
-      });
-      if (falta > 0) {
-        telas.textoPainel(ctx, t.garagemFaltam, cx - 10, yFalta, L.status, 'right', '#93331f');
-        telas.saldo(ctx, falta, cx, yFalta, L.status * 1.15, 'left');
-      }
+      return;
+    }
+    const preco = f.garagem.preco, falta = preco - this.saldo(p);
+    ui.painel(ctx, P.x, P.y, P.largura, falta > 0 ? 372 : 300);
+    this.preco(ctx, ui, preco, cx, P.y + 74, 64);
+    ui.botao(ctx, 'gar-comprar', cx, P.y + 202, wb - 56, L.alturaBotao, { texto: b.comprar, icone: 'carrinho', cor: 'azul', ativo: falta <= 0, foco: this.modo !== 'melhorias', tam: 46 });
+    if (falta > 0) {
+      const w1 = ui.largura(b.faltam, 32), w2 = ui.largura(String(falta), 38), x0 = cx - (w1 + 64 + w2) / 2;
+      ui.texto(ctx, b.faltam, x0, P.y + 314, 32, { alinhar: 'left', cor: '#ff9d7a' });
+      ui.diamante(ctx, x0 + w1 + 34, P.y + 312, 36);
+      ui.texto(ctx, falta, x0 + w1 + 62, P.y + 314, 38, { alinhar: 'left', cor: p.f.estilo.ui.diamante.claro });
     }
   }
 
-  // Lista de melhorias (tanque em "Melhorar" ou página do drone), no painel da direita.
+  // Diamante + número, centrado em x.
+  preco(ctx, ui, n, x, y, tam) {
+    const w = ui.largura(String(n), tam);
+    ui.diamante(ctx, x - w / 2 - tam * 0.12, y - 2, tam);
+    ui.texto(ctx, n, x - w / 2 + tam * 0.62, y, tam, { alinhar: 'left', cor: ui.e.ui.diamante.claro });
+  }
+
+  // Lista de melhorias: ícone, nome, gomos de nível e preço. Embaixo, o efeito da escolhida.
   listaMelhorias(ctx, p, telas, ficha, id) {
-    const e = telas.e, t = p.f.textos, L = p.f.garagem.layout, P = painelDir(L), linhas = this.linhas(p);
-    const mel = ficha.garagem.melhorias, niv = this.niveis(p, id), alt = L.linhaMelhoria;
-    const temVoltar = linhas[linhas.length - 1] === 'voltar';
-    const n = temVoltar ? linhas.length - 1 : linhas.length;
-    const topo = L.tituloMelhorias * 2.2;
-    const h = topo + n * alt + (temVoltar ? L.alturaBotao + 30 : 6);
-    painel(ctx, e, P.x, P.y, P.w, h, {});
-    telas.textoPainel(ctx, t.garagemMelhorias, P.x + P.w / 2, P.y + topo * 0.5, L.tituloMelhorias, 'center');
-    const saldo = this.saldo(p), r = alt * 0.3;
+    const ui = telas.ui, t = p.f.textos, L = p.f.garagem.layout, P = L.painelDireito, K = p.f.estilo.paleta.contorno, linhas = this.linhas(p);
+    const mel = ficha.garagem.melhorias, niv = this.niveis(p, id), alt = L.linhaMelhoria, n = linhas.length, saldo = this.saldo(p), w = P.largura - 36, hl = alt - 12;
+    ui.painel(ctx, P.x, P.y, P.largura, 62 + n * alt + 74);
+    ui.faixa(ctx, t.garagemMelhorias, P.x + P.largura / 2, P.y + 4, 36, 'laranja', 'mais');
     for (let i = 0; i < n; i++) {
-      const mid = linhas[i], m = mel[mid], nivel = niv[mid] || 0, max = m.niveis.length;
-      const y = P.y + topo + i * alt, foco = i === this.focoLista;
-      const x0 = P.x + 12, w = P.w - 24, hl = alt - 6;
+      const m = mel[linhas[i]], nivel = niv[linhas[i]] || 0, max = m.niveis.length, cheio = nivel >= max, foco = i === this.focoLista && this.modo !== 'confirmar';
+      const custo = cheio ? 0 : this.custo(p, m, nivel), pode = custo <= saldo, x = P.x + 18;
+      let y = P.y + 54 + i * alt;
       if (foco) {
-        caminhoRetanguloArredondado(ctx, x0 - 4, y - 4, w + 8, hl + 8, 20);
-        ctx.fillStyle = e.ui.foco; ctx.fill();
+        const t0 = ui.tempoFoco('mel-' + i), pu = p.f.ui.foco.pulinho;
+        if (t0 < pu.duracao) y -= Math.sin(t0 / pu.duracao * Math.PI) * 7;
+        ui.anelFoco(ctx, x, y, w, hl, 24);
       }
-      forma(ctx, () => caminhoRetanguloArredondado(ctx, x0, y, w, hl, 16), {
-        cor: foco ? e.ui.botaoClaro : '#f7e6c4', contorno: e.paleta.contorno, espessura: 3
-      });
-      // ícone
-      const xi = x0 + r + 10, yi = y + hl / 2, xt = xi + r + 12;
-      caminhoCirculo(ctx, xi, yi, r);
-      ctx.fillStyle = e.ui.painel; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = e.paleta.contorno; ctx.stroke();
-      desenharIcone(ctx, m.icone, xi, yi, r * 0.62, e.paleta.contorno);
-      const yNome = y + hl * 0.27, yNiv = y + hl * 0.55, yEf = y + hl * 0.8;
-      telas.textoPainel(ctx, m.nome, xt, yNome, L.nomeMelhoria, 'left');
-      // marcadores de nível (embaixo do nome)
-      const mw = L.efeitoMelhoria * 1.15, mh = L.efeitoMelhoria * 0.8;
-      for (let k = 0; k < max; k++) {
-        const mx = xt + k * (mw + 6);
-        caminhoRetanguloArredondado(ctx, mx, yNiv - mh / 2, mw, mh, 4);
-        ctx.fillStyle = k < nivel ? '#6fd24a' : '#d9cbb3'; ctx.fill();
-        ctx.lineWidth = 2; ctx.strokeStyle = e.paleta.contorno; ctx.stroke();
-      }
-      // efeito do próximo nível e preço
-      if (nivel >= max) {
-        telas.textoPainel(ctx, t.garagemNivelMaximo, x0 + w - 14, yNome, L.efeitoMelhoria, 'right', '#3f7a1f');
-        telas.textoPainel(ctx, formatar(m.texto, { n: percentualMelhoria(m, nivel) }), xt, yEf, L.efeitoMelhoria, 'left');
-      } else {
-        const custo = this.custo(p, m, nivel);
-        telas.saldo(ctx, custo, x0 + w - 14, yNome, L.precoMelhoria, 'right');
-        if (custo > saldo) {
-          // sem diamantes: preço riscado em vermelho
-          ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.moveTo(x0 + w - 14 - L.precoMelhoria * 3.6, yNome + 2); ctx.lineTo(x0 + w - 10, yNome - 2); ctx.stroke();
+      ui.colar(ctx, ui.peca('mel|' + ficha.id + '|' + linhas[i] + '|' + nivel + '|' + foco + '|' + pode, w, hl, 5, (g) => {
+        caminhoRetanguloArredondado(g, 0, 0, w, hl, 24); g.fillStyle = foco ? '#ffedc0' : '#f3e3c3'; g.fill(); g.lineWidth = 5; g.strokeStyle = K; g.stroke();
+        const r = hl * 0.32; caminhoCirculo(g, r + 14, hl / 2, r); g.fillStyle = p.f.ui.cores.laranja.face; g.fill(); g.stroke();
+        ui.iconeContornado(g, m.icone, r + 14, hl / 2, r * 0.58, '#fff', 3);
+        const xt = r * 2 + 30;
+        ui.escrita(g, m.nome, xt, hl * 0.32, L.nomeMelhoria, K, null, 'left');
+        for (let k = 0; k < max; k++) { caminhoRetanguloArredondado(g, xt + k * 34, hl * 0.6, 28, 18, 7); g.fillStyle = k < nivel ? '#6fd24a' : '#cbb994'; g.fill(); g.lineWidth = 3.5; g.stroke(); }
+        if (cheio) ui.escrita(g, t.garagemMaximo, w - 22, hl * 0.5, L.precoMelhoria, '#8be04f', K, 'right');
+        else {
+          const cs = String(custo), lc = ui.largura(cs, L.precoMelhoria);
+          ui.escrita(g, cs, w - 18, hl * 0.5 + 2, L.precoMelhoria, pode ? ui.e.ui.diamante.claro : '#ff9d7a', K, 'right');
+          diamante(g, p.f.estilo, w - 18 - lc - L.precoMelhoria * 0.66, hl * 0.5, L.precoMelhoria * 0.9);
         }
-        telas.textoPainel(ctx, formatar(t.garagemProximo, { efeito: formatar(m.texto, { n: percentualMelhoria(m, nivel + 1) }) }),
-          xt, yEf, L.efeitoMelhoria, 'left');
-      }
+      }), x, y);
     }
-    if (temVoltar) {
-      botao(ctx, e, t.voltar, P.x + P.w / 2, P.y + topo + n * alt + 12 + L.alturaBotao / 2, P.w - 90, L.alturaBotao * 0.85,
-        { foco: this.focoLista === n, tempo: p.tempo });
-    }
-  }
-
-  // Página do drone: descrição + habilidades (esquerda) e melhorias (direita).
-  painelDrone(ctx, p, telas) {
-    const e = telas.e, fd = this.fichaDrone(p), L = p.f.garagem.layout, P = painelEsq(L), gb = fd.garagem;
-    const pad = 20, x = P.x + pad;
-    const linhas = this.quebrar(ctx, e, gb.descricao, L.descricao, P.w - 2 * pad);
-    const nomes = Object.keys(fd.habilidades);
-    painel(ctx, e, P.x, P.y, P.w, pad * 2.2 + L.nome * 1.1 + linhas.length * L.descricao * 1.3 + L.poder * 2
-      + nomes.length * L.linhaHabilidade, {});
-    let y = P.y + pad + L.nome * 0.5;
-    telas.textoPainel(ctx, gb.nome, x, y, L.nome, 'left');
-    y += L.nome * 0.6 + L.descricao * 0.75;
-    for (const l of linhas) { telas.textoPainel(ctx, l, x, y, L.descricao, 'left'); y += L.descricao * 1.3; }
-    // Poder do conjunto com o tanque em uso (as melhorias do drone valem para todos)
-    const emUso = p.tanqueEscolhido(), nomeUso = p.f.veiculos[emUso].garagem.nome;
-    y += L.poder * 0.7 - L.descricao * 0.3;
-    this.pilulaPoder(ctx, p, telas, formatar(p.f.textos.garagemPoderConjunto, { tanque: nomeUso, n: p.poder(emUso) }), P.x + P.w - pad, y);
-    y += L.poder * 1.3;
-    y += L.linhaHabilidade * 0.5 - L.descricao * 0.5;
-    for (const nome of nomes) {
-      const h2 = fd.habilidades[nome];
-      this.linhaHabilidade(ctx, p, telas, x, y, p.f.controles.rotulos[nome] || '?', h2.icone || p.f.ajustes.hud.icones[nome], h2.nome);
-      y += L.linhaHabilidade;
-    }
-    this.listaMelhorias(ctx, p, telas, fd, null);
+    const m = mel[linhas[Math.min(this.focoLista, n - 1)]], nivel = niv[linhas[Math.min(this.focoLista, n - 1)]] || 0;
+    const ef = nivel >= m.niveis.length ? t.garagemNivelMaximo : formatar(m.texto, { n: percentualMelhoria(m, nivel + 1) });
+    ui.texto(ctx, ef, P.x + P.largura / 2, P.y + 54 + n * alt + 26, L.efeitoMelhoria, { cor: K, contorno: null });
   }
 
   confirmar(ctx, p, telas) {
-    const e = telas.e, t = p.f.textos, f = p.f.veiculos[this.idPagina(p)];
-    telas.veu(ctx, 0.5);
-    painel(ctx, e, W / 2 - 360, 390, 720, 290, { sombra: '#c98f2a' });
-    telas.textoPainel(ctx, formatar(t.garagemConfirmarCompra, { nome: f.garagem.nome }), W / 2, 450, 40, 'center');
-    telas.textoPainel(ctx, t.garagemPreco, W / 2 - 16, 514, 30, 'right');
-    telas.saldo(ctx, f.garagem.preco, W / 2, 514, 40, 'left');
-    botao(ctx, e, t.cancelar, W / 2 - 160, 605, 280, 72, { foco: !this.confirmarSim, tempo: p.tempo });
-    botao(ctx, e, t.garagemComprar, W / 2 + 160, 605, 280, 72, { foco: this.confirmarSim, tempo: p.tempo, cor: this.confirmarSim ? '#9bd65e' : '#86c24c' });
+    const ui = telas.ui, t = p.f.textos, b = t.botoes, f = p.f.veiculos[this.idPagina(p)], x = W / 2 - 470;
+    telas.veu(ctx, 0.75);
+    ui.painel(ctx, x, 330, 940, 420);
+    ui.faixa(ctx, formatar(t.garagemConfirmarCompra, { nome: f.garagem.nome }), W / 2, 332, 56, 'azul');
+    this.preco(ctx, ui, f.garagem.preco, W / 2, 478, 84);
+    ui.botao(ctx, 'gar-nao', W / 2 - 222, 634, 410, 128, { texto: b.cancelar, icone: 'voltar', cor: 'cinza', foco: !this.confirmarSim, tam: 44 });
+    ui.botao(ctx, 'gar-sim', W / 2 + 222, 634, 410, 128, { texto: b.comprar, icone: 'carrinho', cor: 'azul', foco: this.confirmarSim, tam: 44 });
   }
 }
