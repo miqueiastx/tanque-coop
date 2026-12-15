@@ -46,6 +46,20 @@ function preencher(ctx, cor, veu, x, y, w, h) {
   ctx.globalAlpha = 1;
 }
 
+// Primeira linha (no tamanho final) a partir da qual a imagem não tem nenhuma transparência.
+// Lida numa cópia pequena: ler os pixels da camada final a tiraria da placa de vídeo.
+function linhaOpaca(img, info, alturaFinal) {
+  const w = 256, h = 128, c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  try {
+    g.drawImage(img, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data;
+    for (let y = h - 1; y >= 0; y--) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] < 255) return Math.min(alturaFinal, Math.ceil((y + 3) / h * alturaFinal));
+    return 0;
+  } catch (e) { return alturaFinal; }   // sem acesso aos pixels: considera transparente
+}
+
 export class Cenario {
   // opcoes: { cenarios (data/cenarios), estilo (data/estilo.js), ppm (pixels por metro) }
   constructor(mapa, terreno, tela, opcoes) {
@@ -132,6 +146,7 @@ export class Cenario {
         // Atrás: pé no ponto mais baixo (o lado mais alto some atrás do morro).
         o.y = yMin - afundar;
       }
+      o.chave = o.objeto + '|' + o.esc.toFixed(3) + '|' + (o.espelhar ? 1 : 0);
       o.esq = o.x - peX * w;
       o.dir = o.x + (1 - peX) * w;
     }
@@ -140,7 +155,7 @@ export class Cenario {
   }
 
   imagemObjeto(o) {
-    const chave = o.objeto + '|' + o.esc.toFixed(3) + '|' + (o.espelhar ? 1 : 0);
+    const chave = o.chave;
     let c = this.imagensObjetos.get(chave);
     if (c) return c;
     const im = imagem(o.info.arquivo);
@@ -179,16 +194,20 @@ export class Cenario {
     for (let i = 0; i < this.objetos.length; i++) {
       const o = this.objetos[i];
       if (o.camada !== camada || o.dir < camera.x - ml || o.esq > camera.x + ml) continue;
-      const chave = o.objeto + '|' + o.esc.toFixed(3) + '|' + (o.espelhar ? 1 : 0);
-      if (!this.imagensObjetos.has(chave)) { this.imagemObjeto(o); break; }
+      if (!this.imagensObjetos.has(o.chave)) { this.imagemObjeto(o); break; }
     }
   }
 
   // ------------------------------------------------------------------ fundo
-  desenharFundo(ctx, camera) {
+  // ceu/meio = false: modo laboratório (primeira camada e as outras desligadas). O que
+  // ficar sem pintura é limpo com uma cor lisa, para não sobrar o quadro anterior.
+  desenharFundo(ctx, camera, ceu = true, meio = true, terreno = true) {
     const tela = this.tela;
-    if (this.camadas.length) { this.desenharCamadas(ctx, camera); return; }
+    this.terrenoVisivel = terreno;
+    if (!ceu) { tela.modoTela(); ctx.fillStyle = '#30343a'; ctx.fillRect(0, 0, tela.W, tela.H); }
+    if (this.camadas.length) { this.desenharCamadas(ctx, camera, ceu, meio); return; }
     tela.modoTela();
+    if (!ceu) return;
     ctx.fillStyle = this.gradCeu;
     ctx.fillRect(0, 0, tela.W, tela.H);
     const sol = this.mapa.sol;
@@ -219,22 +238,43 @@ export class Cenario {
     ctx.fill();
   }
 
+  // Linha da tela (px internos) abaixo da qual só há terra, em toda a largura visível.
+  linhaDoChao(camera) {
+    const t = this.terreno, a = t.amostras;
+    const i0 = Math.max(0, Math.floor((camera.x - camera.meiaLargura) / t.passo) - 1);
+    const i1 = Math.min(a.length - 1, Math.ceil((camera.x + camera.meiaLargura) / t.passo) + 1);
+    let m = Infinity;
+    for (let i = i0; i <= i1; i++) if (a[i] < m) m = a[i];
+    return m === Infinity ? this.tela.H * this.tela.escala : Math.ceil(camera.telaY(m - 0.1) * this.tela.escala) + 1;
+  }
+
   // Camadas de imagem repetidas na horizontal, cada uma com sua velocidade.
-  desenharCamadas(ctx, camera) {
+  desenharCamadas(ctx, camera, ceu = true, meio = true) {
     const tela = this.tela, k = tela.escala, W = tela.W * k, H = tela.H * k;
     const pais = this.mapa.paisagem;
+    // Sobreposição: cada camada só é pintada até onde a da frente já cobre tudo (o chão,
+    // ou a parte sem transparência da camada seguinte). Mesma imagem, bem menos pixels.
+    const n = this.camadas.length, ate = this.limites || (this.limites = new Float64Array(n + 1));
+    ate[n] = this.terrenoVisivel ? this.linhaDoChao(camera) : H;
+    for (let i = n - 1; i >= 0; i--) {
+      const c = this.camadas[i], y = Math.round((c.cf.topo + camera.y * camera.ppm * c.cf.paralaxeAltura + camera.dy) * k);
+      ate[i] = ate[i + 1];
+      if (c.tela && (i > 0 && meio) && c.cf.preencherAbaixo) ate[i] = Math.min(ate[i], y + c.opaca);
+    }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     let primeira = true;
-    for (const c of this.camadas) {
-      const cf = c.cf;
+    for (let i = 0; i < this.camadas.length; i++) {
+      const c = this.camadas[i], cf = c.cf;
+      if (i === 0 ? !ceu : !meio) { primeira = false; continue; }
       if (!c.tela) {
         const im = imagem(c.info.arquivo);
         if (im.pronta) {
+          c.opaca = linhaOpaca(im.img, c.info, Math.ceil(c.info.altura * cf.escala * k));
           c.tela = preRenderizar(c.info.largura * cf.escala * k, c.info.altura * cf.escala * k, (g, w, h) => {
             g.imageSmoothingQuality = 'high';
             g.drawImage(im.img, 0, 0, w, h);
             aplicarVeu(g, cf.veu, w, h);
-          });
+          }, c.opaca === 0);
         }
       }
       const y = Math.round((cf.topo + camera.y * camera.ppm * cf.paralaxeAltura + camera.dy) * k);
@@ -255,9 +295,14 @@ export class Cenario {
       let x = -((camera.x * camera.ppm * cf.paralaxe + camera.dx) * k) % w;
       if (x > 0) x -= w;
       x = Math.round(x);
-      for (; x < W; x += w) ctx.drawImage(c.tela, x, y);
-      if (cf.preencherAbaixo && y + h < H) {
-        preencher(ctx, cf.preencherAbaixo, cf.veu, 0, y + h - 1, W, H - (y + h) + 1);
+      // faixa visível da imagem (linhas da origem): de "corta" até "fim"
+      const lim = Math.min(H, Math.ceil(ate[i + 1])), corta = y < 0 ? -y : 0, alt = Math.min(h, lim - y) - corta;
+      if (alt > 0) for (; x < W; x += w) {
+        const cx = x < 0 ? -x : 0, lw = Math.min(w, W - x) - cx;
+        ctx.drawImage(c.tela, cx, corta, lw, alt, x + cx, y + corta, lw, alt);
+      }
+      if (cf.preencherAbaixo && y + h < lim) {
+        preencher(ctx, cf.preencherAbaixo, cf.veu, 0, y + h - 1, W, lim - (y + h) + 1);
       }
     }
   }
@@ -271,7 +316,8 @@ export class Cenario {
     const W = this.tela.W, H = this.tela.H;
     ctx.fillStyle = c.cor;
     const desl = camera.x * camera.ppm * 0.6;
-    ctx.beginPath();          // todos os flocos num caminho só: uma chamada de desenho
+    // um retângulo por floco: a placa de vídeo junta todos num lote (um caminho único com
+    // todos custa quase 3x mais, porque ela precisa suavizar a forma inteira)
     for (let i = 0; i < this.flocos.length; i++) {
       const f = this.flocos[i];
       let x, y;
@@ -285,42 +331,34 @@ export class Cenario {
       x = ((x % W) + W) % W;
       y = ((y % H) + H) % H;
       const t = c.tamanho * f.k;
-      ctx.rect(x - t / 2, y - t / 2, t, t);
+      ctx.fillRect(x - t / 2, y - t / 2, t, t);
     }
-    ctx.fill();
   }
 
   // ------------------------------------------------------------------ chão
   // Chamado em coordenadas de mundo; termina em coordenadas de mundo.
   desenharChao(ctx, camera) {
-    const t = this.terreno, a = t.amostras, ch = this.chao;
+    const ch = this.chao;
     const x0 = camera.x - camera.meiaLargura - 2;
     const x1 = camera.x + camera.meiaLargura + 2;
-    const fundo = camera.y - camera.meiaAltura - 5;
-    const i0 = Math.max(0, Math.floor(x0 / t.passo));
-    const i1 = Math.min(a.length - 1, Math.ceil(x1 / t.passo));
 
-    // 1) Terra funda: polígono simples por quadro (fica embaixo dos blocos).
-    ctx.beginPath();
-    ctx.moveTo(i0 * t.passo, fundo);
-    for (let i = i0; i <= i1; i++) ctx.lineTo(i * t.passo, a[i] - 0.5);
-    ctx.lineTo(i1 * t.passo, fundo);
-    ctx.closePath();
-    ctx.fillStyle = ch.camadas[ch.camadas.length - 1].cor;
-    ctx.fill();
-    if (x0 < 0) ctx.fillRect(x0, fundo, -x0, a[0] - 0.5 - fundo);
-    const fim = (a.length - 1) * t.passo;
-    if (x1 > fim) ctx.fillRect(fim, fundo, x1 - fim, a[a.length - 1] - 0.5 - fundo);
-
-    // 2) Faixa de grama + camadas de terra: blocos pré-renderizados.
+    // 1) Faixa de grama + camadas de terra: blocos pré-renderizados; embaixo de cada um, um
+    // retângulo liso com a cor da última camada (o bloco termina todo nessa cor).
     const k = this.tela.escala;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     const b0 = Math.floor(x0 / LARGURA_BLOCO), b1 = Math.floor(x1 / LARGURA_BLOCO);
     const z = camera.ppm / this.ppm;   // zoom atual em relação ao pré-renderizado
+    const W = this.tela.W * k, H = this.tela.H * k;
+    ctx.fillStyle = ch.camadas[ch.camadas.length - 1].cor;
     for (let b = b0; b <= b1; b++) {
       const bl = this.bloco(b), sx = camera.telaX(b * LARGURA_BLOCO) * k, sy = camera.telaY(bl.topo) * k;
-      if (Math.abs(z - 1) < 0.002) ctx.drawImage(bl.canvas, Math.round(sx), Math.round(sy));
-      else ctx.drawImage(bl.canvas, sx, sy, bl.canvas.width * z + 1, bl.canvas.height * z);   // +1 px: sem fresta entre blocos
+      const solto = Math.abs(z - 1) >= 0.002, bw = bl.canvas.width, bh = bl.canvas.height;
+      const dx = solto ? sx : Math.round(sx), dy = solto ? sy : Math.round(sy);
+      const dw = solto ? bw * z + 1 : bw, dh = solto ? bh * z : bh;   // +1 px: sem fresta entre blocos
+      if (dx >= W || dx + dw <= 0) continue;
+      const y1 = Math.floor(dy + dh) - 2, xa = Math.max(0, Math.floor(dx)), xb = Math.min(W, Math.ceil(dx + dw));
+      if (y1 < H) ctx.fillRect(xa, y1, xb - xa, H - y1);
+      ctx.drawImage(bl.canvas, dx, dy, dw, dh);
     }
     // Prepara com antecedência (um bloco por quadro, o mais perto primeiro) todo o
     // chão que caberia na visão mais aberta da câmera (luta de chefe com zoom mínimo).
