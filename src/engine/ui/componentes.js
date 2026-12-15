@@ -12,6 +12,8 @@ import { desenharIconeUi, desenharBotaoControle, larguraBotaoControle, desenharC
 import { criarLogo } from './logo.js';
 
 const PI = Math.PI;
+// Interrompe um desenho adiantado quando acaba o tempo reservado para ele (ver adiantar).
+const PARADA = { parada: true };
 
 export class Interface {
   // icone(ctx, nome, x, y, s, cor): ícones do próprio jogo (os que não estão em ui/icones.js)
@@ -54,7 +56,25 @@ export class Interface {
     if (this.pixels > this.u.memoria * 1e6) {
       for (const [ch, v] of this.pecas) if (v.q < this.quadroN - 2) { this.pecas.delete(ch); this.pixels -= v.c.width * v.c.height; }
     }
+    if (this.limite) { this.assentar(c); if (performance.now() > this.limite) throw PARADA; }
     return p;
+  }
+
+  // O navegador só pinta um canvas de verdade quando ele aparece na tela pela primeira vez. Aqui
+  // ele aparece num pontinho (que o fundo cobre em seguida), para o engasgo não ficar para depois.
+  assentar(c) { if (this.ctxTela) this.ctxTela.drawImage(c, 0, 0, 2, 2); }
+
+  // Pinta ADIANTADO as peças que fn(ctx) usaria, gastando até "ms" neste quadro. Devolve true
+  // quando já está tudo pronto (chame de novo no próximo quadro enquanto der false).
+  adiantar(ms, fn) {
+    const id = this.idFoco, t = this.tFoco, ctx = this.ctxVazio || (this.ctxVazio = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d'));
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.save();
+    this.limite = performance.now() + ms;
+    let pronto = true;
+    try { fn(ctx); } catch (e) { if (e !== PARADA) throw e; pronto = false; }
+    this.limite = 0; ctx.restore();
+    this.idFoco = id; this.tFoco = t;
+    return pronto;
   }
 
   // Copia a peça com o canto em (x, y); esc aumenta em volta do centro.

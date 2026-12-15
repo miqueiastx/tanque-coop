@@ -71,7 +71,7 @@ export class Partida {
     this.avisos = new AvisosSolo(lim.avisos);
     this.hud = new Hud(fichas.textos, fichas.controles, fichas.ajustes.hud, fichas.estilo, fichas);
     this.guia = new Guia(fichas);          // balões da Aurora (data/ui.js, aurora)
-    this.hud.escalaTexto = tela.escala;
+    this.hud.mudarEscala(tela.escala);
     this.pintar = tudoLigado();   // grupos de pintura (o modo laboratório desliga um a um)
     this.hud.topoCada = gr.hudTopoCada || 1;
     this.hud.passosPulso = gr.hudPulso || 12;
@@ -411,10 +411,17 @@ export class Partida {
     this.atualizarSom();
   }
 
-  // Tela de entrada (lobby). Os jogadores atribuídos continuam nas vagas.
-  irParaEntrada() {
+  // Saindo de uma partida para os menus: conta o abandono e refaz o mundo. Andando só entre
+  // menus não há o que refazer (e a tela abre na hora).
+  limparPartida() {
+    if (this.estado === 'titulo' || this.estado === 'inicio' || ESTADOS_MENU.includes(this.estado)) return;
     this.abandonar();
     this.montar();
+  }
+
+  // Tela de entrada (lobby). Os jogadores atribuídos continuam nas vagas.
+  irParaEntrada() {
+    this.limparPartida();
     this.estado = 'inicio';
     this.sons.interface('menuVoltar');
   }
@@ -422,9 +429,8 @@ export class Partida {
   // Menu principal (depois da tela de entrada, do menu de pausa ou do resultado).
   // calado = quem chamou já tocou o som do botão.
   irParaMenu(calado) {
-    this.abandonar();
-    if (this.menus.reabrirNoMenu && this.reabrir) { this.reabrir(); return; }   // qualidade trocada durante a pausa
-    this.montar();
+    if (this.menus.reabrirNoMenu && this.reabrir) { this.abandonar(); this.reabrir(); return; }   // qualidade trocada durante a pausa
+    this.limparPartida();
     this.estado = 'menu';
     this.menus.abrir();
     if (!calado) this.sons.interface('menuConfirmar');

@@ -142,6 +142,9 @@ export default {
     botoes: { y: 866, w: 360, h: 118, espaco: 34 }
   },
 
+  // Durante o título e a ativação, as peças das outras telas são pintadas adiantado:
+  // milissegundos por quadro reservados para isso.
+  adiantar: 5,
   // Memória das peças prontas (milhões de pixels) antes de descartar as mais antigas.
   memoria: 22
 };

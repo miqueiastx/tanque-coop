@@ -73,14 +73,43 @@ export class Telas extends TelaMapa {
 
   // Adianta o trabalho pesado (fundos, mapa, logotipos) enquanto o título está na tela:
   // uma coisa por quadro, para as telas abrirem sem engasgo.
-  aquecer(p) {
+  aquecer(ctx, p) {
     if (this.aquecido) return;
-    if (this.ui.quadroN % 3) return;
-    for (const nome in this.u.fundos) if (!this.fundos.has(nome) && this.fonteFundo(this.u.fundos[nome]).pronta) { this.prepararFundoNome(nome); return; }
+    this.ui.ctxTela = ctx;
+    for (const nome in this.u.fundos) if (!this.fundos.has(nome) && this.fonteFundo(this.u.fundos[nome]).pronta) { this.ui.assentar(this.prepararFundoNome(nome)); return; }
     if (this.fundos.size < Object.keys(this.u.fundos).length) return;
-    if (!this.mapaPronto && !this.ilustracaoMapa(p)) return;
+    if (!this.caminhoPronto) { const m = this.mapaComCaminho(p); if (m) this.ui.assentar(m); return; }
     if (!this.ui.logos.has(this.u.menu.logo.largura)) { this.ui.logo(this.ui.medidor, 0, 0, this.u.menu.logo.largura, 9); return; }
-    this.aquecido = true;
+    // agora as peças de cada tela (botões, painéis, veículos, textos), uma tela por vez
+    const lista = this.listaAquecer || (this.listaAquecer = this.telasParaAquecer(p));
+    if (!lista.length) { this.aquecido = true; return; }
+    if (this.ui.adiantar(this.u.adiantar, lista[0])) lista.shift();
+  }
+
+  // Cada item desenha uma tela "de mentira" (numa tela vazia) só para deixar as peças prontas.
+  telasParaAquecer(p) {
+    const G = p.menus.garagem, l = [];
+    const falso = (vagas, menus = {}, extra = {}) => Object.assign(Object.create(p), {
+      entrada: Object.assign(Object.create(p.entrada), { vaga: (j) => vagas[j] }), menus: Object.assign(Object.create(p.menus), menus)
+    }, extra);
+    l.push((c) => this.telaEntrada(c, falso([0, null])), (c) => this.telaEntrada(c, falso([0, 1])), (c) => this.menuPrincipal(c, falso([0, null]), 9), (c) => this.menuPrincipal(c, falso([0, 1]), 9));
+    p.f.ordemFases.forEach((id, fase) => l.push((c) => { const r = this.rolagem; this.mapaFases(c, falso([0, 1], { fase })); this.rolagem = r; }));
+    for (const tela in this.u.aurora.posicoes) l.push((c) => {
+      if (p.progresso && !p.progresso.dicaVista('guia-' + tela)) Object.assign(Object.create(p.guia), { atual: { tela, frase: this.t.guia[tela], t: 2, fim: 0 } }).desenhar(c, this.ui);
+    });
+    const paginas = G.paginas(p);
+    paginas.forEach((id, pagina) => {
+      for (const modo of ['pagina', 'melhorias']) if (modo === 'pagina' || (id !== 'drone' && G.possui(p, id))) {
+        l.push((c) => { const g = Object.assign(Object.create(G), { pagina, modo, saldoMostrado: G.saldo(p), saldoT: 1 }); g.desenhar(c, falso([0, 1], { garagem: g }), this); });
+      }
+    });
+    for (let aba = 0; aba < ABAS_OPCOES.length; aba++) l.push((c) => this.opcoes(c, falso([0, 1], { aba, linha: 0, opcoesDe: 'menu' })));
+    l.push((c) => this.pausa(c, p));
+    for (const venceu of [true, false]) l.push((c) => this.resultado(c, falso([0, 1], { tResultado: 9 }, {
+      fase: p.f.fases[p.f.ordemFases[0]], tempoFim: 99,
+      resultado: { venceu, estrelas: 3, diamantes: 0, pontos: 0, saldo: 0, recorde: venceu, novaLiberada: null, dicaGaragem: venceu ? null : {}, opcoes: ['proxima', 'denovo', 'garagem', 'menu'], indice: 0 }
+    })));
+    return l;
   }
 
   // ------------------------------------------------------------ começo e fim de cada quadro
@@ -144,9 +173,9 @@ export class Telas extends TelaMapa {
   // ------------------------------------------------------------ TÍTULO
   telaTitulo(ctx, p, t) {
     const c = this.u.titulo, ui = this.ui;
+    this.aquecer(ctx, p);
     this.fundo(ctx, 'titulo');
     ui.logo(ctx, c.logo.x, c.logo.y, c.logo.largura, t);
-    this.aquecer(p);
     if (t < 0.5) return;
     // "Aperte A": o botão A desenhado no meio da frase, pulsando devagar
     const u = (p.tempo * c.aperteA.pulsos) % 1, k = 1 + 0.05 * Math.sin(u * PI * 2), tam = c.aperteA.tamanho, r = tam * 0.56;
@@ -400,8 +429,8 @@ export class Telas extends TelaMapa {
   ativacao(ctx, p, a) {
     const ui = this.ui, t = this.t.ativacao, A = this.areasAtivacao(a.xbox), au = this.u.aurora;
     const tt = this.comecar(p, 'ativacao');
+    this.aquecer(ctx, p);
     this.fundo(ctx, 'ativacao');
-    this.aquecer(p);
     ui.logo(ctx, 420, 118, 620, tt + 1);
     const pulso = 0.5 + 0.5 * Math.sin(p.tempo * 5);
     const cfgA = this.cfgAurora || (this.cfgAurora = { ...au, altura: 230, larguraTexto: 470, tamanho: 44 });
