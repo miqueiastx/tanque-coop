@@ -74,6 +74,9 @@ export default {
     altura: 190,            // altura das letras no desenho original
     volume: 16,             // profundidade das letras
     contorno: 20,
+    traco: 0.185,           // espessura dos traços (fração da altura; mais = letras mais gordas e fechadas)
+    entreLetras: 0.06,      // espaço entre as letras (fração da altura)
+    filete: 5,              // luz na borda de cima dos traços
     aco:   ['#f4f9fc', '#b9c8d3', '#8496a4', '#dbe6ec'],   // STEEL: aço (de cima para baixo)
     fauna: ['#ffe98a', '#ffc02e', '#f08a1c', '#ffd75a'],   // FAUNA: dourado quente
     volumeAco: '#465663', volumeFauna: '#9c4a10',

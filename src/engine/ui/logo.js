@@ -1,22 +1,43 @@
 // LOGOTIPO desenhado por código: letras grossas com volume, contorno e rebites.
 // Monta uma vez (criarLogo) e depois só copia; o brilho que atravessa as letras usa um
 // canvas pequeno, só enquanto está passando. Cores e tempos: data/ui.js, bloco "logo".
-import { fonteCss } from '../desenho.js';
+//
+// v0.10.0: as letras são um ESQUELETO próprio (a linha do meio de cada traço), pintado com
+// traço grosso de pontas redondas. Com a fonte, as partes sobrepostas do A apareciam como
+// um contorno duplo e o S, muito fechado, parecia um cifrão.
 
-// Rebites nas hastes das letras de aço (frações da altura da letra).
-const REBITES = { T: [[0, -0.63], [0, -0.1]], E: [[-0.17, -0.63], [-0.17, -0.07]], L: [[-0.15, -0.63], [-0.15, -0.07]] };
+// Esqueletos: w = largura; d = caminho SVG com y de 0 (topo) a 100 (base); fino = espessura
+// das travessas (fração do traço); rebites = [x, y].
+const LETRAS = {
+  S: { w: 70, d: ['M66 14 C58 4 48 0 35 0 C16 0 4 10 4 25 C4 41 18 46 35 50 C53 54 67 60 67 75 C67 90 54 100 35 100 C20 100 10 96 2 86'] },
+  T: { w: 78, d: ['M0 0 H78', 'M39 0 V100'], rebites: [[39, 0], [39, 96]] },
+  E: { w: 60, d: ['M60 0 H0 V100 H60', 'M0 50 H50'], rebites: [[1, 1], [1, 99]] },
+  L: { w: 58, d: ['M0 0 V100 H58'], rebites: [[0, 2], [1, 99]] },
+  F: { w: 60, d: ['M60 0 H0 V100', 'M0 52 H50'] },
+  A: { w: 100, d: ['M0 100 L50 0 L100 100'], finos: ['M15 77 H85'] },
+  U: { w: 72, d: ['M0 0 V62 C0 87 14 100 36 100 C58 100 72 87 72 62 V0'] },
+  N: { w: 74, d: ['M0 100 V0 L74 100 V0'] }
+};
 
 // largura = largura final na tela; escala = resolução interna da tela.
 export function criarLogo(estilo, cfg, largura, escala) {
-  const med = document.createElement('canvas').getContext('2d');
-  const H = cfg.altura, fonte = fonteCss(estilo, H, true), espaco = H * 0.34, entre = H * 0.035;
-  med.font = fonte;
+  const H = cfg.altura, T = H * cfg.traco, A = H * 0.75 - T;   // T = espessura do traço; A = altura do esqueleto
+  const espaco = H * 0.34, entre = H * cfg.entreLetras + T, ea = A / 100;
+  // glifo: caminhos prontos, centrados em x e com a base do traço em y = 0
+  const glifos = {};
+  const glifo = (s) => {
+    if (glifos[s]) return glifos[s];
+    const m = LETRAS[s], mover = new DOMMatrix([ea, 0, 0, ea, -m.w * ea / 2, -A - T / 2]);
+    const fazer = (lista) => { const p = new Path2D(); for (const d of lista || []) p.addPath(new Path2D(d), mover); return p; };
+    return (glifos[s] = { w: m.w * ea, grosso: fazer(m.d), fino: m.finos ? fazer(m.finos) : null,
+      rebites: (m.rebites || []).map(([x, y]) => [x * ea - m.w * ea / 2, y * ea - A - T / 2]) });
+  };
   // cada letra é posicionada à mão: leve sobe-e-desce e inclinação dão vida à palavra
   const letras = [];
   let x = 0;
   cfg.palavras.forEach((p, k) => {
     for (let i = 0; i < p.length; i++) {
-      const w = med.measureText(p[i]).width;
+      const w = glifo(p[i]).w;
       letras.push({ s: p[i], x: x + w / 2, k, dy: (i % 2 ? 1 : -1) * H * 0.018, ang: (i % 2 ? 1 : -1) * 0.018 });
       x += w + entre;
     }
@@ -28,52 +49,47 @@ export function criarLogo(estilo, cfg, largura, escala) {
     const c = document.createElement('canvas');
     c.width = Math.ceil(W0 * k); c.height = Math.ceil(H0 * k);
     const g = c.getContext('2d');
-    g.scale(k, k); g.font = fonte; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
+    g.scale(k, k); g.lineJoin = g.lineCap = 'round';
     return [c, g];
   };
-  const base = m + H * 0.81;   // linha de base
+  const base = m + H * 0.83;   // linha de base
+  // a letra inteira na cor dada: "mais" engorda o traço (contorno), "dy" desce (volume)
+  const letra = (g, l, cor, mais, dy) => {
+    const gl = glifo(l.s);
+    g.translate(0, dy); g.strokeStyle = cor;
+    g.lineWidth = T + mais; g.stroke(gl.grosso);
+    if (gl.fino) { g.lineWidth = T * 0.62 + mais; g.stroke(gl.fino); }
+    g.translate(0, -dy);
+  };
   const cada = (g, fn) => { for (const l of letras) { g.save(); g.translate(m + l.x, base + l.dy); g.rotate(l.ang); fn(l); g.restore(); } };
   const [c, g] = novo();
 
   // 1) contorno de fora + volume (as letras "puxadas" para baixo)
-  g.strokeStyle = estilo.paleta.contorno; g.lineWidth = cfg.contorno * 2;
-  for (let d = cfg.volume; d >= 0; d -= 4) cada(g, (l) => g.strokeText(l.s, 0, d));
-  g.lineWidth = 10;
-  for (let d = cfg.volume; d > 0; d -= 2) {
-    cada(g, (l) => { g.fillStyle = g.strokeStyle = l.k ? cfg.volumeFauna : cfg.volumeAco; g.strokeText(l.s, 0, d); g.fillText(l.s, 0, d); });
-  }
-  // 2) face com faixas de metal (a letra engorda um pouco: traço da mesma cor)
+  for (let d = cfg.volume; d >= 0; d -= 4) cada(g, (l) => letra(g, l, estilo.paleta.contorno, cfg.contorno * 2, d));
+  for (let d = cfg.volume; d > 0; d -= 2) cada(g, (l) => letra(g, l, l.k ? cfg.volumeFauna : cfg.volumeAco, 0, d));
+  // 2) face com faixas de metal 
   const grad = (cores) => {
     const r = g.createLinearGradient(0, -H * 0.72, 0, 0);
     r.addColorStop(0, cores[0]); r.addColorStop(0.46, cores[1]); r.addColorStop(0.54, cores[2]); r.addColorStop(1, cores[3]);
     return r;
   };
   const gr = [grad(cfg.aco), grad(cfg.fauna)];
-  cada(g, (l) => { g.fillStyle = g.strokeStyle = gr[l.k]; g.lineWidth = 10; g.strokeText(l.s, 0, 0); g.fillText(l.s, 0, 0); });
-  // 3) filete claro por dentro
-  cada(g, (l) => { g.globalAlpha = 0.45; g.strokeStyle = '#ffffff'; g.lineWidth = 2.5; g.strokeText(l.s, 0, -2); });
-  // 4) máscara das faces (garras e brilho só aparecem dentro das letras)
+  cada(g, (l) => letra(g, l, gr[l.k], 0, 0));
+  // 3) máscara das faces (luz e brilho só aparecem dentro das letras)
   const [cm, gm] = novo();
-  cada(gm, (l) => { gm.fillStyle = gm.strokeStyle = '#fff'; gm.lineWidth = 10; gm.strokeText(l.s, 0, 0); gm.fillText(l.s, 0, 0); });
-  // 5) três garras riscadas na palavra dourada (o lado "fauna")
-  const f = letras.filter((l) => l.k === 1);
-  if (f.length) {
-    const [cg, gg] = novo(), xg = m + f[f.length - 1].x;
-    gg.strokeStyle = cfg.volumeFauna; gg.globalAlpha = 0.55; gg.lineCap = 'round';
-    for (let i = -1; i <= 1; i++) {
-      const cx = xg + i * 30;
-      gg.lineWidth = 9 - Math.abs(i) * 2;
-      gg.beginPath(); gg.moveTo(cx + 30, base - H * 0.66); gg.quadraticCurveTo(cx + 4, base - H * 0.38, cx - 22, base - H * 0.04); gg.stroke();
-    }
-    gg.globalAlpha = 1; gg.globalCompositeOperation = 'destination-in'; gg.setTransform(1, 0, 0, 1, 0, 0); gg.drawImage(cm, 0, 0);
-    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(cg, 0, 0); g.restore();
-  }
-  // 6) rebites
+  cada(gm, (l) => letra(gm, l, '#fff', 0, 0));
+  // 4) luz na borda de cima: a face menos ela mesma um pouco mais abaixo. Sai um filete
+  //    único que acompanha a borda de cada traço, sem riscar o meio da letra.
+  const [cl, gl] = novo();
+  gl.setTransform(1, 0, 0, 1, 0, 0); gl.drawImage(cm, 0, 0);
+  gl.globalCompositeOperation = 'destination-out'; gl.drawImage(cm, 0, cfg.filete * k);
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 0.6; g.drawImage(cl, 0, 0); g.restore();
+  // 5) rebites
   cada(g, (l) => {
     if (l.k) return;
-    for (const [a, b] of REBITES[l.s] || []) {
-      g.beginPath(); g.arc(a * H, b * H, 6.5, 0, 7); g.fillStyle = cfg.volumeAco; g.fill();
-      g.beginPath(); g.arc(a * H - 1.6, b * H - 1.8, 3.6, 0, 7); g.fillStyle = '#eef5f9'; g.fill();
+    for (const [a, b] of glifo(l.s).rebites) {
+      g.beginPath(); g.arc(a, b, 6.5, 0, 7); g.fillStyle = cfg.volumeAco; g.fill();
+      g.beginPath(); g.arc(a - 1.6, b - 1.8, 3.6, 0, 7); g.fillStyle = '#eef5f9'; g.fill();
     }
   });
 
