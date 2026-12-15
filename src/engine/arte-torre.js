@@ -5,7 +5,8 @@
 // periscópio e lâmpada de alerta, e cano com recuo e clarão. Peças pré-renderizadas por ficha (cache); por
 // quadro só giram/movem. Medidas em ficha.corpo, cores em ficha.aparencia.
 // ============================================================================
-import { guardarPecas, peca, desenharPeca, sombreado, sombraContato, retArred, poligono, circulo, rebite, espinho, desgaste, contorno, configVisual } from './arte-veiculo.js';
+import { guardarPecas, peca, desenharPeca, sombreado, sombraContato, retArred, poligono, circulo, rebite, espinho, desgaste, contorno, configVisual, soltaDe, resolucao } from './arte-veiculo.js';
+import { figuraDaPeca, quebrar } from './destrocos.js';
 
 const artes = new Map();
 export function arteTorre(ficha) {
@@ -133,6 +134,15 @@ class ArteTorre {
       g.fillStyle = '#ffd23f'; g.fill(); g.lineWidth = 0.04; g.strokeStyle = contorno(); g.stroke();
       circulo(g, R * 0.6, 0, R * 0.38, '#fff7d1', 0);
     });
+  }
+
+  // Destruição: ver pecasDoVeiculo em arte-veiculo.js.
+  pecasDoVeiculo(t, cfg) {
+    const l = [], R = resolucao();
+    for (const f of quebrar(figuraDaPeca(this.pecaBase, R), cfg.pedacos[0], cfg.pedacos[1], R, 9)) soltaDe(l, 'casco', f, t.x, t.base, 0, 1);
+    soltaDe(l, 'torre', figuraDaPeca(this.pecaCabeca, R), t.x, t.topo, 0, 1);
+    soltaDe(l, 'cano', figuraDaPeca(this.pecaCano, R), t.x, t.topo, t.anguloCano, 1);
+    return l;
   }
 
   desenhar(ctx, t, tempo, corDano) {

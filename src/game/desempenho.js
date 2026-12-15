@@ -43,13 +43,14 @@ export function criarDesempenho(fichas, partida, entrada) {
     const proj = p.projeteis ? contar(p.projeteis.ativo) : 0;
     const veic = p.veiculos ? p.veiculos.length : 0;
     const vozes = p.sons && p.sons.mixer && p.sons.mixer.ativo() ? p.sons.mixer.contar() : 0;
-    return { part, proj, veic, vozes };
+    const pecas = p.destrocos ? p.destrocos.ativas : 0, crateras = p.terreno && p.terreno.crateras ? p.terreno.crateras.length : 0;
+    return { part, proj, veic, vozes, pecas, crateras };
   }
 
   // Texto completo do momento (vai para o registro do pior quadro).
   function descrever() {
     const c = contagens();
-    return momento() + ' · ' + c.part + ' ' + t.medidorParticulas + ', ' + c.proj + ' ' + t.medidorProjeteis;
+    return momento() + ' · ' + c.part + ' ' + t.medidorParticulas + ', ' + c.proj + ' ' + t.medidorProjeteis + ', ' + c.pecas + ' ' + t.medidorPecas;
   }
 
   const ligado = () => partida.opcaoHistoria('desempenho') === true;
@@ -69,6 +70,7 @@ export function criarDesempenho(fichas, partida, entrada) {
     return [
       [t.medidorQualidade, (partida.perfilQualidade === 'leve' ? t.qualidadeLeve : t.qualidadeAlta) + '  ' + tl.ctx.canvas.width + 'x' + tl.ctx.canvas.height + (partida.opcaoHistoria('taxa') === 30 ? '  ' + t.taxa30 : '')],
       [t.medidorParticulas, c.part + '   ' + t.medidorProjeteis + ': ' + c.proj],
+      [t.medidorPecas, c.pecas + '   ' + t.medidorCrateras + ': ' + c.crateras],
       [t.medidorVeiculos, c.veic + '   ' + t.medidorVozes + ': ' + c.vozes],
       [t.medidorMomento, momento()]
     ];

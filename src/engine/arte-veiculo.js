@@ -10,8 +10,8 @@
 // leve o bastante para o Xbox One. Só a esteira, os olhos e a antena são
 // desenhados por quadro (poucos traços).
 //
-// Etapa de destruição (futura): pecasDoVeiculo() devolve cada peça com a
-// posição e o ângulo no mundo, prontas para virarem destroços que voam.
+// Destruição (v0.10.0): pecasDoVeiculo() devolve cada peça com a posição e o
+// ângulo no mundo; elas viram destroços que voam (src/engine/destrocos.js).
 //
 // Tudo vem das fichas: data/visuais.js (estilos) + bloco "visual" de cada
 // ficha (estilo, cores, detalhes, piloto) + medidas físicas (chassi, rodas,
@@ -20,6 +20,7 @@
 import { criarArteImagem } from './arte-imagem.js';
 import { preRenderizar } from './desenho.js';
 import { guardar, limparAtlas } from './atlas.js';
+import { figuraDaPeca, quebrar, REDONDO, ROBO } from './destrocos.js';
 
 // ----------------------------------------------------------------- configuração
 let RES = 63;                 // pixels por metro das peças pré-renderizadas
@@ -1078,20 +1079,58 @@ class ArteVeiculo {
     return saida;
   }
 
-  // Para a etapa de destruição: cada peça com posição/ângulo no mundo.
-  pecasDoVeiculo(v) {
-    const a = v.angulo, l = [];
-    const ponto = (px, py) => this.pontoNoMundo(v, { x: px, y: py }, { x: 0, y: 0 });
-    l.push({ nome: 'casco', peca: this.pecaCasco, ...ponto(0, 0), angulo: a, espelhar: v.direcao < 0 });
-    l.push({ nome: 'torre', peca: this.pecaTorre, ...ponto(this.tx, this.ty), angulo: a, espelhar: v.direcao < 0 });
-    l.push({ nome: 'cano', peca: this.pecaCano, ...ponto(this.tx, this.ty), angulo: v.anguloMundoCano(), espelhar: false });
-    for (let i = 0; i < v.rodas.length; i++) {
+  // O piloto inteiro (corpo, cabeça, olhos arregalados, braços e perninhas) para quando
+  // ele salta do veículo destruído. É um robô: sai pulando e some. Âncora no meio.
+  get pecaPilotoSolto() {
+    const s = this.ps, c = this.vis.cores, esp = this.vis.contorno * 0.85, visor = this.vis.piloto === 'visor';
+    const corpo = this.pecaPilotoCorpo, cabeca = this.pecaPilotoCabeca;
+    return peca(this.chave + 'psolto', { x0: -s * 0.5, y0: -s * 0.55, x1: s * 0.5, y1: s * 0.95 }, (g) => {
+      const membro = (x0, y0, x1, y1) => {
+        g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1);
+        g.lineWidth = s * 0.1 + esp * 2; g.strokeStyle = CONTORNO; g.stroke();
+        g.lineWidth = s * 0.1; g.strokeStyle = c.pilotoEscuro; g.stroke();
+      };
+      for (const k of [-1, 1]) { membro(k * s * 0.1, -s * 0.12, k * s * 0.17, -s * 0.36); membro(k * s * 0.2, s * 0.1, k * s * 0.38, s * 0.36); }
+      desenharPeca(g, corpo, 0, -s * 0.16, 0, null);
+      desenharPeca(g, cabeca, 0, s * 0.38, 0, null);
+      g.fillStyle = c.olhos;
+      for (const k of [-1, 1]) {
+        if (visor) g.fillRect(k * s * 0.1 - s * 0.05, s * 0.36, s * 0.1, s * 0.09);
+        else { g.beginPath(); g.ellipse(k * s * 0.08, s * 0.37, s * 0.06, s * 0.075, 0, 0, Math.PI * 2); g.fill(); }
+      }
+    });
+  }
+
+  // DESTRUIÇÃO: cada peça com a figura e o lugar no mundo (centro, ângulo, espelho), pronta
+  // para virar destroço (src/engine/destrocos.js). cfg: data/destruicao.js + ficha do veículo.
+  pecasDoVeiculo(v, cfg) {
+    const l = [], a = v.angulo, d = v.direcao;
+    const por = (nome, p, px, py, ang, modo) => {
+      const base = this.pontoNoMundo(v, { x: px, y: py }, { x: 0, y: 0 });
+      soltaDe(l, nome, p && figuraDaPeca(p, RES), base.x, base.y, ang, d, modo);
+    };
+    const casco = figuraDaPeca(this.pecaCasco, RES), o = this.pontoNoMundo(v, { x: 0, y: 0 }, { x: 0, y: 0 });
+    for (const f of quebrar(casco, cfg.pedacos[0], cfg.pedacos[1], RES, 5)) soltaDe(l, 'casco', f, o.x, o.y, a, d);
+    por('torre', this.pecaTorre, this.tx, this.ty, a);
+    por('cano', this.pecaCano, this.tx, this.ty, a + d * v.anguloCano);
+    const pr = this.rodagem ? this.pecaRodaDe(this.raioApoio) : this.pecaRoda;
+    for (let i = 0; i < Math.min(cfg.rodas, v.rodas.length); i++) {
       const p = v.rodas[i].getPosition();
-      l.push({ nome: 'roda', peca: this.pecaRoda, x: p.x, y: p.y, angulo: v.rodas[i].getAngle(), espelhar: false });
+      if (!this.semRodas) soltaDe(l, 'roda', figuraDaPeca(pr, RES), p.x, p.y, v.rodas[i].getAngle(), 1, REDONDO);
     }
-    if (this.vis.piloto) l.push({ nome: 'piloto', peca: this.pecaPilotoCabeca, ...ponto(this.hx, this.tTopo + this.ps * 0.5), angulo: a, espelhar: v.direcao < 0 });
+    if (this.vis.piloto) {
+      por('escotilha', this.pecaTampa, this.hx - this.ps * 0.3, this.tTopo, a);
+      if (cfg.piloto) por('piloto', this.pecaPilotoSolto, this.hx, this.tTopo + this.ps * 0.3, a, ROBO);
+    }
     return l;
   }
+}
+
+// Põe na lista a figura cuja âncora está em (x, y): guarda o centro dela no mundo.
+export function soltaDe(lista, nome, fig, x, y, ang, sx, modo) {
+  if (!fig) return;
+  const c = Math.cos(ang), s = Math.sin(ang), dx = fig.cx * sx, dy = fig.cy;
+  lista.push({ nome, fig, x: x + dx * c - dy * s, y: y + dx * s + dy * c, ang, sx, modo: modo || 0 });
 }
 
 const SEM_TRACO = [];

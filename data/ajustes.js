@@ -99,6 +99,7 @@ export default {
   limites: {
     particulas: 350,        // máximo de partículas na tela (desempenho!)
     projeteis: 160,
+    pecas: 110,             // destroços ao mesmo tempo (data/destruicao.js); a mais antiga dá lugar
     aneis: 16,              // ondas de choque das explosões
     avisos: 8               // avisos de bomba no chão ao mesmo tempo
   },

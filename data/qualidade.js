@@ -67,7 +67,7 @@ export default {
           maxPassosPorQuadro: 2,
           iteracoesVelocidade: 6, iteracoesPosicao: 2
         },
-        limites: { particulas: 120, aneis: 8 },
+        limites: { particulas: 120, aneis: 8, pecas: 45 },
         graficos: {
           densidadeParticulas: 0.5,   // fração das partículas de cada explosão
           fumaca: 0.5,                // fração da fumaça dos escapamentos

@@ -7,13 +7,20 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.9.1 (publicada).
+Última conferência: v0.10.0 parcial (publicada).
 
 ---
 
 ## Em andamento
 
-Nada em andamento no código. A v0.9.1 está pronta e publicada; falta testar no Xbox real (seção "Testes pendentes no Xbox").
+**v0.10.0 — Destruição (incompleta).** Pronto e publicado: logotipo corrigido e peças voando ao destruir veículos, torres e chefes (`data/destruicao.js`, `src/engine/destrocos.js`). Falta, nesta ordem:
+
+| Item | Status |
+|---|---|
+| Cenário destrutível (casas -> versão destruída, árvores tombando, cerca/barril/boneco de neve em pedaços) | **pendente** |
+| Crateras no terreno e marcas no chão, com limites de profundidade e inclinação e teste do tanque preso | **pendente** (o medidor já mostra o contador, sempre 0) |
+| Desempenho comparado com a v0.9.1 e partidas completas nas 3 fases, solo e dupla, com os 3 tanques | **pendente** |
+| `docs/COMO-PERSONALIZAR.md`: "Como configurar destruição" com exemplo testado | **pendente** |
 
 ---
 
@@ -50,7 +57,7 @@ Nada em andamento no código. A v0.9.1 está pronta e publicada; falta testar no
 |---|---|---|---|
 | Drones compráveis **Coruja** (atirador) e **Abelha** (curandeira), com melhorias próprias | **pendente** | — | Só as imagens de referência existem. Não há ficha em `data/` nem código. Hoje só há o Beija-Flor. |
 | **Robô Titã**: mísseis (~60% de acerto), soco-foguete, salto com jato, chuva de mísseis, ~4000 diamantes | **pendente** | — | Só a imagem de referência existe. Veículos atuais: Tatu, Jabuti, Lebre (e fichas de teste Besouro e Rinoceronte). |
-| **Destruição** (ideia do Isaque): peças voando ao destruir tanques, crateras e rachaduras no chão, casas desabando, árvores caindo | **pendente** | — | Preparado, não feito: as versões destruídas das casas e cabanas estão processadas e sem uso; `arte-veiculo.js` tem `pecasDoVeiculo()` marcada como "etapa de destruição (futura)"; `cenario.js` tem o gancho de terreno destrutível. Nada disso aparece no jogo. |
+| **Destruição** (ideia do Isaque): peças voando ao destruir tanques, crateras e rachaduras no chão, casas desabando, árvores caindo | **em andamento** | — | Peças voando: feito na v0.10.0. O resto está na seção "Em andamento". |
 | **Voz própria por personagem** (regerar as falas mantendo os nomes) | **pendente** | v0.8.0 (falas da história) | Há falas de narrador, Vórtex e Aurora em `assets/falas/` (MP3 e AAC). A regeração com vozes próprias não foi feita. |
 | **Mais fases** e continuação da história; mapa de fases como mapa dos países a recuperar | **pendente** | — | Existem 3 fases (campos, cânion, neve) e um mapa de fases com caminho. Não há fase 4 nem mapa de países. |
 

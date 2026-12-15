@@ -117,9 +117,10 @@ export class Torre {
     }
   }
 
+  get arte() { return arteTorre(this.ficha); }
   // Desenho em partes (src/engine/arte-torre.js), peças em cache por ficha.
   desenhar(ctx, tempo, corDano) {
-    arteTorre(this.ficha).desenhar(ctx, this, tempo, corDano);
+    this.arte.desenhar(ctx, this, tempo, corDano);
   }
 }
 

@@ -53,6 +53,7 @@ function coletarCores(obj, saida, visto = new Set()) {
 
 // Desenha o objeto duas vezes: normal e piscando (dano), com o clarão do tiro.
 function desenharDuasVezes(ctx, e, tempo, corDano) {
+  if (e.destrocos) for (const d of e.destrocos) if (d) ctx.drawImage(d.fig.canvas, d.fig.x, d.fig.y, d.fig.w, d.fig.h, 0, 0, 1, 1);
   e.desenhar(ctx, tempo, corDano);
   e.piscar = 1;
   if (e.anim) e.anim.clarao = 0.05;
@@ -77,23 +78,25 @@ export function preaquecer(p, equipeInimiga) {
   // aparecem (o próximo quadro pinta a tela toda por cima).
   ctx.setTransform(0.0005, 0, 0, -0.0005, 1, 1);
   ctx.globalAlpha = 0.01;
+  // peças da destruição: quebradas agora, para a primeira explosão não engasgar
+  const quebrar = (e) => { e.destrocos = p.pecasDe(e); return e; };
   try {
-    desenharDuasVezes(ctx, p.tanque, 0, corDano);
+    desenharDuasVezes(ctx, quebrar(p.tanque), 0, corDano);
     if (p.drone) p.drone.desenhar(ctx, 0);
     for (const id of veiculos) {
       const fi = f.veiculos[id];
       const v = new Veiculo(mundo, fi, f.armas[fi.canhao.arma], 0, 0, -1, equipeInimiga);
       temp.push(v);
-      desenharDuasVezes(ctx, v, 0, corDano);
+      desenharDuasVezes(ctx, quebrar(v), 0, corDano);
     }
     for (const id of chefes) {
       const c = new Chefe(mundo, f.chefes[id], f.armas, 0, 0, -1, equipeInimiga);
       temp.push(c);
-      desenharDuasVezes(ctx, c, 0, corDano);
+      desenharDuasVezes(ctx, quebrar(c), 0, corDano);
     }
     for (const id of torres) {
       const fi = f.torres[id];
-      desenharDuasVezes(ctx, new Torre(fi, f.armas[fi.arma], 0, 0, equipeInimiga), 0, corDano);
+      desenharDuasVezes(ctx, quebrar(new Torre(fi, f.armas[fi.arma], 0, 0, equipeInimiga)), 0, corDano);
     }
     // Apoio aéreo das habilidades do tanque (helicóptero, bombardeiro, caças).
     for (const k in p.fichaTanque.habilidades || {}) {
@@ -119,6 +122,7 @@ export function preaquecer(p, equipeInimiga) {
   } finally {
     ctx.restore();
     for (const v of temp) v.destruir();
+    delete p.tanque.destrocos;
   }
   return { ms: +(performance.now() - ini).toFixed(1), veiculos: veiculos.size, chefes: chefes.size, torres: torres.size };
 }

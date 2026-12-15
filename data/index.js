@@ -112,6 +112,8 @@ export const cenarios = porId([cenarioCampos, cenarioCanion, cenarioNeve, cenari
 export { default as garagem } from './garagem.js';
 // Medidor de desempenho e perfis de qualidade (v0.8.2)
 export { default as qualidade } from './qualidade.js';
+// Destruição: peças que voam (v0.10.0)
+export { default as destruicao } from './destruicao.js';
 // Tela "Escolha a fase": posições dos marcadores e ilustração
 export { default as mapaFases } from './mapa-fases.js';
 

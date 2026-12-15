@@ -13,6 +13,7 @@ import { tudoLigado } from './laboratorio.js';
 import { Cenario } from '../engine/cenario.js';
 import { Particulas, limparFigurasParticulas, FUMACA, FOGO, FAISCA } from '../engine/particulas.js';
 import { Projeteis } from '../engine/projeteis.js';
+import { Destrocos, ROBO } from '../engine/destrocos.js';
 import { Veiculo } from '../engine/veiculo.js';
 import { Suporte } from '../engine/suporte.js';
 import { Chefe } from '../engine/chefe.js';
@@ -67,6 +68,8 @@ export class Partida {
     this.fracaoFumaca = gr.fumaca ?? 1;
     this.arteComEfeitos = { tinta: gr.furiaTinta !== false, aura: true };
     this.projeteis = new Projeteis(lim.projeteis);
+    this.destrocos = new Destrocos(lim.pecas);     // peças que voam (data/destruicao.js)
+    this.destrocos.corFumaca = fichas.destruicao.corFumaca;
     this.projeteis.particulas = this.particulas;   // rastros de fumaça dos mísseis
     this.avisos = new AvisosSolo(lim.avisos);
     this.hud = new Hud(fichas.textos, fichas.controles, fichas.ajustes.hud, fichas.estilo, fichas);
@@ -333,6 +336,7 @@ export class Partida {
     this.focoY = this.tanque.y;
     this.particulas.limpar();
     this.projeteis.limpar();
+    this.destrocos.limpar();
     this.camera.posicionar(x, this.tanque.y);
     this.hud.limpar();
     // Cria agora as peças de tudo o que pode aparecer (sem travadas no meio da luta).
@@ -671,6 +675,7 @@ export class Partida {
     if (jogando) this.ondas.atualizar(dt, this);
     this.fumacasVeiculos(dt);
     this.particulas.atualizar(dt);
+    this.destrocos.atualizar(dt, g, this.terreno, this.particulas);
     // Chegada do chefe: a câmera mostra o chefe e o tanque juntos por um instante
     // (os jogadores continuam no controle o tempo todo).
     const cc = this.f.ajustes.camera.chefe, cam = this.camera;
@@ -1062,9 +1067,40 @@ export class Partida {
     this.particulas.explosao(v.x, v.y, ex, v.hw * 2);
     this.camera.tremer(ex.tremor);
     this.sons.tocar(som(v.ficha, 'destruido'), v.x);
+    this.soltarPecas(v);
     v.destruir();
     const i = this.veiculos.indexOf(v);
     if (i >= 0) this.veiculos.splice(i, 1);
+  }
+
+  // ------------------------------------------------------------ destruição
+  // Valores da destruição de um veículo/torre/chefe: padrão + bloco "destruicao" da ficha.
+  cfgDestruicao(v) {
+    const d = this.f.destruicao, c = this.cacheDestruicao || (this.cacheDestruicao = new Map());
+    let r = c.get(v.ficha);
+    if (!r) { r = { ...(v.chefe ? d.chefes : d.veiculos), ...(v.ficha.destruicao || {}) }; c.set(v.ficha, r); }
+    return r;
+  }
+
+  pecasDe(v) { return this.f.destruicao.ligada ? v.arte.pecasDoVeiculo(v, this.cfgDestruicao(v)) : []; }
+
+  // Uma peça sai voando do ponto (cx, cy). grande = solta fumaça.
+  lancarPeca(p, cx, cy, cfg, grande, vx) {
+    const dx = p.x - cx, dy = p.y - cy, n = Math.hypot(dx, dy) || 1, f = cfg.forca * aleatorioEntre(0.55, 1.2);
+    const robo = p.modo === ROBO, op = this.opPeca || (this.opPeca = {});
+    op.vida = cfg.vida * aleatorioEntre(0.8, 1.15); op.sumir = cfg.sumir;
+    op.quique = cfg.quique; op.atrito = cfg.atrito; op.modo = p.modo; op.fumacaCada = grande ? cfg.fumacaCada : 0;
+    const lado = Math.abs(dx) < 0.2 ? aleatorioEntre(-0.6, 0.6) : dx / n;
+    this.destrocos.soltar(p.fig, p.x, p.y, p.ang, p.sx, lado * f + (vx || 0) * 0.5, dy / n * f * 0.6 + cfg.subir * aleatorioEntre(0.7, robo ? 1.5 : 1.25),
+      grausParaRad(cfg.giro) * aleatorioEntre(-1, 1), op);
+  }
+
+  // Veículo destruído: todas as peças dele voam a partir do meio da explosão.
+  soltarPecas(v) {
+    const cfg = this.cfgDestruicao(v), l = this.pecasDe(v);
+    const tam = (p) => p.fig.w * p.fig.h * p.fig.mpp * p.fig.mpp;
+    l.sort((a, b) => tam(b) - tam(a));
+    for (let i = 0; i < l.length; i++) this.lancarPeca(l[i], v.x, v.y - v.hh * 0.5, cfg, i < cfg.fumacaPecas && l[i].modo !== ROBO, v.vx);
   }
 
   // Regra geral dos chefes: do lado em que o tanque estava quando o chefe chegou
@@ -1186,6 +1222,12 @@ export class Partida {
     this.chefeMorrendo = c.ficha.duracaoDerrota || 2;
     this.proximaExplosaoChefe = 0;
     this.focoChefe = 0;
+    // partes que se soltam uma a uma durante as explosões (data/destruicao.js, chefes)
+    const cfg = this.cfgDestruicao(c);
+    c.anim.fora = {};
+    this.soltarChefe = this.f.destruicao.ligada && c.arte.partesSoltas ? c.arte.partesSoltas(cfg) : [];
+    this.soltarCada = this.chefeMorrendo * cfg.soltarAte / (this.soltarChefe.length + 1);
+    this.proximaParte = this.soltarCada;
     // Ajudantes caem junto (sem pontos).
     for (const e of this.inimigos) if (e.dados.invocado) { e.dados.semPontos = true; e.vida = 0; e.vivo = false; }
     for (const tr of this.torres) if (tr.dados.invocado) { tr.dados.semPontos = true; tr.vida = 0; tr.vivo = false; }
@@ -1211,6 +1253,16 @@ export class Partida {
       this.particulas.explosao(x, y, c.ficha.explosaoMorte, 2);
       this.sons.tocar('explosao', x);
       this.camera.tremer(this.f.ajustes.camera.tremor.eventos.explosoesChefeMorrendo);
+    }
+    this.proximaParte -= dt;
+    if (this.proximaParte <= 0 && this.soltarChefe.length && c.chassi) {
+      this.proximaParte = this.soltarCada;
+      const id = this.soltarChefe.shift(), p = c.arte.soltarParte(c, id);
+      c.anim.fora[id] = true;
+      if (p) {
+        this.particulas.explosao(p.x, p.y, c.ficha.explosaoMorte, 1.6);
+        this.lancarPeca(p, c.x, c.y - c.hh, this.cfgDestruicao(c), p.modo === 0, 0);
+      }
     }
     if (this.chefeMorrendo <= 0) {
       this.chefeMorrendo = 0;
@@ -1339,6 +1391,8 @@ export class Partida {
     cam.aplicar(ctx, this.tela.escala);
     if (pin.terreno) this.cenario.desenharChao(ctx, cam);
     if (this.minas.lista.length && pin.projeteis) this.minas.desenhar(ctx, this.tempo, this.f.estilo.paleta.contorno);
+    // destroços atrás dos veículos: nunca escondem o tanque nem um inimigo
+    if (pin.pecas) { this.destrocos.desenhar(ctx, cam, this.tela.escala); cam.aplicar(ctx, this.tela.escala); }
     if (pin.veiculos) this.desenharVeiculos(ctx, cam, pin.efeitos);
     if (pin.objetos) this.cenario.desenharObjetos(ctx, cam, 'frente');
     cam.aplicar(ctx, this.tela.escala);

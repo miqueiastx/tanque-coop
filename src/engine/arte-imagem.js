@@ -22,11 +22,13 @@
 import { imagem } from './imagens.js';
 import { guardar } from './atlas.js';
 import { preRenderizar } from './desenho.js';
+import { figura, quebrar, REDONDO } from './destrocos.js';
+import { soltaDe, resolucao } from './arte-veiculo.js';
 
 const grausRad = (g) => g * Math.PI / 180;
 const limitar = (v, a, b) => (v < a ? a : v > b ? b : v);
 
-const VAZIA = [];
+const VAZIA = [], NENHUMA = {};
 
 const PADRAO = {
   balanco: 0.05,          // m: quanto o casco desce/sobe andando
@@ -226,7 +228,57 @@ class ArteImagem {
     return saida;
   }
 
-  pecasDoVeiculo() { return []; }
+  // ---------------------------------------------------------- destruição
+  // Partes inteiras que se soltam uma a uma enquanto o chefe explode, na ordem do show:
+  // canhões e morteiro entremeados com as rodas e torrinhas. Depois de solta, a parte
+  // some do desenho (v.anim.fora).
+  partesSoltas(cfg) {
+    const grandes = this.canhoes.map((c) => 'c' + c.i), pequenas = [];
+    if (this.d.morteiro) grandes.push('m');
+    (this.d.nichos || []).forEach((n, i) => pequenas.push('n' + i));
+    (this.d.rodas || []).slice(0, cfg.rodas).forEach((r, i) => pequenas.push('r' + i));
+    const l = [], passo = Math.max(1, Math.round(pequenas.length / (grandes.length + 1)));
+    while (grandes.length || pequenas.length) {
+      l.push(...pequenas.splice(0, passo));
+      if (grandes.length) l.push(grandes.shift());
+    }
+    return l;
+  }
+
+  figuraParte(id, p) {
+    if (!this.figuras) this.figuras = new Map();
+    if (!this.figuras.has(id)) {
+      const a = p.atlas;
+      this.figuras.set(id, figura(this.img.img, a[0], a[1], a[2], a[3], this.e));
+    }
+    return this.figuras.get(id);
+  }
+
+  // Uma parte como destroço { nome, fig, x, y, ang, sx, modo }, no lugar em que está agora.
+  soltarParte(v, id) {
+    if (!this.img.pronta) return null;
+    const d = this.d, i = +id.slice(1), l = [];
+    const p = id[0] === 'c' ? this.canhoes[i] : id[0] === 'm' ? d.morteiro : id[0] === 'n' ? d.nichos[i] : d.rodas[i];
+    const em = id[0] === 'r' ? [p.x - p.atlas[2] / 2, p.y - p.atlas[3] / 2] : p.em;
+    const c = this.pontoNoMundo(v, this.local(em[0] + p.atlas[2] / 2, em[1] + p.atlas[3] / 2), { x: 0, y: 0 });
+    // a imagem olha para a esquerda: o espelho é o contrário da direção
+    const giro = id[0] === 'c' ? v.direcao * (this.anguloCano(v, p) - p.a0) : 0;
+    soltaDe(l, id, this.figuraParte(id, p), c.x, c.y, v.angulo + giro, -v.direcao, id[0] === 'r' ? REDONDO : 0);
+    return l[0] || null;
+  }
+
+  // O que sobrou para a explosão final: o corpo em pedaços + as partes ainda presas.
+  pecasDoVeiculo(v, cfg) {
+    if (!this.img.pronta) return [];
+    const l = [], R = resolucao(), fora = (v.anim && v.anim.fora) || {};
+    for (const [id, p, col, lin] of [['cima', this.d.cima, cfg.pedacos[0], cfg.pedacos[1]], ['baixo', this.d.baixo, cfg.pedacos[0], 1]]) {
+      if (!p) continue;
+      const c = this.pontoNoMundo(v, this.local(p.em[0] + p.atlas[2] / 2, p.em[1] + p.atlas[3] / 2), { x: 0, y: 0 });
+      for (const f of quebrar(this.figuraParte(id, p), col, lin, R, 11)) soltaDe(l, 'casco', f, c.x, c.y, v.angulo, -v.direcao);
+    }
+    for (const id of this.partesSoltas(cfg)) { if (fora[id]) continue; const s = this.soltarParte(v, id); if (s) l.push(s); }
+    return l;
+  }
 
   // ---------------------------------------------------------- desenho
   desenhar(ctx, v, tempo, corDano) {
@@ -276,7 +328,7 @@ class ArteImagem {
   // soTinta: passada da tinta da fúria (só casco, morteiro e canos, sem o trecho do cano
   // que fica dentro do casco), para a cor não dobrar onde as peças se sobrepõem.
   camadas(ctx, v, atlas, tempo, bal, soTinta) {
-    const d = this.d, s = v.anim;
+    const d = this.d, s = v.anim, fora = s.fora || NENHUMA;   // fora: partes que já voaram (chefe morrendo)
     // parte de baixo (esteira e rodas), presa ao chassi
     if (d.baixo && !soTinta) parte(ctx, atlas, d.baixo, 0, 0);
     if (soTinta) {
@@ -285,8 +337,9 @@ class ArteImagem {
       }
       ctx.save();
       ctx.translate(0, bal);
-      if (d.morteiro) parte(ctx, atlas, d.morteiro, 0, 0);
+      if (d.morteiro && !fora.m) parte(ctx, atlas, d.morteiro, 0, 0);
       for (const c of this.canhoes) {
+        if (fora['c' + c.i]) continue;
         ctx.save();
         if (c.estender && c.estender.length) {
           ctx.beginPath();
@@ -316,6 +369,7 @@ class ArteImagem {
     }
     // rodas girando (rolando para a frente = para a esquerda na imagem = anti-horário)
     for (let i = 0; i < rodas.length; i++) {
+      if (s.fora && fora['r' + i]) continue;
       const r = rodas[i], a = r.atlas, w = a[2], h = a[3];
       ctx.save();
       ctx.translate(r.x, r.y);
@@ -327,9 +381,9 @@ class ArteImagem {
     ctx.save();
     ctx.translate(0, bal);
     // canhões e morteiro atrás do casco (o mantelete e o suporte escondem a emenda)
-    for (let i = 0; i < this.canhoes.length; i++) this.cano(ctx, v, this.canhoes[i], atlas);
+    for (let i = 0; i < this.canhoes.length; i++) if (!s.fora || !fora['c' + i]) this.cano(ctx, v, this.canhoes[i], atlas);
     const m = d.morteiro;
-    if (m) {
+    if (m && !fora.m) {
       const k = s.morteiro || 0, coice = Math.sin(Math.min(1, k) * Math.PI) * this.an.coiceMorteiro / this.e;
       const ux = m.pivo[0] - m.boca[0], uy = m.pivo[1] - m.boca[1], L = Math.hypot(ux, uy) || 1;
       parte(ctx, atlas, m, ux / L * coice, uy / L * coice);
@@ -338,6 +392,7 @@ class ArteImagem {
     // torrinhas dos nichos: saem e voltam ao invocar
     const nichos = d.nichos || VAZIA, kn = s.invocar > 0 ? Math.sin(Math.PI * (1 - s.invocar)) : 0;
     for (let i = 0; i < nichos.length; i++) {
+      if (s.fora && fora['n' + i]) continue;
       const n = nichos[i];
       parte(ctx, atlas, n, n.direcao[0] * n.sair * kn, n.direcao[1] * n.sair * kn);
     }
