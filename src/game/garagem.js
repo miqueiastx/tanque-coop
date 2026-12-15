@@ -9,7 +9,7 @@
 // Números, textos e sons: data/garagem.js, fichas (bloco "garagem"), data/textos.js.
 // v0.9.0: o veículo em destaque é a ILUSTRAÇÃO da vitrine (assets/garagem/vitrine-*.webp),
 // parada na plataforma "respirando" de leve, e entra/sai deslizando. Sem imagem, vale o
-// desenho por código (é o caso do drone hoje). Painéis e botões: src/engine/ui/.
+// desenho por código. Painéis e botões: src/engine/ui/.
 // ============================================================================
 import { resolucaoArte } from '../engine/arte-veiculo.js';
 import { Suporte } from '../engine/suporte.js';

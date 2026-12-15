@@ -43,8 +43,7 @@ teclas, se a última coisa apertada foi no teclado).
   **Comprar** (pede confirmação; sem diamantes suficientes o botão fica apagado e diz quanto falta). Tanque
   comprado: **Usar** (é o que vai para as partidas) e **Melhorar** (4 melhorias de 5 níveis: blindagem,
   munição, motor e oficina). A página do drone tem 5 melhorias (bateria, gerador, escudo, conserto, mira) que
-  valem para todos os tanques. O veículo em destaque é uma ilustração (o drone, por enquanto,
-  é o desenho do jogo); ao trocar de página ele desliza para fora e o próximo entra (apertar de novo pula).
+  valem para todos os tanques. O veículo em destaque é uma ilustração; ao trocar de página ele desliza para fora e o próximo entra (apertar de novo pula).
   O tanque escolhido aparece na tela de entrada e no menu.
 - **Poder:** número do conjunto tanque + drone, que sobe com as melhorias. Cada fase tem um **Poder
   recomendado** no mapa (verde: você alcança; amarelo: perto; vermelho: abaixo). A fase 3 é feita para

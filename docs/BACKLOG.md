@@ -7,13 +7,13 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.9.0 (publicada).
+Última conferência: v0.9.1 (publicada).
 
 ---
 
 ## Em andamento
 
-Nada em andamento no código. A v0.9.0 está pronta e publicada; falta testar no Xbox real (seção "Testes pendentes no Xbox").
+Nada em andamento no código. A v0.9.1 está pronta e publicada; falta testar no Xbox real (seção "Testes pendentes no Xbox").
 
 ---
 
@@ -25,7 +25,7 @@ Nada em andamento no código. A v0.9.0 está pronta e publicada; falta testar no
 | Sistema de componentes (botão-objeto, foco, dicas, painéis, pílula) | **feito** | v0.9.0 | `src/engine/ui/` + `data/ui.js`. |
 | Tela de título com ilustração e logotipo por código | **feito** | v0.9.0 | `telas.js`, `ui/logo.js`. |
 | Redesenho de ativação, entrada, menu, opções, pausa, resultado e alinhamento do mapa | **feito** | v0.9.0 | Todas usam os mesmos componentes. |
-| Vitrine da garagem com ilustrações | **feito** (Tatu, Jabuti, Lebre) | v0.9.0 | O drone usa o desenho por código até existir `vitrine-drone`. |
+| Vitrine da garagem com ilustrações | **feito** | v0.9.0 | Tatu, Jabuti e Lebre na v0.9.0; drone Beija-Flor na v0.9.1. |
 | Aurora como guia nos menus | **feito** | v0.9.0 | Primeira visita a cada tela; interruptor `aurora.guia` em `data/ui.js`. |
 
 ---
@@ -38,7 +38,7 @@ Nada em andamento no código. A v0.9.0 está pronta e publicada; falta testar no
 | `abertura-04` (drone voando) | **feito** | Confirmado pelo usuário; reprocessada na v0.9.0. |
 | `titulo` | **feito** | Em uso no título, no menu, nas opções e na ativação. |
 | `vitrine-tatu`, `vitrine-jabuti`, `vitrine-lebre` | **feito** | Em uso na garagem, na entrada e no menu. |
-| `vitrine-drone` | **pendente** | Falta gerar `imagens/garagem/vitrine-drone.jpeg` (fundo magenta). Depois: `python ferramentas/processar_cenario.py garagem`; o jogo passa a usar sozinho. |
+| `vitrine-drone` | **feito** | Processada na v0.9.1. Em uso na garagem, na entrada e no menu. |
 | Referência do bombardeiro e dos jatos | **feito** | `imagens/referencias/bombardeiro.jpeg` e `jatos.jpeg` existem e as aeronaves foram redesenhadas a partir delas (v0.8.2, commit `7c63e40`). |
 | Referências dos novos drones e do Titã | **feito** (só a imagem) | `drone-coruja.jpeg`, `drone-abelha.jpeg` e `robo-tita.jpeg` já estão em `imagens/referencias/`; o jogo ainda não usa. |
 
@@ -101,6 +101,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.9.1: ilustração do drone na vitrine da garagem.
 - v0.9.0: nome Steel Fauna, menus novos com componentes próprios, título ilustrado, vitrine da garagem e Aurora guia.
 - v0.8.3: desempenho no Xbox — atlas único de peças, partículas e brilhos; HUD do topo em regiões; cenário sem pintar o que fica escondido; menos lixo de memória (de ~5 para ~3 MB/s); modo laboratório (RB+View / F9); medidor com JS dividido e resolução real; opção Taxa de quadros 60 / 30 estável; falha de abertura do jogo agora aparece na tela. Falta confirmar no Xbox real.
 - v0.8.2: medidor de desempenho na tela e perfis de qualidade alta/leve (automático no Xbox).

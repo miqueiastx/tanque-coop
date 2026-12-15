@@ -29,7 +29,7 @@ export default {
     giroCano: 10            // graus que o cano sobe e desce devagar
   },
   // VITRINE (v0.9.0): ilustração do veículo em destaque (imagens/garagem/vitrine-*.jpeg).
-  // Sem imagem (hoje: o drone), aparece o desenho por código. Na partida, sempre por código.
+  // Veículo sem imagem: aparece o desenho por código. Na partida, sempre por código.
   vitrine: {
     imagens: vitrines,
     escala: 0.78,           // tamanho na tela em relação à imagem processada

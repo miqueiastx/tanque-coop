@@ -19,5 +19,10 @@ export default {
     arquivo: 'assets/garagem/vitrine-lebre.webp',
     largura: 876,
     altura: 589
+  },
+  drone: {
+    arquivo: 'assets/garagem/vitrine-drone.webp',
+    largura: 664,
+    altura: 459
   }
 };
