@@ -2,10 +2,12 @@
 // FICHA DE CHEFÃO — "Colosso"
 // ----------------------------------------------------------------------------
 // Um chefe usa TODOS os campos de um veículo (veja data/veiculos/tatu.js:
-// chassi, torre, rodas, motor, canhao, desvirar, explosaoMorte, aparencia) e
+// chassi, torre, rodas, motor, canhao, desvirar, explosaoMorte, visual) e
 // mais os blocos de chefe: comportamento, movimento, entrada, ataques e estagios.
 // Distâncias em metros, tempos em segundos, ângulos em graus.
 // ============================================================================
+import imagens from './imagens.js';   // gerado pelo script (partes da imagem)
+
 export default {
   id: 'colosso',
   nome: 'COLOSSO',            // aparece na barra de vida e no aviso de entrada
@@ -38,7 +40,7 @@ export default {
     // Nunca capota: acima deste ângulo, o giro é travado e corrigido.
     estabilidade: { anguloMaximo: 28, giroVolta: 25 }
   },
-  torre: { x: -0.6, y: 1.45, raio: 1.6 },
+  torre: { x: -0.5, y: 1.65, raio: 1.4 },   // círculo de acerto da torre (v0.8.1: ajustado à torre da imagem)
   rodas: {
     raio: 0.9, posicoesX: [-4, -2, 0, 2, 4], alturaY: -1.5,
     densidade: 1.5, atrito: 1.0, suspensaoHz: 3, amortecimento: 0.85
@@ -54,85 +56,17 @@ export default {
   desvirar: { anguloLimite: 75, tempoConfirmar: 1, tempoSegurar: 1, tempoAutomatico: 2, penalidadeVida: 0, alturaReposicao: 2 },
   explosaoMorte: { particulas: 90, cores: ['#fff1a8', '#ffb347', '#ff5e3a', '#5a5a5a'], tamanho: 0.7, tremor: 1 },
 
-  // Desenho em partes (v0.8.0, redesenhado da referência imagens/referencias/chefe-colosso):
-  // tanque gigante carvão e vermelho enferrujado, duas torres (a principal com freio de boca
-  // e uma segunda, mais baixa, na frente), morteiro duplo nas costas (as bombas saem dele),
-  // rodagem com muitas rodas, espinhos e robô de visor vermelho na escotilha.
-  // Coordenadas em metros a partir do centro do casco (x para a FRENTE, y para cima).
-  // Só desenho: corpo, rodas e canhão da física continuam os mesmos.
+  // Desenho a partir da imagem do usuário (v0.8.1): imagens/chefes/colosso.jpeg recortada em
+  // partes pelo script (data/chefes/partes/colosso.js -> data/chefes/imagens.js). Anima:
+  // rodas e esteira, balanço do casco, os dois canhões (giro leve, coice e clarão, tiros
+  // alternados), morteiro (coice), olhos do robô, luzes da torre, fúria e piscada de dano.
   visual: {
-    estilo: 'brutal',
-    contorno: 0.11,
-    escalaPiloto: 0.85,
-    cores: {
-      casco: '#7d2e24', cascoClaro: '#9c4434', cascoEscuro: '#521c16',
-      torre: '#a3372a', torreClaro: '#c9553f', torreEscuro: '#6a2018',
-      cano: '#383232', canoClaro: '#5a5252', canoEscuro: '#1f1b1b',
-      esteira: '#2a2626', esteiraElos: '#4a4343', rodas: '#5a5252', rodasMiolo: '#2c2828'
+    imagem: imagens.colosso,
+    animacao: {
+      balanco: 0.05, balancoParado: 0.012, giroCanhao: 6, coice: 0.35, coiceMorteiro: 0.3,
+      furia: { cor: '#ff2a1a', tinta: 0.35, aura: 0.95, raioAura: 22, fumaca: 2.5 }
     },
-    cano: { anel: true, freio: true },
-    detalhes: { espinhos: 9, ferrugem: 12, rachaduras: 3, paineis: 0 },
-    // muitas rodas de apoio (só desenho), roda motriz e roda-guia grandes
-    rodagem: {
-      rodas: 9, raioRoda: 0.52, abertura: 0.35,
-      motriz: { raio: 0.8, altura: 0.3, x: 0 },
-      guia: { raio: 0.72, altura: 0.34, x: 0 },
-      roletes: [0.22, 0.5, 0.78], raioRolete: 0.16
-    },
-    escape: { x: -4.75, y: 2.7 },        // fumaça sai da chaminé
-    // morteiro duplo nas costas: as bombas gigantes saem daqui (ataque bomba_gigante)
-    morteiro: { x: -3.55, y: 1.9, angulo: 125, tubos: 2, espessura: 0.36, comprimento: 1.6, base: { largura: 1.5, altura: 0.55 } },
-    // segunda torre, baixa, na frente: segue metade da mira e recua junto
-    canhoesExtras: [{ x: 3.1, y: 0.85, comprimento: 2.6, espessura: 0.36, angulo: 6, segueMira: 0.45, freio: true }],
-    luzes: [{ x: 4.75, y: 0.7, raio: 0.13, cor: '#ff5a3a', piscar: 0 }],   // farol vermelho
-    formasAtras: [
-      { tipo: 'retangulo', x: -4.75, y: 1.8, largura: 0.42, altura: 1.7, cor: '#2b2729', contorno: true }   // chaminé
-    ],
-    formas: [
-      // bloco blindado de cima (dá o volume da referência; a torre fica por cima dele)
-      { tipo: 'poligono', pontos: [-4.3, 1.1, 2.4, 1.1, 2.0, 1.95, -4.0, 1.95], cor: '#8a3227', claro: '#ab4a38', escuro: '#5a1e17', contorno: true },
-      { tipo: 'poligono', pontos: [-1.0, 1.2, 0.2, 1.2, 0.2, 1.85, -1.0, 1.85], cor: '#6a6260', claro: '#857c79', escuro: '#4a4442', contorno: true },   // placa cinza
-      { tipo: 'poligono', pontos: [1.6, 1.55, 2.0, 1.7, 1.6, 1.85], cor: '#9a938f', contorno: true },          // espinhos do bloco
-      { tipo: 'poligono', pontos: [-2.4, 1.95, -2.2, 2.35, -2.0, 1.95], cor: '#9a938f', contorno: true },
-      // saia blindada cinza enferrujada sobre a esteira
-      { tipo: 'poligono', pontos: [-4.7, -0.2, 4.2, -0.2, 4.75, 0.5, -4.45, 0.5], cor: '#5b5452', claro: '#77706d', escuro: '#3a3433', contorno: true },
-      { tipo: 'retangulo', x: -2.6, y: 0.15, largura: 0.06, altura: 0.6, cor: '#2b2729' },                       // juntas das placas
-      { tipo: 'retangulo', x: -0.4, y: 0.15, largura: 0.06, altura: 0.6, cor: '#2b2729' },
-      { tipo: 'retangulo', x: 1.8, y: 0.15, largura: 0.06, altura: 0.6, cor: '#2b2729' },
-      { tipo: 'listras', x: 3.2, y: 0.85, largura: 1.6, altura: 0.26, cor: '#f2c230', cor2: '#2b2729' },        // faixa de perigo
-      // aríete na frente
-      { tipo: 'poligono', pontos: [4.85, -0.55, 6.25, -0.2, 6.25, 0.2, 4.85, 0.6], cor: '#5b5452', claro: '#77706d', escuro: '#3a3433', contorno: true },
-      { tipo: 'circulo', x: -2.8, y: 1.5, raio: 0.3, cor: '#d9b84a', contorno: true },                         // emblema do Vórtex
-      { tipo: 'circulo', x: -2.8, y: 1.5, raio: 0.14, cor: '#a3372a' },
-      { tipo: 'retangulo', x: -4.0, y: 0.8, largura: 0.3, altura: 0.3, cor: '#ff6a00', contorno: true },        // respiros (brilho do motor)
-      { tipo: 'retangulo', x: -3.55, y: 0.8, largura: 0.3, altura: 0.3, cor: '#ff6a00', contorno: true },
-      { tipo: 'circulo', x: -4.1, y: -0.02, raio: 0.07, cor: '#c9c2bd' },                                       // rebites da saia
-      { tipo: 'circulo', x: -2.5, y: -0.02, raio: 0.07, cor: '#c9c2bd' },
-      { tipo: 'circulo', x: -0.6, y: -0.02, raio: 0.07, cor: '#c9c2bd' },
-      { tipo: 'circulo', x: 1.3, y: -0.02, raio: 0.07, cor: '#c9c2bd' },
-      { tipo: 'circulo', x: 3.2, y: -0.02, raio: 0.07, cor: '#c9c2bd' }
-    ]
-  },
-  aparencia: {
-    corChassi: '#5b546b', corBorda: '#1e1a26', corTorre: '#6d6680',
-    corCano: '#2a2632', corRodas: '#a79fb8', corEsteira: '#1b1820', corDetalhe: '#3d3749',
-    // Desenho próprio (x para a FRENTE do chefe, y para cima, metros a partir do centro do casco).
-    formas: [
-      { tipo: 'poligono', pontos: [-4.4, 1.2, 3.6, 1.2, 3.0, 1.6, -3.9, 1.6], cor: '#4a4458', contorno: true },  // placa de cima
-      { tipo: 'poligono', pontos: [5.0, -1.2, 6.1, -0.8, 5.0, 0.5], cor: '#3a3346', contorno: true },           // aríete
-      { tipo: 'retangulo', x: -4.1, y: 2.2, largura: 0.6, altura: 1.3, cor: '#2b2733', contorno: true },          // chaminés
-      { tipo: 'retangulo', x: -3.3, y: 2.0, largura: 0.5, altura: 0.9, cor: '#2b2733', contorno: true },
-      { tipo: 'retangulo', x: 3.9, y: 0.45, largura: 1.3, altura: 0.26, cor: '#ff8c1a' },                         // visor
-      { tipo: 'retangulo', x: -2.6, y: -0.45, largura: 0.5, altura: 0.5, cor: '#ff6a00' },                        // respiros
-      { tipo: 'retangulo', x: -1.8, y: -0.45, largura: 0.5, altura: 0.5, cor: '#ff6a00' },
-      { tipo: 'circulo', x: 1.2, y: -0.2, raio: 0.5, cor: '#d9b84a', contorno: true },                            // emblema
-      { tipo: 'circulo', x: 1.2, y: -0.2, raio: 0.22, cor: '#5b546b' },
-      { tipo: 'circulo', x: -4.0, y: 0.75, raio: 0.13, cor: '#c9c2d6' },                                          // rebites
-      { tipo: 'circulo', x: -2.4, y: 0.75, raio: 0.13, cor: '#c9c2d6' },
-      { tipo: 'circulo', x: -0.8, y: 0.75, raio: 0.13, cor: '#c9c2d6' },
-      { tipo: 'circulo', x: 0.8, y: 0.75, raio: 0.13, cor: '#c9c2d6' },
-      { tipo: 'circulo', x: 2.4, y: 0.75, raio: 0.13, cor: '#c9c2d6' }
-    ]
+    fumacaEscape: { intervalo: 0.3, vida: 1.4, tamanho: 0.6, cor: '#77706e' }
   },
 
   // ----------------------------------------------------------- comportamento
