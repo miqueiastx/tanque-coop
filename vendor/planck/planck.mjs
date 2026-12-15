@@ -3183,6 +3183,9 @@ var SimplexCache = (
     return SimplexCache2;
   })()
 );
+/* War Machine v0.8.3: listas reaproveitadas (sem lixo de memoria por chamada) */
+var saveA_reuse = [0, 0, 0];
+var saveB_reuse = [0, 0, 0];
 var Distance = function(output2, cache2, input2) {
   ++stats.gjkCalls;
   var proxyA = input2.proxyA;
@@ -3193,8 +3196,8 @@ var Distance = function(output2, cache2, input2) {
   simplex.readCache(cache2, proxyA, xfA2, proxyB, xfB2);
   var vertices = simplex.m_v;
   var k_maxIters = SettingsInternal.maxDistanceIterations;
-  var saveA = [];
-  var saveB = [];
+  var saveA = saveA_reuse;
+  var saveB = saveB_reuse;
   var saveCount = 0;
   var iter = 0;
   while (iter < k_maxIters) {
@@ -10515,6 +10518,19 @@ var WheelJoint = (
     WheelJoint2.prototype.getReactionTorque = function(inv_dt) {
       return inv_dt * this.m_motorImpulse;
     };
+    /* War Machine v0.8.3: vetores reaproveitados (mesmas contas, sem lixo de memoria) */
+    var P_roda = Vec2.zero(), rA_roda = Vec2.zero(), rB_roda = Vec2.zero(), d_roda = Vec2.zero(), ay_roda = Vec2.zero(), soma_roda = Vec2.zero();
+    var qA_roda = Rot.identity(), qB_roda = Rot.identity();
+    function girar_roda(out, q, x, y) {
+      out.x = q.c * x - q.s * y;
+      out.y = q.s * x + q.c * y;
+      return out;
+    }
+    function somar_roda(a, b) {
+      soma_roda.x = a.x + b.x;
+      soma_roda.y = a.y + b.y;
+      return soma_roda;
+    }
     WheelJoint2.prototype.initVelocityConstraints = function(step) {
       this.m_localCenterA = this.m_bodyA.m_sweep.localCenter;
       this.m_localCenterB = this.m_bodyB.m_sweep.localCenter;
@@ -10534,16 +10550,20 @@ var WheelJoint = (
       var aB = this.m_bodyB.c_position.a;
       var vB2 = this.m_bodyB.c_velocity.v;
       var wB = this.m_bodyB.c_velocity.w;
-      var qA = Rot.neo(aA);
-      var qB = Rot.neo(aB);
-      var rA2 = Rot.mulVec2(qA, Vec2.sub(this.m_localAnchorA, this.m_localCenterA));
-      var rB2 = Rot.mulVec2(qB, Vec2.sub(this.m_localAnchorB, this.m_localCenterB));
-      var d2 = Vec2.zero();
+      var qA = qA_roda;
+      qA.setAngle(aA);
+      var qB = qB_roda;
+      qB.setAngle(aB);
+      var rA2 = girar_roda(rA_roda, qA, this.m_localAnchorA.x - this.m_localCenterA.x, this.m_localAnchorA.y - this.m_localCenterA.y);
+      var rB2 = girar_roda(rB_roda, qB, this.m_localAnchorB.x - this.m_localCenterB.x, this.m_localAnchorB.y - this.m_localCenterB.y);
+      var d2 = d_roda;
+      d2.x = 0;
+      d2.y = 0;
       d2.addCombine(1, cB2, 1, rB2);
       d2.subCombine(1, cA2, 1, rA2);
       {
-        this.m_ay = Rot.mulVec2(qA, this.m_localYAxisA);
-        this.m_sAy = Vec2.crossVec2Vec2(Vec2.add(d2, rA2), this.m_ay);
+        girar_roda(this.m_ay, qA, this.m_localYAxisA.x, this.m_localYAxisA.y);
+        this.m_sAy = Vec2.crossVec2Vec2(somar_roda(d2, rA2), this.m_ay);
         this.m_sBy = Vec2.crossVec2Vec2(rB2, this.m_ay);
         this.m_mass = mA + mB + iA * this.m_sAy * this.m_sAy + iB * this.m_sBy * this.m_sBy;
         if (this.m_mass > 0) {
@@ -10554,8 +10574,8 @@ var WheelJoint = (
       this.m_bias = 0;
       this.m_gamma = 0;
       if (this.m_frequencyHz > 0) {
-        this.m_ax = Rot.mulVec2(qA, this.m_localXAxisA);
-        this.m_sAx = Vec2.crossVec2Vec2(Vec2.add(d2, rA2), this.m_ax);
+        girar_roda(this.m_ax, qA, this.m_localXAxisA.x, this.m_localXAxisA.y);
+        this.m_sAx = Vec2.crossVec2Vec2(somar_roda(d2, rA2), this.m_ax);
         this.m_sBx = Vec2.crossVec2Vec2(rB2, this.m_ax);
         var invMass = mA + mB + iA * this.m_sAx * this.m_sAx + iB * this.m_sBx * this.m_sBx;
         if (invMass > 0) {
@@ -10591,7 +10611,9 @@ var WheelJoint = (
         this.m_impulse *= step.dtRatio;
         this.m_springImpulse *= step.dtRatio;
         this.m_motorImpulse *= step.dtRatio;
-        var P3 = Vec2.combine(this.m_impulse, this.m_ay, this.m_springImpulse, this.m_ax);
+        var P3 = P_roda;
+        P3.x = this.m_impulse * this.m_ay.x + this.m_springImpulse * this.m_ax.x;
+        P3.y = this.m_impulse * this.m_ay.y + this.m_springImpulse * this.m_ax.y;
         var LA = this.m_impulse * this.m_sAy + this.m_springImpulse * this.m_sAx + this.m_motorImpulse;
         var LB = this.m_impulse * this.m_sBy + this.m_springImpulse * this.m_sBx + this.m_motorImpulse;
         vA2.subMul(this.m_invMassA, P3);
@@ -10621,7 +10643,9 @@ var WheelJoint = (
         var Cdot = Vec2.dot(this.m_ax, vB2) - Vec2.dot(this.m_ax, vA2) + this.m_sBx * wB - this.m_sAx * wA;
         var impulse = -this.m_springMass * (Cdot + this.m_bias + this.m_gamma * this.m_springImpulse);
         this.m_springImpulse += impulse;
-        var P3 = Vec2.mulNumVec2(impulse, this.m_ax);
+        var P3 = P_roda;
+        P3.x = impulse * this.m_ax.x;
+        P3.y = impulse * this.m_ax.y;
         var LA = impulse * this.m_sAx;
         var LB = impulse * this.m_sBx;
         vA2.subMul(mA, P3);
@@ -10643,7 +10667,9 @@ var WheelJoint = (
         var Cdot = Vec2.dot(this.m_ay, vB2) - Vec2.dot(this.m_ay, vA2) + this.m_sBy * wB - this.m_sAy * wA;
         var impulse = -this.m_mass * Cdot;
         this.m_impulse += impulse;
-        var P3 = Vec2.mulNumVec2(impulse, this.m_ay);
+        var P3 = P_roda;
+        P3.x = impulse * this.m_ay.x;
+        P3.y = impulse * this.m_ay.y;
         var LA = impulse * this.m_sAy;
         var LB = impulse * this.m_sBy;
         vA2.subMul(mA, P3);
@@ -10661,20 +10687,26 @@ var WheelJoint = (
       var aA = this.m_bodyA.c_position.a;
       var cB2 = this.m_bodyB.c_position.c;
       var aB = this.m_bodyB.c_position.a;
-      var qA = Rot.neo(aA);
-      var qB = Rot.neo(aB);
-      var rA2 = Rot.mulVec2(qA, Vec2.sub(this.m_localAnchorA, this.m_localCenterA));
-      var rB2 = Rot.mulVec2(qB, Vec2.sub(this.m_localAnchorB, this.m_localCenterB));
-      var d2 = Vec2.zero();
+      var qA = qA_roda;
+      qA.setAngle(aA);
+      var qB = qB_roda;
+      qB.setAngle(aB);
+      var rA2 = girar_roda(rA_roda, qA, this.m_localAnchorA.x - this.m_localCenterA.x, this.m_localAnchorA.y - this.m_localCenterA.y);
+      var rB2 = girar_roda(rB_roda, qB, this.m_localAnchorB.x - this.m_localCenterB.x, this.m_localAnchorB.y - this.m_localCenterB.y);
+      var d2 = d_roda;
+      d2.x = 0;
+      d2.y = 0;
       d2.addCombine(1, cB2, 1, rB2);
       d2.subCombine(1, cA2, 1, rA2);
-      var ay = Rot.mulVec2(qA, this.m_localYAxisA);
-      var sAy = Vec2.crossVec2Vec2(Vec2.add(d2, rA2), ay);
+      var ay = girar_roda(ay_roda, qA, this.m_localYAxisA.x, this.m_localYAxisA.y);
+      var sAy = Vec2.crossVec2Vec2(somar_roda(d2, rA2), ay);
       var sBy = Vec2.crossVec2Vec2(rB2, ay);
       var C = Vec2.dot(d2, ay);
       var k = this.m_invMassA + this.m_invMassB + this.m_invIA * this.m_sAy * this.m_sAy + this.m_invIB * this.m_sBy * this.m_sBy;
       var impulse = k != 0 ? -C / k : 0;
-      var P3 = Vec2.mulNumVec2(impulse, ay);
+      var P3 = P_roda;
+      P3.x = impulse * ay.x;
+      P3.y = impulse * ay.y;
       var LA = impulse * sAy;
       var LB = impulse * sBy;
       cA2.subMul(this.m_invMassA, P3);
@@ -10930,9 +10962,11 @@ function EdgeCircleContact(manifold, xfA2, fixtureA, indexA, xfB2, fixtureB, ind
   var shapeB = fixtureB.getShape();
   CollideEdgeCircle(manifold, shapeA, xfA2, shapeB, xfB2);
 }
+/* War Machine v0.8.3: forma reaproveitada (getChildEdge preenche todos os campos) */
+var edge_circle_reuse = new EdgeShape();
 function ChainCircleContact(manifold, xfA2, fixtureA, indexA, xfB2, fixtureB, indexB) {
   var chain = fixtureA.getShape();
-  var edge = new EdgeShape();
+  var edge = edge_circle_reuse;
   chain.getChildEdge(edge, indexA);
   var shapeA = edge;
   var shapeB = fixtureB.getShape();

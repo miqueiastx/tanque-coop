@@ -146,7 +146,7 @@ export class Particulas {
       const k = this.vida[i] / this.vidaMax[i], t = this.tipo[i], x = this.x[i], y = this.y[i];
       if (t === FAISCA) {
         // risco da posição atual até um pouco atrás, na direção do movimento
-        const dx = -this.vx[i] * 0.035, dy = -this.vy[i] * 0.035, L = Math.hypot(dx, dy) || 1e-4, e = this.tam[i];
+        const dx = -this.vx[i] * 0.035, dy = -this.vy[i] * 0.035, L = Math.sqrt(dx * dx + dy * dy) || 1e-4, e = this.tam[i];
         const c = dx / L, s = dy / L, f = risco(this.cor[i]);
         ctx.globalAlpha = Math.min(1, k * 1.5);
         ctx.setTransform(ma * c + mc * s, mb * c + md * s, mc * c - ma * s, md * c - mb * s, ma * x + mc * y + me, mb * x + md * y + mf);
