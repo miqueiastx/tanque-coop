@@ -7,14 +7,15 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.8.3 (em andamento).
+Última conferência: v0.8.3 (publicada).
 
 ---
 
 ## Em andamento
 
-| Item | Status | Combinado em | Conferido |
-|---|---|---|---|
+Nada em andamento no código. A v0.8.3 está pronta e publicada; falta só o teste no Xbox real (seção "Testes pendentes no Xbox").
+
+---|---|---|---|
 | Desempenho no Xbox (v0.8.3): atlas de peças, modo laboratório, HUD por regiões, menos alocações, taxa 30 estável | **em andamento** | v0.8.3 | Commits `05d163b`, `6f982c5`, `bc08610` e `5d359d7` já feitos. Falta fechar as medições antes/depois, jogar as 3 fases, publicar e relatar. Roteiro das fotos: `docs/TESTE-XBOX.md`. O Xbox real ainda não foi testado. |
 
 ---
@@ -60,7 +61,7 @@ A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico d
 | Item | Status | Conferido |
 |---|---|---|
 | Salvamento: o progresso sobrevive a fechar o Edge? | **pendente** | A página `teste-controle.html` (seção Salvamento) já existe; o resultado no Xbox não foi registrado. |
-| Desempenho depois da v0.8.3, com o medidor e o modo laboratório | **pendente** | Depende de a v0.8.3 ir ao ar. Roteiro: `docs/TESTE-XBOX.md` (8 fotos). |
+| Desempenho depois da v0.8.3, com o medidor e o modo laboratório | **pendente** | A v0.8.3 já está no ar. Roteiro: `docs/TESTE-XBOX.md` (8 fotos). Se o laboratório mostrar que o limite é a TV/navegador e não a pintura, usar "Taxa de quadros: 30 estável". |
 
 ---
 
@@ -99,6 +100,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.8.3: desempenho no Xbox — atlas único de peças, partículas e brilhos; HUD do topo em regiões; cenário sem pintar o que fica escondido; menos lixo de memória (de ~5 para ~3 MB/s); modo laboratório (RB+View / F9); medidor com JS dividido e resolução real; opção Taxa de quadros 60 / 30 estável; falha de abertura do jogo agora aparece na tela. Falta confirmar no Xbox real.
 - v0.8.2: medidor de desempenho na tela e perfis de qualidade alta/leve (automático no Xbox).
 - v0.8.1: chefes Colosso, Fortaleza e Mamute desenhados a partir das imagens do usuário.
 - v0.8.0: história (abertura, vitórias, falas) e apresentação dos chefões.
