@@ -51,7 +51,7 @@ export default {
   // (userAgent com a palavra abaixo) e "alta" no resto. Trocar a qualidade
   // reinicia o jogo (a resolução interna só muda ao abrir).
   // Cada perfil SOBREPÕE valores de outras fichas:
-  //   ajustes -> data/ajustes.js     audio -> data/audio/volumes.js
+  //   ajustes -> data/ajustes.js     audio -> data/audio/volumes.js     destruicao -> data/destruicao.js
   auto: { xbox: 'Xbox', padrao: 'alta' },
   perfis: {
     // PC: exatamente como o jogo já era (nada sobreposto).
@@ -67,7 +67,7 @@ export default {
           maxPassosPorQuadro: 2,
           iteracoesVelocidade: 6, iteracoesPosicao: 2
         },
-        limites: { particulas: 120, aneis: 8, pecas: 45 },
+        limites: { particulas: 120, aneis: 8, pecas: 36 },
         graficos: {
           densidadeParticulas: 0.5,   // fração das partículas de cada explosão
           fumaca: 0.5,                // fração da fumaça dos escapamentos
@@ -77,7 +77,12 @@ export default {
           particulaMaxima: 1.1        // fumaça e fogo: raio máximo na tela (m); menos pixels sobrepostos
         }
       },
-      audio: { maxVozes: 14, maxVozesMusica: 12 }
+      audio: { maxVozes: 14, maxVozesMusica: 12 },
+      // menos peças por veículo destruído, e por menos tempo
+      destruicao: {
+        veiculos: { pedacos: [2, 2], rodas: 2, fumacaPecas: 2, vida: 3.4 },
+        chefes: { pedacos: [3, 2], rodas: 5, fumacaPecas: 4, vida: 5 }
+      }
     }
   },
 

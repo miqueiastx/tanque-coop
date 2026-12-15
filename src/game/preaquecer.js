@@ -113,6 +113,8 @@ export function preaquecer(p, equipeInimiga) {
     // Bolinhas das partículas de todas as cores das fichas em jogo.
     const cores = new Set();
     coletarCores(f.armas, cores);
+    coletarCores(f.destruicao, cores);   // fumaça das peças que voam
+    cores.add(p.f.visuais.fumacaVidaBaixa.cor);
     coletarCores(p.fichaTanque, cores);
     coletarCores(p.fichaDrone, cores);
     for (const id of veiculos) coletarCores(f.veiculos[id], cores);

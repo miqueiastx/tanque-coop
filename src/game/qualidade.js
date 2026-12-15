@@ -25,4 +25,5 @@ export function aplicarQualidade(fichas, nome) {
   if (!pf) return;
   sobrepor(fichas.ajustes, pf.ajustes || {});
   sobrepor(fichas.audio.volumes, pf.audio || {});
+  sobrepor(fichas.destruicao, pf.destruicao || {});
 }

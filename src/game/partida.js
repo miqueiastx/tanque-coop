@@ -1089,7 +1089,7 @@ export class Partida {
     const dx = p.x - cx, dy = p.y - cy, n = Math.hypot(dx, dy) || 1, f = cfg.forca * aleatorioEntre(0.55, 1.2);
     const robo = p.modo === ROBO, op = this.opPeca || (this.opPeca = {});
     op.vida = cfg.vida * aleatorioEntre(0.8, 1.15); op.sumir = cfg.sumir;
-    op.quique = cfg.quique; op.atrito = cfg.atrito; op.modo = p.modo; op.fumacaCada = grande ? cfg.fumacaCada : 0;
+    op.quique = cfg.quique; op.atrito = cfg.atrito; op.modo = p.modo; op.fumacaCada = grande ? cfg.fumacaCada / this.fracaoFumaca : 0;
     const lado = Math.abs(dx) < 0.2 ? aleatorioEntre(-0.6, 0.6) : dx / n;
     this.destrocos.soltar(p.fig, p.x, p.y, p.ang, p.sx, lado * f + (vx || 0) * 0.5, dy / n * f * 0.6 + cfg.subir * aleatorioEntre(0.7, robo ? 1.5 : 1.25),
       grausParaRad(cfg.giro) * aleatorioEntre(-1, 1), op);
@@ -1213,7 +1213,7 @@ export class Partida {
     this.particulas.anel(c.x, c.y, c.hw + 4, cor);
     for (let k = 0; k < 40; k++) {
       this.particulas.emitir(c.x + aleatorioEntre(-c.hw, c.hw), c.y + aleatorioEntre(0, c.hh * 2),
-        aleatorioEntre(-2, 2), aleatorioEntre(2, 6), 1 + Math.random(), 0.5 + Math.random() * 0.5, '#3b3b3b', 2);
+        aleatorioEntre(-2, 2), aleatorioEntre(2, 6), 1 + Math.random(), 0.5 + Math.random() * 0.5, this.f.destruicao.corFumaca, 2);
     }
   }
 
@@ -1242,7 +1242,7 @@ export class Partida {
     // Fumaça saindo do chefe nos estágios mais bravos.
     if (c.vivo && c.estagio > 0 && Math.random() < dt * 12) {
       this.particulas.emitir(c.x + aleatorioEntre(-c.hw, c.hw) * 0.8, c.y + c.hh + 0.5,
-        aleatorioEntre(-0.5, 0.5), aleatorioEntre(1.5, 3), 1.2, 0.5 + Math.random() * 0.4, '#3a3a3a', 1.5);
+        aleatorioEntre(-0.5, 0.5), aleatorioEntre(1.5, 3), 1.2, 0.5 + Math.random() * 0.4, this.f.destruicao.corFumaca, 1.5);
     }
     if (this.chefeMorrendo <= 0) return;
     this.chefeMorrendo -= dt;
