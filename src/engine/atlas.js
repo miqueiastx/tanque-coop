@@ -8,8 +8,8 @@
 // (onde ela ficou). Figuras maiores que "maximo" ficam no próprio canvas.
 // Prateleiras simples: cada folha enche em linhas, da mais alta para a próxima.
 // ============================================================================
-const LADO = 2048;       // px de cada folha
-const MAXIMO = 700;      // lado máximo de uma figura que entra na folha
+const LADO = 1024;       // px de cada folha
+const MAXIMO = 500;      // lado máximo de uma figura que entra na folha
 const VAO = 2;           // px vazios entre figuras (o filtro da GPU lê o vizinho)
 
 let folhas = [];         // { canvas, g, prateleiras: [{ y, h, x }], fim }
