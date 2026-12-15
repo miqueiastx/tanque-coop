@@ -98,6 +98,8 @@ export const ordemFases = listaFases.map((f) => f.id);
 // Qual conteúdo é usado numa partida. Troque os ids para usar outras fichas.
 // Estilo visual (paleta, contornos, fonte): docs/GUIA-DE-ESTILO.md
 export { default as estilo } from './estilo.js';
+// Interface dos menus: botões, foco, dicas, logotipo, fundos, Aurora guia (v0.9.0)
+export { default as ui } from './ui.js';
 // Estilos de veículo (desenho em partes): moldes 'amigavel' e 'brutal'.
 export { default as visuais } from './visuais.js';
 // Imagens processadas por ferramentas/processar_cenario.py (tamanhos e pés)
