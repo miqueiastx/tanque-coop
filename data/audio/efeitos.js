@@ -422,6 +422,42 @@ export default {
       { tipo: 'onda', onda: 'square', freq: 880, volume: 0.4, ataque: 0.001, duracao: 0.04, filtro: { tipo: 'lowpass', freq: 2500 } }
     ]
   },
+  menu_voltar: {             // voltar no menu (B): blip descendo
+    volume: 0.45, prioridade: 3, intervaloMinimo: 0.08,
+    camadas: [
+      { tipo: 'onda', onda: 'square', freq: 700, freqFinal: 420, volume: 0.36, ataque: 0.002, duracao: 0.1, filtro: { tipo: 'lowpass', freq: 2600 } }
+    ]
+  },
+  contar: {                  // diamantes somando no resultado: tique agudo
+    volume: 0.3, prioridade: 2, intervaloMinimo: 0.05,
+    camadas: [
+      { tipo: 'onda', onda: 'triangle', freq: 1568, volume: 0.4, ataque: 0.001, duracao: 0.05 }
+    ]
+  },
+  estrela_1: {               // 1ª estrela do resultado: batida + sino (cada uma mais aguda)
+    volume: 0.6, prioridade: 3,
+    camadas: [
+      { tipo: 'onda', onda: 'sine', freq: 220, freqFinal: 90, volume: 0.6, ataque: 0.002, duracao: 0.12 },
+      { tipo: 'onda', onda: 'triangle', freq: 784, volume: 0.5, ataque: 0.002, duracao: 0.16 },
+      { tipo: 'onda', onda: 'triangle', freq: 1175, volume: 0.45, atraso: 0.07, ataque: 0.002, duracao: 0.4 }
+    ]
+  },
+  estrela_2: {               // 2ª estrela do resultado: batida + sino (cada uma mais aguda)
+    volume: 0.6, prioridade: 3,
+    camadas: [
+      { tipo: 'onda', onda: 'sine', freq: 220, freqFinal: 90, volume: 0.6, ataque: 0.002, duracao: 0.12 },
+      { tipo: 'onda', onda: 'triangle', freq: 988, volume: 0.5, ataque: 0.002, duracao: 0.16 },
+      { tipo: 'onda', onda: 'triangle', freq: 1480, volume: 0.45, atraso: 0.07, ataque: 0.002, duracao: 0.4 }
+    ]
+  },
+  estrela_3: {               // 3ª estrela do resultado: batida + sino (cada uma mais aguda)
+    volume: 0.6, prioridade: 3,
+    camadas: [
+      { tipo: 'onda', onda: 'sine', freq: 220, freqFinal: 90, volume: 0.6, ataque: 0.002, duracao: 0.12 },
+      { tipo: 'onda', onda: 'triangle', freq: 1175, volume: 0.5, ataque: 0.002, duracao: 0.16 },
+      { tipo: 'onda', onda: 'triangle', freq: 1760, volume: 0.45, atraso: 0.07, ataque: 0.002, duracao: 0.4 }
+    ]
+  },
   menu_confirmar: {          // confirmar no menu: blip subindo
     volume: 0.5, prioridade: 3, intervaloMinimo: 0.08,
     camadas: [

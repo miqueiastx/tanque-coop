@@ -59,6 +59,10 @@ export default {
     fimDeJogo: 'fim_de_jogo',
     menuNavegar: 'menu_navegar',      // mover no menu de pausa / mudar volume
     menuConfirmar: 'menu_confirmar',  // A no menu
+    menuVoltar: 'menu_voltar',        // B no menu
+    negado: 'garagem_negado',         // fase bloqueada
+    contar: 'contar',                 // diamantes somando no resultado (tique)
+    estrela1: 'estrela_1', estrela2: 'estrela_2', estrela3: 'estrela_3',   // estrelas do resultado, uma a uma
     diamante: 'diamante',                   // diamantes ganhos (inimigo, torre, chefe, fase)
     faseLiberada: 'fase_liberada'     // tela de resultado: a próxima fase foi liberada
   }
