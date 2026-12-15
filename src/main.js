@@ -23,10 +23,13 @@ try {
     new Promise((r) => setTimeout(r, 2500))
   ]);
 } catch (e) { /* segue com a fonte reserva */ }
+// A ilustração do título vem primeiro (é a primeira tela), depois a Aurora e as vitrines.
+imagem(fichas.historia.arquivos.quadros.titulo.arquivo);
 // Imagens dos cenários começam a baixar já (são pequenas; o jogo não espera).
 for (const id in fichas.cenarios) preCarregarCenario(fichas.cenarios[id]);
 // Retratos da história (pequenos): usados nas cenas e na apresentação dos chefões.
 for (const id in fichas.historia.arquivos.retratos) imagem(fichas.historia.arquivos.retratos[id].arquivo);
+for (const id in fichas.garagem.vitrine.imagens) imagem(fichas.garagem.vitrine.imagens[id].arquivo);
 // Chefões desenhados por imagem: o atlas baixa já e é pré-renderizado (fúria, aura) ao chegar,
 // bem antes da luta. É só adiantamento: se falhar, avisa e o jogo abre assim mesmo.
 for (const id in fichas.chefes) {
@@ -77,11 +80,11 @@ if (erros.length) {
   const atualizarBotao = () => {
     const cheia = !!(document.fullscreenElement || document.webkitFullscreenElement) ||
       (window.innerWidth >= screen.width - 2 && window.innerHeight >= screen.height - 2);
-    const ver = !cheia && (partida.estado === 'inicio' || ESTADOS_MENU.includes(partida.estado));
+    const ver = !cheia && (partida.estado === 'titulo' || partida.estado === 'inicio' || ESTADOS_MENU.includes(partida.estado));
     if (ver !== botaoVisivel) { botaoVisivel = ver; botao.style.display = ver ? '' : 'none'; }
   };
   document.addEventListener('visibilitychange', () => { if (document.hidden) partida.pausar(); });
-  const ativacao = criarAtivacao(fichas.textos, entrada, partida, sons);
+  const ativacao = criarAtivacao(fichas.textos, entrada, partida, sons, tela);
   window.tanqueCoop = partida; // acesso para depuração no console
   window.tanqueCoopAtivacao = ativacao;
   window.tanqueCoopSons = sons;
@@ -99,7 +102,9 @@ if (erros.length) {
     atualizar: (dt) => { const t0 = performance.now(); partida.atualizar(dt); trabalho += performance.now() - t0; },
     desenhar: () => {
       const t0 = performance.now();
-      ativacao.atualizar(); partida.desenhar(); atualizarBotao();
+      ativacao.atualizar();
+      if (ativacao.visivel) ativacao.desenhar(); else partida.desenhar();
+      atualizarBotao();
       const agora = performance.now();
       desempenho.quadro(agora, trabalho, agora - t0);
       trabalho = 0;

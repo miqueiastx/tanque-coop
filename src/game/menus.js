@@ -1,57 +1,82 @@
 // ============================================================================
-// MENUS — menu principal, seleção de fase, opções, "apagar progresso" e as
-// escolhas da tela de resultado. Tudo pelo direcional + A (confirmar) e
-// B (voltar). Os textos vêm de data/textos.js; o desenho fica em src/game/telas.js.
-// A garagem tem controle próprio (src/game/garagem.js).
+// MENUS — o que cada botão faz: título, menu principal, mapa de fases, opções (abas),
+// "apagar progresso", pausa e tela de resultado. Tudo pelo direcional + A (confirmar) e
+// B (voltar). O desenho fica em src/game/telas.js; a garagem tem controle próprio.
 // ============================================================================
 import { Garagem } from './garagem.js';
 
 export const ESTADOS_MENU = ['menu', 'fases', 'garagem', 'opcoes', 'apagar'];
-export const ITENS_PRINCIPAL = ['fases', 'garagem', 'semFim', 'opcoes', 'apagar'];
-export const ITENS_OPCOES = ['musica', 'efeitos', 'vozes', 'legendas', 'apresentacaoChefe', 'desempenho', 'qualidade', 'taxa', 'voltar'];
+export const ITENS_PRINCIPAL = ['jogar', 'garagem', 'opcoes'];
+export const ITENS_PAUSA = ['continuar', 'opcoes', 'sair'];
+// Opções: abas trocadas com LB / RB.
+export const ABAS_OPCOES = [
+  { id: 'som', itens: ['musica', 'efeitos', 'vozes'] },
+  { id: 'jogo', itens: ['legendas', 'apresentacaoChefe', 'apagar'] },
+  { id: 'tela', itens: ['qualidade', 'taxa', 'desempenho'] },
+  { id: 'controles', itens: [] }
+];
+// No meio de uma partida não dá para apagar o progresso.
+const JOGO_NA_PAUSA = ['legendas', 'apresentacaoChefe'];
+export function itensOpcoes(m) {
+  const a = ABAS_OPCOES[m.aba];
+  return a.id === 'jogo' && m.opcoesDe === 'pausa' ? JOGO_NA_PAUSA : a.itens;
+}
 // Opções de escolha (não volume): valores possíveis, na ordem em que ◀ ▶ alternam.
 export const ESCOLHAS_OPCOES = { legendas: [true, false], apresentacaoChefe: ['primeira', 'sempre'], desempenho: [false, true], qualidade: ['auto', 'alta', 'leve'], taxa: [60, 30] };
 
+const ENTRADAS = ['confirmar', 'sair', 'menuCima', 'menuBaixo', 'menuEsquerda', 'menuDireita', 'pausa'];
+
 export class Menus {
   constructor() {
-    this.principal = 0;     // item escolhido no menu principal
-    this.fase = 0;          // card escolhido na seleção de fase
-    this.opcoes = 0;
+    this.principal = 0;     // botão escolhido no menu principal
+    this.fase = 0;          // marcador escolhido no mapa de fases
+    this.aba = 0; this.linha = 0;   // opções
+    this.opcoesDe = 'menu'; // de onde as Opções foram abertas: 'menu' ou 'pausa'
     this.apagar = { etapa: 1, sim: false };  // confirmação dupla
     this.aviso = '';        // mensagem curta (ex.: "Progresso apagado")
     this.avisoTempo = 0;
+    this.pendente = null;   // ação esperando o botão afundar (data/ui.js, apertar.espera)
+    this.tResultado = 0;    // segundos da tela de resultado na tela
     this.garagem = new Garagem();
   }
 
   abrir() { this.avisoTempo = 0; }
-
   avisar(texto, tempo) { this.aviso = texto; this.avisoTempo = tempo || 2.5; }
+
+  // Botão apertado: som, a face afunda e a ação acontece logo depois (ou na hora, se a
+  // pessoa apertar outra coisa: nunca se espera a animação).
+  acionar(p, id, fn) {
+    p.sons.interface('menuConfirmar');
+    p.hud.telas.ui.apertar(id);
+    this.pendente = { t: p.f.ui.apertar.espera, fn };
+  }
+  // true = ainda esperando (o resto do passo não roda).
+  resolver(p, dt) {
+    const a = this.pendente;
+    if (!a) return false;
+    a.t -= dt;
+    if (a.t > 0 && !ENTRADAS.some((x) => p.entrada.alguemApertou(x))) return true;
+    this.pendente = null;
+    a.fn();
+    return a.t <= 0;   // apertou algo no meio: a tela nova já recebe esse botão neste passo
+  }
 
   atualizar(p, dt) {
     const ent = p.entrada, s = p.sons, t = p.f.textos;
     const ap = (a) => ent.alguemApertou(a);
     if (this.avisoTempo > 0) this.avisoTempo -= dt;
-    const navegar = (atual, n, menos, mais) => {
-      let i = atual;
-      if (ap(menos)) i = (i + n - 1) % n;
-      if (ap(mais)) i = (i + 1) % n;
-      if (i !== atual) s.interface('menuNavegar');
-      return i;
-    };
-
     switch (p.estado) {
       case 'garagem': this.garagem.atualizar(p, dt); return;
       case 'menu': {
-        this.principal = navegar(this.principal, ITENS_PRINCIPAL.length, 'menuCima', 'menuBaixo');
+        this.principal = this.navegar(p, this.principal, ITENS_PRINCIPAL.length, 'menuCima', 'menuBaixo');
         if (ap('sair')) { p.irParaEntrada(); return; }
         if (!ap('confirmar')) return;
-        s.interface('menuConfirmar');
         const item = ITENS_PRINCIPAL[this.principal];
-        if (item === 'fases') { p.estado = 'fases'; this.fase = this.faseSugerida(p); }
-        else if (item === 'garagem') this.abrirGaragem(p);
-        else if (item === 'semFim') p.jogar({ tipo: 'semFim' });
-        else if (item === 'opcoes') { p.estado = 'opcoes'; this.opcoes = 0; this.qualidadeAoAbrir = p.opcaoHistoria('qualidade'); }
-        else if (item === 'apagar') { p.estado = 'apagar'; this.apagar = { etapa: 1, sim: false }; }
+        this.acionar(p, 'menu-' + item, () => {
+          if (item === 'jogar') { p.estado = 'fases'; this.fase = this.faseSugerida(p); }
+          else if (item === 'garagem') this.abrirGaragem(p);
+          else this.abrirOpcoes(p, 'menu');
+        });
         return;
       }
       case 'fases': {
@@ -63,65 +88,97 @@ export class Menus {
           const novo = this.vizinhoNoCaminho(p, dir);
           if (novo !== this.fase) { this.fase = novo; s.interface('menuNavegar'); }
         }
-        if (ap('sair')) { p.estado = 'menu'; s.interface('menuConfirmar'); return; }
+        if (ap('sair')) { p.estado = 'menu'; s.interface('menuVoltar'); return; }
+        if (ap('turbo')) { this.acionar(p, 'semFim', () => p.jogar({ tipo: 'semFim' })); return; }   // X: modo sem fim
         if (!ap('confirmar')) return;
         const id = ordem[this.fase];
-        if (!p.progresso || p.progresso.liberada(id)) { s.interface('menuConfirmar'); p.jogar({ tipo: 'fase', id }); }
-        else { s.interface('menuNavegar'); this.avisar(t.faseBloqueadaAviso); }
+        if (!p.progresso || p.progresso.liberada(id)) this.acionar(p, 'fase', () => p.jogar({ tipo: 'fase', id }));
+        else { s.interface('negado'); this.avisar(t.faseBloqueadaAviso); }
         return;
       }
-      case 'opcoes': {
-        this.opcoes = navegar(this.opcoes, ITENS_OPCOES.length, 'menuCima', 'menuBaixo');
-        const item = ITENS_OPCOES[this.opcoes];
-        const escolhas = ESCOLHAS_OPCOES[item];
-        if (escolhas) {
-          // legendas / apresentação: ◀ ▶ ou A alternam; fica salvo no progresso
-          if (ap('menuEsquerda') || ap('menuDireita') || ap('confirmar')) {
-            const atual = p.opcaoHistoria(item), i = escolhas.indexOf(atual);
-            const d = ap('menuEsquerda') ? -1 : 1;
-            if (p.progresso) p.progresso.definirOpcao(item, escolhas[(i + d + escolhas.length) % escolhas.length]);
-            s.interface(ap('confirmar') ? 'menuConfirmar' : 'menuNavegar');
-          }
-          if (ap('sair')) this.sairOpcoes(p);
-          return;
-        }
-        if (item !== 'voltar') {
-          let d = 0;
-          if (ap('menuEsquerda')) d = -1;
-          if (ap('menuDireita')) d = 1;
-          if (d && s.mudarVolume(item, d)) s.interface('menuNavegar');
-        }
-        if (ap('sair') || (ap('confirmar') && item === 'voltar')) { this.sairOpcoes(p); return; }
-        if (ap('confirmar')) { s.alternarMudo(item); s.interface('menuConfirmar'); }
-        return;
-      }
+      case 'opcoes': this.atualizarOpcoes(p); return;
       case 'apagar': {
         const a = this.apagar;
         if (ap('menuEsquerda') || ap('menuDireita') || ap('menuCima') || ap('menuBaixo')) { a.sim = !a.sim; s.interface('menuNavegar'); }
-        if (ap('sair')) { p.estado = 'menu'; s.interface('menuConfirmar'); return; }
+        if (ap('sair')) { p.estado = 'opcoes'; s.interface('menuVoltar'); return; }
         if (!ap('confirmar')) return;
-        s.interface('menuConfirmar');
-        if (!a.sim) { p.estado = 'menu'; return; }
-        if (a.etapa === 1) { a.etapa = 2; a.sim = false; return; }   // segunda confirmação começa em "Cancelar"
-        if (p.progresso) p.progresso.apagar();
-        this.fase = 0;
-        p.estado = 'menu';
-        this.avisar(t.progressoApagado);
+        this.acionar(p, a.sim ? 'ap-sim' : 'ap-nao', () => {
+          if (!a.sim) { p.estado = 'opcoes'; return; }
+          if (a.etapa === 1) { a.etapa = 2; a.sim = false; return; }   // a segunda confirmação começa em "Não"
+          if (p.progresso) p.progresso.apagar();
+          this.fase = 0;
+          p.estado = 'menu'; this.principal = 0;
+          this.avisar(t.progressoApagado);
+        });
       }
     }
   }
 
+  navegar(p, atual, n, menos, mais) {
+    let i = atual;
+    if (p.entrada.alguemApertou(menos)) i = (i + n - 1) % n;
+    if (p.entrada.alguemApertou(mais)) i = (i + 1) % n;
+    if (i !== atual) p.sons.interface('menuNavegar');
+    return i;
+  }
 
+  // ------------------------------------------------------------ opções
+  abrirOpcoes(p, de) {
+    this.opcoesDe = de; this.aba = 0; this.linha = 0;
+    this.qualidadeAoAbrir = p.opcaoHistoria('qualidade');
+    p.estado = 'opcoes';
+  }
 
-  // Saindo das Opções: se a qualidade mudou, o jogo reabre (a resolução interna só muda ao abrir).
+  atualizarOpcoes(p) {
+    const ent = p.entrada, s = p.sons, ap = (a) => ent.alguemApertou(a);
+    const lado = ap('habilidadeRb') ? 1 : ap('habilidadeLb') ? -1 : 0;
+    if (lado) { this.aba = (this.aba + lado + ABAS_OPCOES.length) % ABAS_OPCOES.length; this.linha = 0; s.interface('menuNavegar'); }
+    if (ap('sair')) { this.sairOpcoes(p); return; }
+    const itens = itensOpcoes(this);
+    if (!itens.length) return;
+    this.linha = this.navegar(p, Math.min(this.linha, itens.length - 1), itens.length, 'menuCima', 'menuBaixo');
+    const item = itens[this.linha], d = ap('menuEsquerda') ? -1 : ap('menuDireita') ? 1 : 0, a = ap('confirmar');
+    if (!d && !a) return;
+    if (item === 'apagar') {
+      if (a) this.acionar(p, 'op-apagar', () => { p.estado = 'apagar'; this.apagar = { etapa: 1, sim: false }; });
+      return;
+    }
+    const escolhas = ESCOLHAS_OPCOES[item];
+    if (escolhas) {
+      const i = escolhas.indexOf(p.opcaoHistoria(item)), n = escolhas.length;
+      if (p.progresso) p.progresso.definirOpcao(item, escolhas[(i + (d || 1) + n) % n]);
+      s.interface(a ? 'menuConfirmar' : 'menuNavegar');
+    } else if (a) { s.alternarMudo(item); s.interface('menuConfirmar'); }   // A no volume: liga/desliga
+    else if (s.mudarVolume(item, d)) s.interface('menuNavegar');
+  }
+
+  // Saindo das Opções: se a qualidade mudou, o jogo reabre (a resolução interna só muda ao
+  // abrir). No meio de uma partida, isso fica para quando ela voltar ao menu.
   sairOpcoes(p) {
-    p.estado = 'menu';
-    p.sons.interface('menuConfirmar');
-    if (this.qualidadeAoAbrir !== undefined && p.opcaoHistoria('qualidade') !== this.qualidadeAoAbrir && p.reabrir) p.reabrir();
+    p.estado = this.opcoesDe;
+    p.sons.interface('menuVoltar');
+    if (p.opcaoHistoria('qualidade') === this.qualidadeAoAbrir) return;
+    if (this.opcoesDe === 'pausa') this.reabrirNoMenu = true;
+    else if (p.reabrir) p.reabrir();
   }
 
   abrirGaragem(p) { p.estado = 'garagem'; this.garagem.abrir(p); }
 
+  // ------------------------------------------------------------ pausa
+  atualizarPausa(p) {
+    const ent = p.entrada, m = p.menu, s = p.sons;
+    if (ent.alguemApertou('pausa') || ent.alguemApertou('sair')) { p.estado = 'jogando'; s.interface('menuVoltar'); return; }
+    m.indice = this.navegar(p, m.indice, ITENS_PAUSA.length, 'menuCima', 'menuBaixo');
+    if (!ent.alguemApertou('confirmar')) return;
+    const item = ITENS_PAUSA[m.indice];
+    this.acionar(p, 'pausa-' + item, () => {
+      if (item === 'continuar') p.estado = 'jogando';
+      else if (item === 'opcoes') this.abrirOpcoes(p, 'pausa');
+      else p.irParaMenu();
+    });
+  }
+
+  // ------------------------------------------------------------ mapa de fases
   vizinhoNoCaminho(p, dir) {
     const ordem = p.f.ordemFases, mk = p.f.mapaFases.marcadores, i = this.fase, a = mk[ordem[i]];
     let melhor = i, nota = 0.25;
@@ -150,23 +207,36 @@ export class Menus {
     return ultima;
   }
 
-  // Tela de resultado: Próxima fase / Jogar de novo / Garagem / Menu.
-  atualizarResultado(p) {
-    const r = p.resultado;
+  // ------------------------------------------------------------ resultado
+  // Os botões só aceitam A depois de um instante, para ninguém pular sem querer.
+  resultadoPronto(p) { return this.tResultado > 0.6 && p.tempoFim > p.f.ajustes.hud.tempoAntesResultado; }
+
+  // Próxima fase / Jogar de novo / Garagem / Menu. "esperar" = a cena da vitória ainda vai tocar.
+  atualizarResultado(p, dt, esperar) {
+    const r = p.resultado, s = p.sons, c = p.f.ui.resultado;
     if (!r) return;
-    const ent = p.entrada, s = p.sons;
-    if (r.novaLiberada && !r.somLiberada) { r.somLiberada = true; s.interface('faseLiberada'); }
-    const n = r.opcoes.length;
+    if (p.tempoFim < 0.8 || esperar) { this.tResultado = 0; return; }
+    const antes = this.tResultado, t = this.tResultado = antes + dt;
+    const passou = (x) => antes < x && t >= x;
+    // sons: uma estrela de cada vez, tique do contador e fase nova
+    for (let i = 0; i < r.estrelas; i++) if (passou(c.estrelas.inicio + i * c.estrelas.cada)) s.interface('estrela' + (i + 1));
+    const C = c.contar;
+    if (r.diamantes > 0 && t > C.inicio && t < C.inicio + C.duracao && Math.floor(antes / C.somCada) !== Math.floor(t / C.somCada)) s.interface('contar');
+    if (r.novaLiberada && passou(1.6)) s.interface('faseLiberada');
+    if (!this.resultadoPronto(p)) return;
+    const ent = p.entrada, n = r.opcoes.length;
     let i = r.indice;
     if (ent.alguemApertou('menuEsquerda') || ent.alguemApertou('menuCima')) i = (i + n - 1) % n;
     if (ent.alguemApertou('menuDireita') || ent.alguemApertou('menuBaixo')) i = (i + 1) % n;
     if (i !== r.indice) { r.indice = i; s.interface('menuNavegar'); }
+    if (ent.alguemApertou('sair')) { p.irParaMenu(); return; }
     if (!ent.alguemApertou('confirmar')) return;
-    s.interface('menuConfirmar');
     const op = r.opcoes[r.indice];
-    if (op === 'proxima') { this.fase = p.f.ordemFases.indexOf(r.proxima); p.jogar({ tipo: 'fase', id: r.proxima }); }
-    else if (op === 'denovo') p.jogar(p.selecao);
-    else if (op === 'garagem') { p.irParaMenu(); this.abrirGaragem(p); }
-    else p.irParaMenu();
+    this.acionar(p, 'res-' + op, () => {
+      if (op === 'proxima') { this.fase = p.f.ordemFases.indexOf(r.proxima); p.jogar({ tipo: 'fase', id: r.proxima }); }
+      else if (op === 'denovo') p.jogar(p.selecao);
+      else if (op === 'garagem') { p.irParaMenu(true); this.abrirGaragem(p); }
+      else p.irParaMenu(true);
+    });
   }
 }

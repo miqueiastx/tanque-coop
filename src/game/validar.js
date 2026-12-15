@@ -59,6 +59,7 @@ export function validarFichas(f) {
   validarChefes(f, exigir, faltando);
   validarVisuais(f, exigir);
   validarGaragem(f, exigir, faltando);
+  validarInterface(f, exigir, faltando);
 
   for (const [id, m] of Object.entries(f.modos)) validarOndas(f, m.ondas, `modo "${id}"`, exigir);
   validarTorres(f, exigir, faltando);
@@ -492,13 +493,35 @@ function validarVisuais(f, exigir) {
   for (const [id, c] of Object.entries(f.chefes)) conferir(c, `chefe "${id}"`);
 }
 
+// ---------------------------------------------------------------- interface dos menus
+// data/ui.js: cores, fundos, posições das telas e a Aurora guia.
+function validarInterface(f, exigir, faltando) {
+  const u = f.ui, o = 'data/ui.js';
+  exigir(u, `${o} não foi encontrado`);
+  if (!u) return;
+  faltando(u, ['margem', 'botao', 'cores', 'foco', 'apertar', 'transicao', 'dicas', 'botoesControle', 'teclas', 'pilula', 'painel', 'logo', 'fundos', 'aurora',
+    'titulo', 'menu', 'entrada', 'opcoes', 'pausa', 'resultado', 'memoria'], o);
+  for (const cor of ['verde', 'laranja', 'cinza', 'amarelo', 'azul', 'vermelho', 'apagado']) exigir(u.cores && u.cores[cor] && u.cores[cor].face && u.cores[cor].base, `${o}, cores.${cor}: precisa de "face" e "base"`);
+  const quadros = (f.historia && f.historia.arquivos.quadros) || {};
+  for (const nome of ['titulo', 'menu', 'entrada', 'opcoes', 'ativacao']) {
+    const b = u.fundos && u.fundos[nome];
+    exigir(b && (b.hangar || quadros[b.quadro]), `${o}, fundos.${nome}: use "hangar: true" ou um "quadro" que exista em data/historia`);
+  }
+  const a = u.aurora;
+  if (a) {
+    exigir(typeof a.guia === 'boolean', `${o}, aurora.guia: precisa ser true ou false`);
+    exigir(f.historia && f.historia.arquivos.retratos[a.retrato], `${o}, aurora.retrato: o retrato "${a.retrato}" não existe em data/historia`);
+    for (const tela of ['entrada', 'menu', 'fases', 'garagem', 'opcoes']) exigir(a.posicoes && a.posicoes[tela], `${o}, aurora.posicoes: falta a tela "${tela}"`);
+  }
+}
+
 // ---------------------------------------------------------------- garagem
 // data/garagem.js + bloco "garagem" das fichas de tanque e de drone.
 function validarGaragem(f, exigir, faltando) {
   const g = f.garagem, og = 'data/garagem.js';
   exigir(g, `${og} não foi encontrado`);
   if (!g) return;
-  faltando(g, ['tanques', 'drone', 'fundo', 'plataforma', 'veiculo', 'troca', 'layout', 'poder', 'escalaAtributos', 'custosPadrao', 'sons', 'festa'], og);
+  faltando(g, ['tanques', 'drone', 'fundo', 'plataforma', 'veiculo', 'troca', 'layout', 'poder', 'escalaAtributos', 'custosPadrao', 'sons', 'festa', 'vitrine'], og);
   if (g.poder) {
     faltando(g.poder, ['base', 'pesosTanque', 'pesosDrone', 'pesoPadrao', 'faixaPerto', 'cores'], `${og}, bloco poder`);
     exigir(g.poder.faixaPerto > 0 && g.poder.faixaPerto <= 1, `${og}, poder.faixaPerto: precisa ser maior que 0 e no máximo 1`);

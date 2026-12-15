@@ -26,7 +26,8 @@ import { aplicarMelhorias, poderConjunto, faixaPoder } from '../engine/melhorias
 import { grausParaRad, aleatorioEntre, normalizarAngulo, formatar, limitar } from '../engine/matematica.js';
 import { ControleOndas } from './ondas.js';
 import { controlarInimigo, controlarDroneAutomatico, anguloBalistico } from './ia.js';
-import { Hud, ITENS_MENU } from './hud.js';
+import { Hud } from './hud.js';
+import { Guia } from './guia.js';
 import { Menus, ESTADOS_MENU } from './menus.js';
 import { sonsMudos } from './sons.js';
 import { TECLADO } from '../engine/entrada.js';
@@ -68,7 +69,8 @@ export class Partida {
     this.projeteis = new Projeteis(lim.projeteis);
     this.projeteis.particulas = this.particulas;   // rastros de fumaça dos mísseis
     this.avisos = new AvisosSolo(lim.avisos);
-    this.hud = new Hud(fichas.textos, fichas.controles, fichas.ajustes.hud, fichas.estilo);
+    this.hud = new Hud(fichas.textos, fichas.controles, fichas.ajustes.hud, fichas.estilo, fichas);
+    this.guia = new Guia(fichas);          // balões da Aurora (data/ui.js, aurora)
     this.hud.escalaTexto = tela.escala;
     this.pintar = tudoLigado();   // grupos de pintura (o modo laboratório desliga um a um)
     this.hud.topoCada = gr.hudTopoCada || 1;
@@ -122,7 +124,7 @@ export class Partida {
       som: (id, x) => this.sons.tocar(id, x)
     };
 
-    this.estado = 'inicio';
+    this.estado = 'titulo';
     this.tempo = 0;
     this.droneManual = false;
     // Cenário de fundo da tela de entrada e dos menus: a primeira fase (ou o modo sem fim).
@@ -363,17 +365,20 @@ export class Partida {
     // (segurando LB, o View é do atalho do medidor de desempenho: não troca a tela cheia)
     if (ent.alguemApertou('telaCheia') && !(this.desempenho && this.desempenho.atalhoArmado)) this.tela.alternarTelaCheia();
 
-    switch (this.estado) {
+    // Botão de menu afundando: a ação acontece já já (ou na hora, se apertarem outra coisa).
+    if (!this.menus.resolver(this, dt)) switch (this.estado) {
+      case 'titulo':
+        this.atualizarTitulo();
+        break;
       case 'inicio':
         this.atualizarEntrada();
-        if (this.estado === 'inicio') this.simular(dt, false);
         break;
       case 'jogando':
         if (ent.alguemApertou('pausa')) { this.pausar(); this.sons.interface('menuConfirmar'); break; }
         this.simular(dt, true);
         break;
       case 'pausa':
-        this.atualizarMenu();
+        this.menus.atualizarPausa(this);
         break;
       case 'cena':
         this.atualizarCena(dt);
@@ -385,20 +390,17 @@ export class Partida {
       case 'vitoria':
         this.tempoFim += dt;
         this.simular(dt, false);
+        this.menus.atualizarResultado(this, dt, this.estado === 'vitoria' && this.cenaVitoriaPendente());
+        if (this.estado !== 'vitoria' && this.estado !== 'fim') break;
         // Primeira vitória da fase: a cena da vitória (ficha da fase: cenaVitoria)
         // entra antes da tela de resultado.
-        if (this.estado === 'vitoria' && this.tempoFim > this.f.ajustes.hud.tempoAntesResultado && this.fase &&
-            this.fase.cenaVitoria && this.progresso && !this.progresso.cenaVista(this.fase.cenaVitoria)) {
-          this.tocarCena(this.fase.cenaVitoria);
-          break;
-        }
-        // Tela de resultado: Próxima fase / Jogar de novo / Menu.
-        if (this.tempoFim > this.f.ajustes.hud.tempoAntesResultado) this.menus.atualizarResultado(this);
+        if (this.estado === 'vitoria' && this.tempoFim > this.f.ajustes.hud.tempoAntesResultado && this.cenaVitoriaPendente()) this.tocarCena(this.fase.cenaVitoria);
         break;
       default:
         // Menu principal, seleção de fase, opções e "apagar progresso" (src/game/menus.js).
         if (ESTADOS_MENU.includes(this.estado)) this.menus.atualizar(this, dt);
     }
+    this.guia.atualizar(this, dt);
     const dv = this.f.ajustes.hud.diamantesVoando;
     for (let i = this.flutuantes.length - 1; i >= 0; i--) {
       const fl = this.flutuantes[i];
@@ -414,15 +416,32 @@ export class Partida {
     this.abandonar();
     this.montar();
     this.estado = 'inicio';
-    this.sons.interface('menuConfirmar');
+    this.sons.interface('menuVoltar');
   }
 
   // Menu principal (depois da tela de entrada, do menu de pausa ou do resultado).
-  irParaMenu() {
+  // calado = quem chamou já tocou o som do botão.
+  irParaMenu(calado) {
     this.abandonar();
+    if (this.menus.reabrirNoMenu && this.reabrir) { this.reabrir(); return; }   // qualidade trocada durante a pausa
     this.montar();
     this.estado = 'menu';
     this.menus.abrir();
+    if (!calado) this.sons.interface('menuConfirmar');
+  }
+
+  // A cena da vitória desta fase ainda não foi vista (toca antes do resultado)?
+  cenaVitoriaPendente() {
+    const f = this.fase;
+    return !!(f && f.cenaVitoria && this.progresso && !this.progresso.cenaVista(f.cenaVitoria));
+  }
+
+  // Título: A (qualquer controle ou Enter) entra já como Jogador 1.
+  atualizarTitulo() {
+    const ent = this.entrada, i = ent.controleLivreApertou('entrar'), tec = ent.tecladoApertou(0, 'entrar');
+    if (i === null && !tec && !ent.alguemApertou('confirmar')) return;
+    if (ent.vaga(0) === null && (i !== null || tec)) ent.ocupar(0, i !== null ? i : TECLADO);
+    this.estado = 'inicio';
     this.sons.interface('menuConfirmar');
   }
 
@@ -431,17 +450,25 @@ export class Partida {
     if ((this.estado === 'pausa' || this.estado === 'jogando') && !this.resultado) this.finalizarPartida(false, true);
   }
 
-  // Tela de entrada: o 1º controle a apertar A vira Jogador 1 (tanque), o
-  // próximo vira Jogador 2 (drone). O Jogador 1 aperta Menu para começar.
+  // Tela de entrada: o 1º controle a apertar A vira Jogador 1 (tanque), o próximo vira
+  // Jogador 2 (drone). Com o Jogador 1 dentro, A dele (ou Menu) continua para o menu.
   atualizarEntrada() {
     const ent = this.entrada;
     // Controle desligado na tela de entrada libera a vaga.
     for (let j = 0; j < 2; j++) {
       if (ent.vaga(j) !== null && !ent.vagaAtiva(j)) { ent.desocupar(j); this.sons.interface('menuNavegar'); }
     }
+    // conferido antes das entradas: o mesmo A que ocupa a vaga não pode já continuar
+    const continua = ent.vaga(0) !== null && (ent.vagaApertou(0, 'confirmar') || ent.vagaApertou(0, 'pausa'));
     // B (teclado: Backspace / O): sai da vaga. O outro jogador NÃO muda de vaga.
+    let saiu = false;
     for (let j = 0; j < 2; j++) {
-      if (ent.vaga(j) !== null && ent.vagaApertou(j, 'sair')) { ent.desocupar(j); this.sons.interface('saiuLobby'); }
+      if (ent.vaga(j) !== null && ent.vagaApertou(j, 'sair')) { ent.desocupar(j); this.sons.interface('saiuLobby'); saiu = true; }
+    }
+    // B de quem não está em vaga nenhuma: volta ao título.
+    if (!saiu && (ent.controleLivreApertou('sair') !== null || (ent.vaga(0) === null && ent.tecladoApertou(0, 'sair')))) {
+      this.estado = 'titulo'; this.sons.interface('menuVoltar');
+      return;
     }
     // Controle sem vaga apertou A: ocupa a primeira vaga livre.
     const livre = ent.vaga(0) === null ? 0 : (ent.vaga(1) === null ? 1 : -1);
@@ -453,9 +480,7 @@ export class Partida {
     for (let j = 0; j < 2; j++) {
       if (ent.vaga(j) === null && ent.tecladoApertou(j, 'entrar')) { ent.ocupar(j, TECLADO); this.sons.interface('entrouLobby'); }
     }
-    // Começar: só o Jogador 1, com Menu (no teclado, Esc/P).
-    // Jogador 1 aperta Menu: vai para o menu principal.
-    if (ent.vaga(0) !== null && ent.vagaApertou(0, 'pausa')) this.irParaMenu();
+    if (continua && ent.vaga(0) !== null) this.irParaMenu();
   }
 
   comecar() {
@@ -473,34 +498,12 @@ export class Partida {
     }
   }
 
-  // Menu de pausa: Continuar, volumes (0 a 10) e Voltar ao lobby.
-  atualizarMenu() {
-    const ent = this.entrada, s = this.sons, m = this.menu;
-    if (ent.alguemApertou('pausa')) { this.estado = 'jogando'; s.interface('menuConfirmar'); return; }
-    const n = ITENS_MENU.length;
-    if (ent.alguemApertou('menuCima')) { m.indice = (m.indice + n - 1) % n; s.interface('menuNavegar'); }
-    if (ent.alguemApertou('menuBaixo')) { m.indice = (m.indice + 1) % n; s.interface('menuNavegar'); }
-    const item = ITENS_MENU[m.indice];
-    if (item === 'musica' || item === 'efeitos') {
-      let d = 0;
-      if (ent.alguemApertou('menuEsquerda')) d = -1;
-      if (ent.alguemApertou('menuDireita')) d = 1;
-      if (d && s.mudarVolume(item, d)) s.interface('menuNavegar');
-    }
-    if (ent.alguemApertou('confirmar')) {
-      if (item === 'continuar') this.estado = 'jogando';
-      else if (item === 'menu') { this.irParaMenu(); return; }
-      else if (item === 'lobby') { this.irParaEntrada(); return; }
-      else s.alternarMudo(item);
-      s.interface('menuConfirmar');
-    }
-  }
-
   // Faixa da música: a dos menus fora da partida; na partida, a da fase
   // (campo "musica" da ficha da fase; no modo sem fim, partida.semFim.musica).
   faixaMusica() {
     const mu = this.f.audio.musica;
-    if (this.estado === 'inicio' || ESTADOS_MENU.includes(this.estado)) return mu.faixaMenu;
+    const naPausa = this.estado === 'opcoes' && this.menus.opcoesDe === 'pausa';
+    if (this.estado === 'titulo' || this.estado === 'inicio' || (ESTADOS_MENU.includes(this.estado) && !naPausa)) return mu.faixaMenu;
     if (this.estado === 'cena' && this.cenaEstadoAntes !== 'vitoria') return mu.faixaMenu;
     const sel = this.fase ? this.fase.musica : this.f.partida.semFim.musica;
     return sel || mu.faixaMenu;
@@ -509,7 +512,8 @@ export class Partida {
   // Nível da música para a situação atual.
   nivelMusica() {
     switch (this.estado) {
-      case 'inicio': case 'menu': case 'fases': case 'garagem': case 'opcoes': case 'apagar': case 'cena': return 'calmo';
+      case 'opcoes': return this.menus.opcoesDe === 'pausa' ? 'pausa' : 'calmo';
+      case 'titulo': case 'inicio': case 'menu': case 'fases': case 'garagem': case 'apagar': case 'cena': return 'calmo';
       case 'pausa': return 'pausa';
       case 'fim': case 'vitoria': return 'fim';
     }
@@ -530,7 +534,7 @@ export class Partida {
     s.nivelMusica(this.nivelMusica());   // nível antes da faixa: a faixa nova já entra no nível certo
     s.faixaMusica(this.faixaMusica());
     // Motor: acompanha a velocidade e o acelerador.
-    const ligado = t.vivo && (this.estado === 'jogando' || this.estado === 'inicio');
+    const ligado = t.vivo && this.estado === 'jogando';
     let k = 0;
     if (t.vivo) {
       const vmax = t.ficha.motor.velocidade * t.ficha.rodas.raio;
@@ -548,7 +552,7 @@ export class Partida {
         const dx = Math.abs(this.apoios[i].x - this.camera.x);
         kr = Math.max(kr, 1 - limitar((dx - rd.perto) / (rd.longe - rd.perto), 0, 1));
       }
-      s.continuo('rotor', esp.somRotorContinuo, kr, kr > 0 && this.estado !== 'pausa');
+      s.continuo('rotor', esp.somRotorContinuo, kr, kr > 0 && this.estado !== 'pausa' && this.estado !== 'opcoes');
     }
     // Habilidade que acabou (ex.: escudo desligando).
     const antes = this.modsAntes;
@@ -1310,8 +1314,17 @@ export class Partida {
   desenhar() {
     const ctx = this.tela.ctx;
     const cam = this.camera;
-    // Garagem: tela própria (fundo do hangar), sem o mundo do jogo atrás.
-    if (this.estado === 'garagem') { this.tela.modoTela(); this.hud.desenhar(ctx, this); return; }
+    // Menus: tela própria (ilustração), sem o mundo do jogo atrás.
+    if (this.hud.telas.telaPropria(this)) { this.tela.modoTela(); this.hud.desenhar(ctx, this); return; }
+    // Pausa: o mundo está parado, então vira uma FOTO escurecida (uma cópia por quadro).
+    const pausado = this.estado === 'pausa' || this.estado === 'opcoes';
+    if (pausado && this.fotoPronta) {
+      this.tela.modoTela();
+      ctx.drawImage(this.foto, 0, 0, this.tela.W, this.tela.H);
+      this.hud.desenhar(ctx, this);
+      return;
+    }
+    if (!pausado) this.fotoPronta = false;
     // Cena da história: tela cheia própria (src/engine/cenas.js).
     if (this.estado === 'cena') { this.tela.modoTela(); this.cena.desenhar(ctx); return; }
     const pin = this.pintar;   // grupos ligados (modo laboratório)
@@ -1333,7 +1346,20 @@ export class Partida {
     if (pin.particulas) this.particulas.desenhar(ctx);
     this.tela.modoTela();
     if (pin.efeitos) this.cenario.desenharClima(ctx, cam, this.tempo);
-    if (pin.hud) this.hud.desenhar(ctx, this);
+    if (pausado) this.fotografar(ctx);
+    if (pin.hud || pausado) this.hud.desenhar(ctx, this);
+  }
+
+  // Escurece o quadro atual e guarda uma cópia (fundo da pausa).
+  fotografar(ctx) {
+    const c = this.tela.ctx.canvas;
+    ctx.globalAlpha = this.f.ui.pausa.escurecer; ctx.fillStyle = '#20130b';
+    ctx.fillRect(0, 0, this.tela.W, this.tela.H);
+    ctx.globalAlpha = 1;
+    if (!this.foto) this.foto = document.createElement('canvas');
+    if (this.foto.width !== c.width || this.foto.height !== c.height) { this.foto.width = c.width; this.foto.height = c.height; }
+    this.foto.getContext('2d', { alpha: false }).drawImage(c, 0, 0);
+    this.fotoPronta = true;
   }
 
   desenharVeiculos(ctx, cam, efeitos) {

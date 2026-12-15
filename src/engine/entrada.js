@@ -47,6 +47,7 @@ export function criarEntrada(cfg) {
   let relogio = 0;
   let ultimoUsoJ2 = -1e9;
   let contadorTeclas = 0; // quantas teclas físicas já foram apertadas nesta página
+  let usandoTeclado = false; // a última coisa apertada foi uma tecla? (as dicas mostram teclas)
   let contadorBotoes = 0; // quantos botões de controle já foram apertados (qualquer botão)
   const botoesAntes = []; // por índice de controle: quais botões estavam apertados
   const bordas = [];      // por índice de controle: botões que acabaram de ser apertados neste passo
@@ -55,7 +56,7 @@ export function criarEntrada(cfg) {
   window.addEventListener('keydown', (e) => {
     if (bloquear.has(e.code)) e.preventDefault();
     teclas[e.code] = true;
-    if (!e.repeat) contadorTeclas++;
+    if (!e.repeat) { contadorTeclas++; usandoTeclado = true; }
     if (tecladoJ2.has(e.code)) ultimoUsoJ2 = relogio;
   }, { passive: false });
   window.addEventListener('keyup', (e) => { teclas[e.code] = false; });
@@ -129,7 +130,7 @@ export function criarEntrada(cfg) {
       for (let b = 0; b < p.buttons.length; b++) {
         const s = p.buttons[b].pressed;
         borda[b] = s && !antes[b];
-        if (borda[b]) contadorBotoes++;
+        if (borda[b]) { contadorBotoes++; usandoTeclado = false; }
         antes[b] = s;
       }
     }
@@ -240,6 +241,7 @@ export function criarEntrada(cfg) {
     get numControles() { return ordem.length; },
     get contadorTeclas() { return contadorTeclas; },
     get contadorBotoes() { return contadorBotoes; },
+    get usandoTeclado() { return usandoTeclado; },
     // Consulta direta (fora do passo do jogo), para telas que rodam antes da partida.
     contarControles() { atualizarOrdem(); return ordem.length; },
     // Verdadeiro se alguém usou as teclas do Jogador 2 recentemente.

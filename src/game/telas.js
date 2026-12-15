@@ -1,532 +1,470 @@
 // ============================================================================
-// TELAS de menu: menu principal, MAPA DE FASES, opções, "apagar progresso" e
-// a tela de resultado, no estilo de docs/GUIA-DE-ESTILO.md (botões grandes com
-// contorno, foco bem visível, painéis creme). Tela lógica 1920x1080.
-// Cores e fonte: data/estilo.js; mapa de fases: data/mapa-fases.js.
+// TELAS de menu (v0.9.0): título, entrada dos jogadores, menu principal, opções,
+// apagar progresso, pausa, resultado e ativação do controle. O mapa de fases fica em
+// tela-mapa.js e a garagem em garagem.js. Todas usam os componentes de
+// src/engine/ui/ (folha: data/ui.js); os textos vêm de data/textos.js.
+// Tela lógica 1920x1080. Nada de texto longo: ícone + palavra curta.
 // ============================================================================
-import { ITENS_PRINCIPAL, ITENS_OPCOES } from './menus.js';
-import {
-  diamante as desenharDiamante, fonteCss, botao, painel, texto, estrela, forma,
-  caminhoCirculo, caminhoRetanguloArredondado, preRenderizar, espessuraContorno
-} from '../engine/desenho.js';
+import { TelaMapa } from './tela-mapa.js';
+import { ITENS_PRINCIPAL, ITENS_PAUSA, itensOpcoes, ABAS_OPCOES } from './menus.js';
+import { desenharIcone } from './icones.js';
+import { figuraVeiculo } from './figuras.js';
+import { Interface, prepararFundo } from '../engine/ui/componentes.js';
+import { pontosControle } from '../engine/ui/icones.js';
+import { TECLADO } from '../engine/entrada.js';
 import { imagem } from '../engine/imagens.js';
 
-const W = 1920, H = 1080;
+const W = 1920, H = 1080, PI = Math.PI;
+const limita = (v) => Math.max(0, Math.min(1, v));
 
-export class Telas {
-  constructor(hud) {
-    this.h = hud;
-    this.t = hud.t;
-    this.cores = hud.cores;
-    this.e = hud.estilo;
-    this.centroIcone = { x: 0, y: 0 };
-    this.mapaPronto = null;    // ilustração do mapa de fases (canvas), feita uma vez
-    this.rolagem = null;       // rolagem horizontal do mapa de fases (px)
+// Ícone e cor de cada botão (as palavras vêm de data/textos.js, bloco "botoes").
+const BOTOES = {
+  jogar: ['jogar', 'verde'], garagem: ['garagem', 'laranja'], opcoes: ['engrenagem', 'cinza'],
+  continuar: ['jogar', 'verde'], sair: ['sair', 'vermelho'],
+  proxima: ['proximo', 'verde'], denovo: ['repetir', 'amarelo'], menu: ['casa', 'cinza'],
+  nao: ['voltar', 'verde'], apagar: ['lixeira', 'vermelho']
+};
+const ICONES_OPCAO = { musica: 'musica', efeitos: 'som', vozes: 'voz', legendas: 'legenda', apresentacaoChefe: 'chefe',
+  apagar: 'lixeira', qualidade: 'estrela', taxa: 'quadros', desempenho: 'medidor' };
+const ICONES_ABA = { som: 'som', jogo: 'jogar', tela: 'tela', controles: 'controle' };
+
+export class Telas extends TelaMapa {
+  constructor(hud, fichas) {
+    super(hud);
+    this.f = fichas;
+    this.u = fichas.ui;
+    this.ui = new Interface(this.e, fichas.ui, desenharIcone);
+    this.ui.mudarEscala(hud.escalaTexto || 1);
+    this.fundos = new Map();
+    this.tela = null;          // tela atual (para saber quando abriu)
+    this.tAbriu = 0;
   }
 
-  desenhar(ctx, p) {
+  mudarEscala(k) { this.ui.mudarEscala(k); this.fundos.clear(); }
+
+  // Telas que cobrem tudo: o mundo do jogo nem é desenhado atrás.
+  telaPropria(p) {
     switch (p.estado) {
-      case 'menu': this.menuPrincipal(ctx, p); break;
-      case 'fases': this.mapaFases(ctx, p); break;
-      case 'garagem': p.menus.garagem.desenhar(ctx, p, this); break;
-      case 'opcoes': this.opcoes(ctx, p); break;
-      case 'apagar': this.apagar(ctx, p); break;
+      case 'titulo': case 'inicio': case 'menu': case 'fases': case 'garagem': return true;
+      case 'opcoes': case 'apagar': return p.menus.opcoesDe !== 'pausa';
     }
-    const m = p.menus;
-    if (m.avisoTempo > 0) {
-      ctx.globalAlpha = Math.min(1, m.avisoTempo * 2);
-      this.aviso(ctx, m.aviso, H - 230);
+    return false;
+  }
+
+  // ------------------------------------------------------------ fundos e preparo
+  fonteFundo(cfg) {
+    if (cfg.hangar) return imagem(this.f.cenarios[this.f.garagem.fundo.cenario].camadas[this.f.garagem.fundo.camada].arquivo);
+    return imagem(this.f.historia.arquivos.quadros[cfg.quadro].arquivo);
+  }
+  // Fundo pintado uma vez (os desfocados, na metade da resolução: mesma aparência, menos memória).
+  prepararFundoNome(nome) {
+    if (this.fundos.has(nome)) return this.fundos.get(nome);
+    const cfg = this.u.fundos[nome], im = this.fonteFundo(cfg);
+    if (!im.pronta) return null;
+    const c = prepararFundo(im.img, cfg, W, H, this.ui.k * (cfg.desfoque ? 0.5 : 1));
+    this.fundos.set(nome, c);
+    return c;
+  }
+  fundo(ctx, nome) {
+    const c = this.prepararFundoNome(nome);
+    if (c) ctx.drawImage(c, 0, 0, W, H);
+    else { ctx.fillStyle = this.e.paleta.ceuTopo; ctx.fillRect(0, 0, W, H); }
+  }
+
+  // Adianta o trabalho pesado (fundos, mapa, logotipos) enquanto o título está na tela:
+  // uma coisa por quadro, para as telas abrirem sem engasgo.
+  aquecer(p) {
+    if (this.aquecido) return;
+    if (this.ui.quadroN % 3) return;
+    for (const nome in this.u.fundos) if (!this.fundos.has(nome) && this.fonteFundo(this.u.fundos[nome]).pronta) { this.prepararFundoNome(nome); return; }
+    if (this.fundos.size < Object.keys(this.u.fundos).length) return;
+    if (!this.mapaPronto && !this.ilustracaoMapa(p)) return;
+    if (!this.ui.logos.has(this.u.menu.logo.largura)) { this.ui.logo(this.ui.medidor, 0, 0, this.u.menu.logo.largura, 9); return; }
+    this.aquecido = true;
+  }
+
+  // ------------------------------------------------------------ começo e fim de cada quadro
+  // Marca a troca de tela (pulinho do foco, logotipo entrando, véu que clareia).
+  comecar(p, nome) {
+    const ui = this.ui;
+    ui.quadro(p.tempo);
+    ui.teclado = p.entrada.usandoTeclado;
+    if (nome !== this.tela) {
+      this.veioDe = this.tela;
+      this.tela = nome; this.tAbriu = p.tempo;
+      ui.esquecerFoco();
+    }
+    return p.tempo - this.tAbriu;
+  }
+  // Troca de tela: um véu rápido que clareia por cima (não atrasa o controle).
+  terminar(ctx, p) {
+    const tr = this.u.transicao, t = p.tempo - this.tAbriu;
+    if (t < tr.duracao && this.veioDe) {
+      ctx.globalAlpha = tr.forca * (1 - t / tr.duracao);
+      ctx.fillStyle = tr.cor; ctx.fillRect(0, 0, W, H);
       ctx.globalAlpha = 1;
     }
   }
 
-  // ------------------------------------------------------------ peças comuns
-  diamante(ctx, x, y, r) { desenharDiamante(ctx, this.e, x, y, r * 2); }
-
-  // "◆ 340" com o diamante desenhado; alinhamento 'left', 'right' ou 'center'.
-  // Devolve o centro do ícone (o HUD usa para o "+N" voar até ele).
-  saldo(ctx, valor, x, y, tam, alinhamento) {
-    const h = this.h;
-    ctx.font = fonteCss(this.e, tam, tam >= this.e.fonte.tamanhos.subtitulo);
-    const s = String(valor);
-    const w = ctx.measureText(s).width, r = tam * 0.45, esp = tam * 0.28;
-    const total = r * 2 + esp + w;
-    const x0 = alinhamento === 'right' ? x - total : (alinhamento === 'center' ? x - total / 2 : x);
-    this.diamante(ctx, x0 + r, y, r);
-    h.escrever(ctx, s, x0 + r * 2 + esp, y, tam, 'left', this.e.ui.diamante.claro);
-    this.centroIcone.x = x0 + r; this.centroIcone.y = y;
-    return this.centroIcone;
+  desenhar(ctx, p) {
+    const t = this.comecar(p, p.estado === 'fim' ? 'vitoria' : p.estado);
+    switch (p.estado) {
+      case 'titulo': this.telaTitulo(ctx, p, t); break;
+      case 'inicio': this.telaEntrada(ctx, p, t); break;
+      case 'menu': this.menuPrincipal(ctx, p, t); break;
+      case 'fases': this.mapaFases(ctx, p); break;
+      case 'garagem': p.menus.garagem.desenhar(ctx, p, this); break;
+      case 'opcoes': this.opcoes(ctx, p); break;
+      case 'apagar': this.apagar(ctx, p); break;
+      case 'pausa': this.pausa(ctx, p); break;
+      case 'fim': case 'vitoria': this.resultado(ctx, p); break;
+    }
+    const m = p.menus;
+    if (m.avisoTempo > 0) this.aviso(ctx, m.aviso, 780, Math.min(1, m.avisoTempo * 3));
+    p.guia.desenhar(ctx, this.ui);
+    this.terminar(ctx, p);
   }
 
-  // Saldo guardado no canto superior direito, numa pílula escura.
-  // tam (opcional): tamanho do número (padrão 50; a garagem usa menor).
-  saldoCanto(ctx, valor, tam = 50) {
-    const k = tam / 50;
-    ctx.font = fonteCss(this.e, tam, false);
-    const w = ctx.measureText(String(valor)).width + tam * 1.5 + 60 * k;
-    caminhoRetanguloArredondado(ctx, W - 40 * k - w, 30 * k, w, 84 * k, 42 * k);
-    ctx.fillStyle = this.e.ui.painelEscuro;
-    ctx.fill();
-    ctx.lineWidth = 5 * k;
-    ctx.strokeStyle = this.e.paleta.contorno;
-    ctx.stroke();
-    this.saldo(ctx, valor, W - 40 * k - w / 2, 72 * k, tam, 'center');
-  }
-
-  // Véu marrom por cima do jogo (atrás dos menus).
-  veu(ctx, a) {
-    ctx.globalAlpha = a;
-    ctx.fillStyle = this.e.ui.cobrir;
-    ctx.fillRect(0, 0, W, H);
+  // Aviso curto que aparece e some (pílula azul).
+  aviso(ctx, s, y, alfa = 1) {
+    ctx.globalAlpha = alfa;
+    this.ui.faixa(ctx, s, W / 2, y, 40, 'azul');
     ctx.globalAlpha = 1;
   }
 
-  titulo(ctx, s, y, tam, cor) {
-    texto(ctx, this.e, s, W / 2, y, tam, { cor: cor || this.e.ui.textoDestaque, titulo: true });
+  botaoMenu(ctx, id, nome, r, foco, op = {}) {
+    const [icone, cor] = BOTOES[nome];
+    return this.ui.botao(ctx, id, r.x, r.y, r.w, r.h, { icone, cor, foco, texto: op.soIcone ? '' : this.t.botoes[nome], redondo: op.redondo, tam: op.tam });
   }
 
-  // Texto escuro sobre painel creme.
-  textoPainel(ctx, s, x, y, tam, alinhamento, cor) {
-    texto(ctx, this.e, s, x, y, tam, { cor: cor || this.e.ui.textoEscuro, contorno: this.e.ui.painel, alinhamento });
+  pilulaSaldo(ctx, p) {
+    if (p.progresso) this.ui.pilula(ctx, p.progresso.diamantes, W - this.u.margem.x, this.u.margem.y + this.u.pilula.altura / 2);
   }
 
-  // Faixa escura de ajuda no pé da tela.
-  rodape(ctx, s, tam = 32) {
-    const k = tam / 32;
-    ctx.font = fonteCss(this.e, tam, false);
-    const w = Math.min(W - 80, ctx.measureText(s).width + 80 * k);
-    caminhoRetanguloArredondado(ctx, W / 2 - w / 2, H - 30 - 62 * k, w, 62 * k, 31 * k);
-    ctx.fillStyle = this.e.ui.painelEscuro;
-    ctx.fill();
-    texto(ctx, this.e, s, W / 2, H - 30 - 31 * k, tam, { cor: this.e.ui.texto });
+  // ------------------------------------------------------------ TÍTULO
+  telaTitulo(ctx, p, t) {
+    const c = this.u.titulo, ui = this.ui;
+    this.fundo(ctx, 'titulo');
+    ui.logo(ctx, c.logo.x, c.logo.y, c.logo.largura, t);
+    this.aquecer(p);
+    if (t < 0.5) return;
+    // "Aperte A": o botão A desenhado no meio da frase, pulsando devagar
+    const u = (p.tempo * c.aperteA.pulsos) % 1, k = 1 + 0.05 * Math.sin(u * PI * 2), tam = c.aperteA.tamanho, r = tam * 0.56;
+    const a = this.t.aperte, la = ui.largura(a, tam), x0 = W / 2 - (la + 22 + r * 2) / 2, y = c.aperteA.y;
+    ctx.globalAlpha = 0.88 + 0.12 * Math.sin(u * PI * 2);
+    ui.texto(ctx, a, x0, y, tam, { alinhar: 'left' });
+    ctx.globalAlpha = 1;
+    if (ui.teclado) ui.texto(ctx, this.u.teclas.A, x0 + la + 22, y, tam, { alinhar: 'left', cor: this.u.foco.cor });
+    else ui.botaoControle(ctx, 'A', x0 + la + 22 + r, y, r, k);
   }
 
-  // "Tanque: Jabuti" numa pílula escura (só leitura; a escolha é feita na garagem).
-  tanqueEmUso(ctx, p, x, y, alinhamento) {
-    const f = p.f.veiculos[p.tanqueEscolhido()];
-    const poder = p.poder(f.id);
-    const s = this.h.texto('tanqueUso', this.t.tanqueEmUso, { nome: f.garagem ? f.garagem.nome : f.nome, poder }, f.id + poder);
-    const tam = 36;
-    ctx.font = fonteCss(this.e, tam, false);
-    const w = ctx.measureText(s).width + 60, x0 = alinhamento === 'left' ? x : x - w / 2;
-    caminhoRetanguloArredondado(ctx, x0, y - 32, w, 64, 32);
-    ctx.fillStyle = this.e.ui.painelEscuro;
-    ctx.fill();
-    ctx.lineWidth = 4; ctx.strokeStyle = this.e.paleta.contorno; ctx.stroke();
-    texto(ctx, this.e, s, x0 + w / 2, y, tam, { cor: this.e.ui.texto });
+  // ------------------------------------------------------------ ENTRADA DOS JOGADORES (dois boxes da garagem)
+  telaEntrada(ctx, p) {
+    const c = this.u.entrada, t = this.t, ui = this.ui, ent = p.entrada;
+    this.fundo(ctx, 'entrada');
+    ui.texto(ctx, t.quemJoga, W / 2, c.titulo.y, c.titulo.tamanho);
+    for (let j = 0; j < 2; j++) this.boxe(ctx, p, j, c.cartao.x[j], c.cartao.y, c.cartao.w, c.cartao.h);
+    const pronto = ent.vaga(0) !== null;
+    ui.dicas(ctx, pronto ? [['A', t.dicas.continuar], ['B', t.dicas.sair]] : [['A', t.dicas.entrar], ['B', t.dicas.voltar]], W);
   }
 
-  // Aviso curto numa pílula amarela.
-  aviso(ctx, s, y, tam = 46) {
-    const k = tam / 46;
-    ctx.font = fonteCss(this.e, tam, true);
-    const w = ctx.measureText(s).width + 100 * k;
-    painel(ctx, this.e, W / 2 - w / 2, y - 50 * k, w, 100 * k, { cor: this.e.ui.botaoClaro, raio: 50 * k });
-    this.textoPainel(ctx, s, W / 2, y, tam, 'center');
+  boxe(ctx, p, j, cx, cy, w, h) {
+    const ui = this.ui, t = this.t, ocupada = p.entrada.vaga(j) !== null, x = cx - w / 2, y = cy - h / 2;
+    const id = j === 0 ? p.tanqueEscolhido() : 'drone';
+    if (ocupada) {
+      ui.painel(ctx, x, y, w, h, 'verde');
+      this.pisoBoxe(ctx, cx, y + h - 190, w - 130);
+      const larg = j === 0 ? 480 : 400, sobe = j === 0 ? Math.sin(p.tempo * 2) * 2 : 26 + Math.sin(p.tempo * 3) * 10;
+      figuraVeiculo(ctx, p, ui, id, cx, y + h - 176 - sobe, larg);
+      const nome = j === 0 ? p.f.veiculos[id].garagem.nome : p.f.suportes[p.f.garagem.drone].garagem.nome;
+      ui.texto(ctx, nome, cx, y + h - 112, 56);
+      ui.icone(ctx, 'certo', x + w - 74, y + 74, 30, { cor: '#8be04f' });
+      if (p.entrada.vaga(j) === TECLADO) ui.texto(ctx, t.ativacao.teclado, x + 40, y + 78, 30, { alinhar: 'left' });
+      else ui.controle(ctx, x + 92, y + 78, 96, { cor: j === 0 ? this.e.times.jogador.claro : this.e.ui.energia });
+    } else {
+      this.boxeVazio(ctx, x, y, w, h);
+      const k = 1 + 0.08 * Math.sin(p.tempo * 5);
+      ui.botaoControle(ctx, 'A', cx, cy - 10, 74, k);
+      ui.texto(ctx, ui.teclado ? t.entrar + ' (' + t.teclaEntrar[j] + ')' : t.entrar, cx, cy + 118, 64);
+      if (j === 1) ui.texto(ctx, t.droneSozinho, cx, y + h - 66, 32, { cor: '#ffe9c4' });
+    }
+    ui.faixa(ctx, j === 0 ? t.jogador1 : t.jogador2, cx, y - 2, 44, ocupada ? 'verde' : 'cinza', j === 0 ? 'jogar' : 'helice');
+  }
+  pisoBoxe(ctx, cx, y, w) {
+    const p = this.ui.peca('piso' + w, w, 70, 4, (g) => {
+      g.fillStyle = 'rgba(78,48,32,0.16)'; g.beginPath(); g.ellipse(w / 2, 35, w / 2, 33, 0, 0, 7); g.fill();
+      g.fillStyle = 'rgba(78,48,32,0.18)'; g.beginPath(); g.ellipse(w / 2, 35, w * 0.38, 21, 0, 0, 7); g.fill();
+    });
+    this.ui.colar(ctx, p, cx - w / 2, y - 14);
+  }
+  boxeVazio(ctx, x, y, w, h) {
+    const p = this.ui.peca('vazio' + w + '|' + h, w, h, 8, (g) => {
+      const r = 38;
+      g.beginPath(); g.roundRect ? g.roundRect(0, 0, w, h, r) : g.rect(0, 0, w, h);
+      g.fillStyle = 'rgba(42,26,16,0.5)'; g.fill();
+      g.setLineDash([46, 28]); g.lineCap = 'round';
+      g.lineWidth = 14; g.strokeStyle = this.e.paleta.contorno; g.stroke();
+      g.lineWidth = 7; g.strokeStyle = '#ffe9c4'; g.stroke();
+    });
+    this.ui.colar(ctx, p, x, y);
   }
 
-  // ------------------------------------------------------------ menu principal
-  menuPrincipal(ctx, p) {
-    const t = this.t, m = p.menus;
-    this.veu(ctx, 0.35);
-    this.titulo(ctx, t.titulo, 175, 150);
-    texto(ctx, this.e, t.menuPrincipalSub, W / 2, 285, 48, { cor: this.e.ui.texto });
-    if (p.progresso) this.saldoCanto(ctx, p.progresso.diamantes);
-    const nomes = { fases: t.menuJogarFases, garagem: t.menuGaragem, semFim: t.menuSemFim, opcoes: t.menuOpcoes, apagar: t.menuApagar };
-    // espaçamento cabe até 6 botões acima do rodapé
-    const passo = Math.min(116, 500 / Math.max(1, ITENS_PRINCIPAL.length - 1)), alt = Math.min(96, passo - 12);
+  // ------------------------------------------------------------ MENU PRINCIPAL
+  menuPrincipal(ctx, p, t) {
+    const c = this.u.menu, m = p.menus, ui = this.ui, d = this.t.dicas;
+    this.fundo(ctx, 'menu');
+    ui.logo(ctx, c.logo.x, c.logo.y, c.logo.largura, t + (this.veioDe === 'titulo' || this.veioDe === 'inicio' ? 0 : 1));
+    this.pilulaSaldo(ctx, p);
     for (let i = 0; i < ITENS_PRINCIPAL.length; i++) {
-      const item = ITENS_PRINCIPAL[i], foco = i === m.principal;
-      botao(ctx, this.e, nomes[item], W / 2, 395 + i * passo, 780, alt, {
-        foco, tempo: p.tempo, cor: item === 'apagar' ? (foco ? '#f7b3a1' : '#e99a85') : null
-      });
+      const it = ITENS_PRINCIPAL[i];
+      this.botaoMenu(ctx, 'menu-' + it, it, c[it], i === m.principal, { redondo: it === 'opcoes', soIcone: it === 'opcoes' });
     }
-    this.rodape(ctx, t.ajudaMenuPrincipal);
+    for (let j = 0; j < 2; j++) this.cartaoJogador(ctx, p, j, c.jogadores);
+    ui.dicas(ctx, [['A', d.confirmar], ['B', d.voltar]], W);
     this.h.avisoProgresso(ctx, p);
   }
 
-  // ------------------------------------------------------------ mapa de fases
-  // Ilustração do mapa, desenhada uma vez num canvas fora da tela (espera as
-  // imagens chegarem; até lá, só o céu). O mapa é dividido em REGIÕES (faixas
-  // na horizontal, cada uma com um cenário de data/cenarios): céu, camadas de
-  // imagem, cor dos morros e objetos de cada região, misturados nas divisas.
-  ilustracaoMapa(p) {
-    if (this.mapaPronto) return this.mapaPronto;
-    const mf = p.f.mapaFases, cens = p.f.cenarios, L = mf.largura, e = this.e;
-    const regioes = mf.regioes, t = mf.transicao;
-    const regiaoEm = (x) => regioes.find((r) => x < r.ate) || regioes[regioes.length - 1];
-    const deco = mf.decoracao.map((d) => {
-      const cen = cens[d.cenario || regiaoEm(d.x).cenario];
-      return { d, info: cen.objetos[d.objeto], im: imagem(cen.objetos[d.objeto].arquivo) };
-    });
-    const camadas = [];
-    for (const r of regioes) for (const k of ['fundo', 'meio']) {
-      const info = cens[r.cenario].camadas[r[k].imagem];
-      camadas.push(imagem(info.arquivo));
-    }
-    if ([...camadas, ...deco.map((o) => o.im)].some((im) => !im.pronta && !im.erro)) return null;
-    // começo de cada região (a primeira começa em 0)
-    const inicio = regioes.map((r, i) => (i ? regioes[i - 1].ate : 0));
-
-    this.mapaPronto = preRenderizar(L, H, (g) => {
-      g.imageSmoothingQuality = 'high';
-      // 1) céu + camadas de imagem de cada região, cada uma por cima da anterior,
-      //    aparecendo aos poucos ao longo de "transicao" px em volta da divisa.
-      regioes.forEach((r, i) => {
-        const cen = cens[r.cenario];
-        const reg = preRenderizar(L, H, (c) => {
-          c.imageSmoothingQuality = 'high';
-          c.fillStyle = r.ceu;
-          c.fillRect(0, 0, L, H);
-          for (const k of ['fundo', 'meio']) {
-            const cf = r[k], info = cen.camadas[cf.imagem], im = imagem(info.arquivo);
-            if (!im.pronta) continue;
-            const w = info.largura * cf.escala, hh = info.altura * cf.escala;
-            for (let x = -((((cf.deslocamento || 0) % w) + w) % w); x < L; x += w) c.drawImage(im.img, Math.round(x), cf.topo, Math.ceil(w) + 1, hh);
-            if (cf.veu) {
-              c.globalAlpha = cf.veu.alfa; c.fillStyle = cf.veu.cor;
-              c.fillRect(0, k === 'fundo' ? 0 : cf.topo, L, k === 'fundo' ? cf.topo + hh : hh);
-              c.globalAlpha = 1;
-            }
-          }
-          if (i > 0) {
-            const a = Math.max(0, inicio[i] - t / 2), b = Math.min(L, inicio[i] + t / 2);
-            const gr = c.createLinearGradient(a, 0, b, 0);
-            gr.addColorStop(0, 'rgba(0,0,0,0)');
-            gr.addColorStop(1, 'rgba(0,0,0,1)');
-            c.globalCompositeOperation = 'destination-in';
-            c.fillStyle = gr;
-            c.fillRect(0, 0, L, H);
-            c.clearRect(0, 0, a, H);
-          }
-        });
-        g.drawImage(reg, 0, 0);
-      });
-      // 2) morros por código, com contorno marrom; a cor muda de região para região
-      mf.morros.forEach((m, i) => {
-        const gr = g.createLinearGradient(0, 0, L, 0);
-        regioes.forEach((r, k) => {
-          const cor = r.morros[i];
-          if (k > 0) gr.addColorStop(Math.min(1, Math.max(0, (inicio[k] + t / 2) / L)), cor);
-          if (k < regioes.length - 1) gr.addColorStop(Math.min(1, Math.max(0, (r.ate - t / 2) / L)), cor);
-          else gr.addColorStop(1, cor);
-          if (k === 0) gr.addColorStop(0, cor);
-        });
-        g.beginPath();
-        g.moveTo(-10, H + 10);
-        for (let x = -10; x <= L + 10; x += 10) {
-          const y = m.y + Math.sin(x / m.onda + i * 1.7) * m.amplitude + Math.sin(x / (m.onda * 0.37) + i) * m.amplitude * 0.3;
-          g.lineTo(x, y);
-        }
-        g.lineTo(L + 10, H + 10);
-        g.closePath();
-        g.fillStyle = gr;
-        g.fill();
-        g.lineWidth = mf.contornoMorros;
-        g.lineJoin = 'round';
-        g.strokeStyle = e.paleta.contorno;
-        g.stroke();
-      });
-      // 3) objetos das folhas, de trás (y menor) para a frente
-      deco.sort((a, b) => a.d.y - b.d.y).forEach(({ d, info, im }) => {
-        if (!im.pronta) return;
-        const w = info.largura * d.escala, hh = info.altura * d.escala;
-        g.save();
-        if (d.espelhar) { g.translate(d.x * 2, 0); g.scale(-1, 1); }
-        g.drawImage(im.img, d.x - info.peX * w, d.y - hh, w, hh);
-        g.restore();
-      });
-    });
-    return this.mapaPronto;
+  // Cartãozinho do rodapé do menu: veículo + "J1"/"J2" (ou "auto" para o drone sozinho).
+  cartaoJogador(ctx, p, j, c) {
+    const ui = this.ui, x = c.x + j * (c.w + c.espaco), ativo = j === 0 ? p.entrada.vaga(0) !== null : p.droneManual || p.entrada.vaga(1) !== null;
+    ui.painel(ctx, x, c.y - c.h / 2, c.w, c.h, j === 0 ? 'verde' : ativo ? 'azul' : 'creme', 26);
+    figuraVeiculo(ctx, p, ui, j === 0 ? p.tanqueEscolhido() : 'drone', x + 80, c.y + c.h / 2 - 20, j === 0 ? 106 : 96);
+    ui.texto(ctx, j === 0 ? this.t.j1 : ativo ? this.t.j2 : this.t.auto, x + c.w - 72, c.y - 4, 42, { cor: '#fff' });
   }
 
-  mapaFases(ctx, p) {
-    const t = this.t, m = p.menus, pr = p.progresso, e = this.e;
-    const mf = p.f.mapaFases, ordem = p.f.ordemFases;
-    const sel = Math.max(0, Math.min(m.fase, ordem.length - 1));
-    const pos = (i) => mf.marcadores[ordem[i]];
-    // rolagem: acompanha a fase escolhida, sem passar das bordas
-    const alvo = Math.max(0, Math.min(mf.largura - W, pos(sel).x - W / 2));
-    this.rolagem = this.rolagem === null ? alvo : this.rolagem + (alvo - this.rolagem) * 0.18;
-    const ox = -Math.round(this.rolagem);
+  // ------------------------------------------------------------ OPÇÕES (abas com LB / RB)
+  fundoOpcoes(ctx, p) { if (p.menus.opcoesDe !== 'pausa') this.fundo(ctx, 'opcoes'); }
 
-    const ilu = this.ilustracaoMapa(p);
-    if (ilu) ctx.drawImage(ilu, ox, 0);
-    else { ctx.fillStyle = e.paleta.ceuTopo; ctx.fillRect(0, 0, W, H); }
-
-    // caminho tracejado: de cada marcador ao próximo (apagado se o próximo está bloqueado)
-    const cm = mf.caminho;
-    ctx.lineCap = 'round';
-    for (let i = 0; i + 1 < ordem.length; i++) {
-      const a = pos(i), b = pos(i + 1);
-      const liberado = !pr || pr.liberada(ordem[i + 1]);
-      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 + cm.curva * (i % 2 ? -1 : 1);
-      const tracar = () => { ctx.beginPath(); ctx.moveTo(a.x + ox, a.y); ctx.quadraticCurveTo(mx + ox, my, b.x + ox, b.y); };
-      ctx.setLineDash([cm.traco, cm.espaco]);
-      tracar();
-      ctx.lineWidth = cm.largura + 10;
-      ctx.strokeStyle = e.paleta.contorno;
-      ctx.stroke();
-      tracar();
-      ctx.lineWidth = cm.largura;
-      ctx.strokeStyle = liberado ? cm.cor : cm.corBloqueado;
-      ctx.stroke();
-    }
-    ctx.setLineDash([]);
-
-    // marcadores
-    for (let i = 0; i < ordem.length; i++) {
-      const x = pos(i).x + ox;
-      if (x > -200 && x < W + 200) this.marcador(ctx, p, i, x, pos(i).y, i === sel);
-    }
-
-    // cabeçalho, setas de rolagem e painel da fase escolhida
-    const tam = 64;
-    ctx.font = fonteCss(e, tam, true);
-    const tw = ctx.measureText(t.escolhaFase).width + 90;
-    painel(ctx, e, 40, 30, tw, 96, { cor: e.ui.botao, sombra: e.ui.botaoSombra, raio: 48 });
-    texto(ctx, e, t.escolhaFase, 40 + tw / 2, 76, tam, { titulo: true });
-    this.tanqueEmUso(ctx, p, 40 + tw + 30, 78, 'left');
-    if (pr) this.saldoCanto(ctx, pr.diamantes);
-    if (this.rolagem > 4) texto(ctx, e, '◀', 50, 600, 80, { cor: e.ui.textoDestaque });
-    if (this.rolagem < mf.largura - W - 4) texto(ctx, e, '▶', W - 50, 600, 80, { cor: e.ui.textoDestaque });
-    this.infoFase(ctx, p, sel);
-    this.rodape(ctx, t.ajudaFases);
-    this.h.avisoProgresso(ctx, p);
-  }
-
-  // Marcador redondo: bloqueada (cadeado), liberada (amarelo) ou concluída
-  // (verde, com estrelas). Fase com chefe: maior e com coroa.
-  marcador(ctx, p, i, x, y, foco) {
-    const e = this.e, mf = p.f.mapaFases, pr = p.progresso, t = this.t;
-    const id = p.f.ordemFases[i], fase = p.f.fases[id];
-    const liberada = !pr || pr.liberada(id), reg = pr ? pr.registro(id) : null;
-    const concluida = !!(reg && reg.concluida);
-    const chefe = fase.ondas.length && fase.ondas[fase.ondas.length - 1].chefe;
-    let r = mf.raioMarcador * (chefe ? 1.12 : 1);
-    if (foco) {
-      r *= 1.1 + 0.03 * Math.sin(p.tempo * 6);
-      caminhoCirculo(ctx, x, y, r + 20); ctx.fillStyle = e.ui.focoBrilho; ctx.fill();
-      caminhoCirculo(ctx, x, y, r + 11); ctx.fillStyle = e.ui.foco; ctx.fill();
-    }
-    const cor = !liberada ? mf.cores.bloqueada : (concluida ? mf.cores.concluida : mf.cores.liberada);
-    forma(ctx, () => caminhoCirculo(ctx, x, y, r), {
-      cor, sombra: 'rgba(78,48,32,0.35)', deslocamento: r * 0.16,
-      contorno: e.paleta.contorno, espessura: espessuraContorno(e, r * 2)
-    });
-    if (liberada) texto(ctx, e, String(i + 1), x, y + 2, r * 1.05, { titulo: true });
-    else this.cadeado(ctx, x, y, r * 0.5);
-    if (chefe) this.coroa(ctx, x, y - r - 4, r * 0.5, mf.cores.chefe);
-    if (concluida) {
-      const n = reg.estrelas || 0;
-      for (let k = 0; k < 3; k++) estrela(ctx, e, x + (k - 1) * r * 0.72, y + r + 14 + (k === 1 ? 8 : 0), r * 0.32, k < n);
-    }
-    const ny = y + r + (concluida ? 70 : 38);
-    texto(ctx, e, this.h.texto('mNum' + i, t.faseNumero, { n: i + 1 }, i), x, ny, 32, { cor: liberada ? e.ui.texto : e.ui.textoApagado });
-  }
-
-  cadeado(ctx, x, y, s) {
-    const e = this.e;
-    ctx.beginPath();
-    ctx.arc(x, y - s * 0.3, s * 0.5, Math.PI, 0);
-    ctx.lineWidth = s * 0.3;
-    ctx.strokeStyle = e.paleta.contorno;
-    ctx.stroke();
-    forma(ctx, () => caminhoRetanguloArredondado(ctx, x - s * 0.8, y - s * 0.35, s * 1.6, s * 1.2, s * 0.25), {
-      cor: '#8e8070', contorno: e.paleta.contorno, espessura: 4
-    });
-    caminhoCirculo(ctx, x, y + s * 0.2, s * 0.18);
-    ctx.fillStyle = e.paleta.contorno;
-    ctx.fill();
-  }
-
-  coroa(ctx, x, y, s, cor) {
-    const e = this.e;
-    const pts = [x - s, y, x - s, y - s * 0.8, x - s * 0.5, y - s * 0.35, x, y - s, x + s * 0.5, y - s * 0.35, x + s, y - s * 0.8, x + s, y];
-    forma(ctx, () => {
-      ctx.beginPath(); ctx.moveTo(pts[0], pts[1]);
-      for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
-      ctx.closePath();
-    }, { cor, sombra: '#93331f', deslocamento: s * 0.15, contorno: e.paleta.contorno, espessura: 4 });
-  }
-
-  // Painel embaixo com os detalhes da fase escolhida.
-  infoFase(ctx, p, i) {
-    const e = this.e, t = this.t, h = this.h, pr = p.progresso;
-    const id = p.f.ordemFases[i], fase = p.f.fases[id];
-    const liberada = !pr || pr.liberada(id), reg = pr ? pr.registro(id) : null;
-    const w = 1300, x = W / 2 - w / 2, y = 852, hh = 124;
-    painel(ctx, e, x, y, w, hh, { raio: 40 });
-    const nome = h.texto('infoNome' + i, '{f}  •  {nome}', { f: h.texto('mNum' + i, t.faseNumero, { n: i + 1 }, i), nome: fase.nome }, id);
-    this.textoPainel(ctx, nome, x + 44, y + 42, 46, 'left');
-    let linha;
-    if (!liberada) linha = t.faseBloqueadaDica;
-    else {
-      const rec = reg && reg.melhorPontos ? h.texto('rec' + i, t.melhorPontuacao, { n: reg.melhorPontos }, reg.melhorPontos) : t.semRecorde;
-      const chefe = fase.ondas.length && fase.ondas[fase.ondas.length - 1].chefe;
-      linha = chefe ? h.texto('lin' + i, '{r}  •  {c}', { r: rec, c: h.texto('ch' + i, t.faseChefe, { nome: p.f.chefes[chefe].nome }, chefe) }, rec) : rec;
-    }
-    this.textoPainel(ctx, linha, x + 44, y + 92, 32, 'left', liberada ? null : e.ui.perigo);
-    // Poder recomendado (verde: seu Poder alcança; amarelo: perto; vermelho: abaixo)
-    // e prêmio da fase (cheio na primeira vitória; repetida paga menos).
-    if (liberada && fase.poderRecomendado) {
-      const cp = p.f.garagem.poder, faixa = p.faixaPoderFase(fase), cor = cp.cores[faixa];
-      const s = h.texto('poderRec' + i, t.fasePoderRecomendado, { n: fase.poderRecomendado }, fase.poderRecomendado);
-      const xr = x + w - 40;
-      ctx.font = fonteCss(e, 30, false);
-      const ws = ctx.measureText(s).width;
-      caminhoRetanguloArredondado(ctx, xr - ws - 70, y + 16, ws + 70, 50, 25);
-      ctx.fillStyle = cor; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = e.paleta.contorno; ctx.stroke();
-      caminhoCirculo(ctx, xr - ws - 40, y + 41, 11);
-      ctx.fillStyle = '#ffffff'; ctx.fill();
-      texto(ctx, e, s, xr - 18, y + 41, 30, { cor: '#ffffff', alinhamento: 'right' });
-    }
-    if (liberada && fase.recompensa && fase.recompensa.diamantes) {
-      const rep = pr && pr.concluida(id);
-      const valor = rep ? Math.round(fase.recompensa.diamantes * (fase.recompensa.repetida ?? p.f.ajustes.progresso.bonusRepetido)) : fase.recompensa.diamantes;
-      this.textoPainel(ctx, rep ? t.faseRecompensaRepetida : t.faseRecompensa, x + w - 150, y + 94, 28, 'right');
-      this.saldo(ctx, valor, x + w - 135, y + 94, 36, 'left');
-    }
-  }
-
-  // ------------------------------------------------------------ opções
   opcoes(ctx, p) {
-    const t = this.t, m = p.menus;
-    this.veu(ctx, 0.45);
-    this.titulo(ctx, t.menuOpcoes, 120, 110);
-    painel(ctx, this.e, W / 2 - 720, 215, 1440, 740, {});
-    const nomes = { musica: t.menuMusica, efeitos: t.menuEfeitos, vozes: t.menuVozes, legendas: t.menuLegendas,
-      apresentacaoChefe: t.menuApresentacao, desempenho: t.menuDesempenho, qualidade: t.menuQualidade, taxa: t.menuTaxa, voltar: t.voltar };
-    const valores = {
-      legendas: (v) => (v ? t.legendasLigadas : t.legendasDesligadas),
-      apresentacaoChefe: (v) => (v === 'sempre' ? t.apresentacaoSempre : t.apresentacaoPrimeira),
-      desempenho: (v) => (v ? t.desempenhoLigado : t.desempenhoDesligado),
-      taxa: (v) => (v === 30 ? t.taxa30 : t.taxa60),
-      qualidade: (v) => (v === 'leve' ? t.qualidadeLeve : v === 'alta' ? t.qualidadeAlta : t.qualidadeAuto.replace('{perfil}', p.perfilQualidade === 'leve' ? t.qualidadeLeve : t.qualidadeAlta))
-    };
-    const passo = Math.min(116, 690 / ITENS_OPCOES.length);   // mais itens: linhas mais juntas
-    for (let i = 0; i < ITENS_OPCOES.length; i++) {
-      const item = ITENS_OPCOES[i], y = 270 + i * passo, sel = i === m.opcoes;
-      if (item === 'voltar') botao(ctx, this.e, nomes[item], W / 2, y + 10, 520, 96, { foco: sel, tempo: p.tempo });
-      else if (valores[item]) this.linhaEscolha(ctx, p, nomes[item], valores[item](p.opcaoHistoria(item)), y, sel, Math.min(104, passo - 14));
-      else this.h.linhaVolume(ctx, p, item, nomes[item], y, sel, Math.min(104, passo - 14));
+    const c = this.u.opcoes, t = this.t, m = p.menus, ui = this.ui, P = c.painel, o = t.opcoes;
+    this.fundoOpcoes(ctx, p);
+    ui.faixa(ctx, t.botoes.opcoes, W / 2, 104, 56, 'cinza', 'engrenagem');
+    const n = ABAS_OPCOES.length, esp = 14, x0 = W / 2 - (n * c.aba.w + (n - 1) * esp) / 2, ya = P.y - c.aba.h + 6;
+    ui.painel(ctx, P.x, P.y, P.w, P.h);
+    for (let i = 0; i < n; i++) ui.aba(ctx, o.abas[ABAS_OPCOES[i].id], ICONES_ABA[ABAS_OPCOES[i].id], x0 + i * (c.aba.w + esp), ya, c.aba.w, c.aba.h, i === m.aba);
+    if (ui.teclado) { ui.texto(ctx, this.u.teclas.LB, x0 - 46, ya + c.aba.h / 2, 44); ui.texto(ctx, this.u.teclas.RB, x0 + n * (c.aba.w + esp) + 32, ya + c.aba.h / 2, 44); }
+    else { ui.botaoControle(ctx, 'LB', x0 - 52, ya + c.aba.h / 2, 28); ui.botaoControle(ctx, 'RB', x0 + n * (c.aba.w + esp) + 38, ya + c.aba.h / 2, 28); }
+
+    const itens = itensOpcoes(m), L = c.linha, x = P.x + 56, w = P.w - 112, xd = x + w - 40;
+    const alt = itens.length * L.altura + (itens.length - 1) * L.espaco;
+    let y = P.y + (P.h - alt) / 2 - 4;
+    for (let i = 0; i < itens.length; i++) {
+      const it = itens[i], foco = i === m.linha;
+      const yl = ui.linha(ctx, 'op-' + it, o[it], ICONES_OPCAO[it], x, y, w, L.altura, foco, it === 'apagar' ? 'vermelho' : 'laranja') + L.altura / 2;
+      if (it === 'musica' || it === 'efeitos' || it === 'vozes') {
+        const v = p.sons.volume(it);
+        ui.deslizante(ctx, v, 10, xd - 620, yl, 500);
+        ui.texto(ctx, v, xd - 30, yl + 2, 48);
+      } else if (it === 'legendas' || it === 'desempenho') ui.chave(ctx, !!p.opcaoHistoria(it), o.sim, o.nao, xd, yl);
+      else if (it === 'apagar') ui.icone(ctx, 'proximo', xd - 30, yl, 22);
+      else {
+        const v = p.opcaoHistoria(it);
+        let s = o.valores[it][v];
+        if (it === 'qualidade' && v === 'auto') s += ' (' + o.valores.qualidade[p.perfilQualidade || 'alta'] + ')';
+        ui.escolha(ctx, s, xd, yl, 420, foco);
+      }
+      y += L.altura + L.espaco;
     }
-    this.rodape(ctx, t.ajudaOpcoesNovas);
+    if (ABAS_OPCOES[m.aba].id === 'controles') this.desenhoControles(ctx, p, P);
+    const d = t.dicas, lista = [['LB', ''], ['RB', d.aba]];
+    if (itens.length) lista.push(['DIR', d.mudar]);
+    lista.push(['B', d.voltar]);
+    ui.dicas(ctx, lista, W);
   }
 
-  // Linha de escolha das Opções (legendas, apresentação): nome à esquerda, valor à direita com ◀ ▶.
-  linhaEscolha(ctx, p, nome, valor, y, sel, h = 104) {
-    const e = this.e, u = e.ui, x = W / 2 - 640, w = 1280;
-    if (sel) {
-      caminhoRetanguloArredondado(ctx, x - 12, y - h / 2 - 12, w + 24, h + 24, e.raios.botao + 12);
-      ctx.fillStyle = u.focoBrilho; ctx.fill();
-      caminhoRetanguloArredondado(ctx, x - 6, y - h / 2 - 6, w + 12, h + 12, e.raios.botao + 6);
-      ctx.fillStyle = u.foco; ctx.fill();
-    }
-    painel(ctx, e, x, y - h / 2, w, h, { cor: sel ? u.botaoClaro : '#f1e2c4', raio: e.raios.botao });
-    this.textoPainel(ctx, nome, x + 40, y, 46, 'left');
-    const cx = x + w - 300;
-    caminhoRetanguloArredondado(ctx, cx - 220, y - 30, 440, 60, 30);
-    ctx.fillStyle = sel ? u.botaoSombra : u.sucesso;
-    ctx.fill();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = e.paleta.contorno;
-    ctx.stroke();
-    texto(ctx, e, valor, cx, y, 38, { cor: '#ffffff', titulo: true });
-    if (sel) {
-      texto(ctx, e, '◀', cx - 252, y, 44, { cor: u.textoDestaque });
-      texto(ctx, e, '▶', cx + 252, y, 44, { cor: u.textoDestaque });
-    }
-  }
-
-  // ------------------------------------------------------------ história
-
-
-  // ------------------------------------------------------------ apagar progresso
-  apagar(ctx, p) {
-    const t = this.t, a = p.menus.apagar, e = this.e;
-    this.veu(ctx, 0.6);
-    const titulo = a.etapa === 1 ? t.apagarPergunta1 : t.apagarPergunta2;
-    const detalhe = a.etapa === 1 ? t.apagarDetalhe1 : t.apagarDetalhe2;
-    painel(ctx, e, W / 2 - 760, 230, 1520, 560, {});
-    texto(ctx, e, titulo, W / 2, 340, 84, { cor: e.ui.perigo, titulo: true });
-    this.textoPainel(ctx, detalhe, W / 2, 450, 42, 'center');
-    const ops = a.etapa === 1 ? [t.nao, t.simApagar] : [t.cancelar, t.apagarTudo];
-    for (let i = 0; i < 2; i++) {
-      const foco = (i === 1) === a.sim;
-      botao(ctx, e, ops[i], W / 2 + (i === 0 ? -340 : 340), 640, 560, 120, {
-        foco, tempo: p.tempo, cor: i === 1 ? (foco ? '#f7866d' : '#e0533a') : null
-      });
-    }
-    this.rodape(ctx, t.ajudaApagar);
-  }
-
-  // ------------------------------------------------------------ resultado
-  // Resultado no fim da partida (desenhado por cima do jogo).
-  resultado(ctx, p) {
-    const h = this.h, t = this.t, r = p.resultado, e = this.e;
-    if (!r) return;
-    const k = Math.min(1, p.tempoFim * 1.2);
-    this.veu(ctx, 0.55 * k);
-    ctx.globalAlpha = k;
-    const venceu = r.venceu, comEstrelas = venceu && p.fase;
-    painel(ctx, e, W / 2 - 720, 215, 1440, 590, {});
-    // faixa do título por cima do painel
-    painel(ctx, e, W / 2 - 520, 110, 1040, 160, {
-      cor: venceu ? e.ui.sucesso : e.ui.perigo, sombra: venceu ? '#467a28' : '#93331f', raio: 50
+  // Aba "Controles": o controle desenhado com o que cada botão faz (J1 à esquerda, drone à direita).
+  desenhoControles(ctx, p, P) {
+    const ui = this.ui, c = this.t.controles, cx = P.x + P.w / 2, cy = P.y + 330, K = this.e.paleta.contorno;
+    const desenho = ui.peca('mapa-controles', P.w, P.h - 20, 2, (g) => {
+      g.save(); g.translate(-P.x, -P.y);
+      const pt = pontosControle(cx, cy, 480);
+      // rótulo + linha até o botão: [botão, texto, lado, y]
+      const r = [['LT', null], ['LB', c.lb, -1, P.y + 118], ['LS', c.andar, -1, P.y + 268], ['DIR', null], 
+        ['RB', c.rb, 1, P.y + 190], ['RT', c.atirar, 1, P.y + 100], ['Y', c.especial, 1, P.y + 280], ['RS', c.mirar, 1, P.y + 500], ['A', c.drone, 1, P.y + 390]].filter((i) => i[1]);
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      for (const [b, , l, y] of r) {
+        const q = pt[b], xl = cx + l * 330;
+        for (const [lw, cor] of [[11, K], [5, '#ffd23f']]) { g.lineWidth = lw; g.strokeStyle = cor; g.beginPath(); g.moveTo(xl, y); g.lineTo(cx + l * 285, y); g.lineTo(q.x, q.y); g.stroke(); g.beginPath(); g.arc(q.x, q.y, lw * 0.9, 0, 7); g.fillStyle = cor; g.fill(); }
+      }
+      // View e Menu: linha reta para cima, entre os gatilhos
+      for (const b of ['VIEW', 'MENU']) for (const [lw, cor] of [[11, K], [5, '#ffd23f']]) {
+        g.lineWidth = lw; g.strokeStyle = cor; g.beginPath(); g.moveTo(pt[b].x, P.y + 96); g.lineTo(pt[b].x, pt[b].y); g.stroke();
+        g.beginPath(); g.arc(pt[b].x, pt[b].y, lw * 0.9, 0, 7); g.fillStyle = cor; g.fill();
+      }
+      g.restore();
     });
-    texto(ctx, e, venceu ? t.vitoria : t.fimDeJogo, W / 2, 186, 120, { titulo: true });
-    const sub = p.fase ? h.texto('resFase', t.resultadoFase, { nome: p.fase.nome }, p.fase.id)
-      : h.texto('resSemFim', t.resultadoSemFim, { n: p.ondas.numero }, p.ondas.numero);
-    this.textoPainel(ctx, sub, W / 2, 315, 44, 'center');
-    let y = 315;
+    ui.controle(ctx, cx, cy, 480);
+    ui.colar(ctx, desenho, P.x, P.y);
+    const linhas = [['LB', c.lb, -1, 118], ['LS', c.andar, -1, 268],
+      ['RT', c.atirar, 1, 100], ['RB', c.rb, 1, 190], ['Y', c.especial, 1, 280], ['ABX', c.drone, 1, 390], ['RS', c.mirar, 1, 500]];
+    for (const [b, s, l, y] of linhas) ui.texto(ctx, s, cx + l * 352, P.y + y, 36, { alinhar: l < 0 ? 'right' : 'left' });
+    ui.texto(ctx, c.tela, cx - 12, P.y + 66, 36, { alinhar: 'right' });
+    ui.texto(ctx, c.pausa, cx + 22, P.y + 66, 36, { alinhar: 'left' });
+  }
+
+  // ------------------------------------------------------------ APAGAR PROGRESSO (confirmação dupla)
+  apagar(ctx, p) {
+    const t = this.t, a = p.menus.apagar, ui = this.ui, x = W / 2 - 560, d = t.dicas;
+    this.fundo(ctx, 'opcoes');
+    ui.painel(ctx, x, 270, 1120, 540, 'vermelho');
+    ui.faixa(ctx, a.etapa === 1 ? t.apagarPergunta1 : t.apagarPergunta2, W / 2, 272, 60, 'vermelho', 'lixeira');
+    ui.texto(ctx, a.etapa === 1 ? t.apagarDetalhe1 : t.apagarDetalhe2, W / 2, 440, 42, { cor: this.e.paleta.contorno, contorno: null });
+    this.botaoMenu(ctx, 'ap-nao', 'nao', { x: W / 2 - 260, y: 630, w: 440, h: 138 }, !a.sim);
+    this.botaoMenu(ctx, 'ap-sim', 'apagar', { x: W / 2 + 260, y: 630, w: 440, h: 138 }, a.sim);
+    ui.dicas(ctx, [['A', d.confirmar], ['B', d.voltar]], W);
+  }
+
+  // ------------------------------------------------------------ PAUSA (por cima da foto escurecida do jogo)
+  pausa(ctx, p) {
+    const c = this.u.pausa, P = c.painel, ui = this.ui, d = this.t.dicas, x = W / 2 - P.w / 2;
+    ui.painel(ctx, x, P.y, P.w, P.h);
+    ui.faixa(ctx, this.t.pausado, W / 2, P.y + 4, 72, 'laranja');
+    let y = P.y + 170;
+    for (let i = 0; i < ITENS_PAUSA.length; i++) {
+      this.botaoMenu(ctx, 'pausa-' + ITENS_PAUSA[i], ITENS_PAUSA[i], { x: W / 2, y, w: c.botao.w, h: c.botao.h }, i === p.menu.indice);
+      y += c.botao.h + c.botao.espaco + 14;
+    }
+    ui.dicas(ctx, [['A', d.confirmar], ['B', d.continuar]], W);
+  }
+
+  // ------------------------------------------------------------ RESULTADO
+  // p.menus.tResultado = segundos desde que a tela apareceu (os sons das estrelas saem de menus.js).
+  resultado(ctx, p) {
+    const r = p.resultado, ui = this.ui, t = this.t, c = this.u.resultado, e = this.e;
+    if (!r) return;
+    const tr = p.menus.tResultado, K = e.paleta.contorno;
+    if (!(tr > 0)) {
+      // a cena da vitória ainda vai entrar: só o título grande
+      if (p.tempoFim > 0.15) ui.texto(ctx, r.venceu ? t.vitoria : t.fimDeJogo, W / 2, 330, 170, { cor: r.venceu ? '#ffd91f' : '#ff9d7a', esc: 1 + Math.max(0, 0.45 - p.tempoFim) });
+      return;
+    }
+    const k = limita(tr * 5), P = c.painel, x = W / 2 - P.w / 2, comEstrelas = r.venceu && p.fase;
+    ctx.globalAlpha = 0.6 * k; ctx.fillStyle = '#20130b'; ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = k;
+    ui.painel(ctx, x, P.y, P.w, P.h, r.venceu ? 'creme' : 'vermelho');
+    // título: cai com um quique
+    const q = limita(tr / 0.3), sobe = (1 - q) * -60 + (tr < 0.5 ? Math.sin(limita((tr - 0.3) / 0.2) * PI) * -12 : 0);
+    ui.faixa(ctx, r.venceu ? t.vitoria : t.fimDeJogo, W / 2, P.y - 22 + sobe, 110, r.venceu ? 'verde' : 'vermelho');
+    const escuro = { cor: K, contorno: null };
+    let y = P.y + 205;
     if (comEstrelas) {
-      // estrelas aparecem uma a uma
+      const E = c.estrelas;
       for (let i = 0; i < 3; i++) {
-        const u = Math.max(0, Math.min(1, (p.tempoFim - 0.4 - i * 0.25) * 4));
-        const s = 54 * (u < 1 ? 0.6 + u * 0.6 : 1);
-        estrela(ctx, e, W / 2 + (i - 1) * 150, 410 - (i === 1 ? 14 : 0), s, i < r.estrelas && u > 0.5);
+        const ex = W / 2 + (i - 1) * 220, ey = y - (i === 1 ? 18 : 0), u = limita((tr - E.inicio - i * E.cada) / 0.22);
+        ui.estrela(ctx, ex, ey, E.raio, false);
+        if (i < r.estrelas && u > 0) ui.estrela(ctx, ex, ey, E.raio, true, u < 1 ? 2.1 - 1.1 * u * (2 - u) : 1 + 0.1 * Math.sin(limita((tr - E.inicio - i * E.cada - 0.22) / 0.2) * PI));
       }
-      y = 410;
+      y += 168;
+    } else {
+      ui.texto(ctx, p.fase ? p.fase.nome : this.h.texto('resOnda', t.resultadoSemFim, { n: p.ondas.numero }, p.ondas.numero), W / 2, y - 60, 52, escuro);
+      y += 40;
     }
-    y += 105;
-    this.textoPainel(ctx, h.texto('resPts', t.resultadoPontos, { n: r.pontos }, r.pontos), W / 2, y, 64, 'center');
-    if (r.recorde) {
-      ctx.save(); ctx.translate(W / 2 + 480, y - 10); ctx.rotate(-0.12);
-      painel(ctx, e, -160, -38, 320, 76, { cor: e.ui.textoDestaque, raio: 38 });
-      this.textoPainel(ctx, t.novoRecorde, 0, 0, 34, 'center');
-      ctx.restore();
+    // diamantes somando
+    const C = c.contar, u = limita((tr - C.inicio) / C.duracao), n = Math.round(r.diamantes * (1 - (1 - u) * (1 - u)));
+    const s = '+' + n, lt = ui.largura('+' + r.diamantes, 92);
+    ui.diamante(ctx, W / 2 - lt / 2 - 34, y, 96);
+    ui.texto(ctx, s, W / 2 - lt / 2 + 34, y + 2, 92, { alinhar: 'left', cor: e.ui.diamante.claro, muda: u < 1 });
+    y += 96;
+    ui.texto(ctx, this.h.texto('resPts', t.resultadoPontos, { n: r.pontos }, r.pontos), W / 2, y, 42, escuro);
+    if (r.recorde && tr > 1.2) {
+      const p2 = ui.peca('recorde', 330, 130, 6, (g) => { g.translate(165, 65); g.rotate(-0.1); this.seloRecorde(g, t.novoRecorde); });
+      ui.colar(ctx, p2, x + P.w - 300, P.y + 350, 1 + 0.03 * Math.sin(p.tempo * 5));
     }
-    y += 85;
-    this.textoPainel(ctx, t.resultadoDiamantes, W / 2 - 40, y, 48, 'right');
-    this.saldo(ctx, '+' + r.diamantes, W / 2 - 10, y, 54, 'left');
-    if (r.bonus) {
-      const s = r.bonusRepetido ? t.resultadoBonusRepetido : t.resultadoBonus;
-      this.textoPainel(ctx, h.texto(r.bonusRepetido ? 'resBonusR' : 'resBonus', s, { n: r.bonus }, r.bonus), W / 2 + 230, y, 32, 'left');
-    }
-    y += 70;
-    this.textoPainel(ctx, t.resultadoSaldo, W / 2 - 40, y, 38, 'right');
-    this.saldo(ctx, r.saldo, W / 2 - 10, y, 42, 'left');
-    if (r.dicaGaragem) {
-      // derrota com Poder abaixo do recomendado: "Melhore seu tanque na garagem"
-      this.aviso(ctx, t.dicaGaragemPoder, 690, 40);
-      const d = r.dicaGaragem, cor = p.f.garagem.poder.cores.abaixo;
-      this.textoPainel(ctx, h.texto('resPoder', t.dicaGaragemPoderNumeros, d, d.poder * 1000 + d.recomendado), W / 2, 765, 32, 'center', cor);
-    }
-    if (r.novaLiberada) {
-      ctx.globalAlpha = k * (0.75 + 0.25 * Math.sin(p.tempo * 5));
-      this.aviso(ctx, h.texto('resLib', t.faseNovaLiberada, { nome: p.f.fases[r.novaLiberada].nome }, r.novaLiberada), 742);
-      ctx.globalAlpha = k;
-    }
-    // Botões (aparecem depois de um instante, para ninguém pular sem querer).
-    if (p.tempoFim > p.f.ajustes.hud.tempoAntesResultado) {
-      const nomes = { proxima: t.proximaFase, denovo: t.jogarDeNovo, garagem: t.irGaragem, menu: t.irMenu };
-      const n = r.opcoes.length, bw = n > 3 ? 410 : 500, gap = n > 3 ? 34 : 50, x0 = W / 2 - (n * bw + (n - 1) * gap) / 2;
-      for (let i = 0; i < n; i++) {
-        botao(ctx, e, nomes[r.opcoes[i]], x0 + i * (bw + gap) + bw / 2, 950, bw, 112, { foco: i === r.indice, tempo: p.tempo });
-      }
-    }
+    this.ui.pilula(ctx, r.saldo - r.diamantes + n, W - this.u.margem.x, this.u.margem.y + this.u.pilula.altura / 2, { muda: u < 1 });
+    if (r.novaLiberada && tr > 1.6) ui.faixa(ctx, this.h.texto('resLib', t.faseNovaLiberada, { nome: p.f.fases[r.novaLiberada].nome }, r.novaLiberada), W / 2, P.y + P.h - 8, 38, 'azul', 'estrela');
+    // derrota com Poder abaixo do recomendado: a Aurora dá a dica da garagem
+    if (r.dicaGaragem && this.u.aurora.guia) ui.balao(ctx, p.guia.retrato(), t.dicaGaragemPoder, x + 190, P.y + P.h - 100, this.u.aurora, 'direita', limita((tr - 0.9) / 0.25));
     ctx.globalAlpha = 1;
-    h.avisoProgresso(ctx, p);
+    if (p.menus.resultadoPronto(p)) {
+      const b = c.botoes, m = r.opcoes.length, x0 = W / 2 - (m * b.w + (m - 1) * b.espaco) / 2 + b.w / 2;
+      for (let i = 0; i < m; i++) this.botaoMenu(ctx, 'res-' + r.opcoes[i], r.opcoes[i], { x: x0 + i * (b.w + b.espaco), y: b.y, w: b.w, h: b.h }, i === r.indice, { tam: 46 });
+      ui.dicas(ctx, [['A', t.dicas.confirmar], ['B', t.dicas.menu]], W);
+    }
+    this.h.avisoProgresso(ctx, p);
+  }
+  seloRecorde(g, s) {
+    const w = 300, h = 74, c = this.u.cores.amarelo;
+    g.beginPath(); g.roundRect ? g.roundRect(-w / 2, -h / 2, w, h, 37) : g.rect(-w / 2, -h / 2, w, h);
+    g.fillStyle = c.face; g.fill(); g.lineWidth = 6; g.strokeStyle = this.e.paleta.contorno; g.stroke();
+    this.ui.escrita(g, s, 0, 3, 40, '#fff', this.e.paleta.contorno);
+  }
+
+  // ------------------------------------------------------------ ATIVAÇÃO / NENHUM CONTROLE
+  // a = { xbox, som: 'nao'|'ok'|'recusado', foco: null|'som'|'teclado' } (src/game/ativacao.js cuida dos cliques).
+  areasAtivacao(xbox) {
+    return xbox
+      ? { som: { x: 751, y: 742, w: 372, h: 330 }, teclado: { x: 1650, y: 104, w: 350, h: 92 } }
+      : { som: { x: 735, y: 850, w: 420, h: 128 }, teclado: { x: 1185, y: 850, w: 420, h: 128 } };
+  }
+
+  ativacao(ctx, p, a) {
+    const ui = this.ui, t = this.t.ativacao, A = this.areasAtivacao(a.xbox), au = this.u.aurora;
+    const tt = this.comecar(p, 'ativacao');
+    this.fundo(ctx, 'ativacao');
+    this.aquecer(p);
+    ui.logo(ctx, 420, 118, 620, tt + 1);
+    const pulso = 0.5 + 0.5 * Math.sin(p.tempo * 5);
+    const cfgA = this.cfgAurora || (this.cfgAurora = { ...au, altura: 230, larguraTexto: 470, tamanho: 44 });
+    if (a.xbox) {
+      // Aurora aponta para o controle; embaixo, os 4 passos ilustrados
+      if (au.guia) ui.balao(ctx, p.guia.retrato(), t.falaXbox, 300, 400, cfgA, 'direita', limita(tt / 0.25));
+      this.controleChamando(ctx, p, 1400, 390, 430, pulso);
+      const passos = ['view', 'som', 'controle', 'a'];
+      for (let i = 0; i < 4; i++) this.passo(ctx, p, i, passos[i], 333 + i * 418, 742, 372, 330, a, t);
+      this.ui.botao(ctx, 'at-teclado', A.teclado.x, A.teclado.y, A.teclado.w, A.teclado.h, { texto: t.teclado, cor: 'cinza', foco: a.foco === 'teclado', tam: 36 });
+      ui.dicas(ctx, [['VIEW', t.telaCheia], ['A', t.clicar]], W);
+    } else {
+      if (au.guia) ui.balao(ctx, p.guia.retrato(), t.falaPC, 400, 480, cfgA, 'direita', limita(tt / 0.25));
+      const b = Math.sin(p.tempo * 9) * Math.max(0, Math.sin(p.tempo * 1.6)) * 10;   // o controle "chama": treme de vez em quando
+      this.controleChamando(ctx, p, 1340 + b, 470, 540, pulso);
+      const som = a.som === 'ok';
+      ui.botao(ctx, 'at-som', A.som.x, A.som.y, A.som.w, A.som.h, { texto: som ? t.somOk : t.som, icone: som ? 'certo' : 'som', cor: som ? 'cinza' : 'verde', foco: a.foco === 'som', tam: 46 });
+      ui.botao(ctx, 'at-teclado', A.teclado.x, A.teclado.y, A.teclado.w, A.teclado.h, { texto: t.teclado, cor: 'amarelo', foco: a.foco === 'teclado', tam: 46 });
+      ui.dicas(ctx, [['A', t.entrar]], W);
+    }
+    this.terminar(ctx, p);
+  }
+
+  // Controle grande com o botão A pulsando (anel amarelo crescendo).
+  controleChamando(ctx, p, cx, cy, w, pulso) {
+    const ui = this.ui, pa = pontosControle(cx, cy, w).A, u = (p.tempo * 0.9) % 1;
+    ui.controle(ctx, cx, cy, w);
+    ctx.globalAlpha = 1 - u; ctx.lineWidth = 9; ctx.strokeStyle = this.u.foco.cor;
+    ctx.beginPath(); ctx.arc(pa.x, pa.y, pa.r + 8 + u * 46, 0, 7); ctx.stroke();
+    ctx.globalAlpha = 1;
+    ui.botaoControle(ctx, 'A', pa.x, pa.y, Math.round(pa.r * 1.25), 1 + pulso * 0.16);
+  }
+
+  // Cartão numerado de um passo da ativação.
+  passo(ctx, p, i, tipo, cx, cy, w, h, a, t) {
+    const ui = this.ui, x = cx - w / 2, y = cy - h / 2, som = tipo === 'som', ok = som && a.som === 'ok', foco = som && a.foco === 'som';
+    if (foco) ui.anelFoco(ctx, x, y, w, h, 38);
+    ui.painel(ctx, x, y, w, h, ok ? 'verde' : som ? 'azul' : 'creme');
+    const iy = y + 128;
+    if (tipo === 'view') ui.botaoControle(ctx, 'VIEW', cx, iy, 62, 1 + 0.04 * Math.sin(p.tempo * 4));
+    else if (tipo === 'a') ui.botaoControle(ctx, 'A', cx, iy, 62, 1 + 0.06 * Math.sin(p.tempo * 5));
+    else if (som) ui.icone(ctx, ok ? 'certo' : 'som', cx, iy, 58, { cor: ok ? '#8be04f' : '#ffffff' });
+    else {
+      // janelinha do navegador com o ícone de controle no canto de cima, à direita
+      const j = ui.peca('janela-controle', 250, 150, 8, (g) => {
+        const K = this.e.paleta.contorno;
+        g.beginPath(); g.roundRect ? g.roundRect(0, 0, 250, 150, 18) : g.rect(0, 0, 250, 150); g.fillStyle = '#8fd0ee'; g.fill();
+        g.save(); g.clip(); g.fillStyle = '#5d6872'; g.fillRect(0, 0, 250, 46); g.fillStyle = '#7fae3a'; g.fillRect(0, 118, 250, 40); g.restore();
+        g.lineWidth = 7; g.strokeStyle = K; g.stroke();
+        g.fillStyle = '#8794a0'; g.beginPath(); g.roundRect ? g.roundRect(16, 14, 140, 20, 10) : g.rect(16, 14, 140, 20); g.fill();
+        ui.iconeContornado(g, 'controle', 212, 24, 22, '#ffd91f', 3);
+        // seta curva apontando para o ícone
+        for (const [lw, c] of [[17, K], [9, '#ffffff']]) { g.lineWidth = lw; g.strokeStyle = c; g.lineCap = 'round'; g.beginPath(); g.moveTo(86, 118); g.quadraticCurveTo(170, 122, 198, 72); g.moveTo(176, 76); g.lineTo(201, 64); g.lineTo(208, 92); g.stroke(); }
+      });
+      ui.colar(ctx, j, cx - 125, iy - 84);
+    }
+    const s = som ? (ok ? t.somOk : a.som === 'recusado' ? t.somDeNovo : t.som) : t[tipo], ls = ui.quebrar(s, 36, w - 50);
+    for (let k = 0; k < ls.length; k++) ui.texto(ctx, ls[k], cx, y + 254 + (k - (ls.length - 1) / 2) * 42, 36, { cor: this.e.paleta.contorno, contorno: null });
+    // número
+    const num = ui.peca('num' + i, 70, 70, 6, (g) => {
+      g.beginPath(); g.arc(35, 35, 33, 0, 7); g.fillStyle = this.u.cores.laranja.face; g.fill(); g.lineWidth = 6; g.strokeStyle = this.e.paleta.contorno; g.stroke();
+      ui.escrita(g, String(i + 1), 35, 38, 46, '#fff', this.e.paleta.contorno);
+    });
+    ui.colar(ctx, num, x - 18, y - 22);
   }
 }

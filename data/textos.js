@@ -3,20 +3,32 @@
 // ============================================================================
 export default {
   titulo: 'STEEL FAUNA',
-  subtitulo: 'Tanque + Drone contra as ondas',
-  ajudaTeclado: 'Teclado — J1: A/D anda, setas miram, Espaço atira, R desvira  •  J2: I/J/K/L mira, U atira, 1/2/3 habilidades  •  Esc pausa  •  F tela cheia',
-  // Tela de entrada dos jogadores
-  vagaJogador1: 'Jogador 1 — Tanque',
-  vagaJogador2: 'Jogador 2 — Drone',
-  aperteEntrar: 'Aperte A para entrar',
-  vagaControle: '✓ Controle {n}',
-  vagaTeclado: '✓ Teclado',
-  vagaPronto: 'Pronto!',
-  vagaSair: 'B para sair',
-  droneSozinho: 'Sem Jogador 2, o drone joga sozinho',
-  primeiroEntra: 'O primeiro controle a apertar A é o Jogador 1',
-  aperteComecar: 'Jogador 1: aperte Menu para continuar',
-  tecladoEntrada: 'Teclado: Enter / U entram como Jogador 1 / 2  •  Backspace / O saem  •  Esc continua',
+  // PALAVRAS DOS BOTÕES (1 ou 2 palavras: botão é objeto, não frase)
+  botoes: {
+    jogar: 'JOGAR', garagem: 'GARAGEM', opcoes: 'OPÇÕES', continuar: 'CONTINUAR', sair: 'SAIR',
+    proxima: 'PRÓXIMA', denovo: 'DE NOVO', menu: 'MENU', nao: 'NÃO', apagar: 'APAGAR',
+    selecionar: 'USAR', emUso: 'EM USO', melhorar: 'MELHORAR', comprar: 'COMPRAR', faltam: 'FALTAM', voltar: 'VOLTAR', cancelar: 'CANCELAR'
+  },
+  // BARRA DE DICAS (rodapé): palavra ao lado de cada botão do controle
+  dicas: {
+    confirmar: 'Confirmar', voltar: 'Voltar', entrar: 'Entrar', sair: 'Sair', continuar: 'Continuar', jogar: 'Jogar',
+    semFim: 'Sem fim', mudar: 'Mudar', aba: 'Aba', menu: 'Menu', trocar: 'Trocar', comprar: 'Comprar', melhorar: 'Melhorar', usar: 'Usar', cancelar: 'Cancelar'
+  },
+  // Título e entrada dos jogadores
+  aperte: 'Aperte',
+  quemJoga: 'QUEM VAI JOGAR?',
+  jogador1: 'TANQUE', jogador2: 'DRONE', j1: 'J1', j2: 'J2', auto: 'AUTO',
+  entrar: 'Entrar',
+  teclaEntrar: ['Enter', 'U'],   // tecla que ocupa cada vaga (data/controles.js, teclado)
+  droneSozinho: 'Vazio? O drone voa sozinho',
+  // AURORA COMO GUIA: 1 frase na primeira visita a cada tela (liga/desliga: data/ui.js, aurora.guia)
+  guia: {
+    entrada: 'Um pilota o tanque, o outro voa no drone!',
+    menu: 'Aperte JOGAR e vamos libertar o mapa!',
+    fases: 'Vença uma fase para abrir a próxima!',
+    garagem: 'Aqui você melhora seu tanque com diamantes!',
+    opcoes: 'Deixe o jogo do seu jeito!'
+  },
   // Chefão
   chefeChegou: 'CHEFÃO: {nome}',
   prepareChefe: 'Prepare-se: CHEFÃO!',
@@ -33,68 +45,26 @@ export default {
   // Progresso salvo
   progressoNaoSalvo: 'Progresso não será salvo',
   pausado: 'PAUSA',
-  continuar: 'Aperte Menu para continuar',
-  // Menu de pausa
-  menuContinuar: 'Continuar',
-  menuMusica: 'Volume da música',
-  menuEfeitos: 'Volume dos efeitos',
-  menuLobby: 'Voltar ao lobby',
-  menuVoltarMenu: 'Voltar ao menu',
-  menuDesligado: 'desligado',
-  ajudaMenu: 'Direcional: escolher  •  ◀ ▶: volume  •  A: confirmar (no volume: liga/desliga)  •  Menu: continuar',
   somDesativado: 'Som desativado',
-  fimDeJogo: 'FIM DE JOGO',
+  fimDeJogo: 'DERROTA',
   vitoria: 'VITÓRIA!',
-  // Menu principal
-  menuPrincipalSub: 'Tanque + Drone, em fases ou sem fim',
-  menuJogarFases: 'Jogar fases',
-  menuSemFim: 'Modo sem fim',
-  menuGaragem: 'Garagem',
-  menuOpcoes: 'Opções',
-  menuApagar: 'Apagar progresso',
-  ajudaMenuPrincipal: 'Direcional: escolher  •  A: confirmar  •  B: voltar à tela de entrada',
   // Seleção de fase
   escolhaFase: 'ESCOLHA A FASE',
   faseNumero: 'FASE {n}',
-  faseBloqueada: 'Bloqueada',
-  faseBloqueadaDica: 'Conclua a fase anterior',
-  faseBloqueadaAviso: 'Conclua a fase anterior para liberar esta',
-  faseLiberada: 'Liberada',
-  faseConcluida: 'Concluída',
-  melhorPontuacao: 'Recorde: {n} pts',
+  faseBloqueadaDica: 'Vença a fase anterior',
+  faseBloqueadaAviso: 'Vença a fase anterior!',
   semRecorde: 'Sem recorde ainda',
-  faseChefe: 'Chefe: {nome}',
-  faseRecompensa: 'Prêmio:',
-  faseRecompensaRepetida: 'Prêmio (repetida):',
-  ajudaFases: 'Direcional: seguir o caminho  •  A: jogar  •  B: voltar',
-  // Opções e apagar progresso
-  voltar: 'Voltar',
-  ajudaOpcoes: 'Direcional: escolher  •  ◀ ▶: volume  •  A: liga/desliga  •  B: voltar',
-  apagarPergunta1: 'Apagar todo o progresso?',
-  apagarDetalhe1: 'Fases, estrelas, recordes, diamantes, tanques e melhorias voltam ao zero.',
+  // Apagar progresso
+  apagarPergunta1: 'Apagar tudo?',
+  apagarDetalhe1: 'Fases, diamantes e tanques voltam ao zero.',
   apagarPergunta2: 'Tem certeza?',
-  apagarDetalhe2: 'Não dá para desfazer. Os volumes continuam como estão.',
-  nao: 'Não',
-  simApagar: 'Sim, apagar',
-  cancelar: 'Cancelar',
-  apagarTudo: 'Apagar tudo',
-  ajudaApagar: '◀ ▶: escolher  •  A: confirmar  •  B: cancelar',
+  apagarDetalhe2: 'Não dá para desfazer.',
   progressoApagado: 'Progresso apagado',
   // Tela de resultado
-  resultadoFase: 'Fase: {nome}',
-  resultadoSemFim: 'Modo sem fim  •  chegou à onda {n}',
+  resultadoSemFim: 'Chegou à onda {n}',
   resultadoPontos: '{n} pontos',
-  novoRecorde: 'NOVO RECORDE!',
-  resultadoDiamantes: 'Diamantes ganhos:',
-  resultadoBonus: '(bônus da fase: {n})',
-  resultadoBonusRepetido: '(bônus de fase repetida: {n})',
-  resultadoSaldo: 'Total guardado:',
-  faseNovaLiberada: 'Nova fase liberada: {nome}!',
-  proximaFase: 'Próxima fase',
-  jogarDeNovo: 'Jogar de novo',
-  irMenu: 'Menu',
-  irGaragem: 'Garagem',
-  ajudaResultado: 'Direcional: escolher  •  A: confirmar',
+  novoRecorde: 'RECORDE!',
+  faseNovaLiberada: 'Nova fase: {nome}!',
   onda: 'ONDA {n}',
   ondaDeTotal: 'Onda {n} de {total}',
   ondaSemFim: 'Onda {n} (sem fim)',
@@ -111,76 +81,52 @@ export default {
   desvirar: 'Segure Y para desvirar',
   desviraSozinho: 'desvira sozinho em {n}',
   telaCheia: 'Tela cheia',
-  // Garagem (v0.6.0)
+  // Garagem
   garagem: 'GARAGEM',
-  garagemVida: 'Vida',
-  garagemAtaque: 'Ataque',
-  garagemVelocidade: 'Velocidade',
-  garagemHabilidades: 'Habilidades',
-  garagemPossuido: 'Na sua garagem',
-  garagemEmUso: '✓ Em uso nas partidas',
-  garagemSelecionar: 'Selecionar',
-  garagemSelecionado: 'Selecionado',
-  garagemSelecionadoAviso: '{nome} vai para as próximas partidas',
-  garagemMelhorar: 'Melhorar',
+  garagemSelecionadoAviso: '{nome} vai para a luta!',
   garagemMelhorias: 'MELHORIAS',
-  garagemBloqueado: 'Bloqueado',
-  garagemPreco: 'Preço:',
-  garagemComprar: 'Comprar',
-  garagemSemDiamantes: 'Sem diamantes',
-  garagemFaltam: 'Faltam',
   garagemFaltamAviso: 'Faltam {n} diamantes',
   garagemConfirmarCompra: 'Comprar o {nome}?',
   garagemComprado: '{nome} comprado!',
   garagemNovo: 'NOVO!',
   garagemNivelMaximo: 'Nível máximo',
-  garagemProximo: 'Próximo: {efeito}',
-  ajudaGaragem: '◀ ▶: trocar  •  ▲ ▼: escolher  •  A: confirmar  •  B: voltar ao menu',
-  ajudaGaragemLista: '◀ ▶: trocar  •  ▲ ▼: escolher  •  A: melhorar  •  B: voltar',
-  tanqueEmUso: 'Tanque: {nome}  •  Poder {poder}',
+  garagemMaximo: 'MÁX',
   garagemPoder: 'Poder {n}',
-  garagemPoderConjunto: 'Poder com {tanque}: {n}',
-  fasePoderRecomendado: 'Poder recomendado: {n}',
   dicaGaragemPoder: 'Melhore seu tanque na garagem!',
-  dicaGaragemPoderNumeros: 'Seu Poder: {poder}  •  Recomendado: {recomendado}',
 
-  // Tela de ativação dos controles (aparece quando nenhum controle chega ao jogo).
-  ativacaoTituloXbox: 'Ative os controles do jogo',
-  ativacaoPassosXbox: [
-    'Aperte View (o botão de dois quadradinhos) para tela cheia.',
-    'Com a setinha, clique em "Ativar som" (aqui embaixo).',
-    'Leve a setinha até o ícone de controle no canto superior direito, aperte A e escolha "Usar os controles do jogo".',
-    'Aperte A.'
-  ],
-  ativacaoDicaXbox: 'O Edge esquece essa escolha: é preciso fazer isso toda vez que abrir o jogo.',
-  ativacaoTituloPC: 'Nenhum controle detectado',
-  ativacaoPassosPC: [
-    'Conecte um controle (cabo ou Bluetooth).',
-    'Aperte qualquer botão dele: o navegador só mostra o controle depois disso.'
-  ],
-  ativacaoEsperando: 'Esperando um controle…',
-  botaoTeclado: 'Jogar com teclado/mouse',
-  botaoSom: '🔊 Ativar som',
-  somAtivado: '✓ Som ativado',
-  somRecusado: 'Som ainda bloqueado — clique de novo',
+  // Tela de ativação dos controles (aparece quando nenhum controle chega ao jogo): 3 a 5 palavras por passo
+  ativacao: {
+    falaXbox: 'Vamos ligar o seu controle!',
+    falaPC: 'Ligue um controle e aperte um botão!',
+    view: 'Aperte View: tela cheia',
+    som: 'Ativar som', somOk: 'Som ligado!', somDeNovo: 'Clique de novo',
+    controle: '“Usar os controles do jogo”',
+    a: 'Aperte A',
+    teclado: 'TECLADO', telaCheia: 'Tela cheia', clicar: 'Clicar', entrar: 'Entrar'
+  },
   erroFichas: 'Erro nas fichas — veja a lista abaixo',
 
-  // História (v0.8.0): cenas, menu "História" e Opções novas
+  // Opções: nomes curtos, abas e valores
+  opcoes: {
+    abas: { som: 'Som', jogo: 'Jogo', tela: 'Tela', controles: 'Botões' },
+    musica: 'Música', efeitos: 'Efeitos', vozes: 'Vozes',
+    legendas: 'Legendas', apresentacaoChefe: 'Entrada dos chefes', apagar: 'Apagar progresso',
+    qualidade: 'Qualidade', taxa: 'Quadros', desempenho: 'Medidor',
+    sim: 'SIM', nao: 'NÃO',
+    valores: {
+      apresentacaoChefe: { primeira: 'Só 1ª vez', sempre: 'Sempre' },
+      qualidade: { auto: 'Auto', alta: 'Alta', leve: 'Leve' },
+      taxa: { 60: '60', 30: '30 estável' }
+    }
+  },
+  // Aba "Botões": o que cada botão do controle faz
+  controles: { andar: 'Andar', mirar: 'Mirar', atirar: 'Atirar', lb: 'Poder 1', rb: 'Poder 2', especial: 'Especial', drone: 'Drone', pausa: 'Pausa', tela: 'Tela cheia' },
+
+  // História (v0.8.0): cenas
   cenaAjuda: 'A: avançar   •   Segure A: pular',
   cenaPulando: 'Pulando…',
   cenaCarregando: 'Carregando…',
-  ajudaHistoria: 'Direcional: escolher  •  A: assistir  •  B: voltar',
-  menuVozes: 'Volume das vozes',
-  menuLegendas: 'Legendas',
-  legendasLigadas: 'Ligadas',
-  legendasDesligadas: 'Desligadas',
-  menuApresentacao: 'Apresentação dos chefões',
-  apresentacaoSempre: 'Sempre',
   // Medidor de desempenho (v0.8.2)
-  menuDesempenho: 'Mostrar desempenho',
-  menuQualidade: 'Qualidade',
-  qualidadeAuto: 'Automática ({perfil})', qualidadeAlta: 'Alta', qualidadeLeve: 'Leve (Xbox)',
-  menuTaxa: 'Taxa de quadros', taxa60: '60', taxa30: '30 estável',
   // Modo laboratório (v0.8.3): liga/desliga cada grupo de pintura durante a partida
   labTitulo: 'MODO LABORATÓRIO (a vida fica protegida)',
   labAjuda: 'Direcional ▲▼: escolher   ◀▶: mudar',
@@ -189,7 +135,6 @@ export default {
   labAgora: 'Agora:', labMedindo: 'Agora: medindo...', labHistorico: 'Combinações já medidas:',
   labGrupos: { ceu: 'Céu/fundo', meio: 'Camada do meio', objetos: 'Objetos do cenário', terreno: 'Terreno',
     veiculos: 'Veículos', particulas: 'Partículas/fumaça', projeteis: 'Projéteis', hud: 'HUD', efeitos: 'Efeitos de tela' },
-  desempenhoLigado: 'Ligado', desempenhoDesligado: 'Desligado',
   medidorQuadro: 'quadro', medidorPior: 'pior', medidorTrabalho: 'JS',
   medidorAtualizacao: 'atualização', medidorDesenho: 'comandos de desenho', medidorResto: 'fora do JS (pintura, navegador, espera):',
   medidorQualidade: 'qualidade',
@@ -197,8 +142,6 @@ export default {
   medidorParticulas: 'partículas', medidorProjeteis: 'projéteis', medidorVeiculos: 'veículos',
   medidorVozes: 'vozes de áudio', medidorMomento: 'agora', medidorCena: 'cena',
   medidorApresentacao: 'apresentação', medidorOnda: 'onda', medidorFuria: '(fúria)', medidorAeronave: 'aeronave',
-  apresentacaoPrimeira: 'Só a primeira vez',
-  ajudaOpcoesNovas: 'Direcional: escolher  •  ◀ ▶: mudar  •  A: liga/desliga  •  B: voltar',
   apresentacaoPular: 'A: pular',
   chefaoCartao: 'CHEFÃO'
 };
