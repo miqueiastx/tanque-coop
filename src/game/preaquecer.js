@@ -44,7 +44,7 @@ function coletarCores(obj, saida, visto = new Set()) {
   visto.add(obj);
   for (const k in obj) {
     const v = obj[k];
-    const deCor = /^cor|^rastro/i.test(k);
+    const deCor = /^cor|^rastro|^respingo/i.test(k);
     if (deCor && typeof v === 'string' && v[0] === '#') saida.add(v);
     else if (deCor && Array.isArray(v)) { for (const c of v) if (typeof c === 'string' && c[0] === '#') saida.add(c); }
     else if (typeof v === 'object') coletarCores(v, saida, visto);
@@ -115,6 +115,7 @@ export function preaquecer(p, equipeInimiga) {
     const cores = new Set();
     coletarCores(f.armas, cores);
     coletarCores(f.destruicao, cores);   // fumaça das peças que voam
+    coletarCores(p.mapa.chao, cores);    // terra que espirra das crateras
     cores.add(p.f.visuais.fumacaVidaBaixa.cor);
     coletarCores(p.fichaTanque, cores);
     coletarCores(p.fichaDrone, cores);

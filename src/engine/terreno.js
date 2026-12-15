@@ -1,8 +1,11 @@
 // Gerador de terreno procedural: soma de camadas de ruído suave, com semente.
 // Todos os números vêm da ficha do mapa.
+// v0.10.1: as explosões cavam o chão (cavar). O relevo é o mesmo de sempre: entre dois
+// pontos da ficha há um ponto a mais, em linha reta, só para as crateras terem borda suave.
 import { criarAleatorio, limitar } from './matematica.js';
 
 const TAM_TABELA = 256;
+const PARTES = 2;      // pontos de altura por "resolucao" da ficha
 
 function criarRuido(rnd) {
   const v = new Float32Array(TAM_TABELA);
@@ -26,12 +29,11 @@ export function gerarTerreno(mapa) {
   const t = mapa.terreno;
   const rnd = criarAleatorio(t.semente);
   const camadas = t.camadas.map((c) => ({ amp: c.amplitude, freq: 1 / c.comprimentoOnda, v: criarRuido(rnd) }));
-  const passo = t.resolucao;
-  const n = Math.ceil(t.comprimento / passo) + 1;
-  const comprimento = (n - 1) * passo;
+  const largo = t.resolucao, nl = Math.ceil(t.comprimento / largo) + 1, comprimento = (nl - 1) * largo;
+  const passo = largo / PARTES, n = (nl - 1) * PARTES + 1;
   const amostras = new Float32Array(n);
 
-  for (let i = 0; i < n; i++) {
+  for (let i = 0; i < n; i += PARTES) {
     const x = i * passo;
     let h = 0;
     for (const c of camadas) h += c.amp * ruido(c.v, x * c.freq);
@@ -44,22 +46,78 @@ export function gerarTerreno(mapa) {
     if (dDir < t.paredeBorda) h += Math.pow(1 - dDir / t.paredeBorda, 2) * t.paredeBorda;
     amostras[i] = h;
   }
+  for (let i = 0; i < n - 1; i += PARTES) for (let k = 1; k < PARTES; k++) amostras[i + k] = amostras[i] + (amostras[i + PARTES] - amostras[i]) * k / PARTES;
+  const originais = amostras.slice();
+  const crateras = [];
 
   const fundo = mapa.fundo;
   const ruidoFundo = criarRuido(rnd);
 
+  const altura = (a, x) => {
+    const p = x / passo;
+    if (p <= 0) return a[0];
+    if (p >= n - 1) return a[n - 1];
+    const i = p | 0;
+    return a[i] + (a[i + 1] - a[i]) * (p - i);
+  };
+  const faixa = { de: 0, ate: 0 };
+
   return {
     amostras,
+    originais,             // relevo sem crateras
+    crateras,              // marcas no chão: { x, raio, vezes, semente }
     passo,
+    partes: PARTES,
     comprimento,
     // Altura do chão em x (interpolação linear, igual à física).
-    alturaEm(x) {
-      const p = x / passo;
-      if (p <= 0) return amostras[0];
-      if (p >= n - 1) return amostras[n - 1];
-      const i = p | 0;
-      const f = p - i;
-      return amostras[i] + (amostras[i + 1] - amostras[i]) * f;
+    alturaEm(x) { return altura(amostras, x); },
+    alturaOriginal(x) { return altura(originais, x); },
+    // Quantos metros já foram cavados em x.
+    cavado(x) { return altura(originais, x) - altura(amostras, x); },
+
+    // Cava uma cratera de bordas suaves. cfg (data/destruicao.js, crateras):
+    //   profundidadeMaxima, inclinacaoMaxima, repeticoes, marcas.
+    // Devolve a faixa que mudou ({ de, ate }, sempre o mesmo objeto) ou null.
+    cavar(x, raio, profundidade, cfg) {
+      const borda = t.paredeBorda + raio;
+      if (x < borda || x > comprimento - borda) return null;
+      const i0 = Math.ceil((x - raio) / passo), i1 = Math.floor((x + raio) / passo);
+      const maximo = Math.min(cfg.profundidadeMaxima, profundidade * cfg.repeticoes);
+      for (let i = i0; i <= i1; i++) {
+        const u = (i * passo - x) / raio, fundo = originais[i] - maximo;
+        const alvo = amostras[i] - profundidade * (1 - u * u) * (1 - u * u);
+        amostras[i] = Math.max(alvo, Math.min(amostras[i], fundo));
+      }
+      // Nenhuma parede mais íngreme que inclinacaoMaxima (só onde o morro original já era
+      // mais, e para o mesmo lado): onde passou, o fundo sobe. Assim sempre dá para sair dirigindo.
+      const s = (i) => (originais[i + 1] - originais[i]) / passo, m = cfg.inclinacaoMaxima;
+      for (let i = i0; i <= i1; i++) amostras[i] = Math.max(amostras[i], amostras[i - 1] - Math.max(m, -s(i - 1)) * passo);
+      for (let i = i1; i >= i0; i--) amostras[i] = Math.max(amostras[i], amostras[i + 1] - Math.max(m, s(i)) * passo);
+      // Arredonda o fundo e as beiradas (média com os vizinhos não deixa nada mais íngreme).
+      for (let v = 0; v < 4; v++) {
+        let ant = amostras[i0 - 1];
+        for (let i = i0; i <= i1; i++) {
+          const h = amostras[i];
+          amostras[i] = Math.max(originais[i] - cfg.profundidadeMaxima, Math.min(originais[i], (ant + 2 * h + amostras[i + 1]) / 4));
+          ant = h;
+        }
+      }
+      let c = null;
+      for (const q of crateras) if (Math.abs(q.x - x) < Math.max(q.raio, raio) * 0.5) { c = q; break; }
+      if (c) { c.raio = Math.max(c.raio, raio); c.vezes++; }
+      else {
+        crateras.push({ x, raio, vezes: 1, semente: Math.round(x * 10) });
+        if (crateras.length > cfg.marcas) crateras.shift();
+      }
+      faixa.de = i0 * passo; faixa.ate = i1 * passo;
+      return faixa;
+    },
+    // Chão liso de novo (partida nova). Devolve true se havia o que desfazer.
+    restaurar() {
+      let mudou = crateras.length > 0;
+      crateras.length = 0;
+      for (let i = 0; i < n; i++) if (amostras[i] !== originais[i]) { amostras[i] = originais[i]; mudou = true; }
+      return mudou;
     },
     // Morros distantes (só visual).
     alturaFundo(x) {

@@ -12,6 +12,7 @@ export default {
 
   dano: 95,                // derruba um Besouro (80) de uma vez
   raioExplosao: 3.2,
+  cratera: { raio: 2.2, profundidade: 0.45 },   // buraco no chão (metros)
   impulso: 34,             // joga o inimigo para cima
 
   projetil: { raio: 0.3, cor: '#6b6a4a', corRastro: '#ffe9a8' },

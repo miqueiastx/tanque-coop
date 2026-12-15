@@ -17,6 +17,7 @@ export default {
 
   dano: 75,                // dano no centro (cai até a borda do raio)
   raioExplosao: 5,         // metros; o círculo de aviso tem este tamanho
+  cratera: { raio: 3.6, profundidade: 0.9 },   // buraco no chão (metros)
   impulso: 45,             // empurrão físico forte
 
   projetil: { forma: 'bomba', raio: 0.55, cor: '#1c1c22', corRastro: '#ff3b30' },

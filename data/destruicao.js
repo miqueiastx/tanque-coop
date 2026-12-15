@@ -1,13 +1,19 @@
 // ============================================================================
 // DESTRUIÇÃO (v0.10.0) — peças que voam ao destruir veículos, torres e chefes.
-//                         e objetos do cenário que quebram, tombam ou desabam.
+//                         objetos do cenário que quebram, tombam ou desabam
+//                         e crateras no chão.
 // ----------------------------------------------------------------------------
 // Aqui ficam os valores PADRÃO. Onde mudar cada coisa:
 //   peças de UM veículo, torre ou chefe -> bloco "destruicao" na ficha dele
 //                                          (só os campos que quiser trocar)
 //   quantas peças ao mesmo tempo        -> data/ajustes.js, limites.pecas
 //                                          (e data/qualidade.js, perfil "leve")
-// É tudo visual e leve: peças não empurram nem bloqueiam ninguém.
+//   cratera de UMA arma                 -> bloco "cratera" na ficha da arma:
+//                                          cratera: { raio: 1.4, profundidade: 0.22 } (metros;
+//                                          sem o bloco, a arma não cava)
+//   cores da cratera                    -> chao.cratera na ficha do mapa
+// Peças e objetos são só visuais: não empurram nem bloqueiam ninguém. As crateras são de
+// verdade: os veículos descem e sobem por elas.
 // ============================================================================
 export default {
   ligada: true,            // false = como até a v0.9.1 (só a explosão)
@@ -35,6 +41,16 @@ export default {
     quique: 0.34, atrito: 0.7, fumacaCada: 0.12, fumacaPecas: 6, rodas: 8, piloto: false, soltarAte: 0.85
   },
   corFumaca: '#3b3b3b',
+
+  // CRATERAS (explosões que acertam o chão)
+  //   profundidadeMaxima = metros que um ponto pode afundar no total, por mais tiros que leve
+  //   repeticoes  = uma arma sozinha cava no máximo profundidade x repeticoes no mesmo ponto
+  //   inclinacaoMaxima = quão íngreme a borda pode ficar (0,55 = sobe 55 cm a cada metro).
+  //     É o que garante que o tanque sempre sai: não passe de 0,7.
+  //   alturaMaxima = explosão mais alta que isto (metros acima do chão) não cava
+  //   marcas      = quantos chamuscados ficam desenhados (os mais velhos somem ao repintar)
+  //   respingo    = grãos de terra por metro de raio
+  crateras: { ligada: true, profundidadeMaxima: 1.5, repeticoes: 3, inclinacaoMaxima: 0.55, alturaMaxima: 1, marcas: 60, respingo: 9 },
 
   // OBJETOS DO CENÁRIO. Uma tabela por cenário (campos, canion, neve = nomes de
   // data/cenarios/). Objeto que não está na tabela é indestrutível (as pedras).

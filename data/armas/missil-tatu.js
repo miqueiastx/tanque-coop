@@ -19,6 +19,7 @@ export default {
   // v0.5.1: a habilidade solta 3 mísseis por vez (era 1 de dano 90, raio 2,6, impulso 14).
   dano: 35,
   raioExplosao: 2.2,
+  cratera: { raio: 1.4, profundidade: 0.25 },   // buraco no chão (metros)
   impulso: 8,
 
   // forma 'missil' = corpo alongado com chama; comprimento em metros;

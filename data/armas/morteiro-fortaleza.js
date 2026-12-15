@@ -15,6 +15,7 @@ export default {
 
   dano: 40,                // mais fraca que a bomba do Colosso, mas vem em dupla/trio
   raioExplosao: 4,
+  cratera: { raio: 2.6, profundidade: 0.6 },   // buraco no chão (metros)
   impulso: 35,
 
   projetil: { raio: 0.45, cor: '#2d2418', corRastro: '#ffb347' },

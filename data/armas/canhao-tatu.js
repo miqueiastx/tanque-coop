@@ -19,6 +19,7 @@ export default {
 
   dano: 40,                // dano no centro da explosão (cai até a borda do raio)
   raioExplosao: 2.6,       // alcance da explosão em metros
+  cratera: { raio: 1.4, profundidade: 0.22 },   // buraco no chão (metros)
   impulso: 16,             // empurrão físico da explosão nos veículos
 
   // Aparência do projétil.

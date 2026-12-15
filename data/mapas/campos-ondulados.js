@@ -49,7 +49,11 @@ export default {
       { profundidade: 3.0, cor: '#6b4328' }
     ],
     pedrinhas: { espaco: 1.6, chance: 0.45, raio: [0.1, 0.26], cor: '#c9a982' },
-    tufos: { espaco: 2.2, chance: 0.5, altura: 0.45, largura: 0.32, cor: '#9fc84a' }
+    tufos: { espaco: 2.2, chance: 0.5, altura: 0.45, largura: 0.32, cor: '#9fc84a' },
+    // Cratera (data/destruicao.js): terra revirada no fundo (espessura em metros), chamuscado,
+    // rachaduras e as cores dos grãos que espirram.
+    cratera: { terra: '#5a3a22', queimado: '#1f1510', rachadura: '#2e1c10', espessura: 0.45,
+      respingo: ['#8e5f35', '#6b4328', '#b07a44', '#88ab3d'] }
   },
 
   // PAISAGEM COM IMAGENS (data/cenarios/campos.js, geradas por ferramentas/processar_cenario.py).

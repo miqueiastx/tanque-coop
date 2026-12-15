@@ -16,6 +16,7 @@ export default {
 
   dano: 78,                // o Tatu: 40
   raioExplosao: 3.2,       // o Tatu: 2,6
+  cratera: { raio: 1.8, profundidade: 0.32 },   // buraco no chão (metros)
   impulso: 24,
 
   projetil: { raio: 0.25, cor: '#2b2b2b', corRastro: '#ffe9a8' },

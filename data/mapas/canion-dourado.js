@@ -45,7 +45,11 @@ export default {
       { profundidade: 2.9, cor: '#94492a' }
     ],
     pedrinhas: { espaco: 1.8, chance: 0.4, raio: [0.12, 0.3], cor: '#e7a56c' },
-    tufos: { espaco: 4, chance: 0.25, altura: 0.38, largura: 0.28, cor: '#a8a050' }
+    tufos: { espaco: 4, chance: 0.25, altura: 0.38, largura: 0.28, cor: '#a8a050' },
+    // Cratera (data/destruicao.js): terra revirada no fundo (espessura em metros), chamuscado,
+    // rachaduras e as cores dos grãos que espirram.
+    cratera: { terra: '#8a4426', queimado: '#2a1710', rachadura: '#4a2415', espessura: 0.4,
+      respingo: ['#d4884e', '#bd6a3c', '#ebb56f', '#94492a'] }
   },
 
   // Morros e sol desenhados por código: só aparecem se o bloco "paisagem" for retirado.

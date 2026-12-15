@@ -48,7 +48,11 @@ export default {
     // "bolhas" redondas claras, cor '#a9bcd3'). Sem "forma" = redondas com brilho.
     pedrinhas: { espaco: 1.7, chance: 0.4, raio: [0.12, 0.28], forma: 'angular',
       cor: '#3e4d63', corClara: '#566a86', corContorno: '#2a3445' },
-    tufos: { espaco: 3, chance: 0, altura: 0.3, largura: 0.3, cor: '#ffffff' }
+    tufos: { espaco: 3, chance: 0, altura: 0.3, largura: 0.3, cor: '#ffffff' },
+    // Cratera (data/destruicao.js): terra revirada no fundo (espessura em metros), chamuscado,
+    // rachaduras e as cores dos grãos que espirram.
+    cratera: { terra: '#4a3a32', queimado: '#1b1a20', rachadura: '#2a2630', espessura: 0.6,
+      respingo: ['#ffffff', '#dfeaf6', '#5b473c', '#ffffff', '#4a3a32'] }
   },
 
   // Morros e sol desenhados por código: só aparecem se o bloco "paisagem" for retirado.

@@ -37,6 +37,7 @@ export function validarFichas(f) {
       exigir(a.turbo.rajada >= 1 && a.turbo.intervalo > 0 && a.turbo.multiplicadorDano > 0,
         `arma "${id}", bloco turbo: precisa de rajada (1 ou mais), intervalo e multiplicadorDano maiores que 0`);
     }
+    if (a.cratera) exigir(a.cratera.raio > 0.5 && a.cratera.profundidade > 0, `arma "${id}", bloco cratera: precisa de raio (maior que 0,5) e profundidade`);
     if (a.guiado) faltando(a.guiado, ['cone', 'alcance', 'curvaMaxima'], `arma "${id}" (bloco guiado)`);
   }
 
@@ -501,6 +502,8 @@ function validarDestruicao(f, exigir, faltando) {
   const d = f.destruicao, o = 'data/destruicao.js';
   exigir(d && d.veiculos && d.chefes && d.objetos, `${o}: faltam os blocos veiculos, chefes ou objetos`);
   if (!d || !d.objetos) return;
+  faltando(d.crateras, ['profundidadeMaxima', 'repeticoes', 'inclinacaoMaxima', 'alturaMaxima', 'marcas', 'respingo'], `${o}, crateras`);
+  for (const [id, m] of Object.entries(f.mapas)) faltando(m.chao && m.chao.cratera, ['terra', 'queimado', 'rachadura', 'espessura', 'respingo'], `mapa "${id}", chao.cratera`);
   faltando(d.objetos, ['raioReferencia', 'danoVeiculo', 'danoChefe', 'fracaoPecas', 'padrao'], `${o}, objetos`);
   for (const [cen, c] of Object.entries(f.cenarios)) {
     for (const [nome, proprio] of Object.entries(d.objetos[cen] || {})) {

@@ -310,9 +310,9 @@ export class Partida {
   // (Re)cria o mundo físico e as entidades para uma partida nova.
   montar() {
     this.escolherFichas();
-    this.cenario.restaurar();
+    this.cenario.restaurar(this.terreno.restaurar());   // chão sem crateras, objetos inteiros
     this.mundo = criarMundo(this.mapa.gravidade);
-    criarChao(this.mundo, this.terreno, this.mapa.atritoChao);
+    this.chao = criarChao(this.mundo, this.terreno, this.mapa.atritoChao);
     // Passagem pelas costas do chefe (ver atualizarPassagemChefe): desliga o contato
     // físico entre o tanque e o chefe enquanto ela estiver aberta.
     this.mundo.on('pre-solve', (contato) => {
@@ -1019,6 +1019,7 @@ export class Partida {
     if (ex.tremor) this.camera.tremer(ex.tremor);
     const R = arma.raioExplosao;
     this.cenario.destrutiveis.explosao(x, y, R, arma.dano, this.acoesObjetos);
+    if (arma.cratera && !alvoDireto) this.abrirCratera(arma.cratera, x, y);
     for (let i = 0; i < this.veiculos.length; i++) {
       const v = this.veiculos[i];
       if (!v.vivo) continue;
@@ -1105,6 +1106,29 @@ export class Partida {
   }
 
   pecasDe(v) { return this.f.destruicao.ligada ? v.arte.pecasDoVeiculo(v, this.cfgDestruicao(v)) : []; }
+
+  // Explosão no chão: cava, refaz a física e o desenho só daquele trecho, e o que estava em
+  // cima desce. def = bloco "cratera" da ficha da arma.
+  abrirCratera(def, x, y) {
+    const cfg = this.f.destruicao.crateras, t = this.terreno;
+    if (!this.f.destruicao.ligada || !cfg.ligada || y - t.alturaEm(x) > cfg.alturaMaxima) return;
+    const f = t.cavar(x, def.raio, def.profundidade, cfg);
+    if (!f) return;
+    this.chao.refazer(f.de, f.ate);
+    this.cenario.terrenoMudou(f.de, f.ate);
+    this.cenario.destrutiveis.assentar(f.de, f.ate);
+    for (let i = 0; i < this.torres.length; i++) {
+      const tr = this.torres[i];
+      if (tr.x + tr.hw > f.de && tr.x - tr.hw < f.ate) tr.assentar(this.alturaMinima(tr.x, tr.hw));
+    }
+    // terra, pedrinhas e neve espirrando
+    const cores = this.mapa.chao.cratera.respingo, n = Math.ceil(cfg.respingo * def.raio * this.particulas.densidade), yc = t.alturaEm(x);
+    for (let i = 0; i < n; i++) {
+      const u = aleatorioEntre(-1, 1), v = 2.5 + def.raio * 1.6;
+      this.particulas.emitir(x + u * def.raio * 0.5, yc + 0.2, u * v * 0.8 + aleatorioEntre(-0.6, 0.6), aleatorioEntre(0.6, 1.3) * v,
+        aleatorioEntre(0.6, 1.1), aleatorioEntre(0.07, 0.12 + def.raio * 0.04), cores[i % cores.length], -14);
+    }
+  }
 
   // Uma peça sai voando do ponto (cx, cy). grande = solta fumaça.
   lancarPeca(p, cx, cy, cfg, grande, vx) {

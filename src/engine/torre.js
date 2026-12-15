@@ -28,6 +28,7 @@ export class Torre {
     this.hw = c.largura / 2;
     this.hh = c.altura / 2;
     this.y = this.base + this.hh;             // centro (para distância, explosões e alvos)
+    this.baseAlvo = this.base; this.vy = 0;   // chão cavado embaixo: desce até baseAlvo
     this.direcao = 1;
     this.vidaMax = ficha.vida;
     this.vida = ficha.vida;
@@ -76,7 +77,16 @@ export class Torre {
   empurrar() { /* presa no chão */ }
   destruir() { this.chassi = null; this.vivo = false; }
 
+  // O chão embaixo mudou (cratera): yChao = nova altura dele.
+  assentar(yChao) { this.baseAlvo = Math.min(this.baseAlvo, yChao - this.ficha.corpo.enterrar); }
+
   atualizar(dt, alvo, acoes) {
+    if (this.base > this.baseAlvo) {
+      this.vy += acoes.gravidade * dt;
+      const d = Math.min(this.vy * dt, this.base - this.baseAlvo);
+      this.base -= d; this.topo -= d; this.y -= d;
+      if (this.base <= this.baseAlvo + 1e-4) this.vy = 0;
+    }
     this.piscar -= dt;
     const an = configVisual() && configVisual().animacao;
     if (an) { this.recuo = Math.max(0, this.recuo - dt / an.tempoRecuo); this.clarao = Math.max(0, this.clarao - dt); }

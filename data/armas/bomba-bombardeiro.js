@@ -15,6 +15,7 @@ export default {
 
   dano: 70,
   raioExplosao: 3.4,
+  cratera: { raio: 2.2, profundidade: 0.45 },   // buraco no chão (metros)
   impulso: 22,
 
   projetil: { forma: 'bomba', raio: 0.3, cor: '#3b4a5a', corRastro: '#ffd27a' },
