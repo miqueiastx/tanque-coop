@@ -63,8 +63,11 @@ export default {
       duracao: 4.2, altura: 7.5, arma: 'bomba-bombardeiro', misseis: 10,
       inicioDisparo: 0.2, fimDisparo: 0.8, anguloSaida: 0, curvaMaxima: 0,
       som: 'bombardeiro_chegada',
-      aparencia: { tamanho: 1.25, opacidade: 0.95, corCorpo: '#8a9a5b', corClaro: '#d8dcc0', corEscuro: '#5d6b3a',
-        corVidro: '#5ff3ff', corFaixa: '#f2a33b', corMetal: '#8d99a6', corHelice: '#dfe8ef' }
+      // v0.8.2: desenho em partes (src/engine/arte-aereos.js, ArteBombardeiro), da referência
+      // imagens/referencias/bombardeiro.jpeg. baia = de onde as bombas saem (metros, antes de "tamanho").
+      aparencia: { tamanho: 1.25, opacidade: 1, corCorpo: '#7d8a4a', corAreia: '#c9b57a', corClaro: '#b9c48a', corEscuro: '#55602f',
+        corVidro: '#9fe8f0', corFaixa: '#d9a441', corMetal: '#9aa4ad', corMetalEscuro: '#5f6a75', corHelice: '#dfe8ef',
+        corBomba: '#4f5a2e', corRobo: '#f29a3a', corOlhos: '#5ff3ff', baia: { x: -0.5, y: -0.62 } }
     }
   },
 

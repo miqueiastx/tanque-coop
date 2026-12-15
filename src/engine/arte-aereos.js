@@ -358,8 +358,8 @@ export class ArteHelicoptero {
     });
   }
 
-  desenharPiloto(ctx, tempo, fase) {
-    const a = this.a, x = 1.0, y = 0.2;
+  desenharPiloto(ctx, tempo, fase, x = 1.0, y = 0.2) {
+    const a = this.a;
     desenharPeca(ctx, this.pecaPilotoCorpo, x, y, 0, null);
     // braço: acena de vez em quando (2 s a cada ~6 s), senão segura o manche
     const ciclo = (tempo + fase) % 6, acena = ciclo < 2;
@@ -442,83 +442,369 @@ export class ArteHelicoptero {
 }
 
 // ----------------------------------------------------------------- AVIÕES
-// Bombardeiro (hélices, barriga de bombas) e caça (jato com asa delta), em perfil,
-// na mesma linguagem do helicóptero: corpo claro com faixas, cabine ciano.
-// aparencia: tamanho, opacidade, corCorpo, corClaro, corEscuro, corVidro, corFaixa, corMetal, corHelice
-export class ArteAviao {
+// v0.8.2: refeitos a partir de imagens/referencias/bombardeiro.jpeg e jatos.jpeg,
+// em perfil puro e no mesmo sistema de partes do helicóptero (peças paradas
+// pré-renderizadas com volume; por quadro só o que se mexe) e com o mesmo robô piloto.
+// Medidas em metros (x para a frente, y para cima), antes de "tamanho".
+
+// Valores padrão das cores que as fichas antigas não tinham.
+const PADRAO_AVIAO = { corRobo: '#e9eef2', corOlhos: '#5ff3ff', corMetalEscuro: '#5f6a75' };
+
+// Robô piloto dentro da bolha: o mesmo do helicóptero, numa escala menor.
+function pilotoNaCabine(arte, ctx, tempo, fase, x, y, k) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(k, k);
+  arte.desenharPiloto(ctx, tempo, fase, 0, 0);
+  ctx.restore();
+}
+
+// --- BOMBARDEIRO (especial do Jabuti) ---------------------------------------
+// Blindado oliva com camuflagem areia, nariz de vidro, bolha com o robô, cauda dupla,
+// dois motores com hélice (giram) e a porta de bombas embaixo, que ABRE quando o
+// avião vai soltar as bombas (as bombas saem dela: aparencia.baia).
+// aparencia: tamanho, opacidade, corCorpo (oliva), corAreia, corClaro, corEscuro,
+//   corVidro, corMetal, corMetalEscuro, corHelice, corBomba, corFaixa, corRobo, corOlhos,
+//   baia {x, y} = boca da porta de bombas
+const BOMB = {
+  fuselagem(g) {
+    g.beginPath();
+    g.moveTo(3.05, 0.0);
+    g.quadraticCurveTo(3.05, 0.46, 2.45, 0.52);
+    g.lineTo(0.6, 0.6);
+    g.quadraticCurveTo(-1.0, 0.6, -2.4, 0.4);
+    g.lineTo(-3.35, 0.34);
+    g.quadraticCurveTo(-3.52, 0.22, -3.35, 0.1);
+    g.lineTo(-2.4, -0.04);
+    g.quadraticCurveTo(-1.0, -0.46, 0.6, -0.52);
+    g.lineTo(2.4, -0.44);
+    g.quadraticCurveTo(3.05, -0.4, 3.05, 0.0);
+    g.closePath();
+  },
+  deriva(g, dx) {   // deriva arredondada (cauda dupla: uma atrás da outra)
+    g.beginPath();
+    g.moveTo(-2.6 + dx, 0.36);
+    g.quadraticCurveTo(-2.75 + dx, 1.2, -3.05 + dx, 1.42);
+    g.quadraticCurveTo(-3.35 + dx, 1.5, -3.5 + dx, 1.3);
+    g.lineTo(-3.55 + dx, 0.3);
+    g.closePath();
+  },
+  asa(g) {
+    g.beginPath();
+    g.moveTo(1.05, 0.1); g.quadraticCurveTo(-0.4, 0.26, -1.85, 0.34);
+    g.quadraticCurveTo(-2.1, 0.28, -1.92, 0.16);
+    g.lineTo(1.0, -0.24); g.closePath();
+  },
+  nacela(g, dx, dy) { retArred(g, 0.3 + dx, -0.44 + dy, 0.95, 0.44, 0.2); },
+  nariz(g) { g.beginPath(); g.ellipse(2.78, 0.0, 0.3, 0.38, 0, 0, Math.PI * 2); },
+  bolha(g) { g.beginPath(); g.ellipse(1.72, 0.5, 0.62, 0.46, 0, 0, Math.PI); g.closePath(); },   // metade de cima (y para cima)
+  BAIA: [-1.25, 0.25, -0.46]     // porta de bombas: x de trás, x da frente, y da barriga
+};
+
+export class ArteBombardeiro extends ArteHelicoptero {
   constructor(def, chave) {
-    this.a = def.aparencia;
-    this.tipo = def.aeronave;
-    this.chave = 'aviao|' + this.tipo + '|' + chave + '|';
+    super(def, chave);
+    this.a = { ...PADRAO_AVIAO, corAreia: '#c9b57a', corBomba: '#4f5a2e', ...def.aparencia };
+    this.chave = 'bomb2|' + chave + '|';
   }
 
   get pecaCorpo() {
-    const a = this.a, bomb = this.tipo === 'bombardeiro';
-    const caixa = bomb ? { x0: -3.6, y0: -1.0, x1: 3.0, y1: 1.5 } : { x0: -2.9, y0: -0.7, x1: 2.8, y1: 1.2 };
-    return peca(this.chave + 'corpo', caixa, (g) => {
-      const corpo = bomb
-        ? (gg) => { gg.beginPath(); gg.moveTo(2.7, 0.05); gg.quadraticCurveTo(2.6, 0.55, 1.6, 0.6); gg.lineTo(-2.4, 0.38); gg.lineTo(-3.3, 0.3); gg.lineTo(-3.3, 0.05); gg.lineTo(-2.4, -0.2); gg.lineTo(1.6, -0.5); gg.quadraticCurveTo(2.6, -0.45, 2.7, 0.05); gg.closePath(); }
-        : (gg) => { gg.beginPath(); gg.moveTo(2.7, -0.02); gg.quadraticCurveTo(1.6, 0.32, 0.6, 0.36); gg.lineTo(-2.2, 0.3); gg.lineTo(-2.6, 0.14); gg.lineTo(-2.6, -0.16); gg.lineTo(-2.0, -0.25); gg.lineTo(0.6, -0.28); gg.quadraticCurveTo(1.6, -0.24, 2.7, -0.02); gg.closePath(); };
-      // deriva (cauda)
-      const deriva = bomb ? [-2.3, 0.35, -3.1, 1.35, -3.45, 1.35, -3.25, 0.3] : [-1.5, 0.3, -2.45, 1.1, -2.75, 1.1, -2.55, 0.14];
-      sombreado(g, (gg) => { gg.beginPath(); gg.moveTo(deriva[0], deriva[1]); for (let k = 2; k < 8; k += 2) gg.lineTo(deriva[k], deriva[k + 1]); gg.closePath(); },
-        a.corCorpo, a.corClaro, a.corEscuro, 0.3, 1.35, ESP);
-      sombreado(g, corpo, a.corClaro, '#ffffff', a.corCorpo, -0.5, 0.6, ESP);
-      // faixa e barriga
-      g.save(); corpo(g); g.clip();
-      g.fillStyle = a.corCorpo; g.fillRect(-3.4, bomb ? -0.6 : -0.35, 6.2, bomb ? 0.32 : 0.18);
-      g.fillStyle = a.corFaixa; g.fillRect(bomb ? -1.9 : -1.2, -0.1, bomb ? 0.5 : 0.35, 0.8);
-      g.restore();
-      corpo(g); g.lineWidth = ESP; g.strokeStyle = contorno(); g.stroke();
-      // cabine
+    const a = this.a;
+    return peca(this.chave + 'corpo', { x0: -3.75, y0: -0.75, x1: 3.2, y1: 1.6 }, (g) => {
+      const manchas = [[-3.0, 0.25, 0.5, 0.16, a.corAreia], [-1.8, 0.35, 0.6, 0.18, a.corAreia], [-0.6, -0.2, 0.55, 0.22, a.corAreia],
+        [0.6, 0.35, 0.5, 0.18, a.corAreia], [2.0, -0.2, 0.45, 0.2, a.corAreia], [-2.3, -0.05, 0.4, 0.12, a.corEscuro],
+        [0.1, 0.05, 0.45, 0.16, a.corEscuro], [1.3, -0.35, 0.35, 0.12, a.corEscuro], [-3.2, 1.0, 0.25, 0.3, a.corAreia]];
+      const camuflar = (forma) => {
+        g.save(); forma(g); g.clip();
+        g.globalAlpha = 0.85;
+        for (const [x, y, rx, ry, cor] of manchas) { g.beginPath(); g.ellipse(x, y, rx, ry, 0.25, 0, Math.PI * 2); g.fillStyle = cor; g.fill(); }
+        g.globalAlpha = 1; g.restore();
+      };
+      const parte = (forma, y0, y1) => sombreado(g, forma, a.corCorpo, a.corClaro, a.corEscuro, y0, y1, ESP, 0.2, 0.26, () => camuflar(forma));
+      // deriva de lá (mais escura), estabilizador, deriva de cá
+      sombreado(g, (gg) => BOMB.deriva(gg, 0.95), a.corEscuro, a.corCorpo, a.corEscuro, 0.3, 1.45, ESP);
+      parte((gg) => retArred(gg, -3.7, 0.2, 1.45, 0.16, 0.08), 0.2, 0.36);
+      parte((gg) => BOMB.deriva(gg, 0), 0.3, 1.5);
+      g.strokeStyle = contorno(); g.lineWidth = ESP * 0.5; g.globalAlpha = 0.5;
+      g.beginPath(); g.moveTo(-2.85, 0.75); g.lineTo(-3.2, 0.75); g.moveTo(-2.95, 1.1); g.lineTo(-3.3, 1.1); g.stroke();
+      g.globalAlpha = 1;
+      // fuselagem
+      parte(BOMB.fuselagem, -0.52, 0.6);
+      // nariz de vidro (com moldura) e janelinha lateral
+      sombreado(g, BOMB.nariz, a.corVidro, '#ffffff', '#2f8fa0', -0.38, 0.38, ESP, 0.3, 0.3);
+      g.strokeStyle = contorno(); g.lineWidth = ESP * 0.6;
+      g.beginPath(); g.moveTo(2.62, 0.36); g.lineTo(2.62, -0.36); g.moveTo(2.52, 0.0); g.lineTo(3.06, 0.0); g.stroke();
+      g.globalAlpha = 0.7; g.fillStyle = '#ffffff';
+      g.beginPath(); g.ellipse(2.75, 0.2, 0.1, 0.05, -0.4, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
+      retArred(g, 2.05, 0.05, 0.22, 0.17, 0.04); g.fillStyle = '#2c3538'; g.fill(); g.lineWidth = ESP * 0.6; g.stroke();
+      // interior escuro da bolha (o robô e o vidro vêm por cima)
+      BOMB.bolha(g); g.fillStyle = '#2c3538'; g.fill();
+      // emblema (casco de jabuti) na lateral, atrás da asa
+      circulo(g, -2.45, 0.19, 0.15, a.corClaro, ESP * 0.7);
       g.beginPath();
-      if (bomb) g.ellipse(1.9, 0.3, 0.55, 0.3, -0.15, 0, Math.PI * 2);
-      else g.ellipse(0.9, 0.36, 0.75, 0.26, -0.05, Math.PI, 0);
-      g.fillStyle = a.corVidro; g.fill(); g.lineWidth = ESP * 0.8; g.strokeStyle = contorno(); g.stroke();
-      g.fillStyle = 'rgba(255,255,255,0.7)';
-      g.beginPath(); g.ellipse(bomb ? 1.8 : 0.75, bomb ? 0.42 : 0.47, 0.16, 0.06, 0, 0, Math.PI * 2); g.fill();
-      if (bomb) {
-        // asa (perfil grosso) com motor e porta de bombas
-        sombreado(g, (gg) => retArred(gg, -0.6, -0.08, 1.9, 0.22, 0.1), a.corCorpo, a.corClaro, a.corEscuro, -0.08, 0.14, ESP);
-        sombreado(g, (gg) => retArred(gg, 0.35, -0.3, 1.0, 0.42, 0.18), a.corMetal, '#c4ccd4', '#5f6a75', -0.3, 0.12, ESP);
-        sombreado(g, (gg) => retArred(gg, -1.1, -0.68, 1.4, 0.24, 0.08), a.corEscuro, a.corCorpo, a.corEscuro, -0.68, -0.44, ESP);
-        for (let k = 0; k < 3; k++) circulo(g, -0.85 + k * 0.45, -0.56, 0.06, a.corMetal, ESP * 0.6);
-      } else {
-        // asa delta e tomada de ar
-        sombreado(g, (gg) => { gg.beginPath(); gg.moveTo(0.4, -0.12); gg.lineTo(-1.6, -0.55); gg.lineTo(-1.9, -0.5); gg.lineTo(-1.3, -0.1); gg.closePath(); },
-          a.corCorpo, a.corClaro, a.corEscuro, -0.55, -0.1, ESP);
-        sombreado(g, (gg) => retArred(gg, -0.3, -0.24, 0.7, 0.2, 0.08), a.corMetal, '#c4ccd4', '#5f6a75', -0.24, -0.04, ESP);
-        circulo(g, -2.6, -0.01, 0.13, a.corMetal, ESP * 0.8);
-      }
+      for (let k = 0; k < 6; k++) { const an = k * Math.PI / 3; g.lineTo(-2.45 + Math.cos(an) * 0.085, 0.19 + Math.sin(an) * 0.085); }
+      g.closePath(); g.fillStyle = a.corFaixa; g.fill(); g.lineWidth = ESP * 0.5; g.strokeStyle = contorno(); g.stroke();
+      // grade de ar, antena, linhas de painel e rebites (recortados dentro da fuselagem)
+      g.save(); BOMB.fuselagem(g); g.clip();
+      g.strokeStyle = contorno(); g.lineWidth = ESP * 0.6;
+      for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(-0.15 + k * 0.08, 0.38); g.lineTo(-0.15 + k * 0.08, 0.5); g.stroke(); }
+      g.lineWidth = ESP * 0.5; g.globalAlpha = 0.5;
+      g.beginPath();
+      for (const x of [-2.1, -0.95, 0.45, 2.45]) { g.moveTo(x, 0.62); g.lineTo(x - 0.03, -0.5); }
+      g.stroke(); g.globalAlpha = 1;
+      for (let x = -2.3; x < 2.3; x += 0.28) { circulo(g, x, 0.46 - Math.max(0, -x) * 0.05, 0.025, a.corEscuro, 0); circulo(g, x + 0.1, -0.38 + Math.max(0, -x) * 0.12, 0.025, a.corEscuro, 0); }
+      g.restore();
+      g.lineWidth = 0.05; g.strokeStyle = contorno(); g.beginPath(); g.moveTo(-0.6, 0.58); g.lineTo(-0.85, 0.95); g.stroke();
+      circulo(g, -0.86, 0.96, 0.05, a.corMetal, ESP * 0.5);
+      // motor de lá (mais escuro e à frente), asa, motor de cá
+      this.motor(g, 0.55, 0.08, true);
+      parte(BOMB.asa, -0.2, 0.3);
+      this.motor(g, 0, 0, false);
     });
   }
 
+  // Nacela com o anel do capô (areia), escapamentos e o cone da hélice.
+  motor(g, dx, dy, longe) {
+    const a = this.a, esc = longe ? a.corEscuro : a.corCorpo;
+    sombreado(g, (gg) => BOMB.nacela(gg, dx, dy), esc, a.corClaro, a.corEscuro, -0.44 + dy, dy, ESP);
+    sombreado(g, (gg) => retArred(gg, 0.98 + dx, -0.47 + dy, 0.27, 0.5, 0.12), longe ? '#a89660' : a.corAreia, '#efe3b8', '#8f7c48', -0.47 + dy, 0.03 + dy, ESP);
+    for (const ex of [0.45, 0.7]) sombreado(g, (gg) => retArred(gg, ex + dx - 0.2, -0.52 + dy, 0.3, 0.09, 0.04), a.corMetalEscuro, a.corMetal, '#2f3438', -0.52 + dy, -0.43 + dy, ESP * 0.6);
+    // cone (spinner)
+    sombreado(g, (gg) => { gg.beginPath(); gg.moveTo(1.25 + dx, -0.36 + dy); gg.quadraticCurveTo(1.62 + dx, -0.24 + dy, 1.66 + dx, -0.21 + dy);
+      gg.quadraticCurveTo(1.62 + dx, -0.17 + dy, 1.25 + dx, -0.06 + dy); gg.closePath(); }, a.corMetal, '#e6ecf0', a.corMetalEscuro, -0.36 + dy, -0.06 + dy, ESP);
+  }
+
+  // Interior da porta de bombas (escuro) com as bombas penduradas.
+  get pecaBaia() {
+    const a = this.a, [x0, x1, y] = BOMB.BAIA;
+    return peca(this.chave + 'baia', { x0: x0 - 0.1, y0: y - 0.35, x1: x1 + 0.1, y1: y + 0.1 }, (g) => {
+      retArred(g, x0, y - 0.14, x1 - x0, 0.2, 0.05); g.fillStyle = '#1f2326'; g.fill();
+      g.lineWidth = ESP * 0.6; g.strokeStyle = contorno(); g.stroke();
+    });
+  }
+  get pecaBomba() {
+    const a = this.a;
+    return peca(this.chave + 'bomba', { x0: -0.45, y0: -0.16, x1: 0.45, y1: 0.16 }, (g) => {
+      sombreado(g, (gg) => { gg.beginPath(); gg.ellipse(0, 0, 0.36, 0.12, 0, 0, Math.PI * 2); }, a.corBomba, '#8a9a5b', '#2f3a1e', -0.12, 0.12, ESP * 0.7);
+      g.fillStyle = '#f2c230'; g.fillRect(0.12, -0.11, 0.05, 0.22);
+      g.fillStyle = '#d8452f'; g.fillRect(-0.2, -0.115, 0.05, 0.23);
+      g.beginPath(); g.moveTo(-0.32, 0.0); g.lineTo(-0.44, 0.1); g.lineTo(-0.44, -0.1); g.closePath();
+      g.fillStyle = a.corMetalEscuro; g.fill(); g.lineWidth = ESP * 0.5; g.strokeStyle = contorno(); g.stroke();
+    });
+  }
+  get pecaVidro() {
+    const a = this.a;
+    return peca(this.chave + 'vidro', { x0: 1.0, y0: 0.4, x1: 2.45, y1: 1.05 }, (g) => {
+      BOMB.bolha(g); g.globalAlpha = 0.38; g.fillStyle = a.corVidro; g.fill(); g.globalAlpha = 1;
+      g.save(); BOMB.bolha(g); g.clip();
+      g.globalAlpha = 0.75; g.fillStyle = '#ffffff';
+      g.beginPath(); g.ellipse(1.55, 0.86, 0.28, 0.06, -0.2, 0, Math.PI * 2); g.fill();
+      g.globalAlpha = 1; g.restore();
+      BOMB.bolha(g); g.lineWidth = ESP * 1.1; g.strokeStyle = contorno(); g.stroke();
+      g.beginPath(); g.moveTo(1.98, 0.92); g.quadraticCurveTo(2.02, 0.7, 1.98, 0.5);
+      g.lineWidth = ESP * 1.3; g.strokeStyle = a.corCorpo; g.stroke(); g.lineWidth = ESP * 0.5; g.strokeStyle = contorno(); g.stroke();
+    });
+  }
+
+  // Hélice vista de lado: disco borrado + 3 pás que "giram" (comprimento aparente) + marcas de giro.
+  helice(ctx, x, y, tempo, vel, R) {
+    const a = this.a;
+    ctx.globalAlpha = 0.22 * a.opacidade;
+    ctx.fillStyle = a.corHelice;
+    ctx.beginPath(); ctx.ellipse(x, y, 0.07, R, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 0.5 * a.opacidade; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.025;
+    ctx.beginPath(); ctx.ellipse(x + 0.08, y, 0.12, R * 0.95, 0, -1.2, 1.2); ctx.stroke();
+    ctx.globalAlpha = a.opacidade;
+    for (let k = 0; k < 3; k++) {
+      const L = Math.cos(tempo * vel + k * 2.094) * R;
+      if (Math.abs(L) < 0.06) continue;
+      const y0 = Math.min(y, y + L);
+      ctx.fillStyle = contorno(); ctx.fillRect(x - 0.05, y0 - 0.02, 0.1, Math.abs(L) + 0.04);
+      ctx.fillStyle = a.corMetalEscuro; ctx.fillRect(x - 0.03, y0, 0.06, Math.abs(L));
+    }
+  }
+
   desenhar(ctx, h, tempo) {
-    const a = this.a, s = a.tamanho, bomb = this.tipo === 'bombardeiro';
+    const a = this.a, s = a.tamanho, [bx0, bx1, by] = BOMB.BAIA;
+    const aberta = Math.max(0, Math.min(1, h.baia || 0));
     ctx.save();
     ctx.globalAlpha = a.opacidade;
     ctx.translate(h.x, h.y);
     ctx.scale(h.direcao * s, s);
-    ctx.rotate(bomb ? 0 : -0.04);
+    ctx.rotate(Math.sin(tempo * 1.3) * 0.015);   // balança de leve no ar
+    // hélice do motor de lá fica atrás do corpo
+    this.helice(ctx, 2.22, -0.13, tempo, 41, 0.46);
     desenharPeca(ctx, this.pecaCorpo, 0, 0, 0, null);
-    if (bomb) {
-      // hélice do motor (de lado: um risco que muda de tamanho) + disco borrado
-      const gc = Math.abs(Math.sin(tempo * 47)) * 0.55 + 0.12;
-      ctx.globalAlpha = 0.3 * a.opacidade;
-      ctx.fillStyle = a.corHelice;
-      ctx.beginPath(); ctx.ellipse(1.42, -0.09, 0.08, 0.7, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = a.opacidade;
-      ctx.fillRect(1.38, -0.09 - gc, 0.09, gc * 2);
-      ctx.lineWidth = ESP * 0.7; ctx.strokeStyle = contorno(); ctx.strokeRect(1.38, -0.09 - gc, 0.09, gc * 2);
-    } else {
-      // chama do jato tremendo
-      const L = 0.5 + Math.abs(Math.sin(tempo * 37)) * 0.35;
-      ctx.fillStyle = '#ffb347';
-      ctx.beginPath(); ctx.moveTo(-2.7, 0.1); ctx.lineTo(-2.7 - L, -0.01); ctx.lineTo(-2.7, -0.12); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#fff3b0';
-      ctx.beginPath(); ctx.moveTo(-2.7, 0.05); ctx.lineTo(-2.7 - L * 0.55, -0.01); ctx.lineTo(-2.7, -0.07); ctx.closePath(); ctx.fill();
+    pilotoNaCabine(this, ctx, tempo, h.x * 0.01, 1.72, 0.5, 0.95);
+    desenharPeca(ctx, this.pecaVidro, 0, 0, 0, null);
+    this.helice(ctx, 1.67, -0.21, tempo, 38, 0.46);
+    // porta de bombas: abre para baixo; com ela aberta aparecem as bombas que faltam cair
+    if (aberta > 0.02) {
+      desenharPeca(ctx, this.pecaBaia, 0, 0, 0, null);
+      const restam = h.def ? Math.min(3, h.def.misseis - (h.disparados || 0)) : 3;
+      for (let k = 0; k < restam; k++) desenharPeca(ctx, this.pecaBomba, bx0 + 0.35 + k * 0.42, by - 0.1 - 0.08 * aberta, 0, null);
+    }
+    const ang = aberta * 1.1, meio = (bx1 - bx0) / 2 * 0.62;   // duas portas curtas, uma em cada ponta
+    ctx.lineCap = 'round';
+    for (const [hx, sentido] of [[bx0, 1], [bx1, -1]]) {
+      const ex = hx + Math.cos(ang) * meio * sentido, ey = by - Math.sin(ang) * meio;
+      ctx.beginPath(); ctx.moveTo(hx, by); ctx.lineTo(ex, ey);
+      ctx.lineWidth = 0.1; ctx.strokeStyle = contorno(); ctx.stroke();
+      ctx.lineWidth = 0.055; ctx.strokeStyle = aberta > 0.02 ? a.corEscuro : a.corCorpo; ctx.stroke();
     }
     ctx.restore();
     ctx.globalAlpha = 1;
   }
+}
+
+// --- CAÇA (especial da Lebre) -----------------------------------------------
+// Azul e branco com faixas, nariz claro com pitô, bolha grande com o robô, deriva
+// enflechada, asa delta com mísseis de ponta vermelha, tomada de ar com aro dourado
+// e a chama do motor (laranja por fora, amarela, miolo ciano) tremendo.
+// aparencia: tamanho, opacidade, corCorpo (azul), corClaro, corEscuro, corFaixa (branco),
+//   corDourado, corVidro, corMetal, corMetalEscuro, corMissil, corRobo, corOlhos
+const JATO = {
+  corpo(g) {
+    g.beginPath();
+    g.moveTo(3.05, -0.06);
+    g.quadraticCurveTo(2.3, 0.24, 1.55, 0.3);
+    g.lineTo(-1.6, 0.32);
+    g.lineTo(-2.45, 0.28);
+    g.lineTo(-2.52, -0.2);
+    g.lineTo(-1.6, -0.3);
+    g.lineTo(1.2, -0.33);
+    g.quadraticCurveTo(2.3, -0.3, 3.05, -0.06);
+    g.closePath();
+  },
+  deriva(g) {
+    g.beginPath();
+    g.moveTo(-0.95, 0.3); g.lineTo(-1.95, 1.38); g.lineTo(-2.45, 1.4);
+    g.quadraticCurveTo(-2.55, 1.36, -2.5, 1.25); g.lineTo(-2.3, 0.28); g.closePath();
+  },
+  asa(g) {
+    g.beginPath();
+    g.moveTo(0.85, -0.1); g.lineTo(-1.55, -0.52); g.quadraticCurveTo(-1.85, -0.55, -1.9, -0.46);
+    g.lineTo(-1.3, -0.06); g.closePath();
+  },
+  profundor(g) {
+    g.beginPath();
+    g.moveTo(-1.75, -0.12); g.lineTo(-2.55, -0.45); g.quadraticCurveTo(-2.75, -0.46, -2.7, -0.36); g.lineTo(-2.3, -0.06); g.closePath();
+  },
+  bolha(g) { g.beginPath(); g.ellipse(1.0, 0.3, 0.95, 0.42, 0, 0, Math.PI); g.closePath(); }   // metade de cima
+};
+
+export class ArteJato extends ArteHelicoptero {
+  constructor(def, chave) {
+    super(def, chave);
+    this.a = { ...PADRAO_AVIAO, corDourado: '#e3b341', corMissil: '#e8ecef', ...def.aparencia };
+    this.chave = 'jato2|' + chave + '|';
+  }
+
+  get pecaCorpo() {
+    const a = this.a;
+    return peca(this.chave + 'corpo', { x0: -2.85, y0: -0.8, x1: 3.35, y1: 1.5 }, (g) => {
+      // profundor de lá, deriva (azul com painel branco e friso dourado)
+      sombreado(g, JATO.profundor, a.corEscuro, a.corCorpo, a.corEscuro, -0.46, -0.06, ESP);
+      sombreado(g, JATO.deriva, a.corCorpo, a.corClaro, a.corEscuro, 0.28, 1.4, ESP, 0.15, 0.2, () => {
+        g.beginPath(); g.moveTo(-1.55, 0.45); g.lineTo(-2.15, 1.15); g.lineTo(-2.3, 1.12); g.lineTo(-2.05, 0.45); g.closePath();
+        g.fillStyle = a.corFaixa; g.fill(); g.lineWidth = ESP * 0.7; g.strokeStyle = a.corDourado; g.stroke();
+      });
+      // bocal do motor atrás
+      sombreado(g, (gg) => { gg.beginPath(); gg.moveTo(-2.4, 0.24); gg.lineTo(-2.78, 0.18); gg.lineTo(-2.78, -0.14); gg.lineTo(-2.4, -0.2); gg.closePath(); },
+        '#4a4f55', '#8d99a6', '#2a2e33', -0.2, 0.24, ESP);
+      g.beginPath(); g.ellipse(-2.78, 0.02, 0.05, 0.16, 0, 0, Math.PI * 2); g.fillStyle = '#ff9a3c'; g.fill();
+      // corpo azul com a barriga clara, faixas brancas em chevron e nariz claro
+      sombreado(g, JATO.corpo, a.corCorpo, '#7fb6ff', a.corEscuro, -0.33, 0.32, ESP, 0.2, 0.24, () => {
+        g.fillStyle = a.corClaro; g.fillRect(-2.6, -0.4, 6, 0.16);
+        g.strokeStyle = a.corFaixa; g.lineJoin = 'round';
+        for (const [dy, w] of [[0.12, 0.07], [-0.02, 0.05]]) {
+          g.lineWidth = w; g.beginPath(); g.moveTo(-1.9, dy); g.lineTo(0.2, dy); g.lineTo(0.55, dy + 0.18); g.lineTo(1.7, dy + 0.18); g.stroke();
+        }
+        g.fillStyle = a.corClaro; g.beginPath(); g.moveTo(2.25, 0.4); g.quadraticCurveTo(2.15, -0.05, 2.25, -0.45); g.lineTo(3.2, -0.45); g.lineTo(3.2, 0.4); g.closePath(); g.fill();
+        g.strokeStyle = a.corEscuro; g.lineWidth = 0.04; g.beginPath(); g.moveTo(2.25, 0.4); g.quadraticCurveTo(2.15, -0.05, 2.25, -0.45); g.stroke();
+      });
+      // pitô na ponta
+      g.lineWidth = 0.035; g.strokeStyle = contorno(); g.beginPath(); g.moveTo(3.0, -0.06); g.lineTo(3.3, -0.06); g.stroke();
+      // interior escuro da bolha (robô e vidro por cima)
+      JATO.bolha(g); g.fillStyle = '#2c3538'; g.fill();
+      sombreado(g, (gg) => retArred(gg, 0.55, 0.3, 0.2, 0.48, 0.06), '#55606a', '#8d99a6', '#3a4249', 0.3, 0.78, ESP * 0.6);
+      // tomada de ar com aro dourado
+      sombreado(g, (gg) => retArred(gg, 0.15, -0.34, 0.55, 0.3, 0.08), '#2c3538', '#4a555c', '#1c2226', -0.34, -0.04, ESP);
+      g.lineWidth = 0.05; g.strokeStyle = a.corDourado; retArred(g, 0.15, -0.34, 0.55, 0.3, 0.08); g.stroke();
+      // aleta pequena sobre o dorso, linhas e rebites
+      sombreado(g, (gg) => { gg.beginPath(); gg.moveTo(-0.25, 0.3); gg.lineTo(-0.45, 0.5); gg.lineTo(-0.52, 0.48); gg.lineTo(-0.45, 0.3); gg.closePath(); },
+        a.corMetal, '#e6ecf0', a.corMetalEscuro, 0.3, 0.5, ESP * 0.7);
+      g.strokeStyle = contorno(); g.lineWidth = ESP * 0.5; g.globalAlpha = 0.45;
+      g.beginPath(); for (const x of [-1.4, -0.6, 1.95]) { g.moveTo(x, 0.31); g.lineTo(x, -0.32); } g.stroke();
+      g.globalAlpha = 1;
+      for (let x = -2.2; x < 2.0; x += 0.35) circulo(g, x, 0.25, 0.02, a.corEscuro, 0);
+      // profundor de cá e asa delta com o friso dourado
+      sombreado(g, (gg) => { gg.save(); gg.translate(0.12, -0.04); JATO.profundor(gg); gg.restore(); }, a.corCorpo, a.corClaro, a.corEscuro, -0.5, -0.1, ESP);
+      sombreado(g, JATO.asa, a.corCorpo, a.corClaro, a.corEscuro, -0.55, -0.06, ESP, 0.25, 0.2, () => {
+        g.strokeStyle = a.corFaixa; g.lineWidth = 0.05; g.beginPath(); g.moveTo(0.4, -0.13); g.lineTo(-1.4, -0.43); g.stroke();
+      });
+      g.lineWidth = 0.04; g.strokeStyle = a.corDourado; g.beginPath(); g.moveTo(-1.55, -0.52); g.quadraticCurveTo(-1.85, -0.55, -1.9, -0.46); g.stroke();
+      circulo(g, -1.0, -0.4, 0.045, a.corVidro, ESP * 0.4);
+      // mísseis debaixo da asa (ponta vermelha, faixa dourada)
+      for (const [mx, my] of [[-0.35, -0.6], [0.15, -0.5]]) {
+        sombreado(g, (gg) => retArred(gg, mx - 0.5, my - 0.06, 0.9, 0.12, 0.06), a.corMissil, '#ffffff', '#9aa4ad', my - 0.06, my + 0.06, ESP * 0.7);
+        g.beginPath(); g.moveTo(mx + 0.4, my - 0.06); g.quadraticCurveTo(mx + 0.62, my, mx + 0.4, my + 0.06); g.closePath();
+        g.fillStyle = '#d8452f'; g.fill(); g.lineWidth = ESP * 0.6; g.strokeStyle = contorno(); g.stroke();
+        g.fillStyle = a.corDourado; g.fillRect(mx + 0.22, my - 0.06, 0.06, 0.12);
+        g.beginPath(); g.moveTo(mx - 0.5, my + 0.06); g.lineTo(mx - 0.62, my + 0.13); g.lineTo(mx - 0.4, my + 0.06); g.closePath();
+        g.fillStyle = a.corMetal; g.fill(); g.stroke();
+      }
+    });
+  }
+
+  get pecaVidro() {
+    const a = this.a;
+    return peca(this.chave + 'vidro', { x0: -0.05, y0: 0.2, x1: 2.05, y1: 0.8 }, (g) => {
+      JATO.bolha(g); g.globalAlpha = 0.36; g.fillStyle = a.corVidro; g.fill(); g.globalAlpha = 1;
+      g.save(); JATO.bolha(g); g.clip();
+      g.globalAlpha = 0.75; g.fillStyle = '#ffffff';
+      g.beginPath(); g.ellipse(0.75, 0.62, 0.42, 0.06, -0.08, 0, Math.PI * 2); g.fill();
+      g.globalAlpha = 1; g.restore();
+      JATO.bolha(g); g.lineWidth = ESP * 1.1; g.strokeStyle = contorno(); g.stroke();
+      g.beginPath(); g.moveTo(1.45, 0.66); g.quadraticCurveTo(1.52, 0.48, 1.5, 0.32);
+      g.lineWidth = ESP * 1.3; g.strokeStyle = a.corCorpo; g.stroke(); g.lineWidth = ESP * 0.5; g.strokeStyle = contorno(); g.stroke();
+    });
+  }
+
+  // Chama do motor: três camadas (laranja, amarela, miolo ciano) que tremem.
+  chama(ctx, tempo) {
+    const tr = Math.sin(tempo * 37) * 0.5 + Math.sin(tempo * 23 + 1) * 0.5;
+    const L = 0.75 + tr * 0.22, x = -2.78, y = 0.02;
+    const camada = (comp, alt, cor) => {
+      ctx.fillStyle = cor;
+      ctx.beginPath();
+      ctx.moveTo(x, y + alt);
+      ctx.quadraticCurveTo(x - comp * 0.55, y + alt * 1.2, x - comp, y + Math.sin(tempo * 31) * 0.04);
+      ctx.quadraticCurveTo(x - comp * 0.55, y - alt * 1.2, x, y - alt);
+      ctx.closePath(); ctx.fill();
+    };
+    camada(L, 0.17, '#ff7b39');
+    camada(L * 0.72, 0.12, '#ffd23f');
+    camada(L * 0.4, 0.07, '#bff6ff');
+  }
+
+  desenhar(ctx, h, tempo) {
+    const a = this.a, s = a.tamanho;
+    ctx.save();
+    ctx.globalAlpha = a.opacidade;
+    ctx.translate(h.x, h.y);
+    ctx.scale(h.direcao * s, s);
+    ctx.rotate(-0.04 + Math.sin(tempo * 1.7) * 0.012);
+    this.chama(ctx, tempo);
+    desenharPeca(ctx, this.pecaCorpo, 0, 0, 0, null);
+    pilotoNaCabine(this, ctx, tempo, h.x * 0.01, 1.05, 0.34, 0.9);
+    desenharPeca(ctx, this.pecaVidro, 0, 0, 0, null);
+    ctx.restore();
+    ctx.globalAlpha = 1;
+  }
+}
+
+// Fábrica usada pelo apoio aéreo (src/engine/apoio.js).
+export function arteAviao(def, chave) {
+  return def.aeronave === 'bombardeiro' ? new ArteBombardeiro(def, chave) : new ArteJato(def, chave);
 }

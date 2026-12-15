@@ -54,8 +54,11 @@ export default {
       duracao: 2.6, altura: 5.5, arma: 'tiro-jato', misseis: 30,
       inicioDisparo: 0.15, fimDisparo: 0.8, anguloSaida: 25, curvaMaxima: 0, dispersao: 3,
       som: 'jatos_passagem',
-      aparencia: { tamanho: 1.0, opacidade: 0.95, corCorpo: '#3a7fd0', corClaro: '#e8f0f6', corEscuro: '#255a9c',
-        corVidro: '#5ff3ff', corFaixa: '#ffffff', corMetal: '#8d99a6', corHelice: '#dfe8ef' }
+      // v0.8.2: desenho em partes (src/engine/arte-aereos.js, ArteJato), da referência
+      // imagens/referencias/jatos.jpeg.
+      aparencia: { tamanho: 1.0, opacidade: 1, corCorpo: '#2f7be0', corClaro: '#e8f0f6', corEscuro: '#1f56a8',
+        corVidro: '#9fe8f0', corFaixa: '#ffffff', corDourado: '#e3b341', corMetal: '#9aa4ad', corMetalEscuro: '#5f6a75',
+        corMissil: '#e8ecef', corRobo: '#e9eef2', corOlhos: '#5ff3ff' }
     }
   },
 

@@ -12,7 +12,7 @@
 // acoes: arma(id), disparar(...), alvosNaTela(lista), som(id, x)
 // ============================================================================
 import { grausParaRad } from './matematica.js';
-import { ArteHelicoptero, ArteAviao } from './arte-aereos.js';
+import { ArteHelicoptero, arteAviao } from './arte-aereos.js';
 
 export class ApoioAereo {
   // xEntrada/xSaida: pontos fora da tela; yBase: altura de referência (do tanque).
@@ -68,6 +68,9 @@ export class ApoioAereo {
     const ini = d.inicioDisparo, fim = d.fimDisparo;
     const devidos = k < ini ? 0 : Math.min(d.misseis, Math.floor((k - ini) / (fim - ini) * d.misseis) + 1);
     while (this.disparados < devidos) this.disparar(acoes);
+    // porta de bombas (bombardeiro): abre um pouco antes da 1ª bomba e fecha depois da última
+    const abrir = k > ini - 0.12 && k < fim + 0.06 && this.disparados < d.misseis + 1 ? 1 : 0;
+    this.baia = (this.baia || 0) + (abrir - (this.baia || 0)) * Math.min(1, dt * 5);
     if (k >= 1) { this.ativo = false; acoes.som(d.somSaida, this.x); }
   }
 
@@ -101,7 +104,10 @@ export class ApoioAereo {
   // Bomba: cai da barriga com a velocidade do avião (não é guiada).
   soltarBomba(acoes) {
     const d = this.def, arma = acoes.arma(d.arma), p = this.posicao(this.disparados, this.tmp || (this.tmp = { x: 0, y: 0 }));
-    acoes.disparar(arma, p.x, p.y - 0.7, this.vx * (d.inerciaBomba === undefined ? 1 : d.inerciaBomba), -1, 1, null, 0);
+    // sai da porta de bombas (aparencia.baia, metros antes de "tamanho"), alternando ao longo dela
+    const ba = d.aparencia && d.aparencia.baia, esc = (d.aparencia && d.aparencia.tamanho) || 1;
+    const bx = ba ? p.x + this.direcao * (ba.x + ((this.disparados % 3) - 1) * 0.35) * esc : p.x, by = ba ? p.y + ba.y * esc : p.y - 0.7;
+    acoes.disparar(arma, bx, by, this.vx * (d.inerciaBomba === undefined ? 1 : d.inerciaBomba), -1, 1, null, 0);
     acoes.som(arma.sons && arma.sons.tiro, p.x);
     this.disparados++;
   }
@@ -128,7 +134,7 @@ export class ApoioAereo {
   // Desenho em partes (src/engine/arte-aereos.js), peças em cache por ficha.
   desenhar(ctx, tempo) {
     const d = this.def;
-    if (!this.arte) this.arte = d.aeronave && d.aeronave !== 'helicoptero' ? new ArteAviao(d, d.nome) : new ArteHelicoptero(d, d.nome);
+    if (!this.arte) this.arte = d.aeronave && d.aeronave !== 'helicoptero' ? arteAviao(d, d.nome) : new ArteHelicoptero(d, d.nome);
     if (this.formacao.length === 1) { this.arte.desenhar(ctx, this, tempo); return; }
     const p = this.pos || (this.pos = { x: 0, y: 0, direcao: 1 });
     for (let i = this.formacao.length - 1; i >= 0; i--) {
