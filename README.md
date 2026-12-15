@@ -12,42 +12,40 @@ Feito para o navegador Edge do Xbox com 2 controles, e hospedado no GitHub Pages
 - **Testar o controle:** https://miqueiastx.github.io/tanque-coop/teste-controle.html
 - **Criar tanques (inimigos e da garagem), habilidades, armas, mapas, fases, torres e cenas da história:** [docs/COMO-PERSONALIZAR.md](docs/COMO-PERSONALIZAR.md)
 
-## Tela de entrada dos jogadores
+## Título e entrada dos jogadores
 
-A partida começa numa tela com dois espaços: **Jogador 1 — Tanque** e **Jogador 2 — Drone**.
+O jogo abre no **título**; quem apertar **A** já entra como Jogador 1 e vai para a tela "Quem vai jogar?",
+com dois boxes: **Tanque** (Jogador 1) e **Drone** (Jogador 2).
 
-- O **primeiro controle que apertar A** vira o Jogador 1. O espaço do Jogador 2 mostra "Aperte A para
-  entrar" até **outro** controle apertar A.
-- Quem entrou pode **apertar B para sair** e liberar o espaço. O outro jogador continua onde está (se o
-  Jogador 1 sair, o Jogador 2 **não** vira Jogador 1: o espaço 1 fica livre até alguém apertar A).
-- O **Jogador 1 aperta Menu** para ir ao menu principal, com ou sem Jogador 2. Sem Jogador 2, o drone
-  segue, mira e atira sozinho, e o Jogador 1 usa as habilidades dele (A/B/X). Para voltar ao jeito antigo
-  (o drone liga o escudo sozinho), use `soloHabilidadesNoJogador1: false` em `data/controles.js`.
-- No teclado: **Enter** entra como Jogador 1, **U** entra como Jogador 2, **Backspace** / **O** saem
-  (Jogador 1 / 2), **Esc** (ou P) continua.
-- "Voltar ao lobby" (menu de pausa) volta a esta tela com os jogadores já escolhidos.
+- **Outro** controle aperta A e ocupa o box do drone. Box vazio: o drone voa sozinho, e o Jogador 1 usa as
+  habilidades dele (A/B/X). Para voltar ao jeito antigo (o drone liga o escudo sozinho), use
+  `soloHabilidadesNoJogador1: false` em `data/controles.js`.
+- **B** sai do box (o outro jogador continua onde está); sem ninguém no box 1, B volta ao título.
+- Com o Jogador 1 dentro, **A** (ou Menu) dele continua para o menu principal.
+- No teclado: **Enter** entra/continua como Jogador 1, **U** entra como Jogador 2, **Backspace** / **O** saem.
 
 ## Menus, fases e progresso
 
-Fluxo: **tela de entrada → menu principal → escolha da fase → partida → resultado**. Tudo com o
-direcional + A (confirmar) / B (voltar).
+Fluxo: **título → quem joga → menu principal → escolha da fase → partida → resultado**. Tudo com o
+direcional + A (confirmar) / B (voltar sempre). A barra do rodapé mostra os botões de cada tela (ou as
+teclas, se a última coisa apertada foi no teclado).
 
-- **Menu principal:** Jogar fases • Garagem • Modo sem fim • Opções • Apagar progresso (pede
-  confirmação duas vezes). O saldo de diamantes fica no canto.
+- **Menu principal:** Jogar • Garagem • Opções (engrenagem). O saldo de diamantes fica no canto.
+- **Aurora** aparece num balão curto na primeira visita a cada tela (liga/desliga só em `data/ui.js`).
 - **História (v0.8):** a abertura (VÓRTEX, a IA trapalhona, contra AURORA, da Base Esperança) toca antes
   da fase 1 na primeira vez, e cada chefe vencido pela primeira vez ganha uma cena de vitória. São quadrinhos
   animados com voz e uma legenda discreta embaixo; **A** avança, **segurar A ou Menu** pula. Não há menu
   de história: as cenas aparecem sozinhas na hora certa. Cada chefe é **apresentado** quando chega (câmera, pose, nome e fala do Vórtex;
   A pula).
-- **Opções:** volumes (música, efeitos, vozes), legendas liga/desliga e apresentação dos chefões (sempre / só a
-  primeira vez).
+- **Opções:** quatro abas trocadas com **LB / RB**: Som (música, efeitos, vozes), Jogo (legendas, entrada
+  dos chefes, apagar progresso com confirmação dupla), Tela (qualidade, quadros, medidor) e Botões.
 - **Garagem:** num hangar, ◀ ▶ troca entre os tanques e o drone. Tanque bloqueado mostra cadeado, preço e
   **Comprar** (pede confirmação; sem diamantes suficientes o botão fica apagado e diz quanto falta). Tanque
-  comprado: **Selecionar** (é o que vai para as partidas) e **Melhorar** (4 melhorias de 5 níveis: blindagem,
+  comprado: **Usar** (é o que vai para as partidas) e **Melhorar** (4 melhorias de 5 níveis: blindagem,
   munição, motor e oficina). A página do drone tem 5 melhorias (bateria, gerador, escudo, conserto, mira) que
-  valem para todos os tanques. Ao trocar de página o veículo sai andando e o próximo entra até a
-  plataforma (apertar de novo pula). O tanque escolhido aparece na tela de entrada e no mapa
-  ("Tanque: Jabuti • Poder 120").
+  valem para todos os tanques. O veículo em destaque é uma ilustração (o drone, por enquanto,
+  é o desenho do jogo); ao trocar de página ele desliza para fora e o próximo entra (apertar de novo pula).
+  O tanque escolhido aparece na tela de entrada e no menu.
 - **Poder:** número do conjunto tanque + drone, que sobe com as melhorias. Cada fase tem um **Poder
   recomendado** no mapa (verde: você alcança; amarelo: perto; vermelho: abaixo). A fase 3 é feita para
   ser muito difícil sem melhorias; perdeu com o Poder abaixo do recomendado, a tela de derrota sugere a
@@ -56,9 +54,9 @@ direcional + A (confirmar) / B (voltar).
   (bloqueada com cadeado / liberada / concluída com estrelas; coroa nas fases com chefe). O direcional
   segue o caminho; o painel embaixo mostra nome, recorde, chefe, Poder recomendado e prêmio. A primeira fase já vem
   liberada; vencer uma fase libera a próxima.
-- **Resultado:** vitória ou derrota, pontos (e "novo recorde"), estrelas, diamantes ganhos e o total guardado,
-  com **Próxima fase**, **Jogar de novo**, **Garagem** e **Menu**.
-- **Modo sem fim:** as ondas de sempre, repetindo cada vez mais fortes, sempre disponível.
+- **Resultado:** vitória ou derrota, estrelas entrando uma a uma, diamantes somando, pontos e selo de
+  recorde, com **Próxima**, **De novo**, **Garagem** e **Menu**.
+- **Modo sem fim:** as ondas de sempre, repetindo cada vez mais fortes: botão **X** na tela de escolha da fase (tecla C).
 - **Progresso salvo no navegador:** fases, recordes, estrelas, diamantes, dicas vistas, volumes, opções,
   cenas vistas e a garagem (tanques, escolha e melhorias). Saves da v0.5 são convertidos sem perder nada. Se o
   navegador não deixar salvar, o jogo funciona e avisa "Progresso não será salvo".
@@ -93,8 +91,8 @@ porcentagem e "Cause dano para carregar"). Cheia, Y chama o apoio aéreo do tanq
 | **Geral** | Menu: pausa • View: tela cheia | Esc ou P pausa • F tela cheia |
 | **Menus** | Direcional: escolher • A: confirmar • B: voltar • ◀ ▶: volume | setas • Enter • Backspace |
 
-O menu de pausa tem **Continuar**, **Volume da música**, **Volume dos efeitos** (0 a 10, salvos no navegador),
-**Voltar ao lobby** e **Voltar ao menu** (os diamantes já ganhos na partida ficam guardadas). Toda a música e os sons são gerados por código (Web Audio), sem arquivos de áudio.
+A pausa tem **Continuar**, **Opções** e **Sair** (volta ao menu; os diamantes já ganhos ficam guardados).
+Toda a música e os sons são gerados por código (Web Audio), sem arquivos de áudio.
 
 ### Os tanques e as habilidades
 
@@ -151,7 +149,7 @@ src/engine/             MOTOR: laço, física (Planck.js), câmera, entrada, ter
                         projéteis, partículas, áudio (mixer, sintetizador, música).
                         Sem números de balanceamento e sem conteúdo.
                         Também: torre (inimigo parado), minas, apoio aéreo, melhorias da garagem
-                        e progresso salvo (localStorage).
+                        e progresso salvo (localStorage). ui/: componentes dos menus.
 src/game/               lógica de partida: estados, ondas, IA, HUD, menus, garagem, ícones, telas,
                         validação das fichas
 data/                   FICHAS: todo o conteúdo e todos os números de balanceamento
@@ -159,6 +157,7 @@ data/                   FICHAS: todo o conteúdo e todos os números de balancea
   cenarios/             imagens de cenário processadas (gerado por ferramentas/processar_cenario.py)
   estilo.js             paleta, contornos e fonte do visual (docs/GUIA-DE-ESTILO.md)
   mapa-fases.js         a tela "Escolha a fase" (marcadores, caminho, ilustração)
+  ui.js                 aparência dos menus: botões, foco, dicas, logotipo, fundos, Aurora guia
   garagem.js            a garagem: tanques à venda, drone, hangar, custos e festa da compra
   index.js              registro central, ordem das fases, tanque/drone e mapa do modo sem fim
   controles.js          botão/tecla de cada ação

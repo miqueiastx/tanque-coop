@@ -7,7 +7,7 @@ Colosso não morre. Pode medir com calma.
 ## Preparar
 
 1. Abra o jogo no Edge do Xbox e espere carregar.
-2. Em **Opções**, confira: **Qualidade: Automática** e **Taxa de quadros: 60**.
+2. Em **Opções**, aba **Tela** (RB troca de aba), confira: **Qualidade: Auto** e **Quadros: 60**.
 3. Jogue a **fase 1** com a **Lebre** até o Colosso chegar. Espere a apresentação dele acabar.
 4. Segure **RB**, e sem soltar segure **View** (o botão pequeno da esquerda) por **2 segundos**.
    Aparecem duas caixas: o medidor à esquerda e o **MODO LABORATÓRIO** à direita.
@@ -42,7 +42,7 @@ Segure **RB** e depois **View** por 2 segundos de novo: tudo volta ao normal. Sa
 
 ## Se sobrar um minuto
 
-Em **Opções**, mude **Taxa de quadros** para **30 estável** e jogue a mesma luta. Conte se ficou mais
+Em **Opções**, aba **Tela**, mude **Quadros** para **30 estável** e jogue a mesma luta. Conte se ficou mais
 liso ou mais travado do que em 60. Depois pode voltar para 60.
 
 ## O que mandar

@@ -558,7 +558,10 @@ Em `data/garagem.js` ficam ainda: fundo (imagem do hangar), posição da platafo
 compra/melhoria e a festa (faíscas, tempo do contador de diamantes). Desde a v0.7.1 também `vida`
 (o veículo "vivo" na plataforma: torre virando para a câmera, piloto olhando em volta e acenando,
 fumacinha do escapamento, trancos do motor ligado, drone flutuando) e `luz` (luz quente do hangar em
-cima do veículo, mais fria embaixo, e a sombra projetada na plataforma).
+cima do veículo, mais fria embaixo, e a sombra projetada na plataforma). Desde a v0.9.0 o bloco `vitrine`
+controla a **ilustração** em destaque: `escala`, `larguraMaxima`, `flutuar`, `respirar` e `inclinar`. Para
+trocar ou acrescentar uma ilustração: `imagens/LEIAME.md` (arquivo `imagens/garagem/vitrine-<nome>.jpeg` +
+`python ferramentas/processar_cenario.py garagem`). Sem ilustração, aparece o desenho do jogo.
 
 ### Poder e economia (v0.7.0)
 
@@ -693,7 +696,7 @@ limite.
 
 ### Medidor de desempenho (v0.8.2)
 
-Opções > **Mostrar desempenho** (ou, no controle, segure **LB** e depois **View** por 2 s; no teclado,
+Opções > Tela > **Medidor** (ou, no controle, segure **LB** e depois **View** por 2 s; no teclado,
 **F8**). A caixa mostra FPS, o tempo de quadro (média e pior dos últimos 2 s), o tempo de JS dividido em
 *atualização* e *comandos de desenho*, o que sobra fora do JS (pintura, navegador e espera da tela), a
 qualidade ativa e a resolução interna real, partículas, projéteis, veículos, vozes de áudio e o que está acontecendo (fase, onda, chefe,
@@ -712,7 +715,7 @@ no meio da medição). Roteiro de fotos: `docs/TESTE-XBOX.md`.
 
 ### Taxa de quadros: 60 ou 30 estável (v0.8.3)
 
-Opções > **Taxa de quadros**. *60* (padrão) desenha a cada quadro da tela. *30 estável* desenha um sim,
+Opções > Tela > **Quadros**. *60* (padrão) desenha a cada quadro da tela. *30 estável* desenha um sim,
 um não, sempre com 2 passos de física por quadro: é o último recurso para uma máquina que fica entre 30 e
 60 e engasga. O jogo anda na mesma velocidade nos dois. Padrão em `data/qualidade.js > padroes.taxa`.
 
@@ -727,8 +730,8 @@ um não, sempre com 2 passos de física por quadro: é o último recurso para um
 
 ### Qualidade: perfis "alta" e "leve" (v0.8.2)
 
-Opções > **Qualidade**: *Automática* (leve no Xbox, alta no resto — pelo nome do navegador, `auto.xbox`),
-*Alta* ou *Leve (Xbox)*. Ao sair das Opções com a qualidade trocada, o jogo reabre (a resolução interna
+Opções > Tela > **Qualidade**: *Auto* (leve no Xbox, alta no resto — pelo nome do navegador, `auto.xbox`),
+*Alta* ou *Leve*. Ao sair das Opções com a qualidade trocada, o jogo reabre (a resolução interna
 só muda ao abrir). Cada perfil em `data/qualidade.js > perfis` **sobrepõe** valores de outras fichas:
 `ajustes` vai para `data/ajustes.js` e `audio` para `data/audio/volumes.js`. O perfil "alta" não muda
 nada. O "leve" hoje:
@@ -813,7 +816,7 @@ Os tempos (duração, câmera, pose, cartão) ficam em `data/historia/reproducao
 o cartão "CHEFÃO / nome / subtítulo" fica no alto à esquerda (`cartao.x`, `cartao.y`) e a câmera deixa o
 chefe um pouco à direita (`posicaoChefe`), para o nome nunca cobrir o chefe; a fala vai na faixa de baixo.
 Chefe sem o bloco `apresentacao` entra do jeito antigo (câmera mostra o chefe por `entrada.tempoCamera`).
-O jogador escolhe em **Opções › Apresentação dos chefões**: *Sempre* ou *Só a primeira vez* (padrão).
+O jogador escolhe em **Opções › Jogo › Entrada dos chefes**: *Sempre* ou *Só 1ª vez* (padrão).
 
 ### Exemplo 5 — Um segundo chefe: "Ouriço"
 
@@ -1054,6 +1057,33 @@ export default {
 Registre em `data/index.js`: `import torreGuarita from './torres/torre-guarita.js';` e o nome na lista
 `torres = porId([...])`. Coloque a torre numa fase (lista `torres` da fase) e aperte F5.
 
+## Como mudar a aparência dos menus (v0.9.0)
+
+Tudo em **`data/ui.js`**; o motor (`src/engine/ui/`) só desenha os componentes.
+
+| Quero mudar... | Bloco |
+|---|---|
+| cor de cada tipo de botão (JOGAR verde, GARAGEM laranja...) | `cores` (`face` = frente, `base` = grossura) |
+| grossura, contorno, tamanho da letra e do ícone | `botao` |
+| contorno amarelo, pulso, pulinho do foco | `foco` |
+| quanto o botão afunda e quanto espera antes de agir | `apertar` |
+| barra de dicas do rodapé e as teclas mostradas | `dicas`, `teclas` |
+| cartões e painéis | `painel.temas` |
+| logotipo (palavras, cores do metal, brilho) | `logo` |
+| ilustração de fundo, zoom, desfoque, escurecimento | `fundos` |
+| posição dos botões do menu, abas, estrelas do resultado | `menu`, `opcoes`, `pausa`, `resultado` |
+| **ligar/desligar a Aurora guia** | `aurora.guia` (`true` / `false`) |
+| onde o balão aparece em cada tela | `aurora.posicoes` |
+
+O balão da Aurora aparece só na **primeira** visita a cada tela. Para ver de novo: Opções > Jogo > Apagar
+progresso. As frases ficam em `data/textos.js`, bloco `guia` (1 frase curta por tela).
+
+Deixe o que for importante a pelo menos `margem` (96 x 54 px) da borda: algumas TVs cortam a imagem.
+
+**Criar um botão novo numa tela** (`src/game/telas.js`):
+`this.ui.botao(ctx, 'meu-botao', x, y, largura, altura, { texto: 'LOJA', icone: 'carrinho', cor: 'azul', foco: true })`.
+Ícones prontos: `src/engine/ui/icones.js` (lista `ICONES_UI`) e `src/game/icones.js`.
+
 ## Diamantes
 
 Cada inimigo (`data/veiculos/`), torre (`data/torres/`) e chefe (`data/chefes/`) tem um campo `diamantes`; a
@@ -1066,7 +1096,7 @@ jogadores perderem ou voltarem ao menu. Eles são gastos na **garagem** (tanques
 O jogo guarda no navegador (`localStorage`, chave `tanqueCoop.progresso`): fases concluídas, recorde e
 estrelas de cada fase, diamantes, dicas já vistas, volumes e a garagem (tanques comprados, tanque escolhido,
 níveis das melhorias de cada tanque e do drone). Saves antigos (v0.5) são convertidos sozinhos, sem perder nada. Se o navegador não deixar salvar, o jogo
-funciona normalmente e mostra "Progresso não será salvo". "Apagar progresso", no menu principal (com
+funciona normalmente e mostra "Progresso não será salvo". "Apagar progresso", em Opções > Jogo (com
 confirmação dupla), zera tudo menos os volumes (inclusive a garagem: volta só o tanque inicial). Estrelas: `data/ajustes.js`, bloco `progresso`.
 
 ## Como mudar ou criar um som
@@ -1264,7 +1294,7 @@ estado do som e o que conseguiu liberá-lo.
     outras esperam numa fila de até `fila`. `linha` é a altura na tela (0 = topo, 1 = base); entre ondas
     ela desce para `linhaEntreOndas` (ou `linhaEntreOndasChefe`), abaixo de "Onda N completa!";
   - `prontoPiscando: { cor, velocidade, minimo }`: o anel amarelo que pisca nos botões de habilidade prontos.
-- **Botão "Tela cheia":** é do próprio jogo (canto de cima, à direita). Só aparece na tela de entrada e nos
+- **Botão "Tela cheia":** é do próprio jogo (canto de baixo, à direita). Só aparece na tela de entrada e nos
   menus, e some sozinho quando a página já está em tela cheia (inclusive a tela cheia do navegador, como o
   botão Exibir do Edge no Xbox).
 - **Tamanho do mapa:** `comprimento` na ficha do mapa. Os inimigos sempre surgem **à frente** do tanque;
@@ -1274,9 +1304,9 @@ estado do som e o que conseguiu liberá-lo.
   nome, também é preciso dar um botão para ela em `data/controles.js` (`botoes`) e uma letra em `rotulos`.
 - **Trocar botões:** `data/controles.js`. Os números dos botões aparecem na página `teste-controle.html`.
   Na tela de entrada, a ação `entrar` (botão A; teclas Enter para o Jogador 1 e U para o Jogador 2) ocupa
-  um espaço de jogador, e a ação `pausa` (Menu; Esc/P) do Jogador 1 começa a partida.
-- **Textos da tela de entrada:** `data/textos.js` (`vagaJogador1`, `vagaJogador2`, `aperteEntrar`,
-  `aperteComecar`, `droneSozinho`, `tecladoEntrada`...).
+  um espaço de jogador; com o Jogador 1 dentro, `confirmar` (A/Enter) ou `pausa` (Menu; Esc/P) dele continua.
+- **Textos dos menus:** `data/textos.js` (blocos `botoes`, `dicas`, `guia`, `opcoes`, `ativacao`). Botão tem 1 ou
+  2 palavras; se precisar explicar mais, é trabalho para a Aurora (bloco `guia`) e não para o botão.
 - **Jogo pesado no Xbox One:** em `data/ajustes.js`, baixe `escalaRender` para `0.75` e `limites.particulas`.
 - **Textos da tela:** `data/textos.js` (inclusive a tela "Ative os controles do jogo" do Xbox).
 

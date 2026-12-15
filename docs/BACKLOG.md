@@ -7,27 +7,26 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.8.3 (publicada).
+Última conferência: v0.9.0 (publicada).
 
 ---
 
 ## Em andamento
 
-Nada em andamento no código. A v0.8.3 está pronta e publicada; falta só o teste no Xbox real (seção "Testes pendentes no Xbox").
-
----|---|---|---|
-| Desempenho no Xbox (v0.8.3): atlas de peças, modo laboratório, HUD por regiões, menos alocações, taxa 30 estável | **em andamento** | v0.8.3 | Commits `05d163b`, `6f982c5`, `bc08610` e `5d359d7` já feitos. Falta fechar as medições antes/depois, jogar as 3 fases, publicar e relatar. Roteiro das fotos: `docs/TESTE-XBOX.md`. O Xbox real ainda não foi testado. |
+Nada em andamento no código. A v0.9.0 está pronta e publicada; falta testar no Xbox real (seção "Testes pendentes no Xbox").
 
 ---
 
-## Próximo pacote: MENUS
+## Menus e identidade (v0.9.0)
 
 | Item | Status | Combinado em | Conferido |
 |---|---|---|---|
-| Tela de título com ilustração principal (`imagens/historia/titulo`) e logotipo desenhado por código | **pendente** | — | A ilustração não existe em `imagens/historia/`. A tela de entrada atual só escreve o título em texto (`telas.js`). |
-| Redesenho de menu principal, mapa de fases, opções, pausa, resultado e tela de entrada no mesmo padrão | **pendente** | — | Todas as telas existem, no estilo atual; nenhuma foi redesenhada para um padrão único. |
-| Vitrine da garagem com ilustrações (`imagens/garagem/vitrine-*.jpeg`) | **pendente** | — | Só existe `imagens/garagem/hangar.jpeg`. A garagem tem uma "vitrine" desenhada por código (`garagem.js`), sem as ilustrações. |
-| Aurora como guia nos menus (dicas e falas curtas) | **pendente** | — | Aurora existe só na história (retrato e falas). Nenhum menu usa. |
+| Nome **Steel Fauna** | **feito** | v0.9.0 | Textos, páginas e docs. O repositório e o endereço continuam `tanque-coop`. |
+| Sistema de componentes (botão-objeto, foco, dicas, painéis, pílula) | **feito** | v0.9.0 | `src/engine/ui/` + `data/ui.js`. |
+| Tela de título com ilustração e logotipo por código | **feito** | v0.9.0 | `telas.js`, `ui/logo.js`. |
+| Redesenho de ativação, entrada, menu, opções, pausa, resultado e alinhamento do mapa | **feito** | v0.9.0 | Todas usam os mesmos componentes. |
+| Vitrine da garagem com ilustrações | **feito** (Tatu, Jabuti, Lebre) | v0.9.0 | O drone usa o desenho por código até existir `vitrine-drone`. |
+| Aurora como guia nos menus | **feito** | v0.9.0 | Primeira visita a cada tela; interruptor `aurora.guia` em `data/ui.js`. |
 
 ---
 
@@ -35,10 +34,11 @@ Nada em andamento no código. A v0.8.3 está pronta e publicada; falta só o tes
 
 | Item | Status | Conferido |
 |---|---|---|
-| `vitoria-colosso`, `vitoria-fortaleza`, `vitoria-mamute` (versões com Tatu + drone) | **pendente** | Já existem arquivos com esses nomes em `imagens/historia/` e em `assets/historia/`. Não dá para saber pelo código se são as versões novas com Tatu + drone; confirmar com o usuário. |
-| `abertura-04` (drone voando) | **pendente** | Mesma situação: o arquivo existe, falta confirmar se é a versão com o drone voando. |
-| `titulo` | **pendente** | Não existe. |
-| `vitrine-tatu`, `vitrine-jabuti`, `vitrine-lebre`, `vitrine-drone` | **pendente** | Não existem. |
+| `vitoria-colosso`, `vitoria-fortaleza`, `vitoria-mamute` (Tatu verde + drone) | **feito** | Confirmado pelo usuário; reprocessadas na v0.9.0. |
+| `abertura-04` (drone voando) | **feito** | Confirmado pelo usuário; reprocessada na v0.9.0. |
+| `titulo` | **feito** | Em uso no título, no menu, nas opções e na ativação. |
+| `vitrine-tatu`, `vitrine-jabuti`, `vitrine-lebre` | **feito** | Em uso na garagem, na entrada e no menu. |
+| `vitrine-drone` | **pendente** | Falta gerar `imagens/garagem/vitrine-drone.jpeg` (fundo magenta). Depois: `python ferramentas/processar_cenario.py garagem`; o jogo passa a usar sozinho. |
 | Referência do bombardeiro e dos jatos | **feito** | `imagens/referencias/bombardeiro.jpeg` e `jatos.jpeg` existem e as aeronaves foram redesenhadas a partir delas (v0.8.2, commit `7c63e40`). |
 | Referências dos novos drones e do Titã | **feito** (só a imagem) | `drone-coruja.jpeg`, `drone-abelha.jpeg` e `robo-tita.jpeg` já estão em `imagens/referencias/`; o jogo ainda não usa. |
 
@@ -61,7 +61,8 @@ Nada em andamento no código. A v0.8.3 está pronta e publicada; falta só o tes
 | Item | Status | Conferido |
 |---|---|---|
 | Salvamento: o progresso sobrevive a fechar o Edge? | **pendente** | A página `teste-controle.html` (seção Salvamento) já existe; o resultado no Xbox não foi registrado. |
-| Desempenho depois da v0.8.3, com o medidor e o modo laboratório | **pendente** | A v0.8.3 já está no ar. Roteiro: `docs/TESTE-XBOX.md` (8 fotos). Se o laboratório mostrar que o limite é a TV/navegador e não a pintura, usar "Taxa de quadros: 30 estável". |
+| Menus da v0.9.0 na TV: leitura a 2-3 m, margem da tela, ativação do controle, engasgo ao trocar de tela | **pendente** | Medido só no PC, com a CPU 4x mais lenta. |
+| Desempenho depois da v0.8.3, com o medidor e o modo laboratório | **pendente** | A v0.8.3 já está no ar. Roteiro: `docs/TESTE-XBOX.md` (8 fotos). Se o laboratório mostrar que o limite é a TV/navegador e não a pintura, usar Opções > Tela > Quadros: 30 estável. |
 
 ---
 
@@ -91,7 +92,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 | Item | Status | Conferido |
 |---|---|---|
-| Trocar o nome (War Machine é personagem da Marvel e já existe jogo de tanque "War Machines") | **pendente** | O nome ainda é "War Machine" no título e nos textos. |
+| Trocar o nome (War Machine é personagem da Marvel) | **feito** | v0.9.0: Steel Fauna. Falta pesquisar se o nome está livre para registro e nas lojas. |
 | Tornar o repositório privado e tirar a versão pública do GitHub Pages | **pendente** | O repositório `miqueiastx/tanque-coop` está publicado no Pages. Ações do usuário na conta do GitHub. |
 | Declarar o uso de IA generativa (imagens e vozes) nas lojas; verificar os termos de uso comercial do Google para o Nano Banana e o AI Studio | **pendente** | — |
 | Versão empacotada para loja (PC primeiro; Xbox via ID@Xbox depois), sem a ativação manual de controle do Edge | **pendente** | Hoje roda só no navegador, com a tela de ativação de controle. |
@@ -100,6 +101,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.9.0: nome Steel Fauna, menus novos com componentes próprios, título ilustrado, vitrine da garagem e Aurora guia.
 - v0.8.3: desempenho no Xbox — atlas único de peças, partículas e brilhos; HUD do topo em regiões; cenário sem pintar o que fica escondido; menos lixo de memória (de ~5 para ~3 MB/s); modo laboratório (RB+View / F9); medidor com JS dividido e resolução real; opção Taxa de quadros 60 / 30 estável; falha de abertura do jogo agora aparece na tela. Falta confirmar no Xbox real.
 - v0.8.2: medidor de desempenho na tela e perfis de qualidade alta/leve (automático no Xbox).
 - v0.8.1: chefes Colosso, Fortaleza e Mamute desenhados a partir das imagens do usuário.

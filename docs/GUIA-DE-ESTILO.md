@@ -119,9 +119,23 @@ do drone/HUD deve ter contraste de luminância de pelo menos ~2,5 com a média d
 e o chão jogável deve ter contorno marcado e camadas mais escuras que a faixa de cima. O véu é pré-aplicado
 uma vez (sem custo por quadro).
 
+## Menus (v0.9.0)
+
+Componentes em `src/engine/ui/`, aparência em `data/ui.js`. Regras:
+
+1. **Botão é objeto:** contorno marrom grosso, base escura embaixo (grossura), brilho em cima, ícone + 1 ou 2
+   palavras. Nunca um retângulo fino com uma frase.
+2. **Uma cor por ação:** verde = ir em frente, laranja = garagem/melhorar, azul = comprar, amarelo = repetir,
+   cinza = neutro, vermelho = sair/apagar.
+3. **O foco nunca some:** contorno amarelo pulsando + um pouco maior + pulinho ao chegar.
+4. **Dicas sempre no mesmo lugar** (rodapé), com os botões coloridos e sem logotipo de marca.
+5. **Nada de texto longo.** Se precisa explicar, é 1 frase da Aurora na primeira visita.
+6. **Margem segura da TV:** 96 px dos lados e 54 px em cima/embaixo.
+7. **Desempenho:** tudo é peça pronta (`ui.peca`), pintada uma vez e copiada. Nada de gradiente, recorte ou
+   desfoque por quadro. Tela nova entra na lista `telasParaAquecer` (telas.js) para abrir sem engasgo.
+
 ## Para as próximas etapas
 
-- **Etapa 2 (garagem):** usar `painel`, `botao`, `texto`, `diamante`; cartões creme com contorno.
 - **Etapa 3 (tanques, drone, inimigos, projéteis, efeitos):** feita na v0.5.0 (seção acima).
 - **Destruição:** `pecasDoVeiculo(v)` em `src/engine/arte-veiculo.js` já devolve cada peça com posição e
   ângulo no mundo; falta só soltá-las como corpos/partículas.
