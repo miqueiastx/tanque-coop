@@ -1,6 +1,6 @@
 // ============================================================================
 // DESTRUIÇÃO (v0.10.0) — peças que voam ao destruir veículos, torres e chefes.
-// (Crateras e cenário que quebra ainda não existem: ver docs/BACKLOG.md.)
+//                         e objetos do cenário que quebram, tombam ou desabam.
 // ----------------------------------------------------------------------------
 // Aqui ficam os valores PADRÃO. Onde mudar cada coisa:
 //   peças de UM veículo, torre ou chefe -> bloco "destruicao" na ficha dele
@@ -34,5 +34,63 @@ export default {
     pedacos: [4, 2], forca: 10, subir: 8, giro: 260, vida: 6.5, sumir: 1.2,
     quique: 0.34, atrito: 0.7, fumacaCada: 0.12, fumacaPecas: 6, rodas: 8, piloto: false, soltarAte: 0.85
   },
-  corFumaca: '#3b3b3b'
+  corFumaca: '#3b3b3b',
+
+  // OBJETOS DO CENÁRIO. Uma tabela por cenário (campos, canion, neve = nomes de
+  // data/cenarios/). Objeto que não está na tabela é indestrutível (as pedras).
+  //   acao = o que acontece quando a resistência acaba:
+  //     'trocar'  vira a imagem "para" (outro objeto do mesmo cenário) e solta pedaços
+  //     'tombar'  cai girando em volta do pé, quica e some
+  //     'quebrar' parte-se em "pedacos" [colunas, linhas]; voam até "pecas" deles
+  //     'bolas'   desmancha em bolas: lista de [x, y, raio] em frações da imagem
+  //   resistencia = quanto aguenta. Um tiro do Tatu bem em cima tira 40; a bomba
+  //     gigante do Colosso tira ~144 (força = dano da arma x raio / raioReferencia,
+  //     e cai com a distância).
+  //   alcance   = metros a mais, além do raio da explosão, em que ele ainda sente
+  //   cores     = poeira, folhas, lascas; particulas = quantas
+  //   som       = id de data/audio/efeitos.js (somQueda: ao bater no chão)
+  //   diamantes = prêmio para quem destrói (0 = nada)
+  //   forca, subir, giro, vida, sumir, quique, atrito = voo dos pedaços (como acima)
+  objetos: {
+    raioReferencia: 2.6,
+    danoVeiculo: 45,       // força da explosão de um veículo ou torre destruído
+    danoChefe: 250,
+    fracaoPecas: 1,        // perfil leve: solta só uma parte dos pedaços
+    padrao: {
+      resistencia: 30, alcance: 0.6, pedacos: [3, 2], pecas: 6, particulas: 14, diamantes: 0,
+      som: 'quebra_madeira', cores: ['#8e5f35', '#b07a44', '#6b4328'],
+      forca: 5, subir: 4.5, giro: 420, vida: 3.2, sumir: 0.7, quique: 0.35, atrito: 0.7,
+      // só 'tombar': arranque (rad/s), peso (1 = queda natural), quique, espera e sumiço (s)
+      tombar: { arranque: 0.5, peso: 1.6, quique: 0.3, espera: 0.9, sumir: 0.8 }
+    },
+    campos: {
+      casa:     { acao: 'trocar', para: 'casa-destruida', resistencia: 120, pedacos: [4, 3], pecas: 7, particulas: 34, som: 'desmorona', cores: ['#d8c3a0', '#c9b18c', '#b5523a'] },
+      arvore:   { acao: 'tombar', resistencia: 45, particulas: 18, som: 'quebra_madeira', somQueda: 'queda_arvore', cores: ['#6fa03a', '#88ab3d', '#4f7d2c'] },
+      cipreste: { acao: 'tombar', resistencia: 38, particulas: 14, som: 'quebra_madeira', somQueda: 'queda_arvore', cores: ['#4f8a3a', '#3b6b2c', '#6fa03a'] },
+      arbusto:  { acao: 'quebrar', resistencia: 22, pecas: 4, som: 'queda_arvore', cores: ['#6fa03a', '#88ab3d', '#4f7d2c'] },
+      cerca:    { acao: 'quebrar', resistencia: 16, pedacos: [4, 2], pecas: 8 },
+      feno:     { acao: 'quebrar', resistencia: 26, particulas: 26, som: 'queda_arvore', cores: ['#e8bf4a', '#d9a62e', '#f4d878'] },
+      placa:    { acao: 'quebrar', resistencia: 12, pedacos: [2, 3], pecas: 5 }
+    },
+    canion: {
+      'casa-adobe':  { acao: 'trocar', para: 'casa-adobe-destruida', resistencia: 120, pedacos: [4, 3], pecas: 7, particulas: 34, som: 'desmorona', cores: ['#e0a36a', '#d4884e', '#f0c08a'] },
+      'caixa-dagua': { acao: 'tombar', resistencia: 60, particulas: 22, som: 'quebra_madeira', somQueda: 'desmorona', cores: ['#8e5f35', '#b07a44', '#8fd3ff'] },
+      saguaro:       { acao: 'tombar', resistencia: 38, somQueda: 'queda_arvore', cores: ['#5f9440', '#7ab04e', '#d4884e'] },
+      'cacto-redondo': { acao: 'quebrar', resistencia: 24, som: 'queda_arvore', cores: ['#5f9440', '#7ab04e', '#f08a6a'] },
+      'moita-seca':  { acao: 'quebrar', resistencia: 10, pecas: 4, som: 'queda_arvore', cores: ['#a0523d', '#c47a5a', '#7a3b30'] },
+      'roda-carroca': { acao: 'quebrar', resistencia: 18, pedacos: [3, 3], pecas: 7 },
+      barril:        { acao: 'quebrar', resistencia: 22, pedacos: [3, 2], pecas: 6 },
+      placa:         { acao: 'quebrar', resistencia: 12, pedacos: [2, 3], pecas: 5 }
+    },
+    neve: {
+      cabana:   { acao: 'trocar', para: 'cabana-destruida', resistencia: 120, pedacos: [4, 3], pecas: 7, particulas: 34, som: 'desmorona', cores: ['#ffffff', '#dfeaf6', '#8e5f35'] },
+      'pinheiro-grande':  { acao: 'tombar', resistencia: 45, particulas: 20, som: 'quebra_madeira', somQueda: 'queda_arvore', cores: ['#ffffff', '#dfeaf6', '#2f6b52'] },
+      'pinheiro-pequeno': { acao: 'tombar', resistencia: 34, particulas: 16, som: 'quebra_madeira', somQueda: 'queda_arvore', cores: ['#ffffff', '#dfeaf6', '#2f6b52'] },
+      'boneco-neve': { acao: 'bolas', resistencia: 16, pecas: 6, particulas: 26, som: 'queda_arvore', cores: ['#ffffff', '#dfeaf6', '#c4d6ea'], quique: 0.25, vida: 4,
+        bolas: [[0.5, 0.68, 0.27], [0.5, 0.33, 0.17], [0.3, 0.6, 0.1], [0.68, 0.55, 0.11], [0.45, 0.85, 0.12]] },
+      'cristal-gelo': { acao: 'quebrar', resistencia: 30, pedacos: [4, 3], pecas: 10, particulas: 24, som: 'estilhaco', cores: ['#e8fbff', '#8fe0f5', '#5cc4e8'] },
+      treno:    { acao: 'quebrar', resistencia: 18, pedacos: [4, 1], pecas: 4 },
+      cerca:    { acao: 'quebrar', resistencia: 16, pedacos: [5, 2], pecas: 8, cores: ['#ffffff', '#8e5f35', '#dfeaf6'] }
+    }
+  }
 };

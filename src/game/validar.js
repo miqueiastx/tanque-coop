@@ -57,6 +57,7 @@ export function validarFichas(f) {
     'data/controles.js: "soloHabilidadesNoJogador1" precisa ser true ou false');
 
   validarChefes(f, exigir, faltando);
+  validarDestruicao(f, exigir, faltando);
   validarVisuais(f, exigir);
   validarGaragem(f, exigir, faltando);
   validarInterface(f, exigir, faltando);
@@ -491,6 +492,27 @@ function validarVisuais(f, exigir) {
   };
   for (const [id, v] of Object.entries(f.veiculos)) conferir(v, `veículo "${id}"`);
   for (const [id, c] of Object.entries(f.chefes)) conferir(c, `chefe "${id}"`);
+}
+
+// ---------------------------------------------------------------- destruição
+// data/destruicao.js: peças que voam e objetos do cenário.
+const ACOES_OBJETO = ['trocar', 'tombar', 'quebrar', 'bolas'];
+function validarDestruicao(f, exigir, faltando) {
+  const d = f.destruicao, o = 'data/destruicao.js';
+  exigir(d && d.veiculos && d.chefes && d.objetos, `${o}: faltam os blocos veiculos, chefes ou objetos`);
+  if (!d || !d.objetos) return;
+  faltando(d.objetos, ['raioReferencia', 'danoVeiculo', 'danoChefe', 'fracaoPecas', 'padrao'], `${o}, objetos`);
+  for (const [cen, c] of Object.entries(f.cenarios)) {
+    for (const [nome, proprio] of Object.entries(d.objetos[cen] || {})) {
+      const r = { ...d.objetos.padrao, ...proprio }, onde = `${o}, objetos.${cen}, "${nome}"`;
+      exigir(c.objetos[nome], `${onde}: esse objeto não existe em data/cenarios/${cen}.js`);
+      exigir(ACOES_OBJETO.includes(r.acao), `${onde}: acao "${r.acao}" não existe (use ${ACOES_OBJETO.join(', ')})`);
+      exigir(r.resistencia > 0, `${onde}: resistencia precisa ser maior que 0`);
+      if (r.acao === 'trocar') exigir(c.objetos[r.para], `${onde}: a imagem "${r.para}" (campo para) não existe em data/cenarios/${cen}.js`);
+      if (r.acao === 'bolas') exigir(Array.isArray(r.bolas) && r.bolas.length, `${onde}: faltou a lista "bolas"`);
+      for (const s of [r.som, r.somQueda]) exigir(!s || f.audio.efeitos[s], `${onde}: o som "${s}" não existe em data/audio/efeitos.js`);
+    }
+  }
 }
 
 // ---------------------------------------------------------------- interface dos menus

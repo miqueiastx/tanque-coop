@@ -127,6 +127,23 @@ export class Partida {
       som: (id, x) => this.sons.tocar(id, x)
     };
 
+    // O que um objeto do cenário pode fazer ao ser destruído (src/engine/objetos-destrutiveis.js).
+    this.acoesObjetos = {
+      lancar: (caco, cx, cy, cfg) => this.lancarPeca(caco, cx, cy, cfg, false, 0),
+      som: (id, x) => { if (id) this.sons.tocar(id, x); },
+      diamantes: (n, x, y) => this.ganharDiamantes(n, x, y),
+      // nuvem de poeira/folhas/neve na área do objeto
+      poeira: (x, y, w, h, cores, n) => {
+        n = Math.ceil(n * this.particulas.densidade);
+        for (let i = 0; i < n; i++) {
+          const px = x + aleatorioEntre(-0.5, 0.5) * w, py = y + Math.random() * h, nuvem = i % 3 === 0;
+          this.particulas.emitir(px, py, (px - x) * 1.6 + aleatorioEntre(-1, 1), nuvem ? aleatorioEntre(0.4, 1.4) : aleatorioEntre(1, 5),
+            nuvem ? aleatorioEntre(0.8, 1.5) : aleatorioEntre(0.5, 1), nuvem ? aleatorioEntre(0.45, 0.8) : aleatorioEntre(0.08, 0.2),
+            cores[i % cores.length], nuvem ? 0.3 : -9, nuvem ? FUMACA : 0);
+        }
+      }
+    };
+
     this.estado = 'titulo';
     this.tempo = 0;
     this.droneManual = false;
@@ -136,7 +153,7 @@ export class Partida {
   }
 
   novoCenario() {
-    this.cenario = new Cenario(this.mapa, this.terreno, this.tela, { cenarios: this.f.cenarios, estilo: this.f.estilo, ppm: this.camera.ppmBase });
+    this.cenario = new Cenario(this.mapa, this.terreno, this.tela, { cenarios: this.f.cenarios, estilo: this.f.estilo, ppm: this.camera.ppmBase, destruicao: this.f.destruicao });
   }
 
   // Troca a resolução interna com o jogo rodando (modo laboratório): tudo que é
@@ -293,6 +310,7 @@ export class Partida {
   // (Re)cria o mundo físico e as entidades para uma partida nova.
   montar() {
     this.escolherFichas();
+    this.cenario.restaurar();
     this.mundo = criarMundo(this.mapa.gravidade);
     criarChao(this.mundo, this.terreno, this.mapa.atritoChao);
     // Passagem pelas costas do chefe (ver atualizarPassagemChefe): desliga o contato
@@ -676,6 +694,7 @@ export class Partida {
     this.fumacasVeiculos(dt);
     this.particulas.atualizar(dt);
     this.destrocos.atualizar(dt, g, this.terreno, this.particulas);
+    this.cenario.destrutiveis.atualizar(dt, g, this.terreno, this.acoesObjetos);
     // Chegada do chefe: a câmera mostra o chefe e o tanque juntos por um instante
     // (os jogadores continuam no controle o tempo todo).
     const cc = this.f.ajustes.camera.chefe, cam = this.camera;
@@ -999,6 +1018,7 @@ export class Partida {
     this.sons.tocar(som(arma, 'explosao'), x);
     if (ex.tremor) this.camera.tremer(ex.tremor);
     const R = arma.raioExplosao;
+    this.cenario.destrutiveis.explosao(x, y, R, arma.dano, this.acoesObjetos);
     for (let i = 0; i < this.veiculos.length; i++) {
       const v = this.veiculos[i];
       if (!v.vivo) continue;
@@ -1068,6 +1088,8 @@ export class Partida {
     this.camera.tremer(ex.tremor);
     this.sons.tocar(som(v.ficha, 'destruido'), v.x);
     this.soltarPecas(v);
+    const ob = this.f.destruicao.objetos;
+    this.cenario.destrutiveis.explosao(v.x, v.y, v.hw * 2, v.chefe ? ob.danoChefe : ob.danoVeiculo, this.acoesObjetos);
     v.destruir();
     const i = this.veiculos.indexOf(v);
     if (i >= 0) this.veiculos.splice(i, 1);
@@ -1089,7 +1111,7 @@ export class Partida {
     const dx = p.x - cx, dy = p.y - cy, n = Math.hypot(dx, dy) || 1, f = cfg.forca * aleatorioEntre(0.55, 1.2);
     const robo = p.modo === ROBO, op = this.opPeca || (this.opPeca = {});
     op.vida = cfg.vida * aleatorioEntre(0.8, 1.15); op.sumir = cfg.sumir;
-    op.quique = cfg.quique; op.atrito = cfg.atrito; op.modo = p.modo; op.fumacaCada = grande ? cfg.fumacaCada / this.fracaoFumaca : 0;
+    op.quique = cfg.quique; op.atrito = cfg.atrito; op.modo = p.modo; op.fumacaCada = grande ? cfg.fumacaCada / this.fracaoFumaca : 0; op.escala = p.escala || 1;
     const lado = Math.abs(dx) < 0.2 ? aleatorioEntre(-0.6, 0.6) : dx / n;
     this.destrocos.soltar(p.fig, p.x, p.y, p.ang, p.sx, lado * f + (vx || 0) * 0.5, dy / n * f * 0.6 + cfg.subir * aleatorioEntre(0.7, robo ? 1.5 : 1.25),
       grausParaRad(cfg.giro) * aleatorioEntre(-1, 1), op);

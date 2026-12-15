@@ -81,7 +81,8 @@ export default {
       // menos peças por veículo destruído, e por menos tempo
       destruicao: {
         veiculos: { pedacos: [2, 2], rodas: 2, fumacaPecas: 2, vida: 3.4 },
-        chefes: { pedacos: [3, 2], rodas: 5, fumacaPecas: 4, vida: 5 }
+        chefes: { pedacos: [3, 2], rodas: 5, fumacaPecas: 4, vida: 5 },
+        objetos: { fracaoPecas: 0.6 }
       }
     }
   },

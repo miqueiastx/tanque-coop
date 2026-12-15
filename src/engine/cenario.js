@@ -12,6 +12,7 @@
 import { criarAleatorio } from './matematica.js';
 import { imagem } from './imagens.js';
 import { preRenderizar } from './desenho.js';
+import { ObjetosDestrutiveis, TROCADO, TOMBANDO, SUMIU } from './objetos-destrutiveis.js';
 
 const LARGURA_BLOCO = 24;      // metros de chão por bloco pré-renderizado
 const MAX_BLOCOS = 10;         // blocos guardados na memória (os mais longe saem)
@@ -61,7 +62,7 @@ function linhaOpaca(img, info, alturaFinal) {
 }
 
 export class Cenario {
-  // opcoes: { cenarios (data/cenarios), estilo (data/estilo.js), ppm (pixels por metro) }
+  // opcoes: { cenarios (data/cenarios), estilo (data/estilo.js), ppm (pixels por metro), destruicao (data/destruicao.js) }
   constructor(mapa, terreno, tela, opcoes) {
     this.mapa = mapa;
     this.terreno = terreno;
@@ -92,6 +93,7 @@ export class Cenario {
     this.veuAtras = pais && pais.objetos ? pais.objetos.veuAtras : null;
     this.imagensObjetos = new Map();   // "nome|escala|espelhar" -> canvas no tamanho final
     this.blocos = new Map();           // índice do bloco -> { canvas, topo }
+    this.destrutiveis = new ObjetosDestrutiveis(this, opcoes.destruicao);
   }
 
   // ------------------------------------------------------------------ objetos
@@ -114,11 +116,12 @@ export class Cenario {
         lista.push({ objeto: op.objeto, x, escala: Math.round(esc * 20) / 20, camada: op.camada, espelhar });
       }
     }
-    const ppm = this.ppm, t = this.terreno, afundar = ob.afundar || 0;
+    const ppm = this.ppm;
+    this.afundar = ob.afundar || 0;
     // Tamanho no mundo: "escala 1" = tamanho original da imagem com a câmera em
     // ppmReferencia px/m (assim o zoom da câmera não muda o tamanho das coisas).
     const mundo = ob.ppmReferencia ? ppm / ob.ppmReferencia : 1;
-    const fr = ob.frente || {};
+    const fr = this.frente = ob.frente || {};
     for (const o of lista) {
       const info = this.paisagem.objetos[o.objeto];
       o.info = info;
@@ -132,27 +135,40 @@ export class Cenario {
       o.hPx = info.altura * esc;
       const peX = o.espelhar ? 1 - info.peX : info.peX;
       o.peXPx = peX * o.wPx;
-      const w = o.wPx / ppm, h = o.hPx / ppm;
-      // Ponto MAIS BAIXO do chão embaixo do objeto (nada flutua em morro).
-      let yMin = Infinity, yMax = -Infinity;
-      for (let xx = o.x - peX * w; xx <= o.x + (1 - peX) * w + 0.001; xx += 0.25) {
-        const a = t.alturaEm(xx); yMin = Math.min(yMin, a); yMax = Math.max(yMax, a);
-      }
-      if (o.camada === 'frente') {
-        // Frente: o topo fica no máximo "topoAcimaDoChao" metros acima do chão mais
-        // baixo embaixo dele, então o objeto nunca cobre um veículo (que anda em cima do chão).
-        o.y = Math.min(yMin - afundar, yMin + (fr.topoAcimaDoChao || 0) - h);
-      } else {
-        // Atrás: pé no ponto mais baixo (o lado mais alto some atrás do morro).
-        o.y = yMin - afundar;
-      }
+      const w = o.wPx / ppm;
       o.chave = o.objeto + '|' + o.esc.toFixed(3) + '|' + (o.espelhar ? 1 : 0);
       o.esq = o.x - peX * w;
       o.dir = o.x + (1 - peX) * w;
+      o.y = this.alturaObjeto(o);
     }
     lista.sort((a, b) => a.x - b.x);
     return lista;
   }
+
+  // Altura da base do objeto: no ponto MAIS BAIXO do chão embaixo dele (nada flutua em morro).
+  alturaObjeto(o) {
+    let yMin = Infinity;
+    for (let x = o.esq; x <= o.dir + 0.001; x += 0.25) yMin = Math.min(yMin, this.terreno.alturaEm(x));
+    // Frente: o topo fica no máximo "topoAcimaDoChao" metros acima do chão mais baixo
+    // embaixo dele, então o objeto nunca cobre um veículo (que anda em cima do chão).
+    if (o.camada === 'frente') return Math.min(yMin - this.afundar, yMin + (this.frente.topoAcimaDoChao || 0) - o.hPx / this.ppm);
+    // Atrás: pé no ponto mais baixo (o lado mais alto some atrás do morro).
+    return yMin - this.afundar;
+  }
+
+  // O mesmo objeto com outra imagem (casa -> casa destruída), no mesmo lugar e tamanho.
+  versaoTrocada(o, nome) {
+    const info = this.paisagem.objetos[nome], wPx = info.largura * o.esc, w = wPx / this.ppm, meio = (o.esq + o.dir) / 2;
+    const t = { objeto: nome, info, esc: o.esc, camada: o.camada, espelhar: o.espelhar, wPx, hPx: info.altura * o.esc, peXPx: wPx / 2, x: meio, esq: meio - w / 2, dir: meio + w / 2,
+      chave: nome + '|' + o.esc.toFixed(3) + '|' + (o.espelhar ? 1 : 0) };
+    t.y = this.alturaObjeto(t);
+    return t;
+  }
+
+  pintarVeu(g, w, h) { aplicarVeu(g, this.veuAtras, w, h); }
+
+  // Partida nova: objetos inteiros de novo.
+  restaurar() { this.destrutiveis.restaurar(); }
 
   imagemObjeto(o) {
     const chave = o.chave;
@@ -180,10 +196,14 @@ export class Cenario {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     const x0 = camera.x - camera.meiaLargura, x1 = camera.x + camera.meiaLargura;
     for (let i = 0; i < this.objetos.length; i++) {
-      const o = this.objetos[i];
-      if (o.camada !== camada || o.dir < x0 || o.esq > x1) continue;
+      let o = this.objetos[i];
+      if (o.camada !== camada || o.estado === SUMIU) continue;
+      const tomba = o.estado === TOMBANDO, alem = tomba ? o.hPx / this.ppm : 0;
+      if (o.dir + alem < x0 || o.esq - alem > x1) continue;
+      if (o.estado === TROCADO) o = o.troca;
       const c = this.imagemObjeto(o);
       if (!c) continue;
+      if (tomba) { this.destrutiveis.desenharTombando(ctx, o, c, camera.telaX(o.x) * k, camera.telaY(o.y) * k, z, k); continue; }
       const sx = (camera.telaX(o.x) - o.peXPx * z) * k, sy = (camera.telaY(o.y) - o.hPx * z) * k;
       if (Math.abs(z - 1) < 0.002) ctx.drawImage(c, Math.round(sx), Math.round(sy));
       else ctx.drawImage(c, sx, sy, c.width * z, c.height * z);
@@ -195,6 +215,8 @@ export class Cenario {
       const o = this.objetos[i];
       if (o.camada !== camada || o.dir < camera.x - ml || o.esq > camera.x + ml) continue;
       if (!this.imagensObjetos.has(o.chave)) { this.imagemObjeto(o); break; }
+      if (o.troca && !this.imagensObjetos.has(o.troca.chave)) { this.imagemObjeto(o.troca); break; }
+      if (!this.destrutiveis.cacos.has(o.objeto)) { this.destrutiveis.preparar(o.objeto); break; }
     }
   }
 

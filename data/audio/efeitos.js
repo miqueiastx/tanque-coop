@@ -497,6 +497,42 @@ export default {
       { tipo: 'onda', onda: 'square', freq: 1760, volume: 0.35, atraso: 0.09, ataque: 0.001, duracao: 0.05, filtro: { tipo: 'lowpass', freq: 4000 } }
     ]
   },
+  // ---------------------------------------------------------------- cenário quebrando (v0.10.1)
+  quebra_madeira: {          // cerca, placa, barril, tronco: estalo seco + lascas
+    volume: 0.5, prioridade: 1, intervaloMinimo: 0.08, maxSimultaneos: 3,
+    variacao: { tom: 3, volume: 0.2 },
+    camadas: [
+      { tipo: 'ruido', volume: 1, ataque: 0.001, duracao: 0.09, filtro: { tipo: 'bandpass', freq: 1100, q: 1.4 } },
+      { tipo: 'ruido', volume: 0.7, atraso: 0.06, ataque: 0.001, duracao: 0.14, filtro: { tipo: 'bandpass', freq: 700, q: 1.6 } },
+      { tipo: 'onda', onda: 'triangle', freq: 240, freqFinal: 110, volume: 0.5, ataque: 0.001, duracao: 0.08 }
+    ]
+  },
+  queda_arvore: {            // copa batendo no chão, folhas, neve e palha
+    volume: 0.4, prioridade: 1, intervaloMinimo: 0.1, maxSimultaneos: 2,
+    variacao: { tom: 3, volume: 0.2 },
+    camadas: [
+      { tipo: 'ruido', volume: 0.8, ataque: 0.02, duracao: 0.4, filtro: { tipo: 'lowpass', freq: 2400, freqFinal: 500, q: 0.7 } },
+      { tipo: 'onda', onda: 'sine', freq: 90, freqFinal: 45, volume: 0.6, ataque: 0.004, duracao: 0.16 }
+    ]
+  },
+  desmorona: {               // casa desabando: pedras e madeira rolando
+    volume: 0.7, prioridade: 2, intervaloMinimo: 0.2, maxSimultaneos: 2,
+    variacao: { tom: 2, volume: 0.1 },
+    camadas: [
+      { tipo: 'ruido', volume: 1, ataque: 0.01, duracao: 0.9, filtro: { tipo: 'lowpass', freq: 900, freqFinal: 160, q: 0.9 } },
+      { tipo: 'ruido', volume: 0.5, atraso: 0.18, ataque: 0.004, duracao: 0.3, filtro: { tipo: 'bandpass', freq: 650, q: 1.2 } },
+      { tipo: 'ruido', volume: 0.4, atraso: 0.4, ataque: 0.004, duracao: 0.3, filtro: { tipo: 'bandpass', freq: 420, q: 1.2 } }
+    ]
+  },
+  estilhaco: {               // cristal de gelo partindo
+    volume: 0.4, prioridade: 1, intervaloMinimo: 0.1, maxSimultaneos: 2,
+    variacao: { tom: 3, volume: 0.2 },
+    camadas: [
+      { tipo: 'ruido', volume: 0.7, ataque: 0.001, duracao: 0.18, filtro: { tipo: 'highpass', freq: 3800, q: 0.8 } },
+      { tipo: 'onda', onda: 'triangle', freq: 2300, freqFinal: 1700, volume: 0.4, ataque: 0.001, duracao: 0.2 },
+      { tipo: 'onda', onda: 'triangle', freq: 3100, freqFinal: 2500, volume: 0.3, atraso: 0.05, ataque: 0.001, duracao: 0.18 }
+    ]
+  },
   mina_explosao: {           // mina explodindo: baque seco com terra
     volume: 0.9, prioridade: 3, intervaloMinimo: 0.06, maxSimultaneos: 3,
     variacao: { tom: 1.5, volume: 0.1 },

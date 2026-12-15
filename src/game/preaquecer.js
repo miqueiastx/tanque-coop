@@ -81,6 +81,7 @@ export function preaquecer(p, equipeInimiga) {
   // peças da destruição: quebradas agora, para a primeira explosão não engasgar
   const quebrar = (e) => { e.destrocos = p.pecasDe(e); return e; };
   try {
+    p.cenario.destrutiveis.prepararTudo(ctx);   // cacos das casas, cercas, bonecos de neve...
     desenharDuasVezes(ctx, quebrar(p.tanque), 0, corDano);
     if (p.drone) p.drone.desenhar(ctx, 0);
     for (const id of veiculos) {
