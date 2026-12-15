@@ -19,6 +19,7 @@
 // ============================================================================
 import { criarArteImagem } from './arte-imagem.js';
 import { preRenderizar } from './desenho.js';
+import { guardar, limparAtlas } from './atlas.js';
 
 // ----------------------------------------------------------------- configuração
 let RES = 63;                 // pixels por metro das peças pré-renderizadas
@@ -26,7 +27,8 @@ let VISUAIS = null;           // data/visuais.js
 let CONTORNO = '#4e3020';     // cor do contorno (data/estilo.js)
 let EQUIPE_JOGADOR = 0;
 let VOLUME = null;            // data/visuais.js → volume (luz, meio-tom, brilho, sombra de contato)
-const pecas = new Map();      // chave@resolução -> { canvas, ox, oy, flash, corFlash }
+const pecas = new Map();      // chave@resolução -> { canvas, x, y, w, h (lugar no atlas), ox, oy, flash, corFlash }
+let VERSAO = 0;               // muda quando as peças são jogadas fora (resolução nova)
 const artes = new Map();      // id da ficha -> ArteVeiculo
 
 // Chamado uma vez pelo jogo. ppm = pixels por metro da câmera (zoom normal).
@@ -36,7 +38,37 @@ export function configurarArte(op) {
   VOLUME = op.visuais.volume || null;
   EQUIPE_JOGADOR = op.equipeJogador;
   const res = op.ppm * (op.escala || 1);
-  if (Math.abs(res - RES) > 0.01) { RES = res; pecas.clear(); }
+  if (Math.abs(res - RES) > 0.01) { RES = res; pecas.clear(); limparAtlas(); VERSAO++; }
+}
+
+// Peças prontas sem refazer chave, caixa e função a cada quadro (menos lixo na memória):
+// troca cada "pecaXxx" da classe (get sem parâmetro, ou função de 1 número) por uma versão que
+// guarda o resultado no próprio objeto, por resolução. Chame uma vez depois de cada classe.
+export function guardarPecas(Classe) {
+  const pr = Classe.prototype;
+  for (const nome of Object.getOwnPropertyNames(pr)) {
+    if (!nome.startsWith('peca') || nome === 'pecasDoVeiculo') continue;
+    const d = Object.getOwnPropertyDescriptor(pr, nome), campo = '_' + nome;
+    if (d.get) {
+      const fazer = d.get;
+      Object.defineProperty(pr, nome, { configurable: true, get() {
+        const c = this[campo];
+        if (c !== undefined && c.res === RES && c.versao === VERSAO) return c.p;
+        const p = fazer.call(this);
+        this[campo] = { res: RES, versao: VERSAO, p };
+        return p;
+      } });
+    } else if (typeof d.value === 'function') {
+      const fazer = d.value;
+      pr[nome] = function (n) {
+        let c = this[campo];
+        if (c === undefined || c.res !== RES || c.versao !== VERSAO) c = this[campo] = { res: RES, versao: VERSAO, m: new Map() };
+        let p = c.m.get(n);
+        if (p === undefined) { p = fazer.call(this, n); c.m.set(n, p); }
+        return p;
+      };
+    }
+  }
 }
 
 // Troca a resolução das peças (pixels por metro) e devolve a anterior. A garagem
@@ -81,7 +113,8 @@ function peca(chave, caixa, desenhar) {
     g.lineCap = 'round';
     desenhar(g);
   });
-  p = { canvas, ox, oy, flash: null, corFlash: null };
+  p = guardar(canvas);
+  p.ox = ox; p.oy = oy; p.flash = null; p.corFlash = null;
   pecas.set(chave, p);
   return p;
 }
@@ -91,13 +124,13 @@ function peca(chave, caixa, desenhar) {
 function comFlash(p, f) {
   const cor = f.cor || f, alfa = f.alfa === undefined ? 0.45 : f.alfa, chave = cor + '|' + alfa;
   if (p.flash && p.corFlash === chave) return p.flash;
-  p.flash = preRenderizar(p.canvas.width, p.canvas.height, (g) => {
-    g.drawImage(p.canvas, 0, 0);
+  p.flash = guardar(preRenderizar(p.w, p.h, (g) => {
+    g.drawImage(p.canvas, p.x, p.y, p.w, p.h, 0, 0, p.w, p.h);
     g.globalCompositeOperation = 'source-atop';
     g.globalAlpha = alfa;   // tinge sem apagar as cores (o Tatu continua verde)
     g.fillStyle = cor;
-    g.fillRect(0, 0, p.canvas.width, p.canvas.height);
-  });
+    g.fillRect(0, 0, p.w, p.h);
+  }));
   p.corFlash = chave;
   return p.flash;
 }
@@ -108,7 +141,8 @@ function desenharPeca(ctx, p, x, y, ang, flash) {
   ctx.translate(x, y);
   if (ang) ctx.rotate(ang);
   ctx.scale(1 / RES, -1 / RES);
-  ctx.drawImage(flash ? comFlash(p, flash) : p.canvas, -p.ox, -p.oy);
+  const f = flash ? comFlash(p, flash) : p;
+  ctx.drawImage(f.canvas, f.x, f.y, f.w, f.h, -p.ox, -p.oy, f.w, f.h);
   ctx.restore();
 }
 
@@ -120,6 +154,10 @@ function sorteio(txt, i) {
   h = Math.imul(h ^ (h >>> 15), 2246822507);
   return ((h ^ (h >>> 13)) >>> 0) / 4294967296;
 }
+
+// Cosseno e seno dos pontos das voltas da esteira (frente e trás), calculados uma vez.
+function arco(de, ate) { const l = []; for (let a = de; a >= ate; a -= 15) { const r = a * Math.PI / 180; l.push(Math.cos(r), Math.sin(r)); } return l; }
+const ARCO_FRENTE = arco(90, -60), ARCO_TRAS = arco(-120, -270);
 
 const grausParaRadLocal = (g) => g * Math.PI / 180;
 
@@ -914,8 +952,9 @@ class ArteVeiculo {
     const gm = giro * this.r / this.raioMotriz, ga = giro * this.r / ra;
     // roletes de retorno (em cima, por baixo da esteira)
     const topo = Math.max(this.yMotriz + this.raioMotriz, this.yGuia + this.raioGuia) - this.e * 0.15;
-    for (const fx of rg.roletes || []) {
-      const x = this.xTras + (this.xFrente - this.xTras) * fx;
+    const nr = rg.roletes ? rg.roletes.length : 0;
+    for (let i = 0; i < nr; i++) {
+      const x = this.xTras + (this.xFrente - this.xTras) * rg.roletes[i];
       desenharPeca(ctx, this.pecaRodaDe(rg.raioRolete), x, topo - rg.raioRolete, gm, null);
     }
     desenharPeca(ctx, this.pecaDentada(this.raioMotriz), this.xTras, this.yMotriz, gm, null);
@@ -929,30 +968,25 @@ class ArteVeiculo {
   desenharEsteira(ctx, v, rl, ap, n, ra) {
     const vis = this.vis, c = vis.cores, e = this.e;
     const rcT = this.raioMotriz + e / 2, rcF = this.raioGuia + e / 2;
-    const caminho = () => {
-      ctx.beginPath();
-      // em cima, de trás para a frente
-      ctx.moveTo(this.xTras, this.yMotriz + rcT);
-      // volta pela frente (roda-guia)
-      for (let a = 90; a >= -60; a -= 15) {
-        const r = a * Math.PI / 180;
-        ctx.lineTo(this.xFrente + Math.cos(r) * rcF, this.yGuia + Math.sin(r) * rcF);
-      }
-      // por baixo das rodas, da frente para trás
-      for (let i = n - 1; i >= 0; i--) {
-        const wx = ap[i * 2], wy = ap[i * 2 + 1] - ra + e / 2;
-        ctx.lineTo(wx + ra * 0.35, wy);
-        ctx.lineTo(wx - ra * 0.35, wy);
-      }
-      // volta por trás (roda motriz)
-      for (let a = -120; a >= -270; a -= 15) {
-        const r = a * Math.PI / 180;
-        ctx.lineTo(this.xTras + Math.cos(r) * rcT, this.yMotriz + Math.sin(r) * rcT);
-      }
-      ctx.closePath();
-    };
+    ctx.beginPath();
+    // em cima, de trás para a frente
+    ctx.moveTo(this.xTras, this.yMotriz + rcT);
+    // volta pela frente (roda-guia)
+    for (let i = 0; i < ARCO_FRENTE.length; i += 2) {
+      ctx.lineTo(this.xFrente + ARCO_FRENTE[i] * rcF, this.yGuia + ARCO_FRENTE[i + 1] * rcF);
+    }
+    // por baixo das rodas, da frente para trás
+    for (let i = n - 1; i >= 0; i--) {
+      const wx = ap[i * 2], wy = ap[i * 2 + 1] - ra + e / 2;
+      ctx.lineTo(wx + ra * 0.35, wy);
+      ctx.lineTo(wx - ra * 0.35, wy);
+    }
+    // volta por trás (roda motriz)
+    for (let i = 0; i < ARCO_TRAS.length; i += 2) {
+      ctx.lineTo(this.xTras + ARCO_TRAS[i] * rcT, this.yMotriz + ARCO_TRAS[i + 1] * rcT);
+    }
+    ctx.closePath();
     ctx.lineJoin = 'round';
-    caminho();
     ctx.fillStyle = (this.rodagem && this.rodagem.corDentro) || c.sombraBaixo;
     ctx.fill();
     ctx.lineWidth = e + vis.contorno * 2;
@@ -1079,6 +1113,8 @@ export function danoAnimacao(v) {
 }
 
 export function configVisual() { return VISUAIS; }
+guardarPecas(ArteVeiculo);
+
 export { peca, desenharPeca, sombreado, sombraContato, retArred, poligono, circulo, rebite, espinho, desgaste };
 export function contorno() { return CONTORNO; }
 export function resolucao() { return RES; }

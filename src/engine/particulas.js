@@ -1,4 +1,5 @@
 import { preRenderizar } from './desenho.js';
+import { guardar } from './atlas.js';
 
 // Partículas e ondas de choque com memória pré-alocada (nada é criado por quadro).
 // Tipos de partícula (último parâmetro de emitir):
@@ -10,22 +11,37 @@ import { preRenderizar } from './desenho.js';
 // Os círculos são pré-desenhados uma vez por cor (cache) e só copiados.
 export const BRASA = 0, FAISCA = 1, FUMACA = 2, CLARAO = 3, FOGO = 4;
 
-const bolas = new Map();
+const LADO_BOLA = 64, RISCO_W = 64, RISCO_H = 16;
+const bolas = new Map(), riscos = new Map();   // cor -> figura no atlas (um lote só na GPU)
 function bola(cor) {
   let c = bolas.get(cor);
   if (!c) {
-    c = preRenderizar(64, 64, (g) => {
+    c = guardar(preRenderizar(LADO_BOLA, LADO_BOLA, (g) => {
       g.fillStyle = cor;
       g.beginPath(); g.arc(32, 32, 30, 0, Math.PI * 2); g.fill();
       g.fillStyle = 'rgba(255,255,255,0.28)';
       g.beginPath(); g.arc(24, 22, 13, 0, Math.PI * 2); g.fill();
       g.strokeStyle = 'rgba(0,0,0,0.18)'; g.lineWidth = 4;
       g.beginPath(); g.arc(32, 32, 28, 0.2, Math.PI * 0.9); g.stroke();
-    });
+    }));
     bolas.set(cor, c);
   }
   return c;
 }
+// Faísca: risco de pontas redondas, esticado e girado na hora de desenhar.
+function risco(cor) {
+  let c = riscos.get(cor);
+  if (!c) {
+    c = guardar(preRenderizar(RISCO_W, RISCO_H, (g) => {
+      g.strokeStyle = cor; g.lineCap = 'round'; g.lineWidth = RISCO_H - 2;
+      g.beginPath(); g.moveTo(RISCO_H / 2, RISCO_H / 2); g.lineTo(RISCO_W - RISCO_H / 2, RISCO_H / 2); g.stroke();
+    }));
+    riscos.set(cor, c);
+  }
+  return c;
+}
+// O atlas foi refeito (resolução nova): as figuras das partículas também precisam ser.
+export function limparFigurasParticulas() { bolas.clear(); riscos.clear(); }
 
 // Separa as cores da ficha em quentes (fogo) e acinzentadas (fumaça). Cache por lista.
 const separadas = new WeakMap();
@@ -54,6 +70,7 @@ export class Particulas {
     this.cor = new Array(limite).fill('#fff');
     this.cursor = 0;
     this.densidade = 1;   // fração das partículas de cada explosão (perfil de qualidade)
+    this.maximo = 0;      // raio máximo (m) de uma partícula na tela; 0 = sem limite (perfil de qualidade)
 
     this.na = limiteAneis;
     this.ax = new Float32Array(limiteAneis); this.ay = new Float32Array(limiteAneis);
@@ -118,31 +135,36 @@ export class Particulas {
     for (let i = 0; i < this.na; i++) if (this.avida[i] > 0) this.avida[i] -= dt * 3;
   }
 
-  // Desenha em coordenadas de mundo.
+  // Desenha em coordenadas de mundo. Tudo sai do atlas, sem traços nem caminhos: a placa
+  // de vídeo junta as partículas num lote só.
   desenhar(ctx) {
-    let corTraco = null;
-    ctx.lineCap = 'round';
+    const max = this.maximo || Infinity, base = ctx.getTransform();
+    const ma = base.a, mb = base.b, mc = base.c, md = base.d, me = base.e, mf = base.f;
+    let girado = false;
     for (let i = 0; i < this.n; i++) {
       if (this.vida[i] <= 0) continue;
-      const k = this.vida[i] / this.vidaMax[i], t = this.tipo[i];
-      let s;
+      const k = this.vida[i] / this.vidaMax[i], t = this.tipo[i], x = this.x[i], y = this.y[i];
       if (t === FAISCA) {
+        // risco da posição atual até um pouco atrás, na direção do movimento
+        const dx = -this.vx[i] * 0.035, dy = -this.vy[i] * 0.035, L = Math.hypot(dx, dy) || 1e-4, e = this.tam[i];
+        const c = dx / L, s = dy / L, f = risco(this.cor[i]);
         ctx.globalAlpha = Math.min(1, k * 1.5);
-        if (corTraco !== this.cor[i]) ctx.strokeStyle = corTraco = this.cor[i];
-        ctx.lineWidth = this.tam[i];
-        ctx.beginPath();
-        ctx.moveTo(this.x[i], this.y[i]);
-        ctx.lineTo(this.x[i] - this.vx[i] * 0.035, this.y[i] - this.vy[i] * 0.035);
-        ctx.stroke();
+        ctx.setTransform(ma * c + mc * s, mb * c + md * s, mc * c - ma * s, md * c - mb * s, ma * x + mc * y + me, mb * x + md * y + mf);
+        girado = true;
+        ctx.drawImage(f.canvas, f.x, f.y, f.w, f.h, -e / 2, -e / 2, L + e, e);
         continue;
       }
+      if (girado) { ctx.setTransform(ma, mb, mc, md, me, mf); girado = false; }
+      let s;
       if (t === FUMACA) { s = this.tam[i] * (0.5 + 1.1 * (1 - k)); ctx.globalAlpha = Math.min(1, k * 1.4) * 0.75; }
       else if (t === CLARAO) { s = this.tam[i] * (1.25 - 0.35 * k); ctx.globalAlpha = k * 0.9; }
       else if (t === FOGO) { s = this.tam[i] * (0.35 + 0.75 * k); ctx.globalAlpha = Math.min(1, k * 2); }
       else { s = this.tam[i] * (0.4 + 0.6 * k); ctx.globalAlpha = k; }
-      ctx.drawImage(bola(this.cor[i]), this.x[i] - s, this.y[i] - s, s * 2, s * 2);
+      if (s > max) s = max;
+      const f = bola(this.cor[i]);
+      ctx.drawImage(f.canvas, f.x, f.y, f.w, f.h, x - s, y - s, s * 2, s * 2);
     }
-    ctx.lineCap = 'butt';
+    if (girado) ctx.setTransform(ma, mb, mc, md, me, mf);
     ctx.globalAlpha = 1;
     for (let i = 0; i < this.na; i++) {
       const v = this.avida[i];
@@ -162,6 +184,10 @@ export class Particulas {
   // Cria (e manda para a GPU, desenhando em ctx) as bolinhas destas cores e das
   // cores fixas da explosão, para não criá-las no meio da ação (ver preaquecer.js).
   preparar(ctx, cores) {
-    for (const c of ['#fff6c8', '#ffd23f', '#fff3b0', '#6d645d', '#544c47', ...cores]) ctx.drawImage(bola(c), 0, 0, 1, 1);
+    for (const c of ['#fff6c8', '#ffd23f', '#fff3b0', '#6d645d', '#544c47', ...cores]) {
+      const f = bola(c), r = risco(c);
+      ctx.drawImage(f.canvas, f.x, f.y, f.w, f.h, 0, 0, 1, 1);
+      ctx.drawImage(r.canvas, r.x, r.y, r.w, r.h, 0, 0, 1, 1);
+    }
   }
 }

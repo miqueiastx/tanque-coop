@@ -5,7 +5,7 @@
 // periscópio e lâmpada de alerta, e cano com recuo e clarão. Peças pré-renderizadas por ficha (cache); por
 // quadro só giram/movem. Medidas em ficha.corpo, cores em ficha.aparencia.
 // ============================================================================
-import { peca, desenharPeca, sombreado, sombraContato, retArred, poligono, circulo, rebite, espinho, desgaste, contorno, configVisual } from './arte-veiculo.js';
+import { guardarPecas, peca, desenharPeca, sombreado, sombraContato, retArred, poligono, circulo, rebite, espinho, desgaste, contorno, configVisual } from './arte-veiculo.js';
 
 const artes = new Map();
 export function arteTorre(ficha) {
@@ -162,3 +162,5 @@ class ArteTorre {
     }
   }
 }
+
+guardarPecas(ArteTorre);

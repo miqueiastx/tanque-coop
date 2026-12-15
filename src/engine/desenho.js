@@ -222,10 +222,11 @@ export function estrela(ctx, estilo, cx, cy, r, cheia, cor) {
 
 // ------------------------------------------------------------------ pré-render
 // Desenha uma vez num canvas fora da tela e devolve o canvas (para drawImage).
-export function preRenderizar(largura, altura, desenhar) {
+// opaco = true: a figura não tem transparência (a placa de vídeo copia sem misturar).
+export function preRenderizar(largura, altura, desenhar, opaco) {
   const c = document.createElement('canvas');
   c.width = Math.max(1, Math.ceil(largura));
   c.height = Math.max(1, Math.ceil(altura));
-  desenhar(c.getContext('2d'), c.width, c.height);
+  desenhar(c.getContext('2d', { alpha: !opaco }), c.width, c.height);
   return c;
 }

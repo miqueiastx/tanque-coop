@@ -6,7 +6,7 @@
 // por quadro só giram/movem — e as pás e o olho são uns poucos traços.
 // Cores e tamanhos vêm do bloco "aparencia" da ficha.
 // ============================================================================
-import { peca, desenharPeca, sombreado, retArred, circulo, contorno } from './arte-veiculo.js';
+import { guardarPecas, peca, desenharPeca, sombreado, retArred, circulo, contorno } from './arte-veiculo.js';
 
 const ESP = 0.06;   // espessura do contorno (metros, já no tamanho final)
 
@@ -808,3 +808,8 @@ export class ArteJato extends ArteHelicoptero {
 export function arteAviao(def, chave) {
   return def.aeronave === 'bombardeiro' ? new ArteBombardeiro(def, chave) : new ArteJato(def, chave);
 }
+
+guardarPecas(ArteDrone);
+guardarPecas(ArteHelicoptero);
+guardarPecas(ArteBombardeiro);
+guardarPecas(ArteJato);
