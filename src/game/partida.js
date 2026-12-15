@@ -187,7 +187,7 @@ export class Partida {
       const pose = ap.pose, pa = this.f.historia.reproducao.apresentacao;
       const ang = grausParaRad(c.ficha.apresentacao && c.ficha.apresentacao.anguloPose !== undefined ? c.ficha.apresentacao.anguloPose : pa.pose.angulo);
       c.anguloAlvo = c.anguloInicialPose + (ang - c.anguloInicialPose) * pose;
-      const esc = (c.ficha.visual && c.ficha.visual.escape) || { x: 0, y: 2 * c.hh };
+      const esc = c.arte.escape || { x: 0, y: 2 * c.hh };
       if (pose > 0.05 && esc && Math.random() < pose * pa.pose.fumaca * dt * 60) {
         this.particulas.emitir(c.x + esc.x * c.direcao, c.y + esc.y, aleatorioEntre(-1, 1), aleatorioEntre(3, 6),
           1.2 + Math.random(), 0.35 + Math.random() * 0.4, '#8a8488', -0.5, FUMACA);
@@ -765,7 +765,9 @@ export class Partida {
       if (!v.vivo || !v.anim || !v.chassi) continue;   // (torres também estão na lista)
       const arte = v.arte, an = v.anim, fe = arte.vis.fumacaEscape;
       if (fe && arte.vis.detalhes.escapamento !== false) {
-        an.fumaca -= dt * (1 + Math.min(2, Math.abs(v.vx) * 0.4));
+        // fúria (estágio > 0, chefes por imagem): mais fumaça
+        const maisFumaca = v.estagio > 0 && arte.vis.furia ? arte.vis.furia.fumaca : 1;
+        an.fumaca -= dt * (1 + Math.min(2, Math.abs(v.vx) * 0.4)) * maisFumaca;
         if (an.fumaca <= 0) {
           an.fumaca = fe.intervalo;
           arte.pontoNoMundo(v, arte.escape, tmp);
@@ -1196,6 +1198,7 @@ export class Partida {
   desenharAura(ctx, c) {
     const def = c.defEstagio;
     if (!def || !def.brilho) return;
+    if (c.arte.vis.furia) return;   // chefe por imagem: a aura acompanha a silhueta (arte-imagem.js)
     ctx.globalAlpha = 0.18 + 0.12 * Math.sin(this.tempo * 6);
     ctx.fillStyle = def.brilho;
     ctx.beginPath();

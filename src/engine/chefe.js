@@ -41,7 +41,18 @@ export class Chefe extends Veiculo {
     this.contagemAtaques = { rajada: 0, bomba_gigante: 0, invocar: 0 };
   }
 
-  get temMorteiro() { return !!(this.ficha.visual && this.ficha.visual.morteiro); }
+  get temMorteiro() {
+    const v = this.ficha.visual;
+    return !!(v && (v.imagem ? v.imagem.morteiro : v.morteiro));
+  }
+
+  // Chefe desenhado por imagem (visual.imagem): os tiros saem da boca do canhão da vez
+  // (eles se alternam entre os canhões que atiram), no lugar certo do desenho.
+  pontaCano(saida) {
+    const a = this.arte;
+    if (!a.bocaCanhao) return super.pontaCano(saida);
+    return a.pontoNoMundo(this, a.bocaCanhao(this, this._loc || (this._loc = { x: 0, y: 0 })), saida);
+  }
 
   // Boca do morteiro (visual.morteiro) no mundo.
   bocaMorteiro(saida) {
@@ -203,6 +214,7 @@ export class Chefe extends Veiculo {
           const x = this.x + Math.sign(alvo.x - this.x || -1) * (this.hw + (def.distancia || 3) + at.feitos * (def.espacamento || 0));
           const v = acoes.invocar(def.inimigo, x, this);
           if (v) this.invocados.push(v);
+          if (this.arte.marcarInvocar) this.arte.marcarInvocar(this);   // torrinhas saem dos nichos
           acoes.som(def.som, x);
         }
         at.feitos++;
@@ -217,7 +229,11 @@ export class Chefe extends Veiculo {
   lancarBomba(def, alvo, acoes, k, quantas) {
     const arma = this.armaDe(def.arma, def.escalaRaio);
     const g = acoes.gravidade * arma.gravidadeMult;
-    if (this.temMorteiro) { this.bocaMorteiro(tmp); this.anim.morteiro = 1; } else this.pontaCano(tmp);
+    if (this.temMorteiro) {
+      this.bocaMorteiro(tmp);
+      this.anim.morteiro = 1;
+      if (this.arte.marcarMorteiro) this.arte.marcarMorteiro(this);
+    } else this.pontaCano(tmp);
     const x0 = tmp.x, y0 = tmp.y;
     // Alvo: onde o tanque estará (previsão) + espalhamento entre bombas.
     const esp = (k - (quantas - 1) / 2) * (def.espalhamento || 0);

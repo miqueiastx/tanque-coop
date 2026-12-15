@@ -71,6 +71,22 @@ por um trecho de paredão da própria imagem ("carimbos" no script), para o arco
 grande do meio ser o único. Se trocar uma imagem, confira essas posições
 (em px da imagem original) na receita `CENARIOS` do script.
 
+## Chefões
+`python ferramentas/processar_cenario.py chefes` (script: `ferramentas/processar_chefes.py`)
+lê `imagens/chefes/<id>.jpeg` (perfil virado para a ESQUERDA, fundo magenta #FF00FF) e:
+
+- recorta o magenta com limpeza de franja: "quanto de magenta" = min(R, B) − G; borda
+  semitransparente com a cor descontaminada. Branco, gelo e azul claro (G alto) nunca
+  somem — o gelo do Mamute fica inteiro;
+- separa as PARTES descritas em `data/chefes/partes/<id>.js` (canos, morteiro, nichos,
+  rodas, faixa da esteira, metade de cima/de baixo do casco) num atlas
+  `assets/chefes/<id>.webp` e escreve `data/chefes/imagens.js` (GERADO);
+- provas em `capturas/processamento/chefes/`: recorte sobre fundo escuro e claro, partes
+  marcadas e o atlas.
+
+Para trocar um chefe: mesma imagem/nome, ajuste os pontos da ficha de partes, rode o
+script. Detalhes em `docs/COMO-PERSONALIZAR.md` ("Chefe desenhado por IMAGEM").
+
 ## Garagem
 `python ferramentas/processar_cenario.py garagem` converte `imagens/garagem/hangar.jpg`
 em `assets/garagem/hangar.webp` (mesmo tamanho, sem recorte nem emenda) e gera

@@ -17,6 +17,7 @@
 // ficha (estilo, cores, detalhes, piloto) + medidas físicas (chassi, rodas,
 // torre, canhão). O motor não conhece nenhum veículo específico.
 // ============================================================================
+import { criarArteImagem } from './arte-imagem.js';
 import { preRenderizar } from './desenho.js';
 
 // ----------------------------------------------------------------- configuração
@@ -353,7 +354,11 @@ function caixaDasFormas(formas, cx) {
 // ============================================================================
 export function arteDe(ficha, equipe) {
   let a = artes.get(ficha);
-  if (!a) { a = new ArteVeiculo(ficha, equipe === EQUIPE_JOGADOR ? 'amigavel' : 'brutal'); artes.set(ficha, a); }
+  if (!a) {
+    // visual.imagem (chefes): desenho a partir da imagem recortada em partes (arte-imagem.js)
+    a = ficha.visual && ficha.visual.imagem ? criarArteImagem(ficha) : new ArteVeiculo(ficha, equipe === EQUIPE_JOGADOR ? 'amigavel' : 'brutal');
+    artes.set(ficha, a);
+  }
   return a;
 }
 

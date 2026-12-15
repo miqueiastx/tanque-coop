@@ -4,8 +4,9 @@ Processa as imagens de cenário (geradas pelo usuário) em arquivos prontos
 para o jogo. Reprodutível: rode de novo sempre que trocar uma imagem.
 
     python ferramentas/processar_cenario.py            (todos os cenários)
-    python ferramentas/processar_cenario.py canion     (só um: campos, canion, neve, garagem ou historia)
+    python ferramentas/processar_cenario.py canion     (só um: campos, canion, neve, garagem, historia ou chefes)
     python ferramentas/processar_cenario.py historia   (quadros, retratos e falas: ver processar_historia.py)
+    python ferramentas/processar_cenario.py chefes     (imagens dos chefões em partes: ver processar_chefes.py)
 
 Cada cenário tem uma pasta em imagens/cenarios/<id>/ e gera assets/cenarios/<id>/
 e data/cenarios/<id>.js. Campos tem um caminho próprio (duas imagens do meio,
@@ -750,9 +751,14 @@ def processar_garagem():
 
 
 def main():
-    pedidos = [a for a in sys.argv[1:] if not a.startswith('--')] or ['campos'] + list(CENARIOS) + ['garagem', 'historia']
+    pedidos = [a for a in sys.argv[1:] if not a.startswith('--')] or ['campos'] + list(CENARIOS) + ['garagem', 'historia', 'chefes']
     for ident in pedidos:
-        if ident == 'historia':
+        if ident == 'chefes':
+            # Chefões a partir das imagens (ferramentas/processar_chefes.py)
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            from processar_chefes import processar_chefes
+            processar_chefes()
+        elif ident == 'historia':
             # Quadros, retratos e falas da história (ferramentas/processar_historia.py)
             sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
             from processar_historia import processar_historia
@@ -764,7 +770,7 @@ def main():
         elif ident in CENARIOS:
             processar_padrao(ident, CENARIOS[ident])
         else:
-            sys.exit('Cenário desconhecido: %s (use campos, %s, garagem ou historia)' % (ident, ', '.join(CENARIOS)))
+            sys.exit('Cenário desconhecido: %s (use campos, %s, garagem, historia ou chefes)' % (ident, ', '.join(CENARIOS)))
 
 
 if __name__ == '__main__':

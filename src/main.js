@@ -1,4 +1,5 @@
 // Ponto de entrada: confere as fichas, cria tela, entrada e partida, e liga o laço.
+import { arteDe } from './engine/arte-veiculo.js';
 import * as fichas from '../data/index.js';
 import { criarTela } from './engine/tela.js';
 import { criarEntrada } from './engine/entrada.js';
@@ -24,6 +25,9 @@ try {
 for (const id in fichas.cenarios) preCarregarCenario(fichas.cenarios[id]);
 // Retratos da história (pequenos): usados nas cenas e na apresentação dos chefões.
 for (const id in fichas.historia.arquivos.retratos) imagem(fichas.historia.arquivos.retratos[id].arquivo);
+// Chefões desenhados por imagem: o atlas baixa já e é pré-renderizado (fúria, aura) ao chegar,
+// bem antes da luta.
+for (const id in fichas.chefes) if (fichas.chefes[id].visual && fichas.chefes[id].visual.imagem) arteDe(fichas.chefes[id]).preparar();
 
 const canvas = document.getElementById('jogo');
 const tela = criarTela(canvas, fichas.ajustes);

@@ -349,7 +349,7 @@ function validarChefes(f, exigir, faltando) {
   };
   for (const [id, c] of Object.entries(f.chefes || {})) {
     const onde = `chefe "${id}" (data/chefes)`;
-    faltando(c, CAMPOS_VEICULO, onde);
+    faltando(c, CAMPOS_VEICULO.filter((k) => k !== 'aparencia' || !(c.visual && c.visual.imagem)), onde);   // por imagem: sem "aparencia"
     faltando(c, CAMPOS_CHEFE, onde);
     if (c.canhao) arma(c.canhao.arma, onde);
     if (c.desvirar) faltando(c.desvirar, CAMPOS_DESVIRAR, `${onde} (bloco desvirar)`);
@@ -457,6 +457,12 @@ function validarVisuais(f, exigir) {
   const conferir = (ficha, onde) => {
     const v = ficha.visual;
     if (!v) return;
+    if (v.imagem) {
+      // chefe por imagem: data/chefes/imagens.js (gerado pelo script)
+      const im = v.imagem;
+      exigir(im.arquivo && im.escala > 0 && im.cima && im.cima.atlas, `${onde}: visual.imagem incompleto (rode python ferramentas/processar_cenario.py chefes)`);
+      return;
+    }
     if (v.estilo !== undefined) exigir(ids.includes(v.estilo), `${onde}: visual.estilo "${v.estilo}" não existe em data/visuais.js (use ${ids.map((i) => `'${i}'`).join(' ou ')})`);
     const rg = v.rodagem;
     if (rg) exigir(Number.isInteger(rg.rodas) && rg.rodas >= 1 && rg.raioRoda > 0 && typeof rg.abertura === 'number' &&

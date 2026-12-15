@@ -1,0 +1,372 @@
+# -*- coding: utf-8 -*-
+"""
+CHEFÕES: recorta as imagens dos chefes (fundo MAGENTA #FF00FF) e separa as
+partes que o jogo anima. Reprodutível: trocou a imagem? Ajuste os pontos da
+ficha de partes e rode de novo, sem mexer em código.
+
+    python ferramentas/processar_cenario.py chefes      (ou: python ferramentas/processar_chefes.py)
+
+Entradas (as imagens NÃO vão para o git; veja imagens/LEIAME.md):
+  imagens/chefes/<id>.jpeg|.jpg|.png     chefe de perfil, virado para a ESQUERDA, fundo magenta
+  data/chefes/partes/<id>.js             onde ficam as partes (pixels da imagem original)
+
+Saídas (vão para o git):
+  assets/chefes/<id>.webp                atlas: casco (em cima e embaixo), canhões, morteiro,
+                                         nichos, rodas e faixas da esteira
+  data/chefes/imagens.js                 GERADO: onde cada parte está no atlas e os pontos
+  capturas/processamento/chefes/         provas (fora do git): recorte sobre fundo escuro e
+                                         claro, partes marcadas, atlas
+
+Recorte do magenta: "quanto de magenta" = min(R, B) - G. Até FUNDO_MIN é opaco, a partir
+de FUNDO_MAX é fundo; no meio, a borda fica semitransparente e a cor é "descontaminada"
+(tira a parte magenta da mistura). Branco, gelo e azul claro têm G alto: nunca somem.
+Só usa Pillow e a biblioteca padrão.
+"""
+import os
+import re
+import sys
+import json
+from PIL import Image, ImageDraw, ImageFilter
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+EXTENSOES = ('.jpeg', '.jpg', '.png')
+FUNDO_MIN = 40       # magenta <= isto: 100% opaco
+FUNDO_MAX = 200      # magenta >= isto: fundo (transparente)
+SOBRA_BAIXO = 8      # px da parte de cima repetidos na de baixo (o casco balança sem abrir fresta)
+QUALIDADE = 90       # WebP do atlas
+DILATAR = 3          # px: o recorte das peças cresce isto (leva junto o contorno antisserrilhado)
+MARGEM_ATLAS = 3     # px entre as peças no atlas
+LARGURA_ATLAS = 2048
+
+
+# ------------------------------------------------------------------ ficha de partes
+def ler_ficha(caminho):
+    """Lê data/chefes/partes/<id>.js (objeto literal simples) como dicionário."""
+    txt = open(caminho, encoding='utf-8').read()
+    txt = re.sub(r'//[^\n]*', '', txt)                 # comentários (não usamos // em textos)
+    txt = txt[txt.index('{'):txt.rindex('}') + 1]
+    txt = re.sub(r"'([^']*)'", lambda m: json.dumps(m.group(1)), txt)
+    txt = re.sub(r'([{,]\s*)([A-Za-z_][A-Za-z0-9_]*)\s*:', r'\1"\2":', txt)
+    txt = re.sub(r',(\s*[}\]])', r'\1', txt)
+    return json.loads(txt)
+
+
+def achar_imagem(nome):
+    for ext in EXTENSOES:
+        c = os.path.join(RAIZ, 'imagens', 'chefes', nome + ext)
+        if os.path.exists(c):
+            return c
+    sys.exit('Imagem do chefe não encontrada: imagens/chefes/%s.jpeg' % nome)
+
+
+# ------------------------------------------------------------------ recorte
+def recortar_magenta(img):
+    img = img.convert('RGB')
+    saida = []
+    faixa = float(FUNDO_MAX - FUNDO_MIN)
+    for (r, g, b) in img.getdata():
+        k = min(r, b) - g
+        if k <= FUNDO_MIN:
+            saida.append((r, g, b, 255))
+            continue
+        if k >= FUNDO_MAX:
+            saida.append((0, 0, 0, 0))
+            continue
+        a = (FUNDO_MAX - k) / faixa
+        # descontamina: cor = (pixel - (1 - a) * magenta) / a
+        r2 = (r - (1 - a) * 255) / a
+        g2 = g / a
+        b2 = (b - (1 - a) * 255) / a
+        sobra = min(r2, b2) - g2          # ainda puxando para o magenta? tira o excesso
+        if sobra > 0:
+            r2 -= sobra
+            b2 -= sobra
+        saida.append((max(0, min(255, int(r2))), max(0, min(255, int(g2))), max(0, min(255, int(b2))), int(a * 255)))
+    o = Image.new('RGBA', img.size)
+    o.putdata(saida)
+    return o
+
+
+def mascara(tamanho, poligonos, dilatar=0):
+    m = Image.new('L', tamanho, 0)
+    d = ImageDraw.Draw(m)
+    for p in poligonos:
+        if p:
+            d.polygon([(p[i], p[i + 1]) for i in range(0, len(p), 2)], fill=255)
+    if dilatar:
+        m = m.filter(ImageFilter.MaxFilter(dilatar * 2 + 1))
+    return m
+
+
+def caixa_poligono(p):
+    xs, ys = p[0::2], p[1::2]
+    return [int(min(xs)), int(min(ys)), int(max(xs)) + 1, int(max(ys)) + 1]
+
+
+def recortar_peca(fonte, poligonos):
+    """Pedaço de "fonte" dentro dos polígonos, cortado na caixa deles. Devolve (img, [x0, y0])."""
+    m = mascara(fonte.size, poligonos, DILATAR)
+    cx = [caixa_poligono(p) for p in poligonos if p]
+    x0, y0 = min(c[0] for c in cx) - DILATAR, min(c[1] for c in cx) - DILATAR
+    x1, y1 = max(c[2] for c in cx) + DILATAR, max(c[3] for c in cx) + DILATAR
+    peca = Image.new('RGBA', fonte.size, (0, 0, 0, 0))
+    peca.paste(fonte, (0, 0), m)
+    # mantém a transparência original (a máscara só corta)
+    a = Image.composite(fonte.getchannel('A'), Image.new('L', fonte.size, 0), m)
+    peca.putalpha(a)
+    return peca.crop((x0, y0, x1, y1)), [x0, y0]
+
+
+def roda(fonte, r):
+    """Roda circular de raio r em (x, y); espelhar: metade de baixo espelhada em cima."""
+    x, y, raio = r['x'], r['y'], r['r']
+    caixa = (x - raio, y - raio, x + raio + 1, y + raio + 1)
+    peca = fonte.crop(caixa)
+    if r.get('espelhar'):
+        baixo = peca.crop((0, raio, peca.width, peca.height))
+        cima = baixo.transpose(Image.FLIP_TOP_BOTTOM)
+        peca.paste(cima, (0, raio + 1 - cima.height))
+        peca.paste(baixo, (0, raio))
+    m = Image.new('L', peca.size, 0)
+    ImageDraw.Draw(m).ellipse((0, 0, peca.width - 1, peca.height - 1), fill=255)
+    a = Image.composite(peca.getchannel('A'), Image.new('L', peca.size, 0), m)
+    peca.putalpha(a)
+    return peca, [x - raio, y - raio]
+
+
+def medir_passo(faixa):
+    """Distância entre os elos da esteira: autocorrelação do brilho ao longo da faixa."""
+    cinza = faixa.convert('L')
+    w, h = cinza.size
+    px = cinza.load()
+    col = [sum(px[x, y] for y in range(h)) / float(h) for x in range(w)]
+    media = sum(col) / len(col)
+    col = [c - media for c in col]
+    melhor, passo = -1e18, 30
+    descendo = True
+    anterior = None
+    for L in range(10, min(90, w // 3)):
+        c = sum(col[i] * col[i + L] for i in range(w - L)) / (w - L)
+        if anterior is not None and descendo and c > anterior:
+            descendo = False           # passou do primeiro vale: o próximo pico é o passo
+        if not descendo and c > melhor:
+            melhor, passo = c, L
+        anterior = c
+    return passo
+
+
+# ------------------------------------------------------------------ atlas
+def montar_atlas(pecas):
+    """pecas: lista de (nome, img). Prateleiras simples. Devolve (atlas, {nome: [x, y, w, h]})."""
+    ordem = sorted(pecas, key=lambda p: -p[1].height)
+    x = y = alt = 0
+    lugares = {}
+    largura = min(LARGURA_ATLAS, max(p[1].width for p in pecas) + MARGEM_ATLAS * 2)
+    largura = max(largura, 256)
+    for nome, img in ordem:
+        if x + img.width + MARGEM_ATLAS > largura:
+            x, y, alt = 0, y + alt + MARGEM_ATLAS, 0
+        lugares[nome] = [x + MARGEM_ATLAS, y + MARGEM_ATLAS, img.width, img.height]
+        x += img.width + MARGEM_ATLAS
+        alt = max(alt, img.height + MARGEM_ATLAS)
+    atlas = Image.new('RGBA', (largura, y + alt + MARGEM_ATLAS * 2), (0, 0, 0, 0))
+    for nome, img in pecas:
+        l = lugares[nome]
+        atlas.paste(img, (l[0], l[1]))
+    return atlas, lugares
+
+
+# ------------------------------------------------------------------ um chefe
+def processar_chefe(id_):
+    f = ler_ficha(os.path.join(RAIZ, 'data', 'chefes', 'partes', id_ + '.js'))
+    origem = achar_imagem(f['imagem'])
+    bruta = Image.open(origem)
+    recorte = recortar_magenta(bruta)
+    W, H = recorte.size
+    pecas = []
+    dados = {}
+
+    # casco: o recorte sem o que sai (canhões, morteiro, nichos)
+    casco = recorte.copy()
+    tirar = [c['remover'] for c in f.get('canhoes', [])]
+    if f.get('morteiro'):
+        tirar.append(f['morteiro']['remover'])
+    m = mascara(casco.size, tirar, DILATAR)
+    vazio = Image.new('RGBA', casco.size, (0, 0, 0, 0))
+    casco = Image.composite(vazio, casco, m)
+    for n in f.get('nichos', []):
+        cor = tuple(n.get('preencher', [40, 36, 32])) + (255,)
+        mn = mascara(casco.size, [n['remover']])
+        mn = Image.composite(mn, Image.new('L', casco.size, 0), casco.getchannel('A').point(lambda a: 255 if a > 0 else 0))
+        casco = Image.composite(Image.new('RGBA', casco.size, cor), casco, mn)
+
+    caixa = recorte.getbbox()
+    corte = f.get('corte')
+    if corte:
+        cima = casco.crop((caixa[0], caixa[1], caixa[2], corte))
+        baixo = casco.crop((caixa[0], corte - SOBRA_BAIXO, caixa[2], caixa[3]))
+        pecas += [('cima', cima), ('baixo', baixo)]
+        dados['cima'] = {'em': [caixa[0], caixa[1]]}
+        dados['baixo'] = {'em': [caixa[0], corte - SOBRA_BAIXO]}
+    else:
+        pecas.append(('cima', casco.crop(caixa)))
+        dados['cima'] = {'em': [caixa[0], caixa[1]]}
+
+    dados['canhoes'] = []
+    for i, c in enumerate(f.get('canhoes', [])):
+        img, em = recortar_peca(recorte, [c['remover'], c.get('estender')])
+        pecas.append(('canhao%d' % i, img))
+        dados['canhoes'].append({'em': em, 'pivo': c['pivo'], 'boca': c['boca'], 'atira': bool(c.get('atira')), 'estender': c.get('estender') or []})
+    if f.get('morteiro'):
+        mo = f['morteiro']
+        img, em = recortar_peca(recorte, [mo['remover']])
+        pecas.append(('morteiro', img))
+        dados['morteiro'] = {'em': em, 'pivo': mo['pivo'], 'boca': mo['boca']}
+    dados['nichos'] = []
+    for i, n in enumerate(f.get('nichos', [])):
+        img, em = recortar_peca(recorte, [n['remover']])
+        pecas.append(('nicho%d' % i, img))
+        dados['nichos'].append({'em': em, 'direcao': n.get('direcao', [1, 0]), 'sair': n.get('sair', 12)})
+    dados['rodas'] = []
+    for i, r in enumerate(f.get('rodas', [])):
+        img, em = roda(recorte, r)
+        pecas.append(('roda%d' % i, img))
+        dados['rodas'].append({'em': em, 'x': r['x'], 'y': r['y'], 'r': r['r']})
+    dados['esteiras'] = []
+    for i, e in enumerate(f.get('esteiras', [])):
+        x0, y0, x1, y1 = e['recorte']
+        img = recorte.crop((x0, y0, x1, y1))
+        passo = e.get('passo') or medir_passo(img)
+        pecas.append(('esteira%d' % i, img))
+        dados['esteiras'].append({'em': [x0, y0], 'passo': passo})
+
+    atlas, lugares = montar_atlas(pecas)
+    destino = os.path.join(RAIZ, 'assets', 'chefes', id_ + '.webp')
+    os.makedirs(os.path.dirname(destino), exist_ok=True)
+    atlas.save(destino, 'WEBP', quality=QUALIDADE, method=6)
+
+    def no_atlas(nome):
+        return lugares[nome]
+    dados['cima']['atlas'] = no_atlas('cima')
+    if corte:
+        dados['baixo']['atlas'] = no_atlas('baixo')
+    for i, c in enumerate(dados['canhoes']):
+        c['atlas'] = no_atlas('canhao%d' % i)
+    if 'morteiro' in dados:
+        dados['morteiro']['atlas'] = no_atlas('morteiro')
+    for i, n in enumerate(dados['nichos']):
+        n['atlas'] = no_atlas('nicho%d' % i)
+    for i, r in enumerate(dados['rodas']):
+        r['atlas'] = no_atlas('roda%d' % i)
+    for i, e in enumerate(dados['esteiras']):
+        e['atlas'] = no_atlas('esteira%d' % i)
+
+    final = {
+        'arquivo': 'assets/chefes/%s.webp' % id_,
+        'escala': round(f['metros'] / float(f['largura'][1] - f['largura'][0]), 6),
+        'origemX': (f['largura'][0] + f['largura'][1]) / 2.0,
+        'chao': f['chao'],
+        'corte': corte or 0,
+    }
+    final.update(dados)
+    for k in ('olhos', 'corOlhos', 'palpebra', 'corPalpebra', 'luzes', 'escapamento', 'motor'):
+        if k in f:
+            final[k] = f[k]
+
+    provas(id_, recorte, casco, atlas, f, dados)
+    print('  chefe   %-10s %dx%d -> atlas %dx%d  %6.1f KB  (%d peças; esteira: passo %s px)' % (
+        id_, W, H, atlas.width, atlas.height, os.path.getsize(destino) / 1024.0, len(pecas),
+        ', '.join(str(e['passo']) for e in dados['esteiras']) or '-'))
+    return final
+
+
+def provas(id_, recorte, casco, atlas, f, dados):
+    pasta = os.path.join(RAIZ, 'capturas', 'processamento', 'chefes')
+    os.makedirs(pasta, exist_ok=True)
+    for nome, cor in (('escuro', (28, 30, 40)), ('claro', (236, 240, 222))):
+        fundo = Image.new('RGBA', recorte.size, cor + (255,))
+        fundo.alpha_composite(recorte)
+        fundo.convert('RGB').save(os.path.join(pasta, '%s-recorte-%s.png' % (id_, nome)))
+    # partes marcadas por cima do casco (o que sai fica vazio)
+    p = Image.new('RGBA', recorte.size, (28, 30, 40, 255))
+    p.alpha_composite(casco)
+    d = ImageDraw.Draw(p)
+    for c in f.get('canhoes', []):
+        d.polygon([tuple(c['remover'][i:i + 2]) for i in range(0, len(c['remover']), 2)], outline=(0, 255, 0))
+        if c.get('estender'):
+            d.polygon([tuple(c['estender'][i:i + 2]) for i in range(0, len(c['estender']), 2)], outline=(0, 160, 255))
+        for k, cor in (('pivo', (255, 255, 0)), ('boca', (255, 80, 80))):
+            x, y = c[k]
+            d.ellipse((x - 5, y - 5, x + 5, y + 5), outline=cor, width=2)
+    if f.get('morteiro'):
+        mo = f['morteiro']
+        d.polygon([tuple(mo['remover'][i:i + 2]) for i in range(0, len(mo['remover']), 2)], outline=(0, 255, 0))
+        for k, cor in (('pivo', (255, 255, 0)), ('boca', (255, 80, 80))):
+            x, y = mo[k]
+            d.ellipse((x - 5, y - 5, x + 5, y + 5), outline=cor, width=2)
+    for n in f.get('nichos', []):
+        d.polygon([tuple(n['remover'][i:i + 2]) for i in range(0, len(n['remover']), 2)], outline=(255, 160, 0))
+    for r in f.get('rodas', []):
+        d.ellipse((r['x'] - r['r'], r['y'] - r['r'], r['x'] + r['r'], r['y'] + r['r']), outline=(0, 255, 255), width=2)
+    for e in f.get('esteiras', []):
+        d.rectangle(e['recorte'], outline=(255, 0, 255), width=2)
+    for o in f.get('olhos', []):
+        d.ellipse((o['x'] - o['r'], o['y'] - o['r'], o['x'] + o['r'], o['y'] + o['r']), outline=(255, 255, 255), width=2)
+    for l in f.get('luzes', []):
+        d.ellipse((l['x'] - l['r'], l['y'] - l['r'], l['x'] + l['r'], l['y'] + l['r']), outline=(255, 255, 0), width=2)
+    for k in ('escapamento', 'motor'):
+        if k in f:
+            x, y = f[k]
+            d.rectangle((x - 6, y - 6, x + 6, y + 6), outline=(255, 255, 255), width=2)
+    if f.get('corte'):
+        d.line((0, f['corte'], recorte.width, f['corte']), fill=(255, 0, 0), width=1)
+    d.line((0, f['chao'], recorte.width, f['chao']), fill=(0, 255, 0), width=1)
+    p.convert('RGB').save(os.path.join(pasta, '%s-partes.png' % id_))
+    a = Image.new('RGBA', atlas.size, (60, 60, 70, 255))
+    a.alpha_composite(atlas)
+    a.convert('RGB').save(os.path.join(pasta, '%s-atlas.png' % id_))
+
+
+# ------------------------------------------------------------------ manifesto
+def js(v, ind='  '):
+    if isinstance(v, dict):
+        if not v:
+            return '{}'
+        itens = ',\n'.join('%s  %s: %s' % (ind, k, js(x, ind + '  ')) for k, x in v.items())
+        return '{\n' + itens + '\n' + ind + '}'
+    if isinstance(v, list):
+        if all(not isinstance(x, (dict, list)) for x in v):
+            return '[' + ', '.join(js(x, ind) for x in v) + ']'
+        return '[\n' + ',\n'.join(ind + '  ' + js(x, ind + '  ') for x in v) + '\n' + ind + ']'
+    if isinstance(v, bool):
+        return 'true' if v else 'false'
+    if isinstance(v, str):
+        return "'%s'" % v
+    if isinstance(v, float) and v.is_integer():
+        return str(int(v))
+    return repr(v)
+
+
+def processar_chefes():
+    print('chefes:')
+    pasta = os.path.join(RAIZ, 'data', 'chefes', 'partes')
+    ids = sorted(os.path.splitext(n)[0] for n in os.listdir(pasta) if n.endswith('.js'))
+    tudo = {}
+    for id_ in ids:
+        tudo[id_] = processar_chefe(id_)
+    caminho = os.path.join(RAIZ, 'data', 'chefes', 'imagens.js')
+    with open(caminho, 'w', encoding='utf-8', newline='\n') as f:
+        f.write('// ============================================================================\n')
+        f.write('// GERADO por ferramentas/processar_chefes.py — NÃO edite à mão. Para mudar uma\n')
+        f.write('// parte, ajuste data/chefes/partes/<id>.js e rode:\n')
+        f.write('//   python ferramentas/processar_cenario.py chefes\n')
+        f.write('// Cada chefe: atlas (assets/chefes/<id>.webp), escala (metros por pixel), e cada\n')
+        f.write('// parte com o lugar no atlas [x, y, largura, altura] e onde ela estava na imagem\n')
+        f.write('// original ("em", pixels). Os pontos (pivo, boca, olhos...) são da imagem original.\n')
+        f.write('// ============================================================================\n')
+        f.write('export default %s;\n' % js(tudo, ''))
+    print('  -> data/chefes/imagens.js')
+
+
+if __name__ == '__main__':
+    processar_chefes()

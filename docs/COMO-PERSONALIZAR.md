@@ -691,7 +691,40 @@ estágio pode ter `cadencia` (>1 ataca mais seguido), `dano` e `velocidade` (mul
 sua própria lista de `ataques` (senão continua com a anterior). A barra de vida mostra uma marca em cada
 limite.
 
-### Desenho do chefe: peças extras (v0.8.0)
+### Chefe desenhado por IMAGEM (v0.8.1)
+
+Os três chefões são desenhados a partir das imagens em `imagens/chefes/` (perfil virado para a
+ESQUERDA, fundo magenta `#FF00FF`). O script recorta o fundo e separa as partes que o jogo anima:
+
+```
+python ferramentas/processar_cenario.py chefes
+```
+
+- **Onde ficam as partes**: `data/chefes/partes/<id>.js`, em PIXELS da imagem original (comentado):
+  `largura` (de onde a onde vai o casco, vira `metros`), `chao` (linha do chão), `corte` (linha que separa
+  a parte de cima, que balança, da de baixo, presa às rodas), `canhoes` (`remover` = polígono do cano que
+  gira, `estender` = pedaço escondido atrás do mantelete, `pivo`, `boca`, `atira`), `morteiro`, `nichos`
+  (torrinhas que saem ao invocar; o buraco é pintado com `preencher`), `rodas` (círculos que giram;
+  `espelhar` refaz a metade de cima escondida pelo para-lama), `esteiras` (faixa de baixo que corre; `passo`
+  0 = medido sozinho), `olhos`/`palpebra`, `luzes` (`piscar` por segundo), `escapamento` e `motor`.
+- **Saídas**: `assets/chefes/<id>.webp` (atlas com as partes) e `data/chefes/imagens.js` (GERADO). Provas em
+  `capturas/processamento/chefes/` (`<id>-partes.png` mostra cada polígono e ponto sobre o casco).
+- **Na ficha do chefe**: `visual: { imagem: imagens.<id>, animacao: {...}, fumacaEscape: {...} }`.
+  `animacao`: `balanco`/`balancoParado` (m), `frequencia`, `giroCanhao` (graus que o cano acompanha a mira —
+  pouco, para não mostrar o recorte), `coice`/`tempoCoice`, `coiceMorteiro`/`tempoMorteiro`, `clarao`
+  (s), `tamanhoClarao` (m), `piscarOlhos` ([mín, máx] s), `tempoNicho` e `furia { cor, tinta, aura, raioAura,
+  pulso, fumaca }` (estágio furioso: tinta vermelha, aura e fumaça multiplicada). A piscada de dano usa
+  `piscarDano` (como antes). Tudo pesado (tinta, aura) é pré-renderizado ao carregar.
+- **Física**: corpo, rodas, vida e ataques continuam os da ficha. Os tiros saem da `boca` do canhão
+  desenhado (alternando entre os que têm `atira: true`) e a bomba gigante da boca do morteiro. O círculo
+  de acerto `torre` foi ajustado à torre da imagem.
+- **Trocar a imagem de um chefe**: salve a nova com o mesmo nome em `imagens/chefes/`, confira/ajuste os
+  pontos em `data/chefes/partes/<id>.js` olhando a prova `<id>-partes.png`, rode o script e faça commit de
+  `assets/chefes/` e `data/chefes/imagens.js`. Nenhum código muda.
+
+### Desenho do chefe por código: peças extras (v0.8.0)
+
+Sem `visual.imagem`, um chefe é desenhado por código (como na v0.8.0) e o bloco `visual` aceita:
 
 Além de `formas`/`formasAtras` (desenho fixo no casco), o bloco `visual` de um chefe aceita:
 

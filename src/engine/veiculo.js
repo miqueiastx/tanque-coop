@@ -163,7 +163,7 @@ export class Veiculo {
   pronto() { return this.vivo && this.recarga <= 0; }
   registrarTiro() { this.recarga = this.arma.intervaloTiro; }
   // Só visual: recuo do cano e clarão na boca (chamado a cada tiro).
-  marcarTiro() { dispararAnimacao(this); }
+  marcarTiro() { const a = this.arte; if (a.marcarTiro) a.marcarTiro(this); dispararAnimacao(this); }
   // Desenho em partes deste veículo (src/engine/arte-veiculo.js), criado na primeira vez.
   get arte() { return arteDe(this.ficha, this.equipe); }
 

@@ -61,6 +61,8 @@ function desenharDuasVezes(ctx, e, tempo, corDano) {
   e.piscar = 0;
   if (e.anim) e.anim.clarao = 0;
   if ('clarao' in e) e.clarao = 0;
+  // chefe: também o visual da fúria (estágio > 0: aura e tinta vermelha pré-renderizadas)
+  if (e.estagio === 0) { e.estagio = 1; e.desenhar(ctx, tempo, corDano); e.estagio = 0; }
 }
 
 // equipeInimiga: número da equipe dos inimigos (da partida).
