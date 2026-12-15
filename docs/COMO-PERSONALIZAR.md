@@ -694,10 +694,36 @@ limite.
 ### Medidor de desempenho (v0.8.2)
 
 Opções > **Mostrar desempenho** (ou, no controle, segure **LB** e depois **View** por 2 s; no teclado,
-**F8**). A caixa mostra FPS, o tempo de quadro (média e pior dos últimos 2 s), o trabalho do jogo por
-quadro, partículas, projéteis, veículos, vozes de áudio e o que está acontecendo (fase, onda, chefe,
+**F8**). A caixa mostra FPS, o tempo de quadro (média e pior dos últimos 2 s), o tempo de JS dividido em
+*atualização* e *comandos de desenho*, o que sobra fora do JS (pintura, navegador e espera da tela), a
+qualidade ativa e a resolução interna real, partículas, projéteis, veículos, vozes de áudio e o que está acontecendo (fase, onda, chefe,
 fúria, ataque, aeronave). Embaixo fica o **pior quadro do último minuto** e o que acontecia nele — dá
 para fotografar a TV. Posição, tamanho, cores e o atalho ficam em `data/qualidade.js` (bloco `medidor`).
+
+### Modo laboratório (v0.8.3)
+
+Durante a partida, segure **RB** e depois **View** por 2 s (no teclado, **F9**; setas = F2/F4/F6/F7). O
+direcional liga/desliga cada grupo de pintura (céu, camada do meio, objetos, terreno, veículos,
+partículas, projéteis, HUD, efeitos de tela) e troca a resolução interna na hora. A caixa mostra o FPS
+médio da combinação atual e guarda as últimas medidas. Sair da partida desfaz tudo. Números em
+`data/qualidade.js > laboratorio`: `resolucoes`, `espera` (s ignorados após cada troca),
+`minimoHistorico`, `historico` e os pisos de vida `vidaMinimaTanque`/`vidaMinimaChefe` (a luta não acaba
+no meio da medição). Roteiro de fotos: `docs/TESTE-XBOX.md`.
+
+### Taxa de quadros: 60 ou 30 estável (v0.8.3)
+
+Opções > **Taxa de quadros**. *60* (padrão) desenha a cada quadro da tela. *30 estável* desenha um sim,
+um não, sempre com 2 passos de física por quadro: é o último recurso para uma máquina que fica entre 30 e
+60 e engasga. O jogo anda na mesma velocidade nos dois. Padrão em `data/qualidade.js > padroes.taxa`.
+
+### Como a pintura economiza (v0.8.3)
+
+- As peças dos veículos, partículas e brilhos ficam juntas em poucas imagens grandes
+  (`src/engine/atlas.js`), para a placa de vídeo desenhar tudo em poucos lotes.
+- O topo do HUD é uma camada dividida em regiões; cada uma só é refeita quando o número que ela mostra muda.
+- O cenário não pinta o pedaço de céu ou de morro que a camada da frente ou o chão cobrem.
+- `vendor/planck/planck.mjs` tem pequenos trechos marcados "War Machine v0.8.3" que reaproveitam
+  objetos. As contas são as mesmas; ao trocar a versão do Planck eles se perdem sem quebrar nada.
 
 ### Qualidade: perfis "alta" e "leve" (v0.8.2)
 
@@ -712,7 +738,9 @@ nada. O "leve" hoje:
 - `limites.particulas: 120`, `graficos.densidadeParticulas: 0.5` (metade das partículas por explosão),
   `graficos.fumaca: 0.5` (metade da fumaça de escapamento);
 - `graficos.furiaTinta: false` — chefe furioso só com a aura (sem a 2ª passada vermelha);
-- `graficos.hudTopoCada: 3` — barras e botões do topo redesenhados a cada 3 quadros (copiados nos outros);
+- `graficos.hudTopoCada: 3` — o topo do HUD confere se algo mudou a cada 3 quadros, e `hudPulso: 4` deixa
+  o pisca-pisca com poucos degraus (cada degrau é um redesenho);
+- `graficos.particulaMaxima: 1.1` — raio máximo (m) de uma bola de fumaça ou fogo (0 = sem limite);
 - `audio.maxVozes: 14`, `maxVozesMusica: 12` — menos sons ao mesmo tempo.
 
 Os valores padrão (qualidade alta) dos `graficos` ficam em `data/ajustes.js > graficos`.

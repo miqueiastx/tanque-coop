@@ -111,6 +111,9 @@
     window.addEventListener('unhandledrejection', function (e) { mostrar('Erro: ' + (e.reason && e.reason.message || e.reason)); });
   })();
 </script>
-<script type="module" src="./src/main.js"></script>
+<script type="module">
+  // Falha ao abrir (arquivo que não chegou, erro no começo) aparece na tela em vez de ficar tudo preto.
+  import('./src/main.js').catch(function (e) { window.mostrarErro('O jogo não abriu: ' + (e && e.stack || e)); });
+</script>
 </body>
 </html>

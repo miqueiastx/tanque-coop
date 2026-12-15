@@ -2,10 +2,16 @@
 export function criarTela(canvas, ajustes) {
   const W = ajustes.resolucao.largura;
   const H = ajustes.resolucao.altura;
-  const escala = ajustes.escalaRender;
-  canvas.width = Math.round(W * escala);
-  canvas.height = Math.round(H * escala);
-  const ctx = canvas.getContext('2d', { alpha: false });
+  let escala = 1;
+  const ctx = canvas.getContext('2d', { alpha: false });   // opaco: o navegador não mistura o canvas com a página
+
+  // Resolução interna (fração de 1920x1080). Trocar limpa o canvas.
+  function definirEscala(e) {
+    escala = e;
+    canvas.width = Math.round(W * escala);
+    canvas.height = Math.round(H * escala);
+  }
+  definirEscala(ajustes.escalaRender);
 
   // Usa a área VISÍVEL da janela (visualViewport): no Edge do Xbox, antes da tela cheia,
   // a janela pode ser maior que o que aparece; o canvas fica centrado, faixas iguais.
@@ -39,7 +45,8 @@ export function criarTela(canvas, ajustes) {
   }
 
   return {
-    ctx, W, H, escala, alternarTelaCheia,
+    ctx, W, H, alternarTelaCheia, definirEscala,
+    get escala() { return escala; },
     // Coordenadas de tela lógicas (0..1920 x 0..1080).
     modoTela() { ctx.setTransform(escala, 0, 0, escala, 0, 0); }
   };

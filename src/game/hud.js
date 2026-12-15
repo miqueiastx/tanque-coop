@@ -21,6 +21,7 @@ export class Hud {
     this.msg = '';
     this.alvoDiamantes = { x: 1920 / 2, y: 200 };
     this.textos = new Map();        // textos prontos (escrever)
+    this.passosPulso = 12;          // degraus de brilho do pisca-pisca do topo (ajustes.graficos.hudPulso)
     this.escalaTexto = 1;           // resolução interna (tela.escala): definida pela partida
     this.pulsoDiamante = 0;
     this.msgTempo = 0;
@@ -28,7 +29,7 @@ export class Hud {
     this.dicaLinhas = null;   // dica única (ex.: como o especial carrega)
     this.dicaTempo = 0;
     this.cache = {};
-    this.gradVinheta = null;
+    this.camadaVinheta = null;
     this.telas = new Telas(this);   // menus e tela de resultado (src/game/telas.js)
   }
 
@@ -156,6 +157,9 @@ export class Hud {
       ctx.globalAlpha = 1;
     }
   }
+  // Resolução interna nova: textos e camadas prontos são refeitos.
+  mudarEscala(e) { this.escalaTexto = e; this.textos.clear(); this.camadaTopo = null; this.camadaVinheta = null; }
+
   chegouDiamante() { this.pulsoDiamante = this.cfg.diamantesVoando.pulso; }
 
   // Contador de diamantes da partida (pulsa quando chega um "+N").
@@ -178,7 +182,7 @@ export class Hud {
     const t = p.tanque, d = p.drone, cam = p.camera, cfg = this.cfg;
 
     // --- Vinheta vermelha com vida baixa ---
-    if (t.vivo && t.vida / t.vidaMax < cfg.vidaBaixa) this.vinheta(ctx, p.tempo);
+    if (p.pintar.efeitos && t.vivo && t.vida / t.vidaMax < cfg.vidaBaixa) this.vinheta(ctx, p.tempo);
 
     // --- Barras flutuantes (sobre cada veículo) ---
     if (t.vivo) {
@@ -204,7 +208,7 @@ export class Hud {
     }
     if (t.vivo && t.precisaDesvirar) this.avisoDesvirar(ctx, p, t);
 
-    // --- Topo (barras, botões, onda/chefe): direto ou numa camada redesenhada a cada N quadros ---
+    // --- Topo (barras, botões, onda/chefe): camada própria, refeita só onde algo mudou ---
     this.topoEmCamada(ctx, p);
     this.diamantesVoando(ctx, p);
 
@@ -225,69 +229,124 @@ export class Hud {
     this.avisoSom(ctx, p);
   }
 
-  // Perfil leve (data/qualidade.js -> ajustes.graficos.hudTopoCada): o topo do HUD é
-  // desenhado numa camada só a cada N quadros e copiado nos outros (barras e botões
-  // mudam devagar; o olho não percebe 20 atualizações por segundo). N = 1: direto.
+  // TOPO DO HUD EM CAMADA PRÓPRIA (v0.8.3): as barras e botões ficam num canvas só deles,
+  // dividido em regiões. Cada região tem uma "assinatura" (os números que mudam o desenho
+  // dela, arredondados para pixels) e só é limpa e refeita quando a assinatura muda; nos
+  // outros quadros a camada pronta é copiada. hudTopoCada = N confere só a cada N quadros.
   topoEmCamada(ctx, p) {
-    const n = this.topoCada || 1;
-    if (n <= 1) { this.topo(ctx, p); return; }
     const k = this.escalaTexto || 1, alt = this.cfg.topo.alturaCamada || 190;
     if (!this.camadaTopo) {
       this.camadaTopo = document.createElement('canvas');
       this.camadaTopo.width = Math.ceil(W * k); this.camadaTopo.height = Math.ceil(alt * k);
+      this.gTopo = this.camadaTopo.getContext('2d');
       this.quadroTopo = 0;
+      this.regioes = this.regioesDoTopo(alt);
     }
-    if (this.quadroTopo++ % n === 0) {
-      const g = this.camadaTopo.getContext('2d');
-      g.setTransform(1, 0, 0, 1, 0, 0);
-      g.clearRect(0, 0, this.camadaTopo.width, this.camadaTopo.height);
-      g.setTransform(k, 0, 0, k, 0, 0);
-      this.topo(g, p);
+    if (this.quadroTopo++ % (this.topoCada || 1) === 0) {
+      const r = this.regioes;
+      for (let i = 0; i < r.length; i++) {
+        const q = r[i], a = q.assinatura(p);
+        if (a === q.ultima && q.p === p.tanque) continue;
+        q.ultima = a; q.p = p.tanque;
+        const g = this.gTopo, x0 = Math.floor(q.x0 * k), x1 = Math.ceil(q.x1 * k);
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.clearRect(x0, 0, x1 - x0, this.camadaTopo.height);
+        g.save();
+        g.beginPath(); g.rect(x0, 0, x1 - x0, this.camadaTopo.height); g.clip();
+        g.setTransform(k, 0, 0, k, 0, 0);
+        q.pintar(g, p);
+        g.restore();
+      }
     }
-    ctx.drawImage(this.camadaTopo, 0, 0, W, alt);
+    const c = this.camadaTopo;
+    ctx.drawImage(c, 0, 0, c.width / k, c.height / k);
+    // dica do especial (só nas primeiras partidas): embaixo da barra, por cima dos botões
+    const L = this.cfg.topo, hab = p.habTanque;
+    if (hab.tem('especial') && !hab.especialPronto && p.dicaEspecialAtiva) this.escrever(ctx, this.t.especialCarregar, L.margem, L.linhaDica, L.textoBarra, 'left', this.cores.especial);
   }
 
-  // Topo compacto (tamanhos em ajustes.hud.topo): cantos colados, sem painéis escuros.
-  topo(ctx, p) {
-    const t = p.tanque, d = p.drone, cfg = this.cfg;
-    const L = cfg.topo;
-    // Esquerda: Jogador 1 (tanque): vida, carga do especial e botões LB/RB/Y.
-    const fv = t.vida / t.vidaMax;
-    const bx = L.margem;
+  // Pisca em degraus (passosPulso por ciclo de brilho): entre dois degraus a região não é refeita.
+  degrau(v) { return Math.round(v * this.passosPulso) / this.passosPulso; }
+
+  regioesDoTopo() {
+    const L = this.cfg.topo, self = this, r = [];
+    const bx = L.margem, bxd = W - L.margem - L.larguraBarra, meio = L.espacoBotoes / 2;
+    const x0 = bx + L.larguraBarra + meio + L.raioBotao * 0.2, xd = bxd - meio - L.raioBotao * 0.2;
+    const nova = (x0, x1, assinatura, pintar) => r.push({ x0, x1, assinatura, pintar, ultima: NaN, p: null });
+    const px = (f) => Math.round(Math.max(0, Math.min(1, f)) * L.larguraBarra);
+    // barras do Jogador 1
+    nova(0, x0 - meio, (p) => {
+      const t = p.tanque, hab = p.habTanque, fv = t.vida / t.vidaMax;
+      let a = px(fv) * 2 + (fv > self.cfg.vidaBaixa ? 1 : 0);
+      if (hab.tem('especial')) a = a * 1000 + px(hab.prontidao('especial')) + (hab.especialPronto ? 400 + self.degrau(0.5 + 0.5 * Math.sin(p.tempo * 8)) * self.passosPulso : 0);
+      return a;
+    }, (g, p) => self.barrasTanque(g, p));
+    // botões LB / RB / Y
+    const encs = ['lb', 'rb', 'especial'];
+    for (let i = 0; i < encs.length; i++) {
+      const x = x0 + i * L.espacoBotoes;
+      nova(x - meio, x + meio, (p) => self.assinaturaBotaoTanque(p, encs[i]), (g, p) => self.habilidadeTanque(g, x, L.yBotoes, L.raioBotao, p, encs[i]));
+    }
+    // centro: onda ou chefe
+    nova(x0 + 2 * L.espacoBotoes + meio, xd - 2 * L.espacoBotoes - meio, (p) => self.assinaturaCentro(p), (g, p) => { if (p.chefe) self.barraChefe(g, p); else self.andamentoOnda(g, p); });
+    // botões do drone (A / B / X)
+    for (let i = 0; i < 3; i++) {
+      const x = xd - (2 - i) * L.espacoBotoes;
+      nova(x - meio, x + meio, (p) => self.assinaturaBotaoDrone(p, i), (g, p) => {
+        const nome = p.drone.nomesHabilidades[i];
+        if (!nome) return;
+        self.habilidade(g, x, L.yBotoes, L.raioBotao, p.drone, p.tanque, nome, false);
+        // Modo solo: etiqueta "J1" em cada botão (o botão é do controle do Jogador 1).
+        if (p.modoSolo()) self.etiqueta(g, self.c.rotuloSolo || 'J1', x, L.yBotoes + L.raioBotao + 20);
+      });
+    }
+    // barra do Jogador 2 (drone)
+    nova(xd + meio, W, (p) => px(p.drone.energia / p.drone.ficha.energia.maxima) * 4 + (p.droneManual ? 2 : 0) + (p.modoSolo() ? 1 : 0), (g, p) => {
+      const d = p.drone;
+      self.barra(g, bxd, L.linha1 - L.alturaVida / 2, L.larguraBarra, L.alturaVida, d.energia / d.ficha.energia.maxima, self.cores.energia);
+      self.escrever(g, p.droneManual ? self.t.drone : (p.modoSolo() ? self.t.droneSolo : self.t.droneAuto), bxd + L.larguraBarra / 2, L.linha1 + 1, L.textoBarra, 'center');
+    });
+    return r;
+  }
+
+  // Recarga em "pizza": 120 fatias (3 graus) bastam para parecer contínua.
+  assinaturaBotaoTanque(p, enc) {
+    const e = this.estadoBotaoTanque(p, enc);
+    if (!e) return -1;
+    const pulso = e.piscar ? Math.round(this.degrau(0.5 + 0.5 * Math.sin(p.tempo * this.cfg.prontoPiscando.velocidade)) * this.passosPulso) + 1 : 0;
+    return ((Math.round((1 - p.habTanque.prontidao(enc)) * 120) * 2 + (e.pode ? 1 : 0)) * 2 + (e.ativo ? 1 : 0)) * 100 + pulso;
+  }
+  assinaturaBotaoDrone(p, i) {
+    const d = p.drone, nome = d.nomesHabilidades[i];
+    if (!nome) return -1;
+    const h = d.ficha.habilidades[nome], rec = d.recargas[nome];
+    let ativo = 0;
+    for (let m = 0; m < p.tanque.mods.length; m++) if (p.tanque.mods[m].def === h) ativo = 1;
+    return (((rec > 0 ? Math.round(rec / h.recarga * 120) : 0) * 2 + (d.podeUsar(nome) ? 1 : 0)) * 2 + ativo) * 2 + (p.modoSolo() ? 1 : 0);
+  }
+  assinaturaCentro(p) {
+    const c = p.chefe, o = p.ondas, b = this.cfg.barraChefe;
+    // pulso do contador em 8 degraus; números inteiros pequenos viram um número só (exato até 2^53)
+    const pulso = this.pulsoDiamante > 0 ? Math.ceil(this.pulsoDiamante / this.cfg.diamantesVoando.pulso * 8) : 0;
+    if (this.chefeTopo !== c || this.ondaTopo !== o.numero || this.pontosTopo !== p.pontos) {
+      this.chefeTopo = c; this.ondaTopo = o.numero; this.pontosTopo = p.pontos; this.versaoTopo = (this.versaoTopo || 0) + 1;
+    }
+    const corpo = c ? Math.round(c.vida / c.vidaMax * b.largura) * 2 + (c.estagio > 0 ? 1 : 0) : o.derrotados * 200 + o.restantes;
+    return ((this.versaoTopo % 100000) * 10 + pulso) * 1e9 + (p.diamantesPartida % 10000) * 1e5 + corpo % 1e5;
+  }
+
+  // Barras do Jogador 1 (tanque): vida e carga do especial.
+  barrasTanque(ctx, p) {
+    const t = p.tanque, L = this.cfg.topo, bx = L.margem, fv = t.vida / t.vidaMax, hab = p.habTanque;
     this.barra(ctx, bx, L.linha1 - L.alturaVida / 2, L.larguraBarra, L.alturaVida, fv, this.corVida(fv));
     this.escrever(ctx, this.t.tanque, bx + L.larguraBarra / 2, L.linha1 + 1, L.textoBarra, 'center');
-    const hab = p.habTanque;
-    if (hab.tem('especial')) {
-      const cheio = hab.especialPronto;
-      if (cheio) ctx.globalAlpha = 0.7 + 0.3 * Math.sin(p.tempo * 8);
-      const pr = hab.prontidao('especial');
-      this.barra(ctx, bx, L.linha2 - L.alturaEspecial / 2, L.larguraBarra, L.alturaEspecial, pr, this.cores.especial);
-      ctx.globalAlpha = 1;
-      const pct = Math.floor(pr * 100);
-      this.escrever(ctx, this.texto('pctEsp', this.t.especialPorcento, { n: pct }, pct), bx + L.larguraBarra / 2, L.linha2 + 1, L.textoBarra, 'center');
-      // Dica curta só nas primeiras partidas, até o especial encher pela primeira vez.
-      if (!cheio && p.dicaEspecialAtiva) this.escrever(ctx, this.t.especialCarregar, L.margem, L.linhaDica, L.textoBarra, 'left', this.cores.especial);
-    }
-    const encs = ['lb', 'rb', 'especial'];
-    const x0 = bx + L.larguraBarra + L.espacoBotoes / 2 + L.raioBotao * 0.2;
-    for (let i = 0; i < encs.length; i++) this.habilidadeTanque(ctx, x0 + i * L.espacoBotoes, L.yBotoes, L.raioBotao, p, encs[i]);
-
-    // Direita: Jogador 2 (drone): energia e botões A/B/X (espelhado).
-    const solo = p.modoSolo();
-    const bxd = W - L.margem - L.larguraBarra;
-    this.barra(ctx, bxd, L.linha1 - L.alturaVida / 2, L.larguraBarra, L.alturaVida, d.energia / d.ficha.energia.maxima, this.cores.energia);
-    this.escrever(ctx, p.droneManual ? this.t.drone : (solo ? this.t.droneSolo : this.t.droneAuto), bxd + L.larguraBarra / 2, L.linha1 + 1, L.textoBarra, 'center');
-    const nomes = d.nomesHabilidades;
-    const xd = bxd - L.espacoBotoes / 2 - L.raioBotao * 0.2;
-    for (let i = 0; i < nomes.length; i++) {
-      const hx = xd - (nomes.length - 1 - i) * L.espacoBotoes;
-      this.habilidade(ctx, hx, L.yBotoes, L.raioBotao, d, t, nomes[i], false);
-      // Modo solo: etiqueta "J1" em cada botão (o botão é do controle do Jogador 1).
-      if (solo) this.etiqueta(ctx, this.c.rotuloSolo || 'J1', hx, L.yBotoes + L.raioBotao + 20);
-    }
-
-    // Centro: onda, progresso e pontos; na luta do chefe, a barra dele.
-    if (p.chefe) this.barraChefe(ctx, p); else this.andamentoOnda(ctx, p);
+    if (!hab.tem('especial')) return;
+    if (hab.especialPronto) ctx.globalAlpha = 0.4 + 0.6 * this.degrau(0.5 + 0.5 * Math.sin(p.tempo * 8));
+    const pr = hab.prontidao('especial');
+    this.barra(ctx, bx, L.linha2 - L.alturaEspecial / 2, L.larguraBarra, L.alturaEspecial, pr, this.cores.especial);
+    ctx.globalAlpha = 1;
+    const pct = Math.floor(pr * 100);
+    this.escrever(ctx, this.texto('pctEsp', this.t.especialPorcento, { n: pct }, pct), bx + L.larguraBarra / 2, L.linha2 + 1, L.textoBarra, 'center');
   }
 
   // Aviso discreto no canto quando o navegador ainda não liberou o som.
@@ -432,7 +491,7 @@ export class Hud {
     if (o.anel) {
       if (o.pulsar) {
         const pp = this.cfg.prontoPiscando;
-        ctx.globalAlpha = pp.minimo + (1 - pp.minimo) * (0.5 + 0.5 * Math.sin(o.tempo * pp.velocidade));
+        ctx.globalAlpha = pp.minimo + (1 - pp.minimo) * this.degrau(0.5 + 0.5 * Math.sin(o.tempo * pp.velocidade));
       }
       caminhoCirculo(ctx, x, y, r + Math.max(6, r * 0.18));
       ctx.fillStyle = o.anel; ctx.fill();
@@ -481,34 +540,45 @@ export class Hud {
   // Habilidade do tanque (LB, RB, Y): o especial, e quem tiver "piscarPronto" na ficha,
   // pisca amarelo quando está pronto (cor e ritmo em ajustes.hud.prontoPiscando).
   habilidadeTanque(ctx, x, y, r, p, enc) {
-    const hab = p.habTanque, def = hab.defs[enc];
-    if (!def) return;
-    const rotulo = this.c.rotulos[enc] || '?';
+    const e = this.estadoBotaoTanque(p, enc);
+    if (!e) return;
+    const rotulo = this.c.rotulos[enc] || '?', hab = p.habTanque;
+    this.botaoHabilidade(ctx, x, y, r, {
+      rotulo, cor: this.c.coresRotulos[rotulo] || '#8e8070', pode: e.pode,
+      anel: e.ativo ? '#ffffff' : (e.piscar ? this.cfg.prontoPiscando.cor : null), pulsar: e.piscar, tempo: p.tempo,
+      falta: 1 - hab.prontidao(enc), icone: e.def.icone || this.cfg.icones[e.def.tipo], nome: null
+    });
+  }
+
+  // { def, pode, ativo, piscar } de um botão do tanque (objeto reaproveitado), ou null.
+  estadoBotaoTanque(p, enc) {
+    const hab = p.habTanque, def = hab.defs[enc], e = this.estadoBotao || (this.estadoBotao = {});
+    if (!def) return null;
     // Tanque destruído: nenhuma habilidade dele pode ser usada (e o corpo dele já não existe).
     const t = p.tanque;
-    const pode = t.vivo && hab.podeUsar(enc) && !(enc === 'especial' && (t.capotado || t.precisaDesvirar));
-    const ativo = (def.tipo === 'impulso' && hab.impulso) || (def.tipo === 'investida' && hab.investida) ||
-      (def.tipo === 'apoio_aereo' && p.apoios.length > 0);
+    e.def = def;
+    e.pode = t.vivo && hab.podeUsar(enc) && !(enc === 'especial' && (t.capotado || t.precisaDesvirar));
+    e.ativo = !!((def.tipo === 'impulso' && hab.impulso) || (def.tipo === 'investida' && hab.investida) ||
+      (def.tipo === 'apoio_aereo' && p.apoios.length > 0));
     const piscar = enc === 'especial' ? def.piscarPronto !== false : !!def.piscarPronto;
-    const esp = piscar && pode && !ativo && !(enc !== 'especial' && hab.salva);
-    this.botaoHabilidade(ctx, x, y, r, {
-      rotulo, cor: this.c.coresRotulos[rotulo] || '#8e8070', pode,
-      anel: ativo ? '#ffffff' : (esp ? this.cfg.prontoPiscando.cor : null), pulsar: esp, tempo: p.tempo,
-      falta: 1 - hab.prontidao(enc), icone: def.icone || this.cfg.icones[def.tipo], nome: null
-    });
+    e.piscar = piscar && e.pode && !e.ativo && !(enc !== 'especial' && hab.salva);
+    return e;
   }
 
   vinheta(ctx, tempo) {
     const v = this.cfg.vinheta;
-    if (!this.gradVinheta) {
-      const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, W * 0.5);
+    if (!this.camadaVinheta) {
+      // pré-desenhada pequena e esticada: um degradê de tela cheia por quadro custava caro
+      const c = document.createElement('canvas'), k = 1 / 4;
+      c.width = W * k; c.height = H * k;
+      const gc = c.getContext('2d'), g = gc.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, W * 0.5);
       g.addColorStop(0, 'rgba(0,0,0,0)');
       g.addColorStop(1, v.cor);
-      this.gradVinheta = g;
+      gc.scale(k, k); gc.fillStyle = g; gc.fillRect(0, 0, W, H);
+      this.camadaVinheta = c;
     }
     ctx.globalAlpha = v.intensidade * (0.65 + 0.35 * Math.sin(tempo * v.pulsosPorSegundo * Math.PI * 2));
-    ctx.fillStyle = this.gradVinheta;
-    ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(this.camadaVinheta, 0, 0, W, H);
     ctx.globalAlpha = 1;
   }
 

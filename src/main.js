@@ -28,8 +28,11 @@ for (const id in fichas.cenarios) preCarregarCenario(fichas.cenarios[id]);
 // Retratos da história (pequenos): usados nas cenas e na apresentação dos chefões.
 for (const id in fichas.historia.arquivos.retratos) imagem(fichas.historia.arquivos.retratos[id].arquivo);
 // Chefões desenhados por imagem: o atlas baixa já e é pré-renderizado (fúria, aura) ao chegar,
-// bem antes da luta.
-for (const id in fichas.chefes) if (fichas.chefes[id].visual && fichas.chefes[id].visual.imagem) arteDe(fichas.chefes[id]).preparar();
+// bem antes da luta. É só adiantamento: se falhar, avisa e o jogo abre assim mesmo.
+for (const id in fichas.chefes) {
+  try { if (fichas.chefes[id].visual && fichas.chefes[id].visual.imagem) arteDe(fichas.chefes[id]).preparar(); }
+  catch (e) { if (window.mostrarErro) window.mostrarErro('Chefe ' + id + ': ' + (e.stack || e)); }
+}
 
 // Qualidade (data/qualidade.js): escolhida ANTES de montar a tela, o áudio e a partida.
 // "auto" = leve no Xbox. A opção fica no progresso salvo (lido aqui sem criar o progresso de novo).
@@ -88,19 +91,20 @@ if (erros.length) {
   partida.desempenho = desempenho;
   window.tanqueCoopDesempenho = desempenho;
   const f = fichas.ajustes.fisica;
-  let trabalho = 0;
+  let trabalho = 0;   // ms de JS em "atualização" desde o último quadro
   iniciarLoop({
     passo: f.passo,
     maxPassos: f.maxPassosPorQuadro,
+    taxa: () => (partida.opcaoHistoria('taxa') === 30 ? 30 : 0),
     atualizar: (dt) => { const t0 = performance.now(); partida.atualizar(dt); trabalho += performance.now() - t0; },
     desenhar: () => {
       const t0 = performance.now();
       ativacao.atualizar(); partida.desenhar(); atualizarBotao();
       const agora = performance.now();
-      desempenho.quadro(agora, trabalho + agora - t0);
+      desempenho.quadro(agora, trabalho, agora - t0);
       trabalho = 0;
       tela.modoTela();
-      desempenho.desenhar(tela.ctx, agora);
+      desempenho.desenhar(tela.ctx, agora, tela.escala);
     }
   });
 }

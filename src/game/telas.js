@@ -396,11 +396,12 @@ export class Telas {
     this.titulo(ctx, t.menuOpcoes, 120, 110);
     painel(ctx, this.e, W / 2 - 720, 215, 1440, 740, {});
     const nomes = { musica: t.menuMusica, efeitos: t.menuEfeitos, vozes: t.menuVozes, legendas: t.menuLegendas,
-      apresentacaoChefe: t.menuApresentacao, desempenho: t.menuDesempenho, qualidade: t.menuQualidade, voltar: t.voltar };
+      apresentacaoChefe: t.menuApresentacao, desempenho: t.menuDesempenho, qualidade: t.menuQualidade, taxa: t.menuTaxa, voltar: t.voltar };
     const valores = {
       legendas: (v) => (v ? t.legendasLigadas : t.legendasDesligadas),
       apresentacaoChefe: (v) => (v === 'sempre' ? t.apresentacaoSempre : t.apresentacaoPrimeira),
       desempenho: (v) => (v ? t.desempenhoLigado : t.desempenhoDesligado),
+      taxa: (v) => (v === 30 ? t.taxa30 : t.taxa60),
       qualidade: (v) => (v === 'leve' ? t.qualidadeLeve : v === 'alta' ? t.qualidadeAlta : t.qualidadeAuto.replace('{perfil}', p.perfilQualidade === 'leve' ? t.qualidadeLeve : t.qualidadeAlta))
     };
     const passo = Math.min(116, 690 / ITENS_OPCOES.length);   // mais itens: linhas mais juntas

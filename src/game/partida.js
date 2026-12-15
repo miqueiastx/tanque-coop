@@ -3,14 +3,15 @@
 // fim/vitória), fase ou modo sem fim em jogo, controle dos dois jogadores,
 // tiros, explosões, pontos, diamantes, ondas e torres.
 // ============================================================================
-import { configurarArteImagem } from '../engine/arte-imagem.js';
+import { configurarArteImagem, limparFigurasChefe } from '../engine/arte-imagem.js';
 import { criarMundo, criarChao, planck } from '../engine/fisica.js';
 import { gerarTerreno } from '../engine/terreno.js';
 import { Camera } from '../engine/camera.js';
 import { configurarArte } from '../engine/arte-veiculo.js';
 import { preaquecer } from './preaquecer.js';
+import { tudoLigado } from './laboratorio.js';
 import { Cenario } from '../engine/cenario.js';
-import { Particulas, FUMACA, FOGO, FAISCA } from '../engine/particulas.js';
+import { Particulas, limparFigurasParticulas, FUMACA, FOGO, FAISCA } from '../engine/particulas.js';
 import { Projeteis } from '../engine/projeteis.js';
 import { Veiculo } from '../engine/veiculo.js';
 import { Suporte } from '../engine/suporte.js';
@@ -37,6 +38,8 @@ export const EQUIPE_INIMIGA = 1;
 const tmp = { x: 0, y: 0 };
 const som = (obj, chave) => (obj && obj.sons ? obj.sons[chave] : undefined);
 
+const ARTE_SEM_EFEITOS = { tinta: false, aura: false };
+
 export class Partida {
   constructor(fichas, tela, entrada, sons, progresso) {
     this.f = fichas;
@@ -53,20 +56,23 @@ export class Partida {
     this.fase = null;
     this.camera = new Camera(fichas.ajustes.camera, tela.W, tela.H);
     // Desenho em partes dos veículos: peças pré-renderizadas no zoom normal da câmera.
-    configurarArte({ visuais: fichas.visuais, estilo: fichas.estilo, equipeJogador: EQUIPE_JOGADOR, ppm: this.camera.ppmBase, escala: tela.escala });
+    this.configurarPecas();
     const lim = fichas.ajustes.limites;
     this.particulas = new Particulas(lim.particulas, lim.aneis);
     // Perfil de qualidade (data/qualidade.js -> ajustes.graficos)
     const gr = fichas.ajustes.graficos || {};
     this.particulas.densidade = gr.densidadeParticulas ?? 1;
+    this.particulas.maximo = gr.particulaMaxima || 0;
     this.fracaoFumaca = gr.fumaca ?? 1;
-    configurarArteImagem({ tinta: gr.furiaTinta !== false });
+    this.arteComEfeitos = { tinta: gr.furiaTinta !== false, aura: true };
     this.projeteis = new Projeteis(lim.projeteis);
     this.projeteis.particulas = this.particulas;   // rastros de fumaça dos mísseis
     this.avisos = new AvisosSolo(lim.avisos);
     this.hud = new Hud(fichas.textos, fichas.controles, fichas.ajustes.hud, fichas.estilo);
     this.hud.escalaTexto = tela.escala;
-    this.hud.topoCada = (fichas.ajustes.graficos || {}).hudTopoCada || 1;
+    this.pintar = tudoLigado();   // grupos de pintura (o modo laboratório desliga um a um)
+    this.hud.topoCada = gr.hudTopoCada || 1;
+    this.hud.passosPulso = gr.hudPulso || 12;
     this.menus = new Menus();
     this.torres = [];
     this.alvos = [];             // inimigos + torres vivos (mísseis, helicóptero, mira do drone)
@@ -124,6 +130,28 @@ export class Partida {
       ? { tipo: 'fase', id: fichas.ordemFases[0] } : { tipo: 'semFim' });
   }
 
+  novoCenario() {
+    this.cenario = new Cenario(this.mapa, this.terreno, this.tela, { cenarios: this.f.cenarios, estilo: this.f.estilo, ppm: this.camera.ppmBase });
+  }
+
+  // Troca a resolução interna com o jogo rodando (modo laboratório): tudo que é
+  // pré-desenhado no tamanho da tela é refeito.
+  mudarResolucao(escala) {
+    if (Math.abs(escala - this.tela.escala) < 1e-6) return;
+    this.tela.definirEscala(escala);
+    this.configurarPecas();
+    limparFigurasParticulas();
+    limparFigurasChefe();
+    this.projeteis.pecas.clear();
+    this.hud.mudarEscala(escala);
+    this.novoCenario();
+    preaquecer(this, EQUIPE_INIMIGA);
+  }
+
+  configurarPecas() {
+    configurarArte({ visuais: this.f.visuais, estilo: this.f.estilo, equipeJogador: EQUIPE_JOGADOR, ppm: this.camera.ppmBase, escala: this.tela.escala });
+  }
+
   // Escolhe o que vai ser jogado: { tipo: 'fase', id } ou { tipo: 'semFim' }.
   // A fase define mapa, ondas, torres e recompensa; o modo base dá os tempos das ondas.
   configurar(sel) {
@@ -144,7 +172,7 @@ export class Partida {
     if (mapa !== this.mapa) {
       this.mapa = mapa;
       this.terreno = gerarTerreno(mapa);
-      this.cenario = new Cenario(mapa, this.terreno, this.tela, { cenarios: this.f.cenarios, estilo: this.f.estilo, ppm: this.camera.ppm });
+      this.novoCenario();
     }
     this.montar();
   }
@@ -329,6 +357,7 @@ export class Partida {
   atualizar(dt) {
     const ent = this.entrada;
     ent.atualizar(dt);
+    if (this.desempenho) this.desempenho.passo();
     this.tempo += dt;
     this.droneManual = ent.vagaAtiva(1) || ent.tecladoJogador2Ativo;
     // (segurando LB, o View é do atalho do medidor de desempenho: não troca a tela cheia)
@@ -1285,12 +1314,31 @@ export class Partida {
     if (this.estado === 'garagem') { this.tela.modoTela(); this.hud.desenhar(ctx, this); return; }
     // Cena da história: tela cheia própria (src/engine/cenas.js).
     if (this.estado === 'cena') { this.tela.modoTela(); this.cena.desenhar(ctx); return; }
-    this.cenario.desenharFundo(ctx, cam);
-    this.cenario.desenharObjetos(ctx, cam, 'atras');
+    const pin = this.pintar;   // grupos ligados (modo laboratório)
+    this.cenario.desenharFundo(ctx, cam, pin.ceu, pin.meio, pin.terreno);
+    if (pin.objetos) this.cenario.desenharObjetos(ctx, cam, 'atras');
     cam.aplicar(ctx, this.tela.escala);
-    this.cenario.desenharChao(ctx, cam);
-    if (this.minas.lista.length) this.minas.desenhar(ctx, this.tempo, this.f.estilo.paleta.contorno);
+    if (pin.terreno) this.cenario.desenharChao(ctx, cam);
+    if (this.minas.lista.length && pin.projeteis) this.minas.desenhar(ctx, this.tempo, this.f.estilo.paleta.contorno);
+    if (pin.veiculos) this.desenharVeiculos(ctx, cam, pin.efeitos);
+    if (pin.objetos) this.cenario.desenharObjetos(ctx, cam, 'frente');
+    cam.aplicar(ctx, this.tela.escala);
+    if (pin.projeteis) this.avisos.desenhar(ctx, this.tempo);
+    if (pin.veiculos) {
+      this.drone.desenhar(ctx, this.tempo);
+      for (let i = 0; i < this.apoios.length; i++) this.apoios[i].desenhar(ctx, this.tempo);
+      if (this.estado !== 'inicio' && this.tanque.vivo) this.drone.desenharReticula(ctx);
+    }
+    if (pin.projeteis) this.projeteis.desenhar(ctx);
+    if (pin.particulas) this.particulas.desenhar(ctx);
+    this.tela.modoTela();
+    if (pin.efeitos) this.cenario.desenharClima(ctx, cam, this.tempo);
+    if (pin.hud) this.hud.desenhar(ctx, this);
+  }
+
+  desenharVeiculos(ctx, cam, efeitos) {
     const limite = cam.meiaLargura + 6;
+    configurarArteImagem(efeitos ? this.arteComEfeitos : ARTE_SEM_EFEITOS);
     // Torres primeiro: ficam atrás dos veículos (que passam na frente delas).
     for (let i = 0; i < this.torres.length; i++) {
       const tr = this.torres[i];
@@ -1299,20 +1347,9 @@ export class Partida {
     for (let i = 0; i < this.veiculos.length; i++) {
       const v = this.veiculos[i];
       if (!v.chassi || v.torre || Math.abs(v.x - cam.x) > limite) continue;
-      if (v.chefe && v.estagio > 0 && v.vivo) this.desenharAura(ctx, v);
+      if (efeitos && v.chefe && v.estagio > 0 && v.vivo) this.desenharAura(ctx, v);
       v.desenhar(ctx, this.tempo, this.hud.cores.dano);
       if (v === this.tanque) v.desenharLinhaMira(ctx, this.mapa.gravidade);
     }
-    this.cenario.desenharObjetos(ctx, cam, 'frente');
-    cam.aplicar(ctx, this.tela.escala);
-    this.avisos.desenhar(ctx, this.tempo);
-    this.drone.desenhar(ctx, this.tempo);
-    for (let i = 0; i < this.apoios.length; i++) this.apoios[i].desenhar(ctx, this.tempo);
-    if (this.estado !== 'inicio' && this.tanque.vivo) this.drone.desenharReticula(ctx);
-    this.projeteis.desenhar(ctx);
-    this.particulas.desenhar(ctx);
-    this.tela.modoTela();
-    this.cenario.desenharClima(this.tela.ctx, cam, this.tempo);
-    this.hud.desenhar(ctx, this);
   }
 }

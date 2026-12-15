@@ -1,0 +1,117 @@
+// ============================================================================
+// MODO LABORATÓRIO (jogo) — para descobrir, no próprio Xbox, o que pesa na
+// pintura: liga/desliga cada grupo de desenho e troca a resolução interna com a
+// partida rodando, e guarda o FPS médio de cada combinação para fotografar.
+// Só funciona com a partida em andamento; sair da partida desfaz tudo.
+// Atalhos, resoluções e proteção da vida: data/qualidade.js, bloco "laboratorio".
+// ============================================================================
+import { criarCaixa } from '../engine/medidor.js';
+
+// Grupos de pintura, na ordem da lista (nomes em data/textos.js → labGrupos).
+export const GRUPOS = ['ceu', 'meio', 'objetos', 'terreno', 'veiculos', 'particulas', 'projeteis', 'hud', 'efeitos'];
+// Botões do direcional (mapeamento padrão dos controles): cima, baixo, esquerda, direita.
+const DIRECIONAL = [12, 13, 14, 15];
+
+export function tudoLigado() { const o = {}; for (const g of GRUPOS) o[g] = true; return o; }
+
+export function criarLaboratorio(fichas, partida, entrada, medidor) {
+  const cfg = fichas.qualidade.laboratorio, t = fichas.textos;
+  const caixa = criarCaixa(cfg);
+  const linhas = [...GRUPOS, 'resolucao'];
+  let ligado = false, indice = 0, escalaInicial = 1;
+  let n = 0, somaMs = 0, somaJs = 0, desde = 0;    // média desta combinação
+  const historico = [];
+
+  const largura = (e) => Math.round(partida.tela.W * e) + 'x' + Math.round(partida.tela.H * e);
+  function nomeCombinacao() {
+    const fora = GRUPOS.filter((g) => !partida.pintar[g]).map((g) => t.labGrupos[g]);
+    return largura(partida.tela.escala) + ' · ' + (fora.length === 0 ? t.labTudo : fora.length === GRUPOS.length ? t.labNada : t.labSem + ' ' + fora.join(', '));
+  }
+  const media = () => (n ? { fps: 1000 * n / somaMs, ms: somaMs / n, js: somaJs / n, seg: somaMs / 1000 } : null);
+  // Guarda a combinação que acabou (se durou o bastante) e começa outra conta.
+  function fechar() {
+    const m = media();
+    if (m && m.seg >= cfg.minimoHistorico) {
+      const nome = nomeCombinacao(), texto = m.fps.toFixed(1) + ' FPS  ' + m.ms.toFixed(1) + ' ms  ' + nome;
+      const k = historico.findIndex((h) => h.nome === nome);
+      if (k >= 0) historico.splice(k, 1);
+      historico.push({ nome, texto, ms: m.ms });
+      if (historico.length > cfg.historico) historico.shift();
+    }
+    zerar();
+  }
+  function zerar() { n = 0; somaMs = 0; somaJs = 0; desde = 0; caixa.renovarJa(); }
+
+  function proteger(sim) {
+    for (const [v, f] of [[partida.tanque, cfg.vidaMinimaTanque], [partida.chefe, cfg.vidaMinimaChefe]]) if (v) v.vidaMinima = sim ? Math.min(v.vidaMinima || Infinity, v.vidaMax * f, v.vida) : 0;
+  }
+
+  function alternar() {
+    if (!ligado) {
+      if (partida.estado !== 'jogando') return;
+      ligado = true; indice = 0; escalaInicial = partida.tela.escala; historico.length = 0;
+      entrada.reservarBotoes(DIRECIONAL);
+    } else {
+      ligado = false;
+      entrada.reservarBotoes(null);
+      proteger(false);
+      Object.assign(partida.pintar, tudoLigado());
+      partida.mudarResolucao(escalaInicial);
+    }
+    zerar();
+  }
+
+  function mudar(sentido) {
+    fechar();
+    const item = linhas[indice];
+    if (item === 'resolucao') {
+      const r = cfg.resolucoes;
+      let k = 0;
+      for (let i = 1; i < r.length; i++) if (Math.abs(r[i] - partida.tela.escala) < Math.abs(r[k] - partida.tela.escala)) k = i;
+      partida.mudarResolucao(r[(k + sentido + r.length) % r.length]);
+    } else partida.pintar[item] = !partida.pintar[item];
+    zerar();
+  }
+
+  return {
+    get ligado() { return ligado; },
+    alternar,
+    // A cada passo do jogo (os "acabou de apertar" valem só no passo).
+    passo() {
+      if (!ligado) return;
+      if (partida.estado === 'pausa') { entrada.reservarBotoes(null); return; }       // o menu de pausa usa o direcional
+      if (partida.estado !== 'jogando') { alternar(); return; }                        // a partida acabou: desfaz
+      entrada.reservarBotoes(DIRECIONAL);
+      proteger(true);
+      const ap = (b, tecla) => entrada.botaoApertou(b) || entrada.teclaApertou(tecla);
+      const k = cfg.teclas;
+      if (ap(12, k.cima)) { indice = (indice + linhas.length - 1) % linhas.length; caixa.renovarJa(); }
+      if (ap(13, k.baixo)) { indice = (indice + 1) % linhas.length; caixa.renovarJa(); }
+      if (ap(14, k.esquerda)) mudar(-1);
+      if (ap(15, k.direita)) mudar(1);
+    },
+    // Uma vez por quadro desenhado: iv = intervalo (ms), js = ms de JS.
+    quadro(iv, js) {
+      if (!ligado || partida.estado !== 'jogando' || !iv) return;
+      desde += iv;
+      if (desde < cfg.espera * 1000) return;       // ignora o começo (troca de resolução refaz desenhos)
+      n++; somaMs += iv; somaJs += js;
+    },
+    desenhar(ctx, agora, escala) {
+      if (!ligado) return;
+      caixa.desenhar(ctx, agora, escala, () => {
+        const l = [[t.labTitulo, cfg.corTitulo], [t.labAjuda, cfg.cor]];
+        for (let i = 0; i < linhas.length; i++) {
+          const g = linhas[i], res = g === 'resolucao', on = res || partida.pintar[g];
+          const valor = res ? '◀ ' + largura(partida.tela.escala) + ' ▶' : on ? t.labLigado : t.labDesligado;
+          l.push([(i === indice ? '▶ ' : '    ') + (res ? t.labResolucao : t.labGrupos[g]) + ': ' + valor, on ? cfg.cor : cfg.corDesligado, i === indice ? cfg.corEscolhido : null]);
+        }
+        const m = media();
+        l.push([m ? t.labAgora + ' ' + m.fps.toFixed(1) + ' FPS  ' + m.ms.toFixed(1) + ' ms  (JS ' + m.js.toFixed(1) + ')  ' + m.seg.toFixed(0) + ' s' : t.labMedindo, m ? medidor.cor(m.ms) : cfg.cor]);
+        if (historico.length) l.push([t.labHistorico, cfg.corTitulo]);
+        for (const h of historico) l.push([h.texto.length > cfg.letras ? h.texto.slice(0, cfg.letras - 1) + '…' : h.texto, medidor.cor(h.ms)]);
+        return l;
+      });
+    }
+  };
+}

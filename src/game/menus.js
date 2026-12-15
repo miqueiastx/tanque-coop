@@ -8,9 +8,9 @@ import { Garagem } from './garagem.js';
 
 export const ESTADOS_MENU = ['menu', 'fases', 'garagem', 'opcoes', 'apagar'];
 export const ITENS_PRINCIPAL = ['fases', 'garagem', 'semFim', 'opcoes', 'apagar'];
-export const ITENS_OPCOES = ['musica', 'efeitos', 'vozes', 'legendas', 'apresentacaoChefe', 'desempenho', 'qualidade', 'voltar'];
+export const ITENS_OPCOES = ['musica', 'efeitos', 'vozes', 'legendas', 'apresentacaoChefe', 'desempenho', 'qualidade', 'taxa', 'voltar'];
 // Opções de escolha (não volume): valores possíveis, na ordem em que ◀ ▶ alternam.
-export const ESCOLHAS_OPCOES = { legendas: [true, false], apresentacaoChefe: ['primeira', 'sempre'], desempenho: [false, true], qualidade: ['auto', 'alta', 'leve'] };
+export const ESCOLHAS_OPCOES = { legendas: [true, false], apresentacaoChefe: ['primeira', 'sempre'], desempenho: [false, true], qualidade: ['auto', 'alta', 'leve'], taxa: [60, 30] };
 
 export class Menus {
   constructor() {

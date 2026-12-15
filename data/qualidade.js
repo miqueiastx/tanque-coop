@@ -14,6 +14,7 @@ export default {
     x: 24, y: 250,        // canto de cima/esquerda da caixa (tela 1920x1080)
     tamanho: 30,          // tamanho do texto (legível na TV)
     largura: 640,
+    renovar: 0.25,        // segundos entre uma atualização do texto e outra (desenhar texto pesa)
     fundo: 'rgba(0,0,0,0.62)',
     cor: '#ffffff',
     corBom: '#7cff7c',    // tempo de quadro até "bom" ms
@@ -23,6 +24,26 @@ export default {
     // Atalho para ligar/desligar: segurar estes botões juntos por "segundos"
     // (4 = LB, 8 = View; aperte LB primeiro, para o View não trocar a tela cheia).
     atalho: { botoes: [4, 8], segundos: 2, tecla: 'F8' }
+  },
+
+  // MODO LABORATÓRIO (v0.8.3): durante a partida, segure RB e depois View por
+  // "segundos" (no teclado, F9). O direcional liga/desliga cada grupo de pintura e
+  // troca a resolução interna; a lista guarda o FPS médio de cada combinação, para
+  // fotografar. Roteiro: docs/TESTE-XBOX.md. Sair da partida desfaz tudo.
+  laboratorio: {
+    direita: 1896, y: 250,    // canto de cima/direita da caixa
+    tamanho: 26, largura: 620, renovar: 0.25,
+    fundo: 'rgba(0,0,0,0.72)', cor: '#ffffff', corTitulo: '#8fd3ff', corDesligado: '#ff9d7a', corEscolhido: 'rgba(90,160,255,0.45)',
+    atalho: { botoes: [5, 8], segundos: 2, tecla: 'F9' },
+    teclas: { cima: 'F2', baixo: 'F4', esquerda: 'F6', direita: 'F7' },
+    resolucoes: [1, 1600 / 1920, 1280 / 1920, 960 / 1920],   // 1 = 1920x1080 (nativa)
+    espera: 1,                // segundos ignorados depois de cada troca
+    minimoHistorico: 4,       // a combinação só entra na lista se ficou ligada este tempo (s)
+    historico: 8,             // quantas combinações a lista guarda
+    letras: 66,               // corta nomes compridos na lista
+    // Enquanto o laboratório está ligado, a vida não passa destes pisos (fração),
+    // para a luta durar até o fim das medições.
+    vidaMinimaTanque: 0.5, vidaMinimaChefe: 0.65
   },
 
   // PERFIS DE QUALIDADE. Opções > "Qualidade": Automática / Alta / Leve.
@@ -51,7 +72,9 @@ export default {
           densidadeParticulas: 0.5,   // fração das partículas de cada explosão
           fumaca: 0.5,                // fração da fumaça dos escapamentos
           furiaTinta: false,          // fúria do chefe só com a aura (sem a 2ª passada vermelha)
-          hudTopoCada: 3              // barras e botões do topo: redesenhados a cada 3 quadros
+          hudTopoCada: 3,             // topo do HUD: confere se algo mudou a cada 3 quadros
+          hudPulso: 4,                // pisca-pisca do topo com poucos degraus de brilho
+          particulaMaxima: 1.1        // fumaça e fogo: raio máximo na tela (m); menos pixels sobrepostos
         }
       },
       audio: { maxVozes: 14, maxVozesMusica: 12 }
@@ -61,6 +84,7 @@ export default {
   // Opções novas e seus valores padrão.
   padroes: {
     desempenho: false,    // medidor desligado
-    qualidade: 'auto'     // 'auto' | 'alta' | 'leve'
+    qualidade: 'auto',    // 'auto' | 'alta' | 'leve'
+    taxa: 60              // 60 ou 30 ("30 estável": último recurso se o jogo engasgar em 60)
   }
 };

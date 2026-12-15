@@ -207,6 +207,8 @@ export class Veiculo {
     if (!this.vivo) return 0;
     const real = d * multiplicador(this, 'danoRecebidoMult');
     this.vida -= real;
+    // modo laboratório: a vida não passa do piso (dá tempo de medir a luta)
+    if (this.vidaMinima > 0 && this.vida < this.vidaMinima) this.vida = this.vidaMinima;
     this.danoRecente += real;
     this.tomouDano = true;
     // Piscada de dano: duração e força na ficha (piscarDano), senão o padrão.

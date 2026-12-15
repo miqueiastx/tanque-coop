@@ -1,16 +1,20 @@
 // ============================================================================
 // DESEMPENHO (jogo) — liga o medidor do motor (src/engine/medidor.js) ao jogo:
 // conta partículas, projéteis, veículos e vozes de áudio, descreve o momento
-// (fase, onda, chefe, fúria, ataque, aeronave) e cuida do atalho de ligar/desligar.
+// (fase, onda, chefe, fúria, ataque, aeronave) e cuida dos atalhos de ligar/desligar
+// (medidor e modo laboratório: src/game/laboratorio.js).
 // Números e cores em data/qualidade.js; textos em data/textos.js.
 // ============================================================================
 import { criarMedidor } from '../engine/medidor.js';
+import { criarLaboratorio } from './laboratorio.js';
 
 export function criarDesempenho(fichas, partida, entrada) {
   const cfg = fichas.qualidade.medidor, t = fichas.textos;
   const medidor = criarMedidor(cfg);
-  const rotulos = { fps: 'FPS', quadro: t.medidorQuadro, pior: t.medidorPior, trabalho: t.medidorTrabalho, registro: t.medidorRegistro, ha: t.medidorHa };
-  let segurando = 0, travado = false, ultimo = 0;
+  const rotulos = { fps: 'FPS', quadro: t.medidorQuadro, pior: t.medidorPior, trabalho: t.medidorTrabalho, atualizacao: t.medidorAtualizacao, desenho: t.medidorDesenho, resto: t.medidorResto, registro: t.medidorRegistro, ha: t.medidorHa };
+  const lab = criarLaboratorio(fichas, partida, entrada, medidor);
+  const soltos = [cfg.atalho, fichas.qualidade.laboratorio.atalho].map((a) => ({ a, outros: a.botoes.filter((b) => !fichas.controles.botoes.telaCheia.includes(b)), segurando: 0, travado: false }));
+  let ultimo = 0;
 
   const contar = (arr) => { let c = 0; for (let i = 0; i < arr.length; i++) if (arr[i] > 0) c++; return c; };
 
@@ -50,37 +54,46 @@ export function criarDesempenho(fichas, partida, entrada) {
 
   const ligado = () => partida.opcaoHistoria('desempenho') === true;
 
+  // Segurou o atalho pelo tempo da ficha (ou apertou a tecla)? Verdadeiro uma vez por aperto.
+  function atalho(s, dt) {
+    const tecla = s.a.tecla && entrada.teclaSegurada(s.a.tecla);
+    if (!tecla && !entrada.segurandoBotoes(s.a.botoes)) { s.segurando = 0; s.travado = false; return false; }
+    if (s.travado) return false;
+    s.segurando += dt;
+    if (!tecla && s.segurando < s.a.segundos) return false;   // a tecla não precisa esperar
+    s.travado = true;
+    return true;
+  }
+  const extras = () => {
+    const c = contagens(), tl = partida.tela;
+    return [
+      [t.medidorQualidade, (partida.perfilQualidade === 'leve' ? t.qualidadeLeve : t.qualidadeAlta) + '  ' + tl.ctx.canvas.width + 'x' + tl.ctx.canvas.height + (partida.opcaoHistoria('taxa') === 30 ? '  ' + t.taxa30 : '')],
+      [t.medidorParticulas, c.part + '   ' + t.medidorProjeteis + ': ' + c.proj],
+      [t.medidorVeiculos, c.veic + '   ' + t.medidorVozes + ': ' + c.vozes],
+      [t.medidorMomento, momento()]
+    ];
+  };
+
   return {
-    medidor,
+    medidor, lab,
     // Botões do atalho, menos o da tela cheia: se estiverem segurados, o View não troca a tela cheia.
     get atalhoArmado() {
-      const outros = cfg.atalho.botoes.filter((b) => !fichas.controles.botoes.telaCheia.includes(b));
-      return outros.length > 0 && entrada.segurandoBotoes(outros);
+      for (let i = 0; i < soltos.length; i++) if (soltos[i].outros.length && entrada.segurandoBotoes(soltos[i].outros)) return true;
+      return false;
     },
-    // Uma vez por quadro, depois do desenho. trab = ms de atualizar + desenhar.
-    quadro(agora, trab) {
-      medidor.quadro(agora, trab, descrever);
-      // atalho: segurar os botões (ou a tecla) por "segundos" alterna o medidor
+    // Uma vez por quadro, depois do desenho. at/des = ms de JS em atualizar e em desenhar.
+    quadro(agora, at, des = 0) {
+      lab.quadro(medidor.quadro(agora, at, des, descrever), at + des);
       const dt = ultimo ? (agora - ultimo) / 1000 : 0;
       ultimo = agora;
-      const seg = entrada.segurandoBotoes(cfg.atalho.botoes) || (cfg.atalho.tecla && entrada.teclaSegurada(cfg.atalho.tecla));
-      if (!seg) { segurando = 0; travado = false; return; }
-      if (travado) return;
-      segurando += dt;
-      // a tecla não precisa esperar
-      if (segurando >= cfg.atalho.segundos || (cfg.atalho.tecla && entrada.teclaSegurada(cfg.atalho.tecla))) {
-        travado = true;
-        if (partida.progresso) partida.progresso.definirOpcao('desempenho', !ligado());
-      }
+      if (atalho(soltos[0], dt) && partida.progresso) partida.progresso.definirOpcao('desempenho', !ligado());
+      if (atalho(soltos[1], dt)) lab.alternar();
     },
-    desenhar(ctx, agora) {
-      if (!ligado()) return;
-      const c = contagens();
-      medidor.desenhar(ctx, agora, [
-        [t.medidorParticulas, c.part + '   ' + t.medidorProjeteis + ': ' + c.proj],
-        [t.medidorVeiculos, c.veic + '   ' + t.medidorVozes + ': ' + c.vozes],
-        [t.medidorMomento, momento()]
-      ], rotulos);
+    // A cada passo do jogo (partida.atualizar).
+    passo() { lab.passo(); },
+    desenhar(ctx, agora, escala) {
+      if (ligado() || lab.ligado) medidor.desenhar(ctx, agora, escala, extras, rotulos);
+      lab.desenhar(ctx, agora, escala);
     }
   };
 }

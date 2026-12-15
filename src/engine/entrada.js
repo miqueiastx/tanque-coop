@@ -80,9 +80,13 @@ export function criarEntrada(cfg) {
     return false;
   }
 
+  let reservados = null;     // botões que agora são de um painel (modo laboratório), não do jogo
+  const teclasAntes = Object.create(null), teclasBorda = Object.create(null);
+
   function botaoAlgum(pad, lista) {
     if (!pad || !lista) return false;
     for (let i = 0; i < lista.length; i++) {
+      if (reservados && reservados.indexOf(lista[i]) >= 0) continue;
       const b = pad.buttons[lista[i]];
       if (b && (b.pressed || b.value > cfg.limiteGatilho)) return true;
     }
@@ -148,6 +152,7 @@ export function criarEntrada(cfg) {
     relogio += dt;
     atualizarOrdem();
     contarBotoes();
+    for (const k in teclasAntes) { const s = !!teclas[k]; teclasBorda[k] = s && !teclasAntes[k]; teclasAntes[k] = s; }
     const vg = cfg.velocidadeMiraTeclado * Math.PI / 180;
 
     for (let j = 0; j < 2; j++) {
@@ -274,6 +279,19 @@ export function criarEntrada(cfg) {
         if (todos) return true;
       }
       return false;
+    },
+    // Reserva botões (índices) para um painel: o jogo deixa de ler; null = devolve.
+    reservarBotoes(lista) { reservados = lista; },
+    // Algum controle acabou de apertar este botão (índice), mesmo reservado?
+    botaoApertou(b) {
+      for (let i = 0; i < bordas.length; i++) if (bordas[i] && bordas[i][b] && padConectado(i)) return true;
+      return false;
+    },
+    // A tecla (código) acabou de ser apertada neste passo? (passa a ser vigiada na 1ª consulta)
+    teclaApertou(codigo) {
+      if (!codigo) return false;
+      if (!(codigo in teclasAntes)) { teclasAntes[codigo] = !!teclas[codigo]; return false; }
+      return teclasBorda[codigo] === true;
     },
     // A tecla (código, ex.: 'F8') está segurada?
     teclaSegurada: (codigo) => !!teclas[codigo]

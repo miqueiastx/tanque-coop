@@ -91,7 +91,9 @@ export default {
     densidadeParticulas: 1,   // fração das partículas de cada explosão (1 = todas)
     fumaca: 1,                // fração da fumaça dos escapamentos
     furiaTinta: true,         // chefe por imagem furioso: tinta vermelha pulsando por cima
-    hudTopoCada: 1            // topo do HUD redesenhado a cada N quadros (1 = todo quadro)
+    hudTopoCada: 1,           // topo do HUD: confere se algo mudou a cada N quadros (1 = todo quadro)
+    hudPulso: 12,             // degraus de brilho do pisca-pisca do topo (menos = redesenha menos)
+    particulaMaxima: 0        // raio máximo (m) de uma bola de fumaça/fogo na tela; 0 = sem limite
   },
 
   limites: {
@@ -140,7 +142,7 @@ export default {
       linha2: 80,           // y do centro da 2ª linha (especial)
       textoBarra: 28,       // tamanho do texto dentro das barras (mínimo legível a 3 m)
       linhaDica: 122,       // y da dica curta do especial (só nas primeiras partidas)
-      alturaCamada: 190,    // perfil leve: altura (px) da faixa do topo desenhada em camada
+      alturaCamada: 190,    // altura (px) da faixa do topo, desenhada em camada própria
       raioBotao: 34,        // botões LB/RB/Y e A/B/X
       espacoBotoes: 88,     // distância entre os centros dos botões
       yBotoes: 58,
