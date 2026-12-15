@@ -1,4 +1,5 @@
 // Ponto de entrada: confere as fichas, cria tela, entrada e partida, e liga o laço.
+import { criarDesempenho } from './game/desempenho.js';
 import { arteDe } from './engine/arte-veiculo.js';
 import * as fichas from '../data/index.js';
 import { criarTela } from './engine/tela.js';
@@ -71,11 +72,24 @@ if (erros.length) {
   window.tanqueCoopAtivacao = ativacao;
   window.tanqueCoopSons = sons;
   window.tanqueCoopProgresso = progresso;
+  // Medidor de desempenho (Opções > Mostrar desempenho; data/qualidade.js)
+  const desempenho = criarDesempenho(fichas, partida, entrada);
+  partida.desempenho = desempenho;
+  window.tanqueCoopDesempenho = desempenho;
   const f = fichas.ajustes.fisica;
+  let trabalho = 0;
   iniciarLoop({
     passo: f.passo,
     maxPassos: f.maxPassosPorQuadro,
-    atualizar: (dt) => partida.atualizar(dt),
-    desenhar: () => { ativacao.atualizar(); partida.desenhar(); atualizarBotao(); }
+    atualizar: (dt) => { const t0 = performance.now(); partida.atualizar(dt); trabalho += performance.now() - t0; },
+    desenhar: () => {
+      const t0 = performance.now();
+      ativacao.atualizar(); partida.desenhar(); atualizarBotao();
+      const agora = performance.now();
+      desempenho.quadro(agora, trabalho + agora - t0);
+      trabalho = 0;
+      tela.modoTela();
+      desempenho.desenhar(tela.ctx, agora);
+    }
   });
 }

@@ -691,6 +691,14 @@ estágio pode ter `cadencia` (>1 ataca mais seguido), `dano` e `velocidade` (mul
 sua própria lista de `ataques` (senão continua com a anterior). A barra de vida mostra uma marca em cada
 limite.
 
+### Medidor de desempenho (v0.8.2)
+
+Opções > **Mostrar desempenho** (ou, no controle, segure **LB** e depois **View** por 2 s; no teclado,
+**F8**). A caixa mostra FPS, o tempo de quadro (média e pior dos últimos 2 s), o trabalho do jogo por
+quadro, partículas, projéteis, veículos, vozes de áudio e o que está acontecendo (fase, onda, chefe,
+fúria, ataque, aeronave). Embaixo fica o **pior quadro do último minuto** e o que acontecia nele — dá
+para fotografar a TV. Posição, tamanho, cores e o atalho ficam em `data/qualidade.js` (bloco `medidor`).
+
 ### Chefe desenhado por IMAGEM (v0.8.1)
 
 Os três chefões são desenhados a partir das imagens em `imagens/chefes/` (perfil virado para a

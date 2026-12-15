@@ -108,6 +108,8 @@ import cenarioGaragem from './cenarios/garagem.js';
 export const cenarios = porId([cenarioCampos, cenarioCanion, cenarioNeve, cenarioGaragem]);
 // Garagem (compra de tanques e melhorias): páginas, fundo, preços padrão
 export { default as garagem } from './garagem.js';
+// Medidor de desempenho e perfis de qualidade (v0.8.2)
+export { default as qualidade } from './qualidade.js';
 // Tela "Escolha a fase": posições dos marcadores e ilustração
 export { default as mapaFases } from './mapa-fases.js';
 

@@ -153,7 +153,8 @@ export class Partida {
   // ------------------------------------------------------------- história (v0.8.0)
   // Opções da história (Opções > Legendas / Apresentação dos chefões), salvas no progresso.
   opcaoHistoria(nome) {
-    const padrao = this.f.historia.reproducao.padroes[nome];
+    const pd = this.f.historia.reproducao.padroes;
+    const padrao = nome in pd ? pd[nome] : this.f.qualidade.padroes[nome];
     return this.progresso ? this.progresso.opcao(nome, padrao) : padrao;
   }
 
@@ -322,7 +323,8 @@ export class Partida {
     ent.atualizar(dt);
     this.tempo += dt;
     this.droneManual = ent.vagaAtiva(1) || ent.tecladoJogador2Ativo;
-    if (ent.alguemApertou('telaCheia')) this.tela.alternarTelaCheia();
+    // (segurando LB, o View é do atalho do medidor de desempenho: não troca a tela cheia)
+    if (ent.alguemApertou('telaCheia') && !(this.desempenho && this.desempenho.atalhoArmado)) this.tela.alternarTelaCheia();
 
     switch (this.estado) {
       case 'inicio':

@@ -263,6 +263,19 @@ export function criarEntrada(cfg) {
       return v !== null && controleApertou(v, acao);
     },
     // Tecla da ação no grupo do jogador j acabou de ser apertada (sem contar controles)?
-    tecladoApertou(j, acao) { return teclaJogadorApertou[j][acao] === true; }
+    tecladoApertou(j, acao) { return teclaJogadorApertou[j][acao] === true; },
+    // Algum controle está segurando TODOS estes botões (índices) agora? (atalhos: medidor)
+    segurandoBotoes(lista) {
+      for (let i = 0; i < pads.length; i++) {
+        const p = pads[i];
+        if (!p || !p.connected) continue;
+        let todos = true;
+        for (let k = 0; k < lista.length; k++) if (!(p.buttons[lista[k]] && p.buttons[lista[k]].pressed)) { todos = false; break; }
+        if (todos) return true;
+      }
+      return false;
+    },
+    // A tecla (código, ex.: 'F8') está segurada?
+    teclaSegurada: (codigo) => !!teclas[codigo]
   };
 }

@@ -396,13 +396,15 @@ export class Telas {
     this.titulo(ctx, t.menuOpcoes, 120, 110);
     painel(ctx, this.e, W / 2 - 720, 215, 1440, 740, {});
     const nomes = { musica: t.menuMusica, efeitos: t.menuEfeitos, vozes: t.menuVozes, legendas: t.menuLegendas,
-      apresentacaoChefe: t.menuApresentacao, voltar: t.voltar };
+      apresentacaoChefe: t.menuApresentacao, desempenho: t.menuDesempenho, voltar: t.voltar };
     const valores = {
       legendas: (v) => (v ? t.legendasLigadas : t.legendasDesligadas),
-      apresentacaoChefe: (v) => (v === 'sempre' ? t.apresentacaoSempre : t.apresentacaoPrimeira)
+      apresentacaoChefe: (v) => (v === 'sempre' ? t.apresentacaoSempre : t.apresentacaoPrimeira),
+      desempenho: (v) => (v ? t.desempenhoLigado : t.desempenhoDesligado)
     };
+    const passo = Math.min(116, 690 / ITENS_OPCOES.length);   // mais itens: linhas mais juntas
     for (let i = 0; i < ITENS_OPCOES.length; i++) {
-      const item = ITENS_OPCOES[i], y = 290 + i * 116, sel = i === m.opcoes;
+      const item = ITENS_OPCOES[i], y = 270 + i * passo, sel = i === m.opcoes;
       if (item === 'voltar') botao(ctx, this.e, nomes[item], W / 2, y + 10, 520, 96, { foco: sel, tempo: p.tempo });
       else if (valores[item]) this.linhaEscolha(ctx, p, nomes[item], valores[item](p.opcaoHistoria(item)), y, sel);
       else this.h.linhaVolume(ctx, p, item, nomes[item], y, sel);
