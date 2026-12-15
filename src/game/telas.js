@@ -79,7 +79,10 @@ export class Telas extends TelaMapa {
     for (const nome in this.u.fundos) if (!this.fundos.has(nome) && this.fonteFundo(this.u.fundos[nome]).pronta) { this.ui.assentar(this.prepararFundoNome(nome)); return; }
     if (this.fundos.size < Object.keys(this.u.fundos).length) return;
     if (!this.caminhoPronto) { const m = this.mapaComCaminho(p); if (m) this.ui.assentar(m); return; }
-    if (!this.ui.logos.has(this.u.menu.logo.largura)) { this.ui.logo(this.ui.medidor, 0, 0, this.u.menu.logo.largura, 9); return; }
+    for (const tela of ['titulo', 'menu']) {
+      const lw = this.u[tela].logo.largura;
+      if (!this.ui.logos.has(lw)) { this.ui.logo(this.ui.medidor, 0, 0, lw, 9); return; }
+    }
     // agora as peças de cada tela (botões, painéis, veículos, textos), uma tela por vez
     const lista = this.listaAquecer || (this.listaAquecer = this.telasParaAquecer(p));
     if (!lista.length) { this.aquecido = true; return; }
@@ -431,7 +434,8 @@ export class Telas extends TelaMapa {
     const tt = this.comecar(p, 'ativacao');
     this.aquecer(ctx, p);
     this.fundo(ctx, 'ativacao');
-    ui.logo(ctx, 420, 118, 620, tt + 1);
+    const lg = this.u.ativacao.logo;
+    ui.logo(ctx, lg.x, lg.y, lg.largura, tt + 1);
     const pulso = 0.5 + 0.5 * Math.sin(p.tempo * 5);
     const cfgA = this.cfgAurora || (this.cfgAurora = { ...au, altura: 230, larguraTexto: 470, tamanho: 44 });
     if (a.xbox) {

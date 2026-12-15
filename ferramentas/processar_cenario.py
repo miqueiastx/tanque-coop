@@ -4,7 +4,7 @@ Processa as imagens de cenário (geradas pelo usuário) em arquivos prontos
 para o jogo. Reprodutível: rode de novo sempre que trocar uma imagem.
 
     python ferramentas/processar_cenario.py            (todos os cenários)
-    python ferramentas/processar_cenario.py canion     (só um: campos, canion, neve, garagem, historia ou chefes)
+    python ferramentas/processar_cenario.py canion     (só um: campos, canion, neve, garagem, historia, chefes ou logo)
     python ferramentas/processar_cenario.py historia   (quadros, retratos e falas: ver processar_historia.py)
     python ferramentas/processar_cenario.py chefes     (imagens dos chefões em partes: ver processar_chefes.py)
 
@@ -36,6 +36,10 @@ Cânion e neve (imagens/cenarios/canion/ e imagens/cenarios/neve/):
 Garagem (imagens/garagem/hangar.jpg ou .jpeg): só convertida para WebP, sem recorte
   -> assets/garagem/hangar.webp  e  data/cenarios/garagem.js (camada "hangar")
     python ferramentas/processar_cenario.py garagem
+
+Logotipo (imagens/logo/logo.jpeg, fundo magenta): recortado, em dois tamanhos
+  -> assets/logo/logo.webp, logo-menu.webp  e  data/logo-imagens.js
+    python ferramentas/processar_cenario.py logo
 
 Só usa Pillow (sem numpy), para não exigir mais instalações.
 """
@@ -791,8 +795,45 @@ def processar_vitrines():
         f.write('export default %s;\n' % js(feitas, ''))
 
 
+# Logotipo do jogo: um arquivo por tamanho de uso, reduzido aqui (Lanczos) e não na tela.
+LOGO_MARGEM = 6                                  # px transparentes em volta do desenho
+LOGO_TAMANHOS = (('logo', None), ('logo-menu', 720))   # (nome, largura); None = tamanho original
+
+
+def processar_logo():
+    """imagens/logo/logo.jpeg -> assets/logo/*.webp (transparente, corte justo) e data/logo-imagens.js (GERADO)."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from processar_chefes import recortar_magenta as recortar   # limpa a franja sem engrossar o contorno
+    pasta = os.path.join(RAIZ, 'imagens', 'logo')
+    origem = next((os.path.join(pasta, 'logo' + e) for e in ('.jpeg', '.jpg', '.png')
+                   if os.path.exists(os.path.join(pasta, 'logo' + e))), None)
+    if not origem:
+        sys.exit('Falta imagens/logo/logo.jpeg')
+    img = recortar(Image.open(origem))
+    img.putalpha(img.getchannel('A').point(lambda v: 0 if v < 20 else v))   # ruído solto do JPG
+    img = img.crop(caixa_alfa(img))
+    folga = Image.new('RGBA', (img.width + LOGO_MARGEM * 2, img.height + LOGO_MARGEM * 2))
+    folga.paste(img, (LOGO_MARGEM, LOGO_MARGEM))
+    feitas = []
+    for nome, largura in LOGO_TAMANHOS:
+        im = folga if not largura else folga.resize((largura, round(folga.height * largura / folga.width)), Image.LANCZOS)
+        destino = os.path.join(RAIZ, 'assets', 'logo', nome + '.webp')
+        tam = salvar_webp(im, destino)
+        feitas.append("  { arquivo: 'assets/logo/%s.webp', largura: %d, altura: %d }" % (nome, im.width, im.height))
+        print('logo %-10s %dx%d  %.1f KB' % (nome, im.width, im.height, tam / 1024))
+    prova_borda(folga, (0, 0, 300, folga.height), 'logo.png', 4, os.path.join(RAIZ, 'capturas', 'processamento', 'logo'))
+    with open(os.path.join(RAIZ, 'data', 'logo-imagens.js'), 'w', encoding='utf-8', newline='\n') as f:
+        f.write('// ============================================================================\n')
+        f.write('// GERADO por ferramentas/processar_cenario.py — NÃO edite à mão (rode o script:\n')
+        f.write('//   python ferramentas/processar_cenario.py logo).\n')
+        f.write('// Logotipo em imagem, um arquivo por tamanho de uso (o jogo pega o menor que\n')
+        f.write('// baste). Onde e de que tamanho aparece: data/ui.js (titulo, menu, ativacao).\n')
+        f.write('// ============================================================================\n')
+        f.write('export default [\n%s\n];\n' % ',\n'.join(feitas))
+
+
 def main():
-    pedidos = [a for a in sys.argv[1:] if not a.startswith('--')] or ['campos'] + list(CENARIOS) + ['garagem', 'historia', 'chefes']
+    pedidos = [a for a in sys.argv[1:] if not a.startswith('--')] or ['campos'] + list(CENARIOS) + ['garagem', 'historia', 'chefes', 'logo']
     for ident in pedidos:
         if ident == 'chefes':
             # Chefões a partir das imagens (ferramentas/processar_chefes.py)
@@ -804,6 +845,8 @@ def main():
             sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
             from processar_historia import processar_historia
             processar_historia()
+        elif ident == 'logo':
+            processar_logo()
         elif ident == 'campos':
             main_campos()
         elif ident == 'garagem':
@@ -812,7 +855,7 @@ def main():
         elif ident in CENARIOS:
             processar_padrao(ident, CENARIOS[ident])
         else:
-            sys.exit('Cenário desconhecido: %s (use campos, %s, garagem, historia ou chefes)' % (ident, ', '.join(CENARIOS)))
+            sys.exit('Cenário desconhecido: %s (use campos, %s, garagem, historia, chefes ou logo)' % (ident, ', '.join(CENARIOS)))
 
 
 if __name__ == '__main__':

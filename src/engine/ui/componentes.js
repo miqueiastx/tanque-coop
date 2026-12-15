@@ -9,7 +9,8 @@
 // ============================================================================
 import { fonteCss, caminhoRetanguloArredondado as ret, diamante, estrela } from '../desenho.js';
 import { desenharIconeUi, desenharBotaoControle, larguraBotaoControle, desenharControle } from './icones.js';
-import { criarLogo } from './logo.js';
+import { criarLogo, criarLogoImagem } from './logo.js';
+import { imagem } from '../imagens.js';
 
 const PI = Math.PI;
 // Interrompe um desenho adiantado quando acaba o tempo reservado para ele (ver adiantar).
@@ -431,10 +432,24 @@ export class Interface {
     return h;
   }
 
+  // O menor arquivo do logotipo que basta para esta largura na tela (nunca aumenta se houver maior).
+  fonteLogo(largura) {
+    const l = this.u.logo.imagens || [], w = largura * this.k;
+    if (!l.length) return null;
+    let m = l[0];
+    for (const i of l) if (i.largura >= w ? m.largura < w || i.largura < m.largura : m.largura < w && i.largura > m.largura) m = i;
+    return imagem(m.arquivo);
+  }
+
   // ------------------------------------------------------------ LOGOTIPO (t = segundos desde que a tela abriu)
   logo(ctx, x, y, largura, t) {
     let l = this.logos.get(largura);
-    if (!l) { l = criarLogo(this.e, this.u.logo, largura, this.k); this.logos.set(largura, l); }
+    if (!l) {
+      const im = this.fonteLogo(largura);
+      if (im && !im.pronta && !im.erro) return;   // ainda baixando: aparece quando chegar
+      l = im && im.pronta ? criarLogoImagem(im.img, this.u.logo, largura, this.k) : criarLogo(this.e, this.u.logo, largura, this.k);
+      this.logos.set(largura, l);
+    }
     l.desenhar(ctx, x, y, t);
   }
 }

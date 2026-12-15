@@ -500,7 +500,8 @@ function validarInterface(f, exigir, faltando) {
   exigir(u, `${o} não foi encontrado`);
   if (!u) return;
   faltando(u, ['margem', 'botao', 'cores', 'foco', 'apertar', 'transicao', 'dicas', 'botoesControle', 'teclas', 'pilula', 'painel', 'logo', 'fundos', 'aurora',
-    'titulo', 'menu', 'entrada', 'opcoes', 'pausa', 'resultado', 'memoria'], o);
+    'titulo', 'menu', 'ativacao', 'entrada', 'opcoes', 'pausa', 'resultado', 'memoria'], o);
+  for (const tela of ['titulo', 'menu', 'ativacao']) { const l = u[tela] && u[tela].logo; exigir(l && l.largura > 0, `${o}, ${tela}.logo: precisa de x, y e largura`); }
   for (const cor of ['verde', 'laranja', 'cinza', 'amarelo', 'azul', 'vermelho', 'apagado']) exigir(u.cores && u.cores[cor] && u.cores[cor].face && u.cores[cor].base, `${o}, cores.${cor}: precisa de "face" e "base"`);
   const quadros = (f.historia && f.historia.arquivos.quadros) || {};
   for (const nome of ['titulo', 'menu', 'entrada', 'opcoes', 'ativacao']) {

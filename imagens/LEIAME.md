@@ -33,6 +33,8 @@ imagens/
     vitoria-mamute                 depois de vencer o Mamute (fase 3)
   personagens/                     FICHAS DE PERSONAGEM em fundo BRANCO, com duas vistas
     aurora, vortex                 → a vista da ESQUERDA vira o retrato (assets/historia/retratos/)
+  logo/                            LOGOTIPO OFICIAL (v0.10.1) → assets/logo/
+    logo.jpeg                      "STEEL FAUNA" em aço e dourado, fundo magenta #FF00FF
   referencias/         SÓ MODELO DE DESENHO — NÃO entram no jogo
     tanque-jogador.jpg   referência do Tatu (verde, robô de olhos ciano)
     tanque-inimigo.jpg   referência dos inimigos (vermelho-escuro, espinhos)
@@ -103,6 +105,16 @@ Tamanho e posição na tela: `data/garagem.js`, bloco `vitrine`.
 
 `imagens/historia/titulo.jpeg` é o fundo da tela de título e do menu (céu livre no alto, no centro,
 para o logotipo); é processada junto com os quadros da história.
+
+Refeita na v0.10.1 (a tela do Vórtex mostra um robô com espiral).
+
+## Logotipo
+`python ferramentas/processar_cenario.py logo` recorta `imagens/logo/logo.jpeg` (fundo magenta
+#FF00FF, com limpeza de franja e corte justo) e gera `assets/logo/logo.webp` (tamanho original,
+para o título), `assets/logo/logo-menu.webp` (720 px, para menu e ativação) e
+`data/logo-imagens.js`. O jogo escolhe o menor arquivo que basta para o tamanho na tela. Posição e
+largura em cada tela: `data/ui.js` (`titulo.logo`, `menu.logo`, `ativacao.logo`). Se a imagem não
+carregar, aparece o logotipo desenhado por código. Prova da borda: `capturas/processamento/logo/`.
 
 ## História (quadros e retratos)
 `python ferramentas/processar_cenario.py historia` processa tudo da história (o script

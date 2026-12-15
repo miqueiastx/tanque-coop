@@ -1,4 +1,5 @@
-// LOGOTIPO desenhado por código: letras grossas com volume, contorno e rebites.
+// LOGOTIPO. v0.10.1: o oficial é a IMAGEM (criarLogoImagem; arquivos em data/logo-imagens.js).
+// O desenho por código (criarLogo) ficou só de reserva, se a imagem não carregar: letras grossas com volume, contorno e rebites.
 // Monta uma vez (criarLogo) e depois só copia; o brilho que atravessa as letras usa um
 // canvas pequeno, só enquanto está passando. Cores e tempos: data/ui.js, bloco "logo".
 //
@@ -93,11 +94,31 @@ export function criarLogo(estilo, cfg, largura, escala) {
     }
   });
 
-  const br = cfg.brilho, lb = Math.ceil(br.largura * k * 1.6);
+  return animado(c, cm, cfg, largura, H0 * k / escala, escala);
+}
+
+// Logotipo a partir da imagem: copiado UMA vez no tamanho final, em boa qualidade.
+export function criarLogoImagem(img, cfg, largura, escala) {
+  const w = Math.round(largura * escala), h = Math.round(w * img.height / img.width);
+  const novo = (op) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', op); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, w, h); return [c, g]; };
+  const [c] = novo(), [cm, gm] = novo({ willReadFrequently: true });
+  // máscara do brilho: só a parte clara das letras (contorno e laterais ficam de fora)
+  const d = gm.getImageData(0, 0, w, h), p = d.data, [de, ate] = cfg.brilho.claridade;
+  for (let i = 0; i < p.length; i += 4) {
+    const luz = Math.max(p[i], p[i + 1], p[i + 2]);
+    p[i + 3] = p[i + 3] * Math.max(0, Math.min(1, (luz - de) / (ate - de)));
+  }
+  gm.putImageData(d, 0, 0);
+  return animado(c, cm, cfg, largura, h / escala, escala);
+}
+
+// Salto ao aparecer + brilho que atravessa (c = desenho pronto; cm = onde o brilho aparece).
+function animado(c, cm, cfg, largura, altura, escala) {
+  const br = cfg.brilho, lb = Math.ceil(br.largura * escala);
   let faixa = null, gf = null;
   const listra = (a, b, inc) => { gf.beginPath(); gf.moveTo(a, 0); gf.lineTo(b, 0); gf.lineTo(b - inc, c.height); gf.lineTo(a - inc, c.height); gf.fill(); };
   return {
-    largura, altura: H0 * k / escala,
+    largura, altura,
     // t = segundos desde que a tela abriu (salto ao aparecer e brilho que passa)
     desenhar(ctx, cx, cy, t) {
       const u = Math.min(1, t / cfg.surgir), mola = u >= 1 ? 1 : 1 + (1 - u) * (1 - u) * 0.5 * Math.cos(u * 9);

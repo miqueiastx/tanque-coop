@@ -6,6 +6,8 @@
 // e posições ficam aqui. Textos: data/textos.js. Paleta geral: data/estilo.js.
 // Medidas em pixels da tela de 1920x1080. Tempos em segundos.
 // ============================================================================
+import logoImagens from './logo-imagens.js';   // GERADO pelo script
+
 export default {
   // MARGEM SEGURA DA TV: nada importante fica a menos disto da borda (5%).
   margem: { x: 96, y: 54 },
@@ -68,8 +70,11 @@ export default {
     }
   },
 
-  // ------------------------------------------------------------ LOGOTIPO (desenhado por código)
+  // ------------------------------------------------------------ LOGOTIPO
+  // O oficial é a imagem (imagens/logo/ -> data/logo-imagens.js, GERADO). As letras por
+  // código (de "palavras" até "volumeFauna") são só a RESERVA, se a imagem não carregar.
   logo: {
+    imagens: logoImagens,
     palavras: ['STEEL', 'FAUNA'],
     altura: 190,            // altura das letras no desenho original
     volume: 16,             // profundidade das letras
@@ -80,8 +85,9 @@ export default {
     aco:   ['#f4f9fc', '#b9c8d3', '#8496a4', '#dbe6ec'],   // STEEL: aço (de cima para baixo)
     fauna: ['#ffe98a', '#ffc02e', '#f08a1c', '#ffd75a'],   // FAUNA: dourado quente
     volumeAco: '#465663', volumeFauna: '#9c4a10',
-    // brilho que atravessa as letras: a cada "cada" s, durante "duracao" s
-    brilho: { cada: 5, duracao: 0.9, largura: 150, forca: 0.85 },
+    // brilho que atravessa as letras: a cada "cada" s, durante "duracao" s.
+    // claridade = na imagem, o brilho só pega nas partes claras (de 0 a 255: começa em, cheio em)
+    brilho: { cada: 5, duracao: 0.9, largura: 240, forca: 0.6, claridade: [110, 190] },
     surgir: 0.55            // salto ao aparecer
   },
 
@@ -112,7 +118,7 @@ export default {
     // (título/menu): só o balão, saindo dela.
     posicoes: {
       entrada: { x: 178, y: 952, lado: 'direita', altura: 124, larguraTexto: 350, tamanho: 32 },
-      menu:    { x: 1480, y: 200, lado: 'esquerda', retrato: false, altura: 300, larguraTexto: 400 },
+      menu:    { x: 1406, y: 175, lado: 'esquerda', retrato: false, altura: 300, larguraTexto: 400 },
       fases:   { x: 1700, y: 300, lado: 'esquerda' },
       garagem: { x: 1240, y: 222, lado: 'esquerda', altura: 130 },
       opcoes:  { x: 1735, y: 112, lado: 'esquerda', altura: 124 }
@@ -120,15 +126,17 @@ export default {
   },
 
   // ------------------------------------------------------------ TELAS
-  titulo: { logo: { x: 960, y: 150, largura: 1080 }, aperteA: { y: 985, tamanho: 64, pulsos: 0.9 } },
+  // logo: centro (x, y) e largura na tela
+  titulo: { logo: { x: 985, y: 152, largura: 1000 }, aperteA: { y: 985, tamanho: 64, pulsos: 0.9 } },
   menu: {
-    logo: { x: 450, y: 150, largura: 700 },
+    logo: { x: 440, y: 150, largura: 700 },
     jogar:   { x: 390, y: 400, w: 560, h: 172 },
     garagem: { x: 350, y: 590, w: 480, h: 134 },
     opcoes:  { x: 180, y: 765, w: 136, h: 136 },
     // cartões dos jogadores no rodapé
     jogadores: { x: 1234, y: 856, w: 280, h: 92, espaco: 24 }
   },
+  ativacao: { logo: { x: 400, y: 118, largura: 620 } },
   entrada: {
     titulo: { y: 120, tamanho: 84 },
     cartao: { y: 560, w: 760, h: 620, x: [525, 1395] }

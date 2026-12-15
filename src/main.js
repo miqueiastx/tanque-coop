@@ -25,6 +25,7 @@ try {
 } catch (e) { /* segue com a fonte reserva */ }
 // A ilustração do título vem primeiro (é a primeira tela), depois a Aurora e as vitrines.
 imagem(fichas.historia.arquivos.quadros.titulo.arquivo);
+for (const l of fichas.ui.logo.imagens || []) imagem(l.arquivo);
 // Imagens dos cenários começam a baixar já (são pequenas; o jogo não espera).
 for (const id in fichas.cenarios) preCarregarCenario(fichas.cenarios[id]);
 // Retratos da história (pequenos): usados nas cenas e na apresentação dos chefões.
