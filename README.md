@@ -29,12 +29,12 @@ A partida começa numa tela com dois espaços: **Jogador 1 — Tanque** e **Joga
 Fluxo: **tela de entrada → menu principal → escolha da fase → partida → resultado**. Tudo com o
 direcional + A (confirmar) / B (voltar).
 
-- **Menu principal:** Jogar fases • Garagem • Modo sem fim • História • Opções • Apagar progresso (pede
+- **Menu principal:** Jogar fases • Garagem • Modo sem fim • Opções • Apagar progresso (pede
   confirmação duas vezes). O saldo de diamantes fica no canto.
-- **História (v0.8.0):** a abertura (VÓRTEX, a IA trapalhona, contra AURORA, da Base Esperança) toca antes
+- **História (v0.8):** a abertura (VÓRTEX, a IA trapalhona, contra AURORA, da Base Esperança) toca antes
   da fase 1 na primeira vez, e cada chefe vencido pela primeira vez ganha uma cena de vitória. São quadrinhos
-  animados com voz e legenda; **A** avança, **segurar A ou Menu** pula. O item **História** do menu
-  reprisa as cenas liberadas. Cada chefe é **apresentado** quando chega (câmera, pose, nome e fala do Vórtex;
+  animados com voz e uma legenda discreta embaixo; **A** avança, **segurar A ou Menu** pula. Não há menu
+  de história: as cenas aparecem sozinhas na hora certa. Cada chefe é **apresentado** quando chega (câmera, pose, nome e fala do Vórtex;
   A pula).
 - **Opções:** volumes (música, efeitos, vozes), legendas liga/desliga e apresentação dos chefões (sempre / só a
   primeira vez).

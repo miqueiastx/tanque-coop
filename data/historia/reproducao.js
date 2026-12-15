@@ -18,16 +18,22 @@ export default {
   esperarCarregar: 5,     // espera no máximo isto pelas imagens antes de começar
   tempoFinal: 3,          // "Continua..." na tela (a ficha da cena pode pedir outro: tempoFinal)
   tamanhoFinal: 110,
+  // Legenda: UMA faixa na parte de baixo, por cima da faixa de cinema (a ilustração fica livre),
+  // com o retrato pequeno de quem fala ao lado e o nome dele na cor do personagem.
   legenda: {
-    tamanho: 52,          // letra da legenda (legível a 3 m numa TV)
-    tamanhoNome: 34,
-    larguraMax: 1500,
-    folga: 26,            // espaço entre o texto e a borda da caixa
-    acimaDaFaixa: 18,     // a caixa fica logo acima da faixa de cinema de baixo
-    retrato: 190,         // diâmetro do retrato de quem fala
-    margem: 60,
-    fundo: 'rgba(24,16,12,0.78)'
+    tamanho: 30,          // letra da legenda (legível a 3 m numa TV de 50")
+    tamanhoMinimo: 24,    // se o texto passar de maxLinhas, a letra diminui até isto
+    maxLinhas: 2,
+    tamanhoNome: 26,      // nome ao lado do retrato quando a legenda está desligada
+    larguraMax: 1380,     // largura máxima do texto
+    folga: 10,            // espaço em cima e embaixo do texto dentro da faixa
+    retrato: 84,          // diâmetro do retrato
+    espaco: 22,           // entre o retrato e o texto
+    margem: 60,           // retrato sozinho (legendas desligadas): distância da borda esquerda
+    fundo: 'rgba(8,6,4,0.62)'
   },
+  // "A: avançar • Segure A: pular" na faixa de cima, pequeno e discreto
+  ajuda: { tamanho: 22, alfa: 0.5 },
   // Padrões das Opções (o jogador muda em Opções e fica salvo no progresso)
   padroes: {
     legendas: true,
@@ -45,7 +51,10 @@ export default {
     // pose: canhão erguendo até "angulo" (graus; a ficha do chefe pode pedir outro:
     // apresentacao.anguloPose), fumaça do escape (chance por quadro) e o som de entrada
     pose: { inicio: 0.9, duracao: 2.4, angulo: 45, fumaca: 0.7 },
-    cartao: { inicio: 0.8, tamanho: 120, subtitulo: 44, altura: 0.4 },  // altura = centro do cartão (fração da tela)
+    // cartão "CHEFÃO / NOME / subtítulo": no alto à esquerda, longe do corpo do chefe
+    // (x, y = posição do começo do nome, em fração da tela)
+    cartao: { inicio: 0.8, tamanho: 96, subtitulo: 36, x: 0.05, y: 0.25 },
+    posicaoChefe: 0.6,    // onde o centro do chefe fica na tela (0.5 = meio; maior = mais à direita)
     atrasoFala: 1.0,
     travaPular: 0.5       // A só pula depois disto
   }

@@ -6,8 +6,8 @@
 // ============================================================================
 import { Garagem } from './garagem.js';
 
-export const ESTADOS_MENU = ['menu', 'fases', 'garagem', 'opcoes', 'apagar', 'historia'];
-export const ITENS_PRINCIPAL = ['fases', 'garagem', 'semFim', 'historia', 'opcoes', 'apagar'];
+export const ESTADOS_MENU = ['menu', 'fases', 'garagem', 'opcoes', 'apagar'];
+export const ITENS_PRINCIPAL = ['fases', 'garagem', 'semFim', 'opcoes', 'apagar'];
 export const ITENS_OPCOES = ['musica', 'efeitos', 'vozes', 'legendas', 'apresentacaoChefe', 'voltar'];
 // Opções de escolha (não volume): valores possíveis, na ordem em que ◀ ▶ alternam.
 export const ESCOLHAS_OPCOES = { legendas: [true, false], apresentacaoChefe: ['primeira', 'sempre'] };
@@ -17,7 +17,6 @@ export class Menus {
     this.principal = 0;     // item escolhido no menu principal
     this.fase = 0;          // card escolhido na seleção de fase
     this.opcoes = 0;
-    this.historia = 0;      // cena escolhida no menu História
     this.apagar = { etapa: 1, sim: false };  // confirmação dupla
     this.aviso = '';        // mensagem curta (ex.: "Progresso apagado")
     this.avisoTempo = 0;
@@ -52,7 +51,6 @@ export class Menus {
         else if (item === 'garagem') this.abrirGaragem(p);
         else if (item === 'semFim') p.jogar({ tipo: 'semFim' });
         else if (item === 'opcoes') { p.estado = 'opcoes'; this.opcoes = 0; }
-        else if (item === 'historia') { p.estado = 'historia'; this.historia = 0; }
         else if (item === 'apagar') { p.estado = 'apagar'; this.apagar = { etapa: 1, sim: false }; }
         return;
       }
@@ -97,17 +95,6 @@ export class Menus {
         if (ap('confirmar')) { s.alternarMudo(item); s.interface('menuConfirmar'); }
         return;
       }
-      case 'historia': {
-        // Lista das cenas: as liberadas tocam com A; as outras aparecem bloqueadas.
-        const ordem = p.f.historia.ordem;
-        this.historia = navegar(this.historia, ordem.length, 'menuCima', 'menuBaixo');
-        if (ap('sair')) { p.estado = 'menu'; s.interface('menuConfirmar'); return; }
-        if (!ap('confirmar')) return;
-        const id = ordem[this.historia];
-        if (this.cenaLiberada(p, id)) { s.interface('menuConfirmar'); p.tocarCena(id); }
-        else { s.interface('menuNavegar'); this.avisar(t.historiaBloqueada); }
-        return;
-      }
       case 'apagar': {
         const a = this.apagar;
         if (ap('menuEsquerda') || ap('menuDireita') || ap('menuCima') || ap('menuBaixo')) { a.sim = !a.sim; s.interface('menuNavegar'); }
@@ -124,13 +111,7 @@ export class Menus {
     }
   }
 
-  // Cena liberada no menu História: já vista, ou a abertura, ou a vitória de uma
-  // fase concluída (a fase cuja ficha tem cenaVitoria = id).
-  cenaLiberada(p, id) {
-    const pr = p.progresso;
-    if (!pr || id === 'abertura' || pr.cenaVista(id)) return true;
-    return p.f.ordemFases.some((f) => p.f.fases[f].cenaVitoria === id && pr.concluida(f));
-  }
+
 
   abrirGaragem(p) { p.estado = 'garagem'; this.garagem.abrir(p); }
 

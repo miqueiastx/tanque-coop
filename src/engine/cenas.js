@@ -2,7 +2,7 @@
 // CENAS (motor) — reproduz uma cena da história em "quadrinho animado":
 // quadros em tela cheia com faixas de cinema, câmera lenta em cada quadro (zoom
 // e deslizamento de um ponto inicial a um final), dissolve entre quadros, fala
-// de cada quadro (arquivo de voz) com legenda grande e o retrato de quem fala.
+// de cada quadro (arquivo de voz) com legenda numa faixa embaixo e o retrato de quem fala.
 //
 // O quadro avança sozinho quando a fala termina (mais um respiro) ou depois da
 // duração mínima, o que vier por último. Toque curto em A = próximo quadro;
@@ -168,7 +168,7 @@ export class ReprodutorCena {
       const a = Math.min(1, Math.max(0, (this.t - c.atrasoFala * 0.5) / 0.3)) * Math.min(1, (this.duracaoQuadro(q) + c.transicao * 0.5 - this.t) / 0.3);
       if (a > 0) this.desenharLegenda(ctx, q, Math.min(1, a));
     } else if (q && this.estado === 'tocando' && q.quem && this.t > c.atrasoFala * 0.5) {
-      this.desenharRetrato(ctx, q.quem, c.legenda.margem + c.legenda.retrato / 2, H - fx - c.legenda.retrato / 2 - 20, 1);
+      this.desenharLegenda(ctx, q, 1, true);
     }
     this.desenharAjuda(ctx, fx);
     // escurece no fim
@@ -203,10 +203,12 @@ export class ReprodutorCena {
     ctx.globalAlpha = 1;
   }
 
-  desenharRetrato(ctx, quem, x, y, alfa) {
+  // Retrato redondo de quem fala (r = raio; comNome = nome embaixo).
+  desenharRetrato(ctx, quem, x, y, alfa, r, comNome) {
     const p = this.r.personagens[quem], L = this.cfg.legenda, e = this.r.estilo;
     if (!p) return;
-    const r = L.retrato / 2, u = this.urlRetrato(quem);
+    const u = this.urlRetrato(quem);
+    r = r || L.retrato / 2;
     ctx.globalAlpha = alfa;
     if (u) {
       const im = imagem(u);
@@ -215,7 +217,7 @@ export class ReprodutorCena {
       ctx.fill();
       if (im.pronta) {
         ctx.save();
-        caminhoCirculo(ctx, x, y, r - 4);
+        caminhoCirculo(ctx, x, y, r - 3);
         ctx.clip();
         const img = im.img, sc = (r * 2 * (p.zoomRetrato || 1)) / Math.max(img.width, img.height);
         const w = img.width * sc, h = img.height * sc;
@@ -223,64 +225,87 @@ export class ReprodutorCena {
         ctx.restore();
       }
       caminhoCirculo(ctx, x, y, r);
-      ctx.lineWidth = 7;
-      ctx.strokeStyle = e.paleta.contorno;
-      ctx.stroke();
-      caminhoCirculo(ctx, x, y, r - 6);
-      ctx.lineWidth = 4;
+      ctx.lineWidth = Math.max(3, r * 0.08);
       ctx.strokeStyle = p.cor;
       ctx.stroke();
-      // nome embaixo do retrato
-      texto(ctx, e, p.nome, x, y + r + 4, L.tamanhoNome, { cor: p.cor, titulo: true });
+      if (comNome) texto(ctx, e, p.nome, x, y + r + L.tamanhoNome * 0.6, L.tamanhoNome, { cor: p.cor, titulo: true });
     }
     ctx.globalAlpha = 1;
   }
 
-  desenharLegenda(ctx, q, alfa) {
-    const { W, H } = this.r, c = this.cfg, L = c.legenda, e = this.r.estilo;
-    const p = this.r.personagens[q.quem], comRetrato = !!(p && this.urlRetrato(q.quem));
-    // quebra em linhas
-    ctx.font = fonteCss(e, L.tamanho, false);
-    const larguraMax = L.larguraMax - (comRetrato ? L.retrato : 0);
+  // Quebra o texto em linhas de até "largura" (a primeira linha tem "recuo" a menos).
+  quebrar(ctx, txt, tam, largura, recuo) {
+    ctx.font = fonteCss(this.r.estilo, tam, false);
     const linhas = [];
     let atual = '';
-    for (const pal of q.legenda.split(' ')) {
+    for (const pal of txt.split(' ')) {
       const tent = atual ? atual + ' ' + pal : pal;
-      if (ctx.measureText(tent).width > larguraMax && atual) { linhas.push(atual); atual = pal; } else atual = tent;
+      const lim = largura - (linhas.length ? 0 : recuo);
+      if (ctx.measureText(tent).width > lim && atual) { linhas.push(atual); atual = pal; } else atual = tent;
     }
     if (atual) linhas.push(atual);
+    return linhas;
+  }
+
+  // Legenda: UMA faixa na parte de baixo (sobre a faixa de cinema), com o retrato
+  // pequeno ao lado e o nome de quem fala na cor do personagem no começo do texto.
+  // Até "maxLinhas" linhas: se não couber, a letra diminui até "tamanhoMinimo".
+  // Sem legenda (opção desligada): só o retrato pequeno com o nome.
+  desenharLegenda(ctx, q, alfa, semTexto) {
+    const { W, H } = this.r, c = this.cfg, L = c.legenda, e = this.r.estilo;
+    const p = this.r.personagens[q.quem], comRetrato = !!(p && this.urlRetrato(q.quem));
+    const rr = L.retrato / 2;
+    const prefixo = p ? p.nome + ': ' : '';
+    let tam = L.tamanho, linhas = [], recuo = 0;
+    if (!semTexto) {
+      for (;;) {
+        ctx.font = fonteCss(e, tam, true);
+        recuo = prefixo ? ctx.measureText(prefixo).width : 0;
+        linhas = this.quebrar(ctx, q.legenda, tam, L.larguraMax, recuo);
+        if (linhas.length <= L.maxLinhas || tam <= L.tamanhoMinimo) break;
+        tam -= 2;
+      }
+    }
+    const passo = tam * 1.22;
     let largura = 0;
-    for (const l of linhas) largura = Math.max(largura, ctx.measureText(l).width);
-    const alt = linhas.length * L.tamanho * 1.25 + L.folga * 2 + (p && !comRetrato ? L.tamanhoNome * 1.1 : 0);
-    const extra = comRetrato ? L.retrato * 0.4 : 0;   // espaço do retrato que entra na caixa
-    const bw = largura + L.folga * 2.4 + extra, bx = W / 2 - bw / 2 + (comRetrato ? L.retrato * 0.3 : 0);
-    // embaixo (cenas) ou em cima (apresentação do chefe, que fica na parte de baixo da tela)
-    const by = this.legendaNoTopo ? c.faixas * H + L.acimaDaFaixa : H - c.faixas * H - alt - L.acimaDaFaixa;
+    if (!semTexto) {
+      ctx.font = fonteCss(e, tam, false);
+      linhas.forEach((l, i) => { largura = Math.max(largura, ctx.measureText(l).width + (i ? 0 : recuo)); });
+    }
+    const altTexto = semTexto ? 0 : linhas.length * passo;
+    const alt = Math.max(c.faixas * H, Math.max(altTexto, comRetrato ? L.retrato : 0) + L.folga * 2);
+    const by = H - alt;
     ctx.globalAlpha = alfa;
-    caminhoRetanguloArredondado(ctx, bx, by, bw, alt, 26);
+    // faixa (por cima da faixa de cinema; se a legenda for mais alta, invade pouco o quadro)
     ctx.fillStyle = L.fundo;
-    ctx.fill();
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = p ? p.cor : '#ffffff';
-    ctx.stroke();
-    let y = by + L.folga + L.tamanho * 0.62;
-    if (p && !comRetrato) {   // narrador: nome em cima do texto
-      texto(ctx, e, p.nome, bx + bw / 2, by + L.folga + L.tamanhoNome * 0.45, L.tamanhoNome, { cor: p.cor, titulo: true });
-      y += L.tamanhoNome * 1.1;
+    ctx.fillRect(0, by, W, alt);
+    const blocoL = (comRetrato ? L.retrato + L.espaco : 0) + largura;
+    let x0 = semTexto ? L.margem : W / 2 - blocoL / 2;
+    const cy = by + alt / 2;
+    if (comRetrato) {
+      this.desenharRetrato(ctx, q.quem, x0 + rr, cy, alfa, rr, false);
+      x0 += L.retrato + L.espaco;
+      if (semTexto) texto(ctx, e, p.nome, x0, cy, L.tamanhoNome, { cor: p.cor, titulo: true, alinhamento: 'left' });
+      ctx.globalAlpha = alfa;
     }
-    for (const l of linhas) {
-      texto(ctx, e, l, bx + (bw + extra) / 2, y, L.tamanho, { cor: '#ffffff' });
-      y += L.tamanho * 1.25;
-    }
+    let y = cy - altTexto / 2 + passo / 2;
+    linhas.forEach((l, i) => {
+      let x = x0;
+      if (i === 0 && prefixo) {
+        texto(ctx, e, prefixo, x, y, tam, { cor: p.cor, titulo: true, alinhamento: 'left' });
+        x += recuo;
+      }
+      texto(ctx, e, l, x, y, tam, { cor: '#ffffff', alinhamento: 'left' });
+      y += passo;
+    });
     ctx.globalAlpha = 1;
-    if (comRetrato) this.desenharRetrato(ctx, q.quem, bx - L.retrato * 0.35, by + alt / 2, alfa);
   }
 
   // Ajuda no canto (faixa de cima) e o anel de "pular" enquanto segura.
   desenharAjuda(ctx, fx) {
     const { W } = this.r, c = this.cfg, e = this.r.estilo;
     if (this.estado === 'saindo' || this.estado === 'fim' || this.estado === 'final') return;
-    const y = Math.max(34, fx / 2);
+    const A = c.ajuda, y = Math.max(A.tamanho, fx / 2);
     if (this.segurando > 0.12 && !this.esperaSoltar) {
       const k = Math.min(1, this.segurando / c.segurarPular), x = W - 70, r = 26;
       caminhoCirculo(ctx, x, y, r);
@@ -291,10 +316,10 @@ export class ReprodutorCena {
       ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2);
       ctx.strokeStyle = e.ui.textoDestaque;
       ctx.stroke();
-      texto(ctx, e, this.r.textos.cenaPulando, x - r - 20, y, 34, { alinhamento: 'right', cor: e.ui.textoDestaque });
+      texto(ctx, e, this.r.textos.cenaPulando, x - r - 20, y, A.tamanho * 1.3, { alinhamento: 'right', cor: e.ui.textoDestaque });
     } else {
-      ctx.globalAlpha = 0.8;
-      texto(ctx, e, this.r.textos.cenaAjuda, W - 40, y, 30, { alinhamento: 'right', cor: '#ffffff' });
+      ctx.globalAlpha = A.alfa;
+      texto(ctx, e, this.r.textos.cenaAjuda, W - 40, y, A.tamanho, { alinhamento: 'right', cor: '#ffffff' });
       ctx.globalAlpha = 1;
     }
   }

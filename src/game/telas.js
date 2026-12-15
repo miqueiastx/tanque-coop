@@ -31,7 +31,6 @@ export class Telas {
       case 'garagem': p.menus.garagem.desenhar(ctx, p, this); break;
       case 'opcoes': this.opcoes(ctx, p); break;
       case 'apagar': this.apagar(ctx, p); break;
-      case 'historia': this.historia(ctx, p); break;
     }
     const m = p.menus;
     if (m.avisoTempo > 0) {
@@ -133,7 +132,7 @@ export class Telas {
     this.titulo(ctx, t.titulo, 175, 150);
     texto(ctx, this.e, t.menuPrincipalSub, W / 2, 285, 48, { cor: this.e.ui.texto });
     if (p.progresso) this.saldoCanto(ctx, p.progresso.diamantes);
-    const nomes = { fases: t.menuJogarFases, garagem: t.menuGaragem, semFim: t.menuSemFim, historia: t.menuHistoria, opcoes: t.menuOpcoes, apagar: t.menuApagar };
+    const nomes = { fases: t.menuJogarFases, garagem: t.menuGaragem, semFim: t.menuSemFim, opcoes: t.menuOpcoes, apagar: t.menuApagar };
     // espaçamento cabe até 6 botões acima do rodapé
     const passo = Math.min(116, 500 / Math.max(1, ITENS_PRINCIPAL.length - 1)), alt = Math.min(96, passo - 12);
     for (let i = 0; i < ITENS_PRINCIPAL.length; i++) {
@@ -437,21 +436,7 @@ export class Telas {
   }
 
   // ------------------------------------------------------------ história
-  // Lista simples das cenas (data/historia/): liberadas com o título; as outras bloqueadas.
-  historia(ctx, p) {
-    const t = this.t, m = p.menus, h = p.f.historia, e = this.e;
-    this.veu(ctx, 0.45);
-    this.titulo(ctx, t.historiaTitulo, 150, 120);
-    const n = h.ordem.length, passo = Math.min(130, 560 / Math.max(1, n - 1));
-    for (let i = 0; i < n; i++) {
-      const id = h.ordem[i], livre = m.cenaLiberada(p, id);
-      botao(ctx, e, livre ? h.cenas[id].titulo : '🔒  ' + t.historiaBloqueada, W / 2, 330 + i * passo, 900, Math.min(104, passo - 18), {
-        foco: i === m.historia, ativo: livre, tempo: p.tempo
-      });
-    }
-    if (m.avisoTempo > 0) this.aviso(ctx, m.aviso, 930, 40);
-    this.rodape(ctx, t.ajudaHistoria);
-  }
+
 
   // ------------------------------------------------------------ apagar progresso
   apagar(ctx, p) {

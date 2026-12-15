@@ -722,7 +722,9 @@ apresentacao: {
 },
 ```
 
-Os tempos (duração, câmera, pose, cartão) ficam em `data/historia/reproducao.js`, bloco `apresentacao`.
+Os tempos (duração, câmera, pose, cartão) ficam em `data/historia/reproducao.js`, bloco `apresentacao`:
+o cartão "CHEFÃO / nome / subtítulo" fica no alto à esquerda (`cartao.x`, `cartao.y`) e a câmera deixa o
+chefe um pouco à direita (`posicaoChefe`), para o nome nunca cobrir o chefe; a fala vai na faixa de baixo.
 Chefe sem o bloco `apresentacao` entra do jeito antigo (câmera mostra o chefe por `entrada.tempoCamera`).
 O jogador escolhe em **Opções › Apresentação dos chefões**: *Sempre* ou *Só a primeira vez* (padrão).
 
@@ -791,7 +793,7 @@ chefe, cada vez mais forte, e o chefe volta a cada `chefeACada` ondas extras (0 
 ## História: cenas, quadros e falas (v0.8.0)
 
 A história é contada em **cenas** de quadrinhos animados (tela cheia, faixas de cinema, câmera lenta em
-cada quadro, legenda grande e o retrato de quem fala). Tudo fica em `data/historia/`:
+cada quadro e uma legenda numa faixa embaixo, com o retrato pequeno de quem fala). Tudo fica em `data/historia/`:
 
 | Arquivo | O que tem |
 |---|---|
@@ -802,7 +804,7 @@ cada quadro, legenda grande e o retrato de quem fala). Tudo fica em `data/histor
 
 - **Quando cada cena toca:** na ficha da fase, `cenaAntes: 'abertura'` (antes da fase, só na primeira vez)
   e `cenaVitoria: 'vitoria-colosso'` (na primeira vitória, antes da tela de resultado). As cenas vistas ficam
-  salvas; o menu principal tem **História** para assistir de novo as liberadas.
+  salvas (cada uma toca uma vez só; não há menu para reprisar).
 - **O quadro avança** quando a fala termina (mais `respiro`) ou depois de `duracaoMinima`, o que vier por
   último. **A** = próximo quadro; **segurar A ou Menu** = pula a cena.
 - **Câmera do quadro:** `camera: { de: { zoom, x, y }, para: { zoom, x, y } }` — zoom 1 = imagem inteira;
@@ -812,6 +814,8 @@ cada quadro, legenda grande e o retrato de quem fala). Tudo fica em `data/histor
   Nenhum código muda.
 - **Cena nova:** crie `data/historia/<id>.js` (copie `vitoria-colosso.js`), importe em `data/index.js` e ponha
   o id em `historia.cenas` e `historia.ordem`; depois aponte uma fase para ela.
+- **Legenda** (`reproducao.js`, bloco `legenda`): letra `tamanho` (diminui até `tamanhoMinimo` para caber em
+  `maxLinhas`), retrato, fundo da faixa. Ajuda "A: avançar • Segure A: pular": bloco `ajuda`.
 - **Opções do jogador:** *Legendas* (ligadas/desligadas) e *Volume das vozes*, salvos no progresso.
 
 ## Como criar uma fase

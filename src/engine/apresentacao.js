@@ -1,8 +1,8 @@
 // ============================================================================
 // APRESENTAÇÃO DO CHEFÃO (motor) — quando o chefe chega: a partida pausa, as
 // faixas de cinema entram, a câmera desliza até o chefe, ele faz a pose (canhão
-// erguendo, fumaça, tremor), aparece o cartão grande com o nome e o retrato de
-// quem apresenta (fala + legenda). A pula; no fim a câmera volta e a luta começa.
+// erguendo, fumaça, tremor), aparece o cartão com o nome (no alto, longe do
+// chefe) e a fala de quem apresenta (legenda na faixa de baixo). A pula; no fim a câmera volta e a luta começa.
 //
 // Esta classe só cuida do TEMPO e do DESENHO por cima do jogo. Quem chama
 // (src/game/partida.js) lê "kCamera", "zoom" e "pose" para mexer na câmera e no
@@ -29,7 +29,6 @@ export class ApresentacaoChefe extends ReprodutorCena {
     this.i = 0;
     this.estado = 'tocando';
     this.fase = 'ida';         // ida/pose -> volta -> fim
-    this.legendaNoTopo = true; // o chefe fica embaixo: a fala vai para cima e o cartão para o meio
     this.tVolta = 0;
     this.eventos = [];
     this.poseFeita = false;
@@ -94,25 +93,23 @@ export class ApresentacaoChefe extends ReprodutorCena {
     const kc = Math.min(1, Math.max(0, (this.t - a.cartao.inicio) / 0.35));
     const saida = Math.min(1, Math.max(0, (this.duracao - this.t) / 0.3));
     if (kc > 0) {
-      const esc = 0.6 + 0.4 * (1 - Math.pow(1 - kc, 3)) + 0.06 * Math.sin(Math.min(1, kc) * Math.PI);
+      const esc = 0.7 + 0.3 * (1 - Math.pow(1 - kc, 3)) + 0.05 * Math.sin(Math.min(1, kc) * Math.PI);
+      const C = a.cartao, al = { alinhamento: 'left' };
       ctx.save();
       ctx.globalAlpha = kc * saida;
-      ctx.translate(W / 2, H * a.cartao.altura);
+      ctx.translate(W * C.x, H * C.y);
       ctx.scale(esc, esc);
-      texto(ctx, e, this.r.textos.chefaoCartao, 0, -a.cartao.tamanho * 0.78, a.cartao.subtitulo, { cor: '#ffffff', titulo: true });
-      texto(ctx, e, this.ficha.nome, 0, 0, a.cartao.tamanho, { cor: this.ap.cor || e.ui.perigo, titulo: true });
-      if (this.ap.subtitulo) texto(ctx, e, this.ap.subtitulo, 0, a.cartao.tamanho * 0.72, a.cartao.subtitulo, { cor: e.ui.textoDestaque });
+      texto(ctx, e, this.r.textos.chefaoCartao, 4, -C.tamanho * 0.72, C.subtitulo, { cor: '#ffffff', titulo: true, ...al });
+      texto(ctx, e, this.ficha.nome, 0, 0, C.tamanho, { cor: this.ap.cor || e.ui.perigo, titulo: true, ...al });
+      if (this.ap.subtitulo) texto(ctx, e, this.ap.subtitulo, 4, C.tamanho * 0.7, C.subtitulo, { cor: e.ui.textoDestaque, ...al });
       ctx.restore();
     }
     // fala: legenda com retrato (ou só o retrato, com legendas desligadas)
     const q = this.quadro, ka = Math.min(1, Math.max(0, (this.t - a.atrasoFala * 0.6) / 0.3)) * saida;
-    if (ka > 0 && q.quem) {
-      if (this.r.legendas && q.legenda) this.desenharLegenda(ctx, q, ka);
-      else this.desenharRetrato(ctx, q.quem, c.legenda.margem + c.legenda.retrato / 2, fx + c.legenda.retrato / 2 + 30, ka);
-    }
+    if (ka > 0 && q.quem) this.desenharLegenda(ctx, q, ka, !(this.r.legendas && q.legenda));
     if (this.t > a.travaPular) {
-      ctx.globalAlpha = 0.8 * saida;
-      texto(ctx, e, this.r.textos.apresentacaoPular, W - 40, Math.max(34, fx / 2), 30, { alinhamento: 'right', cor: '#ffffff' });
+      ctx.globalAlpha = c.ajuda.alfa * saida;
+      texto(ctx, e, this.r.textos.apresentacaoPular, W - 40, Math.max(c.ajuda.tamanho, fx / 2), c.ajuda.tamanho, { alinhamento: 'right', cor: '#ffffff' });
       ctx.globalAlpha = 1;
     }
   }
