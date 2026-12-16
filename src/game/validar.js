@@ -68,6 +68,8 @@ export function validarFichas(f) {
   validarFases(f, exigir, faltando);
   if (f.historia) validarHistoria(f, exigir, faltando);
   // Qualidade (data/qualidade.js): perfis "alta" e "leve", padrão válido.
+  const pa = f.ajustes.preparo;
+  exigir(pa && pa.lote > 0 && pa.descanso >= 0 && pa.aviso >= 0 && pa.nosMenus >= 0, 'data/ajustes.js: preparo precisa de lote (maior que 0), descanso, aviso e nosMenus');
   if (f.qualidade) {
     const q = f.qualidade;
     exigir(q.perfis && q.perfis.alta && q.perfis.leve, 'data/qualidade.js: perfis precisa ter "alta" e "leve"');

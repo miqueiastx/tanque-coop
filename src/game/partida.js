@@ -8,7 +8,7 @@ import { criarMundo, criarChao, planck } from '../engine/fisica.js';
 import { gerarTerreno } from '../engine/terreno.js';
 import { Camera } from '../engine/camera.js';
 import { configurarArte } from '../engine/arte-veiculo.js';
-import { preaquecer } from './preaquecer.js';
+import { preaquecer, passosPreaquecer } from './preaquecer.js';
 import { tudoLigado } from './laboratorio.js';
 import { Cenario } from '../engine/cenario.js';
 import { Particulas, limparFigurasParticulas, FUMACA, FOGO, FAISCA } from '../engine/particulas.js';
@@ -53,6 +53,8 @@ export class Partida {
     this.tela = tela;
     this.entrada = entrada;
     this.fichasMelhoradas = new Map();   // cópias das fichas com as melhorias da garagem
+    this.aquecidos = new Set();  // o que preaquecer.js já deixou pronto
+    this.preparo = null;         // trabalho espalhado em quadros antes de a partida começar (jogar)
     this.mapa = null;            // definidos por configurar() (fase ou modo sem fim)
     this.modo = null;
     this.fase = null;
@@ -144,7 +146,7 @@ export class Partida {
     this.droneManual = false;
     // Cenário de fundo da tela de entrada e dos menus: a primeira fase (ou o modo sem fim).
     this.configurar(fichas.ordemFases && fichas.ordemFases.length
-      ? { tipo: 'fase', id: fichas.ordemFases[0] } : { tipo: 'semFim' });
+      ? { tipo: 'fase', id: fichas.ordemFases[0] } : { tipo: 'semFim' }, true);
   }
 
   novoCenario() {
@@ -164,6 +166,7 @@ export class Partida {
     const antes = this.cenario;
     this.novoCenario();
     this.cenario.destrutiveis.herdar(antes.destrutiveis);
+    this.aquecidos.clear();
     preaquecer(this, EQUIPE_INIMIGA);
   }
 
@@ -191,7 +194,8 @@ export class Partida {
 
   // Escolhe o que vai ser jogado: { tipo: 'fase', id } ou { tipo: 'semFim' }.
   // A fase define mapa, ondas, torres e recompensa; o modo base dá os tempos das ondas.
-  configurar(sel) {
+  // depois = true: quem chamou cuida do preaquecimento (jogar espalha em vários quadros).
+  configurar(sel, depois) {
     const f = this.f;
     let mapaId;
     if (sel.tipo === 'fase') {
@@ -212,12 +216,49 @@ export class Partida {
       this.novoCenario();
     }
     this.montar();
+    if (!depois) preaquecer(this, EQUIPE_INIMIGA);
   }
 
   // Começa a jogar o que foi escolhido (menus e "jogar de novo"). Fase com
   // "cenaAntes" (ex.: a abertura na fase 1) toca a cena antes, só na primeira vez.
   jogar(sel) {
-    this.configurar(sel);
+    // A tela que estava aparecendo fica parada (uma cópia) enquanto as peças são preparadas aos
+    // poucos: antes ia tudo no mesmo quadro e o jogo engasgava ao sair do menu.
+    this.copiarTela();
+    this.configurar(sel, true);
+    this.estado = 'preparando';
+    this.preparo = { passos: this.passosPreparo(), t: 0, ultimo: 0 };
+  }
+  *passosPreparo() {
+    yield* passosPreaquecer(this, EQUIPE_INIMIGA);
+    yield* this.cenario.passosPreparar(this.camera);
+    // HUD da partida (barras, botões, textos): desenhado uma vez; a próxima tela pinta por cima.
+    if (this.aquecidos.has('hud')) return;
+    this.aquecidos.add('hud');
+    const ctx = this.tela.ctx, antes = this.estado;
+    this.estado = 'jogando';
+    ctx.save();
+    try { this.tela.modoTela(); this.hud.desenhar(ctx, this); } finally { ctx.restore(); this.estado = antes; }
+    yield;
+  }
+  // Nos menus, com as telas já prontas, adianta a primeira fase (ou a última jogada) um
+  // pedaço por vez: quando o jogador apertar Jogar, quase tudo já está pronto.
+  adiantarNosMenus() {
+    if (this.adiantado || !this.hud.telas.aquecido || this.tempo - (this.adiantouEm || 0) < this.f.ajustes.preparo.nosMenus) return;
+    if (this.estado !== 'titulo' && this.estado !== 'inicio' && !ESTADOS_MENU.includes(this.estado)) return;
+    this.adiantouEm = this.tempo;
+    const g = this.passosAdiantados || (this.passosAdiantados = this.passosPreparo());
+    this.adiantado = g.next().done;
+  }
+  atualizarPreparo(dt) {
+    const q = this.preparo, c = this.f.ajustes.preparo, ini = performance.now();
+    q.t += dt;
+    if (ini - q.ultimo < c.descanso) return;      // um lote por quadro, mesmo com vários passos de física
+    let fim = false;
+    while (!fim && performance.now() - ini < c.lote) fim = q.passos.next().done;
+    q.ultimo = performance.now();
+    if (!fim) return;
+    this.preparo = null;
     const cena = this.fase && this.fase.cenaAntes;
     if (cena && this.progresso && !this.progresso.cenaVista(cena)) this.tocarCena(cena, () => this.comecar());
     else this.comecar();
@@ -327,6 +368,7 @@ export class Partida {
     this.escolherFichas();
     this.cenario.restaurar(this.terreno.restaurar());   // chão sem crateras, objetos inteiros
     this.mundo = criarMundo(this.mapa.gravidade);
+    this.passosAdiantados = null; this.adiantado = false;
     this.chao = criarChao(this.mundo, this.terreno, this.mapa.atritoChao);
     // Passagem pelas costas do chefe (ver atualizarPassagemChefe): desliga o contato
     // físico entre o tanque e o chefe enquanto ela estiver aberta.
@@ -372,8 +414,6 @@ export class Partida {
     this.destrocos.limpar();
     this.camera.posicionar(x, this.tanque.y);
     this.hud.limpar();
-    // Cria agora as peças de tudo o que pode aparecer (sem travadas no meio da luta).
-    this.preaquecimento = preaquecer(this, EQUIPE_INIMIGA);
   }
 
   alturaMaxima(x, meia) {
@@ -417,6 +457,9 @@ export class Partida {
       case 'pausa':
         this.menus.atualizarPausa(this);
         break;
+      case 'preparando':
+        this.atualizarPreparo(dt);
+        break;
       case 'cena':
         this.atualizarCena(dt);
         break;
@@ -437,6 +480,7 @@ export class Partida {
         // Menu principal, seleção de fase, opções e "apagar progresso" (src/game/menus.js).
         if (ESTADOS_MENU.includes(this.estado)) this.menus.atualizar(this, dt);
     }
+    this.adiantarNosMenus();
     this.guia.atualizar(this, dt);
     const dv = this.f.ajustes.hud.diamantesVoando;
     for (let i = this.flutuantes.length - 1; i >= 0; i--) {
@@ -1440,6 +1484,13 @@ export class Partida {
     const cam = this.camera;
     // Menus: tela própria (ilustração), sem o mundo do jogo atrás.
     if (this.hud.telas.telaPropria(this)) { this.tela.modoTela(); this.hud.desenhar(ctx, this); return; }
+    if (this.estado === 'preparando') {
+      const c = this.f.ajustes.preparo;
+      this.tela.modoTela();
+      ctx.drawImage(this.foto, 0, 0, this.tela.W, this.tela.H);
+      if (this.preparo.t > c.aviso) this.hud.telas.ui.texto(ctx, this.f.textos.cenaCarregando, this.tela.W / 2, this.tela.H - 90, 56);
+      return;
+    }
     // Pausa: o mundo está parado, então vira uma FOTO escurecida (uma cópia por quadro).
     const pausado = this.estado === 'pausa' || this.estado === 'opcoes';
     if (pausado && this.fotoPronta) {
@@ -1479,14 +1530,20 @@ export class Partida {
 
   // Escurece o quadro atual e guarda uma cópia (fundo da pausa).
   fotografar(ctx) {
-    const c = this.tela.ctx.canvas;
     ctx.globalAlpha = this.f.ui.pausa.escurecer; ctx.fillStyle = '#20130b';
     ctx.fillRect(0, 0, this.tela.W, this.tela.H);
     ctx.globalAlpha = 1;
+    this.copiarTela();
+    this.fotoPronta = true;
+  }
+
+  // Cópia do quadro que está na tela (this.foto).
+  copiarTela() {
+    const c = this.tela.ctx.canvas;
+    this.fotoPronta = false;
     if (!this.foto) this.foto = document.createElement('canvas');
     if (this.foto.width !== c.width || this.foto.height !== c.height) { this.foto.width = c.width; this.foto.height = c.height; }
     this.foto.getContext('2d', { alpha: false }).drawImage(c, 0, 0);
-    this.fotoPronta = true;
   }
 
   desenharVeiculos(ctx, cam, efeitos) {

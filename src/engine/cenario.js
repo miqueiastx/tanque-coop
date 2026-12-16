@@ -284,6 +284,30 @@ export class Cenario {
     return m === Infinity ? this.tela.H * this.tela.escala : Math.ceil(camera.telaY(m - 0.1) * this.tela.escala) + 1;
   }
 
+  // Camada de imagem no tamanho final (uma vez, quando a imagem chega).
+  prepararCamada(c) {
+    const im = imagem(c.info.arquivo), cf = c.cf, k = this.tela.escala;
+    if (c.tela || !im.pronta) return;
+    c.opaca = linhaOpaca(im.img, c.info, Math.ceil(c.info.altura * cf.escala * k));
+    c.tela = preRenderizar(c.info.largura * cf.escala * k, c.info.altura * cf.escala * k, (g, w, h) => {
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(im.img, 0, 0, w, h);
+      aplicarVeu(g, cf.veu, w, h);
+    }, c.opaca === 0);
+  }
+
+  // Gerador: tudo o que o primeiro quadro desta câmera precisa, um pedaço por "yield".
+  *passosPreparar(camera) {
+    for (const c of this.camadas) if (!c.tela) { this.prepararCamada(c); yield; }
+    const m = (camera.meiaLarguraMaxima || camera.meiaLargura) + 2;
+    for (const o of this.objetos) {
+      if (o.dir < camera.x - m || o.esq > camera.x + m) continue;
+      for (const q of [o, o.troca]) if (q && !this.imagensObjetos.has(q.chave)) { this.imagemObjeto(q); yield; }
+    }
+    const L = this.larguraBloco;
+    for (let b = Math.floor((camera.x - m) / L); b <= Math.floor((camera.x + m) / L); b++) if (!this.blocos.has(b)) { this.bloco(b); yield; }
+  }
+
   // Camadas de imagem repetidas na horizontal, cada uma com sua velocidade.
   desenharCamadas(ctx, camera, ceu = true, meio = true) {
     const tela = this.tela, k = tela.escala, W = tela.W * k, H = tela.H * k;
@@ -302,17 +326,7 @@ export class Cenario {
     for (let i = 0; i < this.camadas.length; i++) {
       const c = this.camadas[i], cf = c.cf;
       if (i === 0 ? !ceu : !meio) { primeira = false; continue; }
-      if (!c.tela) {
-        const im = imagem(c.info.arquivo);
-        if (im.pronta) {
-          c.opaca = linhaOpaca(im.img, c.info, Math.ceil(c.info.altura * cf.escala * k));
-          c.tela = preRenderizar(c.info.largura * cf.escala * k, c.info.altura * cf.escala * k, (g, w, h) => {
-            g.imageSmoothingQuality = 'high';
-            g.drawImage(im.img, 0, 0, w, h);
-            aplicarVeu(g, cf.veu, w, h);
-          }, c.opaca === 0);
-        }
-      }
+      if (!c.tela) this.prepararCamada(c);
       const y = Math.round((cf.topo + camera.y * camera.ppm * cf.paralaxeAltura + camera.dy) * k);
       if (primeira) {
         // Céu acima da primeira camada (ou céu inteiro enquanto a imagem não chegou).

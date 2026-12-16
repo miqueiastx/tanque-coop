@@ -71,9 +71,10 @@ export class ObjetosDestrutiveis {
     this.cacos.set(nome, r.acao === 'bolas' ? bolas(f, r.bolas, res) : quebrar(f, r.pedacos[0], r.pedacos[1], res, 3));
     return true;
   }
-  // Todos os tipos do mapa; ctx = manda os cacos já para a placa de vídeo.
-  prepararTudo(ctx) {
+  // Todos os tipos do mapa (ou só um); ctx = manda os cacos já para a placa de vídeo.
+  prepararTudo(ctx, so) {
     for (const nome of this.regras.keys()) {
+      if (so && nome !== so) continue;
       if (!this.preparar(nome)) continue;
       const f = this.cacos.get(nome)[0];
       if (f && ctx) ctx.drawImage(f.canvas, f.x, f.y, f.w, f.h, 0, 0, 1, 1);

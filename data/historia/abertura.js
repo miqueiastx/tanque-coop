@@ -1,5 +1,5 @@
 // ============================================================================
-// CENA: ABERTURA — toca antes da fase 1 na primeira vez (e pelo menu História).
+// CENA: ABERTURA — toca antes da fase 1 só na primeira vez.
 // Cada quadro:
 //   imagem         nome do quadro (imagens/historia/<nome>.jpg, processado pelo script)
 //   duracaoMinima  segundos na tela, no mínimo (se a fala for maior, espera a fala)
@@ -8,7 +8,7 @@
 //   fala           nome da fala (falas/<nome>.wav, processada pelo script); null = sem voz
 //   legenda        texto na tela (pode desligar em Opções)
 //   quem           quem fala (data/historia/personagens.js)
-// Mais: titulo (no menu História), final (texto no fim; ex.: 'Continua...').
+// Mais: titulo (nome da cena), final (texto no fim; ex.: 'Continua...').
 // ============================================================================
 export default {
   id: 'abertura',

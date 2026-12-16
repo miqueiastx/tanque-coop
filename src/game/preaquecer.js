@@ -67,66 +67,76 @@ function desenharDuasVezes(ctx, e, tempo, corDano) {
 }
 
 // equipeInimiga: número da equipe dos inimigos (da partida).
-export function preaquecer(p, equipeInimiga) {
-  const ini = performance.now();
-  const f = p.f, ctx = p.tela.ctx, corDano = p.hud.cores.dano;
+// Gerador: cada "yield" é um pedaço pequeno de trabalho, para quem chama espalhar em vários
+// quadros (Partida.jogar) ou rodar tudo de uma vez (preaquecer, abaixo). O que já ficou pronto
+// nesta abertura do jogo (p.aquecidos) não é refeito.
+export function* passosPreaquecer(p, equipeInimiga) {
+  const f = p.f, ctx = p.tela.ctx, corDano = p.hud.cores.dano, prontos = p.aquecidos;
   const { veiculos, chefes, torres } = idsDaPartida(p);
-  const mundo = criarMundo(p.mapa.gravidade);   // mundo descartável (sem chão: nada chega a cair)
-  const temp = [];
-  ctx.save();
-  // Escala minúscula no canto: as peças são criadas e enviadas à GPU, mas não
-  // aparecem (o próximo quadro pinta a tela toda por cima).
-  ctx.setTransform(0.0005, 0, 0, -0.0005, 1, 1);
-  ctx.globalAlpha = 0.01;
+  // Faz um pedaço com a escala minúscula no canto: as peças são criadas e enviadas à GPU,
+  // mas não aparecem (o próximo quadro pinta a tela toda por cima).
+  const fazer = (nome, trabalho) => {
+    if (prontos.has(nome)) return false;
+    prontos.add(nome);
+    const temp = [];
+    ctx.save();
+    ctx.setTransform(0.0005, 0, 0, -0.0005, 1, 1);
+    ctx.globalAlpha = 0.01;
+    try { trabalho(temp); } finally { ctx.restore(); for (const v of temp) v.destruir(); }
+    return true;
+  };
   // peças da destruição: quebradas agora, para a primeira explosão não engasgar
   const quebrar = (e) => { e.destrocos = p.pecasDe(e); return e; };
-  try {
-    p.cenario.destrutiveis.prepararTudo(ctx);   // cacos das casas, cercas, bonecos de neve...
-    desenharDuasVezes(ctx, quebrar(p.tanque), 0, corDano);
-    if (p.drone) p.drone.desenhar(ctx, 0);
-    for (const id of veiculos) {
-      const fi = f.veiculos[id];
-      const v = new Veiculo(mundo, fi, f.armas[fi.canhao.arma], 0, 0, -1, equipeInimiga);
-      temp.push(v);
-      desenharDuasVezes(ctx, quebrar(v), 0, corDano);
-    }
-    for (const id of chefes) {
-      const c = new Chefe(mundo, f.chefes[id], f.armas, 0, 0, -1, equipeInimiga);
-      temp.push(c);
-      desenharDuasVezes(ctx, quebrar(c), 0, corDano);
-    }
-    for (const id of torres) {
-      const fi = f.torres[id];
-      desenharDuasVezes(ctx, quebrar(new Torre(fi, f.armas[fi.arma], 0, 0, equipeInimiga)), 0, corDano);
-    }
-    // Apoio aéreo das habilidades do tanque (helicóptero, bombardeiro, caças).
-    for (const k in p.fichaTanque.habilidades || {}) {
-      const d = p.fichaTanque.habilidades[k];
-      if (d && d.tipo === 'apoio_aereo') new ApoioAereo(d, 0, 1, 0).desenhar(ctx, 0);
-    }
-    // Formas de todos os projéteis.
+  const mundo = criarMundo(p.mapa.gravidade);   // mundo descartável (sem chão: nada chega a cair)
+  const uma = (nome, criar, guardar) => fazer(nome, (temp) => { const e = criar(); if (guardar) temp.push(e); desenharDuasVezes(ctx, quebrar(e), 0, corDano); if (e.arte && e.arte.img && !e.arte.pronto) prontos.delete(nome); });   // imagem ainda baixando: tenta de novo na próxima
+
+  // cacos das casas, cercas, bonecos de neve: um tipo por vez
+  for (const nome of p.cenario.destrutiveis.regras.keys()) { p.cenario.destrutiveis.prepararTudo(null, nome); yield; }
+  ctx.save(); ctx.setTransform(0.0005, 0, 0, -0.0005, 1, 1); p.cenario.destrutiveis.prepararTudo(ctx); ctx.restore();
+  yield;
+  if (fazer(p.fichaTanque, () => { try { desenharDuasVezes(ctx, quebrar(p.tanque), 0, corDano); } finally { delete p.tanque.destrocos; } })) yield;
+  if (fazer(p.fichaDrone, () => { if (p.drone) p.drone.desenhar(ctx, 0); })) yield;
+  for (const id of veiculos) {
+    const fi = f.veiculos[id];
+    if (uma('veiculo|' + id, () => new Veiculo(mundo, fi, f.armas[fi.canhao.arma], 0, 0, -1, equipeInimiga), true)) yield;
+  }
+  for (const id of chefes) if (uma('chefe|' + id, () => new Chefe(mundo, f.chefes[id], f.armas, 0, 0, -1, equipeInimiga), true)) yield;
+  for (const id of torres) if (uma('torre|' + id, () => new Torre(f.torres[id], f.armas[f.torres[id].arma], 0, 0, equipeInimiga))) yield;
+  // Apoio aéreo das habilidades do tanque (helicóptero, bombardeiro, caças).
+  for (const k in p.fichaTanque.habilidades || {}) {
+    const d = p.fichaTanque.habilidades[k];
+    if (d && d.tipo === 'apoio_aereo' && fazer('apoio|' + p.fichaTanque.id + '|' + k, () => new ApoioAereo(d, 0, 1, 0).desenhar(ctx, 0))) yield;
+  }
+  // Formas de todos os projéteis.
+  if (fazer('projeteis', () => {
     for (const id in f.armas) {
       const a = f.armas[id];
       if (!a || !a.projetil) continue;
       const pc = p.projeteis.forma(a);
       if (pc && pc.canvas) ctx.drawImage(pc.canvas, 0, 0, 1, 1);
     }
-    // Bolinhas das partículas de todas as cores das fichas em jogo.
-    const cores = new Set();
-    coletarCores(f.armas, cores);
-    coletarCores(f.destruicao, cores);   // fumaça das peças que voam
-    coletarCores(p.mapa.chao, cores);    // terra que espirra das crateras
-    cores.add(p.f.visuais.fumacaVidaBaixa.cor);
-    coletarCores(p.fichaTanque, cores);
-    coletarCores(p.fichaDrone, cores);
-    for (const id of veiculos) coletarCores(f.veiculos[id], cores);
-    for (const id of chefes) coletarCores(f.chefes[id], cores);
-    for (const id of torres) coletarCores(f.torres[id], cores);
-    p.particulas.preparar(ctx, cores);
-  } finally {
-    ctx.restore();
-    for (const v of temp) v.destruir();
-    delete p.tanque.destrocos;
+  })) yield;
+  // Bolinhas das partículas de todas as cores das fichas em jogo.
+  const cores = new Set();
+  coletarCores(f.armas, cores);
+  coletarCores(f.destruicao, cores);   // fumaça das peças que voam
+  coletarCores(p.mapa.chao, cores);    // terra que espirra das crateras
+  cores.add(p.f.visuais.fumacaVidaBaixa.cor);
+  coletarCores(p.fichaTanque, cores);
+  coletarCores(p.fichaDrone, cores);
+  for (const id of veiculos) coletarCores(f.veiculos[id], cores);
+  for (const id of chefes) coletarCores(f.chefes[id], cores);
+  for (const id of torres) coletarCores(f.torres[id], cores);
+  const novas = [...cores].filter((c) => !prontos.has('cor|' + c));
+  for (let i = 0; i < novas.length; i += 8) {
+    const l = novas.slice(i, i + 8);
+    fazer('cores|' + l[0], () => p.particulas.preparar(ctx, l));
+    for (const c of l) prontos.add('cor|' + c);
+    yield;
   }
-  return { ms: +(performance.now() - ini).toFixed(1), veiculos: veiculos.size, chefes: chefes.size, torres: torres.size };
+}
+
+// Tudo de uma vez (na troca de resolução).
+export function preaquecer(p, equipeInimiga) {
+  for (const passo of passosPreaquecer(p, equipeInimiga)) { /* roda até o fim */ }
 }

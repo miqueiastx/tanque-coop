@@ -9,6 +9,14 @@ export default {
   // Se o Xbox One travar, tente 0.75 (1440x810) ou 0.5.
   escalaRender: 1,
 
+  // Entrada na partida: as peças são preparadas aos poucos, com a tela do menu parada.
+  preparo: {
+    lote: 6,       // ms de trabalho por quadro (uma peça grande pode passar disto)
+    descanso: 6,   // ms entre um lote e o próximo
+    aviso: 0.5,    // segundos até aparecer "Carregando…"
+    nosMenus: 0.15 // nos menus: um pedaço adiantado a cada tantos segundos
+  },
+
   fisica: {
     passo: 1 / 60,          // passo fixo da simulação (segundos)
     maxPassosPorQuadro: 4,  // limite para o jogo não "engasgar" depois de um travamento
