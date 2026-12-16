@@ -1,5 +1,5 @@
 // Ponto de entrada: confere as fichas, cria tela, entrada e partida, e liga o laço.
-import { escolherPerfil, aplicarQualidade } from './game/qualidade.js';
+import { escolherPerfil, aplicarQualidade, lerSinais, criarVigiaQuadros } from './game/qualidade.js';
 import { criarDesempenho } from './game/desempenho.js';
 import { arteDe } from './engine/arte-veiculo.js';
 import * as fichas from '../data/index.js';
@@ -12,7 +12,7 @@ import { criarAtivacao } from './game/ativacao.js';
 import { criarSons } from './game/sons.js';
 import { criarProgressoJogo } from './game/progresso-jogo.js';
 import { preCarregarCenario, imagem } from './engine/imagens.js';
-import { ESTADOS_MENU } from './game/menus.js';
+import { ESTADOS_MENU, ESCOLHAS_OPCOES } from './game/menus.js';
 
 // Espera a fonte do jogo (data/estilo.js) carregar, no máximo alguns segundos:
 // o canvas não troca a fonte sozinho depois. Se falhar, usa a fonte reserva.
@@ -39,12 +39,13 @@ for (const id in fichas.chefes) {
 }
 
 // Qualidade (data/qualidade.js): escolhida ANTES de montar a tela, o áudio e a partida.
-// "auto" = leve no Xbox. A opção fica no progresso salvo (lido aqui sem criar o progresso de novo).
-let opcaoQualidade = 'auto';
-try { const sv = JSON.parse(localStorage.getItem('tanqueCoop.progresso') || 'null'); if (sv && sv.opcoes && sv.opcoes.qualidade) opcaoQualidade = sv.opcoes.qualidade; } catch (e) { /* sem progresso */ }
-const perfilQualidade = escolherPerfil(fichas.qualidade, opcaoQualidade, navigator.userAgent);
-aplicarQualidade(fichas, perfilQualidade);
-window.tanqueCoopQualidade = { perfil: perfilQualidade, opcao: opcaoQualidade };
+// "auto" = leve no Xbox. A opção fica no progresso salvo (fases, diamantes, dicas, volumes e
+// opções), já migrado e conferido aqui. Sem localStorage, o jogo segue sem salvar.
+const progresso = criarProgressoJogo(fichas.ordemFases || [], { tanqueInicial: fichas.partida.tanque, escolhas: ESCOLHAS_OPCOES });
+const sinais = lerSinais();
+const qualidade = escolherPerfil(fichas.qualidade, progresso.opcao('qualidade', fichas.qualidade.padroes.qualidade), sinais, progresso.aparelho);
+aplicarQualidade(fichas, qualidade.perfil);
+window.tanqueCoopQualidade = qualidade;
 
 const canvas = document.getElementById('jogo');
 const tela = criarTela(canvas, fichas.ajustes);
@@ -64,12 +65,11 @@ if (erros.length) {
   erros.slice(0, 22).forEach((e, i) => ctx.fillText('• ' + e, 60, 180 + i * 40));
 } else {
   const entrada = criarEntrada({ ...fichas.controles, vibracaoAtiva: fichas.ajustes.vibracao });
-  // Progresso salvo (fases, diamantes, dicas e volumes). Sem localStorage, o jogo segue sem salvar.
-  const progresso = criarProgressoJogo(fichas.ordemFases || [], { tanqueInicial: fichas.partida.tanque });
   // Fala que não tocou em nenhum formato: aparece na faixa de erros (index.html) para dar para fotografar.
   const sons = criarSons(fichas.audio, { volumes: progresso.volumes, aoErro: (m) => { console.error(m); if (window.mostrarErro) window.mostrarErro(m); } });
   const partida = new Partida(fichas, tela, entrada, sons, progresso);
-  partida.perfilQualidade = perfilQualidade;
+  partida.qualidade = qualidade;
+  partida.sinais = sinais;
   partida.reabrir = () => location.reload();
   const botao = document.getElementById('telaCheia');
   botao.textContent = fichas.textos.telaCheia;
@@ -94,11 +94,18 @@ if (erros.length) {
   const desempenho = criarDesempenho(fichas, partida, entrada);
   partida.desempenho = desempenho;
   window.tanqueCoopDesempenho = desempenho;
+  // "Auto" com o jogo lento: desce para o perfil leve na hora e lembra para a próxima vez.
+  const vigiar = criarVigiaQuadros(fichas.qualidade.auto, () => {
+    progresso.lembrarAparelho({ leve: true, motivo: 'quadros' });
+    qualidade.perfil = 'leve'; qualidade.motivo = 'quadros';
+    aplicarQualidade(fichas, 'leve');
+    partida.mudarPerfil();
+  });
   const f = fichas.ajustes.fisica;
   let trabalho = 0;   // ms de JS em "atualização" desde o último quadro
   iniciarLoop({
     passo: f.passo,
-    maxPassos: f.maxPassosPorQuadro,
+    maxPassos: () => f.maxPassosPorQuadro,
     taxa: () => (partida.opcaoHistoria('taxa') === 30 ? 30 : 0),
     atualizar: (dt) => { const t0 = performance.now(); partida.atualizar(dt); trabalho += performance.now() - t0; },
     desenhar: () => {
@@ -107,7 +114,8 @@ if (erros.length) {
       if (ativacao.visivel) ativacao.desenhar(); else partida.desenhar();
       atualizarBotao();
       const agora = performance.now();
-      desempenho.quadro(agora, trabalho, agora - t0);
+      const iv = desempenho.quadro(agora, trabalho, agora - t0);
+      vigiar(iv, qualidade.opcao === 'auto' && qualidade.perfil === 'alta' && partida.estado === 'jogando' && !desempenho.lab.ligado && partida.opcaoHistoria('taxa') !== 30);
       trabalho = 0;
       tela.modoTela();
       desempenho.desenhar(tela.ctx, agora, tela.escala);

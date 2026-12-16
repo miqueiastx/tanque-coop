@@ -43,6 +43,18 @@ export class ObjetosDestrutiveis {
     for (const o of this.c.objetos) { o.estado = INTEIRO; o.alfa = 1; o.ang = 0; o.resistencia = o.regra ? o.regra.resistencia : 0; }
   }
 
+  // Copia o estado de outro cenário do MESMO mapa (a resolução mudou no meio da partida):
+  // o que já caiu continua caído.
+  herdar(outro) {
+    const meus = this.c.objetos, dele = outro.c.objetos;
+    for (let i = 0; i < meus.length; i++) {
+      const o = meus[i], q = dele[i];
+      for (const k of ['estado', 'alfa', 'ang', 'resistencia', 'y', 'yAlvo', 'descendo', 'vy', 'lado', 'vang', 't']) o[k] = q[k];
+      if (o.troca && q.troca) { o.troca.y = q.troca.y; o.troca.yAlvo = q.troca.yAlvo; }
+      if (outro.ativos.includes(q)) this.ativos.push(o);
+    }
+  }
+
   // Corta os cacos de um tipo. Devolve false se a imagem ainda não chegou.
   preparar(nome) {
     if (this.cacos.has(nome)) return true;

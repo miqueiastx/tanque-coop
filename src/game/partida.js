@@ -61,12 +61,6 @@ export class Partida {
     this.configurarPecas();
     const lim = fichas.ajustes.limites;
     this.particulas = new Particulas(lim.particulas, lim.aneis);
-    // Perfil de qualidade (data/qualidade.js -> ajustes.graficos)
-    const gr = fichas.ajustes.graficos || {};
-    this.particulas.densidade = gr.densidadeParticulas ?? 1;
-    this.particulas.maximo = gr.particulaMaxima || 0;
-    this.fracaoFumaca = gr.fumaca ?? 1;
-    this.arteComEfeitos = { tinta: gr.furiaTinta !== false, aura: true };
     this.projeteis = new Projeteis(lim.projeteis);
     this.destrocos = new Destrocos(lim.pecas);     // peças que voam (data/destruicao.js)
     this.destrocos.corFumaca = fichas.destruicao.corFumaca;
@@ -76,8 +70,9 @@ export class Partida {
     this.guia = new Guia(fichas);          // balões da Aurora (data/ui.js, aurora)
     this.hud.mudarEscala(tela.escala);
     this.pintar = tudoLigado();   // grupos de pintura (o modo laboratório desliga um a um)
-    this.hud.topoCada = gr.hudTopoCada || 1;
-    this.hud.passosPulso = gr.hudPulso || 12;
+    this.qualidade = { perfil: 'alta', opcao: 'auto', motivo: 'padrao' };   // main.js troca pelo escolhido
+    this.sinais = { userAgent: '', plataforma: '', placa: '' };
+    this.usarGraficos();
     this.menus = new Menus();
     this.torres = [];
     this.alvos = [];             // inimigos + torres vivos (mísseis, helicóptero, mira do drone)
@@ -166,8 +161,28 @@ export class Partida {
     limparFigurasChefe();
     this.projeteis.pecas.clear();
     this.hud.mudarEscala(escala);
+    const antes = this.cenario;
     this.novoCenario();
+    this.cenario.destrutiveis.herdar(antes.destrutiveis);
     preaquecer(this, EQUIPE_INIMIGA);
+  }
+
+  // Valores do perfil que podem mudar com o jogo rodando (data/qualidade.js -> ajustes.graficos).
+  usarGraficos() {
+    const gr = this.f.ajustes.graficos || {};
+    this.particulas.densidade = gr.densidadeParticulas ?? 1;
+    this.particulas.maximo = gr.particulaMaxima || 0;
+    this.fracaoFumaca = gr.fumaca ?? 1;
+    this.arteComEfeitos = { tinta: gr.furiaTinta !== false, aura: true };
+    this.hud.topoCada = gr.hudTopoCada || 1;
+    this.hud.passosPulso = gr.hudPulso || 12;
+  }
+
+  // O "auto" desceu de perfil no meio da partida (src/main.js): resolução e efeitos na hora;
+  // limites de partículas, vozes e física fina valem na próxima abertura.
+  mudarPerfil() {
+    this.usarGraficos();
+    this.mudarResolucao(this.f.ajustes.escalaRender);
   }
 
   configurarPecas() {

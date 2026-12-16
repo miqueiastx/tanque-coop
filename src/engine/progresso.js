@@ -5,11 +5,15 @@
 //   versao    número do formato atual (sobe quando o formato muda)
 //   padrao()  objeto novo, para a primeira vez ou depois de "apagar"
 //   migrar(dados, versaoAntiga)  (opcional) converte um formato antigo
+//   validar(dados, padrao)  (opcional) confere TODO save lido, campo a campo: o que não presta
+//                    volta ao padrão sem perder o resto
 //   importar(dados)  (opcional) completa o objeto novo com dados soltos de
 //                    versões antigas do jogo (ex.: uma chave separada)
 // Tudo dentro de try/catch: se o navegador não deixar ler ou gravar (modo
 // privado, cota cheia, bloqueio), o jogo continua normal e "disponivel" fica
 // falso para a interface avisar "Progresso não será salvo".
+// Save que nem dá para ler (JSON quebrado) não é jogado fora: vai para
+// "<chave>.estragado" antes de o jogo gravar um novo por cima.
 // ============================================================================
 
 function armazenamento() {
@@ -24,7 +28,7 @@ function armazenamento() {
   }
 }
 
-export function criarProgresso({ chave, versao, padrao, migrar, importar }) {
+export function criarProgresso({ chave, versao, padrao, migrar, validar, importar }) {
   let ls = armazenamento();
   let disponivel = !!ls;
   let dados = null;
@@ -32,15 +36,20 @@ export function criarProgresso({ chave, versao, padrao, migrar, importar }) {
   function carregar() {
     let lido = null, migrou = false;
     if (ls) {
-      try { lido = JSON.parse(ls.getItem(chave) || 'null'); } catch (e) { lido = null; }
-    }
-    if (lido && typeof lido === 'object' && typeof lido.versao === 'number') {
-      if (lido.versao < versao && migrar) {
-        try { lido = migrar(lido, lido.versao); migrou = true; } catch (e) { lido = null; }
+      let bruto = null;
+      try { bruto = ls.getItem(chave); lido = JSON.parse(bruto || 'null'); } catch (e) { lido = null; }
+      if (bruto && (!lido || typeof lido !== 'object' || Array.isArray(lido))) {
+        lido = null;
+        try { ls.setItem(chave + '.estragado', bruto); } catch (e) { /* sem espaço: segue */ }
       }
-      if (lido && lido.versao > versao) lido = null; // salvo por uma versão mais nova: não arrisca
-    } else {
-      lido = null;
+    }
+    // Sem número de versão (save mexido ou cortado): trata como o mais antigo e aproveita o que der.
+    if (lido) {
+      const de = Number.isFinite(lido.versao) ? lido.versao : 0;
+      if (de < versao && migrar) {
+        try { lido = migrar(lido, de); migrou = true; } catch (e) { lido = null; }
+      }
+      // (save de uma versão mais nova: "validar" aproveita o que esta versão conhece)
     }
     const novo = padrao();
     if (!lido && importar) {
@@ -51,6 +60,11 @@ export function criarProgresso({ chave, versao, padrao, migrar, importar }) {
       return;
     }
     dados = lido ? completar(novo, lido) : novo;
+    if (validar) {
+      const antes = JSON.stringify(dados);
+      dados = validar(dados, padrao());
+      if (JSON.stringify(dados) !== antes) migrou = true;
+    }
     dados.versao = versao;
     if (migrou) salvar();   // grava logo no formato novo
   }

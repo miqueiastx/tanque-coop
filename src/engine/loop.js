@@ -1,4 +1,5 @@
 // Laço principal: física em passo fixo, desenho a cada quadro da tela.
+// maxPassos(): limite de passos por quadro (muda com o perfil de qualidade).
 // taxa(): quadros por segundo desejados (0 = todos os da tela). Com 30, um quadro da
 // tela sim, outro não: sempre 2 passos de física por quadro, sem alternar 1-2-1-2
 // (é esse vaivém que o olho sente como engasgo quando a máquina não segura 60).
@@ -16,12 +17,13 @@ export function iniciarLoop({ passo, maxPassos, atualizar, desenhar, taxa }) {
     if (alvo && Math.abs(dt - 1 / alvo) < FOLGA / 1000) { dt = 1 / alvo; acumulado = 0; }   // no ritmo: conta exata
     acumulado += dt;
     let n = 0;
-    while (acumulado >= passo - 1e-9 && n < maxPassos) {
+    const limite = maxPassos();
+    while (acumulado >= passo - 1e-9 && n < limite) {
       atualizar(passo);
       acumulado -= passo;
       n++;
     }
-    if (n === maxPassos) acumulado = 0; // máquina lenta: descarta o atraso
+    if (n === limite) acumulado = 0; // máquina lenta: descarta o atraso
     desenhar(dt);
     requestAnimationFrame(quadro);
   }

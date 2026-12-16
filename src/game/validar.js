@@ -72,6 +72,7 @@ export function validarFichas(f) {
     const q = f.qualidade;
     exigir(q.perfis && q.perfis.alta && q.perfis.leve, 'data/qualidade.js: perfis precisa ter "alta" e "leve"');
     exigir(q.auto && q.perfis && q.perfis[q.auto.padrao], 'data/qualidade.js: auto.padrao deve ser um dos perfis');
+    exigir(q.auto && Array.isArray(q.auto.navegador) && Array.isArray(q.auto.placas) && q.auto.quadroLento > 0 && q.auto.segundos > 0 && q.auto.ignorar > 0, 'data/qualidade.js: auto precisa de listas "navegador" e "placas" e de quadroLento, segundos e ignorar maiores que zero');
     exigir(q.padroes && [60, 30].includes(q.padroes.taxa), 'data/qualidade.js: padroes.taxa deve ser 60 ou 30');
     const lab = q.laboratorio;
     exigir(lab && Array.isArray(lab.resolucoes) && lab.resolucoes.length && lab.resolucoes.every((r) => r >= 0.3 && r <= 1), 'data/qualidade.js: laboratorio.resolucoes precisa ser uma lista de números entre 0.3 e 1');

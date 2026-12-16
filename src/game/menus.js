@@ -158,6 +158,7 @@ export class Menus {
     p.estado = this.opcoesDe;
     p.sons.interface('menuVoltar');
     if (p.opcaoHistoria('qualidade') === this.qualidadeAoAbrir) return;
+    if (p.progresso) p.progresso.lembrarAparelho(null);   // escolheu de novo: o "auto" volta a decidir do zero
     if (this.opcoesDe === 'pausa') this.reabrirNoMenu = true;
     else if (p.reabrir) p.reabrir();
   }

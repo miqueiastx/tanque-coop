@@ -4,8 +4,8 @@
 // estrelas por fase, diamantes, dicas já vistas, volumes e a GARAGEM (tanques
 // comprados, tanque escolhido e níveis das melhorias).
 //
-// Formato (versão 3):
-//   { versao: 3,
+// Formato (versão 4):
+//   { versao: 4,
 //     fases: { 'fase-1': { concluida: true, melhorPontos: 5200, estrelas: 2 } },
 //     diamantes: 340,
 //     dicasVistas: { especial: true },   // dica encerrada de vez
@@ -14,6 +14,7 @@
 //     cenasVistas: { abertura: true },   // cenas da história já vistas (v0.8.0)
 //     apresentacoesVistas: { colosso: true },  // apresentação do chefe já vista (v0.8.0)
 //     opcoes: { legendas: true, apresentacaoChefe: 'primeira' },  // Opções (v0.8.0)
+//     aparelho: { leve: true, motivo: 'quadros' },  // "auto" descobriu que este aparelho precisa do perfil leve (v0.10.2)
 //     garagem: {                          // v0.6.0
 //       possuidos: ['tatu', 'jabuti'],    // tanques comprados (o de preço 0 vale sempre)
 //       selecionado: 'jabuti',            // tanque usado na partida
@@ -24,19 +25,86 @@
 // a migração cria a garagem só com o tanque inicial, sem mexer no resto.
 // Campos novos da v0.8.0 (cenasVistas, apresentacoesVistas, opcoes) não mudam a versão:
 // saves antigos simplesmente não os têm e valem os padrões (data/historia/reproducao.js).
+// Versão 3 (v0.6 a v0.10.1) não conferia os campos: a 4 é o mesmo formato, agora validado campo a
+// campo a cada abertura (validarSave). Campo estragado volta ao padrão sozinho, sem derrubar o resto.
+// Nada marca uma cena como vista por conta da migração.
 // Para mudar o formato no futuro: suba VERSAO e escreva a conversão em migrar().
 // ============================================================================
 import { criarProgresso } from '../engine/progresso.js';
 
 const CHAVE = 'tanqueCoop.progresso';
 const CHAVE_VOLUMES_ANTIGA = 'tanqueCoop.volumes'; // até a v0.2.4 os volumes ficavam aqui
-const VERSAO = 3;
+const VERSAO = 4;
 
 // tanqueInicial: o tanque que todo jogador já tem (data/index.js, partida.tanque).
 const garagemNova = (tanqueInicial) => ({ possuidos: [tanqueInicial], selecionado: tanqueInicial, niveis: {}, drone: {} });
 
+const ehObjeto = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
+// Número inteiro entre min e max; texto numérico também vale. Não deu: "padrao".
+function inteiro(v, min, max, padrao) {
+  const n = typeof v === 'string' && v.trim() !== '' ? Number(v) : v;
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.floor(n))) : padrao;
+}
+// { id: true } só com o que está mesmo marcado.
+function marcas(o) {
+  const r = {};
+  if (ehObjeto(o)) for (const k in o) if (o[k] === true) r[k] = true;
+  return r;
+}
+function niveisValidos(o) {
+  const r = {};
+  if (ehObjeto(o)) for (const k in o) r[k] = inteiro(o[k], 0, 99, 0);
+  return r;
+}
+
+// Confere o save inteiro, campo a campo. O que for inválido volta ao padrão; o resto fica como estava.
+// escolhas = { opcao: [valores aceitos] }
+export function validarSave(d, inicial, escolhas = {}) {
+  const muito = Number.MAX_SAFE_INTEGER;
+  d.diamantes = inteiro(d.diamantes, 0, muito, 0);
+  const fases = {};
+  if (ehObjeto(d.fases)) for (const id in d.fases) {
+    const r = d.fases[id];
+    if (ehObjeto(r)) fases[id] = { ...r, concluida: r.concluida === true, melhorPontos: inteiro(r.melhorPontos, 0, muito, 0), estrelas: inteiro(r.estrelas, 0, 3, 0) };
+  }
+  d.fases = fases;
+  d.dicasVistas = marcas(d.dicasVistas);
+  d.dicasVezes = niveisValidos(d.dicasVezes);
+  for (const k of ['cenasVistas', 'apresentacoesVistas']) if (d[k] !== undefined) d[k] = marcas(d[k]);
+  // volumes: só entram os que são números de 0 a 10; o que faltar usa o padrão da ficha (sons.js)
+  if (ehObjeto(d.volumes)) {
+    const v = {};
+    for (const k of ['musica', 'efeitos', 'vozes']) { const n = inteiro(d.volumes[k], 0, 10, null); if (n !== null) v[k] = n; }
+    d.volumes = Object.keys(v).length ? v : null;
+  } else d.volumes = null;
+  // opções: valor que não existe mais (ou veio como texto) volta ao padrão da ficha
+  if (d.opcoes !== undefined) {
+    const o = {};
+    if (ehObjeto(d.opcoes)) for (const k in d.opcoes) {
+      const v = d.opcoes[k], aceitos = escolhas[k];
+      if (!aceitos) { o[k] = v; continue; }
+      const certo = aceitos.find((a) => a === v || (typeof v === 'string' && String(a) === v));
+      if (certo !== undefined) o[k] = certo;
+    }
+    d.opcoes = o;
+  }
+  if (d.aparelho !== undefined) {
+    if (ehObjeto(d.aparelho) && d.aparelho.leve === true) d.aparelho = { leve: true, motivo: String(d.aparelho.motivo || '') };
+    else delete d.aparelho;
+  }
+  // garagem: cada parte conferida sozinha (uma parte ruim não custa os tanques comprados)
+  const g = ehObjeto(d.garagem) ? d.garagem : {};
+  const possuidos = Array.isArray(g.possuidos) ? g.possuidos.filter((x, i, a) => typeof x === 'string' && a.indexOf(x) === i) : [];
+  if (!possuidos.includes(inicial)) possuidos.unshift(inicial);
+  const niveis = {};
+  if (ehObjeto(g.niveis)) for (const id in g.niveis) niveis[id] = niveisValidos(g.niveis[id]);
+  d.garagem = { possuidos, selecionado: possuidos.includes(g.selecionado) ? g.selecionado : inicial, niveis, drone: niveisValidos(g.drone) };
+  return d;
+}
+
 // ordemFases: lista de ids de fase, na ordem em que liberam (data/index.js).
 // opcoes.tanqueInicial: id do tanque que já vem na garagem (padrão 'tatu').
+// opcoes.escolhas: { opcao: [valores aceitos] } (src/game/menus.js, ESCOLHAS_OPCOES).
 export function criarProgressoJogo(ordemFases, opcoes = {}) {
   const inicial = opcoes.tanqueInicial || 'tatu';
   const padrao = () => ({ versao: VERSAO, fases: {}, diamantes: 0, dicasVistas: {}, dicasVezes: {}, volumes: null,
@@ -45,6 +113,7 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
     chave: opcoes.chave || CHAVE,
     versao: VERSAO,
     padrao,
+    validar: (d) => validarSave(d, inicial, opcoes.escolhas),
     // Formatos antigos -> atual.
     migrar(d, versao) {
       if (versao < 2) {
@@ -52,7 +121,7 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
         d.diamantes = (Number.isFinite(d.diamantes) ? d.diamantes : 0) + saldo;
         delete d.moedas;
       }
-      if (versao < 3) d.garagem = garagemNova(inicial);
+      if (versao < 3 && !d.garagem) d.garagem = garagemNova(inicial);
       d.versao = VERSAO;
       return d;
     },
@@ -134,6 +203,10 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
     opcao(nome, padrao) { const o = d().opcoes; return o && o[nome] !== undefined ? o[nome] : padrao; },
     definirOpcao(nome, valor) { (d().opcoes || (d().opcoes = {}))[nome] = valor; prog.salvar(); },
 
+    // "Auto" descobriu que este aparelho precisa do perfil leve (src/game/qualidade.js)
+    get aparelho() { return d().aparelho || null; },
+    lembrarAparelho(a) { if (a) d().aparelho = a; else delete d().aparelho; prog.salvar(); },
+
     // ------------------------------------------------------------ garagem
     // preco = ficha.garagem.preco do tanque; preço 0 = já vem com o jogo (sempre possuído).
     get garagem() { return gar(); },
@@ -171,10 +244,11 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
     // "Apagar progresso": fases, diamantes, dicas, garagem e cenas vistas voltam ao zero;
     // os volumes e as opções ficam.
     apagar() {
-      const vol = d().volumes, op = d().opcoes;
+      const vol = d().volumes, op = d().opcoes, ap = d().aparelho;
       prog.apagar();
       d().volumes = vol;
       if (op) d().opcoes = op;
+      if (ap) d().aparelho = ap;
       return prog.salvar();
     }
   };

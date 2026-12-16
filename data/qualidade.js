@@ -47,12 +47,21 @@ export default {
   },
 
   // PERFIS DE QUALIDADE. Opções > "Qualidade": Automática / Alta / Leve.
-  // "Automática" escolhe "leve" quando o navegador se identifica como Xbox
-  // (userAgent com a palavra abaixo) e "alta" no resto. Trocar a qualidade
-  // reinicia o jogo (a resolução interna só muda ao abrir).
+  // "Automática" escolhe "leve" quando o navegador ou a placa de vídeo se identificam
+  // como Xbox (palavras abaixo, sem ligar para maiúsculas) e "alta" no resto. Se mesmo
+  // assim a partida ficar lenta, desce sozinha para "leve" e lembra disso neste aparelho.
+  // Escolher Alta ou Leve nas Opções apaga essa lembrança. O medidor mostra o perfil e o
+  // motivo. Trocar a qualidade nas Opções reinicia o jogo.
   // Cada perfil SOBREPÕE valores de outras fichas:
   //   ajustes -> data/ajustes.js     audio -> data/audio/volumes.js     destruicao -> data/destruicao.js
-  auto: { xbox: 'Xbox', padrao: 'alta' },
+  auto: {
+    padrao: 'alta',
+    navegador: ['Xbox'],                        // no userAgent
+    placas: ['Xbox', 'SraKmd', 'Scarlett'],     // no nome da placa de vídeo
+    quadroLento: 24,      // ms: média acima disto (menos de ~42 FPS)...
+    segundos: 6,          // ...durante estes segundos de partida -> perfil leve
+    ignorar: 400          // ms: quadro maior que isto é pausa do navegador, não conta
+  },
   perfis: {
     // PC: exatamente como o jogo já era (nada sobreposto).
     alta: { ajustes: {}, audio: {} },

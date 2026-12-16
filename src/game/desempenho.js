@@ -65,10 +65,21 @@ export function criarDesempenho(fichas, partida, entrada) {
     s.travado = true;
     return true;
   }
+  // "Auto → Leve (navegador do Xbox)" ou "Alta (escolha nas Opções)"
+  const nomes = t.opcoes.valores.qualidade;
+  function nomePerfil() {
+    const q = partida.qualidade, perfil = nomes[q.perfil] || q.perfil;
+    return (q.opcao === 'auto' ? nomes.auto + ' → ' : '') + perfil + ' (' + (t.medidorMotivos[q.motivo] || q.motivo) + ')';
+  }
+  // Como o navegador se identifica: sistema (entre parênteses no userAgent), versão do Edge e placa de vídeo.
+  const si = partida.sinais, ua = si.userAgent;
+  const curto = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
+  const aparelho = curto(((ua.match(/\(([^)]*)\)/) || [])[1] || ua || '?') + ' · ' + ((ua.match(/Edg\w*\/\d+/) || ua.match(/Chrome\/\d+/) || [''])[0]), 60) + ' · ' + curto(si.placa || '?', 44);
   const extras = () => {
     const c = contagens(), tl = partida.tela;
     return [
-      [t.medidorQualidade, (partida.perfilQualidade === 'leve' ? t.qualidadeLeve : t.qualidadeAlta) + '  ' + tl.ctx.canvas.width + 'x' + tl.ctx.canvas.height + (partida.opcaoHistoria('taxa') === 30 ? '  ' + t.taxa30 : '')],
+      [t.medidorQualidade, nomePerfil() + '   ' + tl.ctx.canvas.width + 'x' + tl.ctx.canvas.height + (partida.opcaoHistoria('taxa') === 30 ? '   ' + t.opcoes.valores.taxa[30] : '')],
+      [t.medidorAparelho, aparelho],
       [t.medidorParticulas, c.part + '   ' + t.medidorProjeteis + ': ' + c.proj],
       [t.medidorPecas, c.pecas + '   ' + t.medidorCrateras + ': ' + c.crateras],
       [t.medidorVeiculos, c.veic + '   ' + t.medidorVozes + ': ' + c.vozes],
@@ -85,11 +96,13 @@ export function criarDesempenho(fichas, partida, entrada) {
     },
     // Uma vez por quadro, depois do desenho. at/des = ms de JS em atualizar e em desenhar.
     quadro(agora, at, des = 0) {
-      lab.quadro(medidor.quadro(agora, at, des, descrever), at + des);
+      const iv = medidor.quadro(agora, at, des, descrever);
+      lab.quadro(iv, at + des);
       const dt = ultimo ? (agora - ultimo) / 1000 : 0;
       ultimo = agora;
       if (atalho(soltos[0], dt) && partida.progresso) partida.progresso.definirOpcao('desempenho', !ligado());
       if (atalho(soltos[1], dt)) lab.alternar();
+      return iv;
     },
     // A cada passo do jogo (partida.atualizar).
     passo() { lab.passo(); },
