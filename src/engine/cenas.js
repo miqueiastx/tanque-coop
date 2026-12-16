@@ -5,8 +5,8 @@
 // de cada quadro (arquivo de voz) com legenda numa faixa embaixo e o retrato de quem fala.
 //
 // O quadro avança sozinho quando a fala termina (mais um respiro) ou depois da
-// duração mínima, o que vier por último. Toque curto em A = próximo quadro;
-// segurar A ou Menu = pular a cena inteira (com indicação na tela).
+// duração mínima, o que vier por último. Na primeira vez a cena vai até o fim;
+// depois disso (rec.podePular), A pula a cena inteira e a dica "A Pular" aparece.
 //
 // Tudo vem de fichas: a cena (data/historia/<id>.js), os personagens, os tempos
 // e tamanhos (data/historia/reproducao.js), os arquivos processados
@@ -20,7 +20,8 @@ const suave = (k) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, k)))
 const misturar = (a, b, k) => a + (b - a) * k;
 
 export class ReprodutorCena {
-  // cena = ficha; rec = { arquivos, personagens, cfg, textos, estilo, sons, legendas, W, H }
+  // cena = ficha; rec = { arquivos, personagens, cfg, textos, estilo, sons, legendas, W, H, podePular,
+  //   dica(botao, texto, posicao, alfa) = desenha a dica de botão no padrão dos menus }
   constructor(cena, rec) {
     this.cena = cena;
     this.r = rec;
@@ -31,12 +32,10 @@ export class ReprodutorCena {
     this.t = 0;               // tempo no quadro atual
     this.anterior = null;     // quadro saindo (dissolve): { q, t }
     this.fala = null;
-    this.segurando = 0;       // segundos segurando A/Menu (pular)
-    this.tempoA = 0;          // segundos com A apertado (toque curto = avançar)
     this.esperaSoltar = true; // o A que abriu a cena ainda pode estar apertado
     this.tFinal = 0;
     this.tSaida = 0;
-    this.pulou = false;
+    this.pulou = false;       // terminou porque pularam (não conta como assistida)
     // baixa tudo já (imagens e falas)
     for (const q of cena.quadros) {
       const u = this.urlQuadro(q);
@@ -72,23 +71,11 @@ export class ReprodutorCena {
     return true;
   }
 
-  // ent = { segA, segMenu }: A e Menu segurados por algum jogador neste passo.
+  // ent = { segA }: A segurado por algum jogador neste passo.
   atualizar(dt, ent) {
     const c = this.cfg;
     this.tGeral += dt;
-    // ---- entrada: toque curto em A avança; segurar A ou Menu pula a cena
-    if (this.esperaSoltar) { if (!ent.segA && !ent.segMenu) this.esperaSoltar = false; }
-    else if (this.estado !== 'saindo' && this.estado !== 'fim') {
-      if (ent.segA || ent.segMenu) {
-        this.segurando += dt;
-        if (ent.segA) this.tempoA += dt;
-        if (this.segurando >= c.segurarPular) { this.pular(); return; }
-      } else {
-        if (this.tempoA > 0 && this.tempoA < c.toqueCurto && this.estado === 'tocando' && this.t > c.travaAvancar) this.proximo();
-        this.segurando = 0;
-        this.tempoA = 0;
-      }
-    }
+    if (this.pediuPular(ent, this.tGeral > c.travaPular) && this.estado !== 'saindo' && this.estado !== 'fim') { this.pular(); return; }
     switch (this.estado) {
       case 'carregando':
         if (this.pronto() || this.tGeral > c.esperarCarregar) this.proximo();
@@ -112,6 +99,12 @@ export class ReprodutorCena {
         if (this.tSaida >= (this.pulou ? c.saidaPulando : c.saida)) { this.estado = 'fim'; this.r.sons.pararFalas(); }
         break;
     }
+  }
+
+  // A apertado agora (o A que abriu a cena precisa ser solto antes)?
+  pediuPular(ent, liberado) {
+    if (this.esperaSoltar) { if (!ent.segA) this.esperaSoltar = false; return false; }
+    return !!this.r.podePular && liberado && ent.segA;
   }
 
   proximo() {
@@ -170,7 +163,7 @@ export class ReprodutorCena {
     } else if (q && this.estado === 'tocando' && q.quem && this.t > c.atrasoFala * 0.5) {
       this.desenharLegenda(ctx, q, 1, true);
     }
-    this.desenharAjuda(ctx, fx);
+    this.desenharAjuda();
     // escurece no fim
     if (this.estado === 'saindo' || this.estado === 'fim') {
       ctx.fillStyle = 'rgba(0,0,0,' + Math.min(1, this.tSaida / (this.pulou ? c.saidaPulando : c.saida)) + ')';
@@ -310,26 +303,10 @@ export class ReprodutorCena {
     ctx.globalAlpha = 1;
   }
 
-  // Ajuda no canto (faixa de cima) e o anel de "pular" enquanto segura.
-  desenharAjuda(ctx, fx) {
-    const { W } = this.r, c = this.cfg, e = this.r.estilo;
-    if (this.estado === 'saindo' || this.estado === 'fim' || this.estado === 'final') return;
-    const A = c.ajuda, y = Math.max(A.tamanho, fx / 2);
-    if (this.segurando > 0.12 && !this.esperaSoltar) {
-      const k = Math.min(1, this.segurando / c.segurarPular), x = W - 70, r = 26;
-      caminhoCirculo(ctx, x, y, r);
-      ctx.lineWidth = 8;
-      ctx.strokeStyle = 'rgba(255,255,255,0.25)';
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2);
-      ctx.strokeStyle = e.ui.textoDestaque;
-      ctx.stroke();
-      texto(ctx, e, this.r.textos.cenaPulando, x - r - 20, y, A.tamanho * 1.3, { alinhamento: 'right', cor: e.ui.textoDestaque });
-    } else {
-      ctx.globalAlpha = A.alfa;
-      texto(ctx, e, this.r.textos.cenaAjuda, W - 40, y, A.tamanho, { alinhamento: 'right', cor: '#ffffff' });
-      ctx.globalAlpha = 1;
-    }
+  // Dica "A Pular" na faixa de cima, só para quem já assistiu até o fim.
+  desenharAjuda() {
+    if (this.estado === 'saindo' || this.estado === 'fim') return;
+    this.dicaPular(1);
   }
+  dicaPular(alfa) { if (this.r.podePular && this.r.dica) this.r.dica('A', this.r.textos.dicas.pular, this.cfg.ajuda, alfa); }
 }

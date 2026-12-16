@@ -2,7 +2,8 @@
 // APRESENTAÇÃO DO CHEFÃO (motor) — quando o chefe chega: a partida pausa, as
 // faixas de cinema entram, a câmera desliza até o chefe, ele faz a pose (canhão
 // erguendo, fumaça, tremor), aparece o cartão com o nome (no alto, longe do
-// chefe) e a fala de quem apresenta (legenda na faixa de baixo). A pula; no fim a câmera volta e a luta começa.
+// chefe) e a fala de quem apresenta (legenda na faixa de baixo). Na primeira vez vai até o fim; depois,
+// A pula. No fim a câmera volta e a luta começa.
 //
 // Esta classe só cuida do TEMPO e do DESENHO por cima do jogo. Quem chama
 // (src/game/partida.js) lê "kCamera", "zoom" e "pose" para mexer na câmera e no
@@ -71,10 +72,7 @@ export class ApresentacaoChefe extends ReprodutorCena {
     if (!this.poseFeita && this.t >= this.a.pose.inicio) { this.poseFeita = true; this.eventos.push('pose'); }
     const q = this.quadro;
     if (q.fala && !this.fala && this.t >= this.a.atrasoFala) this.fala = this.r.sons.falar(this.urlFala(q));
-    // A (toque) ou segurar A/Menu: pula
-    const apertando = ent.segA || ent.segMenu;
-    if (this.esperaSoltar) { if (!apertando) this.esperaSoltar = false; }
-    else if (apertando && this.t > this.a.travaPular) { this.encerrar(); return; }
+    if (this.pediuPular(ent, this.t > this.a.travaPular)) { this.pulou = true; this.encerrar(); return; }
     if (this.t >= this.duracao) this.encerrar();
   }
 
@@ -113,10 +111,6 @@ export class ApresentacaoChefe extends ReprodutorCena {
     // fala: legenda com retrato (ou só o retrato, com legendas desligadas)
     const q = this.quadro, ka = Math.min(1, Math.max(0, (this.t - a.atrasoFala * 0.6) / 0.3)) * saida;
     if (ka > 0 && q.quem) this.desenharLegenda(ctx, q, ka, !(this.r.legendas && q.legenda));
-    if (this.t > a.travaPular) {
-      ctx.globalAlpha = c.ajuda.alfa * saida;
-      texto(ctx, e, this.r.textos.apresentacaoPular, W - 40, Math.max(c.ajuda.tamanho, fx / 2), c.ajuda.tamanho, { alinhamento: 'right', cor: '#ffffff' });
-      ctx.globalAlpha = 1;
-    }
+    if (this.t > a.travaPular) this.dicaPular(saida);
   }
 }

@@ -12,7 +12,7 @@ export default {
   // BARRA DE DICAS (rodapé): palavra ao lado de cada botão do controle
   dicas: {
     confirmar: 'Confirmar', voltar: 'Voltar', entrar: 'Entrar', sair: 'Sair', continuar: 'Continuar', jogar: 'Jogar',
-    semFim: 'Sem fim', mudar: 'Mudar', aba: 'Aba', menu: 'Menu', trocar: 'Trocar', comprar: 'Comprar', melhorar: 'Melhorar', usar: 'Usar', cancelar: 'Cancelar'
+    semFim: 'Sem fim', mudar: 'Mudar', aba: 'Aba', menu: 'Menu', trocar: 'Trocar', comprar: 'Comprar', melhorar: 'Melhorar', usar: 'Usar', cancelar: 'Cancelar', pular: 'Pular'
   },
   // Título e entrada dos jogadores
   aperte: 'Aperte',
@@ -124,8 +124,6 @@ export default {
   controles: { andar: 'Andar', mirar: 'Mirar', atirar: 'Atirar', lb: 'Poder 1', rb: 'Poder 2', especial: 'Especial', drone: 'Drone', pausa: 'Pausa', tela: 'Tela cheia' },
 
   // História (v0.8.0): cenas
-  cenaAjuda: 'A: avançar   •   Segure A: pular',
-  cenaPulando: 'Pulando…',
   cenaCarregando: 'Carregando…',
   // Medidor de desempenho (v0.8.2)
   // Modo laboratório (v0.8.3): liga/desliga cada grupo de pintura durante a partida
@@ -147,6 +145,5 @@ export default {
   medidorOrigem: { clique: 'clique', tecla: 'tecla', controle: 'controle', automatico: 'automático', relogio: 'refeito sozinho' },
   medidorEstado: { running: 'ligado', suspended: 'suspenso', interrupted: 'interrompido', closed: 'fechado', 'nao-criado': 'não criado', 'sem-suporte': 'sem suporte' }, medidorMomento: 'agora', medidorCena: 'cena',
   medidorApresentacao: 'apresentação', medidorOnda: 'onda', medidorFuria: '(fúria)', medidorAeronave: 'aeronave',
-  apresentacaoPular: 'A: pular',
   chefaoCartao: 'CHEFÃO'
 };

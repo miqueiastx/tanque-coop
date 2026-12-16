@@ -260,26 +260,39 @@ export class Partida {
     if (!fim) return;
     this.preparo = null;
     const cena = this.fase && this.fase.cenaAntes;
-    if (cena && this.progresso && !this.progresso.cenaVista(cena)) this.tocarCena(cena, () => this.comecar());
+    if (cena) this.tocarCena(cena, () => this.comecar());
     else this.comecar();
   }
 
   // ------------------------------------------------------------- história (v0.8.0)
-  // Opções da história (Opções > Legendas / Apresentação dos chefões), salvas no progresso.
+  // Opções (Opções > Legendas, Qualidade...), salvas no progresso.
   opcaoHistoria(nome) {
     const pd = this.f.historia.reproducao.padroes;
     const padrao = nome in pd ? pd[nome] : this.f.qualidade.padroes[nome];
     return this.progresso ? this.progresso.opcao(nome, padrao) : padrao;
   }
 
+  // O que cenas e apresentações precisam. podePular: só quem já assistiu até o fim.
+  recursosCena(podePular) {
+    const h = this.f.historia, ui = this.hud.telas.ui;
+    return {
+      arquivos: h.arquivos, personagens: h.personagens, cfg: h.reproducao, textos: this.f.textos,
+      estilo: this.f.estilo, sons: this.sons, legendas: this.opcaoHistoria('legendas'), W: this.tela.W, H: this.tela.H, podePular,
+      dica: (botao, texto, pos, alfa) => {
+        const ctx = this.tela.ctx;
+        ui.teclado = this.entrada.usandoTeclado;
+        ctx.globalAlpha = alfa;
+        ui.dicas(ctx, [[botao, texto]], this.tela.W, pos);
+        ctx.globalAlpha = 1;
+      }
+    };
+  }
+
   // Toca a cena "id" (data/historia/) por cima de tudo; "depois" roda quando ela acaba.
   tocarCena(id, depois) {
     const h = this.f.historia, cena = h.cenas[id];
     if (!cena) { if (depois) depois(); return; }
-    this.cena = new ReprodutorCena(cena, {
-      arquivos: h.arquivos, personagens: h.personagens, cfg: h.reproducao, textos: this.f.textos,
-      estilo: this.f.estilo, sons: this.sons, legendas: this.opcaoHistoria('legendas'), W: this.tela.W, H: this.tela.H
-    });
+    this.cena = new ReprodutorCena(cena, this.recursosCena(!!this.progresso && this.progresso.cenaVista(id)));
     this.cenaDepois = depois;
     this.cenaEstadoAntes = this.estado;
     this.estado = 'cena';
@@ -289,7 +302,7 @@ export class Partida {
   // assenta), mas ninguém se mexe nem atira e os projéteis ficam parados no ar.
   atualizarApresentacao(dt) {
     const ap = this.apres, ent = this.entrada, segura = (a) => ent.jogador(0).seg[a] || ent.jogador(1).seg[a];
-    ap.atualizar(dt, { segA: segura('confirmar'), segMenu: segura('pausa') });
+    ap.atualizar(dt, { segA: segura('confirmar') });
     const c = this.chefe;
     while (ap.eventos.length) {
       if (ap.eventos.shift() === 'pose' && c) {
@@ -311,7 +324,7 @@ export class Partida {
     this.simular(dt, false);
     if (ap.terminou) {
       if (c) c.anguloAlvo = c.anguloInicialPose;
-      if (this.progresso && c) this.progresso.marcarApresentacao(c.ficha.id);
+      if (this.progresso && !ap.pulou) this.progresso.marcarApresentacao(ap.ficha.id);
       this.apres = null;
       this.estado = 'jogando';
     }
@@ -319,9 +332,9 @@ export class Partida {
 
   atualizarCena(dt) {
     const ent = this.entrada, segura = (a) => ent.jogador(0).seg[a] || ent.jogador(1).seg[a];
-    this.cena.atualizar(dt, { segA: segura('confirmar'), segMenu: segura('pausa') });
+    this.cena.atualizar(dt, { segA: segura('confirmar') });
     if (!this.cena.terminou) return;
-    if (this.progresso) this.progresso.marcarCena(this.cena.cena.id);
+    if (this.progresso && !this.cena.pulou) this.progresso.marcarCena(this.cena.cena.id);
     const depois = this.cenaDepois;
     this.cena = null;
     this.cenaDepois = null;
@@ -395,6 +408,7 @@ export class Partida {
     this.flutuantes.length = 0;
     this.diamantesPartida = 0;
     this.resultado = null;
+    this.cenaVitoriaTocou = false;
     this.tanque.dados.rajada = 0;
     this.tanque.dados.tempoRajada = 0;
     this.drone.posicionar(x - this.fichaDrone.seguir.distanciaAtras, this.tanque.y + this.fichaDrone.seguir.altura);
@@ -472,9 +486,9 @@ export class Partida {
         this.simular(dt, false);
         this.menus.atualizarResultado(this, dt, this.estado === 'vitoria' && this.cenaVitoriaPendente());
         if (this.estado !== 'vitoria' && this.estado !== 'fim') break;
-        // Primeira vitória da fase: a cena da vitória (ficha da fase: cenaVitoria)
-        // entra antes da tela de resultado.
-        if (this.estado === 'vitoria' && this.tempoFim > this.f.ajustes.hud.tempoAntesResultado && this.cenaVitoriaPendente()) this.tocarCena(this.fase.cenaVitoria);
+        // Venceu o chefe da fase: a cena da vitória (ficha da fase: cenaVitoria)
+        // entra antes da tela de resultado, uma vez por partida.
+        if (this.estado === 'vitoria' && this.tempoFim > this.f.ajustes.hud.tempoAntesResultado && this.cenaVitoriaPendente()) { this.cenaVitoriaTocou = true; this.tocarCena(this.fase.cenaVitoria); }
         break;
       default:
         // Menu principal, seleção de fase, opções e "apagar progresso" (src/game/menus.js).
@@ -517,10 +531,10 @@ export class Partida {
     if (!calado) this.sons.interface('menuConfirmar');
   }
 
-  // A cena da vitória desta fase ainda não foi vista (toca antes do resultado)?
+  // A cena da vitória ainda vai tocar nesta partida (antes do resultado)?
   cenaVitoriaPendente() {
     const f = this.fase;
-    return !!(f && f.cenaVitoria && this.progresso && !this.progresso.cenaVista(f.cenaVitoria));
+    return !!(f && f.cenaVitoria && !this.cenaVitoriaTocou);
   }
 
   // Título: A (qualquer controle ou Enter) entra já como Jogador 1.
@@ -1257,15 +1271,11 @@ export class Partida {
     this.chefe = c;
     c.ladoJogador = Math.sign(this.tanque.x - c.x) || c.direcao;   // ver atualizarPassagemChefe
     c.anguloInicialPose = c.anguloAlvo;
-    // Apresentação (Opções: sempre / só a primeira vez de cada chefe). Sem ela, a entrada curta de antes.
+    // Apresentação: toda vez que o chefe chega. Chefe sem o bloco na ficha: entrada curta.
     const modoAp = this.opcaoHistoria('apresentacaoChefe');
     if (ficha.apresentacao && this.estado === 'jogando' &&
         (modoAp === 'sempre' || !this.progresso || !this.progresso.apresentacaoVista(id))) {
-      const h = this.f.historia;
-      this.apres = new ApresentacaoChefe(ficha, {
-        arquivos: h.arquivos, personagens: h.personagens, cfg: h.reproducao, textos: this.f.textos,
-        estilo: this.f.estilo, sons: this.sons, legendas: this.opcaoHistoria('legendas'), W: this.tela.W, H: this.tela.H
-      });
+      this.apres = new ApresentacaoChefe(ficha, this.recursosCena(!!this.progresso && this.progresso.apresentacaoVista(id)));
       this.estado = 'apresentacao';
       return;
     }

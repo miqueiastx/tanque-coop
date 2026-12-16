@@ -224,7 +224,8 @@ export class Interface {
 
   // ------------------------------------------------------------ BARRA DE DICAS
   // lista: [['A', 'Confirmar'], ['B', 'Voltar'], ...]. Sempre no mesmo lugar, em todas as telas.
-  dicas(ctx, lista, W) {
+  // pos (opcional) = { direita, y }: encostada na borda direita (cenas, onde embaixo fica a legenda).
+  dicas(ctx, lista, W, pos) {
     const d = this.u.dicas, tc = this.teclado, r = d.raioBotao, K = this.e.paleta.contorno;
     let chave = 'd|' + tc;
     for (let i = 0; i < lista.length; i++) chave += '|' + lista[i][0] + ':' + lista[i][1];
@@ -251,7 +252,7 @@ export class Interface {
         }
       });
     }
-    this.colar(ctx, p, W / 2 - p.w / 2, d.y - d.altura / 2);
+    this.colar(ctx, p, pos ? W - pos.direita - p.w : W / 2 - p.w / 2, (pos ? pos.y : d.y) - d.altura / 2);
   }
 
   pintarBotaoControle(g, b, x, y, r) {

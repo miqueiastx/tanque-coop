@@ -10,9 +10,8 @@ export default {
   duracaoMinima: 4,       // quadro sem "duracaoMinima" na ficha fica pelo menos isto
   atrasoFala: 0.5,        // a fala começa um pouco depois do quadro aparecer
   respiro: 0.9,           // depois que a fala acaba, o quadro ainda fica isto antes de avançar
-  toqueCurto: 0.35,       // A solto antes disto = próximo quadro
-  travaAvancar: 0.4,      // A não avança nos primeiros instantes de um quadro (evita pular dois)
-  segurarPular: 0.9,      // segurar A ou Menu por isto = pula a cena inteira
+  // Regra: a primeira vez de cada cena vai até o fim; da segunda em diante, A pula.
+  travaPular: 0.5,        // A só pula depois disto (evita pular sem querer)
   saida: 1.0,             // escurecer no fim da cena
   saidaPulando: 0.45,     // escurecer quando pula
   esperarCarregar: 5,     // espera no máximo isto pelas imagens antes de começar
@@ -32,15 +31,15 @@ export default {
     margem: 60,           // retrato sozinho (legendas desligadas): distância da borda esquerda
     fundo: 'rgba(8,6,4,0.62)'
   },
-  // "A: avançar • Segure A: pular" na faixa de cima, pequeno e discreto
-  ajuda: { tamanho: 22, alfa: 0.5 },
+  // Dica "A Pular", no alto à direita: distância da borda direita e altura do centro
+  ajuda: { direita: 40, y: 54 },
   // Padrões das Opções (o jogador muda em Opções e fica salvo no progresso)
   padroes: {
     legendas: true,
     apresentacaoChefe: 'primeira'   // 'primeira' = só a primeira vez de cada chefe; 'sempre'
   },
 
-  // APRESENTAÇÃO DOS CHEFÕES (quando o chefe chega na fase). A fala, a legenda e
+  // APRESENTAÇÃO DOS CHEFÕES (toda vez que o chefe chega; mesma regra de pular das cenas). A fala, a legenda e
   // o nome ficam no bloco "apresentacao" da ficha de cada chefe (data/chefes/).
   apresentacao: {
     // v0.8.2: mais longa (~8,5 s no total com a volta) e com a câmera mais lenta.
