@@ -3,7 +3,7 @@
 // Imagens do cenário "neve": tamanho em pixels e o "pé" de cada objeto
 // (peX/peY de 0 a 1 dentro da imagem: o ponto que encosta no chão).
 // Onde e em que tamanho cada objeto aparece fica na ficha do mapa.
-// Reservados para a etapa de destruição (ainda sem uso): cabana-destruida.
+// Versões destruídas (usadas por data/destruicao.js): cabana-destruida.
 // ============================================================================
 export default {
   id: 'neve',

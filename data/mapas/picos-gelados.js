@@ -80,7 +80,7 @@ export default {
         veu: { cor: '#3a5a88', alfa: 0.24 } }
     ],
     // Objetos (regras em data/mapas/campos-ondulados.js). "cabana-destruida"
-    // fica reservada para a etapa de destruição.
+    // entra sozinha quando a casa desaba (data/destruicao.js).
     objetos: {
       afundar: 0.3,
       ppmReferencia: 42,

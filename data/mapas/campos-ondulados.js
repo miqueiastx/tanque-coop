@@ -78,7 +78,7 @@ export default {
     //   (o tamanho no mundo não muda quando o zoom da câmera muda).
     //   camada: 'atras' (atrás dos veículos) ou 'frente' (na frente).
     //   afundar: metros que o pé entra no chão (esconde a base na grama).
-    //   "casa-destruida" fica reservada para a etapa do terreno destrutível.
+    //   "casa-destruida" entra sozinha quando a casa desaba (data/destruicao.js).
     objetos: {
       afundar: 0.35,
       ppmReferencia: 42,

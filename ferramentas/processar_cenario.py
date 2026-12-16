@@ -541,7 +541,7 @@ def imprimir_relatorio(ident, relatorio):
 #   cobrir:       objetos da folha plantados onde a junção alternada ainda aparece
 #                 (alto = horizonte, baixo = chão)
 #   nomes:        objetos da folha, linha por linha, da esquerda para a direita
-#   reservados:   objetos processados mas guardados para etapas futuras (destruição)
+#   reservados:   versões destruídas, usadas por data/destruicao.js
 #   carimbos:     trechos da IMAGEM DE FUNDO cobertos por outro trecho dela mesma,
 #                 antes de emendar (ex.: os arcos pequenos ao longe viram paredão,
 #                 para o arco grande do meio ser o único da tela):
@@ -732,7 +732,7 @@ def processar_padrao(ident, cfg):
 
     extra = []
     if cfg.get('reservados'):
-        extra.append('Reservados para a etapa de destruição (ainda sem uso): ' + ', '.join(cfg['reservados']) + '.')
+        extra.append('Versões destruídas (usadas por data/destruicao.js): ' + ', '.join(cfg['reservados']) + '.')
     escrever_manifesto(ident, manifesto, extra)
     imprimir_relatorio(ident, relatorio)
 

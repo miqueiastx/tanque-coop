@@ -7,20 +7,13 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.10.0 parcial (publicada).
+Última conferência: v0.10.1 (publicada).
 
 ---
 
 ## Em andamento
 
-**v0.10.0 — Destruição (incompleta).** Pronto e publicado: logotipo corrigido e peças voando ao destruir veículos, torres e chefes (`data/destruicao.js`, `src/engine/destrocos.js`). Falta, nesta ordem:
-
-| Item | Status |
-|---|---|
-| Cenário destrutível (casas -> versão destruída, árvores tombando, cerca/barril/boneco de neve em pedaços) | **pendente** |
-| Crateras no terreno e marcas no chão, com limites de profundidade e inclinação e teste do tanque preso | **pendente** (o medidor já mostra o contador, sempre 0) |
-| Desempenho comparado com a v0.9.1 e partidas completas nas 3 fases, solo e dupla, com os 3 tanques | **pendente** |
-| `docs/COMO-PERSONALIZAR.md`: "Como configurar destruição" com exemplo testado | **pendente** |
+Nada em andamento. A v0.10.1 fechou a destruição; falta conferir no Xbox real (ver "Testes pendentes no Xbox").
 
 ---
 
@@ -30,7 +23,7 @@ A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico d
 |---|---|---|---|
 | Nome **Steel Fauna** | **feito** | v0.9.0 | Textos, páginas e docs. O repositório e o endereço continuam `tanque-coop`. |
 | Sistema de componentes (botão-objeto, foco, dicas, painéis, pílula) | **feito** | v0.9.0 | `src/engine/ui/` + `data/ui.js`. |
-| Tela de título com ilustração e logotipo por código | **feito** | v0.9.0 | `telas.js`, `ui/logo.js`. |
+| Tela de título com ilustração e logotipo | **feito** | v0.9.0 | `telas.js`, `ui/logo.js`. Desde a v0.10.1 o logotipo é a imagem do usuário (`assets/logo/`) e o título tem ilustração nova; o logotipo por código ficou como reserva se a imagem faltar. |
 | Redesenho de ativação, entrada, menu, opções, pausa, resultado e alinhamento do mapa | **feito** | v0.9.0 | Todas usam os mesmos componentes. |
 | Vitrine da garagem com ilustrações | **feito** | v0.9.0 | Tatu, Jabuti e Lebre na v0.9.0; drone Beija-Flor na v0.9.1. |
 | Aurora como guia nos menus | **feito** | v0.9.0 | Primeira visita a cada tela; interruptor `aurora.guia` em `data/ui.js`. |
@@ -57,7 +50,7 @@ A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico d
 |---|---|---|---|
 | Drones compráveis **Coruja** (atirador) e **Abelha** (curandeira), com melhorias próprias | **pendente** | — | Só as imagens de referência existem. Não há ficha em `data/` nem código. Hoje só há o Beija-Flor. |
 | **Robô Titã**: mísseis (~60% de acerto), soco-foguete, salto com jato, chuva de mísseis, ~4000 diamantes | **pendente** | — | Só a imagem de referência existe. Veículos atuais: Tatu, Jabuti, Lebre (e fichas de teste Besouro e Rinoceronte). |
-| **Destruição** (ideia do Isaque): peças voando ao destruir tanques, crateras e rachaduras no chão, casas desabando, árvores caindo | **em andamento** | — | Peças voando: feito na v0.10.0. O resto está na seção "Em andamento". |
+| **Destruição** (ideia do Isaque): peças voando ao destruir tanques, crateras e rachaduras no chão, casas desabando, árvores caindo | **feito** | — | Peças voando (v0.10.0); casas desabando, árvores tombando, cercas e bonecos de neve quebrando, crateras e rachaduras (v0.10.1). Tudo em `data/destruicao.js`. |
 | **Voz própria por personagem** (regerar as falas mantendo os nomes) | **pendente** | v0.8.0 (falas da história) | Há falas de narrador, Vórtex e Aurora em `assets/falas/` (MP3 e AAC). A regeração com vozes próprias não foi feita. |
 | **Mais fases** e continuação da história; mapa de fases como mapa dos países a recuperar | **pendente** | — | Existem 3 fases (campos, cânion, neve) e um mapa de fases com caminho. Não há fase 4 nem mapa de países. |
 
@@ -69,6 +62,7 @@ A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico d
 |---|---|---|
 | Salvamento: o progresso sobrevive a fechar o Edge? | **pendente** | A página `teste-controle.html` (seção Salvamento) já existe; o resultado no Xbox não foi registrado. |
 | Menus da v0.9.0 na TV: leitura a 2-3 m, margem da tela, ativação do controle, engasgo ao trocar de tela | **pendente** | Medido só no PC, com a CPU 4x mais lenta. |
+| Destruição da v0.10.1: fluidez na luta contra o Colosso com crateras e objetos quebrando, nos perfis leve e alta | **pendente** | Medida só no PC, com a CPU 4x mais lenta. |
 | Desempenho depois da v0.8.3, com o medidor e o modo laboratório | **pendente** | A v0.8.3 já está no ar. Roteiro: `docs/TESTE-XBOX.md` (8 fotos). Se o laboratório mostrar que o limite é a TV/navegador e não a pintura, usar Opções > Tela > Quadros: 30 estável. |
 
 ---
@@ -83,6 +77,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 | Nitro usado em ré luta contra a ré | **pendente** | Há o commit `3a74e08` (nitro segue o analógico); nada trata a ré. |
 | Mísseis do helicóptero sem alvo explodem no chão | **pendente** | Sem correção encontrada. |
 | Capotagem ao inverter a direção em velocidade máxima | **pendente** | A física voltou aos valores da v0.1 por capotar demais (`8edf175`), mas esse caso não foi tratado. |
+| Tanque empina e capota ao arrancar parado, com tudo, nas rampas mais íngremes dos mapas | **pendente** | Achado no teste das crateras (v0.10.1). Acontece também no chão liso (6 de 72 arrancadas); Y desvira e o tanque segue. |
 | Inimigos a mais de ~30 m fora da tela | **pendente** | Sem correção encontrada. |
 | Torres sem corpo físico (veículos atravessam) | **pendente** | `torre.js` ainda guarda `chassi = true` só como marcador, sem corpo no mundo físico. |
 | Presas do Mamute não levam tiro | **pendente** | Sem correção encontrada. |
@@ -108,6 +103,8 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.10.1: logotipo em imagem e título novo; cenário destrutível; crateras com limites de profundidade e inclinação; fumaça das peças pré-aquecida.
+- v0.10.0: peças voando ao destruir veículos, torres e chefes.
 - v0.9.1: ilustração do drone na vitrine da garagem.
 - v0.9.0: nome Steel Fauna, menus novos com componentes próprios, título ilustrado, vitrine da garagem e Aurora guia.
 - v0.8.3: desempenho no Xbox — atlas único de peças, partículas e brilhos; HUD do topo em regiões; cenário sem pintar o que fica escondido; menos lixo de memória (de ~5 para ~3 MB/s); modo laboratório (RB+View / F9); medidor com JS dividido e resolução real; opção Taxa de quadros 60 / 30 estável; falha de abertura do jogo agora aparece na tela. Falta confirmar no Xbox real.

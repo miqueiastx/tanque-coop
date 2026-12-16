@@ -70,7 +70,7 @@ export default {
       { imagem: 'meio-alternado', escala: 1.4, topo: 430, paralaxe: 0.2, paralaxeAltura: 0.13, preencherAbaixo: '#db9e5f' }
     ],
     // Objetos (regras em data/mapas/campos-ondulados.js). "casa-adobe-destruida"
-    // fica reservada para a etapa de destruição.
+    // entra sozinha quando a casa desaba (data/destruicao.js).
     objetos: {
       afundar: 0.3,
       ppmReferencia: 42,

@@ -62,7 +62,7 @@ Nomes dos objetos gerados (o que a ficha do mapa usa):
 | canion | casa-adobe, casa-adobe-destruida*, caixa-dagua, saguaro, cacto-redondo, moita-seca, roda-carroca, pedra-grande, pedra-pequena, barril, placa |
 | neve | cabana, cabana-destruida*, pinheiro-grande, pinheiro-pequeno, boneco-neve, cristal-gelo, pedra-grande, pedra-pequena, treno, cerca |
 
-\* versões destruídas: processadas e guardadas para a etapa de destruição (ainda sem uso).
+\* versões destruídas: aparecem quando uma explosão derruba a casa (`data/destruicao.js`).
 
 Camadas geradas: campos → `montanhas`, `campos`, `campos-sem-moinho`,
 `campos-alternado`; canion e neve → `fundo`, `meio`, `meio-alternado`.

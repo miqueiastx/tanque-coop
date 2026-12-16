@@ -1,7 +1,7 @@
 // ============================================================================
-// DESTRUIÇÃO (v0.10.0) — peças que voam ao destruir veículos, torres e chefes.
-//                         objetos do cenário que quebram, tombam ou desabam
-//                         e crateras no chão.
+// DESTRUIÇÃO — peças que voam ao destruir veículos, torres e chefes (v0.10.0),
+//              objetos do cenário que quebram, tombam ou desabam e crateras
+//              no chão (v0.10.1).
 // ----------------------------------------------------------------------------
 // Aqui ficam os valores PADRÃO. Onde mudar cada coisa:
 //   peças de UM veículo, torre ou chefe -> bloco "destruicao" na ficha dele
@@ -46,7 +46,7 @@ export default {
   //   profundidadeMaxima = metros que um ponto pode afundar no total, por mais tiros que leve
   //   repeticoes  = uma arma sozinha cava no máximo profundidade x repeticoes no mesmo ponto
   //   inclinacaoMaxima = quão íngreme a borda pode ficar (0,55 = sobe 55 cm a cada metro).
-  //     É o que garante que o tanque sempre sai: não passe de 0,7.
+  //     É o que deixa o tanque sair do buraco (testado com 0,55).
   //   alturaMaxima = explosão mais alta que isto (metros acima do chão) não cava
   //   marcas      = quantos chamuscados ficam desenhados (os mais velhos somem ao repintar)
   //   respingo    = grãos de terra por metro de raio
@@ -65,7 +65,7 @@ export default {
   //   alcance   = metros a mais, além do raio da explosão, em que ele ainda sente
   //   cores     = poeira, folhas, lascas; particulas = quantas
   //   som       = id de data/audio/efeitos.js (somQueda: ao bater no chão)
-  //   diamantes = prêmio para quem destrói (0 = nada)
+  //   diamantes = prêmio para a dupla quando ele é destruído (0 = nada)
   //   forca, subir, giro, vida, sumir, quique, atrito = voo dos pedaços (como acima)
   objetos: {
     raioReferencia: 2.6,

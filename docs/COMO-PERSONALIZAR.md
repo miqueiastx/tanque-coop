@@ -275,8 +275,8 @@ cada campo) e troque `cenario` por um dos três que existem:
 | `canion` | fase 2 | `fundo`, `meio`, `meio-alternado` | casa-adobe, caixa-dagua, saguaro, cacto-redondo, moita-seca, roda-carroca, pedra-grande, pedra-pequena, barril, placa |
 | `neve` | fase 3 | `fundo`, `meio`, `meio-alternado` | cabana, pinheiro-grande, pinheiro-pequeno, boneco-neve, cristal-gelo, pedra-grande, pedra-pequena, treno, cerca |
 
-As versões destruídas (`casa-destruida`, `casa-adobe-destruida`, `cabana-destruida`) já estão processadas,
-mas ficam guardadas para a etapa de destruição. Os "alternados" juntam a imagem do meio com um trecho dela
+As versões destruídas (`casa-destruida`, `casa-adobe-destruida`, `cabana-destruida`) entram no lugar
+das inteiras quando uma explosão as derruba (veja "Como configurar destruição"). Os "alternados" juntam a imagem do meio com um trecho dela
 sem o elemento marcante (moinho, arco, lago), para ele não aparecer duas vezes na mesma tela: com a escala
 das fichas, cada um aparece no máximo uma vez a cada ~2000 px.
 
@@ -1056,6 +1056,68 @@ export default {
 
 Registre em `data/index.js`: `import torreGuarita from './torres/torre-guarita.js';` e o nome na lista
 `torres = porId([...])`. Coloque a torre numa fase (lista `torres` da fase) e aperte F5.
+
+## Como configurar destruição (v0.10.1)
+
+Há três coisas que se destroem, e cada uma tem o seu lugar:
+
+| O quê | Valores gerais | Para mudar um só |
+|---|---|---|
+| Peças que voam de veículos, torres e chefes | `data/destruicao.js`, blocos `veiculos` e `chefes` | bloco `destruicao` na ficha dele, só com os campos que mudam |
+| Crateras no chão | `data/destruicao.js`, bloco `crateras` (limites) | bloco `cratera` na ficha da arma; cores em `chao.cratera` na ficha do mapa |
+| Objetos do cenário | `data/destruicao.js`, bloco `objetos`, `padrao` | a linha do objeto dentro de `campos`, `canion` ou `neve` |
+
+`ligada: false` no topo do arquivo desliga tudo. O perfil leve reduz quantidades em `data/qualidade.js`.
+
+### Peças de um veículo
+
+Na ficha do veículo, por exemplo `data/veiculos/besouro.js`:
+
+```js
+destruicao: { pedacos: [2, 2], forca: 12, rodas: 2 },   // menos pedaços, mais longe
+```
+
+### Crateras por arma
+
+```js
+cratera: { raio: 1.4, profundidade: 0.22 },   // metros; sem esta linha a arma não cava
+```
+
+Só cava a explosão que acerta o chão (tiro que acerta um veículo não cava). Os limites valem para todas as armas:
+
+- `profundidadeMaxima` (1,5 m): o máximo que um ponto afunda, por mais bombas que leve;
+- `repeticoes` (3): uma arma sozinha cava no máximo 3 vezes a profundidade dela no mesmo ponto;
+- `inclinacaoMaxima` (0,55): quão íngreme a borda pode ficar. **É o que deixa o tanque sair do buraco.**
+  Os três tanques foram testados com 0,55; se aumentar, teste de novo.
+
+Nos primeiros e últimos metros do mapa (a subida da borda) nada é cavado. O chão volta ao normal a cada partida.
+
+### Objetos do cenário
+
+`acao` diz o que acontece quando a `resistencia` acaba: `'trocar'` (vira a imagem `para`), `'tombar'`,
+`'quebrar'` (em `pedacos: [colunas, linhas]`) ou `'bolas'`. Objeto sem linha na tabela é indestrutível,
+como as pedras. `diamantes` é o prêmio da dupla quando o objeto é destruído (não importa por quem); o padrão é 0.
+
+Para ter ideia da `resistencia`: um tiro do Tatu bem em cima tira 40 e a bomba gigante do Colosso, uns 144.
+O dano cai com a distância.
+
+### Exemplo 16 — Barril com prêmio e canhão que cava mais (testado e desfeito)
+
+1. Em `data/destruicao.js`, bloco `objetos`, `canion`, troque a linha do barril:
+
+```js
+barril: { acao: 'quebrar', resistencia: 10, pedacos: [4, 3], pecas: 12, forca: 8, diamantes: 5 },
+```
+
+2. Em `data/armas/canhao-tatu.js`, troque a linha da cratera:
+
+```js
+cratera: { raio: 2.2, profundidade: 0.5 },
+```
+
+Salve, recarregue a página e jogue a fase 2: o barril quebra com qualquer tiro perto, espalha mais pedaços e
+dá 5 diamantes; cada tiro do Tatu no chão deixa um buraco bem maior. Se errar um nome (por exemplo
+`acao: 'quebra'`), o jogo avisa na tela qual arquivo e qual objeto corrigir.
 
 ## Como mudar a aparência dos menus (v0.9.0)
 
