@@ -99,7 +99,7 @@ export default {
     falaXbox: 'Vamos ligar o seu controle!',
     falaPC: 'Ligue um controle e aperte um botão!',
     view: 'Aperte View: tela cheia',
-    som: 'Ativar som', somOk: 'Som ligado!', somOkXbox: 'Não ouviu? Clique de novo', somDeNovo: 'Clique de novo',
+    som: 'Ativar som', somTestar: 'Testar som', somBloqueado: 'Som bloqueado — aperte de novo',
     controle: '“Usar os controles do jogo”',
     a: 'Aperte A',
     teclado: 'TECLADO', telaCheia: 'Tela cheia', clicar: 'Clicar', entrar: 'Entrar'
@@ -110,7 +110,7 @@ export default {
   opcoes: {
     abas: { som: 'Som', jogo: 'Jogo', tela: 'Tela', controles: 'Botões' },
     musica: 'Música', efeitos: 'Efeitos', vozes: 'Vozes',
-    religar: 'Religar som', saidas: { direta: 'Saída 1', folgada: 'Saída 2', elemento: 'Saída 3' },
+    testar: 'Testar som', religar: 'Religar som', saidas: { direta: 'Saída 1', folgada: 'Saída 2', elemento: 'Saída 3' },
     legendas: 'Legendas', apagar: 'Apagar progresso',
     qualidade: 'Qualidade', taxa: 'Quadros', desempenho: 'Medidor',
     sim: 'SIM', nao: 'NÃO',

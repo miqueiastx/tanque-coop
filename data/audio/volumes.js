@@ -56,9 +56,17 @@ export default {
   // O escolhido fica salvo.
   saidas: ['direta', 'folgada', 'elemento'],
 
+  // "Testar som" (tela de ativação e Opções > Som): toca sonsInterface.testeSom e depois a fala.
+  teste: {
+    fala: 'abertura-04-aurora',   // nome em data/historia/arquivos.js (falas)
+    ate: 2.45,                    // só o começo: "Olá, pilotos! Eu sou a Aurora." (segundos)
+    atrasoFala: 0.8,              // a fala entra depois do efeito
+    espera: 0.8                   // sem ligar neste tempo: "Som bloqueado"
+  },
+
   // Sons da interface: cada evento aponta para um id de data/audio/efeitos.js.
   sonsInterface: {
-    testeSom: 'onda_completa',        // "Ativar som" e "Religar som": dá para ouvir que voltou
+    testeSom: 'onda_completa',        // "Testar som" e "Religar som": dá para ouvir que voltou
     entrouLobby: 'entrou_lobby',      // jogador entrou numa vaga da tela de entrada
     saiuLobby: 'sair_lobby',          // jogador saiu da vaga (B)
     comecar: 'comecar',               // começar partida

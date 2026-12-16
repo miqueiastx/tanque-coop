@@ -32,14 +32,9 @@ export function criarAtivacao(textos, entrada, partida, sons, tela) {
     for (const ev of ['pointerleave', 'blur']) b.addEventListener(ev, () => { if (estado.foco === nome) estado.foco = null; });
   }
   botoes.teclado.addEventListener('click', () => { modoTeclado = true; telas.ui.apertar('at-teclado'); botoes.teclado.blur(); });
-  // "Ativar som": um clique com a setinha é um gesto que o navegador sempre aceita. O som nasce
-  // de novo DENTRO do clique; clicar outra vez tenta o próximo caminho de saída.
-  let cliquesSom = 0;
-  botoes.som.addEventListener('click', () => {
-    telas.ui.apertar('at-som');
-    partida.lembrarSaida(sons.religar('clique', cliquesSom++ > 0));
-    setTimeout(() => { if (!sons.mixer.ativo()) estado.som = 'recusado'; }, 400);
-  });
+  // "Ativar som", que depois vira "Testar som": um clique com a setinha é um gesto que o
+  // navegador aceita. O som nasce de novo DENTRO de cada clique e toca um efeito e uma fala.
+  botoes.som.addEventListener('click', () => { telas.ui.apertar('at-som'); partida.testarSom('clique'); });
 
   // Botões transparentes em cima dos desenhados (o canvas muda de tamanho com a janela).
   function posicionar() {
@@ -67,7 +62,11 @@ export function criarAtivacao(textos, entrada, partida, sons, tela) {
     if (!mostrar) return;
     partida.pausar();
     if (quadros++ % 15 === 0) posicionar();
-    if (sons.mixer.ativo()) estado.som = 'ok';
+    const som = sons.estadoTeste;
+    if (som !== 'testando' && som !== estado.som) {   // testando: o botão fica como estava
+      estado.som = som;
+      botoes.som.setAttribute('aria-label', som === 'ok' ? t.somTestar : som === 'bloqueado' ? t.somBloqueado : t.som);
+    }
   }
 
   function desenhar() {

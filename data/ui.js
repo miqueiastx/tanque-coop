@@ -143,7 +143,7 @@ export default {
   },
   opcoes: {
     painel: { x: 270, y: 260, w: 1380, h: 660 },
-    linha: { altura: 112, espaco: 14 }, aba: { w: 300, h: 92, y: 200 }
+    linha: { altura: 106, espaco: 12 }, aba: { w: 300, h: 92, y: 200 }
   },
   pausa: { painel: { w: 720, h: 640, y: 170 }, botao: { w: 560, h: 132, espaco: 26 }, escurecer: 0.6 },
   resultado: {

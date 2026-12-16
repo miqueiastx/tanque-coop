@@ -97,9 +97,9 @@ export function criarFalas(mixer, cfg, aoErro) {
     else mixer.abafarMusica(1, cfg.rampaVoltar);
   }
 
-  // Toca a fala. Devolve { terminou, comSom, erro, formato, parar() }. Sem som
+  // Toca a fala (ate = só os primeiros segundos). Devolve { terminou, comSom, erro, formato, parar() }. Sem som
   // liberado, nada toca (comSom = false) e quem chamou segue pelo tempo da ficha.
-  function tocar(fonte) {
+  function tocar(fonte, ate) {
     const h = { terminou: false, comSom: false, parado: false, fonte: null, erro: '', formato: '' };
     const fim = () => {
       h.terminou = true;
@@ -137,7 +137,7 @@ export function criarFalas(mixer, cfg, aoErro) {
       h.formato = r.fmt;
       tocando.add(h);
       abafar();
-      f.start();
+      if (ate) f.start(0, 0, ate); else f.start();
       ultimo = { estado: 'tocando', formato: r.fmt, erro: '' };
     }).catch((e) => {
       h.erro = String(e && e.message || e);

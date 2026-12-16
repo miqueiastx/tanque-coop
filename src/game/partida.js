@@ -629,6 +629,12 @@ export class Partida {
   // Caminho de saída do som que o jogador deixou (Religar som): vale na próxima abertura.
   lembrarSaida(s) { if (this.progresso && s !== this.progresso.opcao('saidaSom', this.f.audio.volumes.saidas[0])) this.progresso.definirOpcao('saidaSom', s); }
 
+  // "Testar som" (tela de ativação e Opções): efeito + fala curta, com o som refeito no gesto.
+  testarSom(de) {
+    const a = this.f.historia.arquivos.falas[this.f.audio.volumes.teste.fala];
+    this.sons.testar(de, a ? a.arquivos || a.arquivo : null);
+  }
+
   atualizarSom() {
     const s = this.sons, t = this.tanque;
     // Botão de controle apertado: tenta liberar o som (pode não contar como gesto).

@@ -12,7 +12,7 @@ import { criarFalas } from '../engine/audio/falas.js';
 
 // Substituto silencioso (testes e partidas sem áudio).
 export const sonsMudos = {
-  tocar() {}, interface() {}, motor() {}, carregarFala() {}, falar() { return { terminou: true, comSom: false, parar() {} }; }, pararFalas() {}, continuo() {}, nivelMusica() {}, faixaMusica() {}, definirOuvinte() {}, liberar() {}, conferir() {}, religar() { return 'direta'; },
+  tocar() {}, interface() {}, motor() {}, carregarFala() {}, falar() { return { terminou: true, comSom: false, parar() {} }; }, pararFalas() {}, testar() {}, estadoTeste: 'nao', continuo() {}, nivelMusica() {}, faixaMusica() {}, definirOuvinte() {}, liberar() {}, conferir() {}, religar() { return 'direta'; },
   volume() { return 0; }, mudarVolume() {}, alternarMudo() {}, get somBloqueado() { return false; }
 };
 
@@ -41,6 +41,7 @@ export function criarSons(audio, opcoes = {}) {
   let ouvinteX = 0, meiaLargura = 0;
   let nivelPedido = opcoes.nivelInicial || 'calmo';
   let faixaPedida = opcoes.faixaInicial || audio.musica.faixaInicial;
+  let teste = { n: 0, estado: 'nao' };   // "Testar som": ver testar()
 
   const ganho = (v) => Math.pow(v / 10, cfg.curvaVolume);
 
@@ -91,10 +92,33 @@ export function criarSons(audio, opcoes = {}) {
     // Toca um efeito de confirmação quando ligar. Devolve o caminho em uso.
     religar(de, outraSaida) {
       const l = cfg.saidas, s = outraSaida ? l[(l.indexOf(mixer.saida) + 1) % l.length] : mixer.saida;
+      teste = { n: teste.n + 1, estado: 'nao' };   // um teste em andamento não fala por cima
       mixer.refazer(de, s);
       setTimeout(() => this.interface('testeSom'), 250);
       return s;
     },
+    // "Testar som" (chame dentro do clique ou botão): o som nasce de novo e toca um efeito e uma
+    // fala curta. fala = { mp3: url, ... }. Se o navegador não deixar, estadoTeste = 'bloqueado'.
+    testar(de, fala) {
+      const n = teste.n + 1, c = cfg.teste, ini = performance.now();
+      teste = { n, estado: 'testando' };
+      mixer.refazer(de);
+      const ver = () => {
+        if (teste.n !== n) return;             // apertaram de novo: vale o teste mais novo
+        if (!mixer.ativo()) {
+          if (performance.now() - ini < c.espera * 1000) setTimeout(ver, 50);
+          else teste.estado = 'bloqueado';
+          return;
+        }
+        teste.estado = 'ok';
+        falas.carregar(fala);
+        this.interface('testeSom');
+        setTimeout(() => { if (teste.n === n) falas.tocar(fala, c.ate); }, c.atrasoFala * 1000);
+      };
+      setTimeout(ver, 50);
+    },
+    // 'nao' (nunca ligou), 'testando', 'ok' (ligado) ou 'bloqueado' (o navegador recusou)
+    get estadoTeste() { return teste.estado === 'testando' ? 'testando' : mixer.ativo() ? 'ok' : teste.estado === 'bloqueado' ? 'bloqueado' : 'nao'; },
 
     // Toca o efeito "id"; com x, o som tem posição no mapa.
     tocar(id, x) {

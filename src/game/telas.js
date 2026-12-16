@@ -25,7 +25,7 @@ const BOTOES = {
   nao: ['voltar', 'verde'], apagar: ['lixeira', 'vermelho']
 };
 const ICONES_OPCAO = { musica: 'musica', efeitos: 'som', vozes: 'voz', legendas: 'legenda',
-  apagar: 'lixeira', qualidade: 'estrela', taxa: 'quadros', desempenho: 'medidor', religar: 'som' };
+  apagar: 'lixeira', qualidade: 'estrela', taxa: 'quadros', desempenho: 'medidor', testar: 'som', religar: 'som' };
 const ICONES_ABA = { som: 'som', jogo: 'jogar', tela: 'tela', controles: 'controle' };
 
 export class Telas extends TelaMapa {
@@ -288,6 +288,7 @@ export class Telas extends TelaMapa {
         ui.deslizante(ctx, v, 10, xd - 620, yl, 500);
         ui.texto(ctx, v, xd - 30, yl + 2, 48);
       } else if (it === 'legendas' || it === 'desempenho') ui.chave(ctx, !!p.opcaoHistoria(it), o.sim, o.nao, xd, yl);
+      else if (it === 'testar') { if (p.sons.estadoTeste === 'bloqueado') ui.texto(ctx, t.ativacao.somBloqueado, xd, yl + 2, 32, { alinhar: 'right' }); else ui.icone(ctx, 'proximo', xd - 30, yl, 22); }
       else if (it === 'religar') ui.texto(ctx, o.saidas[p.sons.mixer ? p.sons.mixer.saida : 'direta'], xd - 110, yl + 2, 40);
       else if (it === 'apagar') ui.icone(ctx, 'proximo', xd - 30, yl, 22);
       else {
@@ -423,7 +424,7 @@ export class Telas extends TelaMapa {
   }
 
   // ------------------------------------------------------------ ATIVAÇÃO / NENHUM CONTROLE
-  // a = { xbox, som: 'nao'|'ok'|'recusado', foco: null|'som'|'teclado' } (src/game/ativacao.js cuida dos cliques).
+  // a = { xbox, som: 'nao'|'ok'|'bloqueado', foco: null|'som'|'teclado' } (src/game/ativacao.js cuida dos cliques).
   areasAtivacao(xbox) {
     return xbox
       ? { som: { x: 751, y: 742, w: 372, h: 330 }, teclado: { x: 1650, y: 104, w: 350, h: 92 } }
@@ -451,8 +452,9 @@ export class Telas extends TelaMapa {
       if (au.guia) ui.balao(ctx, p.guia.retrato(), t.falaPC, 400, 480, cfgA, 'direita', limita(tt / 0.25));
       const b = Math.sin(p.tempo * 9) * Math.max(0, Math.sin(p.tempo * 1.6)) * 10;   // o controle "chama": treme de vez em quando
       this.controleChamando(ctx, p, 1340 + b, 470, 540, pulso);
-      const som = a.som === 'ok';
-      ui.botao(ctx, 'at-som', A.som.x, A.som.y, A.som.w, A.som.h, { texto: som ? t.somOk : t.som, icone: som ? 'certo' : 'som', cor: som ? 'cinza' : 'verde', foco: a.foco === 'som', tam: 46 });
+      const ruim = a.som === 'bloqueado';
+      ui.botao(ctx, 'at-som', A.som.x, A.som.y, A.som.w, A.som.h, { texto: a.som === 'ok' ? t.somTestar : ruim ? '' : t.som, icone: ruim ? null : 'som', cor: ruim ? 'vermelho' : 'verde', foco: a.foco === 'som', tam: 46,
+        chave: ruim ? 'bloqueado' : '', direita: ruim ? (g, w, h) => ui.quebrar(t.somBloqueado, 34, w - 50).forEach((l, i, ls) => ui.escrita(g, l, w / 2, h / 2 + (i - (ls.length - 1) / 2) * 42, 34, '#fff', this.e.paleta.contorno)) : null });
       ui.botao(ctx, 'at-teclado', A.teclado.x, A.teclado.y, A.teclado.w, A.teclado.h, { texto: t.teclado, cor: 'amarelo', foco: a.foco === 'teclado', tam: 46 });
       ui.dicas(ctx, [['A', t.entrar]], W);
     }
@@ -473,11 +475,11 @@ export class Telas extends TelaMapa {
   passo(ctx, p, i, tipo, cx, cy, w, h, a, t) {
     const ui = this.ui, x = cx - w / 2, y = cy - h / 2, som = tipo === 'som', ok = som && a.som === 'ok', foco = som && a.foco === 'som';
     if (foco) ui.anelFoco(ctx, x, y, w, h, 38);
-    ui.painel(ctx, x, y, w, h, ok ? 'verde' : som ? 'azul' : 'creme');
+    ui.painel(ctx, x, y, w, h, ok ? 'verde' : som ? (a.som === 'bloqueado' ? 'vermelho' : 'azul') : 'creme');
     const iy = y + 128;
     if (tipo === 'view') ui.botaoControle(ctx, 'VIEW', cx, iy, 62, 1 + 0.04 * Math.sin(p.tempo * 4));
     else if (tipo === 'a') ui.botaoControle(ctx, 'A', cx, iy, 62, 1 + 0.06 * Math.sin(p.tempo * 5));
-    else if (som) ui.icone(ctx, ok ? 'certo' : 'som', cx, iy, 58, { cor: ok ? '#8be04f' : '#ffffff' });
+    else if (som) ui.icone(ctx, 'som', cx, iy, 58, { cor: '#ffffff' });
     else {
       // janelinha do navegador com o ícone de controle no canto de cima, à direita
       const j = ui.peca('janela-controle', 250, 150, 8, (g) => {
@@ -492,7 +494,7 @@ export class Telas extends TelaMapa {
       });
       ui.colar(ctx, j, cx - 125, iy - 84);
     }
-    const s = som ? (ok ? t.somOkXbox : a.som === 'recusado' ? t.somDeNovo : t.som) : t[tipo], ls = ui.quebrar(s, 36, w - 50);
+    const s = som ? (ok ? t.somTestar : a.som === 'bloqueado' ? t.somBloqueado : t.som) : t[tipo], ls = ui.quebrar(s, 36, w - 50);
     for (let k = 0; k < ls.length; k++) ui.texto(ctx, ls[k], cx, y + 254 + (k - (ls.length - 1) / 2) * 42, 36, { cor: this.e.paleta.contorno, contorno: null });
     // número
     const num = ui.peca('num' + i, 70, 70, 6, (g) => {
