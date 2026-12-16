@@ -111,11 +111,10 @@ export default {
     abas: { som: 'Som', jogo: 'Jogo', tela: 'Tela', controles: 'Botões' },
     musica: 'Música', efeitos: 'Efeitos', vozes: 'Vozes',
     religar: 'Religar som', saidas: { direta: 'Saída 1', folgada: 'Saída 2', elemento: 'Saída 3' },
-    legendas: 'Legendas', apresentacaoChefe: 'Entrada dos chefes', apagar: 'Apagar progresso',
+    legendas: 'Legendas', apagar: 'Apagar progresso',
     qualidade: 'Qualidade', taxa: 'Quadros', desempenho: 'Medidor',
     sim: 'SIM', nao: 'NÃO',
     valores: {
-      apresentacaoChefe: { primeira: 'Só 1ª vez', sempre: 'Sempre' },
       qualidade: { auto: 'Auto', alta: 'Alta', leve: 'Leve' },
       taxa: { 60: '60', 30: '30 estável' }
     }

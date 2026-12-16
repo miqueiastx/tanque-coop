@@ -1272,9 +1272,7 @@ export class Partida {
     c.ladoJogador = Math.sign(this.tanque.x - c.x) || c.direcao;   // ver atualizarPassagemChefe
     c.anguloInicialPose = c.anguloAlvo;
     // Apresentação: toda vez que o chefe chega. Chefe sem o bloco na ficha: entrada curta.
-    const modoAp = this.opcaoHistoria('apresentacaoChefe');
-    if (ficha.apresentacao && this.estado === 'jogando' &&
-        (modoAp === 'sempre' || !this.progresso || !this.progresso.apresentacaoVista(id))) {
+    if (ficha.apresentacao && this.estado === 'jogando') {
       this.apres = new ApresentacaoChefe(ficha, this.recursosCena(!!this.progresso && this.progresso.apresentacaoVista(id)));
       this.estado = 'apresentacao';
       return;

@@ -35,8 +35,7 @@ export default {
   ajuda: { direita: 40, y: 54 },
   // Padrões das Opções (o jogador muda em Opções e fica salvo no progresso)
   padroes: {
-    legendas: true,
-    apresentacaoChefe: 'primeira'   // 'primeira' = só a primeira vez de cada chefe; 'sempre'
+    legendas: true
   },
 
   // APRESENTAÇÃO DOS CHEFÕES (toda vez que o chefe chega; mesma regra de pular das cenas). A fala, a legenda e

@@ -4,16 +4,16 @@
 // estrelas por fase, diamantes, dicas já vistas, volumes e a GARAGEM (tanques
 // comprados, tanque escolhido e níveis das melhorias).
 //
-// Formato (versão 4):
-//   { versao: 4,
+// Formato (versão 5):
+//   { versao: 5,
 //     fases: { 'fase-1': { concluida: true, melhorPontos: 5200, estrelas: 2 } },
 //     diamantes: 340,
 //     dicasVistas: { especial: true },   // dica encerrada de vez
 //     dicasVezes: { especial: 1 },       // em quantas partidas a dica já apareceu (v0.5.0)
 //     volumes: { musica: 6, efeitos: 8, vozes: 9 },  // null = padrão de data/audio/volumes.js
-//     cenasVistas: { abertura: true },   // cenas da história já vistas (v0.8.0)
-//     apresentacoesVistas: { colosso: true },  // apresentação do chefe já vista (v0.8.0)
-//     opcoes: { legendas: true, apresentacaoChefe: 'primeira' },  // Opções (v0.8.0)
+//     cenasVistas: { abertura: true },   // cenas já assistidas até o fim: podem ser puladas (v0.8.0)
+//     apresentacoesVistas: { colosso: true },  // idem, para a apresentação do chefe (v0.8.0)
+//     opcoes: { legendas: true, qualidade: 'auto' },  // Opções (v0.8.0)
 //     aparelho: { leve: true, motivo: 'quadros' },  // "auto" descobriu que este aparelho precisa do perfil leve (v0.10.2)
 //     garagem: {                          // v0.6.0
 //       possuidos: ['tatu', 'jabuti'],    // tanques comprados (o de preço 0 vale sempre)
@@ -27,14 +27,15 @@
 // saves antigos simplesmente não os têm e valem os padrões (data/historia/reproducao.js).
 // Versão 3 (v0.6 a v0.10.1) não conferia os campos: a 4 é o mesmo formato, agora validado campo a
 // campo a cada abertura (validarSave). Campo estragado volta ao padrão sozinho, sem derrubar o resto.
-// Nada marca uma cena como vista por conta da migração.
+// Versão 5 (v0.10.3): a opção "apresentacaoChefe" (Entrada dos chefes) não existe mais e sai do save.
+// Cenas e apresentações já marcadas como vistas continuam vistas; a migração não marca nenhuma.
 // Para mudar o formato no futuro: suba VERSAO e escreva a conversão em migrar().
 // ============================================================================
 import { criarProgresso } from '../engine/progresso.js';
 
 const CHAVE = 'tanqueCoop.progresso';
 const CHAVE_VOLUMES_ANTIGA = 'tanqueCoop.volumes'; // até a v0.2.4 os volumes ficavam aqui
-const VERSAO = 4;
+const VERSAO = 5;
 
 // tanqueInicial: o tanque que todo jogador já tem (data/index.js, partida.tanque).
 const garagemNova = (tanqueInicial) => ({ possuidos: [tanqueInicial], selecionado: tanqueInicial, niveis: {}, drone: {} });
@@ -122,6 +123,7 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
         delete d.moedas;
       }
       if (versao < 3 && !d.garagem) d.garagem = garagemNova(inicial);
+      if (versao < 5 && ehObjeto(d.opcoes)) delete d.opcoes.apresentacaoChefe;
       d.versao = VERSAO;
       return d;
     },
@@ -199,7 +201,7 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
     marcarCena(id) { (d().cenasVistas || (d().cenasVistas = {}))[id] = true; prog.salvar(); },
     apresentacaoVista(id) { return !!(d().apresentacoesVistas && d().apresentacoesVistas[id]); },
     marcarApresentacao(id) { (d().apresentacoesVistas || (d().apresentacoesVistas = {}))[id] = true; prog.salvar(); },
-    // Opções (legendas, apresentação dos chefes): "padrao" vale quando nunca foi mudada.
+    // Opções (legendas, qualidade...): "padrao" vale quando nunca foi mudada.
     opcao(nome, padrao) { const o = d().opcoes; return o && o[nome] !== undefined ? o[nome] : padrao; },
     definirOpcao(nome, valor) { (d().opcoes || (d().opcoes = {}))[nome] = valor; prog.salvar(); },
 

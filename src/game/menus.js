@@ -11,18 +11,18 @@ export const ITENS_PAUSA = ['continuar', 'opcoes', 'sair'];
 // Opções: abas trocadas com LB / RB.
 export const ABAS_OPCOES = [
   { id: 'som', itens: ['musica', 'efeitos', 'vozes', 'religar'] },
-  { id: 'jogo', itens: ['legendas', 'apresentacaoChefe', 'apagar'] },
+  { id: 'jogo', itens: ['legendas', 'apagar'] },
   { id: 'tela', itens: ['qualidade', 'taxa', 'desempenho'] },
   { id: 'controles', itens: [] }
 ];
 // No meio de uma partida não dá para apagar o progresso.
-const JOGO_NA_PAUSA = ['legendas', 'apresentacaoChefe'];
+const JOGO_NA_PAUSA = ['legendas'];
 export function itensOpcoes(m) {
   const a = ABAS_OPCOES[m.aba];
   return a.id === 'jogo' && m.opcoesDe === 'pausa' ? JOGO_NA_PAUSA : a.itens;
 }
 // Opções de escolha (não volume): valores possíveis, na ordem em que ◀ ▶ alternam.
-export const ESCOLHAS_OPCOES = { legendas: [true, false], apresentacaoChefe: ['primeira', 'sempre'], desempenho: [false, true], qualidade: ['auto', 'alta', 'leve'], taxa: [60, 30] };
+export const ESCOLHAS_OPCOES = { legendas: [true, false], desempenho: [false, true], qualidade: ['auto', 'alta', 'leve'], taxa: [60, 30] };
 
 const ENTRADAS = ['confirmar', 'sair', 'menuCima', 'menuBaixo', 'menuEsquerda', 'menuDireita', 'pausa'];
 

@@ -24,7 +24,7 @@ const BOTOES = {
   proxima: ['proximo', 'verde'], denovo: ['repetir', 'amarelo'], menu: ['casa', 'cinza'],
   nao: ['voltar', 'verde'], apagar: ['lixeira', 'vermelho']
 };
-const ICONES_OPCAO = { musica: 'musica', efeitos: 'som', vozes: 'voz', legendas: 'legenda', apresentacaoChefe: 'chefe',
+const ICONES_OPCAO = { musica: 'musica', efeitos: 'som', vozes: 'voz', legendas: 'legenda',
   apagar: 'lixeira', qualidade: 'estrela', taxa: 'quadros', desempenho: 'medidor', religar: 'som' };
 const ICONES_ABA = { som: 'som', jogo: 'jogar', tela: 'tela', controles: 'controle' };
 
