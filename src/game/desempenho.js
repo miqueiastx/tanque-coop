@@ -76,6 +76,14 @@ export function criarDesempenho(fichas, partida, entrada) {
   const curto = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
   const aparelho = curto(((ua.match(/\(([^)]*)\)/) || [])[1] || ua || '?') + ' · ' + ((ua.match(/Edg\w*\/\d+/) || ua.match(/Chrome\/\d+/) || [''])[0]), 62);
   const placa = curto(((si.placa.match(/^ANGLE \([^,]*, (.*)\)$/) || [])[1] || si.placa || '?').replace(/\(0x\w+\)\s*/, ''), 52);
+  // Blocos de chão prontos e quantas pinturas de chão houve por segundo (média desde a última leitura).
+  let pintAntes = 0, pintT = 0, ritmo = 0;
+  function chao() {
+    const c = partida.cenario, ag = performance.now();
+    if (!c) return '—';
+    if (ag - pintT > 1000) { ritmo = Math.max(0, c.pinturasChao - pintAntes) * 1000 / (ag - pintT); pintAntes = c.pinturasChao; pintT = ag; }
+    return c.blocos.size + ' ' + t.medidorBlocos + ', ' + ritmo.toFixed(1) + ' ' + t.medidorRefeitos;
+  }
   // Som: estado do contexto, o que o liberou, taxa, saída, pico que está saindo e ganhos reais.
   const picos = new Array(8).fill(0);
   let iPico = 0;
@@ -98,7 +106,7 @@ export function criarDesempenho(fichas, partida, entrada) {
       [t.medidorAparelho, aparelho],
       [t.medidorPlaca, placa],
       [t.medidorParticulas, c.part + '   ' + t.medidorProjeteis + ': ' + c.proj],
-      [t.medidorPecas, c.pecas + '   ' + t.medidorCrateras + ': ' + c.crateras],
+      [t.medidorPecas, c.pecas + '   ' + t.medidorCrateras + ': ' + c.crateras + '   ' + t.medidorChao + ': ' + chao()],
       [t.medidorVeiculos, c.veic + '   ' + t.medidorVozes + ': ' + c.vozes],
       ...audio(),
       [t.medidorMomento, momento()]

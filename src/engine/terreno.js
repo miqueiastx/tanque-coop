@@ -60,7 +60,21 @@ export function gerarTerreno(mapa) {
     const i = p | 0;
     return a[i] + (a[i + 1] - a[i]) * (p - i);
   };
-  const faixa = { de: 0, ate: 0 };
+  const faixa = { de: 0, ate: 0, junta: null };
+
+  // Passou do limite de marcas: as duas mais próximas viram uma (o buraco no chão não muda).
+  function juntarMarcas() {
+    let a = null, b = null, melhor = Infinity;
+    for (let i = 0; i < crateras.length; i++) for (let j = i + 1; j < crateras.length; j++) {
+      const d = Math.abs(crateras[i].x - crateras[j].x);
+      if (d < melhor) { melhor = d; a = crateras[i]; b = crateras[j]; }
+    }
+    const de = Math.min(a.x - a.raio, b.x - b.raio), ate = Math.max(a.x + a.raio, b.x + b.raio);
+    if (b.raio > a.raio) { a.x = b.x; a.raio = b.raio; a.semente = b.semente; }   // fica a maior, no lugar dela
+    a.vezes += b.vezes;
+    crateras.splice(crateras.indexOf(b), 1);
+    return { de, ate };
+  }
 
   return {
     amostras,
@@ -77,7 +91,8 @@ export function gerarTerreno(mapa) {
 
     // Cava uma cratera de bordas suaves. cfg (data/destruicao.js, crateras):
     //   profundidadeMaxima, inclinacaoMaxima, repeticoes, marcas.
-    // Devolve a faixa que mudou ({ de, ate }, sempre o mesmo objeto) ou null.
+    // Devolve a faixa que mudou ({ de, ate, junta }, sempre o mesmo objeto) ou null. junta =
+    // { de, ate } de duas marcas antigas que viraram uma só (repintar também ali), ou null.
     cavar(x, raio, profundidade, cfg) {
       const borda = t.paredeBorda + raio;
       if (x < borda || x > comprimento - borda) return null;
@@ -103,11 +118,12 @@ export function gerarTerreno(mapa) {
         }
       }
       let c = null;
+      faixa.junta = null;
       for (const q of crateras) if (Math.abs(q.x - x) < Math.max(q.raio, raio) * 0.5) { c = q; break; }
       if (c) { c.raio = Math.max(c.raio, raio); c.vezes++; }
       else {
         crateras.push({ x, raio, vezes: 1, semente: Math.round(x * 10) });
-        if (crateras.length > cfg.marcas) crateras.shift();
+        if (crateras.length > cfg.marcas) faixa.junta = juntarMarcas();
       }
       faixa.de = i0 * passo; faixa.ate = i1 * passo;
       return faixa;

@@ -1135,6 +1135,7 @@ export class Partida {
     if (!f) return;
     this.chao.refazer(f.de, f.ate);
     this.cenario.terrenoMudou(f.de, f.ate);
+    if (f.junta) this.cenario.terrenoMudou(f.junta.de, f.junta.ate);
     this.cenario.destrutiveis.assentar(f.de, f.ate);
     for (let i = 0; i < this.torres.length; i++) {
       const tr = this.torres[i];
@@ -1451,6 +1452,7 @@ export class Partida {
     // Cena da história: tela cheia própria (src/engine/cenas.js).
     if (this.estado === 'cena') { this.tela.modoTela(); this.cena.desenhar(ctx); return; }
     const pin = this.pintar;   // grupos ligados (modo laboratório)
+    this.cenario.opcoesChao(pin.deformacao, pin.marcas, pin.cacheChao);
     this.cenario.desenharFundo(ctx, cam, pin.ceu, pin.meio, pin.terreno);
     if (pin.objetos) this.cenario.desenharObjetos(ctx, cam, 'atras');
     cam.aplicar(ctx, this.tela.escala);

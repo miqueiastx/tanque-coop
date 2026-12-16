@@ -504,6 +504,8 @@ function validarDestruicao(f, exigir, faltando) {
   const d = f.destruicao, o = 'data/destruicao.js';
   exigir(d && d.veiculos && d.chefes && d.objetos, `${o}: faltam os blocos veiculos, chefes ou objetos`);
   if (!d || !d.objetos) return;
+  faltando(d.chao, ['larguraBloco', 'blocosGuardados', 'pontosPorMetro'], `${o}, chao`);
+  if (d.chao) exigir(d.chao.larguraBloco >= 4 && d.chao.pontosPorMetro >= 1 && Number.isInteger(d.chao.larguraBloco * d.chao.pontosPorMetro) && d.chao.blocosGuardados >= 4, `${o}, chao: larguraBloco a partir de 4, blocosGuardados a partir de 4 e larguraBloco x pontosPorMetro inteiro`);
   faltando(d.crateras, ['profundidadeMaxima', 'repeticoes', 'inclinacaoMaxima', 'alturaMaxima', 'marcas', 'respingo'], `${o}, crateras`);
   for (const [id, m] of Object.entries(f.mapas)) faltando(m.chao && m.chao.cratera, ['terra', 'queimado', 'rachadura', 'espessura', 'respingo'], `mapa "${id}", chao.cratera`);
   faltando(d.objetos, ['raioReferencia', 'danoVeiculo', 'danoChefe', 'fracaoPecas', 'padrao'], `${o}, objetos`);

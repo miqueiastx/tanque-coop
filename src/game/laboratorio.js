@@ -8,7 +8,7 @@
 import { criarCaixa } from '../engine/medidor.js';
 
 // Grupos de pintura, na ordem da lista (nomes em data/textos.js → labGrupos).
-export const GRUPOS = ['ceu', 'meio', 'objetos', 'terreno', 'veiculos', 'pecas', 'particulas', 'projeteis', 'hud', 'efeitos'];
+export const GRUPOS = ['ceu', 'meio', 'objetos', 'terreno', 'deformacao', 'marcas', 'cacheChao', 'veiculos', 'pecas', 'particulas', 'projeteis', 'hud', 'efeitos'];
 // Botões do direcional (mapeamento padrão dos controles): cima, baixo, esquerda, direita.
 const DIRECIONAL = [12, 13, 14, 15];
 

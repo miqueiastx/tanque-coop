@@ -134,7 +134,7 @@ export default {
   labLigado: 'LIGADO', labDesligado: 'DESLIGADO', labResolucao: 'Resolução',
   labTudo: 'tudo ligado', labNada: 'tudo desligado', labSem: 'sem',
   labAgora: 'Agora:', labMedindo: 'Agora: medindo...', labHistorico: 'Combinações já medidas:',
-  labGrupos: { ceu: 'Céu/fundo', meio: 'Camada do meio', objetos: 'Objetos do cenário', terreno: 'Terreno',
+  labGrupos: { ceu: 'Céu/fundo', meio: 'Camada do meio', objetos: 'Objetos do cenário', terreno: 'Terreno', deformacao: 'Crateras no contorno', marcas: 'Marcas e rachaduras', cacheChao: 'Chão em cache',
     veiculos: 'Veículos', pecas: 'Destroços', particulas: 'Partículas/fumaça', projeteis: 'Projéteis', hud: 'HUD', efeitos: 'Efeitos de tela' },
   medidorQuadro: 'quadro', medidorPior: 'pior', medidorTrabalho: 'JS',
   medidorAtualizacao: 'atualização', medidorDesenho: 'comandos de desenho', medidorResto: 'fora do JS (pintura, navegador, espera):',
@@ -142,7 +142,7 @@ export default {
   // por que o "auto" escolheu o perfil (src/game/qualidade.js)
   medidorMotivos: { manual: 'escolha nas Opções', navegador: 'navegador do Xbox', placa: 'placa de vídeo do Xbox', quadros: 'quadros lentos', padrao: 'Xbox não detectado' },
   medidorRegistro: 'Pior do último minuto:', medidorHa: 'há',
-  medidorParticulas: 'partículas', medidorProjeteis: 'projéteis', medidorVeiculos: 'veículos', medidorPecas: 'destroços', medidorCrateras: 'crateras',
+  medidorParticulas: 'partículas', medidorProjeteis: 'projéteis', medidorVeiculos: 'veículos', medidorPecas: 'destroços', medidorCrateras: 'crateras', medidorChao: 'chão', medidorBlocos: 'blocos', medidorRefeitos: 'refeitos/s',
   medidorVozes: 'vozes de áudio', medidorAudio: 'áudio', medidorVolumes: 'volumes', medidorGeral: 'geral', medidorMusica: 'música', medidorEfeitos: 'efeitos', medidorFalas: 'falas', medidorPico: 'pico',
   medidorOrigem: { clique: 'clique', tecla: 'tecla', controle: 'controle', automatico: 'automático', relogio: 'refeito sozinho' },
   medidorEstado: { running: 'ligado', suspended: 'suspenso', interrupted: 'interrompido', closed: 'fechado', 'nao-criado': 'não criado', 'sem-suporte': 'sem suporte' }, medidorMomento: 'agora', medidorCena: 'cena',

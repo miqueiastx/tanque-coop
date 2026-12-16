@@ -14,9 +14,7 @@ import { imagem } from './imagens.js';
 import { preRenderizar } from './desenho.js';
 import { ObjetosDestrutiveis, TROCADO, TOMBANDO, SUMIU } from './objetos-destrutiveis.js';
 
-const LARGURA_BLOCO = 24;      // metros de chão por bloco pré-renderizado
-const MAX_BLOCOS = 10;         // blocos guardados na memória (os mais longe saem)
-const PASSO_DESENHO = 0.25;    // metros entre pontos do contorno do chão
+const DEGRAU_ALTURA = 128;     // a altura dos blocos de chão sobe em degraus (px): os canvases servem uns aos outros
 const FOLGA_PINTURA = 0.8;     // metros a mais repintados de cada lado de uma cratera (tufos, rachaduras)
 
 // Número pseudoaleatório fixo para cada posição inteira (mesmo valor em todos os blocos).
@@ -95,6 +93,15 @@ export class Cenario {
     this.imagensObjetos = new Map();   // "nome|escala|espelhar" -> canvas no tamanho final
     this.blocos = new Map();           // índice do bloco -> { canvas, topo }
     this.sujos = [];                   // faixas do chão esperando nova pintura (crateras)
+    // Tamanho dos blocos e detalhe do contorno: data/destruicao.js, bloco "chao".
+    const cc = opcoes.destruicao.chao;
+    this.larguraBloco = cc.larguraBloco;          // metros de chão por bloco
+    this.maxBlocos = cc.blocosGuardados;          // blocos na memória (os mais longe saem)
+    this.passoDesenho = 1 / cc.pontosPorMetro;    // metros entre pontos do contorno
+    this.sobra = Math.ceil(1.5 / this.passoDesenho) * this.passoDesenho;   // metros pintados além de cada lado do bloco
+    this.livres = [];                  // canvases de blocos que saíram, prontos para outro
+    this.pinturasChao = 0;             // blocos e faixas pintados até agora (medidor)
+    this.deformar = true; this.marcar = true; this.emCache = true;   // modo laboratório
     this.destrutiveis = new ObjetosDestrutiveis(this, opcoes.destruicao);
   }
 
@@ -269,7 +276,7 @@ export class Cenario {
 
   // Linha da tela (px internos) abaixo da qual só há terra, em toda a largura visível.
   linhaDoChao(camera) {
-    const t = this.terreno, a = t.amostras;
+    const t = this.relevo(), a = t.amostras;
     const i0 = Math.max(0, Math.floor((camera.x - camera.meiaLargura) / t.passo) - 1);
     const i1 = Math.min(a.length - 1, Math.ceil((camera.x + camera.meiaLargura) / t.passo) + 1);
     let m = Infinity;
@@ -367,7 +374,7 @@ export class Cenario {
   // ------------------------------------------------------------------ chão
   // Chamado em coordenadas de mundo; termina em coordenadas de mundo.
   desenharChao(ctx, camera) {
-    const ch = this.chao;
+    const ch = this.chao, LARGURA_BLOCO = this.larguraBloco;
     if (this.sujos.length) this.repintar(this.sujos.shift());
     const x0 = camera.x - camera.meiaLargura - 2;
     const x1 = camera.x + camera.meiaLargura + 2;
@@ -380,6 +387,7 @@ export class Cenario {
     const z = camera.ppm / this.ppm;   // zoom atual em relação ao pré-renderizado
     const W = this.tela.W * k, H = this.tela.H * k;
     ctx.fillStyle = ch.camadas[ch.camadas.length - 1].cor;
+    if (!this.emCache) { this.chaoDireto(ctx, camera, b0, b1, x0, x1); return; }
     for (let b = b0; b <= b1; b++) {
       const bl = this.bloco(b), sx = camera.telaX(b * LARGURA_BLOCO) * k, sy = camera.telaY(bl.topo) * k;
       const solto = Math.abs(z - 1) >= 0.002, bw = bl.canvas.width, bh = bl.canvas.height;
@@ -397,6 +405,7 @@ export class Cenario {
     const ml = (camera.meiaLarguraMaxima || camera.meiaLargura) + 2;
     const p0 = Math.floor((camera.x - ml) / LARGURA_BLOCO), p1 = Math.floor((camera.x + ml) / LARGURA_BLOCO);
     const bc = Math.floor(camera.x / LARGURA_BLOCO);
+    this.limiteBlocos = Math.max(this.maxBlocos, p1 - p0 + 4);   // nunca menos que a visão pede (senão refaria a cada quadro)
     for (let d = 1; d <= Math.max(bc - p0, p1 - bc) + 1; d++) {
       if (bc + d <= p1 + 1 && !this.blocos.has(bc + d)) { this.bloco(bc + d); break; }
       if (bc - d >= p0 - 1 && !this.blocos.has(bc - d)) { this.bloco(bc - d); break; }
@@ -407,6 +416,7 @@ export class Cenario {
   // O chão mudou entre x0 e x1 (metros): só essa faixa dos blocos prontos é repintada, uma
   // por quadro (ver desenharChao). Blocos que ainda não existem já nascem certos.
   terrenoMudou(x0, x1) {
+    const LARGURA_BLOCO = this.larguraBloco;
     for (let b = Math.floor((x0 - 1) / LARGURA_BLOCO); b <= Math.floor((x1 + 1) / LARGURA_BLOCO); b++) {
       if (!this.blocos.has(b)) continue;
       const q = this.sujos.find((s) => s.b === b);
@@ -418,7 +428,8 @@ export class Cenario {
   repintar({ b, de, ate }) {
     const bl = this.blocos.get(b);
     if (!bl) return;
-    const ppm = this.ppm * this.tela.escala, xa = b * LARGURA_BLOCO, c = bl.canvas;
+    const ppm = this.ppm * this.tela.escala, xa = b * this.larguraBloco, c = bl.canvas;
+    this.pinturasChao++;
     const p0 = Math.max(0, Math.floor((de - FOLGA_PINTURA - xa) * ppm)), p1 = Math.min(c.width, Math.ceil((ate + FOLGA_PINTURA - xa) * ppm));
     if (p1 <= p0) return;
     const g = c.getContext('2d');
@@ -434,10 +445,11 @@ export class Cenario {
     if (bl) return bl;
     bl = this.renderizarBloco(b);
     this.blocos.set(b, bl);
-    if (this.blocos.size > MAX_BLOCOS) {
+    if (this.blocos.size > (this.limiteBlocos || this.maxBlocos)) {
       // tira o bloco mais distante deste
       let pior = null, dist = -1;
       for (const chave of this.blocos.keys()) if (Math.abs(chave - b) > dist) { dist = Math.abs(chave - b); pior = chave; }
+      if (this.livres.length < 3) this.livres.push(this.blocos.get(pior).canvas);
       this.blocos.delete(pior);
     }
     return bl;
@@ -446,27 +458,68 @@ export class Cenario {
   // Desenha um bloco de chão num canvas fora da tela (uma vez só).
   renderizarBloco(b) {
     const t = this.terreno, ch = this.chao;
-    const ppm = this.ppm * this.tela.escala;
-    const xa = b * LARGURA_BLOCO, xi = xa - 1.5, xf = xa + LARGURA_BLOCO + 1.5;
+    const ppm = this.ppm * this.tela.escala, LARGURA_BLOCO = this.larguraBloco;
+    const xa = b * LARGURA_BLOCO, xi = xa - this.sobra, xf = xa + LARGURA_BLOCO + this.sobra;
     let hMax = -Infinity, hMin = Infinity;
-    for (let x = xi; x <= xf; x += PASSO_DESENHO) { const h = t.alturaOriginal(x); hMax = Math.max(hMax, h); hMin = Math.min(hMin, h); }
+    for (let x = xi; x <= xf; x += 0.25) { const h = t.alturaOriginal(x); hMax = Math.max(hMax, h); hMin = Math.min(hMin, h); }
     const topo = hMax + ch.tufos.altura + 0.3;
     const base = hMin - ch.profundidade - 0.3;
-    const canvas = preRenderizar(LARGURA_BLOCO * ppm, (topo - base) * ppm, (g, W, H) => this.pintarChao(g, b, topo, H, xi, xf));
+    // Canvas de tamanho padronizado: aproveita o de um bloco que saiu (criar textura no meio da luta custa).
+    const larg = Math.ceil(LARGURA_BLOCO * ppm), alt = Math.ceil((topo - base) * ppm / DEGRAU_ALTURA) * DEGRAU_ALTURA;
+    const q = this.livres.findIndex((c) => c.width === larg && c.height === alt);
+    this.pinturasChao++;
+    if (q < 0) return { canvas: preRenderizar(larg, alt, (g, W, H) => this.pintarChao(g, b, topo, H, xi, xf)), topo };
+    const canvas = this.livres.splice(q, 1)[0], g = canvas.getContext('2d');
+    g.save(); g.clearRect(0, 0, larg, alt);
+    this.pintarChao(g, b, topo, alt, xi, xf);
+    g.restore();
     return { canvas, topo };
+  }
+
+  // Modo laboratório: o que se desenha do chão. deformar = crateras no contorno; marcar = terra
+  // revirada, chamuscado e rachaduras; emCache = false pinta tudo de novo a cada quadro.
+  opcoesChao(deformar, marcar, emCache) {
+    this.emCache = emCache;
+    if (deformar === this.deformar && marcar === this.marcar) return;
+    this.deformar = deformar; this.marcar = marcar;
+    this.blocos.clear(); this.sujos.length = 0;
+  }
+
+  // Chão sem cache (só para comparar, no modo laboratório).
+  chaoDireto(ctx, camera, b0, b1, x0, x1) {
+    const k = this.tela.escala, z = camera.ppm / this.ppm, ppm = this.ppm * k, L = this.larguraBloco;
+    for (let b = b0; b <= b1; b++) {
+      const bl = this.bloco(b), dx = camera.telaX(b * L) * k, dy = camera.telaY(bl.topo) * k, H = bl.canvas.height;
+      ctx.save();
+      ctx.setTransform(z, 0, 0, z, dx, dy);
+      ctx.beginPath(); ctx.rect(0, 0, L * ppm, H); ctx.clip();
+      this.pintarChao(ctx, b, bl.topo, H, x0, x1);
+      ctx.restore();
+      const y1 = Math.floor(dy + H * z) - 2;
+      ctx.fillStyle = this.chao.camadas[this.chao.camadas.length - 1].cor;
+      ctx.fillRect(dx, y1, L * ppm * z + 1, this.tela.H * k - y1);
+    }
+    camera.aplicar(ctx, k);
+  }
+
+  // Relevo que o desenho usa: com as crateras, ou o original (laboratório, deformação desligada).
+  relevo() {
+    if (this.deformar) return this.terreno;
+    const t = this.terreno;
+    return this.relevoLiso || (this.relevoLiso = { alturaEm: t.alturaOriginal, alturaOriginal: t.alturaOriginal, cavado: () => 0, crateras: t.crateras, amostras: t.originais, passo: t.passo });
   }
 
   // Pinta o chão do bloco b entre os metros "de" e "ate" (o bloco todo ou só a faixa de uma
   // cratera). Tudo é alinhado ao bloco, então pintar um pedaço dá o mesmo resultado.
   pintarChao(g, b, topo, H, de, ate) {
-    const t = this.terreno, ch = this.chao, est = this.estilo;
+    const t = this.relevo(), ch = this.chao, est = this.estilo, LARGURA_BLOCO = this.larguraBloco, PASSO_DESENHO = this.passoDesenho;
     const ppm = this.ppm * this.tela.escala;
-    const xa = b * LARGURA_BLOCO, ini = xa - 1.5;
+    const xa = b * LARGURA_BLOCO, ini = xa - this.sobra;
     const xi = Math.max(ini, ini + Math.floor((de - ini) / PASSO_DESENHO) * PASSO_DESENHO);
-    const xf = Math.min(xa + LARGURA_BLOCO + 1.5, ini + Math.ceil((ate - ini) / PASSO_DESENHO) * PASSO_DESENHO);
+    const xf = Math.min(xa + LARGURA_BLOCO + this.sobra, ini + Math.ceil((ate - ini) / PASSO_DESENHO) * PASSO_DESENHO);
     const px = (x) => (x - xa) * ppm, py = (y) => (topo - y) * ppm;
     const semente = this.mapa.terreno.semente, cr = ch.cratera;
-    const marcas = cr ? t.crateras.filter((c) => c.x + c.raio + 2 > xi && c.x - c.raio - 2 < xf) : [];
+    const marcas = cr && this.marcar ? t.crateras.filter((c) => c.x + c.raio + 2 > xi && c.x - c.raio - 2 < xf) : [];
     const suave = (v) => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
     // fração que sobra da grama onde o chão foi cavado
     const resta = (x) => (marcas.length ? 1 - suave(t.cavado(x) / 0.28) : 1);
@@ -564,14 +617,14 @@ export class Cenario {
       g.beginPath();
       g.moveTo(px(xi), py(t.alturaEm(xi)));
       for (let x = xi; x <= xf + 0.01; x += PASSO_DESENHO) g.lineTo(px(x), py(t.alturaEm(x)));
-      // (gomos contados a partir do começo do bloco, para a repintura parcial encaixar)
-      const g0 = ini + Math.floor((xi - ini) / gomo) * gomo;
-      let x = ini + Math.ceil((xf - ini) / gomo - 1e-6) * gomo;
+      // (gomos contados a partir do começo do mapa: blocos vizinhos e repinturas parciais encaixam)
+      const g0 = Math.floor(xi / gomo) * gomo;
+      let x = Math.ceil(xf / gomo - 1e-6) * gomo;
       const esp = (xx) => 0.03 + (gr.espessura - 0.03) * resta(xx);
       if (marcas.length) {
         // com cratera: borda de baixo ponto a ponto, afinando até sumir dentro do buraco
         for (let xx = xf; xx >= xi - 0.01; xx -= PASSO_DESENHO) {
-          const u = (xx - ini) / gomo, f = u - Math.floor(u);
+          const u = xx / gomo, f = u - Math.floor(u);
           g.lineTo(px(xx), py(t.alturaEm(xx) - esp(xx) - gr.gomoFundo * 2 * f * (1 - f) * resta(xx)));
         }
       } else {
@@ -639,7 +692,7 @@ export class Cenario {
   // Dentro das crateras: terra revirada no fundo, chamuscado e rachaduras. Cores e medidas:
   // bloco chao.cratera da ficha do mapa.
   pintarCrateras(g, marcas, cr, px, py, ppm, xi, xf) {
-    const t = this.terreno;
+    const t = this.relevo(), PASSO_DESENHO = this.passoDesenho;
     // terra revirada: faixa que engrossa com a profundidade cavada
     g.beginPath();
     g.moveTo(px(xi), py(t.alturaEm(xi)));
@@ -647,21 +700,25 @@ export class Cenario {
     for (let x = xf; x >= xi - 0.01; x -= PASSO_DESENHO) g.lineTo(px(x), py(t.alturaEm(x) - cr.espessura * Math.min(1, t.cavado(x) / 0.4) * (0.85 + 0.15 * Math.sin(x * 5))));
     g.closePath();
     g.fillStyle = cr.terra; g.fill();
+    // rachaduras: riscos quebrados que descem a partir da superfície. Todas as da faixa saem em
+    // 3 traços (um por grossura), e não um traço por risco.
+    const passos = 3, riscos = [new Path2D(), new Path2D(), new Path2D()];
     for (const c of marcas) {
-      const R = c.raio, s = (k) => sorteioFixo(c.semente + k * 17, 5);
-      // rachaduras: riscos quebrados que descem a partir da superfície
-      const n = Math.round(2 + R * 1.2);
-      g.strokeStyle = cr.rachadura;
+      const R = c.raio, s = (k) => sorteioFixo(c.semente + k * 17, 5), n = Math.round(2 + R * 1.2);
       for (let k = 0; k < n; k++) {
         let x = c.x + ((k + 0.5) / n * 2 - 1) * R * 0.95 + (s(k) - 0.5) * 0.4, y = t.alturaEm(x) - 0.02;
-        const lado = Math.sign(x - c.x) || 1, passos = 3, comp = (0.5 + 0.5 * s(k + 20)) * Math.min(1.3, 0.35 * R + 0.2) / passos;
+        const lado = Math.sign(x - c.x) || 1, comp = (0.5 + 0.5 * s(k + 20)) * Math.min(1.3, 0.35 * R + 0.2) / passos;
         for (let q = 0; q < passos; q++) {
           const x1 = x + lado * comp * (0.2 + 0.9 * s(k * 5 + q)), y1 = y - comp * (0.6 + 0.6 * s(k * 7 + q + 3));
-          g.beginPath(); g.moveTo(px(x), py(y)); g.lineTo(px(x1), py(y1));
-          g.lineWidth = Math.max(1, ppm * 0.085 * (1 - q / passos)); g.stroke();
+          riscos[q].moveTo(px(x), py(y)); riscos[q].lineTo(px(x1), py(y1));
           x = x1; y = y1;
         }
       }
+    }
+    g.strokeStyle = cr.rachadura;
+    for (let q = 0; q < passos; q++) { g.lineWidth = Math.max(1, ppm * 0.085 * (1 - q / passos)); g.stroke(riscos[q]); }
+    for (const c of marcas) {
+      const R = c.raio;
       // chamuscado: risco escuro junto à superfície, mais forte no meio
       for (const [larg, alc, alfa] of [[0.3, 0.95, 0.35], [0.2, 0.65, 0.6]]) {
         g.beginPath();

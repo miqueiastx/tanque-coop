@@ -48,9 +48,17 @@ export default {
   //   inclinacaoMaxima = quão íngreme a borda pode ficar (0,55 = sobe 55 cm a cada metro).
   //     É o que deixa o tanque sair do buraco (testado com 0,55).
   //   alturaMaxima = explosão mais alta que isto (metros acima do chão) não cava
-  //   marcas      = quantos chamuscados ficam desenhados (os mais velhos somem ao repintar)
+  //   marcas      = quantas marcas (chamuscado e rachaduras) ficam guardadas; passou disso, as
+  //                 duas mais próximas viram uma só. O buraco no chão continua.
   //   respingo    = grãos de terra por metro de raio
-  crateras: { ligada: true, profundidadeMaxima: 1.5, repeticoes: 3, inclinacaoMaxima: 0.55, alturaMaxima: 1, marcas: 60, respingo: 9 },
+  crateras: { ligada: true, profundidadeMaxima: 1.5, repeticoes: 3, inclinacaoMaxima: 0.55, alturaMaxima: 1, marcas: 40, respingo: 9 },
+
+  // DESENHO DO CHÃO. O chão nunca é redesenhado por quadro: fica pronto em blocos (imagens) e a
+  // explosão repinta, uma vez, só a faixa atingida do bloco dela, já com marcas e rachaduras.
+  //   larguraBloco    = metros por bloco (menor = cada explosão mexe em menos memória de vídeo)
+  //   blocosGuardados = blocos prontos na memória (o jogo nunca guarda menos que a visão pede)
+  //   pontosPorMetro  = detalhe do contorno (a física tem 2 por metro; mais que 4 não se nota)
+  chao: { larguraBloco: 12, blocosGuardados: 12, pontosPorMetro: 4 },
 
   // OBJETOS DO CENÁRIO. Uma tabela por cenário (campos, canion, neve = nomes de
   // data/cenarios/). Objeto que não está na tabela é indestrutível (as pedras).
