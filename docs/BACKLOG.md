@@ -7,13 +7,14 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.10.1 (publicada).
+Última conferência: v0.10.2 (publicada).
 
 ---
 
 ## Em andamento
 
-Nada em andamento. A v0.10.1 fechou a destruição; falta conferir no Xbox real (ver "Testes pendentes no Xbox").
+A v0.10.2 corrigiu os defeitos achados no primeiro teste no Xbox real. Falta repetir o teste no console
+(roteiro: `docs/TESTE-XBOX.md`). **Som e queda de FPS no Colosso não foram reproduzidos no PC**: só o Xbox confirma.
 
 ---
 
@@ -62,8 +63,10 @@ Nada em andamento. A v0.10.1 fechou a destruição; falta conferir no Xbox real 
 |---|---|---|
 | Salvamento: o progresso sobrevive a fechar o Edge? | **pendente** | A página `teste-controle.html` (seção Salvamento) já existe; o resultado no Xbox não foi registrado. |
 | Menus da v0.9.0 na TV: leitura a 2-3 m, margem da tela, ativação do controle, engasgo ao trocar de tela | **pendente** | Medido só no PC, com a CPU 4x mais lenta. |
-| Destruição da v0.10.1: fluidez na luta contra o Colosso com crateras e objetos quebrando, nos perfis leve e alta | **pendente** | Medida só no PC, com a CPU 4x mais lenta. |
-| Desempenho depois da v0.8.3, com o medidor e o modo laboratório | **pendente** | A v0.8.3 já está no ar. Roteiro: `docs/TESTE-XBOX.md` (8 fotos). Se o laboratório mostrar que o limite é a TV/navegador e não a pintura, usar Opções > Tela > Quadros: 30 estável. |
+| Luta contra o Colosso com muitas crateras | **pendente** | Testada na v0.10.1: 12 FPS com 60 crateras, em 1920x1080 (o Xbox não foi reconhecido). A v0.10.2 desce para Leve sozinha e barateia o chão; falta repetir. |
+| Som no Xbox | **pendente** | Testado na v0.10.1: mudo, com o ícone de áudio aceso na aba. Causa não confirmada. A v0.10.2 traz "Religar som" (3 saídas) e o pico do som no medidor. |
+| Como o Edge do Xbox se identifica | **pendente** | A linha "aparelho" do medidor mostra. Com ela, completar `auto.navegador` em `data/qualidade.js`. |
+| Desempenho depois da v0.8.3, com o medidor e o modo laboratório | **pendente** | A v0.8.3 já está no ar. Roteiro: `docs/TESTE-XBOX.md`. Se o laboratório mostrar que o limite é a TV/navegador e não a pintura, usar Opções > Tela > Quadros: 30 estável. |
 
 ---
 
@@ -103,6 +106,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.10.2: correções do teste no Xbox real — "qualidade: undefined"; salvamento antigo ou estragado conferido ao abrir; Auto desce para Leve quando a partida fica lenta; "Religar som"; chão em blocos menores e marcas antigas juntadas; entrada na partida sem engasgo; medidor e laboratório com linhas novas. Histórias conferidas, sem defeito (tocam uma vez; sem menu de história, por decisão do usuário).
 - v0.10.1: logotipo em imagem e título novo; cenário destrutível; crateras com limites de profundidade e inclinação; fumaça das peças pré-aquecida.
 - v0.10.0: peças voando ao destruir veículos, torres e chefes.
 - v0.9.1: ilustração do drone na vitrine da garagem.

@@ -713,6 +713,12 @@ médio da combinação atual e guarda as últimas medidas. Sair da partida desfa
 `minimoHistorico`, `historico` e os pisos de vida `vidaMinimaTanque`/`vidaMinimaChefe` (a luta não acaba
 no meio da medição). Roteiro de fotos: `docs/TESTE-XBOX.md`.
 
+### Entrada na partida sem engasgo (v0.10.2)
+
+As peças da partida são preparadas aos poucos: um pedaço de cada vez nos menus e, ao apertar Jogar, um lote por
+quadro. Números em `data/ajustes.js > preparo`: `lote` e `descanso` (ms), `aviso` (segundos até aparecer
+"Carregando…") e `nosMenus` (segundos entre os pedaços adiantados nos menus).
+
 ### Taxa de quadros: 60 ou 30 estável (v0.8.3)
 
 Opções > Tela > **Quadros**. *60* (padrão) desenha a cada quadro da tela. *30 estável* desenha um sim,
@@ -730,8 +736,10 @@ um não, sempre com 2 passos de física por quadro: é o último recurso para um
 
 ### Qualidade: perfis "alta" e "leve" (v0.8.2)
 
-Opções > Tela > **Qualidade**: *Auto* (leve no Xbox, alta no resto — pelo nome do navegador, `auto.xbox`),
-*Alta* ou *Leve*. Ao sair das Opções com a qualidade trocada, o jogo reabre (a resolução interna
+Opções > Tela > **Qualidade**: *Auto*, *Alta* ou *Leve*. O *Auto* usa o perfil leve em três casos (bloco `auto`): o nome do
+navegador contém uma das palavras de `navegador`; o nome da placa de vídeo contém uma das de `placas`; ou a
+partida passou `segundos` (6) com o quadro médio acima de `quadroLento` (24 ms) — aí ele troca durante a luta e
+lembra da escolha naquele aparelho. Nos outros casos, `padrao`. O medidor mostra o motivo. Ao sair das Opções com a qualidade trocada, o jogo reabre (a resolução interna
 só muda ao abrir). Cada perfil em `data/qualidade.js > perfis` **sobrepõe** valores de outras fichas:
 `ajustes` vai para `data/ajustes.js` e `audio` para `data/audio/volumes.js`. O perfil "alta" não muda
 nada. O "leve" hoje:
@@ -1065,6 +1073,7 @@ Há três coisas que se destroem, e cada uma tem o seu lugar:
 |---|---|---|
 | Peças que voam de veículos, torres e chefes | `data/destruicao.js`, blocos `veiculos` e `chefes` | bloco `destruicao` na ficha dele, só com os campos que mudam |
 | Crateras no chão | `data/destruicao.js`, bloco `crateras` (limites) | bloco `cratera` na ficha da arma; cores em `chao.cratera` na ficha do mapa |
+| Como o chão é desenhado | `data/destruicao.js`, bloco `chao`: `larguraBloco` (m), `blocosGuardados`, `pontosPorMetro` | — |
 | Objetos do cenário | `data/destruicao.js`, bloco `objetos`, `padrao` | a linha do objeto dentro de `campos`, `canion` ou `neve` |
 
 `ligada: false` no topo do arquivo desliga tudo. O perfil leve reduz quantidades em `data/qualidade.js`.
@@ -1089,6 +1098,9 @@ Só cava a explosão que acerta o chão (tiro que acerta um veículo não cava).
 - `repeticoes` (3): uma arma sozinha cava no máximo 3 vezes a profundidade dela no mesmo ponto;
 - `inclinacaoMaxima` (0,55): quão íngreme a borda pode ficar. **É o que deixa o tanque sair do buraco.**
   Os três tanques foram testados com 0,55; se aumentar, teste de novo.
+
+- `marcas` (40; 28 no perfil leve): quantas marcas de explosão com rachaduras o chão guarda. Passou disso, as
+  duas mais próximas viram uma. Isso só muda o desenho: o buraco continua lá.
 
 Nos primeiros e últimos metros do mapa (a subida da borda) nada é cavado. O chão volta ao normal a cada partida.
 
@@ -1308,7 +1320,9 @@ Se a faixa não existir ou faltar um nível, a tela vermelha diz qual (ex.: `fas
 
 O navegador só deixa tocar som depois de um **clique** ou **tecla**. No Xbox, clique em **"Ativar som"** na
 tela de ativação (com a setinha, ainda no modo navegação). Se o som continuar bloqueado, o jogo mostra
-"🔇 Som desativado" no canto e tenta de novo a cada botão apertado. A página `teste-controle.html` mostra o
+"🔇 Som desativado" no canto e tenta de novo a cada botão apertado. Se o jogo diz que o som está ligado e nada
+sai, use **Opções > Som > Religar som** (ou clique de novo em "Ativar som"): cada vez tenta o próximo caminho de
+`saidas`, em `data/audio/volumes.js`, e o escolhido fica salvo. A página `teste-controle.html` mostra o
 estado do som e o que conseguiu liberá-lo.
 
 ---

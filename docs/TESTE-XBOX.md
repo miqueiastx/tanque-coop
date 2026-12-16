@@ -1,59 +1,77 @@
-# Teste no Xbox (v0.8.3): descobrir o que pesa na tela
+# Teste no Xbox (v0.10.2): som, qualidade e crateras
 
-São **8 fotos da TV**, todas na luta contra o **Colosso** (fase 1). Leva uns 5 minutos.
-O jogo ajuda: enquanto o laboratório está ligado, a sua vida não passa da metade para baixo e o
-Colosso não morre. Pode medir com calma.
+São **3 fotos da TV** e uns 10 minutos. Se alguma coisa ainda estiver errada, há uma segunda parte.
 
-## Preparar
+## Ligar o medidor
 
-1. Abra o jogo no Edge do Xbox e espere carregar.
-2. Em **Opções**, aba **Tela** (RB troca de aba), confira: **Qualidade: Auto** e **Quadros: 60**.
-3. Jogue a **fase 1** com a **Lebre** até o Colosso chegar. Espere a apresentação dele acabar.
-4. Segure **RB**, e sem soltar segure **View** (o botão pequeno da esquerda) por **2 segundos**.
-   Aparecem duas caixas: o medidor à esquerda e o **MODO LABORATÓRIO** à direita.
-   *Aperte o RB primeiro: o View sozinho troca a tela cheia.*
+**Opções > aba Tela > Medidor: SIM.** (RB troca de aba.)
+Atalho em qualquer tela: segure **LB** e, sem soltar, segure **View** por 2 segundos.
 
-## Como mexer
+## Parte 1: som
 
-- **Direcional para cima/baixo**: escolhe a linha.
-- **Direcional para esquerda/direita**: liga ou desliga aquela linha (ou troca a resolução).
-- Depois de cada mudança, **continue jogando normalmente (andando e atirando) por 10 segundos** e
-  só então tire a foto. As duas caixas precisam aparecer na foto.
+1. Abra o jogo no Edge. Na tela de ativação, use a setinha e clique em **Ativar som**. Deve tocar um aviso.
+2. **Não ouviu?** Clique de novo no mesmo cartão. Cada clique tenta outro caminho de saída (são três).
+3. Com o controle já ligado, o mesmo botão está em **Opções > aba Som > Religar som**. Aperte A, espere
+   2 segundos e, se continuar mudo, aperte de novo. Ele mostra "Saída 1", "Saída 2" ou "Saída 3".
+   A saída que ficar escolhida é lembrada na próxima vez.
+4. Confira também se a **aba do Edge não está silenciada** (menu da aba: "Reativar som da guia").
+5. **Foto 1**: menu principal com o medidor ligado. As linhas que importam:
 
-## As 8 fotos
-
-| Foto | O que deixar na tela |
+| Linha do medidor | O que deve mostrar |
 |---|---|
-| 1 | Tudo LIGADO, como abriu (resolução 1280x720) |
-| 2 | Só **HUD** desligado |
-| 3 | Ligue o HUD de volta. Só **Veículos** desligado |
-| 4 | Ligue os veículos de volta. Só **Partículas/fumaça** desligado |
-| 5 | Ligue as partículas de volta. **Céu/fundo** e **Camada do meio** desligados |
-| 6 | **Tudo desligado** (as 9 linhas; a tela fica quase vazia) |
-| 7 | Ligue tudo de volta. **Resolução 960x540** |
-| 8 | Tudo ligado. **Resolução 1920x1080** |
+| **áudio** | `ligado`, a taxa (ex.: `48000 Hz`), a saída e o **pico** |
+| **volumes** | `geral`, `música`, `efeitos` e `falas` maiores que 0 |
 
-A lista **"Combinações já medidas"**, embaixo na caixa da direita, guarda as 8 últimas. Se alguma foto
-sair ruim, a foto 8 já traz os números de quase todas.
+Como ler o **pico** com a música tocando:
+- **pico maior que 0.02 e nenhum som na TV**: o jogo está mandando som e ele se perde depois, no navegador
+  ou no console. Tente as outras saídas e anote se alguma funcionou.
+- **pico 0.00**: o defeito está no jogo. Mande a foto.
+- **`suspenso`** em vez de `ligado`: falta o clique em Ativar som.
 
-## Terminar
+## Parte 2: qualidade e fluidez
 
-Segure **RB** e depois **View** por 2 segundos de novo: tudo volta ao normal. Sair da fase também desfaz.
+1. Em **Opções > Tela**, deixe **Qualidade: Auto** e **Quadros: 60**.
+2. **Foto 2**: comece a fase 1 e fotografe logo no começo, com o medidor ligado.
+   - A linha **qualidade** deve dizer **`Auto → Leve`** e `1280x720`, com o motivo entre parênteses.
+   - Se disser `Auto → Alta (Xbox não detectado)`, as linhas **aparelho** e **placa de vídeo** mostram como
+     o console se identifica. A foto delas resolve o caso.
+   - Mesmo sem ser reconhecido, o jogo desce sozinho para Leve depois de uns 6 segundos lento.
+3. Jogue até a luta contra o **Colosso** e deixe o chão bem esburacado.
+   **Foto 3**: no meio da luta. Importam a 1ª linha (FPS e quadro), a linha **fora do JS** e **crateras**.
 
-## Se sobrar um minuto
+## Se a luta do Colosso ainda estiver lenta
 
-Em **Opções**, aba **Tela**, mude **Quadros** para **30 estável** e jogue a mesma luta. Conte se ficou mais
-liso ou mais travado do que em 60. Depois pode voltar para 60.
+Durante a luta, segure **RB** e, sem soltar, **View** por 2 segundos: abre o **MODO LABORATÓRIO**. Sua vida
+não passa da metade para baixo e o Colosso não morre.
+
+- **Direcional para cima/baixo** escolhe a linha; **esquerda/direita** liga ou desliga.
+- Depois de cada mudança, jogue 10 segundos. A lista "Combinações já medidas" guarda as 8 últimas, então
+  **uma foto no fim basta**.
+
+Meça nesta ordem, ligando de volta cada linha antes da próxima:
+
+1. Tudo LIGADO
+2. **Marcas e rachaduras** desligado
+3. **Crateras no contorno** desligado
+4. **Terreno** desligado
+5. **Veículos** desligado
+6. **Partículas/fumaça** desligado
+7. Tudo ligado, **Resolução 960x540**
+
+*"Chão em cache" é só para comparar: desligado, o jogo redesenha o chão inteiro a cada quadro e fica mais
+pesado de propósito.*
+
+Para sair, segure **RB** e **View** por 2 segundos de novo.
 
 ## O que mandar
 
-As 8 fotos e uma frase: a luta ficou mais lisa do que antes, igual ou pior?
+As fotos e três respostas: **saiu som? em qual saída? a luta do Colosso ficou lisa?**
 
 ## Como ler (para quem for ajustar)
 
 - O FPS **sobe bastante** quando um grupo é desligado: é ele que pesa.
-- O FPS **não muda** nem com tudo desligado (foto 6): o limite não é a pintura do jogo, é o navegador
-  ou a TV. Nesse caso o "30 estável" é o melhor caminho.
-- O FPS sobe só na foto 7: o limite é a quantidade de pixels. Baixe `escalaRender` do perfil "leve" em
-  `data/qualidade.js`.
-- Na TV de 60 Hz o FPS não passa de 60. Se a foto 1 já mostrar 60, o problema está resolvido.
+- Sobe só com a resolução 960x540: o limite é a quantidade de pixels. Baixe `escalaRender` do perfil "leve"
+  em `data/qualidade.js`.
+- Não muda com nada: o limite é o navegador ou a TV. Use **Quadros: 30 estável**.
+- **chão: N blocos, X refeitos/s**: sem explosões, X tem de ser 0 com a câmera parada. Se não for, o cache do
+  chão está sendo refeito à toa.
