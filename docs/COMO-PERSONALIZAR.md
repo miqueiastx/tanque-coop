@@ -824,7 +824,8 @@ Os tempos (duração, câmera, pose, cartão) ficam em `data/historia/reproducao
 o cartão "CHEFÃO / nome / subtítulo" fica no alto à esquerda (`cartao.x`, `cartao.y`) e a câmera deixa o
 chefe um pouco à direita (`posicaoChefe`), para o nome nunca cobrir o chefe; a fala vai na faixa de baixo.
 Chefe sem o bloco `apresentacao` entra do jeito antigo (câmera mostra o chefe por `entrada.tempoCamera`).
-O jogador escolhe em **Opções › Jogo › Entrada dos chefes**: *Sempre* ou *Só 1ª vez* (padrão).
+Toca **sempre** que o chefe chega. A primeira vez de cada chefe vai até o fim; depois, **A** pula (a dica "A Pular"
+aparece no alto). Não há opção para desligar.
 
 ### Exemplo 5 — Um segundo chefe: "Ouriço"
 
@@ -897,14 +898,15 @@ cada quadro e uma legenda numa faixa embaixo, com o retrato pequeno de quem fala
 |---|---|
 | `abertura.js`, `vitoria-*.js` | as cenas: lista de quadros (imagem, duração mínima, câmera, fala, legenda, quem) |
 | `personagens.js` | quem fala: nome, retrato, cor; ajuste do retrato no círculo |
-| `reproducao.js` | tempos e tamanhos (dissolve, respiro depois da fala, segurar para pular, legenda...) |
+| `reproducao.js` | tempos e tamanhos (dissolve, respiro depois da fala, trava do botão de pular, legenda...) |
 | `arquivos.js` | **GERADO** pelo script: tamanhos dos quadros e duração das falas (não edite) |
 
-- **Quando cada cena toca:** na ficha da fase, `cenaAntes: 'abertura'` (antes da fase, só na primeira vez)
-  e `cenaVitoria: 'vitoria-colosso'` (na primeira vitória, antes da tela de resultado). As cenas vistas ficam
-  salvas (cada uma toca uma vez só; não há menu para reprisar).
+- **Quando cada cena toca:** na ficha da fase, `cenaAntes: 'abertura'` (toda vez que se entra na fase)
+  e `cenaVitoria: 'vitoria-colosso'` (toda vitória na fase, antes da tela de resultado). Não há menu para reprisar.
+- **Pular:** a primeira vez de cada cena vai até o fim. Só quando ela termina fica marcada no save (`cenasVistas`);
+  daí em diante aparece a dica "A Pular" e **A** pula a cena inteira.
 - **O quadro avança** quando a fala termina (mais `respiro`) ou depois de `duracaoMinima`, o que vier por
-  último. **A** = próximo quadro; **segurar A ou Menu** = pula a cena.
+  último.
 - **Câmera do quadro:** `camera: { de: { zoom, x, y }, para: { zoom, x, y } }` — zoom 1 = imagem inteira;
   x e y = centro (0 a 1). Use zoom ≥ 1 (menor que 1 mostraria barras pretas).
 - **Trocar um quadro ou uma fala:** salve o arquivo novo com o mesmo nome em `imagens/historia/` ou `falas/`
@@ -913,7 +915,7 @@ cada quadro e uma legenda numa faixa embaixo, com o retrato pequeno de quem fala
 - **Cena nova:** crie `data/historia/<id>.js` (copie `vitoria-colosso.js`), importe em `data/index.js` e ponha
   o id em `historia.cenas` e `historia.ordem`; depois aponte uma fase para ela.
 - **Legenda** (`reproducao.js`, bloco `legenda`): letra `tamanho` (diminui até `tamanhoMinimo` para caber em
-  `maxLinhas`), retrato, fundo da faixa. Ajuda "A: avançar • Segure A: pular": bloco `ajuda`.
+  `maxLinhas`), retrato, fundo da faixa. Lugar da dica "A Pular": bloco `ajuda`.
 - **Opções do jogador:** *Legendas* (ligadas/desligadas) e *Volume das vozes*, salvos no progresso.
 
 ## Como criar uma fase
@@ -1318,10 +1320,14 @@ Se a faixa não existir ou faltar um nível, a tela vermelha diz qual (ex.: `fas
 
 ### Som não sai
 
+**Testar som** (na tela de ativação, depois de ativar, e em Opções > Som) refaz o áudio e toca um efeito e uma fala
+curta. Se o navegador recusar, o botão diz "Som bloqueado — aperte de novo". Fala, quanto dela toca e tempos:
+`data/audio/volumes.js`, bloco `teste`.
+
 O navegador só deixa tocar som depois de um **clique** ou **tecla**. No Xbox, clique em **"Ativar som"** na
 tela de ativação (com a setinha, ainda no modo navegação). Se o som continuar bloqueado, o jogo mostra
 "🔇 Som desativado" no canto e tenta de novo a cada botão apertado. Se o jogo diz que o som está ligado e nada
-sai, use **Opções > Som > Religar som** (ou clique de novo em "Ativar som"): cada vez tenta o próximo caminho de
+sai, use **Opções > Som > Religar som**: cada vez tenta o próximo caminho de
 `saidas`, em `data/audio/volumes.js`, e o escolhido fica salvo. A página `teste-controle.html` mostra o
 estado do som e o que conseguiu liberá-lo.
 

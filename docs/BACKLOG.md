@@ -7,13 +7,13 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.10.2 (publicada).
+Última conferência: v0.10.3 (publicada).
 
 ---
 
 ## Em andamento
 
-A v0.10.2 corrigiu os defeitos achados no primeiro teste no Xbox real. Falta repetir o teste no console
+A v0.10.2 corrigiu os defeitos achados no primeiro teste no Xbox real e a v0.10.3 refez o botão de som. Falta repetir o teste no console
 (roteiro: `docs/TESTE-XBOX.md`). **Som e queda de FPS no Colosso não foram reproduzidos no PC**: só o Xbox confirma.
 
 ---
@@ -49,6 +49,7 @@ A v0.10.2 corrigiu os defeitos achados no primeiro teste no Xbox real. Falta rep
 
 | Item | Status | Combinado em | Conferido |
 |---|---|---|---|
+| **Equipamentos na garagem** — v0.11.0 | **pendente** | v0.10.3 | Nada no código ainda. Próximo pacote. |
 | Drones compráveis **Coruja** (atirador) e **Abelha** (curandeira), com melhorias próprias | **pendente** | — | Só as imagens de referência existem. Não há ficha em `data/` nem código. Hoje só há o Beija-Flor. |
 | **Robô Titã**: mísseis (~60% de acerto), soco-foguete, salto com jato, chuva de mísseis, ~4000 diamantes | **pendente** | — | Só a imagem de referência existe. Veículos atuais: Tatu, Jabuti, Lebre (e fichas de teste Besouro e Rinoceronte). |
 | **Destruição** (ideia do Isaque): peças voando ao destruir tanques, crateras e rachaduras no chão, casas desabando, árvores caindo | **feito** | — | Peças voando (v0.10.0); casas desabando, árvores tombando, cercas e bonecos de neve quebrando, crateras e rachaduras (v0.10.1). Tudo em `data/destruicao.js`. |
@@ -64,7 +65,7 @@ A v0.10.2 corrigiu os defeitos achados no primeiro teste no Xbox real. Falta rep
 | Salvamento: o progresso sobrevive a fechar o Edge? | **pendente** | A página `teste-controle.html` (seção Salvamento) já existe; o resultado no Xbox não foi registrado. |
 | Menus da v0.9.0 na TV: leitura a 2-3 m, margem da tela, ativação do controle, engasgo ao trocar de tela | **pendente** | Medido só no PC, com a CPU 4x mais lenta. |
 | Luta contra o Colosso com muitas crateras | **pendente** | Testada na v0.10.1: 12 FPS com 60 crateras, em 1920x1080 (o Xbox não foi reconhecido). A v0.10.2 desce para Leve sozinha e barateia o chão; falta repetir. |
-| Som no Xbox | **pendente** | Testado na v0.10.1: mudo, com o ícone de áudio aceso na aba. Causa não confirmada. A v0.10.2 traz "Religar som" (3 saídas) e o pico do som no medidor. |
+| Som no Xbox | **pendente** | Testado na v0.10.1: mudo, com o ícone de áudio aceso na aba. Causa não confirmada. A v0.10.2 traz "Religar som" (3 saídas) e o pico do som no medidor; a v0.10.3, "Testar som" (aviso + fala da Aurora a cada clique). |
 | Como o Edge do Xbox se identifica | **pendente** | A linha "aparelho" do medidor mostra. Com ela, completar `auto.navegador` em `data/qualidade.js`. |
 | Desempenho depois da v0.8.3, com o medidor e o modo laboratório | **pendente** | A v0.8.3 já está no ar. Roteiro: `docs/TESTE-XBOX.md`. Se o laboratório mostrar que o limite é a TV/navegador e não a pintura, usar Opções > Tela > Quadros: 30 estável. |
 
@@ -106,6 +107,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.10.3: abertura, cenas de vitória e apresentação dos chefes tocam sempre (a primeira vez até o fim; depois "A Pular"); opção "Entrada dos chefes" removida; botão "Testar som" na ativação e em Opções > Som.
 - v0.10.2: correções do teste no Xbox real — "qualidade: undefined"; salvamento antigo ou estragado conferido ao abrir; Auto desce para Leve quando a partida fica lenta; "Religar som"; chão em blocos menores e marcas antigas juntadas; entrada na partida sem engasgo; medidor e laboratório com linhas novas. Histórias conferidas, sem defeito (tocam uma vez; sem menu de história, por decisão do usuário).
 - v0.10.1: logotipo em imagem e título novo; cenário destrutível; crateras com limites de profundidade e inclinação; fumaça das peças pré-aquecida.
 - v0.10.0: peças voando ao destruir veículos, torres e chefes.

@@ -119,6 +119,7 @@ o controle). O jogo mostra uma tela com o passo a passo:
 
 1. Aperte **View** para tela cheia.
 2. Com a setinha, clique em **"Ativar som"** (o navegador só libera o som depois de um clique).
+   Toca um aviso e a Aurora fala. O botão vira **"Testar som"**: clique de novo quando quiser conferir.
 3. Leve a setinha até o **ícone de controle no canto superior direito**, aperte A e escolha
    **"Usar os controles do jogo"**.
 4. Aperte **A** (esse controle já entra como Jogador 1).

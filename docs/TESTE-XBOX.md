@@ -1,4 +1,4 @@
-# Teste no Xbox (v0.10.2): som, qualidade e crateras
+# Teste no Xbox (v0.10.3): som, qualidade e crateras
 
 São **3 fotos da TV** e uns 10 minutos. Se alguma coisa ainda estiver errada, há uma segunda parte.
 
@@ -9,9 +9,12 @@ Atalho em qualquer tela: segure **LB** e, sem soltar, segure **View** por 2 segu
 
 ## Parte 1: som
 
-1. Abra o jogo no Edge. Na tela de ativação, use a setinha e clique em **Ativar som**. Deve tocar um aviso.
-2. **Não ouviu?** Clique de novo no mesmo cartão. Cada clique tenta outro caminho de saída (são três).
-3. Com o controle já ligado, o mesmo botão está em **Opções > aba Som > Religar som**. Aperte A, espere
+1. Abra o jogo no Edge. Na tela de ativação, use a setinha e clique em **Ativar som**. Deve tocar um aviso e a
+   Aurora dizer "Olá, pilotos! Eu sou a Aurora".
+2. O cartão vira **Testar som**. **Não ouviu?** Clique de novo: cada clique liga o som outra vez e repete o teste.
+   Se aparecer **"Som bloqueado — aperte de novo"**, anote: é o navegador recusando.
+3. Continua mudo? Com o controle já ligado, vá em **Opções > aba Som**. Ali há o mesmo **Testar som** e, embaixo,
+   **Religar som**, que **troca o caminho de saída** (são três). Aperte A em Religar som, espere
    2 segundos e, se continuar mudo, aperte de novo. Ele mostra "Saída 1", "Saída 2" ou "Saída 3".
    A saída que ficar escolhida é lembrada na próxima vez.
 4. Confira também se a **aba do Edge não está silenciada** (menu da aba: "Reativar som da guia").
@@ -27,6 +30,11 @@ Como ler o **pico** com a música tocando:
   ou no console. Tente as outras saídas e anote se alguma funcionou.
 - **pico 0.00**: o defeito está no jogo. Mande a foto.
 - **`suspenso`** em vez de `ligado`: falta o clique em Ativar som.
+
+## Histórias e chefes (só conferir)
+
+- A abertura toca toda vez que você entra na fase 1, e o Colosso é apresentado toda vez que chega.
+- O que você já viu nesse console mostra **"A Pular"** no alto à direita. O que nunca viu vai até o fim, sem pular.
 
 ## Parte 2: qualidade e fluidez
 
@@ -65,7 +73,7 @@ Para sair, segure **RB** e **View** por 2 segundos de novo.
 
 ## O que mandar
 
-As fotos e três respostas: **saiu som? em qual saída? a luta do Colosso ficou lisa?**
+As fotos e três respostas: **saiu som (aviso e fala)? em qual saída? a luta do Colosso ficou lisa?**
 
 ## Como ler (para quem for ajustar)
 
