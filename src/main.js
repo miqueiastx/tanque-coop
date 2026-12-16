@@ -66,7 +66,7 @@ if (erros.length) {
 } else {
   const entrada = criarEntrada({ ...fichas.controles, vibracaoAtiva: fichas.ajustes.vibracao });
   // Fala que não tocou em nenhum formato: aparece na faixa de erros (index.html) para dar para fotografar.
-  const sons = criarSons(fichas.audio, { volumes: progresso.volumes, aoErro: (m) => { console.error(m); if (window.mostrarErro) window.mostrarErro(m); } });
+  const sons = criarSons(fichas.audio, { volumes: progresso.volumes, saida: progresso.opcao('saidaSom', fichas.audio.volumes.saidas[0]), aoErro: (m) => { console.error(m); if (window.mostrarErro) window.mostrarErro(m); } });
   const partida = new Partida(fichas, tela, entrada, sons, progresso);
   partida.qualidade = qualidade;
   partida.sinais = sinais;

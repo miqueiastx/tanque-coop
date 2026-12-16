@@ -12,7 +12,7 @@ import { criarFalas } from '../engine/audio/falas.js';
 
 // Substituto silencioso (testes e partidas sem áudio).
 export const sonsMudos = {
-  tocar() {}, interface() {}, motor() {}, carregarFala() {}, falar() { return { terminou: true, comSom: false, parar() {} }; }, pararFalas() {}, continuo() {}, nivelMusica() {}, faixaMusica() {}, definirOuvinte() {}, liberar() {},
+  tocar() {}, interface() {}, motor() {}, carregarFala() {}, falar() { return { terminou: true, comSom: false, parar() {} }; }, pararFalas() {}, continuo() {}, nivelMusica() {}, faixaMusica() {}, definirOuvinte() {}, liberar() {}, conferir() {}, religar() { return 'direta'; },
   volume() { return 0; }, mudarVolume() {}, alternarMudo() {}, get somBloqueado() { return false; }
 };
 
@@ -30,9 +30,9 @@ function lerVolumes(padrao, guarda) {
 // audio = fichas.audio. opcoes.contexto/offline/relogio/semRelogio/nivelInicial: para medições offline.
 export function criarSons(audio, opcoes = {}) {
   const cfg = audio.volumes;
-  const mixer = criarMixer(cfg, opcoes);
+  const mixer = criarMixer(cfg, { ...opcoes, saida: cfg.saidas.includes(opcoes.saida) ? opcoes.saida : cfg.saidas[0] });
   let efeitos = null, musica = null, motor = null, idMotor = null;
-  const continuos = Object.create(null);
+  let continuos = Object.create(null);
   const guarda = opcoes.volumes || null;
   const salvarVolumes = (v) => { if (guarda) { try { guarda.gravar(v); } catch (e) { /* não salvou */ } } };
   const vol = lerVolumes(cfg, guarda);
@@ -62,6 +62,15 @@ export function criarSons(audio, opcoes = {}) {
     }
   });
 
+  // O mixer vai trocar de AudioContext: solta tudo o que pertence ao antigo. A aoLiberar
+  // acima monta de novo quando o novo ligar.
+  mixer.aoRefazer(() => {
+    if (musica) musica.parar();
+    falas.pararTudo();
+    efeitos = musica = motor = null; idMotor = null;
+    continuos = Object.create(null);
+  });
+
   // Qualquer clique, toque ou tecla tenta liberar o som.
   if (!opcoes.contexto) {
     const porClique = () => mixer.liberar('clique');
@@ -77,6 +86,15 @@ export function criarSons(audio, opcoes = {}) {
     get efeitos() { return efeitos; },
     get musica() { return musica; },
     liberar: (de) => mixer.liberar(de),
+    conferir: (agoraMs) => mixer.conferirRelogio(agoraMs),
+    // Som do zero, dentro do gesto. outraSaida = passa para o próximo caminho de cfg.saidas.
+    // Toca um efeito de confirmação quando ligar. Devolve o caminho em uso.
+    religar(de, outraSaida) {
+      const l = cfg.saidas, s = outraSaida ? l[(l.indexOf(mixer.saida) + 1) % l.length] : mixer.saida;
+      mixer.refazer(de, s);
+      setTimeout(() => this.interface('testeSom'), 250);
+      return s;
+    },
 
     // Toca o efeito "id"; com x, o som tem posição no mapa.
     tocar(id, x) {

@@ -99,7 +99,7 @@ export default {
     falaXbox: 'Vamos ligar o seu controle!',
     falaPC: 'Ligue um controle e aperte um botão!',
     view: 'Aperte View: tela cheia',
-    som: 'Ativar som', somOk: 'Som ligado!', somDeNovo: 'Clique de novo',
+    som: 'Ativar som', somOk: 'Som ligado!', somOkXbox: 'Não ouviu? Clique de novo', somDeNovo: 'Clique de novo',
     controle: '“Usar os controles do jogo”',
     a: 'Aperte A',
     teclado: 'TECLADO', telaCheia: 'Tela cheia', clicar: 'Clicar', entrar: 'Entrar'
@@ -110,6 +110,7 @@ export default {
   opcoes: {
     abas: { som: 'Som', jogo: 'Jogo', tela: 'Tela', controles: 'Botões' },
     musica: 'Música', efeitos: 'Efeitos', vozes: 'Vozes',
+    religar: 'Religar som', saidas: { direta: 'Saída 1', folgada: 'Saída 2', elemento: 'Saída 3' },
     legendas: 'Legendas', apresentacaoChefe: 'Entrada dos chefes', apagar: 'Apagar progresso',
     qualidade: 'Qualidade', taxa: 'Quadros', desempenho: 'Medidor',
     sim: 'SIM', nao: 'NÃO',
@@ -137,12 +138,14 @@ export default {
     veiculos: 'Veículos', pecas: 'Destroços', particulas: 'Partículas/fumaça', projeteis: 'Projéteis', hud: 'HUD', efeitos: 'Efeitos de tela' },
   medidorQuadro: 'quadro', medidorPior: 'pior', medidorTrabalho: 'JS',
   medidorAtualizacao: 'atualização', medidorDesenho: 'comandos de desenho', medidorResto: 'fora do JS (pintura, navegador, espera):',
-  medidorQualidade: 'qualidade', medidorAparelho: 'aparelho',
+  medidorQualidade: 'qualidade', medidorAparelho: 'aparelho', medidorPlaca: 'placa de vídeo',
   // por que o "auto" escolheu o perfil (src/game/qualidade.js)
   medidorMotivos: { manual: 'escolha nas Opções', navegador: 'navegador do Xbox', placa: 'placa de vídeo do Xbox', quadros: 'quadros lentos', padrao: 'Xbox não detectado' },
   medidorRegistro: 'Pior do último minuto:', medidorHa: 'há',
   medidorParticulas: 'partículas', medidorProjeteis: 'projéteis', medidorVeiculos: 'veículos', medidorPecas: 'destroços', medidorCrateras: 'crateras',
-  medidorVozes: 'vozes de áudio', medidorMomento: 'agora', medidorCena: 'cena',
+  medidorVozes: 'vozes de áudio', medidorAudio: 'áudio', medidorVolumes: 'volumes', medidorGeral: 'geral', medidorMusica: 'música', medidorEfeitos: 'efeitos', medidorFalas: 'falas', medidorPico: 'pico',
+  medidorOrigem: { clique: 'clique', tecla: 'tecla', controle: 'controle', automatico: 'automático', relogio: 'refeito sozinho' },
+  medidorEstado: { running: 'ligado', suspended: 'suspenso', interrupted: 'interrompido', closed: 'fechado', 'nao-criado': 'não criado', 'sem-suporte': 'sem suporte' }, medidorMomento: 'agora', medidorCena: 'cena',
   medidorApresentacao: 'apresentação', medidorOnda: 'onda', medidorFuria: '(fúria)', medidorAeronave: 'aeronave',
   apresentacaoPular: 'A: pular',
   chefaoCartao: 'CHEFÃO'

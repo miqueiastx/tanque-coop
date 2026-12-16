@@ -71,18 +71,36 @@ export function criarDesempenho(fichas, partida, entrada) {
     const q = partida.qualidade, perfil = nomes[q.perfil] || q.perfil;
     return (q.opcao === 'auto' ? nomes.auto + ' → ' : '') + perfil + ' (' + (t.medidorMotivos[q.motivo] || q.motivo) + ')';
   }
-  // Como o navegador se identifica: sistema (entre parênteses no userAgent), versão do Edge e placa de vídeo.
+  // Como o navegador se identifica: sistema (entre parênteses no userAgent) e versão do Edge; e a placa de vídeo.
   const si = partida.sinais, ua = si.userAgent;
   const curto = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
-  const aparelho = curto(((ua.match(/\(([^)]*)\)/) || [])[1] || ua || '?') + ' · ' + ((ua.match(/Edg\w*\/\d+/) || ua.match(/Chrome\/\d+/) || [''])[0]), 60) + ' · ' + curto(si.placa || '?', 44);
+  const aparelho = curto(((ua.match(/\(([^)]*)\)/) || [])[1] || ua || '?') + ' · ' + ((ua.match(/Edg\w*\/\d+/) || ua.match(/Chrome\/\d+/) || [''])[0]), 62);
+  const placa = curto(((si.placa.match(/^ANGLE \([^,]*, (.*)\)$/) || [])[1] || si.placa || '?').replace(/\(0x\w+\)\s*/, ''), 52);
+  // Som: estado do contexto, o que o liberou, taxa, saída, pico que está saindo e ganhos reais.
+  const picos = new Array(8).fill(0);
+  let iPico = 0;
+  function audio() {
+    const s = partida.sons, m = s && s.mixer;
+    if (!m) return [];
+    const g = m.ganhos, n = (v) => v.toFixed(2), l = t.opcoes.saidas[m.saida];
+    const lido = m.pico();
+    if (lido !== null) { picos[iPico++ % picos.length] = lido; }
+    const pc = lido === null ? null : Math.max(...picos);   // o maior dos últimos 2 s
+    return [
+      [t.medidorAudio, (t.medidorEstado[m.estado] || m.estado) + (m.origem ? ' (' + (t.medidorOrigem[m.origem] || m.origem) + ')' : '') + (m.ctx ? '   ' + m.ctx.sampleRate + ' Hz   ' + l + (m.refeitos ? ' ×' + (m.refeitos + 1) : '') + '   ' + t.medidorPico + ' ' + (pc === null ? '?' : n(pc)) : '')],
+      [t.medidorVolumes, g ? t.medidorGeral + ' ' + n(g.master) + '   ' + t.medidorMusica + ' ' + n(g.musica) + '   ' + t.medidorEfeitos + ' ' + n(g.efeitos) + '   ' + t.medidorFalas + ' ' + n(g.vozes) : '—']
+    ];
+  }
   const extras = () => {
     const c = contagens(), tl = partida.tela;
     return [
       [t.medidorQualidade, nomePerfil() + '   ' + tl.ctx.canvas.width + 'x' + tl.ctx.canvas.height + (partida.opcaoHistoria('taxa') === 30 ? '   ' + t.opcoes.valores.taxa[30] : '')],
       [t.medidorAparelho, aparelho],
+      [t.medidorPlaca, placa],
       [t.medidorParticulas, c.part + '   ' + t.medidorProjeteis + ': ' + c.proj],
       [t.medidorPecas, c.pecas + '   ' + t.medidorCrateras + ': ' + c.crateras],
       [t.medidorVeiculos, c.veic + '   ' + t.medidorVozes + ': ' + c.vozes],
+      ...audio(),
       [t.medidorMomento, momento()]
     ];
   };

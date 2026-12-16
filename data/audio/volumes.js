@@ -49,8 +49,16 @@ export default {
   // 'playback' (mais folga, menos CPU, mas o som atrasa um pouco).
   latencia: 'interactive',
 
+  // Contexto de áudio "ligado" mas com o relógio parado por estes segundos: o jogo refaz o som.
+  relogioParado: 3,
+  // Caminhos de saída que o item "Religar som" (Opções > Som) experimenta, nesta ordem:
+  //   'direta' = normal; 'folgada' = buffer maior; 'elemento' = por um <audio> do navegador.
+  // O escolhido fica salvo.
+  saidas: ['direta', 'folgada', 'elemento'],
+
   // Sons da interface: cada evento aponta para um id de data/audio/efeitos.js.
   sonsInterface: {
+    testeSom: 'onda_completa',        // "Ativar som" e "Religar som": dá para ouvir que voltou
     entrouLobby: 'entrou_lobby',      // jogador entrou numa vaga da tela de entrada
     saiuLobby: 'sair_lobby',          // jogador saiu da vaga (B)
     comecar: 'comecar',               // começar partida

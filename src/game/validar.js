@@ -428,7 +428,8 @@ function validarAudio(f, exigir, faltando) {
       if (h.sons) for (const [k, v] of Object.entries(h.sons)) som(v, `suporte "${id}", habilidade "${nome}", sons.${k}`, false);
     }
   }
-  faltando(vo, ['musica', 'efeitos', 'master', 'maxVozes', 'maxVozesMusica', 'compressor', 'posicional', 'sonsInterface'], 'data/audio/volumes.js');
+  faltando(vo, ['musica', 'efeitos', 'master', 'maxVozes', 'maxVozesMusica', 'compressor', 'posicional', 'sonsInterface', 'relogioParado', 'saidas'], 'data/audio/volumes.js');
+  exigir(Array.isArray(vo.saidas) && vo.saidas.length && vo.saidas.every((s) => ['direta', 'folgada', 'elemento'].includes(s)), 'data/audio/volumes.js: saidas só aceita "direta", "folgada" e "elemento"');
   for (const [k, v] of Object.entries(vo.sonsInterface || {})) som(v, `data/audio/volumes.js, sonsInterface.${k}`, false);
 
   const om = 'data/audio/musica.js';

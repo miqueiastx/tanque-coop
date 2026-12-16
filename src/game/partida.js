@@ -568,11 +568,15 @@ export class Partida {
     return ultima || vidaBaixa ? 'tenso' : 'combate';
   }
 
+  // Caminho de saída do som que o jogador deixou (Religar som): vale na próxima abertura.
+  lembrarSaida(s) { if (this.progresso && s !== this.progresso.opcao('saidaSom', this.f.audio.volumes.saidas[0])) this.progresso.definirOpcao('saidaSom', s); }
+
   atualizarSom() {
     const s = this.sons, t = this.tanque;
     // Botão de controle apertado: tenta liberar o som (pode não contar como gesto).
     const b = this.entrada.contadorBotoes;
     if (b !== this.botoesAntes) { this.botoesAntes = b; s.liberar('controle'); }
+    s.conferir(performance.now());
     s.definirOuvinte(this.camera.x, this.camera.meiaLargura);
     s.nivelMusica(this.nivelMusica());   // nível antes da faixa: a faixa nova já entra no nível certo
     s.faixaMusica(this.faixaMusica());

@@ -32,14 +32,13 @@ export function criarAtivacao(textos, entrada, partida, sons, tela) {
     for (const ev of ['pointerleave', 'blur']) b.addEventListener(ev, () => { if (estado.foco === nome) estado.foco = null; });
   }
   botoes.teclado.addEventListener('click', () => { modoTeclado = true; telas.ui.apertar('at-teclado'); botoes.teclado.blur(); });
-  // "Ativar som": um clique com a setinha é um gesto que o navegador sempre aceita.
+  // "Ativar som": um clique com a setinha é um gesto que o navegador sempre aceita. O som nasce
+  // de novo DENTRO do clique; clicar outra vez tenta o próximo caminho de saída.
+  let cliquesSom = 0;
   botoes.som.addEventListener('click', () => {
     telas.ui.apertar('at-som');
-    sons.liberar('clique');
-    setTimeout(() => {
-      if (sons.mixer.ativo()) sons.interface('menuConfirmar');
-      else estado.som = 'recusado';
-    }, 150);
+    partida.lembrarSaida(sons.religar('clique', cliquesSom++ > 0));
+    setTimeout(() => { if (!sons.mixer.ativo()) estado.som = 'recusado'; }, 400);
   });
 
   // Botões transparentes em cima dos desenhados (o canvas muda de tamanho com a janela).

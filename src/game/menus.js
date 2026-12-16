@@ -10,7 +10,7 @@ export const ITENS_PRINCIPAL = ['jogar', 'garagem', 'opcoes'];
 export const ITENS_PAUSA = ['continuar', 'opcoes', 'sair'];
 // Opções: abas trocadas com LB / RB.
 export const ABAS_OPCOES = [
-  { id: 'som', itens: ['musica', 'efeitos', 'vozes'] },
+  { id: 'som', itens: ['musica', 'efeitos', 'vozes', 'religar'] },
   { id: 'jogo', itens: ['legendas', 'apresentacaoChefe', 'apagar'] },
   { id: 'tela', itens: ['qualidade', 'taxa', 'desempenho'] },
   { id: 'controles', itens: [] }
@@ -143,6 +143,7 @@ export class Menus {
       if (a) this.acionar(p, 'op-apagar', () => { p.estado = 'apagar'; this.apagar = { etapa: 1, sim: false }; });
       return;
     }
+    if (item === 'religar') { if (a) p.lembrarSaida(s.religar('controle', true)); return; }
     const escolhas = ESCOLHAS_OPCOES[item];
     if (escolhas) {
       const i = escolhas.indexOf(p.opcaoHistoria(item)), n = escolhas.length;

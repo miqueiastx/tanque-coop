@@ -25,7 +25,7 @@ const BOTOES = {
   nao: ['voltar', 'verde'], apagar: ['lixeira', 'vermelho']
 };
 const ICONES_OPCAO = { musica: 'musica', efeitos: 'som', vozes: 'voz', legendas: 'legenda', apresentacaoChefe: 'chefe',
-  apagar: 'lixeira', qualidade: 'estrela', taxa: 'quadros', desempenho: 'medidor' };
+  apagar: 'lixeira', qualidade: 'estrela', taxa: 'quadros', desempenho: 'medidor', religar: 'som' };
 const ICONES_ABA = { som: 'som', jogo: 'jogar', tela: 'tela', controles: 'controle' };
 
 export class Telas extends TelaMapa {
@@ -288,6 +288,7 @@ export class Telas extends TelaMapa {
         ui.deslizante(ctx, v, 10, xd - 620, yl, 500);
         ui.texto(ctx, v, xd - 30, yl + 2, 48);
       } else if (it === 'legendas' || it === 'desempenho') ui.chave(ctx, !!p.opcaoHistoria(it), o.sim, o.nao, xd, yl);
+      else if (it === 'religar') ui.texto(ctx, o.saidas[p.sons.mixer ? p.sons.mixer.saida : 'direta'], xd - 110, yl + 2, 40);
       else if (it === 'apagar') ui.icone(ctx, 'proximo', xd - 30, yl, 22);
       else {
         const v = p.opcaoHistoria(it);
@@ -491,7 +492,7 @@ export class Telas extends TelaMapa {
       });
       ui.colar(ctx, j, cx - 125, iy - 84);
     }
-    const s = som ? (ok ? t.somOk : a.som === 'recusado' ? t.somDeNovo : t.som) : t[tipo], ls = ui.quebrar(s, 36, w - 50);
+    const s = som ? (ok ? t.somOkXbox : a.som === 'recusado' ? t.somDeNovo : t.som) : t[tipo], ls = ui.quebrar(s, 36, w - 50);
     for (let k = 0; k < ls.length; k++) ui.texto(ctx, ls[k], cx, y + 254 + (k - (ls.length - 1) / 2) * 42, 36, { cor: this.e.paleta.contorno, contorno: null });
     // número
     const num = ui.peca('num' + i, 70, 70, 6, (g) => {

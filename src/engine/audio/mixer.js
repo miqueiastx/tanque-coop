@@ -3,6 +3,10 @@
 //   efeitos ──────────────┐
 //   música ─> abafador ───┼─> compressor/limitador ─> master ─> alto-falantes
 //   vozes (falas) ────────┘
+// Saída: 'direta' (o normal), 'folgada' (contexto com buffer maior) ou 'elemento' (o som sai
+// por um <audio>, outro caminho dentro do navegador). refazer() joga fora o AudioContext e
+// cria outro: conserta o caso do contexto "running" que não sai no alto-falante.
+// Um medidor de pico fica ligado na saída: diz se o jogo está mesmo mandando som.
 // O "abafador" baixa a música enquanto alguém fala (ducking) e volta depois.
 // Também controla o limite de vozes simultâneas (cada oscilador ou ruído
 // tocando conta como 1 voz) e a "liberação" do som pelo navegador.
@@ -18,6 +22,8 @@ export function audioSuportado() {
 // opcoes.offline + opcoes.relogio: medição offline (relógio virtual, sem esperar liberação).
 export function criarMixer(cfg, opcoes = {}) {
   let ctx = null;
+  let medidor = null, amostras = null, elemento = null, saida = opcoes.saida || 'direta', refeitos = 0, semGesto = false, refeitoNoGesto = false;
+  let relogioT = 0, relogioEm = 0, socorros = 0;
   let master, efeitos, musica, canalFalas, abafador, compressor, ruido = null;
   const vozes = [];             // { fim, prioridade, canal, parar }
   let picoVozes = 0;
@@ -48,7 +54,19 @@ export function criarMixer(cfg, opcoes = {}) {
     abafador.connect(compressor);
     canalFalas.connect(compressor);
     compressor.connect(master);
-    master.connect(ctx.destination);
+    if (saida === 'elemento' && ctx.createMediaStreamDestination) {
+      const fluxo = ctx.createMediaStreamDestination();
+      master.connect(fluxo);
+      elemento = new Audio();
+      elemento.srcObject = fluxo.stream;
+      const p = elemento.play();
+      if (p && p.catch) p.catch(() => {});   // recusado: tocarElemento() tenta no próximo gesto
+    } else master.connect(ctx.destination);
+    if (!opcoes.contexto && ctx.createAnalyser) {
+      medidor = ctx.createAnalyser(); medidor.fftSize = 2048;
+      master.connect(medidor);
+      amostras = new Float32Array(medidor.fftSize);
+    }
     // Ruído branco compartilhado (2 s em laço), usado por todos os sons de ruído.
     const n = Math.floor(ctx.sampleRate * 2);
     ruido = ctx.createBuffer(1, n, ctx.sampleRate);
@@ -57,6 +75,7 @@ export function criarMixer(cfg, opcoes = {}) {
     for (let i = 0; i < n; i++) { s = (s * 1103515245 + 12345) & 0x7fffffff; d[i] = (s / 0x3fffffff) - 1; }
     if (ctx.addEventListener) ctx.addEventListener('statechange', avisarEstado);
     else ctx.onstatechange = avisarEstado;
+    relogioT = 0; relogioEm = 0;
   }
 
   function avisarEstado() {
@@ -69,7 +88,8 @@ export function criarMixer(cfg, opcoes = {}) {
     else {
       if (!audioSuportado()) return null;
       const C = window.AudioContext || window.webkitAudioContext;
-      try { ctx = new C({ latencyHint: cfg.latencia }); } catch (e) { ctx = new C(); }
+      try { ctx = new C({ latencyHint: saida === 'folgada' ? 'playback' : cfg.latencia }); } catch (e) { ctx = new C(); }
+      semGesto = !houveGesto();
     }
     montarGrafo();
     if (ctx.state === 'running' && !origem) origem = de || 'automatico';
@@ -77,11 +97,52 @@ export function criarMixer(cfg, opcoes = {}) {
   }
   if (opcoes.contexto) garantir();
 
+  // O navegador já viu um gesto de verdade nesta página? (sem a API: supõe que sim)
+  function houveGesto() { const a = navigator.userActivation; return !a || a.hasBeenActive; }
+
+  // Contexto novo no lugar do atual (chame dentro de um gesto). Quem usa o mixer recria os
+  // seus nós em aoRefazer.
+  const aoRefazerLista = [];
+  function refazer(de, novaSaida) {
+    if (opcoes.contexto) return;
+    if (novaSaida) saida = novaSaida;
+    if (elemento) { elemento.pause(); elemento.srcObject = null; elemento = null; }
+    const velho = ctx;
+    for (const f of aoRefazerLista) f();
+    ctx = null; medidor = null; origem = '';
+    vozes.length = 0; canais.clear(); simples.length = 0;
+    if (velho) { velho.onstatechange = null; if (velho.removeEventListener) velho.removeEventListener('statechange', avisarEstado); try { const p = velho.close(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* já fechado */ } }
+    refeitos++;
+    if (!garantir(de)) return;
+    if (ctx.state === 'running') avisarEstado(); else liberar(de);
+  }
+
+  // De tempos em tempos: contexto "running" com o relógio parado perdeu o alto-falante
+  // (console voltou do descanso, saída de som trocada). Refaz, no máximo 3 vezes.
+  function conferirRelogio(agoraMs) {
+    if (!ctx || opcoes.contexto || ctx.state !== 'running' || document.hidden) { relogioEm = 0; return; }
+    if (!relogioEm || ctx.currentTime !== relogioT) { relogioT = ctx.currentTime; relogioEm = agoraMs; return; }
+    if (agoraMs - relogioEm > cfg.relogioParado * 1000 && socorros < 3) { socorros++; refazer('relogio'); }
+  }
+
+  // Maior amostra (0 a 1) que saiu nos últimos ~40 ms. null = sem medidor.
+  function pico() {
+    if (!medidor) return null;
+    medidor.getFloatTimeDomainData(amostras);
+    let m = 0;
+    for (let i = 0; i < amostras.length; i++) { const a = Math.abs(amostras[i]); if (a > m || a !== a) m = a; }
+    return m;
+  }
+
   // Tenta tirar o contexto de "suspenso". Só funciona dentro de um gesto do
   // usuário que o navegador aceite; por isso chamamos em clique, tecla E botão
   // de controle, e anotamos qual deles funcionou.
   function liberar(de) {
+    const primeiro = !ctx;
     if (!garantir(de)) return;
+    // Contexto que nasceu antes de qualquer gesto: no primeiro clique ou tecla, nasce de novo.
+    if (!primeiro && semGesto && !refeitoNoGesto && (de === 'clique' || de === 'tecla') && houveGesto()) { refeitoNoGesto = true; refazer(de); return; }
+    if (elemento && elemento.paused) { const p = elemento.play(); if (p && p.catch) p.catch(() => {}); }
     if (ctx.state === 'running') return;
     if (tentativas[de] !== undefined) tentativas[de]++;
     try {
@@ -217,6 +278,12 @@ export function criarMixer(cfg, opcoes = {}) {
     canal,
     canalSimples,
     get canaisCriados() { return canaisCriados; },
+    refazer, conferirRelogio, pico,
+    aoRefazer(f) { aoRefazerLista.push(f); },
+    get saida() { return saida; },
+    get refeitos() { return refeitos; },
+    // Ganhos reais neste instante (o que o navegador está aplicando, não o pedido).
+    get ganhos() { return ctx ? { master: master.gain.value, musica: musica.gain.value, efeitos: efeitos.gain.value, vozes: canalFalas.gain.value } : null; },
     aoLiberar(f) { ouvintes.push(f); if (ativo()) f(); },
     get ctx() { return ctx; },
     get estado() { return ctx ? ctx.state : (audioSuportado() ? 'nao-criado' : 'sem-suporte'); },
