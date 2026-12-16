@@ -1,0 +1,446 @@
+# Proposta: equipamentos na garagem (v0.11.0)
+
+**Só proposta: nada disto está no jogo.** Os nomes, números e preços novos são ponto de partida e ainda
+não foram testados. Os números "de hoje" vêm das fichas em `data/`. As decisões que faltam estão no fim.
+
+Já decidido pelo usuário:
+
+- LB e RB do tanque viram 2 encaixes de equipamento **ativo**, que servem em qualquer tanque. O Y não muda.
+- Mais 2 encaixes de **módulo passivo**; o segundo é liberado por compra.
+- O drone segue o mesmo modelo.
+- Ninguém perde nada do que já tem.
+- Equipamentos têm níveis pagos em diamantes e contam no Poder.
+
+---
+
+## 1. O que existe hoje
+
+### Botões
+
+| Quem | Botões usados na partida | Livres |
+|---|---|---|
+| Tanque (J1) | RT atira, **LB** e **RB** habilidades, **Y** especial (capotado: desvira) | LT |
+| Drone (J2) | RT atira, **A** escudo, **B** conserto, **X** turbo | LB, RB, Y, LT |
+| Solo (1 controle) | J1 usa tudo do tanque e também A, B e X do drone | LT |
+
+No solo, o drone segue, mira e atira sozinho, mas só usa habilidade quando o J1 aperta A, B ou X.
+
+### Habilidades dos tanques
+
+| Tanque | Preço | Vida | Poder | LB | RB | Y (não muda) |
+|---|---|---|---|---|---|---|
+| **Tatu** | 0 | 300 | 100 | Míssil: 3 teleguiados de 35, recarga 7 s | Nitro: 0,9 s, até 17 m/s, recarga 8 s | Helicóptero: 10 mísseis de 70 |
+| **Jabuti** | 1500 | 600 | 104 | Mina: dano 95, até 3 no chão, recarga 4 s | Investida: dano 60, 0,55 s, recarga 7 s | Bombardeiro: 10 bombas de 70 |
+| **Lebre** | 2500 | 280 | 102 | Foguetes: leque de 6, dano 28 cada, recarga 6 s | Nitro: 0,9 s, até 20 m/s, recarga 7 s | Caças: 30 tiros de 22 |
+
+### Habilidades do drone Beija-flor
+
+Energia 100, recupera 10 por segundo.
+
+| Botão | Habilidade | Energia | Recarga | Efeito |
+|---|---|---|---|---|
+| A | Escudo | 40 | 8 s | 4 s recebendo só 25% do dano |
+| B | Conserto | 35 | 10 s | 30 de vida por segundo, por 2 s |
+| X | Turbo | 30 | 10 s | 5 s de rajada no tanque e mísseis no drone; especial enche 1,5x |
+
+### Melhorias que já existem
+
+5 níveis cada, a 150 / 300 / 500 / 800 / 1200 diamantes (2950 por melhoria completa).
+
+| Onde | Melhoria | No nível 5 |
+|---|---|---|
+| Cada tanque | Blindagem | +50% de vida |
+| | Munição | +45% de dano |
+| | Motor | +22% de velocidade |
+| | Oficina | −30% de recarga (LB, RB e Y) |
+| Drone | Bateria | +50% de energia |
+| | Gerador | +60% de energia por segundo |
+| | Escudo | −50% do dano que passa |
+| | Conserto | +70% de vida consertada |
+| | Mira | +45% de dano do drone |
+
+### Economia e Poder
+
+| Fase | Prêmio (1ª vez / repetida) | Diamantes de inimigos* | Poder recomendado |
+|---|---|---|---|
+| 1 Campos Ondulados | 150 / 45 | ~170 | 95 |
+| 2 Cânion Dourado | 250 / 75 | ~305 | 105 |
+| 3 Picos Gelados | 300 / 90 | ~335 na vitória, ~165 na derrota sem melhorias | 135 |
+
+\* Média medida com bots na v0.7.0. Os prêmios não mudaram desde então, mas vale medir de novo antes de fechar preços.
+
+Poder vai de **100** (Tatu sem melhorias) a **192** (Tatu e drone no máximo).
+
+---
+
+## 2. Como vai funcionar
+
+### Encaixes
+
+| | Ativos | Módulos passivos | Especial |
+|---|---|---|---|
+| Tanque | **LB** e **RB** | 2 (o 2º é comprado) | Y, próprio do tanque |
+| Drone | **A**, **B** e **X** | 2 (o 2º é comprado) | não tem |
+
+O drone fica com **3 ativos**, porque já usa 3 botões hoje; com 2, o jogador perderia uma habilidade.
+No solo nada muda: A, B e X continuam no controle do J1, com o que estiver equipado no drone.
+
+### Regras
+
+1. **Comprou uma vez, serve em todos os tanques**, com o nível junto. Cada tanque lembra o que tem em cada encaixe.
+2. **Não dá para repetir** o mesmo equipamento em dois encaixes. Equipar um que já está em uso troca os dois de lugar.
+3. **LB, RB, A, B e X nunca ficam vazios.** Encaixe de módulo pode ficar.
+4. **Equipar e trocar é grátis**, sempre na garagem.
+5. **Tanque novo traz os equipamentos dele.** Quem compra o Jabuti ganha a Mina e a Investida para todos os tanques.
+   Quem já comprou a Mina avulsa paga o Jabuti com esse valor **descontado**.
+6. **O Nitro é um só.** Na Lebre ele continua com os números dela (mais forte), por um ajuste na ficha do tanque.
+
+### Melhorias e módulos: os dois ficam
+
+Blindagem, munição, motor e recarga já existem como melhorias. Transformá-las em módulos faria quem tem as 4
+perder 2, porque só há 2 encaixes. Por isso:
+
+- **Melhoria** é o corpo do tanque: fica como está, com níveis, preços e Poder iguais.
+- **Módulo** é uma peça extra que se escolhe, com efeito menor.
+- **Os dois somam, não multiplicam.** Blindagem +50% com Casca Grossa +15% dá +65% de vida, e não +72%.
+
+### Níveis e preços dos níveis
+
+Todo equipamento tem 5 bolinhas, como as melhorias de hoje. A compra já entrega o equipamento funcionando
+("base"); as bolinhas deixam melhor.
+
+| Bolinha | 1 | 2 | 3 | 4 | 5 | Total |
+|---|---|---|---|---|---|---|
+| Preço | 100 | 200 | 300 | 450 | 650 | **1700** |
+
+Exceção: Escudo e Conserto do drone já têm níveis. Eles guardam níveis, efeitos e preços atuais.
+
+---
+
+## 3. Catálogo
+
+As colunas de nível mostram a base e as bolinhas 1 a 5. Nos ativos, a bolinha 5 é sempre a mais caprichada.
+
+### 3.1 Ativos do tanque (LB e RB)
+
+**Os de hoje.** A base é igual ao que o jogo já tem.
+
+| Equipamento | Preço | O que melhora | Base → 1 → 2 → 3 → 4 → 5 |
+|---|---|---|---|
+| **Míssil** | vem com o Tatu | dano total da salva | 105 → 111 → 117 → 123 → 129 → **152** (4 mísseis) |
+| **Nitro** | vem com o Tatu | duração (s) | 0,9 → 0,95 → 1,0 → 1,05 → 1,1 → **1,2** |
+| **Mina** | 600, ou vem com o Jabuti | dano | 95 → 100 → 106 → 112 → 118 → **125** (4 no chão) |
+| **Investida** | 700, ou vem com o Jabuti | dano | 60 → 66 → 72 → 78 → 84 → **95** (mais longa) |
+| **Foguetes** | 800, ou vem com a Lebre | dano total do leque | 168 → 174 → 186 → 198 → 204 → **240** (8 foguetes) |
+
+**Novos:**
+
+| Equipamento | Preço | Recarga | O que faz | Base → 1 → 2 → 3 → 4 → 5 |
+|---|---|---|---|---|
+| **Chicletão** | 500 | 9 s | Bola de chiclete que gruda: inimigos em volta ficam lentos. No chefe, só 1/4 do efeito. | lentidão 40 → 42 → 44 → 46 → 48 → **55%**; tempo 3 → 3,2 → 3,4 → 3,6 → 3,8 → **4,5 s** |
+| **Mola Maluca** | 700 | 7 s | O tanque pula uns 2,5 m e cai esmagando. Serve para desviar e passar buraco. | dano da queda 30 → 36 → 42 → 48 → 54 → **70** |
+| **Guarda-chuva de Aço** | 900 | 12 s | Abre um guarda-chuva de lata que segura parte do dano. | segura 40 → 43 → 46 → 49 → 52 → **55%**; tempo 2,5 → 2,7 → 2,9 → 3,1 → 3,3 → **3,5 s** |
+| **Espantalho Valente** | 1000 | 14 s | Planta um espantalho que faz careta, e os inimigos comuns atiram nele. Chefes e torres não caem no truque. | vida 80 → 95 → 110 → 125 → 140 → **180**; tempo 5 → 5,3 → 5,6 → 5,9 → 6,2 → **7 s** |
+
+O Guarda-chuva e o Escudo do drone **não se multiplicam**: vale só o mais forte dos dois. Sem isso, o tanque
+ficaria quase invencível.
+
+**Como aparecem no tanque:**
+
+| Equipamento | No veículo | Ao usar |
+|---|---|---|
+| Míssil | caixinha com 3 pontas na lateral da torre | rastro de fumaça, como hoje |
+| Nitro | dois escapamentos na traseira | chama e linhas de velocidade, como hoje |
+| Mina | mina pendurada atrás | cai com a luz vermelha piscando, como hoje |
+| Investida | para-choque reforçado na frente | linhas de impacto, como hoje |
+| Foguetes | tubinhos em leque na torre | leque de foguetes, como hoje |
+| Chicletão | pote de vidro com bolas rosa | poça rosa e fios grudando nas rodas |
+| Mola Maluca | mola aparecendo embaixo do casco | a mola estica e levanta poeira na queda |
+| Guarda-chuva de Aço | guarda-chuva fechado ao lado da antena | abre em cima do tanque e solta faíscas |
+| Espantalho Valente | chapéu de palha na traseira | boneco de palha que balança e mostra a língua |
+
+### 3.2 Módulos do tanque
+
+| Módulo | Preço | Efeito | Base → 1 → 2 → 3 → 4 → 5 | No veículo |
+|---|---|---|---|---|
+| **Pé no Chão** | **grátis** | esteira que ajuda a não capotar: segura o giro do casco | 15 → 20 → 25 → 30 → 37 → **45%** | esteira com garras amarelas |
+| **Motor Arretado** | 400 | mais velocidade | +3 → 4 → 5 → 6 → 7 → **9%** | motor cromado tremendo atrás |
+| **Ímã Guloso** | 400 | mais diamantes dos inimigos, torres e chefes | +10 → 13 → 16 → 19 → 22 → **25%** | ímã vermelho na frente |
+| **Buzina do Reforço** | 400 | o especial (Y) enche mais rápido | 5 → 7 → 9 → 11 → 13 → **16%** | corneta dourada na torre |
+| **Casca Grossa** | 500 | mais vida | +4 → 6 → 8 → 10 → 12 → **15%** | placas parafusadas na lateral |
+| **Kit Remendo** | 500 | conserta vida ao fim de cada onda | 1,5 → 2 → 2,5 → 3 → 3,5 → **4%** | caixa de ferramentas e um remendo em X |
+| **Pólvora Apimentada** | 600 | mais dano | +4 → 5 → 7 → 9 → 11 → **13%** | pimenta pintada no cano |
+| **Dedo Ligeiro** | 600 | LB e RB recarregam mais rápido | 3 → 5 → 7 → 9 → 11 → **13%** | engrenagem girando na torre |
+
+O **Pé no Chão** vem de presente para todos. Ele ensina a usar o encaixe e ataca um problema já anotado no
+BACKLOG: o tanque capota ao arrancar com tudo em rampa íngreme. O Y continua desvirando como hoje.
+
+O **Ímã Guloso** não mexe no prêmio da fase. Como não ajuda a vencer, vale 0 de Poder.
+
+### 3.3 Ativos do drone (A, B e X)
+
+| Equipamento | Preço | Energia | Recarga | Efeito | Base → 1 → 2 → 3 → 4 → 5 |
+|---|---|---|---|---|---|
+| **Escudo** | já vem | 40 | 8 s | como hoje | melhoria "Escudo" de hoje |
+| **Conserto** | já vem | 35 | 10 s | como hoje | melhoria "Conserto" de hoje |
+| **Turbo** | já vem | 30 | 10 s | como hoje; agora ganha níveis | tempo 5 → 5,3 → 5,6 → 5,9 → 6,2 → **7 s** |
+| **Chuva de Estalinhos** | 600 | 35 | 9 s | estalinhos juninos caem nos inimigos perto | dano 72 → 76 → 80 → 84 → 88 → **120** (6 estalinhos) |
+| **Bexiga de Tinta** | 700 | 30 | 10 s | pinta um inimigo por 5 s, e ele leva mais dano de todos (chefe: metade) | +15 → 17 → 19 → 21 → 23 → **28%** |
+
+No drone: os estalinhos aparecem numa cestinha de festa junina com bandeirinhas; a bexiga, pendurada embaixo,
+cheia de tinta. O inimigo pintado fica com uma mancha colorida.
+
+### 3.4 Módulos do drone
+
+| Módulo | Preço | Efeito | Base → 1 → 2 → 3 → 4 → 5 | No drone |
+|---|---|---|---|---|
+| **Pilha Reserva** | 400 | habilidades gastam menos energia | 3 → 5 → 7 → 9 → 11 → **13%** | pilha amarela nas costas |
+| **Bico Afiado** | 500 | mais dano do drone | +4 → 5 → 7 → 9 → 11 → **13%** | ponta dourada no canhãozinho |
+| **Abraço Comprido** | 500 | efeitos no tanque duram mais | +4 → 6 → 8 → 10 → 12 → **15%** | laço azul nos esquis |
+| **Reloginho Apressado** | 500 | A, B e X recarregam mais rápido | 3 → 5 → 7 → 9 → 11 → **13%** | despertador na traseira |
+| **Anjinho da Guarda** | 600 | 1 vez por partida: com a vida abaixo de 20%, o escudo liga sozinho | 1,5 → 1,7 → 1,9 → 2,1 → 2,4 → **3 s** | auréola que apaga depois de usada |
+
+### 3.5 Coruja e Abelha, no futuro
+
+A ficha de cada drone diz com quais 3 ativos ele começa. O catálogo do drone é um só, e os módulos e o 2º
+encaixe valem para todos. Quando a Coruja e a Abelha chegarem, as habilidades delas entram no catálogo, como
+acontece com o Jabuti e a Lebre. O mesmo vale para o Robô Titã do lado dos tanques.
+
+---
+
+## 4. Economia
+
+### Quanto tempo para comprar
+
+Referência: **~350 diamantes por partida**, média de quem joga a fase 3 já com algumas melhorias e vence 6 de
+cada 10. Repetir a fase 2 dá ~380. As partidas com bots duram uns 3 a 4 minutos.
+
+| O que | Diamantes | Partidas |
+|---|---|---|
+| Módulo barato (Motor Arretado, Ímã, Buzina, Pilha) | 400 | ~1 |
+| Chicletão ou módulo médio | 500 | ~1 a 2 |
+| Mina, Pólvora, Dedo Ligeiro, Estalinhos, Anjinho | 600 | ~2 |
+| Investida, Mola Maluca, Bexiga | 700 | 2 |
+| Foguetes, Guarda-chuva | 800 a 900 | 2 a 3 |
+| Espantalho Valente | 1000 | ~3 |
+| **2º encaixe de módulo do drone** | **1000** | ~3 |
+| **2º encaixe de módulo do tanque** (vale para todos) | **1200** | 3 a 4 |
+| Bolinhas 1 e 2 de um equipamento | 300 | ~1 |
+| Um equipamento com as 5 bolinhas | 1700 | ~5 |
+| *Para comparar: Jabuti* | *1500* | *~4* |
+| *Para comparar: uma melhoria completa* | *2950* | *~8* |
+
+- **Começo:** vencer as fases 1 e 2 pela primeira vez dá uns 875 diamantes, o bastante para um brinquedo novo
+  já na 2ª partida.
+- **Um conjunto gostoso** custa uns **3900**, ou ~11 partidas: 2º encaixe, 2 módulos, o Chicletão e 2 bolinhas em
+  4 equipamentos.
+- **Comprar tudo:** hoje custa 54 mil (~155 partidas). Os equipamentos somam mais 55 mil e dobram a vida da garagem.
+- **O Ímã se paga em ~14 partidas** na base. É bom para quem joga muito, sem virar obrigação.
+
+### Poder
+
+| Peça equipada | Na base | Com 5 bolinhas |
+|---|---|---|
+| Ativo do tanque (cada) | 0 | +7 |
+| Turbo, Estalinhos, Bexiga (cada) | 0 | +5 |
+| Escudo e Conserto do drone | 0 | +7,5 e +7 (como hoje) |
+| Casca Grossa / Kit Remendo | +1,6 / +2 | +6 |
+| Pólvora Apimentada | +1,6 | +5,2 |
+| Dedo Ligeiro | +1 | +4,5 |
+| Buzina do Reforço | +1 | +4 |
+| Motor Arretado / Pé no Chão | +1 / 0 | +3 |
+| Ímã Guloso | 0 | 0 |
+| Módulo do drone (cada) | +1 | +4 |
+
+Só conta o que está **equipado**. Quem abrir o jogo depois da atualização vê **o mesmo Poder de antes**.
+
+### A fase 3 continua difícil?
+
+Pelas contas, sim. Falta confirmar com bots.
+
+- **Sem melhorias, nada muda.** Os equipamentos iniciais são iguais aos de hoje, e a fase 3 também não muda.
+- **Não há atalho barato.** Calculei o caminho mais econômico até cada Poder, com o Tatu:
+
+| Poder | Hoje | Com equipamentos | Economia |
+|---|---|---|---|
+| **135** (recomendado da fase 3) | 3250 | 3050 | 6% |
+| 150 | 6250 | 5550 | 11% |
+| 170 | 12550 | 10250 | 18% |
+
+### Fica fácil demais com tudo?
+
+O teto sobe de **192 para uns 230** de Poder, menos do que parece, porque módulos e melhorias somam:
+
+| No máximo | Hoje | Com equipamentos | Diferença real |
+|---|---|---|---|
+| Vida | +50% | +65% | 10% mais vida |
+| Dano | +45% | +58% | 9% mais dano |
+| Velocidade | +22% | +31% | 7% mais rápido |
+
+Além disso, só cabem 2 módulos, então ninguém leva tudo. Com tudo no máximo a fase 3 já é tranquila hoje e
+continuará sendo. O desafio para quem chegar lá deve vir das fases novas, com Poder recomendado a partir de 160.
+
+**O que testar com bots antes de publicar:**
+
+1. Sem melhorias, os 3 tanques devem continuar perdendo quase sempre na fase 3.
+2. Com Poder perto de 135, devem vencer mais ou menos como hoje.
+3. Com tudo no máximo, o Mamute não deve cair em menos de 1 minuto.
+4. Nenhum ativo novo deve ser claramente melhor que os outros em todos os tanques.
+
+Se algum falhar, ajustam-se os equipamentos, não a fase.
+
+---
+
+## 5. Tela da garagem
+
+Mesmo visual da v0.9.0: painel creme, contorno marrom, botões grossos, foco amarelo pulsando e dicas no rodapé.
+Só usa direcional, A e B.
+
+### Caminho
+
+```
+Garagem (◀ ▶ troca o veículo)
+   └─ EQUIPAR ──► escolhe o encaixe ──► escolhe a peça ──► A compra ou equipa
+                                                       └─► já equipada: A melhora
+   B sempre volta um passo
+```
+
+### Passo 1: a página do veículo ganha um botão
+
+```
+┌──────────┐              ● ○ ○ ○                  💎 3200
+│ GARAGEM  │
+├────────────────┐                        ┌──────────────┐
+│ Jabuti         │                        │  ✔ USAR      │
+│ ⚡ Poder 104   │                        ├──────────────┤
+│ ♥ ███████░░    │      ◀  [JABUTI]  ▶    │  🧩 EQUIPAR  │ ◄ novo
+│ ✹ ██████░░░    │                        ├──────────────┤
+│ » ███░░░░░░    │                        │  ⬆ MELHORAR  │
+│ LB Mina        │                        └──────────────┘
+│ RB Investida   │
+│ Y  Bombardeiro │
+└────────────────┘       ✚ Trocar   Ⓐ Escolher   Ⓑ Voltar
+```
+
+Na página do drone, que hoje abre direto na lista de melhorias, aparecem os botões EQUIPAR e MELHORAR.
+
+### Passo 2: os encaixes em volta do veículo
+
+```
+   EQUIPAR                                         💎 3200
+
+        ┌────────┐                          ┌────────┐
+        │   LB   │                          │   RB   │
+        │  ☀     │                          │  ➠     │
+        │ Mina   │        [JABUTI]          │Investida│
+        │ ●●○○○  │                          │ ○○○○○  │
+        └────────┘                          └────────┘
+        ╔════════╗                          ┌────────┐
+        ║ MÓDULO ║ ◄ foco amarelo           │  🔒    │
+        ║  Pé no ║                          │ 2º     │
+        ║  Chão  ║                          │💎 1200 │
+        ╚════════╝                          └────────┘
+                     Y  Bombardeiro (só mostra)
+
+          ✚ Escolher encaixe   Ⓐ Abrir   Ⓑ Voltar
+```
+
+No drone são 5 encaixes: A, B e X em cima, os 2 módulos embaixo.
+
+### Passo 3: a prateleira de peças
+
+```
+   MÓDULO 1 DO JABUTI                              💎 3200
+
+  ┌───────┐ ┌───────┐ ╔═══════╗ ┌───────┐
+  │ Pé no │ │ Motor │ ║  Ímã  ║ │Buzina │     ┌─────────────────┐
+  │ Chão  │ │Arretado│║Guloso ║ │Reforço│     │ ÍMÃ GULOSO      │
+  │✔ em uso│ │💎 400 │ ║💎 400 ║ │💎 400 │     │  (desenho)      │
+  └───────┘ └───────┘ ╚═══════╝ └───────┘     │ +10% diamantes  │
+  ┌───────┐ ┌───────┐ ┌───────┐ ┌───────┐     │ ○○○○○           │
+  │ Casca │ │  Kit  │ │Pólvora│ │ Dedo  │     │ ⚡ 104 → 104    │
+  │Grossa │ │Remendo│ │Apiment│ │Ligeiro│     │ ┌─────────────┐ │
+  │💎 500 │ │💎 500 │ │💎 600 │ │💎 600 │     │ │💎 COMPRAR   │ │
+  └───────┘ └───────┘ └───────┘ └───────┘     │ └─────────────┘ │
+                                              └─────────────────┘
+          ✚ Escolher   Ⓐ Comprar   Ⓑ Voltar
+```
+
+- **Um botão só, que muda com a situação:** COMPRAR (azul), EQUIPAR (verde) ou MELHORAR (laranja, com o preço da
+  próxima bolinha).
+- Comprar pede confirmação, como nos tanques, e já equipa.
+- Peça equipada mostra **✔**. Peça em outro encaixe mostra o botão dele (por exemplo, RB).
+- Peça cara demais fica apagada e diz quanto falta.
+- Cada peça tem desenho grande, nome curto e **uma** linha de efeito. O Poder mostra o antes e o depois.
+- A prateleira tem no máximo 9 peças hoje. Passando de 10, ela rola para o lado.
+- Na primeira visita, a Aurora diz uma frase: "Escolha um encaixe e coloque uma peça!"
+
+As peças também aparecem no tanque durante a partida. Na garagem, o veículo é uma ilustração pronta, então as
+peças ficam nos cartões; desenhá-las em cima da ilustração exigiria marcar posições em cada imagem.
+
+---
+
+## 6. Por dentro
+
+- **Fichas novas** em `data/equipamentos/`, uma por peça: nome, ícone, preço, níveis, Poder e efeito. Cada tanque e
+  cada drone diz com quais peças começa. O motor continua sem nomes nem números.
+- **Ordem do cálculo:** monta os encaixes, soma as melhorias com os módulos e aplica. Assim a Oficina continua valendo
+  para qualquer peça no LB e no RB.
+- **Motor:** Mina, Investida, Foguetes, Míssil e Nitro já são tipos genéricos. A Mola aproveita o salto do
+  Nitro (campo `vertical`), e o Guarda-chuva, o efeito de reduzir dano do Escudo. São novos: lentidão,
+  isca, marca de tinta e estalinhos.
+- **Cuidado:** hoje o tanque controla uma só salva de mísseis ou foguetes por vez. Com Míssil no LB e Foguetes no RB, a
+  segunda cortaria a primeira, então cada encaixe precisa da sua.
+
+### Saves existentes (versão 5 → 6)
+
+1. Quem tem o Tatu ganha Míssil, Nitro e Pé no Chão; com Jabuti, Mina e Investida; com Lebre, Foguetes.
+2. LB, RB, A, B e X já vêm equipados como hoje, e o módulo 1 fica com o Pé no Chão.
+3. Diamantes, tanques, melhorias e fases ficam iguais. Os níveis de Escudo e Conserto ficam onde estão.
+4. Os equipamentos vão num bloco próprio do save, fora de `garagem`. Se o navegador abrir uma versão antiga da página
+   ainda guardada, ela limparia campos desconhecidos dentro de `garagem`, e o jogador perderia as compras.
+5. Campo estragado volta ao padrão sozinho, como já é hoje.
+
+---
+
+## 7. Riscos e alternativas
+
+| Risco | O que fazer |
+|---|---|
+| Combinação forte demais (Lebre com Foguetes e Míssil, por exemplo) | Testar todos os pares com bots e ajustar a recarga da peça |
+| Peças demais para crianças pequenas | Poucas palavras, desenhos grandes, uma ação por tela; tudo funciona sem abrir a tela nova |
+| Solo com 6 botões de habilidade | Já é assim hoje; nenhum botão novo |
+| Mola capotar o tanque | Segurar o giro no ar, como já faz a Investida |
+| Espantalho confundir os inimigos | É o mais trabalhoso; pode ficar para depois |
+| Mais desenho pesa no Xbox (que já caiu a 12 FPS) | Peças pré-desenhadas uma vez; no perfil Leve, sem partes animadas |
+| Jabuti e Lebre perderem a graça com peças avulsas | Vida, canhão, velocidade e Y continuam só deles; o desconto mantém a compra justa |
+
+**Alternativas que deixei de lado:**
+
+- **Transformar as 4 melhorias em módulos:** tela mais simples, mas quem já comprou perderia parte do que tem.
+- **Comprar cada peça de novo em cada tanque:** rende mais partidas, mas frustra e trava a experimentação.
+- **Drone com só 2 ativos:** igual ao tanque, mas tira uma habilidade de quem já joga.
+- **Aumentar a dificuldade da fase 3:** puniria quem não usa equipamentos.
+
+**Sugestão: dividir em duas entregas.**
+
+1. **v0.11.0:** encaixes, tela nova, save, peças atuais com níveis e todos os módulos.
+2. **v0.11.1:** ativos novos (Chicletão, Mola, Guarda-chuva, Estalinhos, Bexiga) e, se couber, o Espantalho.
+
+Assim a parte delicada, o save e a tela, é testada no Xbox antes de chegarem as novidades.
+
+---
+
+## 8. Decisões do usuário
+
+| # | Pergunta | Recomendo |
+|---|---|---|
+| 1 | Manter as 4 melhorias de hoje e somar os módulos? | Sim |
+| 2 | Uma compra vale para todos os tanques? | Sim |
+| 3 | Vender Mina, Investida e Foguetes avulsos, com desconto no tanque? | Sim |
+| 4 | Drone com 3 ativos (A, B, X)? | Sim |
+| 5 | Pé no Chão de presente para todos? | Sim |
+| 6 | 2º encaixe por 1200 (tanque) e 1000 (drone), uma vez só? | Sim |
+| 7 | Dividir em v0.11.0 e v0.11.1? | Sim |
+| 8 | O Espantalho entra já ou fica para depois? | Depois |
+| 9 | Algum nome para trocar? | Vale mostrar a lista às crianças |
