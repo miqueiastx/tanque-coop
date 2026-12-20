@@ -400,6 +400,12 @@ export class Partida {
     this.drone = new Suporte(this.fichaDrone, this.f.armas[this.fichaDrone.arma]);
     this.drone.armaTurbo = this.fichaDrone.armaTurbo ? this.f.armas[this.fichaDrone.armaTurbo] : null;
     this.habTanque = new Habilidades(ft.habilidades);
+    // sinais dos módulos (Dedo Ligeiro, Reloginho): LB/RB ou A/B/X acabaram de recarregar
+    this.habTanque.aoPronta = this.sinais.pronta ? () => this.sinalizar('pronta', this.tanque.x, this.tanque.y + 0.4) : null;
+    this.drone.aoPronta = this.sinais.prontaDrone ? () => this.sinalizar('prontaDrone', this.drone.x, this.drone.y) : null;
+    this.vidaAntes = ft.vida;   // para o sinal de dano (Casca Grossa)
+    this.restoIma = 0;          // fração de diamante do Ímã que ainda não virou diamante
+    this.numeros = [];          // números que sobem no mundo (vida do Kit Remendo)
     this.apoios = [];
     this.minas.limpar();
     this.torres = [];
@@ -502,6 +508,12 @@ export class Partida {
       fl.t += dt;
       if (fl.t < dv.subir) fl.y += dt * 1.6;
       if (fl.t > dv.subir + dv.voar) { this.flutuantes.splice(i, 1); this.hud.chegouDiamante(); }
+    }
+    // números do Kit Remendo: sobem e somem
+    if (this.numeros) for (let i = this.numeros.length - 1; i >= 0; i--) {
+      const n = this.numeros[i];
+      n.t += dt; n.y += dt * 1.4;
+      if (n.t > 1.6) this.numeros.splice(i, 1);
     }
     this.atualizarSom();
   }
@@ -708,6 +720,9 @@ export class Partida {
       this.habTanque.atualizarInvestida(t, dt, this.acoesHab);
       this.continuarRajada(t, dt);
       t.atualizar(dt, this.fichaDrone.iaAutomatica.janelaDano);
+      if (this.sinais.dano && t.vida < this.vidaAntes - 0.5) this.sinalizar('dano', t.x, t.y + 0.3);
+      this.vidaAntes = t.vida;
+      if (this.sinais.subida) this.sinalSubida(t);
       // Desvirar: segurar o botão enche a barra; soltar esvazia aos poucos.
       if (t.precisaDesvirar) {
         const k = dt / t.ficha.desvirar.tempoSegurar;
@@ -932,6 +947,8 @@ export class Partida {
           arte.pontoNoMundo(v, arte.escape, tmp);
           pt.emitir(tmp.x, tmp.y, -v.direcao * 0.4 + v.vx * 0.5, 0.9, fe.vida, fe.tamanho * (0.8 + Math.random() * 0.4), fe.cor, 0.6, FUMACA);
         }
+        // Motor Arretado: fumaça clara a mais do escapamento quando anda rápido
+        if (v === this.tanque && this.sinais.andar && Math.abs(v.vx) > 2.5) { arte.pontoNoMundo(v, arte.escape, tmp); this.sinalizar('andar', tmp.x, tmp.y); }
       }
       if (v.vida < v.vidaMax * fv.abaixoDe) {
         an.fumacaPreta -= dt;
@@ -963,6 +980,7 @@ export class Partida {
     this.sons.tocar(som(a, 'tiro'), v.x);
     if (a.recuo) v.aplicarImpulso(-Math.cos(ang) * a.recuo, -Math.sin(ang) * a.recuo);
     this.efeitoDisparo(tmp.x, tmp.y, ang, a);
+    if (v === this.tanque && this.sinais.tiro) this.sinalizar('tiro', tmp.x, tmp.y, ang);
     v.marcarTiro();
     if (v === this.tanque) this.entrada.vibrar(0, a.disparo.vibracao, 120);
   }
@@ -981,6 +999,7 @@ export class Partida {
     d.registrarTiro(a);
     this.sons.tocar(som(a, 'tiro'), d.x);
     this.efeitoDisparo(tmp.x, tmp.y, ang, a);
+    if (this.sinais.tiroDrone) this.sinalizar('tiroDrone', tmp.x, tmp.y, ang);
     if (a.disparo.vibracao) this.entrada.vibrar(1, a.disparo.vibracao, 60);
   }
 
@@ -1092,7 +1111,53 @@ export class Partida {
     const cor = def.visual ? def.visual.cor : '#ffffff';
     this.particulas.anel(this.tanque.x, this.tanque.y, this.tanque.hw + 1.5, cor);
     this.particulas.anel(this.drone.x, this.drone.y, 1.5, cor);
+    if (this.sinais.usarDrone) this.sinalizar('usarDrone', this.drone.x, this.drone.y);
     this.entrada.vibrar(1, 0.3, 100);
+  }
+
+  // ------------------------------------------------------------- módulos (v0.11.0)
+  // Sinal de um módulo agindo (data/equipamentos/*-modulos.js, bloco "sinal"): faíscas,
+  // fumacinha e anéis do sistema de partículas (pré-desenhados). Sem módulo equipado com
+  // esse "quando", a lista não existe e ninguém chama isto.
+  sinalizar(quando, x, y, ang) {
+    const l = this.sinais[quando];
+    if (!l) return;
+    const pt = this.particulas;
+    for (let i = 0; i < l.length; i++) {
+      const s = l[i], d = s.def;
+      if (d.intervalo && this.tempo - s.t < d.intervalo) continue;
+      s.t = this.tempo;
+      const c = ang === undefined ? null : Math.cos(ang), sn = ang === undefined ? null : Math.sin(ang);
+      for (let k = 0; k < (d.faiscas || 0); k++) {
+        const a = c === null ? Math.random() * Math.PI * 2 : ang + (Math.random() - 0.5) * 1.2, v = 4 + Math.random() * 7;
+        pt.emitir(x, y, Math.cos(a) * v, Math.sin(a) * v + 1.5, 0.25 + Math.random() * 0.25, 0.09, k % 3 ? d.cor : '#fff3b0', -6, FAISCA);
+      }
+      for (let k = 0; k < (d.fumaca || 0); k++) {
+        pt.emitir(x + (Math.random() - 0.5) * 0.3, y, (Math.random() - 0.5) * 0.8, 0.8 + Math.random() * 0.6, 0.9, 0.22 + Math.random() * 0.12, d.cor, 0.4, FUMACA);
+      }
+      if (d.anel) pt.anel(x, y, d.anel, d.cor);
+      if (d.anelTanque && this.tanque.vivo) pt.anel(this.tanque.x, this.tanque.y + 0.4, d.anelTanque, d.cor);
+    }
+  }
+
+  // Esteira Grudenta: poeira atrás das rodas subindo rampa (casco inclinado para cima, andando).
+  sinalSubida(t) {
+    const sobe = Math.sin(t.angulo) * Math.sign(t.vx);
+    if (Math.abs(t.vx) < 1 || sobe < 0.2) return;
+    this.sinalizar('subida', t.x - Math.sign(t.vx) * t.hw * 0.8, t.y - t.hh);
+  }
+
+  // Fim de uma onda vencida (src/game/ondas.js): Kit Remendo conserta o tanque.
+  ondaVencida() {
+    const cura = this.efeitosModulos.curaFimOnda, t = this.tanque;
+    if (!cura || !t.vivo || this.estado !== 'jogando') return;
+    const antes = t.vida;
+    t.vida = Math.min(t.vidaMax, t.vida + t.vidaMax * cura);
+    const ganho = Math.round(t.vida - antes);
+    if (ganho <= 0) return;
+    this.sinalizar('fimOnda', t.x, t.y + 0.4);
+    if (this.numeros.length >= 6) this.numeros.shift();
+    this.numeros.push({ x: t.x, y: t.y + t.hh + 1.2, texto: '+' + ganho, t: 0 });
   }
 
   explodir(arma, x, y, equipe, mult, alvoDireto) {
@@ -1448,6 +1513,19 @@ export class Partida {
     if (this.flutuantes.length >= 12) this.flutuantes.shift();
     this.flutuantes.push({ x, y, texto: '+' + n, t: 0 });
     this.sons.interface('diamante');
+    // Ímã Guloso: uma fração a mais (somada até virar diamante inteiro), num diamante que pisca
+    const b = this.efeitosModulos.bonusDiamantes;
+    if (b) {
+      this.restoIma += n * b;
+      const extra = Math.floor(this.restoIma);
+      if (extra >= 1) {
+        this.restoIma -= extra;
+        this.diamantesPartida += extra;
+        if (this.flutuantes.length >= 12) this.flutuantes.shift();
+        this.flutuantes.push({ x: x + 1.2, y: y + 0.8, texto: '+' + extra, t: -0.12, extra: true });
+        this.sinalizar('diamantes', x, y);
+      }
+    }
   }
 
   // Estrelas da fase vencida: pela vida que sobrou no tanque (data/ajustes.js, progresso.estrelas).

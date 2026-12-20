@@ -99,6 +99,7 @@ export class ControleOndas {
       this.estado = 'pausa';
       this.timer = m.pausaEntreOndas;
       if (partida.sons) partida.sons.interface('ondaCompleta');
+      if (partida.ondaVencida) partida.ondaVencida();   // módulos de fim de onda (Kit Remendo)
     }
   }
 }

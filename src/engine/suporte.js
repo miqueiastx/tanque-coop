@@ -19,6 +19,7 @@ export class Suporte {
     this.recargas = {};
     for (const n of this.nomesHabilidades) this.recargas[n] = 0;
     this.usouAgora = 0; // animação ao usar habilidade
+    this.aoPronta = null; // (nome) => ... quando uma habilidade acaba de recarregar
     this.arte = new ArteDrone(ficha); // desenho (inclinação, olho, rotores)
   }
 
@@ -77,7 +78,11 @@ export class Suporte {
     this.angulo = normalizarAngulo(this.angulo);
     this.energia = Math.min(f.energia.maxima, this.energia + f.energia.regeneracao * dt);
     this.recarga -= dt;
-    for (const n of this.nomesHabilidades) if (this.recargas[n] > 0) this.recargas[n] -= dt;
+    for (const n of this.nomesHabilidades) {
+      if (!(this.recargas[n] > 0)) continue;
+      this.recargas[n] -= dt;
+      if (this.recargas[n] <= 0 && this.aoPronta) this.aoPronta(n);   // sinal de módulo (v0.11.0)
+    }
     if (this.usouAgora > 0) this.usouAgora -= dt;
     this.arte.atualizar(this, dt);
   }

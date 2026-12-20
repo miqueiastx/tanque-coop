@@ -142,7 +142,10 @@ export class Hud {
     const dv = this.cfg.diamantesVoando, cam = p.camera, alvo = this.alvoDiamantes;
     for (let i = 0; i < p.flutuantes.length; i++) {
       const fl = p.flutuantes[i];
+      if (fl.t < 0) continue;
       let x = cam.telaX(fl.x), y = cam.telaY(fl.y);
+      // diamante a mais do Ímã Guloso: pisca enquanto sobe
+      if (fl.extra && fl.t <= dv.subir) ctx.globalAlpha = 0.45 + 0.55 * (Math.sin(fl.t * 28) > 0 ? 1 : 0);
       if (fl.t > dv.subir) {
         const u = Math.min(1, (fl.t - dv.subir) / dv.voar), e = u * u * (3 - 2 * u);
         x += (alvo.x - x) * e;
@@ -209,6 +212,13 @@ export class Hud {
     // --- Topo (barras, botões, onda/chefe): camada própria, refeita só onde algo mudou ---
     this.topoEmCamada(ctx, p);
     this.diamantesVoando(ctx, p);
+    // vida consertada pelo Kit Remendo (texto verde que sobe; poucos valores, ficam prontos)
+    for (let i = 0; p.numeros && i < p.numeros.length; i++) {
+      const n = p.numeros[i];
+      ctx.globalAlpha = Math.min(1, (1.6 - n.t) * 2.5);
+      this.escrever(ctx, n.texto, cam.telaX(n.x), cam.telaY(n.y), 48, 'center', this.cores.vida);
+      ctx.globalAlpha = 1;
+    }
 
     // --- Mensagem central (ex.: "ONDA 3"); entre ondas ela desce para não
     // cobrir "Onda N completa!" (posições em ajustes.hud.mensagens) ---
