@@ -372,8 +372,8 @@ export class Partida {
     this.fichaDrone = md.ficha;
     this.efeitosModulos = { ...md.efeitos };
     for (const k in mt.efeitos) this.efeitosModulos[k] = (this.efeitosModulos[k] || 0) + mt.efeitos[k];
-    this.sinais = {};
-    for (const s of mt.sinais.concat(md.sinais)) (this.sinais[s.quando] || (this.sinais[s.quando] = [])).push({ def: s, t: 0 });
+    this.sinaisModulos = {};
+    for (const s of mt.sinais.concat(md.sinais)) (this.sinaisModulos[s.quando] || (this.sinaisModulos[s.quando] = [])).push({ def: s, t: 0 });
   }
 
   // (Re)cria o mundo físico e as entidades para uma partida nova.
@@ -401,8 +401,8 @@ export class Partida {
     this.drone.armaTurbo = this.fichaDrone.armaTurbo ? this.f.armas[this.fichaDrone.armaTurbo] : null;
     this.habTanque = new Habilidades(ft.habilidades);
     // sinais dos módulos (Dedo Ligeiro, Reloginho): LB/RB ou A/B/X acabaram de recarregar
-    this.habTanque.aoPronta = this.sinais.pronta ? () => this.sinalizar('pronta', this.tanque.x, this.tanque.y + 0.4) : null;
-    this.drone.aoPronta = this.sinais.prontaDrone ? () => this.sinalizar('prontaDrone', this.drone.x, this.drone.y) : null;
+    this.habTanque.aoPronta = this.sinaisModulos.pronta ? () => this.sinalizar('pronta', this.tanque.x, this.tanque.y + 0.4) : null;
+    this.drone.aoPronta = this.sinaisModulos.prontaDrone ? () => this.sinalizar('prontaDrone', this.drone.x, this.drone.y) : null;
     this.vidaAntes = ft.vida;   // para o sinal de dano (Casca Grossa)
     this.restoIma = 0;          // fração de diamante do Ímã que ainda não virou diamante
     this.numeros = [];          // números que sobem no mundo (vida do Kit Remendo)
@@ -720,9 +720,9 @@ export class Partida {
       this.habTanque.atualizarInvestida(t, dt, this.acoesHab);
       this.continuarRajada(t, dt);
       t.atualizar(dt, this.fichaDrone.iaAutomatica.janelaDano);
-      if (this.sinais.dano && t.vida < this.vidaAntes - 0.5) this.sinalizar('dano', t.x, t.y + 0.3);
+      if (this.sinaisModulos.dano && t.vida < this.vidaAntes - 0.5) this.sinalizar('dano', t.x, t.y + 0.3);
       this.vidaAntes = t.vida;
-      if (this.sinais.subida) this.sinalSubida(t);
+      if (this.sinaisModulos.subida) this.sinalSubida(t);
       // Desvirar: segurar o botão enche a barra; soltar esvazia aos poucos.
       if (t.precisaDesvirar) {
         const k = dt / t.ficha.desvirar.tempoSegurar;
@@ -948,7 +948,7 @@ export class Partida {
           pt.emitir(tmp.x, tmp.y, -v.direcao * 0.4 + v.vx * 0.5, 0.9, fe.vida, fe.tamanho * (0.8 + Math.random() * 0.4), fe.cor, 0.6, FUMACA);
         }
         // Motor Arretado: fumaça clara a mais do escapamento quando anda rápido
-        if (v === this.tanque && this.sinais.andar && Math.abs(v.vx) > 2.5) { arte.pontoNoMundo(v, arte.escape, tmp); this.sinalizar('andar', tmp.x, tmp.y); }
+        if (v === this.tanque && this.sinaisModulos.andar && Math.abs(v.vx) > 2.5) { arte.pontoNoMundo(v, arte.escape, tmp); this.sinalizar('andar', tmp.x, tmp.y); }
       }
       if (v.vida < v.vidaMax * fv.abaixoDe) {
         an.fumacaPreta -= dt;
@@ -980,7 +980,7 @@ export class Partida {
     this.sons.tocar(som(a, 'tiro'), v.x);
     if (a.recuo) v.aplicarImpulso(-Math.cos(ang) * a.recuo, -Math.sin(ang) * a.recuo);
     this.efeitoDisparo(tmp.x, tmp.y, ang, a);
-    if (v === this.tanque && this.sinais.tiro) this.sinalizar('tiro', tmp.x, tmp.y, ang);
+    if (v === this.tanque && this.sinaisModulos.tiro) this.sinalizar('tiro', tmp.x, tmp.y, ang);
     v.marcarTiro();
     if (v === this.tanque) this.entrada.vibrar(0, a.disparo.vibracao, 120);
   }
@@ -999,7 +999,7 @@ export class Partida {
     d.registrarTiro(a);
     this.sons.tocar(som(a, 'tiro'), d.x);
     this.efeitoDisparo(tmp.x, tmp.y, ang, a);
-    if (this.sinais.tiroDrone) this.sinalizar('tiroDrone', tmp.x, tmp.y, ang);
+    if (this.sinaisModulos.tiroDrone) this.sinalizar('tiroDrone', tmp.x, tmp.y, ang);
     if (a.disparo.vibracao) this.entrada.vibrar(1, a.disparo.vibracao, 60);
   }
 
@@ -1111,7 +1111,7 @@ export class Partida {
     const cor = def.visual ? def.visual.cor : '#ffffff';
     this.particulas.anel(this.tanque.x, this.tanque.y, this.tanque.hw + 1.5, cor);
     this.particulas.anel(this.drone.x, this.drone.y, 1.5, cor);
-    if (this.sinais.usarDrone) this.sinalizar('usarDrone', this.drone.x, this.drone.y);
+    if (this.sinaisModulos.usarDrone) this.sinalizar('usarDrone', this.drone.x, this.drone.y);
     this.entrada.vibrar(1, 0.3, 100);
   }
 
@@ -1120,7 +1120,7 @@ export class Partida {
   // fumacinha e anéis do sistema de partículas (pré-desenhados). Sem módulo equipado com
   // esse "quando", a lista não existe e ninguém chama isto.
   sinalizar(quando, x, y, ang) {
-    const l = this.sinais[quando];
+    const l = this.sinaisModulos[quando];
     if (!l) return;
     const pt = this.particulas;
     for (let i = 0; i < l.length; i++) {

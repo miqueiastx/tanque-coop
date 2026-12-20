@@ -124,7 +124,7 @@ export function* passosPreaquecer(p, equipeInimiga) {
   cores.add(p.f.visuais.fumacaVidaBaixa.cor);
   coletarCores(p.fichaTanque, cores);
   coletarCores(p.fichaDrone, cores);
-  for (const k in p.sinais || {}) for (const s of p.sinais[k]) if (s.def.cor) cores.add(s.def.cor);   // sinais dos módulos
+  for (const k in p.sinaisModulos || {}) for (const s of p.sinaisModulos[k]) if (s.def.cor) cores.add(s.def.cor);   // sinais dos módulos
   for (const id of veiculos) coletarCores(f.veiculos[id], cores);
   for (const id of chefes) coletarCores(f.chefes[id], cores);
   for (const id of torres) coletarCores(f.torres[id], cores);
