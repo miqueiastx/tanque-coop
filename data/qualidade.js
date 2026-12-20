@@ -31,11 +31,11 @@ export default {
   // troca a resolução interna; a lista guarda o FPS médio de cada combinação, para
   // fotografar. Roteiro: docs/TESTE-XBOX.md. Sair da partida desfaz tudo.
   laboratorio: {
-    direita: 1896, y: 250,    // canto de cima/direita da caixa
-    tamanho: 26, largura: 620, renovar: 0.25,
+    direita: 1896, y: 120,    // canto de cima/direita da caixa
+    tamanho: 24, largura: 620, renovar: 0.25,
     fundo: 'rgba(0,0,0,0.72)', cor: '#ffffff', corTitulo: '#8fd3ff', corDesligado: '#ff9d7a', corEscolhido: 'rgba(90,160,255,0.45)',
     atalho: { botoes: [5, 8], segundos: 2, tecla: 'F9' },
-    teclas: { cima: 'F2', baixo: 'F4', esquerda: 'F6', direita: 'F7' },
+    teclas: { cima: 'F2', baixo: 'F4', esquerda: 'F6', direita: 'F7', cancelar: 'Backspace' },
     resolucoes: [1, 1600 / 1920, 1280 / 1920, 960 / 1920],   // 1 = 1920x1080 (nativa)
     espera: 1,                // segundos ignorados depois de cada troca
     minimoHistorico: 4,       // a combinação só entra na lista se ficou ligada este tempo (s)
@@ -43,7 +43,28 @@ export default {
     letras: 66,               // corta nomes compridos na lista
     // Enquanto o laboratório está ligado, a vida não passa destes pisos (fração),
     // para a luta durar até o fim das medições.
-    vidaMinimaTanque: 0.5, vidaMinimaChefe: 0.65
+    vidaMinimaTanque: 0.5, vidaMinimaChefe: 0.65,
+    // TESTE AUTOMÁTICO (v0.11.1; src/game/teste-desempenho.js): primeira linha da lista do
+    // laboratório, ▶ começa, B cancela. Cena sempre igual (semente), etapas de "etapa" s,
+    // das quais os primeiros "aquecer" s não contam. ~20 etapas x 7,5 s + montagem = ~2,8 min (limite: 3 min).
+    teste: {
+      fase: 'fase-1', chefe: 'colosso', semente: 20261220,
+      etapa: 7.5, aquecer: 2,
+      assentar: 4,              // s antes da 1ª etapa (o chefe cai e para; o chão com crateras é repintado)
+      esperaChao: 5,            // s: até quanto a etapa espera o chão terminar de ser repintado
+      fracaoFuria: 0.95,        // vida do chefe = 95% do limite do último estágio (fúria até o fim)
+      vidaTanque: 0.2,          // vida do tanque fixa (abaixo de 30%: vinheta de vida baixa ligada)
+      crateras: 28, craterasMuitas: 60, folgaTanque: 2.5,   // marcas no trecho visível; nada a 2,5 m do tanque
+      cratera: { raio: 0.5, profundidade: 0.3 },
+      particulas: 100, intervaloExplosao: 0.35, arma: 'bomba-colosso', raioExplosao: 1.4,
+      explosoes: [7, 12, 9, 15, 5, 11],                 // metros à frente do tanque, em rodízio
+      destrocos: 10, intervaloPecas: 0.5, pecasX: 4,
+      tabela: {
+        margem: 50, titulo: 42, texto: 28, linha: 37, rodape: 24, ganhoForte: 3,
+        colunas: [60, 980, 1160, 1320, 1460, 1650],
+        fundo: '#0d1016', cor: '#ffffff', corTitulo: '#8fd3ff', corDestaque: 'rgba(90,160,255,0.28)', corBom: '#7dff8a', corRuim: '#ff9d7a'
+      }
+    }
   },
 
   // PERFIS DE QUALIDADE. Opções > "Qualidade": Automática / Alta / Leve.

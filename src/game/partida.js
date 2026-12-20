@@ -42,6 +42,8 @@ const tmp = { x: 0, y: 0 };
 const som = (obj, chave) => (obj && obj.sons ? obj.sons[chave] : undefined);
 
 const ARTE_SEM_EFEITOS = { tinta: false, aura: false };
+// Controle sem nada apertado (teste automático de desempenho: tanque e drone parados).
+const CONTROLE_SOLTO = { mover: 0, miraX: 0, miraY: 0, miraLivreX: 0, miraLivreY: 0, girarMira: 0, seg: {}, apertou: {} };
 
 export class Partida {
   constructor(fichas, tela, entrada, sons, progresso) {
@@ -456,7 +458,7 @@ export class Partida {
   atualizar(dt) {
     const ent = this.entrada;
     ent.atualizar(dt);
-    if (this.desempenho) this.desempenho.passo();
+    if (this.desempenho) this.desempenho.passo(dt);
     this.tempo += dt;
     this.droneManual = ent.vagaAtiva(1) || ent.tecladoJogador2Ativo;
     // (segurando LB, o View é do atalho do medidor de desempenho: não troca a tela cheia)
@@ -471,7 +473,9 @@ export class Partida {
         this.atualizarEntrada();
         break;
       case 'jogando':
-        if (ent.alguemApertou('pausa')) { this.pausar(); this.sons.interface('menuConfirmar'); break; }
+        // semControle: o teste automático de desempenho (laboratório) deixa tanque e drone parados
+        // (os controles leem como soltos; o chefe e o resto seguem normalmente)
+        if (ent.alguemApertou('pausa') && !this.semControle) { this.pausar(); this.sons.interface('menuConfirmar'); break; }
         this.simular(dt, true);
         break;
       case 'pausa':
@@ -691,7 +695,7 @@ export class Partida {
   simular(dt, controlar) {
     const t = this.tanque, d = this.drone;
     const g = this.mapa.gravidade;
-    const j1 = this.entrada.jogador(0), j2 = this.entrada.jogador(1);
+    const j1 = this.semControle ? CONTROLE_SOLTO : this.entrada.jogador(0), j2 = this.semControle ? CONTROLE_SOLTO : this.entrada.jogador(1);
     const jogando = controlar && t.vivo;
     // Alvos dos jogadores (míssil, helicóptero, mira do drone): inimigos + torres vivos.
     const al = this.alvos;
@@ -1596,6 +1600,8 @@ export class Partida {
     if (this.estado === 'cena') { this.tela.modoTela(); this.cena.desenhar(ctx); return; }
     const pin = this.pintar;   // grupos ligados (modo laboratório)
     this.cenario.opcoesChao(pin.deformacao, pin.marcas, pin.cacheChao);
+    this.particulas.semFumaca = !pin.fumaca;
+    cam.semTremor = !pin.tremor;
     this.cenario.desenharFundo(ctx, cam, pin.ceu, pin.meio, pin.terreno);
     if (pin.objetos) this.cenario.desenharObjetos(ctx, cam, 'atras');
     cam.aplicar(ctx, this.tela.escala);
@@ -1603,7 +1609,7 @@ export class Partida {
     if (this.minas.lista.length && pin.projeteis) this.minas.desenhar(ctx, this.tempo, this.f.estilo.paleta.contorno);
     // destroços atrás dos veículos: nunca escondem o tanque nem um inimigo
     if (pin.pecas) { this.destrocos.desenhar(ctx, cam, this.tela.escala); cam.aplicar(ctx, this.tela.escala); }
-    if (pin.veiculos) this.desenharVeiculos(ctx, cam, pin.efeitos);
+    if (pin.veiculos || pin.chefe) this.desenharVeiculos(ctx, cam, pin);
     if (pin.objetos) this.cenario.desenharObjetos(ctx, cam, 'frente');
     cam.aplicar(ctx, this.tela.escala);
     if (pin.projeteis) this.avisos.desenhar(ctx, this.tempo);
@@ -1615,7 +1621,7 @@ export class Partida {
     if (pin.projeteis) this.projeteis.desenhar(ctx);
     if (pin.particulas) this.particulas.desenhar(ctx);
     this.tela.modoTela();
-    if (pin.efeitos) this.cenario.desenharClima(ctx, cam, this.tempo);
+    if (pin.clima) this.cenario.desenharClima(ctx, cam, this.tempo);
     if (pausado) this.fotografar(ctx);
     if (pin.hud || pausado) this.hud.desenhar(ctx, this);
   }
@@ -1638,17 +1644,21 @@ export class Partida {
     this.foto.getContext('2d', { alpha: false }).drawImage(c, 0, 0);
   }
 
-  desenharVeiculos(ctx, cam, efeitos) {
-    const limite = cam.meiaLargura + 6;
-    configurarArteImagem(efeitos ? this.arteComEfeitos : ARTE_SEM_EFEITOS);
+  // pin = grupos ligados (modo laboratório): veiculos (todos menos o chefe), chefe, furia, brilhos.
+  desenharVeiculos(ctx, cam, pin) {
+    const limite = cam.meiaLargura + 6, efeitos = pin.furia;
+    const op = this.opArte || (this.opArte = {});
+    Object.assign(op, efeitos ? this.arteComEfeitos : ARTE_SEM_EFEITOS);
+    op.brilhos = pin.brilhos;
+    configurarArteImagem(op);
     // Torres primeiro: ficam atrás dos veículos (que passam na frente delas).
     for (let i = 0; i < this.torres.length; i++) {
       const tr = this.torres[i];
-      if (tr.chassi && Math.abs(tr.x - cam.x) <= limite) tr.desenhar(ctx, this.tempo, this.hud.cores.dano);
+      if (pin.veiculos && tr.chassi && Math.abs(tr.x - cam.x) <= limite) tr.desenhar(ctx, this.tempo, this.hud.cores.dano);
     }
     for (let i = 0; i < this.veiculos.length; i++) {
       const v = this.veiculos[i];
-      if (!v.chassi || v.torre || Math.abs(v.x - cam.x) > limite) continue;
+      if (!v.chassi || v.torre || Math.abs(v.x - cam.x) > limite || !(v.chefe ? pin.chefe : pin.veiculos)) continue;
       if (efeitos && v.chefe && v.estagio > 0 && v.vivo) this.desenharAura(ctx, v);
       v.desenhar(ctx, this.tempo, this.hud.cores.dano);
       if (v === this.tanque) v.desenharLinhaMira(ctx, this.mapa.gravidade);

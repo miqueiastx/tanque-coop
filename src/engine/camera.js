@@ -85,8 +85,8 @@ export class Camera {
     this.trauma = Math.max(0, this.trauma - tr.decaimento * dt);
     this.pulso = suavizar(this.pulso, 0, c.suavidadePulso || 4, dt);
     const s = this.trauma * this.trauma * tr.maximoPx * tr.geral;
-    this.dx = (Math.random() * 2 - 1) * s;
-    this.dy = (Math.random() * 2 - 1) * s;
+    this.dx = this.semTremor ? 0 : (Math.random() * 2 - 1) * s;   // semTremor: teste de desempenho
+    this.dy = this.semTremor ? 0 : (Math.random() * 2 - 1) * s;
   }
 
   // Corrige o centro para o veículo "o" ficar inteiro na tela, com folga "m.margem"

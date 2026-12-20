@@ -79,6 +79,9 @@ function porId(lista) {
   return mapa;
 }
 
+// Versão do jogo (aparece na tabela do teste de desempenho do laboratório).
+export const versao = '0.11.1';
+
 export const veiculos = porId([tatu, jabuti, lebre, besouro, rinoceronte]);
 export const chefes = porId([colosso, fortaleza, mamute]);
 export const suportes = porId([beijaFlor]);

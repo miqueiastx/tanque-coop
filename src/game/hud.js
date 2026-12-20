@@ -183,7 +183,7 @@ export class Hud {
     const t = p.tanque, d = p.drone, cam = p.camera, cfg = this.cfg;
 
     // --- Vinheta vermelha com vida baixa ---
-    if (p.pintar.efeitos && t.vivo && t.vida / t.vidaMax < cfg.vidaBaixa) this.vinheta(ctx, p.tempo);
+    if (p.pintar.vinheta && t.vivo && t.vida / t.vidaMax < cfg.vidaBaixa) this.vinheta(ctx, p.tempo);
 
     // --- Barras flutuantes (sobre cada veículo) ---
     if (t.vivo) {

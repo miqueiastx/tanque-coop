@@ -7,12 +7,18 @@
 // ============================================================================
 import { criarMedidor } from '../engine/medidor.js';
 import { criarLaboratorio } from './laboratorio.js';
+import { criarTesteDesempenho } from './teste-desempenho.js';
 
 export function criarDesempenho(fichas, partida, entrada) {
   const cfg = fichas.qualidade.medidor, t = fichas.textos;
   const medidor = criarMedidor(cfg);
   const rotulos = { fps: 'FPS', quadro: t.medidorQuadro, pior: t.medidorPior, trabalho: t.medidorTrabalho, atualizacao: t.medidorAtualizacao, desenho: t.medidorDesenho, resto: t.medidorResto, registro: t.medidorRegistro, ha: t.medidorHa };
-  const lab = criarLaboratorio(fichas, partida, entrada, medidor);
+  let teste = null;   // criado mais abaixo (usa contagens e os nomes do aparelho)
+  const lab = criarLaboratorio(fichas, partida, entrada, medidor, {
+    iniciar: () => teste.iniciar(), cancelar: () => teste.cancelar(), passo: (dt) => teste.passo(dt), quadro: (iv, js) => teste.quadro(iv, js),
+    desenhar: (c, a, e) => teste.desenhar(c, a, e), mostrarUltimo: () => teste.mostrarUltimo(), temUltimo: () => teste.temUltimo(),
+    duracao: () => teste.duracao(), get ocupado() { return teste.ocupado; }
+  });
   const soltos = [cfg.atalho, fichas.qualidade.laboratorio.atalho].map((a) => ({ a, outros: a.botoes.filter((b) => !fichas.controles.botoes.telaCheia.includes(b)), segurando: 0, travado: false }));
   let ultimo = 0;
 
@@ -99,6 +105,11 @@ export function criarDesempenho(fichas, partida, entrada) {
       [t.medidorVolumes, g ? t.medidorGeral + ' ' + n(g.master) + '   ' + t.medidorMusica + ' ' + n(g.musica) + '   ' + t.medidorEfeitos + ' ' + n(g.efeitos) + '   ' + t.medidorFalas + ' ' + n(g.vozes) : '—']
     ];
   }
+  // Teste automático (modo laboratório): cabeçalho da tabela e contagens.
+  teste = criarTesteDesempenho(fichas, partida, entrada, {
+    contagens,
+    cabecalho: () => ({ perfil: nomePerfil(), resolucao: partida.tela.ctx.canvas.width + 'x' + partida.tela.ctx.canvas.height, placa, aparelho })
+  });
   const extras = () => {
     const c = contagens(), tl = partida.tela;
     return [
@@ -131,9 +142,9 @@ export function criarDesempenho(fichas, partida, entrada) {
       return iv;
     },
     // A cada passo do jogo (partida.atualizar).
-    passo() { lab.passo(); },
+    passo(dt) { lab.passo(dt); },
     desenhar(ctx, agora, escala) {
-      if (ligado() || lab.ligado) medidor.desenhar(ctx, agora, escala, extras, rotulos);
+      if ((ligado() || lab.ligado) && !lab.testando) medidor.desenhar(ctx, agora, escala, extras, rotulos);   // no teste: só o progresso
       lab.desenhar(ctx, agora, escala);
     }
   };

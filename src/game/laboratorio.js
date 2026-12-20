@@ -8,16 +8,20 @@
 import { criarCaixa } from '../engine/medidor.js';
 
 // Grupos de pintura, na ordem da lista (nomes em data/textos.js → labGrupos).
-export const GRUPOS = ['ceu', 'meio', 'objetos', 'terreno', 'deformacao', 'marcas', 'cacheChao', 'veiculos', 'pecas', 'particulas', 'projeteis', 'hud', 'efeitos'];
+// v0.11.1: "efeitos" virou vinheta (vida baixa), furia (tinta e aura do chefe) e clima;
+// entraram chefe, brilhos (olhos/luzes/clarões somados), fumaca e tremor (da câmera).
+export const GRUPOS = ['ceu', 'meio', 'objetos', 'terreno', 'deformacao', 'marcas', 'cacheChao', 'veiculos', 'chefe', 'furia', 'brilhos',
+  'pecas', 'particulas', 'fumaca', 'projeteis', 'hud', 'vinheta', 'clima', 'tremor'];
 // Botões do direcional (mapeamento padrão dos controles): cima, baixo, esquerda, direita.
 const DIRECIONAL = [12, 13, 14, 15];
 
 export function tudoLigado() { const o = {}; for (const g of GRUPOS) o[g] = true; return o; }
 
-export function criarLaboratorio(fichas, partida, entrada, medidor) {
+// teste = teste automático (src/game/teste-desempenho.js): as duas primeiras linhas da lista.
+export function criarLaboratorio(fichas, partida, entrada, medidor, teste) {
   const cfg = fichas.qualidade.laboratorio, t = fichas.textos;
   const caixa = criarCaixa(cfg);
-  const linhas = [...GRUPOS, 'resolucao'];
+  const linhas = ['teste', 'ultimo', ...GRUPOS, 'resolucao'];
   let ligado = false, indice = 0, escalaInicial = 1;
   let n = 0, somaMs = 0, somaJs = 0, desde = 0;    // média desta combinação
   const historico = [];
@@ -52,6 +56,7 @@ export function criarLaboratorio(fichas, partida, entrada, medidor) {
       ligado = true; indice = 0; escalaInicial = partida.tela.escala; historico.length = 0;
       entrada.reservarBotoes(DIRECIONAL);
     } else {
+      teste.cancelar(); teste.cancelar();       // para o teste e fecha a tabela
       ligado = false;
       entrada.reservarBotoes(null);
       proteger(false);
@@ -62,8 +67,10 @@ export function criarLaboratorio(fichas, partida, entrada, medidor) {
   }
 
   function mudar(sentido) {
-    fechar();
     const item = linhas[indice];
+    if (item === 'teste') { if (sentido > 0) teste.iniciar(); return; }
+    if (item === 'ultimo') { if (sentido > 0) teste.mostrarUltimo(); return; }
+    fechar();
     if (item === 'resolucao') {
       const r = cfg.resolucoes;
       let k = 0;
@@ -77,8 +84,9 @@ export function criarLaboratorio(fichas, partida, entrada, medidor) {
     get ligado() { return ligado; },
     alternar,
     // A cada passo do jogo (os "acabou de apertar" valem só no passo).
-    passo() {
+    passo(dt) {
       if (!ligado) return;
+      if (teste.ocupado) { teste.passo(dt); return; }   // o teste cuida de tudo (e do B)
       if (partida.estado === 'pausa') { entrada.reservarBotoes(null); return; }       // o menu de pausa usa o direcional
       if (partida.estado !== 'jogando') { alternar(); return; }                        // a partida acabou: desfaz
       entrada.reservarBotoes(DIRECIONAL);
@@ -92,19 +100,26 @@ export function criarLaboratorio(fichas, partida, entrada, medidor) {
     },
     // Uma vez por quadro desenhado: iv = intervalo (ms), js = ms de JS.
     quadro(iv, js) {
-      if (!ligado || partida.estado !== 'jogando' || !iv) return;
+      if (ligado) teste.quadro(iv, js);
+      if (!ligado || teste.ocupado || partida.estado !== 'jogando' || !iv) return;
       desde += iv;
       if (desde < cfg.espera * 1000) return;       // ignora o começo (troca de resolução refaz desenhos)
       n++; somaMs += iv; somaJs += js;
     },
+    get testando() { return teste.ocupado; },
     desenhar(ctx, agora, escala) {
       if (!ligado) return;
+      teste.desenhar(ctx, agora, escala);
+      if (teste.ocupado) return;
       caixa.desenhar(ctx, agora, escala, () => {
         const l = [[t.labTitulo, cfg.corTitulo], [t.labAjuda, cfg.cor]];
         for (let i = 0; i < linhas.length; i++) {
-          const g = linhas[i], res = g === 'resolucao', on = res || partida.pintar[g];
+          const g = linhas[i], esc = i === indice ? cfg.corEscolhido : null, ini = i === indice ? '▶ ' : '    ';
+          if (g === 'teste') { l.push([ini + t.labTeste.linha.replace('{m}', teste.duracao()), cfg.corTitulo, esc]); continue; }
+          if (g === 'ultimo') { l.push([ini + (teste.temUltimo() ? t.labTeste.linhaUltimo : t.labTeste.semUltimo), teste.temUltimo() ? cfg.cor : cfg.corDesligado, esc]); continue; }
+          const res = g === 'resolucao', on = res || partida.pintar[g];
           const valor = res ? '◀ ' + largura(partida.tela.escala) + ' ▶' : on ? t.labLigado : t.labDesligado;
-          l.push([(i === indice ? '▶ ' : '    ') + (res ? t.labResolucao : t.labGrupos[g]) + ': ' + valor, on ? cfg.cor : cfg.corDesligado, i === indice ? cfg.corEscolhido : null]);
+          l.push([ini + (res ? t.labResolucao : t.labGrupos[g]) + ': ' + valor, on ? cfg.cor : cfg.corDesligado, esc]);
         }
         const m = media();
         l.push([m ? t.labAgora + ' ' + m.fps.toFixed(1) + ' FPS  ' + m.ms.toFixed(1) + ' ms  (JS ' + m.js.toFixed(1) + ')  ' + m.seg.toFixed(0) + ' s' : t.labMedindo, m ? medidor.cor(m.ms) : cfg.cor]);

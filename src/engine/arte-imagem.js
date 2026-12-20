@@ -49,8 +49,9 @@ const PADRAO = {
 };
 
 // Qualidade (data/qualidade.js): tinta = segunda passada vermelha da fúria.
-let TINTA = true, AURA = true;
-export function configurarArteImagem(op) { TINTA = op.tinta !== false; AURA = op.aura !== false; }
+// brilhos = olhos, luzes e clarões (somados com 'lighter'); o teste de desempenho desliga.
+let TINTA = true, AURA = true, BRILHOS = true;
+export function configurarArteImagem(op) { TINTA = op.tinta !== false; AURA = op.aura !== false; BRILHOS = op.brilhos !== false; }
 
 // Fábrica (com cache por ficha), usada por arteDe em arte-veiculo.js.
 export function criarArteImagem(ficha) { return new ArteImagem(ficha); }
@@ -317,10 +318,12 @@ class ArteImagem {
       ctx.globalAlpha = 1;
     }
 
-    ctx.translate(0, bal);
-    this.desenharOlhos(ctx, v, tempo, furia);
-    this.desenharLuzes(ctx, v, tempo);
-    this.desenharClaroes(ctx, v);
+    if (BRILHOS) {
+      ctx.translate(0, bal);
+      this.desenharOlhos(ctx, v, tempo, furia);
+      this.desenharLuzes(ctx, v, tempo);
+      this.desenharClaroes(ctx, v);
+    }
     ctx.restore();
   }
 

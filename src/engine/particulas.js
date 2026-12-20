@@ -144,6 +144,7 @@ export class Particulas {
     for (let i = 0; i < this.n; i++) {
       if (this.vida[i] <= 0) continue;
       const k = this.vida[i] / this.vidaMax[i], t = this.tipo[i], x = this.x[i], y = this.y[i];
+      if (t === FUMACA && this.semFumaca) continue;   // teste de desempenho (modo laboratório)
       if (t === FAISCA) {
         // risco da posição atual até um pouco atrás, na direção do movimento
         const dx = -this.vx[i] * 0.035, dy = -this.vy[i] * 0.035, L = Math.sqrt(dx * dx + dy * dy) || 1e-4, e = this.tam[i];
