@@ -1,7 +1,73 @@
 # Proposta: equipamentos na garagem (v0.11.0)
 
-**Só proposta: nada disto está no jogo.** Os nomes, números e preços novos são ponto de partida e ainda
-não foram testados. Os números "de hoje" vêm das fichas em `data/`. As decisões que faltam estão no fim.
+**Feito na v0.11.0 (parte 1).** Esta proposta foi escrita antes; os **números finais**, depois dos testes
+com bots, estão logo abaixo e valem sobre os das seções 3 e 4. Ativos novos (Chiclete, Mola, Guarda-chuva,
+Estalinhos, Bexiga) ficam para a v0.11.1; Espantalho depois. As fichas em `data/equipamentos/` mandam.
+
+## 0. Números finais (v0.11.0)
+
+Mudanças em relação à proposta: o **Pé no Chão** virou o módulo comum **Esteira Grudenta** (ninguém ganha
+módulo de graça; a capotagem em rampa íngreme continua anotada no BACKLOG). Buzina e Anjinho ficaram de
+fora. As peças estão agrupadas em 4 arquivos (ativos/módulos do tanque e do drone).
+
+**Módulos** (valores: comprado → bolinhas 1..5; o comprado e a bolinha 1 sentem-se na hora, as bolinhas
+2–5 crescem devagar):
+
+| Módulo | Dono | Preço | Efeito | Valores |
+|---|---|---|---|---|
+| Motor Arretado | tanque | 400 | velocidade e torque | +10, 12, 13, 14, 15, 16% |
+| Casca Grossa | tanque | 500 | vida | +12, 14, 15, 16, 17, 18% |
+| Pólvora Apimentada | tanque | 600 | dano do canhão | +10, 12, 13, 14, 15, 16% |
+| Dedo Ligeiro | tanque | 600 | recarga de LB/RB | −12, 14, 15, 16, 17, 18% |
+| Kit Remendo | tanque | 500 | conserta vida no fim da onda | 12, 14, 15, 16, 17, 18% |
+| Ímã Guloso | tanque | 400 | diamantes a mais | +15, 17, 19, 21, 23, 25% (Poder 0) |
+| Esteira Grudenta | tanque | 400 | aderência das rodas | +20, 24, 28, 32, 36, 45% |
+| Pilha Reserva | drone | 400 | energia gasta em A/B/X | −12, 14, 15, 16, 17, 18% |
+| Bico Afiado | drone | 500 | dano do drone | +12, 14, 15, 16, 17, 18% |
+| Abraço Comprido | drone | 500 | duração de A/B/X | +12, 14, 15, 16, 17, 18% |
+| Reloginho Apressado | drone | 500 | recarga de A/B/X | −12, 14, 15, 16, 17, 18% |
+
+**Teto da soma melhoria + módulo** no mesmo campo (`data/garagem.js`, `equipamentos.tetos`): dano +50%
+(canhão e drone), recarga −36%, vida +60%, motor +32%. Só pesa com melhoria alta e módulo alto.
+
+**Ativos** (ganho por bolinha pela metade da proposta e sem o salto do nível 5):
+
+| Ativo | Vem com | Avulso | Valores (comprado → nível 5) |
+|---|---|---|---|
+| Míssil | Tatu | — | 105 → 121 de dano (+3% por bolinha) |
+| Nitro | Tatu, Lebre | — | 0,9 → 1,15 s (Lebre com números próprios) |
+| Mina | Jabuti | 600 | 95 → 109 de dano; nível 5: até 4 no chão |
+| Investida | Jabuti | 700 | 60 → 70 de dano (+2 por bolinha) |
+| Foguetes | Lebre | 800 | 168 → 193 de dano |
+| Escudo | drone | — | deixa passar 25% → 12,5% do dano |
+| Conserto | drone | — | 30 → 51 de vida por segundo |
+| Turbo | drone | — | 5 → 5,8 s |
+
+No **Jabuti**, Míssil e Foguetes recarregam mais devagar (8,5 e 10 s; nos outros 7 e 6 s): com eles o
+Jabuti pesado ficava rápido demais contra o Mamute.
+
+**Economia:** bolinhas de toda peça custam 100, 200, 300, 450 e 650 (1.700 no total), menos Escudo e
+Conserto (150, 300, 500, 800, 1.200, como as melhorias antigas). 2º encaixe de módulo: 1.200 (tanque,
+vale para todos) e 1.000 (drone), uma vez. Tanque comprado com desconto pelas peças que já tem (mínimo
+200). Tudo comprado e no máximo: cerca de 44.400 diamantes (~130 partidas da fase 3, ~335 cada). Um
+conjunto bom (2º encaixe + 2 módulos na bolinha 2) sai por ~2.900, cerca de 9 partidas da fase 3.
+
+**Poder:** zero 100/104/102 (Tatu/Jabuti/Lebre); médio 124/128/126; razoável ou médio + 2 módulos na
+bolinha 2: 136/140/138; tudo no máximo 226/230/228.
+
+**Testes com bots** (dupla, fase 3, mesmas condições; tempo de vitória contra o Mamute em segundos):
+
+| Caso | Tatu | Jabuti | Lebre |
+|---|---|---|---|
+| v0.10.3 tudo no máximo (mediana, 10 partidas) | 44,5 | 54,5 | 55 |
+| v0.11.0 tudo no máximo, Pólvora+Dedo / Bico+Reloginho | 38,5 (−13%) | 48,5 (−11%) | 57,5 (+5%) |
+| idem com Investida no RB (Tatu) / Foguetes no LB (Jabuti) / Míssil (Lebre) | 38 (−15%) | 47 (−14%) | 55,5 (+1%) |
+| idem com Casca+Kit / Abraço+Pilha | 43,5 (−2%) | 52,5 (−4%) | 53 (−4%) |
+| Sem melhorias nem peças: vitórias | 3/12 | 2/12 | 1/12 |
+| Médio + Pólvora 2 + Casca 2 (Poder ~138): vitórias | 6/6 | 5/6 | 5/6 |
+
+De onde vinha o ganho antes do corte (mediana no máximo, sem tetos): ativos nível 5 sozinhos −12% (Tatu),
+módulos do tanque nível 5 sozinhos −22%, módulos do drone nível 5 sozinhos −13%; tudo junto −25%.
 
 Já decidido pelo usuário:
 

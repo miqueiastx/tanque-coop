@@ -7,14 +7,15 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.10.3 (publicada).
+Última conferência: v0.11.0 (publicada).
 
 ---
 
 ## Em andamento
 
-A v0.10.2 corrigiu os defeitos achados no primeiro teste no Xbox real e a v0.10.3 refez o botão de som. Falta repetir o teste no console
-(roteiro: `docs/TESTE-XBOX.md`). **Som e queda de FPS no Colosso não foram reproduzidos no PC**: só o Xbox confirma.
+**v0.11.1 — ativos novos** (Chiclete, Mola, Guarda-chuva, Estalinhos, Bexiga): **pendente**, próximo pacote.
+A v0.11.0 trouxe os equipamentos (encaixes, tela EQUIPAR, módulos). Falta testar a garagem nova e o teste
+anterior no console (roteiro: `docs/TESTE-XBOX.md`). **Som e queda de FPS no Colosso não foram reproduzidos no PC**: só o Xbox confirma.
 
 ---
 
@@ -49,7 +50,9 @@ A v0.10.2 corrigiu os defeitos achados no primeiro teste no Xbox real e a v0.10.
 
 | Item | Status | Combinado em | Conferido |
 |---|---|---|---|
-| **Equipamentos na garagem** — v0.11.0 | **pendente** | v0.10.3 | Nada no código ainda. Próximo pacote. |
+| **Equipamentos na garagem** — v0.11.0 (parte 1) | **feito** | v0.10.3 | Encaixes LB/RB + 2 módulos no tanque e A/B/X + 2 módulos no drone; tela EQUIPAR; save v6 com migração; 11 módulos; números finais por bots em `docs/PROPOSTA-EQUIPAMENTOS.md` (seção 0). Pé no Chão virou o módulo comum Esteira Grudenta; Buzina e Anjinho ficaram de fora. |
+| **Ativos novos** Chiclete, Mola, Guarda-chuva, Estalinhos, Bexiga — v0.11.1 | **pendente** | v0.11.0 | Nada no código ainda. Próximo pacote. |
+| **Espantalho** (equipamento) | **pendente** | v0.11.0 | Depois da v0.11.1. |
 | Drones compráveis **Coruja** (atirador) e **Abelha** (curandeira), com melhorias próprias | **pendente** | — | Só as imagens de referência existem. Não há ficha em `data/` nem código. Hoje só há o Beija-Flor. |
 | **Robô Titã**: mísseis (~60% de acerto), soco-foguete, salto com jato, chuva de mísseis, ~4000 diamantes | **pendente** | — | Só a imagem de referência existe. Veículos atuais: Tatu, Jabuti, Lebre (e fichas de teste Besouro e Rinoceronte). |
 | **Destruição** (ideia do Isaque): peças voando ao destruir tanques, crateras e rachaduras no chão, casas desabando, árvores caindo | **feito** | — | Peças voando (v0.10.0); casas desabando, árvores tombando, cercas e bonecos de neve quebrando, crateras e rachaduras (v0.10.1). Tudo em `data/destruicao.js`. |
@@ -62,6 +65,7 @@ A v0.10.2 corrigiu os defeitos achados no primeiro teste no Xbox real e a v0.10.
 
 | Item | Status | Conferido |
 |---|---|---|
+| Garagem EQUIPAR (v0.11.0) só com controle: comprar, equipar, trocar, melhorar, 2º encaixe; leitura dos selos e dos cartões na TV | **pendente** | Testada no PC com controle simulado e 2 controles virtuais; não no Xbox. |
 | Salvamento: o progresso sobrevive a fechar o Edge? | **pendente** | A página `teste-controle.html` (seção Salvamento) já existe; o resultado no Xbox não foi registrado. |
 | Menus da v0.9.0 na TV: leitura a 2-3 m, margem da tela, ativação do controle, engasgo ao trocar de tela | **pendente** | Medido só no PC, com a CPU 4x mais lenta. |
 | Luta contra o Colosso com muitas crateras | **pendente** | Testada na v0.10.1: 12 FPS com 60 crateras, em 1920x1080 (o Xbox não foi reconhecido). A v0.10.2 desce para Leve sozinha e barateia o chão; falta repetir. |
@@ -81,7 +85,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 | Nitro usado em ré luta contra a ré | **pendente** | Há o commit `3a74e08` (nitro segue o analógico); nada trata a ré. |
 | Mísseis do helicóptero sem alvo explodem no chão | **pendente** | Sem correção encontrada. |
 | Capotagem ao inverter a direção em velocidade máxima | **pendente** | A física voltou aos valores da v0.1 por capotar demais (`8edf175`), mas esse caso não foi tratado. |
-| Tanque empina e capota ao arrancar parado, com tudo, nas rampas mais íngremes dos mapas | **pendente** | Achado no teste das crateras (v0.10.1). Acontece também no chão liso (6 de 72 arrancadas); Y desvira e o tanque segue. |
+| Tanque empina e capota ao arrancar parado, com tudo, nas rampas mais íngremes dos mapas | **pendente** | Achado no teste das crateras (v0.10.1). Acontece também no chão liso (6 de 72 arrancadas); Y desvira e o tanque segue. Mantido de propósito na v0.11.0 (a Esteira Grudenta só dá aderência). |
 | Inimigos a mais de ~30 m fora da tela | **pendente** | Sem correção encontrada. |
 | Torres sem corpo físico (veículos atravessam) | **pendente** | `torre.js` ainda guarda `chassi = true` só como marcador, sem corpo no mundo físico. |
 | Presas do Mamute não levam tiro | **pendente** | Sem correção encontrada. |
@@ -106,6 +110,8 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 ---
 
 ## Feito recentemente (para não se perder)
+
+- v0.11.0: equipamentos na garagem — encaixes (LB/RB + 2 módulos no tanque; A/B/X + 2 módulos no drone), tela EQUIPAR com prateleira, selos dos módulos sobre a vitrine, save v6 (cada save recebe só as peças que já tinha), módulos com sinal visível na partida, teto da soma melhoria + módulo. Testado com bots (fase 3 sem melhorias segue difícil; no máximo o Mamute cai até 15% mais rápido que na v0.10.3).
 
 - v0.10.3: abertura, cenas de vitória e apresentação dos chefes tocam sempre (a primeira vez até o fim; depois "A Pular"); opção "Entrada dos chefes" removida; botão "Testar som" na ativação e em Opções > Som.
 - v0.10.2: correções do teste no Xbox real — "qualidade: undefined"; salvamento antigo ou estragado conferido ao abrir; Auto desce para Leve quando a partida fica lenta; "Religar som"; chão em blocos menores e marcas antigas juntadas; entrada na partida sem engasgo; medidor e laboratório com linhas novas. Histórias conferidas, sem defeito (tocam uma vez; sem menu de história, por decisão do usuário).
