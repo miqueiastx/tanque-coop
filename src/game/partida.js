@@ -35,6 +35,8 @@ import { sonsMudos } from './sons.js';
 import { TECLADO } from '../engine/entrada.js';
 import { ReprodutorCena } from '../engine/cenas.js';
 import { ApresentacaoChefe } from '../engine/apresentacao.js';
+import { configurarEfeitosAtivos, limparFigurasAtivos, marcarAlvo, respingo, atualizarPocas, protecao, faiscasProtecao,
+  quedaMola, acaoDrone, desenharMarcasVeiculo, desenharMola, desenharPocas } from './efeitos-ativos.js';
 
 export const EQUIPE_JOGADOR = 0;
 export const EQUIPE_INIMIGA = 1;
@@ -116,8 +118,14 @@ export class Partida {
         vx + aleatorioEntre(-1, 1), vy + aleatorioEntre(-1, 1), 0.35, 0.22, cor, 0),
       efeitoImpulso: (v, def, dir, k, comecou) => this.efeitoImpulso(v, def, dir, k, comecou),
       soltarMina: (v, def) => this.soltarMina(v, def),
-      contatoInvestida: (v, def, atingidos) => this.contatoInvestida(v, def, atingidos)
+      contatoInvestida: (v, def, atingidos) => this.contatoInvestida(v, def, atingidos),
+      // v0.11.2: Mola Maluca e Guarda-chuva de Aço (src/game/efeitos-ativos.js)
+      get gravidade() { return self.mapa.gravidade; },
+      protecao: (v, def) => protecao(this, v, def),
+      quedaMola: (v, def, queda) => quedaMola(this, v, def, queda, EQUIPE_JOGADOR)
     };
+    this.pocas = [];             // poças de chiclete no chão (v0.11.2)
+    configurarEfeitosAtivos(fichas.estilo);
     // Minas do jogador no chão (habilidade 'mina').
     this.minas = new Minas();
     this.acoesMinas = {
@@ -163,6 +171,7 @@ export class Partida {
     this.configurarPecas();
     limparFigurasParticulas();
     limparFigurasChefe();
+    limparFigurasAtivos();
     this.projeteis.pecas.clear();
     this.hud.mudarEscala(escala);
     const antes = this.cenario;
@@ -411,6 +420,7 @@ export class Partida {
     this.numeros = [];          // números que sobem no mundo (vida do Kit Remendo)
     this.apoios = [];
     this.minas.limpar();
+    this.pocas.length = 0;
     this.torres = [];
     this.alvos.length = 0;
     for (const t of (this.fase && this.fase.torres) || []) this.criarTorre(t.tipo, t.x, false);
@@ -723,9 +733,11 @@ export class Partida {
       this.habTanque.atualizarImpulso(t, dt, this.acoesHab, jogando ? j1.mover : 0);
       this.habTanque.atualizarSalva(t, dt, this.acoesHab);
       this.habTanque.atualizarInvestida(t, dt, this.acoesHab);
+      this.habTanque.atualizarMola(t, dt, this.acoesHab);
       this.continuarRajada(t, dt);
       t.atualizar(dt, this.fichaDrone.iaAutomatica.janelaDano);
       if (this.sinaisModulos.dano && t.vida < this.vidaAntes - 0.5) this.sinalizar('dano', t.x, t.y + 0.3);
+      if (t.vida < this.vidaAntes - 0.5 && t.mods.length) faiscasProtecao(this, t);   // guarda-chuva segurando tiro
       this.vidaAntes = t.vida;
       if (this.sinaisModulos.subida) this.sinalSubida(t);
       // Desvirar: segurar o botão enche a barra; soltar esvazia aos poucos.
@@ -784,6 +796,7 @@ export class Partida {
       this.avisos.atualizar(this.tempo, this.aoAparecerAviso);
     }
     if (this.minas.lista.length) this.minas.atualizar(dt, this.alvos, this.alturaChao, this.acoesMinas);
+    if (this.pocas.length) atualizarPocas(this, dt);
     const cA = this.camera, mApoio = this.f.ajustes.apoioAereo.margem;
     for (let i = this.apres ? -1 : this.apoios.length - 1; i >= 0; i--) {
       const a = this.apoios[i];
@@ -1110,11 +1123,14 @@ export class Partida {
   usarHabilidade(nome) {
     const def = this.drone.usar(nome);
     if (!def || !this.tanque.vivo) return;
-    aplicarModificador(this.tanque, def);
-    this.sons.tocar(som(def, 'liga'), this.tanque.x);
-    if (def.efeito.armasTurbo) this.sons.tocar(som(def, 'armas'), this.drone.x);
     const cor = def.visual ? def.visual.cor : '#ffffff';
-    this.particulas.anel(this.tanque.x, this.tanque.y, this.tanque.hw + 1.5, cor);
+    if (def.acao) acaoDrone(this, def, EQUIPE_JOGADOR);   // v0.11.2: Estalinhos, Bexiga (age nos inimigos)
+    else {
+      aplicarModificador(this.tanque, def);
+      this.sons.tocar(som(def, 'liga'), this.tanque.x);
+      if (def.efeito.armasTurbo) this.sons.tocar(som(def, 'armas'), this.drone.x);
+      this.particulas.anel(this.tanque.x, this.tanque.y, this.tanque.hw + 1.5, cor);
+    }
     this.particulas.anel(this.drone.x, this.drone.y, 1.5, cor);
     if (this.sinaisModulos.usarDrone) this.sinalizar('usarDrone', this.drone.x, this.drone.y);
     this.entrada.vibrar(1, 0.3, 100);
@@ -1167,12 +1183,16 @@ export class Partida {
 
   explodir(arma, x, y, equipe, mult, alvoDireto) {
     const ex = arma.explosao;
-    this.particulas.explosao(x, y, ex, arma.raioExplosao);
+    // estilo 'respingo' (chiclete, tinta: v0.11.2): sem fogo nem fumaça, só o anel e o respingo do efeito
+    if (ex.estilo === 'respingo') this.particulas.anel(x, y, arma.raioExplosao * 0.8, ex.cores[0]);
+    else this.particulas.explosao(x, y, ex, arma.raioExplosao);
     this.sons.tocar(som(arma, 'explosao'), x);
     if (ex.tremor) this.camera.tremer(ex.tremor);
     const R = arma.raioExplosao;
     this.cenario.destrutiveis.explosao(x, y, R, arma.dano, this.acoesObjetos);
     if (arma.cratera && !alvoDireto) this.abrirCratera(arma.cratera, x, y);
+    const efAlvo = arma.efeitoAlvo;          // chiclete, tinta (v0.11.2)
+    if (efAlvo) respingo(this, x, y, efAlvo);
     for (let i = 0; i < this.veiculos.length; i++) {
       const v = this.veiculos[i];
       if (!v.vivo) continue;
@@ -1191,6 +1211,8 @@ export class Partida {
       }
       // Depois da vitória, projéteis ainda no ar não causam dano (não vira "fim de jogo").
       if (v.equipe !== equipe && this.estado !== 'vitoria') {
+        if (efAlvo) marcarAlvo(this, v, efAlvo);
+        if (!(arma.dano > 0)) continue;
         const real = v.receberDano(arma.dano * mult * frac);
         if (equipe === EQUIPE_JOGADOR && real > 0) this.carregarEspecial(arma, real, v);
         if (v === this.tanque && real > 0) {
@@ -1652,16 +1674,23 @@ export class Partida {
     Object.assign(op, efeitos ? this.arteComEfeitos : ARTE_SEM_EFEITOS);
     op.brilhos = pin.brilhos;
     configurarArteImagem(op);
+    const novas = pin.habilidadesNovas;      // desenhos dos ativos da v0.11.2 (modo laboratório desliga)
+    if (novas && this.pocas.length) desenharPocas(ctx, this);
     // Torres primeiro: ficam atrás dos veículos (que passam na frente delas).
     for (let i = 0; i < this.torres.length; i++) {
       const tr = this.torres[i];
-      if (pin.veiculos && tr.chassi && Math.abs(tr.x - cam.x) <= limite) tr.desenhar(ctx, this.tempo, this.hud.cores.dano);
+      if (pin.veiculos && tr.chassi && Math.abs(tr.x - cam.x) <= limite) {
+        tr.desenhar(ctx, this.tempo, this.hud.cores.dano);
+        if (novas && tr.mods.length) desenharMarcasVeiculo(ctx, tr, this.tempo);
+      }
     }
     for (let i = 0; i < this.veiculos.length; i++) {
       const v = this.veiculos[i];
       if (!v.chassi || v.torre || Math.abs(v.x - cam.x) > limite || !(v.chefe ? pin.chefe : pin.veiculos)) continue;
       if (efeitos && v.chefe && v.estagio > 0 && v.vivo) this.desenharAura(ctx, v);
+      if (novas && v === this.tanque && this.habTanque.mola) desenharMola(ctx, v, this.habTanque.mola);
       v.desenhar(ctx, this.tempo, this.hud.cores.dano);
+      if (novas && v.mods.length) desenharMarcasVeiculo(ctx, v, this.tempo);
       if (v === this.tanque) v.desenharLinhaMira(ctx, this.mapa.gravidade);
     }
   }

@@ -7,7 +7,9 @@
 export const ICONES = ['foguete', 'chama', 'helice', 'escudo', 'chave', 'raio', 'mina', 'investida', 'leque',
   'bombardeiro', 'jatos', 'vida', 'dano', 'velocidade', 'recarga', 'energia',
   // v0.11.0: módulos da garagem
-  'casca', 'polvora', 'cruz', 'ima', 'esteira', 'bico', 'ampulheta', 'relogio'];
+  'casca', 'polvora', 'cruz', 'ima', 'esteira', 'bico', 'ampulheta', 'relogio',
+  // v0.11.2: ativos novos
+  'chiclete', 'mola', 'guardachuva', 'estalinho', 'bexiga'];
 
 function estrela(ctx, x, y, r1, r2, n) {
   ctx.beginPath();
@@ -209,6 +211,42 @@ export function desenharIcone(ctx, nome, x, y, s, cor) {
       ctx.arc(x, y, s * 0.78, 0, Math.PI * 2); ctx.stroke();
       ctx.lineWidth = s * 0.22;
       ctx.beginPath(); ctx.moveTo(x, y - s * 0.5); ctx.lineTo(x, y); ctx.lineTo(x + s * 0.38, y + s * 0.22); ctx.stroke();
+      break;
+    case 'chiclete':
+      // bola de chiclete (bolha grande e uma pequena) com um pingo escorrendo
+      ctx.arc(x, y - s * 0.12, s * 0.78, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x - s * 0.25, y + s * 0.62, s * 0.2, s * 0.36, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + s * 0.62, y + s * 0.55, s * 0.32, 0, Math.PI * 2); ctx.fill();
+      break;
+    case 'mola':
+      // mola em zigue-zague com tampas em cima e embaixo
+      ctx.fillRect(x - s * 0.75, y - s, s * 1.5, s * 0.24); ctx.fillRect(x - s * 0.75, y + s * 0.76, s * 1.5, s * 0.24);
+      ctx.lineWidth = s * 0.24;
+      ctx.beginPath(); ctx.moveTo(x - s * 0.6, y - s * 0.74);
+      for (let i = 0; i < 4; i++) { ctx.lineTo(x + s * 0.6, y - s * 0.74 + (i + 0.5) * s * 0.37); ctx.lineTo(x - s * 0.6, y - s * 0.74 + (i + 1) * s * 0.37); }
+      ctx.stroke();
+      break;
+    case 'guardachuva':
+      // cúpula em gomos, cabo e gancho
+      ctx.moveTo(x - s, y - s * 0.05);
+      ctx.quadraticCurveTo(x - s, y - s, x, y - s);
+      ctx.quadraticCurveTo(x + s, y - s, x + s, y - s * 0.05);
+      for (let i = 3; i >= 0; i--) ctx.quadraticCurveTo(x - s + (i + 0.5) * s * 0.5, y - s * 0.3, x - s + i * s * 0.5, y - s * 0.05);
+      ctx.closePath(); ctx.fill();
+      ctx.lineWidth = s * 0.2;
+      ctx.beginPath(); ctx.moveTo(x, y - s * 0.2); ctx.lineTo(x, y + s * 0.7); ctx.arc(x - s * 0.22, y + s * 0.7, s * 0.22, 0, Math.PI); ctx.stroke();
+      break;
+    case 'estalinho':
+      // bolinha de papel com rabinho torcido e estrelinha de estalo
+      ctx.arc(x - s * 0.25, y + s * 0.25, s * 0.55, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x - s * 0.7, y + s * 0.05); ctx.lineTo(x - s * 1.05, y - s * 0.3); ctx.lineTo(x - s * 0.75, y - s * 0.25); ctx.lineTo(x - s * 0.85, y - s * 0.55); ctx.closePath(); ctx.fill();
+      estrela(ctx, x + s * 0.5, y - s * 0.45, s * 0.5, s * 0.2, 6); ctx.fill();
+      break;
+    case 'bexiga':
+      // balão com nó e respingo
+      ctx.ellipse(x - s * 0.1, y - s * 0.2, s * 0.62, s * 0.75, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x - s * 0.1, y + s * 0.5); ctx.lineTo(x - s * 0.32, y + s * 0.8); ctx.lineTo(x + s * 0.12, y + s * 0.8); ctx.closePath(); ctx.fill();
+      for (const [dx, dy, r] of [[0.75, 0.45, 0.16], [0.85, 0.05, 0.11], [0.62, 0.8, 0.12]]) { ctx.beginPath(); ctx.arc(x + dx * s, y + dy * s, r * s, 0, Math.PI * 2); ctx.fill(); }
       break;
   }
 }

@@ -187,7 +187,7 @@ export default {
     // investida, leque, bombardeiro, jatos, vida, dano, velocidade, recarga, energia.
     icones: {
       missil_teleguiado: 'foguete', impulso: 'chama', apoio_aereo: 'helice',
-      mina: 'mina', investida: 'investida', leque: 'leque',
+      mina: 'mina', investida: 'investida', leque: 'leque', mola: 'mola', protecao: 'guardachuva',
       escudo: 'escudo', conserto: 'chave', turbo: 'raio'
     },
     // Cores do HUD (seguem a paleta de data/estilo.js)

@@ -7,6 +7,15 @@
 // O botão é o do encaixe (A, B ou X), não o da peça: dá para pôr o Turbo no A.
 // Escudo e Conserto eram melhorias do drone até a v0.10.3: os níveis comprados
 // passaram para cá (mesmos preços e efeitos; "custos" próprios).
+//
+// v0.11.2: ativos que agem nos INIMIGOS em vez de no tanque têm o bloco "acao"
+// (o "efeito" fica vazio). src/game/efeitos-ativos.js faz:
+//   acao.tipo 'chuva'     = "quantidade" projéteis da "arma" caem nos inimigos a até
+//                           "alcance" m do tanque (no máximo "alvosMaximo" alvos);
+//   acao.tipo 'arremesso' = um projétil no inimigo mais perto (chefe primeiro).
+//   tempoVoo = s até o projétil cair; multDano = multiplica o dano da arma (nível).
+//   efeitoAlvo = efeito que fica em quem a arma acerta, por "duracao" s (a da
+//   habilidade); chefe = fração do efeito que vale no chefe (0,5 = metade).
 // ============================================================================
 export default {
   escudo: {
@@ -18,7 +27,7 @@ export default {
     habilidade: {
       nome: 'Escudo', custo: 40, duracao: 4, recarga: 8,
       sons: { liga: 'escudo_liga', desliga: 'escudo_desliga' },  // ao usar / quando o efeito acaba
-      efeito: { danoRecebidoMult: 0.25 },
+      efeito: { danoRecebidoMult: 0.25, grupo: 'protecao' },   // grupo: não soma com o Guarda-chuva de Aço (vale o mais forte)
       visual: { tipo: 'bolha', cor: '#5fd3ff' }
     },
     niveis: [{ 'efeito.danoRecebidoMult': 0.225 }, { 'efeito.danoRecebidoMult': 0.2 }, { 'efeito.danoRecebidoMult': 0.175 },
@@ -51,5 +60,41 @@ export default {
       visual: { tipo: 'brilho', cor: '#ffb030' }
     },
     niveis: [{ duracao: 5.15 }, { duracao: 5.3 }, { duracao: 5.45 }, { duracao: 5.6 }, { duracao: 5.8 }]
+  },
+
+  // Chuva de Estalinhos (v0.11.2; avulsa por 600). 6 estalinhos de 12 = 72 de dano.
+  estalinhos: {
+    nome: 'Chuva de Estalinhos', icone: 'estalinho', preco: 600,
+    descricao: 'Estalinhos juninos caem nos inimigos perto do tanque.',
+    mostrar: { texto: '{n} de dano', valores: [72, 74, 76, 78, 80, 82] },
+    poder: [0, 1, 2, 3, 4, 5],
+    habilidade: {
+      nome: 'Estalinhos', custo: 35, duracao: 1, recarga: 9,
+      efeito: {},
+      acao: { tipo: 'chuva', arma: 'estalinho', quantidade: 6, alcance: 16, alvosMaximo: 3, tempoVoo: 0.7, multDano: 1,
+        som: 'estalinhos_jogar' },
+      visual: { tipo: 'estalinhos', cor: '#e23b3b' }
+    },
+    niveis: [{ 'acao.multDano': 1.028 }, { 'acao.multDano': 1.056 }, { 'acao.multDano': 1.083 }, { 'acao.multDano': 1.111 }, { 'acao.multDano': 1.139 }]
+  },
+
+  // Bexiga de Tinta (v0.11.2; avulsa por 700). Pinta o inimigo por 5 s: ele leva 15% a mais
+  // de dano de todos (no chefe, metade: 7,5%).
+  bexiga: {
+    nome: 'Bexiga de Tinta', icone: 'bexiga', preco: 700,
+    descricao: 'Pinta um inimigo: ele leva mais dano de todos.',
+    mostrar: { texto: '+{n}% de dano no pintado', valores: [15, 16, 17, 18, 19, 20] },
+    poder: [0, 1, 2, 3, 4, 5],
+    habilidade: {
+      nome: 'Bexiga', custo: 30, duracao: 5, recarga: 10,
+      efeito: {},
+      acao: { tipo: 'arremesso', arma: 'bexiga-tinta', alcance: 22, tempoVoo: 0.6, som: 'bexiga_jogar',
+        efeitoAlvo: { chefe: 0.5, efeito: { danoRecebidoMult: 1.15 },
+          visual: { tipo: 'tinta', cor: '#8f5bff', cores: ['#8f5bff', '#ff5fa2', '#3fd1ff'], respingo: 8 } } },
+      visual: { tipo: 'bexiga', cor: '#b48cff' }
+    },
+    niveis: [{ 'acao.efeitoAlvo.efeito.danoRecebidoMult': 1.16 }, { 'acao.efeitoAlvo.efeito.danoRecebidoMult': 1.17 },
+      { 'acao.efeitoAlvo.efeito.danoRecebidoMult': 1.18 }, { 'acao.efeitoAlvo.efeito.danoRecebidoMult': 1.19 },
+      { 'acao.efeitoAlvo.efeito.danoRecebidoMult': 1.2 }]
   }
 };

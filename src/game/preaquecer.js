@@ -21,6 +21,7 @@ import { Chefe } from '../engine/chefe.js';
 import { Torre } from '../engine/torre.js';
 import { ApoioAereo } from '../engine/apoio.js';
 import { imagem } from '../engine/imagens.js';
+import { prepararFigurasAtivos } from './efeitos-ativos.js';
 
 // Ids de veículos, chefes e torres que podem aparecer nesta partida.
 function idsDaPartida(p) {
@@ -117,6 +118,9 @@ export function* passosPreaquecer(p, equipeInimiga) {
       if (pc && pc.canvas) ctx.drawImage(pc.canvas, 0, 0, 1, 1);
     }
   })) yield;
+  // Figuras dos ativos novos equipados (guarda-chuva, chiclete, tinta, mola: v0.11.2).
+  const habs = [...Object.values(p.fichaTanque.habilidades || {}), ...Object.values(p.fichaDrone.habilidades || {})];
+  if (fazer('ativos|' + (p.fichaTanque.equipado || []).join() + '|' + (p.fichaDrone.equipado || []).join(), () => prepararFigurasAtivos(ctx, habs))) yield;
   // Bolinhas das partículas de todas as cores das fichas em jogo.
   const cores = new Set();
   coletarCores(f.armas, cores);

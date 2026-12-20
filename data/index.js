@@ -35,6 +35,9 @@ import minaJabuti from './armas/mina-jabuti.js';
 import bombaBombardeiro from './armas/bomba-bombardeiro.js';
 import metralhadoraDupla from './armas/metralhadora-dupla.js';
 import fogueteLebre from './armas/foguete-lebre.js';
+import chiclete from './armas/chiclete.js';
+import estalinho from './armas/estalinho.js';
+import bexigaTinta from './armas/bexiga-tinta.js';
 import tiroJato from './armas/tiro-jato.js';
 import missilBeijaFlor from './armas/missil-beija-flor.js';
 import metralhadoraTorre from './armas/metralhadora-torre.js';
@@ -80,7 +83,7 @@ function porId(lista) {
 }
 
 // Versão do jogo (aparece na tabela do teste de desempenho do laboratório).
-export const versao = '0.11.1';
+export const versao = '0.11.2';
 
 export const veiculos = porId([tatu, jabuti, lebre, besouro, rinoceronte]);
 export const chefes = porId([colosso, fortaleza, mamute]);
@@ -102,7 +105,7 @@ export const equipamentos = catalogo([[tanqueAtivos, 'ativo', 'tanque'], [tanque
 export const armas = porId([canhaoTatu, metralhadoraBeijaFlor, canhaoInimigo, canhaoColosso, bombaColosso,
   missilTatu, missilHelicoptero, missilBeijaFlor, metralhadoraTorre, canhaoTorre,
   canhaoFortaleza, morteiroFortaleza, canhaoMamute, bombaMamute, canhaoJabuti, minaJabuti, bombaBombardeiro,
-  metralhadoraDupla, fogueteLebre, tiroJato]);
+  metralhadoraDupla, fogueteLebre, tiroJato, chiclete, estalinho, bexigaTinta]);
 export const torres = porId([torreMetralhadora, torreCanhao]);
 export const mapas = porId([camposOndulados, canionDourado, picosGelados]);
 export const modos = porId([ondas, semFim]);

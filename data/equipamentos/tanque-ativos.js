@@ -93,5 +93,61 @@ export default {
     habilidade: { nome: 'Foguetes', tipo: 'leque', icone: 'leque', recarga: 6, arma: 'foguete-lebre', piscarPronto: true,
       quantidade: 6, abertura: 32, intervalo: 0.05, dispersao: 3, recuo: 0.5 },
     niveis: [{ multDano: 1.03 }, { multDano: 1.06 }, { multDano: 1.09 }, { multDano: 1.12 }, { multDano: 1.15 }]
+  },
+
+  // ---------------------------------------------------------- v0.11.2
+  // Chicletão (avulso por 500). Bola rosa que gruda quem estiver perto de onde cai:
+  // rodas e canhão ficam mais lentos por alguns segundos. No chefe, só 1/4 do efeito.
+  //   efeitoAlvo: efeito que fica em quem a arma acerta (veja data/armas/chiclete.js)
+  //     duracao (s), chefe (fração no chefe), efeito.velocidadeMult (rodas) e
+  //     efeito.ritmoMult (recarga do canhão): 0,6 = 40% mais lento.
+  chiclete: {
+    nome: 'Chicletão', icone: 'chiclete', preco: 500,
+    descricao: 'Bola de chiclete: quem estiver perto fica grudado e lento.',
+    mostrar: { texto: '{n}% mais lento', valores: [40, 41, 42, 43, 44, 45] },
+    poder: [0, 1, 2, 3, 4, 5],
+    habilidade: { nome: 'Chicletão', tipo: 'leque', recarga: 9, arma: 'chiclete',
+      quantidade: 1, abertura: 0, dispersao: 0, recuo: 0.3,
+      efeitoAlvo: { duracao: 3, chefe: 0.25,
+        efeito: { velocidadeMult: 0.6, ritmoMult: 0.6 },
+        visual: { tipo: 'chiclete', cor: '#ff7ab8', corClara: '#ffd0e6', cores: ['#ff7ab8', '#ffc1dc'], respingo: 8, poca: true, larguraPoca: 2.6 } } },
+    niveis: [
+      { 'efeitoAlvo.efeito.velocidadeMult': 0.59, 'efeitoAlvo.efeito.ritmoMult': 0.59, 'efeitoAlvo.duracao': 3.1 },
+      { 'efeitoAlvo.efeito.velocidadeMult': 0.58, 'efeitoAlvo.efeito.ritmoMult': 0.58, 'efeitoAlvo.duracao': 3.2 },
+      { 'efeitoAlvo.efeito.velocidadeMult': 0.57, 'efeitoAlvo.efeito.ritmoMult': 0.57, 'efeitoAlvo.duracao': 3.3 },
+      { 'efeitoAlvo.efeito.velocidadeMult': 0.56, 'efeitoAlvo.efeito.ritmoMult': 0.56, 'efeitoAlvo.duracao': 3.4 },
+      { 'efeitoAlvo.efeito.velocidadeMult': 0.55, 'efeitoAlvo.efeito.ritmoMult': 0.55, 'efeitoAlvo.duracao': 3.5 }]
+  },
+
+  // Mola Maluca (avulsa por 700). Pula ~2,5 m (para o lado do analógico) e, ao cair, machuca e
+  // empurra quem estiver a até "raio" m. O casco não gira no ar (giroMaximo/estabilizar, como a
+  // Investida). Queda baixa (menos de "quedaCheia" m/s) bate mais fraco (até metade).
+  mola: {
+    nome: 'Mola Maluca', icone: 'mola', preco: 700,
+    descricao: 'Pula alto e cai esmagando quem estiver perto.',
+    mostrar: { texto: '{n} de dano na queda', valores: [30, 33, 36, 39, 42, 45] },
+    poder: [0, 1, 2, 3, 4, 5],
+    habilidade: { nome: 'Mola Maluca', tipo: 'mola', recarga: 7,
+      altura: 2.5, avanco: 3, armar: 0.25, tempoMaximo: 3,
+      giroMaximo: 40, estabilizar: 0.7,
+      dano: 30, raio: 3.5, quedaCheia: 7, empurrao: 30, empurraoVertical: 22,
+      poeira: 10, tremor: 0.5, som: 'mola_boing', somQueda: 'mola_queda',
+      visual: { tipo: 'mola', cor: '#c9d3dc', corAnel: '#fff3b0' } },
+    niveis: [{ dano: 33 }, { dano: 36 }, { dano: 39 }, { dano: 42 }, { dano: 45 }]
+  },
+
+  // Guarda-chuva de Aço (avulso por 900). Abre em cima do tanque e segura parte do dano.
+  // NÃO soma com o Escudo do drone (efeito.grupo igual): vale o mais forte dos dois.
+  guardachuva: {
+    nome: 'Guarda-chuva de Aço', icone: 'guardachuva', preco: 900,
+    descricao: 'Guarda-chuva de lata que segura parte do dano.',
+    mostrar: { texto: 'segura {n}% do dano', valores: [40, 41.5, 43, 44.5, 46, 47.5] },
+    poder: [0, 1, 2, 3, 4, 5],
+    habilidade: { nome: 'Guarda-chuva', tipo: 'protecao', recarga: 12, duracao: 2.5, som: 'guardachuva_abre',
+      efeito: { danoRecebidoMult: 0.6, grupo: 'protecao' },   // 0,6 = deixa passar 60% (segura 40%)
+      visual: { tipo: 'guardachuva', cor: '#d94a3a', corListra: '#f2efe6', corFaisca: '#ffd23f' } },
+    niveis: [{ 'efeito.danoRecebidoMult': 0.585, duracao: 2.6 }, { 'efeito.danoRecebidoMult': 0.57, duracao: 2.7 },
+      { 'efeito.danoRecebidoMult': 0.555, duracao: 2.8 }, { 'efeito.danoRecebidoMult': 0.54, duracao: 2.9 },
+      { 'efeito.danoRecebidoMult': 0.525, duracao: 3 }]
   }
 };

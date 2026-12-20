@@ -556,6 +556,71 @@ export default {
       { tipo: 'onda', onda: 'square', freq: 1300, freqFinal: 900, volume: 0.12, ataque: 0.001, duracao: 0.12 }
     ]
   },
+  // ------------------------------------------------- ativos novos (v0.11.2)
+  chiclete_lancar: {         // Chicletão saindo do cano: "plop" de bolha
+    volume: 0.7, prioridade: 2, intervaloMinimo: 0.2,
+    camadas: [
+      { tipo: 'onda', onda: 'sine', freq: 260, freqFinal: 620, volume: 0.9, ataque: 0.005, duracao: 0.14 },
+      { tipo: 'ruido', volume: 0.25, ataque: 0.003, duracao: 0.08, filtro: { tipo: 'lowpass', freq: 900 } }
+    ]
+  },
+  chiclete_ploft: {          // bola de chiclete grudando: "ploft" molhado
+    volume: 0.8, prioridade: 2, intervaloMinimo: 0.15,
+    camadas: [
+      { tipo: 'ruido', volume: 0.8, ataque: 0.004, duracao: 0.22, filtro: { tipo: 'lowpass', freq: 1200, freqFinal: 250, q: 2 } },
+      { tipo: 'onda', onda: 'sine', freq: 420, freqFinal: 140, volume: 0.7, ataque: 0.003, duracao: 0.2 }
+    ]
+  },
+  mola_boing: {              // Mola Maluca: "boooing" de desenho animado
+    volume: 0.75, prioridade: 3, intervaloMinimo: 0.3,
+    camadas: [
+      { tipo: 'onda', onda: 'triangle', freq: 180, freqFinal: 520, volume: 0.9, ataque: 0.005, duracao: 0.45 },
+      { tipo: 'onda', onda: 'sine', freq: 360, freqFinal: 1040, volume: 0.25, ataque: 0.005, duracao: 0.35 }
+    ]
+  },
+  mola_queda: {              // tanque caindo da mola: pancada grave no chão
+    volume: 0.9, prioridade: 3, intervaloMinimo: 0.2,
+    camadas: [
+      { tipo: 'onda', onda: 'sine', freq: 110, freqFinal: 38, volume: 1, ataque: 0.002, duracao: 0.4 },
+      { tipo: 'ruido', volume: 0.7, ataque: 0.002, duracao: 0.3, filtro: { tipo: 'lowpass', freq: 1400, freqFinal: 200 } }
+    ]
+  },
+  guardachuva_abre: {        // guarda-chuva de lata abrindo: "fuuump" + plim metálico
+    volume: 0.75, prioridade: 3, intervaloMinimo: 0.3,
+    camadas: [
+      { tipo: 'ruido', volume: 0.6, ataque: 0.02, duracao: 0.2, filtro: { tipo: 'bandpass', freq: 500, freqFinal: 1500, q: 1 } },
+      { tipo: 'onda', onda: 'triangle', freq: 1320, volume: 0.35, atraso: 0.12, ataque: 0.001, duracao: 0.35 },
+      { tipo: 'onda', onda: 'triangle', freq: 1760, volume: 0.2, atraso: 0.12, ataque: 0.001, duracao: 0.3 }
+    ]
+  },
+  estalinho: {               // estalinho estourando: estalo seco
+    volume: 0.55, prioridade: 1, intervaloMinimo: 0.04, maxSimultaneos: 3,
+    variacao: { tom: 4, volume: 0.2 },
+    camadas: [
+      { tipo: 'ruido', volume: 1, ataque: 0.001, duracao: 0.06, filtro: { tipo: 'highpass', freq: 1800 } },
+      { tipo: 'onda', onda: 'square', freq: 2400, freqFinal: 1200, volume: 0.15, ataque: 0.001, duracao: 0.03 }
+    ]
+  },
+  estalinhos_jogar: {        // drone soltando a cestinha de estalinhos: chocalho
+    volume: 0.55, prioridade: 2, intervaloMinimo: 0.3,
+    camadas: [
+      { tipo: 'ruido', volume: 0.6, ataque: 0.01, duracao: 0.25, filtro: { tipo: 'bandpass', freq: 3200, q: 2 } },
+      { tipo: 'onda', onda: 'square', freq: 880, volume: 0.1, ataque: 0.002, duracao: 0.06 }
+    ]
+  },
+  bexiga_jogar: {            // drone soltando a bexiga: "fiu"
+    volume: 0.5, prioridade: 2, intervaloMinimo: 0.3,
+    camadas: [
+      { tipo: 'onda', onda: 'sine', freq: 900, freqFinal: 400, volume: 0.6, ataque: 0.01, duracao: 0.25 }
+    ]
+  },
+  bexiga_splash: {           // bexiga estourando: "pof" + respingo
+    volume: 0.8, prioridade: 2, intervaloMinimo: 0.15,
+    camadas: [
+      { tipo: 'ruido', volume: 0.9, ataque: 0.001, duracao: 0.08, filtro: { tipo: 'bandpass', freq: 1800, q: 1 } },
+      { tipo: 'ruido', volume: 0.5, ataque: 0.02, duracao: 0.3, filtro: { tipo: 'lowpass', freq: 900, freqFinal: 300 } }
+    ]
+  },
   foguetes_leque: {          // leque de foguetes da Lebre: chiado rasgado subindo
     volume: 0.6, prioridade: 2, intervaloMinimo: 0.05, maxSimultaneos: 3,
     variacao: { tom: 2, volume: 0.15 },
