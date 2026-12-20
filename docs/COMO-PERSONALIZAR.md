@@ -776,18 +776,30 @@ para fotografar a TV. Posição, tamanho, cores e o atalho ficam em `data/qualid
 ### Modo laboratório (v0.8.3)
 
 Durante a partida, segure **RB** e depois **View** por 2 s (no teclado, **F9**; setas = F2/F4/F6/F7). O
-direcional liga/desliga cada grupo de pintura (céu, camada do meio, objetos, terreno, veículos,
-partículas, projéteis, HUD, efeitos de tela) e troca a resolução interna na hora. A caixa mostra o FPS
+direcional liga/desliga cada grupo de pintura (céu, camada do meio, objetos, terreno, crateras, marcas,
+cache do chão, veículos, chefe, fúria, brilhos, destroços, partículas, fumaça, projéteis, HUD, vinheta,
+clima, tremor da câmera) e troca a resolução interna na hora. A caixa mostra o FPS
 médio da combinação atual e guarda as últimas medidas. Sair da partida desfaz tudo. Números em
 `data/qualidade.js > laboratorio`: `resolucoes`, `espera` (s ignorados após cada troca),
 `minimoHistorico`, `historico` e os pisos de vida `vidaMinimaTanque`/`vidaMinimaChefe` (a luta não acaba
 no meio da medição). Roteiro de fotos: `docs/TESTE-XBOX.md`.
 
+**Teste automático (v0.11.1):** a primeira linha da lista começa o teste (direcional para a direita; B
+cancela). Ele recomeça a fase 1, chama o Colosso em fúria, deixa tanque e drone parados e protegidos, cava
+crateras, mantém explosões e destroços e mede ~20 etapas (cada item desligado por vez), mostrando uma tabela
+para foto e guardando no localStorage (`tanqueCoop.testeDesempenho`; a segunda linha mostra de novo).
+Código: `src/game/teste-desempenho.js`. Números em `data/qualidade.js > laboratorio.teste` (fase, chefe,
+semente, `etapa`/`aquecer`/`assentar` em s, crateras, partículas, destroços, tamanhos da tabela). Para medir
+um grupo novo: crie o grupo em `GRUPOS` (`src/game/laboratorio.js`), respeite `partida.pintar.<grupo>` no
+desenho e acrescente-o em `ITENS` de `teste-desempenho.js` (nome em `data/textos.js > labTeste.itens`).
+
 ### Entrada na partida sem engasgo (v0.10.2)
 
 As peças da partida são preparadas aos poucos: um pedaço de cada vez nos menus e, ao apertar Jogar, um lote por
 quadro. Números em `data/ajustes.js > preparo`: `lote` e `descanso` (ms), `aviso` (segundos até aparecer
-"Carregando…") e `nosMenus` (segundos entre os pedaços adiantados nos menus).
+"Carregando…") e `nosMenus` (segundos entre os pedaços adiantados nos menus). Desde a v0.11.1 as imagens da
+cena de antes da fase (a abertura) também são baixadas, decodificadas e enviadas à placa de vídeo nesse
+preparo (`esperaCena` = segundos que vale esperar o download).
 
 ### Taxa de quadros: 60 ou 30 estável (v0.8.3)
 

@@ -1,4 +1,41 @@
-# Teste no Xbox (v0.10.3): som, qualidade e crateras
+# Teste no Xbox (v0.11.1): teste automático de desempenho
+
+**Uma foto da TV** e uns 5 minutos. O jogo monta sozinho a luta do Colosso em fúria e mede, item por item,
+o que pesa na pintura. Não precisa jogar.
+
+## Passo a passo
+
+1. Abra o jogo no Edge do Xbox (perfil de qualidade como você usa: Automática).
+2. Entre na **fase 1** com o seu tanque (qualquer um) e espere aparecer a primeira onda.
+3. Segure **RB** e, sem soltar, segure **View** por **2 segundos**: abre o **MODO LABORATÓRIO** (lista à direita).
+4. A primeira linha, já marcada, é **TESTE AUTOMÁTICO ▶ começar (~2,8 min)**. Aperte **direcional para a direita**.
+5. **Solte o controle** e espere. O jogo recomeça a fase, chama o Colosso, cava as crateras e passa por umas
+   20 etapas de 7,5 s. A caixa no canto mostra a etapa e quanto falta. Leva menos de 3 minutos.
+   - O tanque e o drone ficam parados e não morrem; a tela fica vermelha (vida baixa) de propósito.
+   - Para cancelar: **B**.
+6. No fim aparece a **TABELA** em tela cheia. **Tire uma foto da TV inteira** (dê para ler os números).
+7. **B** fecha a tabela. Para sair do laboratório: **RB + View** por 2 segundos de novo; depois Pausa > Sair.
+
+A tabela fica guardada: no laboratório, a segunda linha **Último resultado ▶ ver** mostra de novo.
+No teclado do PC: F9 abre o laboratório, F7 começa, Backspace cancela/fecha.
+
+## O que a tabela mostra
+
+- Cabeçalho: versão do jogo, perfil, resolução, tanque, placa de vídeo, aparelho, data e quanto o teste durou.
+- **Tudo ligado (referência)** e, abaixo, cada item desligado, do **maior ganho** para o menor:
+  vinheta de vida baixa, fúria do chefe, brilhos somados, partículas, fumaça, destroços, crateras no
+  contorno, marcas e rachaduras, cache do chão, chefe, HUD, fundos, objetos do cenário, tremor da câmera,
+  projéteis (e clima, em fase com neve/poeira).
+- No fim: **Tudo desligado**, **Tudo ligado de novo** (tem de dar parecido com a referência) e **Tudo
+  ligado + 60 crateras**.
+- Colunas: mediana e p95 do quadro, JS médio e "fora do JS" médio (pintura na placa, navegador e espera),
+  em ms. **Ganho** = quanto a mediana cai ao desligar o item (verde: 3 ms ou mais).
+
+*"Sem cache do chão" fica com ganho negativo: desligado, o chão é redesenhado inteiro a cada quadro.*
+
+---
+
+# Testes anteriores (v0.10.3): som, qualidade e crateras
 
 São **3 fotos da TV** e uns 10 minutos. Se alguma coisa ainda estiver errada, há uma segunda parte.
 
@@ -56,14 +93,15 @@ não passa da metade para baixo e o Colosso não morre.
 - Depois de cada mudança, jogue 10 segundos. A lista "Combinações já medidas" guarda as 8 últimas, então
   **uma foto no fim basta**.
 
-Meça nesta ordem, ligando de volta cada linha antes da próxima:
+(O teste automático, acima, faz isto sozinho. A medição à mão continua valendo.) Meça nesta ordem,
+ligando de volta cada linha antes da próxima:
 
 1. Tudo LIGADO
 2. **Marcas e rachaduras** desligado
 3. **Crateras no contorno** desligado
 4. **Terreno** desligado
 5. **Veículos** desligado
-6. **Partículas/fumaça** desligado
+6. **Partículas** e depois **Fumaça** desligados
 7. Tudo ligado, **Resolução 960x540**
 
 *"Chão em cache" é só para comparar: desligado, o jogo redesenha o chão inteiro a cada quadro e fica mais
