@@ -108,6 +108,34 @@ export default {
     cores: { acima: '#3f9a2a', perto: '#c98a10', abaixo: '#c0392b' }   // verde, amarelo, vermelho
   },
 
+  // EQUIPAMENTOS (v0.11.0): encaixes e preços. As peças ficam em data/equipamentos/.
+  //   encaixes: na ordem da tela. tipo 'ativo' (habilidade de botão: nunca fica vazio) ou
+  //     'modulo' (efeito ligado a partida toda; pode ficar vazio). habilidade = nome da
+  //     habilidade na partida (tanque: lb/rb; drone: a ação do botão em data/controles.js).
+  //     preco = encaixe que precisa ser comprado (uma vez, vale para todos os tanques).
+  //   custosPadrao: preço dos níveis 1 a 5 de uma peça (sem "custos" próprios na ficha).
+  //   descontoTanque: true = quem já comprou avulso uma peça que vem com um tanque paga
+  //     menos por ele (o preço da peça sai do preço do tanque, até "minimoTanque").
+  equipamentos: {
+    custosPadrao: [100, 200, 300, 450, 650],
+    descontoTanque: true, minimoTanque: 200,
+    encaixes: {
+      tanque: [
+        { id: 'lb', tipo: 'ativo', habilidade: 'lb', botao: 'LB' },
+        { id: 'rb', tipo: 'ativo', habilidade: 'rb', botao: 'RB' },
+        { id: 'm1', tipo: 'modulo' },
+        { id: 'm2', tipo: 'modulo', preco: 1200 }
+      ],
+      drone: [
+        { id: 'a', tipo: 'ativo', habilidade: 'escudo', botao: 'A' },
+        { id: 'b', tipo: 'ativo', habilidade: 'conserto', botao: 'B' },
+        { id: 'x', tipo: 'ativo', habilidade: 'turbo', botao: 'X' },
+        { id: 'm1', tipo: 'modulo' },
+        { id: 'm2', tipo: 'modulo', preco: 1000 }
+      ]
+    }
+  },
+
   // Sons (ids de data/audio/efeitos.js)
   sons: { comprar: 'garagem_compra', melhorar: 'garagem_melhoria', negado: 'garagem_negado', trocar: 'garagem_troca' },
 

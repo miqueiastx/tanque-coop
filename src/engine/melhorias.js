@@ -29,6 +29,22 @@ export function lerCampo(obj, caminho) {
   return o;
 }
 
+// Todos os caminhos de número que "caminho" alcança no objeto. "*" vale para qualquer
+// chave naquele ponto ('habilidades.*.recarga' = a recarga de todas as habilidades).
+export function caminhosCampo(obj, caminho) {
+  const partes = caminho.split('.'), r = [];
+  const ir = (o, i, pre) => {
+    if (!o || typeof o !== 'object') return;
+    const k = partes[i], chaves = k === '*' ? Object.keys(o) : [k];
+    for (const c of chaves) {
+      if (i === partes.length - 1) { if (typeof o[c] === 'number') r.push(pre ? pre + '.' + c : c); }
+      else ir(o[c], i + 1, pre ? pre + '.' + c : c);
+    }
+  };
+  ir(obj, 0, '');
+  return r;
+}
+
 function multiplicarCampo(obj, caminho, k) {
   const partes = caminho.split('.');
   let o = obj;
@@ -52,15 +68,21 @@ export function percentualMelhoria(def, nivel) {
 }
 
 // Cópia da ficha com todas as melhorias aplicadas. niveis = { vida: 2, dano: 0, ... }.
-export function aplicarMelhorias(ficha, niveis) {
+// extras (v0.11.0) = efeitos a mais nos mesmos campos (módulos equipados):
+//   [{ campos: ['vida'], fator: 1.12 }, ...]. Tudo SOMA no mesmo campo: melhoria +50% e
+//   módulo +25% = +75% (x1,75), não x1,5 x1,25. Multiplicadores abaixo de 1 (recarga)
+//   também somam: -30% e -15% = -45%. O campo nunca cai abaixo de 5% do valor da ficha.
+export function aplicarMelhorias(ficha, niveis, extras) {
   const g = ficha.garagem;
   const r = copiarFicha(ficha);
-  if (!g || !g.melhorias || !niveis) return r;
-  for (const [id, def] of Object.entries(g.melhorias)) {
-    const k = fatorMelhoria(def, niveis[id] || 0);
-    if (k === 1) continue;
-    for (const c of def.campos) multiplicarCampo(r, c, k);
-  }
+  const soma = new Map();
+  const juntar = (campos, k) => {
+    if (k === 1) return;
+    for (const c of campos) for (const cam of caminhosCampo(r, c)) soma.set(cam, (soma.get(cam) || 0) + k - 1);
+  };
+  if (g && g.melhorias && niveis) for (const [id, def] of Object.entries(g.melhorias)) juntar(def.campos, fatorMelhoria(def, niveis[id] || 0));
+  for (const e of extras || []) juntar(e.campos, e.fator);
+  for (const [cam, d] of soma) multiplicarCampo(r, cam, Math.max(0.05, 1 + d));
   return r;
 }
 
@@ -83,10 +105,11 @@ export function poderMelhorias(ficha, niveis, pesos, pesoPadrao) {
 
 // Poder do conjunto tanque + drone: poder base do tanque (garagem.poder) + melhorias
 // dos dois. cfg = data/garagem.js, bloco "poder".
-export function poderConjunto(tanque, niveisTanque, drone, niveisDrone, cfg) {
+// extra (v0.11.0) = Poder dos equipamentos equipados (src/engine/equipamentos.js, poderPeca).
+export function poderConjunto(tanque, niveisTanque, drone, niveisDrone, cfg, extra = 0) {
   const base = (tanque.garagem && tanque.garagem.poder) ?? cfg.base;
   return Math.round(base + poderMelhorias(tanque, niveisTanque, cfg.pesosTanque, cfg.pesoPadrao)
-    + poderMelhorias(drone, niveisDrone, cfg.pesosDrone, cfg.pesoPadrao));
+    + poderMelhorias(drone, niveisDrone, cfg.pesosDrone, cfg.pesoPadrao) + extra);
 }
 
 // Faixa do Poder em relação ao recomendado: 'acima' (verde), 'perto' (amarelo), 'abaixo' (vermelho).

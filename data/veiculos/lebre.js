@@ -40,13 +40,7 @@ export default {
   //   apoio_aereo com aeronave 'caca', disparo 'rajada' e formacao: dois caças
   //          passando baixo e atirando no inimigo mais perto à frente.
   habilidades: {
-    lb: { nome: 'Foguetes', tipo: 'leque', icone: 'leque', recarga: 6, arma: 'foguete-lebre', piscarPronto: true,
-      quantidade: 6, abertura: 32, intervalo: 0.05, dispersao: 3, recuo: 0.5 },
-    rb: { nome: 'Nitro', tipo: 'impulso', recarga: 7,
-      impulsoInicial: 7, duracao: 0.9, aceleracao: 18, multVelocidade: 1.8, velocidadeMaxima: 20,
-      retorno: 0.8, vertical: 0, limiarDirecao: 0.3,
-      giroMaximo: 60, rastro: '#7fd3ff', som: 'nitro_turbina',
-      visual: { coresChama: ['#7fd3ff', '#ffffff', '#3fa0ff'], tamanhoChama: 0.3, linhas: 0.8, corLinhas: '#ffffff', tremor: 0.3, zoom: -0.07 } },
+    // LB e RB: equipamentos (data/equipamentos/), escolhidos na garagem.
     especial: {
       nome: 'Caças', tipo: 'apoio_aereo', icone: 'jatos',
       carga: 450, pesoTanque: 1, pesoDrone: 1, pesoChefe: 0.06, somPronto: 'especial_pronto',
@@ -59,6 +53,17 @@ export default {
       aparencia: { tamanho: 1.0, opacidade: 1, corCorpo: '#2f7be0', corClaro: '#e8f0f6', corEscuro: '#1f56a8',
         corVidro: '#9fe8f0', corFaixa: '#ffffff', corDourado: '#e3b341', corMetal: '#9aa4ad', corMetalEscuro: '#5f6a75',
         corMissil: '#e8ecef', corRobo: '#e9eef2', corOlhos: '#5ff3ff' }
+    }
+  },
+
+  // Peças que vêm com o tanque (data/equipamentos/). Quem já comprou avulso paga menos.
+  // ajustes.nitro: o Nitro da Lebre tem números próprios (mais forte e de chama azul); os
+  // níveis do Nitro (duração) valem igual.
+  equipamentos: {
+    inicial: { lb: 'foguetes', rb: 'nitro' },
+    ajustes: {
+      nitro: { recarga: 7, impulsoInicial: 7, aceleracao: 18, velocidadeMaxima: 20,
+        visual: { coresChama: ['#7fd3ff', '#ffffff', '#3fa0ff'], tamanhoChama: 0.3, linhas: 0.8, corLinhas: '#ffffff', tremor: 0.3, zoom: -0.07 } }
     }
   },
 

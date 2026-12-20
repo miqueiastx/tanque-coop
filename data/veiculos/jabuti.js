@@ -46,16 +46,7 @@ export default {
   //   apoio_aereo com aeronave 'bombardeiro' e disparo 'bomba': as bombas caem
   //              da barriga, uma fileira ao longo do voo (misseis = quantas).
   habilidades: {
-    lb: { nome: 'Mina', tipo: 'mina', recarga: 4, arma: 'mina-jabuti', piscarPronto: true,
-      distanciaAtras: 0.4, armar: 0.5, duracao: 20, raioGatilho: 1.1, maximo: 3,
-      som: 'mina_soltar', somArmada: 'mina_armada',
-      aparencia: { raio: 0.45, cor: '#6b6a4a', corBase: '#4a4733', corLuz: '#ff3b30' } },
-    rb: { nome: 'Investida', tipo: 'investida', recarga: 7,
-      impulsoInicial: 7, duracao: 0.55, aceleracao: 22, multVelocidade: 2, velocidadeMaxima: 15,
-      dano: 60, empurrao: 55, empurraoVertical: 30, alcance: 0.5, recuo: 4,
-      giroMaximo: 35, estabilizar: 0.6, tremor: 0.5,
-      som: 'investida', somImpacto: 'investida_impacto', rastro: '#ffd27a',
-      visual: { coresChama: ['#ffd23f', '#ff7b39', '#fff3b0'], tamanhoChama: 0.3, linhas: 0.8, corLinhas: '#ffffff', tremor: 0.3, zoom: -0.05 } },
+    // LB e RB: equipamentos (data/equipamentos/), escolhidos na garagem.
     especial: {
       nome: 'Bombardeiro', tipo: 'apoio_aereo', icone: 'bombardeiro',
       carga: 550, pesoTanque: 1, pesoDrone: 1, pesoChefe: 0.06, somPronto: 'especial_pronto',
@@ -70,6 +61,9 @@ export default {
         corBomba: '#4f5a2e', corRobo: '#f29a3a', corOlhos: '#5ff3ff', baia: { x: -0.5, y: -0.62 } }
     }
   },
+
+  // Peças que vêm com o tanque (data/equipamentos/). Quem já comprou avulso paga menos.
+  equipamentos: { inicial: { lb: 'mina', rb: 'investida' } },
 
   garagem: {
     nome: 'Jabuti',

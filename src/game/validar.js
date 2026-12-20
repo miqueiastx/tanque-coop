@@ -2,7 +2,8 @@ import { ONDAS, FILTROS } from '../engine/audio/sintetizador.js';
 import { TIPOS_ATAQUE } from '../engine/chefe.js';
 import { TIPOS_HABILIDADE, ENCAIXES } from '../engine/habilidades.js';
 import { montarFaixa } from '../engine/audio/musica.js';
-import { lerCampo } from '../engine/melhorias.js';
+import { lerCampo, caminhosCampo } from '../engine/melhorias.js';
+import { montarEquipamentos, NIVEL_MAXIMO } from '../engine/equipamentos.js';
 import { ICONES } from './icones.js';
 
 // Confere as fichas antes de começar e devolve uma lista de erros em português.
@@ -30,6 +31,7 @@ export function validarFichas(f) {
     if (v.ia) faltando(v.ia, CAMPOS_IA, `${onde} (bloco ia)`);
     if (v.desvirar) faltando(v.desvirar, CAMPOS_DESVIRAR, `${onde} (bloco desvirar)`);
     if (v.habilidades) validarHabilidades(f, v.habilidades, onde, exigir, faltando);
+    if (v.equipamentos) validarInicial(f, v, onde, 'tanque', exigir);
   }
   for (const [id, a] of Object.entries(f.armas)) {
     faltando(a, CAMPOS_ARMA, `arma "${id}"`);
@@ -51,6 +53,7 @@ export function validarFichas(f) {
       faltando(h, CAMPOS_HABILIDADE, `${onde}, habilidade "${nome}"`);
       exigir(f.controles.botoes[nome], `${onde}: a habilidade "${nome}" não tem botão em data/controles.js (botoes.${nome})`);
     }
+    if (s.equipamentos) validarInicial(f, s, onde, 'drone', exigir);
   }
 
   const solo = f.controles.soloHabilidadesNoJogador1;
@@ -61,6 +64,7 @@ export function validarFichas(f) {
   validarDestruicao(f, exigir, faltando);
   validarVisuais(f, exigir);
   validarGaragem(f, exigir, faltando);
+  validarEquipamentos(f, exigir, faltando);
   validarInterface(f, exigir, faltando);
 
   for (const [id, m] of Object.entries(f.modos)) validarOndas(f, m.ondas, `modo "${id}"`, exigir);
@@ -579,8 +583,79 @@ function validarGaragem(f, exigir, faltando) {
     exigir(inicial.garagem && inicial.garagem.preco === 0, `veículo "${f.partida.tanque}": é o tanque inicial (data/index.js), então garagem.preco precisa ser 0`);
   }
   exigir(f.suportes[g.drone] && f.suportes[g.drone].garagem, `${og}, drone: "${g.drone}" não existe em data/suportes ou não tem o bloco "garagem"`);
-  for (const [id, v] of Object.entries(f.veiculos)) if (v.garagem) validarBlocoGaragem(v, `veículo "${id}", garagem`, true, g, exigir, faltando);
-  for (const [id, s] of Object.entries(f.suportes)) if (s.garagem) validarBlocoGaragem(s, `suporte "${id}", garagem`, false, g, exigir, faltando);
+  for (const [id, v] of Object.entries(f.veiculos)) if (v.garagem) validarBlocoGaragem(montada(f, v, 'tanque'), `veículo "${id}", garagem`, true, g, exigir, faltando);
+  for (const [id, s] of Object.entries(f.suportes)) if (s.garagem) validarBlocoGaragem(montada(f, s, 'drone'), `suporte "${id}", garagem`, false, g, exigir, faltando);
+}
+
+// Ficha com as peças que vêm com ela (para conferir campos como "habilidades.lb.recarga").
+function montada(f, ficha, para) {
+  const enc = f.garagem && f.garagem.equipamentos && f.garagem.equipamentos.encaixes && f.garagem.equipamentos.encaixes[para];
+  if (!enc || !f.equipamentos || !ficha.equipamentos) return ficha;
+  try { return montarEquipamentos(ficha, enc, ficha.equipamentos.inicial || {}, f.equipamentos, {}).ficha; } catch (e) { return ficha; }
+}
+
+// ---------------------------------------------------------------- equipamentos (v0.11.0)
+const EFEITOS_MODULO = ['curaFimOnda', 'bonusDiamantes'];
+const SINAIS = { tanque: ['tiro', 'andar', 'dano', 'pronta', 'fimOnda', 'diamantes', 'subida'], drone: ['tiroDrone', 'usarDrone', 'prontaDrone'] };
+function validarInicial(f, ficha, onde, para, exigir) {
+  const eq = ficha.equipamentos, lista = (f.garagem && f.garagem.equipamentos && f.garagem.equipamentos.encaixes[para]) || [];
+  for (const [enc, id] of Object.entries(eq.inicial || {})) {
+    const e = lista.find((x) => x.id === enc), p = f.equipamentos && f.equipamentos[id];
+    exigir(e, `${onde}, equipamentos.inicial: o encaixe "${enc}" não existe (use ${lista.map((x) => x.id).join(', ')})`);
+    exigir(p, `${onde}, equipamentos.inicial: a peça "${id}" não existe em data/equipamentos/`);
+    if (e && p) exigir(p.tipo === e.tipo && p.para === para, `${onde}, equipamentos.inicial: a peça "${id}" não serve no encaixe "${enc}"`);
+  }
+  for (const e of lista) if (e.tipo === 'ativo') exigir(eq.inicial && eq.inicial[e.id], `${onde}, equipamentos.inicial: falta a peça do encaixe "${e.id}" (ativo nunca fica vazio)`);
+  for (const id of Object.keys(eq.ajustes || {})) exigir(f.equipamentos && f.equipamentos[id], `${onde}, equipamentos.ajustes: a peça "${id}" não existe em data/equipamentos/`);
+}
+function validarEquipamentos(f, exigir, faltando) {
+  const ge = f.garagem && f.garagem.equipamentos, og = 'data/garagem.js, equipamentos';
+  exigir(ge, `${og}: falta o bloco "equipamentos"`);
+  if (!ge || !f.equipamentos) return;
+  exigir(Array.isArray(ge.custosPadrao) && ge.custosPadrao.length === NIVEL_MAXIMO && ge.custosPadrao.every((c) => Number.isInteger(c) && c > 0),
+    `${og}: "custosPadrao" precisa ter ${NIVEL_MAXIMO} preços (inteiros maiores que 0)`);
+  for (const para of ['tanque', 'drone']) {
+    const lista = ge.encaixes && ge.encaixes[para];
+    exigir(Array.isArray(lista) && lista.length, `${og}: falta a lista de encaixes "${para}"`);
+    for (const e of lista || []) {
+      exigir(e.tipo === 'ativo' || e.tipo === 'modulo', `${og}, encaixe "${para}.${e.id}": tipo precisa ser 'ativo' ou 'modulo'`);
+      if (e.tipo === 'ativo') exigir(typeof e.habilidade === 'string', `${og}, encaixe "${para}.${e.id}": falta "habilidade"`);
+      if (e.tipo === 'ativo' && para === 'drone') exigir(f.controles.botoes[e.habilidade], `${og}, encaixe "drone.${e.id}": a habilidade "${e.habilidade}" não tem botão em data/controles.js`);
+      if (e.tipo === 'ativo' && para === 'tanque') exigir(ENCAIXES.includes(e.habilidade) && e.habilidade !== 'especial', `${og}, encaixe "tanque.${e.id}": "habilidade" precisa ser lb ou rb`);
+      if (e.preco !== undefined) exigir(Number.isInteger(e.preco) && e.preco > 0, `${og}, encaixe "${para}.${e.id}": "preco" precisa ser inteiro maior que 0`);
+    }
+  }
+  const tanque = f.veiculos[f.partida.tanque], drone = f.suportes[f.garagem.drone];
+  for (const [id, p] of Object.entries(f.equipamentos)) {
+    const o = `peça "${id}" (data/equipamentos/)`;
+    faltando(p, ['nome', 'icone', 'preco', 'descricao', 'mostrar'], o);
+    exigir(ICONES.includes(p.icone), `${o}: o ícone "${p.icone}" não existe (use ${ICONES.join(', ')})`);
+    exigir(Number.isInteger(p.preco) && p.preco >= 0, `${o}: "preco" precisa ser um número inteiro (0 ou mais)`);
+    if (p.custos !== undefined) exigir(Array.isArray(p.custos) && p.custos.length === NIVEL_MAXIMO && p.custos.every((c) => Number.isInteger(c) && c > 0),
+      `${o}: "custos" precisa ter ${NIVEL_MAXIMO} preços (inteiros maiores que 0)`);
+    if (p.tipo === 'ativo') {
+      faltando(p, ['habilidade', 'niveis', 'poder'], o);
+      exigir(Array.isArray(p.niveis) && p.niveis.length === NIVEL_MAXIMO, `${o}: "niveis" precisa ter ${NIVEL_MAXIMO} itens (o que muda nos níveis 1 a 5)`);
+      exigir(Array.isArray(p.poder) && p.poder.length === NIVEL_MAXIMO + 1, `${o}: "poder" precisa ter ${NIVEL_MAXIMO + 1} números (base e níveis 1 a 5)`);
+      exigir(p.mostrar && Array.isArray(p.mostrar.valores) && p.mostrar.valores.length === NIVEL_MAXIMO + 1, `${o}: "mostrar.valores" precisa ter ${NIVEL_MAXIMO + 1} números`);
+      if (!p.habilidade) continue;
+      if (p.para === 'tanque') {
+        const habs = {};
+        (p.niveis || []).forEach((nv, i) => { habs['lb'] = Object.assign({}, p.habilidade, nv); validarHabilidades(f, habs, `${o}, nível ${i + 1}`, exigir, faltando); });
+        validarHabilidades(f, { lb: p.habilidade }, o, exigir, faltando);
+      } else faltando(p.habilidade, CAMPOS_HABILIDADE, o);
+      for (const nv of p.niveis || []) for (const c of Object.keys(nv || {})) exigir(typeof lerCampo(p.habilidade, c) === 'number' || c === 'multDano',
+        `${o}, niveis: o campo "${c}" não existe na habilidade (ou não é um número)`);
+    } else {
+      exigir(Array.isArray(p.valores) && p.valores.length === NIVEL_MAXIMO + 1 && p.valores.every((v) => typeof v === 'number' && v > 0),
+        `${o}: "valores" precisa ter ${NIVEL_MAXIMO + 1} números maiores que 0 (base e níveis 1 a 5)`);
+      exigir(!!p.campos !== !!p.efeito, `${o}: use "campos" OU "efeito" (${EFEITOS_MODULO.join(', ')})`);
+      if (p.efeito) exigir(EFEITOS_MODULO.includes(p.efeito), `${o}: o efeito "${p.efeito}" não existe (use ${EFEITOS_MODULO.join(', ')})`);
+      const alvo = montada(f, p.para === 'drone' ? drone : tanque, p.para);
+      for (const c of p.campos || []) exigir(caminhosCampo(alvo, c).length > 0, `${o}: o campo "${c}" não existe na ficha do ${p.para} (ou não é um número)`);
+      if (p.sinal) exigir(SINAIS[p.para].includes(p.sinal.quando), `${o}, sinal: "quando" precisa ser ${SINAIS[p.para].join(', ')}`);
+    }
+  }
 }
 
 function validarBlocoGaragem(ficha, o, tanque, g, exigir, faltando) {

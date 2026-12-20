@@ -82,6 +82,20 @@ function porId(lista) {
 export const veiculos = porId([tatu, jabuti, lebre, besouro, rinoceronte]);
 export const chefes = porId([colosso, fortaleza, mamute]);
 export const suportes = porId([beijaFlor]);
+
+// --- Equipamentos (v0.11.0): peças da garagem (ativos e módulos, do tanque e do drone) ---
+// Peça nova: escreva o bloco num destes arquivos (o nome do bloco é o id da peça).
+import tanqueAtivos from './equipamentos/tanque-ativos.js';
+import tanqueModulos from './equipamentos/tanque-modulos.js';
+import droneAtivos from './equipamentos/drone-ativos.js';
+import droneModulos from './equipamentos/drone-modulos.js';
+function catalogo(lista) {
+  const r = {};
+  for (const [pecas, tipo, para] of lista) for (const id in pecas) r[id] = { ...pecas[id], id, tipo, para };
+  return r;
+}
+export const equipamentos = catalogo([[tanqueAtivos, 'ativo', 'tanque'], [tanqueModulos, 'modulo', 'tanque'],
+  [droneAtivos, 'ativo', 'drone'], [droneModulos, 'modulo', 'drone']]);
 export const armas = porId([canhaoTatu, metralhadoraBeijaFlor, canhaoInimigo, canhaoColosso, bombaColosso,
   missilTatu, missilHelicoptero, missilBeijaFlor, metralhadoraTorre, canhaoTorre,
   canhaoFortaleza, morteiroFortaleza, canhaoMamute, bombaMamute, canhaoJabuti, minaJabuti, bombaBombardeiro,

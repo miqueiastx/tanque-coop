@@ -70,42 +70,22 @@ export default {
   //                           rajada (bloco "turbo" da arma) e o drone usa a armaTurbo
   //       cargaEspecialMult -> multiplica a carga do especial do tanque enquanto dura
   //   visual   = como o efeito aparece: tipo 'bolha', 'brilho' ou 'cruzes', e a cor
-  habilidades: {
-    escudo: {
-      nome: 'Escudo', custo: 40, duracao: 4, recarga: 8,
-      sons: { liga: 'escudo_liga', desliga: 'escudo_desliga' },  // ao usar / quando o efeito acaba
-      efeito: { danoRecebidoMult: 0.25 },
-      visual: { tipo: 'bolha', cor: '#5fd3ff' }
-    },
-    conserto: {
-      nome: 'Conserto', custo: 35, duracao: 2, recarga: 10,
-      sons: { liga: 'conserto' },  // ao usar
-      efeito: { curaPorSegundo: 30 },
-      visual: { tipo: 'cruzes', cor: '#6dff7a' }
-    },
-    turbo: {
-      nome: 'Turbo', custo: 30, duracao: 5, recarga: 10,
-      sons: { liga: 'turbo', armas: 'turbo_misseis' },  // ao usar; armas = troca para mísseis
-      // Até a v0.2.3 era danoCausadoMult: 2. Agora o turbo muda as armas (rajada + mísseis).
-      efeito: { armasTurbo: true, cargaEspecialMult: 1.5 },
-      visual: { tipo: 'brilho', cor: '#ffb030' }
-    }
-  },
+  // v0.11.0: as habilidades A, B e X são EQUIPAMENTOS (data/equipamentos/drone-ativos.js),
+  // escolhidos na garagem. "inicial" = peça de cada encaixe (a, b, x) no começo.
+  habilidades: {},
+  equipamentos: { inicial: { a: 'escudo', b: 'conserto', x: 'turbo' } },
 
   // GARAGEM (v0.6.0): página do drone. Melhorias compartilhadas (valem com
   // qualquer tanque). Mesmo formato das melhorias dos tanques (veja data/veiculos/tatu.js).
   garagem: {
     nome: 'Beija-flor',
     descricao: 'Drone de apoio: escudo, conserto e turbo. Melhorias valem para todos os tanques.',
+    // (Escudo e Conserto eram melhorias até a v0.10.3: agora são os níveis das peças.)
     melhorias: {
       energia: { nome: 'Bateria', icone: 'energia', texto: '+{n}% de energia',
         campos: ['energia.maxima'], niveis: [1.1, 1.2, 1.3, 1.4, 1.5] },
       regeneracao: { nome: 'Gerador', icone: 'raio', texto: '+{n}% de energia/segundo',
         campos: ['energia.regeneracao'], niveis: [1.1, 1.2, 1.32, 1.45, 1.6] },
-      escudo: { nome: 'Escudo', icone: 'escudo', texto: '-{n}% de dano no escudo',
-        campos: ['habilidades.escudo.efeito.danoRecebidoMult'], niveis: [0.9, 0.8, 0.7, 0.6, 0.5] },
-      conserto: { nome: 'Conserto', icone: 'chave', texto: '+{n}% de vida consertada',
-        campos: ['habilidades.conserto.efeito.curaPorSegundo'], niveis: [1.12, 1.25, 1.4, 1.55, 1.7] },
       dano: { nome: 'Mira', icone: 'dano', texto: '+{n}% de dano do drone',
         campos: ['multiplicadorDano'], niveis: [1.08, 1.16, 1.25, 1.35, 1.45] }
     }

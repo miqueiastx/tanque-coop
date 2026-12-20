@@ -513,7 +513,7 @@ export class Hud {
     e.ativo = !!((def.tipo === 'impulso' && hab.impulso) || (def.tipo === 'investida' && hab.investida) ||
       (def.tipo === 'apoio_aereo' && p.apoios.length > 0));
     const piscar = enc === 'especial' ? def.piscarPronto !== false : !!def.piscarPronto;
-    e.piscar = piscar && e.pode && !e.ativo && !(enc !== 'especial' && hab.salva);
+    e.piscar = piscar && e.pode && !e.ativo && !(enc !== 'especial' && hab.salvas[enc]);
     return e;
   }
 

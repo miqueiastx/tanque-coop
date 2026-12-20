@@ -5,7 +5,9 @@
 // Os nomes aceitos (ICONES) são os que as fichas podem usar em "icone".
 // ============================================================================
 export const ICONES = ['foguete', 'chama', 'helice', 'escudo', 'chave', 'raio', 'mina', 'investida', 'leque',
-  'bombardeiro', 'jatos', 'vida', 'dano', 'velocidade', 'recarga', 'energia'];
+  'bombardeiro', 'jatos', 'vida', 'dano', 'velocidade', 'recarga', 'energia',
+  // v0.11.0: módulos da garagem
+  'casca', 'polvora', 'cruz', 'ima', 'esteira', 'bico', 'ampulheta', 'relogio'];
 
 function estrela(ctx, x, y, r1, r2, n) {
   ctx.beginPath();
@@ -147,6 +149,60 @@ export function desenharIcone(ctx, nome, x, y, s, cor) {
       ctx.lineWidth = s * 0.2;
       ctx.strokeRect(x - s * 0.5, y - s * 0.8, s, s * 1.75);
       ctx.fillRect(x - s * 0.32, y - s * 0.05, s * 0.64, s * 0.8);
+      break;
+    case 'casca': {
+      // casco de jabuti: placa do meio cheia e o contorno do casco com as divisões
+      const hex = (r, k) => { ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; ctx[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * s * r, y + Math.sin(a) * s * r * k); } ctx.closePath(); };
+      ctx.lineWidth = s * 0.2;
+      hex(0.88, 0.92); ctx.stroke();
+      hex(0.38, 0.9); ctx.fill();
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; ctx.moveTo(x + Math.cos(a) * s * 0.38, y + Math.sin(a) * s * 0.34); ctx.lineTo(x + Math.cos(a) * s * 0.88, y + Math.sin(a) * s * 0.81); }
+      ctx.stroke();
+      break;
+    }
+    case 'polvora':
+      // bomba redonda com pavio e faísca
+      ctx.arc(x - s * 0.15, y + s * 0.2, s * 0.68, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(x + s * 0.15, y - s * 0.55, s * 0.36, s * 0.3);
+      ctx.lineWidth = s * 0.16; ctx.beginPath(); ctx.moveTo(x + s * 0.35, y - s * 0.55); ctx.quadraticCurveTo(x + s * 0.5, y - s * 0.95, x + s * 0.8, y - s * 0.8); ctx.stroke();
+      estrela(ctx, x + s * 0.85, y - s * 0.82, s * 0.32, s * 0.12, 5); ctx.fill();
+      break;
+    case 'cruz':
+      ctx.fillRect(x - s * 0.3, y - s * 0.9, s * 0.6, s * 1.8);
+      ctx.fillRect(x - s * 0.9, y - s * 0.3, s * 1.8, s * 0.6);
+      break;
+    case 'ima':
+      // ímã em U
+      ctx.lineWidth = s * 0.5; ctx.lineCap = 'butt';
+      ctx.arc(x, y - s * 0.05, s * 0.6, Math.PI, 0, true); ctx.stroke();
+      ctx.fillRect(x - s * 0.85, y - s * 0.95, s * 0.5, s * 0.6); ctx.fillRect(x + s * 0.35, y - s * 0.95, s * 0.5, s * 0.6);
+      ctx.lineCap = 'round';
+      break;
+    case 'esteira':
+      // esteira com três rodas
+      ctx.lineWidth = s * 0.26;
+      ctx.moveTo(x - s * 0.6, y - s * 0.45); ctx.lineTo(x + s * 0.6, y - s * 0.45);
+      ctx.arc(x + s * 0.6, y + s * 0.05, s * 0.5, -Math.PI / 2, Math.PI / 2);
+      ctx.lineTo(x - s * 0.6, y + s * 0.55);
+      ctx.arc(x - s * 0.6, y + s * 0.05, s * 0.5, Math.PI / 2, Math.PI * 1.5); ctx.stroke();
+      for (const dx of [-0.6, 0, 0.6]) { ctx.beginPath(); ctx.arc(x + dx * s, y + s * 0.05, s * 0.22, 0, Math.PI * 2); ctx.fill(); }
+      break;
+    case 'bico':
+      // ponta de projétil afiada
+      ctx.moveTo(x + s, y); ctx.lineTo(x - s * 0.1, y - s * 0.55); ctx.lineTo(x - s * 0.9, y - s * 0.55);
+      ctx.lineTo(x - s * 0.9, y + s * 0.55); ctx.lineTo(x - s * 0.1, y + s * 0.55); ctx.closePath(); ctx.fill();
+      break;
+    case 'ampulheta':
+      ctx.fillRect(x - s * 0.75, y - s, s * 1.5, s * 0.22); ctx.fillRect(x - s * 0.75, y + s * 0.78, s * 1.5, s * 0.22);
+      ctx.moveTo(x - s * 0.6, y - s * 0.8); ctx.lineTo(x + s * 0.6, y - s * 0.8); ctx.lineTo(x + s * 0.12, y);
+      ctx.lineTo(x + s * 0.6, y + s * 0.8); ctx.lineTo(x - s * 0.6, y + s * 0.8); ctx.lineTo(x - s * 0.12, y); ctx.closePath(); ctx.fill();
+      break;
+    case 'relogio':
+      ctx.lineWidth = s * 0.26;
+      ctx.arc(x, y, s * 0.78, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = s * 0.22;
+      ctx.beginPath(); ctx.moveTo(x, y - s * 0.5); ctx.lineTo(x, y); ctx.lineTo(x + s * 0.38, y + s * 0.22); ctx.stroke();
       break;
   }
 }

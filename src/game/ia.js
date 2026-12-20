@@ -50,7 +50,11 @@ export function controlarDroneAutomatico(drone, tanque, inimigos, gravidade, par
     drone.mirarAngulo(a + grausParaRad(aleatorioEntre(-ia.imprecisao, ia.imprecisao)));
     if (drone.pronto()) partida.atirarDrone();
   }
-  if (usarHabilidades && tanque.danoRecente >= ia.danoParaEscudo && drone.podeUsar('escudo')) {
-    partida.usarHabilidade('escudo');
+  // v0.11.0: o escudo pode estar em qualquer botão (A, B ou X): procura a peça que protege.
+  if (usarHabilidades && tanque.danoRecente >= ia.danoParaEscudo) {
+    for (let i = 0; i < drone.nomesHabilidades.length; i++) {
+      const nome = drone.nomesHabilidades[i], h = drone.ficha.habilidades[nome];
+      if (h.efeito && h.efeito.danoRecebidoMult < 1 && drone.podeUsar(nome)) { partida.usarHabilidade(nome); break; }
+    }
   }
 }

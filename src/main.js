@@ -11,6 +11,7 @@ import { validarFichas } from './game/validar.js';
 import { criarAtivacao } from './game/ativacao.js';
 import { criarSons } from './game/sons.js';
 import { criarProgressoJogo } from './game/progresso-jogo.js';
+import { opcoesEquipamentos } from './game/equipar.js';
 import { preCarregarCenario, imagem } from './engine/imagens.js';
 import { ESTADOS_MENU, ESCOLHAS_OPCOES } from './game/menus.js';
 
@@ -41,7 +42,8 @@ for (const id in fichas.chefes) {
 // Qualidade (data/qualidade.js): escolhida ANTES de montar a tela, o áudio e a partida.
 // "auto" = leve no Xbox. A opção fica no progresso salvo (fases, diamantes, dicas, volumes e
 // opções), já migrado e conferido aqui. Sem localStorage, o jogo segue sem salvar.
-const progresso = criarProgressoJogo(fichas.ordemFases || [], { tanqueInicial: fichas.partida.tanque, escolhas: ESCOLHAS_OPCOES });
+const progresso = criarProgressoJogo(fichas.ordemFases || [], { tanqueInicial: fichas.partida.tanque, escolhas: ESCOLHAS_OPCOES,
+  equipamentos: opcoesEquipamentos(fichas) });
 const sinais = lerSinais();
 const qualidade = escolherPerfil(fichas.qualidade, progresso.opcao('qualidade', fichas.qualidade.padroes.qualidade), sinais, progresso.aparelho);
 aplicarQualidade(fichas, qualidade.perfil);

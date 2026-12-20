@@ -24,7 +24,10 @@ export class Habilidades {
     this.recargas = { lb: 0, rb: 0 };
     this.carga = 0;          // carga do especial (pontos de dano)
     this.impulso = null;     // impulso em andamento: { def, restante }
-    this.salva = null;       // mísseis/foguetes ainda por sair: { def, restantes, timer, i }
+    // mísseis/foguetes ainda por sair, UM POR ENCAIXE (v0.11.0: Míssil no LB e Foguetes no RB
+    // saem juntos sem um cortar o outro): { def, restantes, timer, i }
+    this.salvas = { lb: null, rb: null };
+    this.aoPronta = null;    // (enc) => ... chamado quando LB/RB acabam de recarregar (sinais dos módulos)
     this.investida = null;   // investida em andamento: { def, dir, restante, atingidos }
   }
 
@@ -57,8 +60,11 @@ export class Habilidades {
   }
 
   atualizar(dt) {
-    if (this.recargas.lb > 0) this.recargas.lb -= dt;
-    if (this.recargas.rb > 0) this.recargas.rb -= dt;
+    for (const enc of ['lb', 'rb']) {
+      if (!(this.recargas[enc] > 0)) continue;
+      this.recargas[enc] -= dt;
+      if (this.recargas[enc] <= 0 && this.aoPronta) this.aoPronta(enc);
+    }
   }
 
   // Usa a habilidade do encaixe no veículo v. Retorna a definição usada ou null.
@@ -71,7 +77,7 @@ export class Habilidades {
       case 'missil_teleguiado':
         lancarMissil(v, d, acoes);
         // Vários mísseis por acionamento (quantidade), um a cada "intervalo" segundos.
-        this.salva = (d.quantidade || 1) > 1 ? { def: d, restantes: d.quantidade - 1, timer: d.intervalo || 0.2 } : null;
+        this.salvas[enc] = (d.quantidade || 1) > 1 ? { def: d, restantes: d.quantidade - 1, timer: d.intervalo || 0.2 } : null;
         break;
       case 'impulso': this.comecarImpulso(v, d, acoes, op); break;
       case 'apoio_aereo': acoes.chamarApoio(d, v); acoes.som(d.som, v.x); break;
@@ -80,25 +86,27 @@ export class Habilidades {
       case 'leque':
         // Foguetes em leque: o primeiro sai já; os outros, um a cada "intervalo".
         lancarFoguete(v, d, 0, acoes);
-        this.salva = d.quantidade > 1 ? { def: d, restantes: d.quantidade - 1, timer: d.intervalo || 0, i: 1 } : null;
-        if (this.salva && !(d.intervalo > 0)) this.atualizarSalva(v, 0, acoes);
+        this.salvas[enc] = d.quantidade > 1 ? { def: d, restantes: d.quantidade - 1, timer: d.intervalo || 0, i: 1 } : null;
+        if (this.salvas[enc] && !(d.intervalo > 0)) this.atualizarSalva(v, 0, acoes);
         break;
     }
     return d;
   }
 
-  // Salva de mísseis em andamento (cada um procura o alvo de novo ao sair).
+  // Salvas em andamento, uma por encaixe (cada míssil procura o alvo de novo ao sair).
   atualizarSalva(v, dt, acoes) {
-    const sv = this.salva;
-    if (!sv) return;
-    if (!v.vivo || !v.chassi) { this.salva = null; return; }
-    sv.timer -= dt;
-    while (sv.timer <= 0 && sv.restantes > 0) {
-      if (sv.def.tipo === 'leque') { lancarFoguete(v, sv.def, sv.i++, acoes); sv.timer += sv.def.intervalo || 0; }
-      else { lancarMissil(v, sv.def, acoes); sv.timer += sv.def.intervalo || 0.2; }
-      sv.restantes--;
+    for (const enc of ['lb', 'rb']) {
+      const sv = this.salvas[enc];
+      if (!sv) continue;
+      if (!v.vivo || !v.chassi) { this.salvas[enc] = null; continue; }
+      sv.timer -= dt;
+      while (sv.timer <= 0 && sv.restantes > 0) {
+        if (sv.def.tipo === 'leque') { lancarFoguete(v, sv.def, sv.i++, acoes); sv.timer += sv.def.intervalo || 0; }
+        else { lancarMissil(v, sv.def, acoes); sv.timer += sv.def.intervalo || 0.2; }
+        sv.restantes--;
+      }
+      if (sv.restantes <= 0) this.salvas[enc] = null;
     }
-    if (sv.restantes <= 0) this.salva = null;
   }
 
   // Impulso (nitro). Lado: o do analógico esquerdo na hora (|eixoX| >= limiarDirecao);
@@ -206,7 +214,7 @@ function lancarMissil(v, d, acoes) {
   const p = v.pontaCano({ x: 0, y: 0 });
   const ang = v.anguloMundoCano();
   const alvo = acoes.alvoNoCone(p.x, p.y, ang, grausParaRad(d.cone), d.alcance);
-  const mult = (v.ficha.canhao.multiplicadorDano || 1) * v.multDano;
+  const mult = (v.ficha.canhao.multiplicadorDano || 1) * v.multDano * (d.multDano || 1);   // multDano: nível da peça
   acoes.disparar(arma, p.x, p.y, Math.cos(ang) * arma.velocidade, Math.sin(ang) * arma.velocidade, mult,
     alvo, grausParaRad(d.curvaMaxima));
   acoes.som(d.som, v.x);                          // lançamento
@@ -221,7 +229,7 @@ function lancarFoguete(v, d, i, acoes) {
   const n = d.quantidade || 1, ab = grausParaRad(d.abertura || 0);
   const frac = n > 1 ? i / (n - 1) - 0.5 : 0;
   const ang = v.anguloMundoCano() + frac * ab * (v.direcao === 1 ? 1 : -1) + grausParaRad((Math.random() - 0.5) * (d.dispersao || 0));
-  const mult = (v.ficha.canhao.multiplicadorDano || 1) * v.multDano;
+  const mult = (v.ficha.canhao.multiplicadorDano || 1) * v.multDano * (d.multDano || 1);
   acoes.disparar(arma, p.x, p.y, Math.cos(ang) * arma.velocidade, Math.sin(ang) * arma.velocidade, mult, null, 0);
   acoes.som(arma.sons && arma.sons.tiro, v.x);
   if (d.recuo) v.aplicarImpulso(-Math.cos(ang) * d.recuo, -Math.sin(ang) * d.recuo);

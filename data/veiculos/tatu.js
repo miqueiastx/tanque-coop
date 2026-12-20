@@ -116,29 +116,8 @@ export default {
   //   (ele tem muita vida; sem isso o especial enche demais na luta do chefe);
   //   somPronto = som quando enche.
   habilidades: {
-    // v0.5.1: 3 mísseis por acionamento. Antes: 1 míssil de 90 a cada 6 s (15 de dano/s).
-    // Agora: 3 x 35 = 105 a cada 7 s (também 15/s): a salva derruba um Besouro (80).
-    lb: { nome: 'Míssil', tipo: 'missil_teleguiado', recarga: 7, arma: 'missil-tatu',
-      quantidade: 3, intervalo: 0.18, piscarPronto: true,
-      alcance: 45, cone: 35, curvaMaxima: 140, som: 'missil_lancamento' },
-    // Nitro (v0.5.1): antes o motor das rodas segurava o tanque nos ~9 m/s normais e
-    // ele só ia para a direita. Medido: velocidade máxima ~9,7 m/s normal.
-    rb: { nome: 'Nitro', tipo: 'impulso', recarga: 8,
-      impulsoInicial: 6,       // tranco na saída (m/s a mais na hora)
-      duracao: 0.9, aceleracao: 16,
-      multVelocidade: 1.8,     // rodas podem girar 1,8x mais rápido durante o nitro
-      velocidadeMaxima: 17,    // m/s
-      retorno: 0.8,            // segundos voltando ao normal
-      vertical: 0,             // sem pulo (ex.: 3 = dá um pulinho)
-      limiarDirecao: 0.3,
-      giroMaximo: 60, rastro: '#7fd3ff', som: 'nitro_turbina',
-      visual: {
-        coresChama: ['#ffd23f', '#ff7b39', '#fff3b0'], tamanhoChama: 0.32,
-        linhas: 0.7,           // chance por passo de surgir uma linha de velocidade (0 a 1)
-        corLinhas: '#ffffff',
-        tremor: 0.35,          // tranco da câmera (0 a 1)
-        zoom: -0.07            // zoom rápido na arrancada (negativo = afasta 7% e volta)
-      } },
+    // LB e RB (v0.11.0): são EQUIPAMENTOS (data/equipamentos/), escolhidos na garagem.
+    // As peças que vêm com este tanque ficam no bloco "equipamentos" abaixo.
     especial: {
       nome: 'Apoio aéreo', tipo: 'apoio_aereo',
       carga: 500, pesoTanque: 1, pesoDrone: 1, pesoChefe: 0.06, somPronto: 'especial_pronto',  // v0.2.4: 7000, sem pesoChefe
@@ -161,6 +140,10 @@ export default {
         corMissil: '#e0b23a', casulo: { x: 0.55, y: -0.4 } }
     }
   },
+
+  // EQUIPAMENTOS (v0.11.0): peças que vêm com o tanque (ids de data/equipamentos/) e onde
+  // ficam no começo. ajustes = números próprios de uma peça só neste tanque.
+  equipamentos: { inicial: { lb: 'missil', rb: 'nitro' } },
 
   // GARAGEM (v0.6.0): como o tanque aparece na loja e o que dá para melhorar.
   //   nome/descricao: textos da tela; preco: diamantes (0 = já vem com o jogo).
