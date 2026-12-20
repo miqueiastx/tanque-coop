@@ -41,9 +41,16 @@ teclas, se a última coisa apertada foi no teclado).
   dos chefes, apagar progresso com confirmação dupla), Tela (qualidade, quadros, medidor) e Botões.
 - **Garagem:** num hangar, ◀ ▶ troca entre os tanques e o drone. Tanque bloqueado mostra cadeado, preço e
   **Comprar** (pede confirmação; sem diamantes suficientes o botão fica apagado e diz quanto falta). Tanque
-  comprado: **Usar** (é o que vai para as partidas) e **Melhorar** (4 melhorias de 5 níveis: blindagem,
-  munição, motor e oficina). A página do drone tem 5 melhorias (bateria, gerador, escudo, conserto, mira) que
-  valem para todos os tanques. O veículo em destaque é uma ilustração; ao trocar de página ele desliza para fora e o próximo entra (apertar de novo pula).
+  comprado: **Usar** (é o que vai para as partidas), **Equipar** e **Melhorar** (4 melhorias de 5 níveis:
+  blindagem, munição, motor e oficina). A página do drone tem **Equipar** e 3 melhorias (bateria, gerador,
+  mira) que valem para todos os tanques. O preço de um tanque desconta as peças dele que você já comprou.
+- **Equipar (v0.11.0):** cada veículo tem **encaixes**. Tanque: LB e RB (Míssil, Nitro, Mina, Investida,
+  Foguetes) e 2 módulos (Motor Arretado, Casca Grossa, Pólvora Apimentada, Dedo Ligeiro, Kit Remendo, Ímã
+  Guloso, Esteira Grudenta). Drone: A, B e X (Escudo, Conserto, Turbo, em qualquer botão) e 2 módulos (Pilha
+  Reserva, Bico Afiado, Abraço Comprido, Reloginho Apressado). Escolhe o encaixe, depois a peça; um botão só
+  **compra**, **equipa** ou **melhora** (5 bolinhas). Peça comprada vale para todos os tanques; o 2º encaixe de
+  módulo custa 1200 (tanque) e 1000 (drone), uma vez. Os módulos equipados aparecem como selos sobre o veículo
+  e dão um sinal na partida quando agem (faísca, fumaça, brilho, "+N" verde, diamante extra piscando). O veículo em destaque é uma ilustração; ao trocar de página ele desliza para fora e o próximo entra (apertar de novo pula).
   O tanque escolhido aparece na tela de entrada e no menu.
 - **Poder:** número do conjunto tanque + drone, que sobe com as melhorias. Cada fase tem um **Poder
   recomendado** no mapa (verde: você alcança; amarelo: perto; vermelho: abaixo). A fase 3 é feita para
@@ -57,7 +64,9 @@ teclas, se a última coisa apertada foi no teclado).
   recorde, com **Próxima**, **De novo**, **Garagem** e **Menu**.
 - **Modo sem fim:** as ondas de sempre, repetindo cada vez mais fortes: botão **X** na tela de escolha da fase (tecla C).
 - **Progresso salvo no navegador:** fases, recordes, estrelas, diamantes, dicas vistas, volumes, opções,
-  cenas vistas e a garagem (tanques, escolha e melhorias). Saves da v0.5 são convertidos sem perder nada. Se o
+  cenas vistas e a garagem (tanques, escolha, melhorias e equipamentos). Saves antigos são convertidos sem perder nada
+  (v0.11.0: cada save recebe só as peças que já tinha: Tatu → Míssil e Nitro; Jabuti → Mina e Investida;
+  Lebre → Foguetes; drone → Escudo, Conserto e Turbo, com os níveis de Escudo e Conserto). Se o
   navegador não deixar salvar, o jogo funciona e avisa "Progresso não será salvo".
 
 | Fase | Mapa | Chefe |
@@ -75,7 +84,7 @@ direto, mas elas continuam atirando enquanto o tanque estiver no alcance. Destru
 **Diamantes** vêm de inimigos, torres, chefes (também na derrota) e do bônus por vencer a fase (aparece
 "+N" subindo) e são gastos na garagem. O bônus é cheio só na **primeira** vitória de cada fase (fases 1, 2
 e 3: 150, 250 e 300); vitórias repetidas pagam 30%. Preços: Jabuti 1500, Lebre 2500; cada melhoria custa
-150, 300, 500, 800 e 1200 por nível.
+150, 300, 500, 800 e 1200 por nível; peças de 400 a 800, e cada bolinha delas 100, 200, 300, 450 e 650.
 
 **Especial (Y):** a barra dourada do tanque enche com o dano que tanque e drone causam (mostra a
 porcentagem e "Cause dano para carregar"). Cheia, Y chama o apoio aéreo do tanque (helicóptero, bombardeiro ou caças).
@@ -154,11 +163,12 @@ src/game/               lógica de partida: estados, ondas, IA, HUD, menus, gara
                         validação das fichas
 data/                   FICHAS: todo o conteúdo e todos os números de balanceamento
   veiculos/ chefes/ suportes/ armas/ mapas/ modos/ fases/ torres/
+  equipamentos/         peças da garagem: ativos (LB/RB, A/B/X) e módulos
   cenarios/             imagens de cenário processadas (gerado por ferramentas/processar_cenario.py)
   estilo.js             paleta, contornos e fonte do visual (docs/GUIA-DE-ESTILO.md)
   mapa-fases.js         a tela "Escolha a fase" (marcadores, caminho, ilustração)
   ui.js                 aparência dos menus: botões, foco, dicas, logotipo, fundos, Aurora guia
-  garagem.js            a garagem: tanques à venda, drone, hangar, custos e festa da compra
+  garagem.js            a garagem: tanques à venda, drone, hangar, custos, encaixes e festa da compra
   index.js              registro central, ordem das fases, tanque/drone e mapa do modo sem fim
   controles.js          botão/tecla de cada ação
   ajustes.js            câmera, desempenho, passo de física, interface (HUD)

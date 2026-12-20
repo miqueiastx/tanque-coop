@@ -36,6 +36,7 @@ Para ter noção de tamanho: o Tatu tem 3,4 m de comprimento e a tela mostra uns
 |---|---|
 | `data/veiculos/` | tanques (o do jogador e os inimigos) |
 | `data/suportes/` | o drone do Jogador 2 |
+| `data/equipamentos/` | peças da garagem (v0.11.0): ativos (LB/RB do tanque, A/B/X do drone) e módulos |
 | `data/chefes/` | chefões (Colosso, Fortaleza, Mamute) |
 | `data/fases/` | as fases: mapa, ondas, torres, chefe e prêmio em diamantes |
 | `data/torres/` | torres (inimigos parados, presos no chão) |
@@ -409,8 +410,10 @@ Se o estilo tiver um nome que não existe, a tela de erros avisa qual ficha est�
 
 ## Como criar ou trocar uma habilidade
 
-O tanque do Jogador 1 tem 3 **encaixes** de habilidade, declarados na ficha do veículo
-(`habilidades` em `data/veiculos/tatu.js`):
+O tanque do Jogador 1 tem 3 **encaixes** de habilidade. Desde a v0.11.0, LB e RB são **peças**
+escolhidas na garagem (`data/equipamentos/tanque-ativos.js`, veja "Como criar ou ajustar um
+equipamento"); só o especial (Y) continua na ficha do veículo (`habilidades` em `data/veiculos/tatu.js`).
+O formato de cada habilidade é o mesmo nos dois lugares:
 
 | encaixe | botão | teclado | como recarrega |
 |---|---|---|---|
@@ -605,6 +608,73 @@ e, no bloco `visual.cores`, troque `casco: '#2f7fd1'` por `casco: '#e07aa8'` (e 
 
 Um tanque da lista sem bloco `garagem`, um campo de melhoria que não existe na ficha ou um ícone
 desconhecido aparecem na tela de erro com o arquivo e o campo.
+
+## Como criar ou ajustar um equipamento
+
+Desde a v0.11.0 a garagem tem **encaixes**: no tanque, LB e RB (ativos) e 2 módulos; no drone, A, B e X
+(ativos) e 2 módulos. O 2º encaixe de módulo é pago uma vez (vale para todos os tanques). Tudo fica em fichas:
+
+| arquivo | o que tem |
+|---|---|
+| `data/equipamentos/tanque-ativos.js` | habilidades de LB/RB: Míssil, Nitro, Mina, Investida, Foguetes |
+| `data/equipamentos/tanque-modulos.js` | módulos do tanque |
+| `data/equipamentos/drone-ativos.js` | habilidades de A/B/X: Escudo, Conserto, Turbo |
+| `data/equipamentos/drone-modulos.js` | módulos do drone |
+| `data/garagem.js`, bloco `equipamentos` | encaixes (ordem, botão, preço do 2º encaixe), `custosPadrao` dos níveis e o desconto do tanque |
+| ficha do veículo, bloco `equipamentos` | `inicial` (peça de cada encaixe quando o veículo é comprado) e `ajustes` (números próprios de uma peça neste veículo, ex.: o Nitro da Lebre) |
+
+**Campos de toda peça:** `nome` e `descricao` (curtos), `icone` (lista em `src/game/icones.js`), `preco`
+(0 = vem com um veículo), `custos` (opcional: preço das 5 bolinhas; sem ele vale `custosPadrao`) e
+`mostrar.texto` (a linha da garagem, com `{n}`).
+
+**Ativo** (vai para um botão): `habilidade` = o mesmo bloco de "Como criar ou trocar uma habilidade" (ou de
+uma habilidade do drone); `niveis` = lista de 5 blocos com os campos que mudam em cada bolinha (valor
+final, não soma); `poder` = 6 números (comprado, bolinha 1..5) somados ao Poder; `mostrar.valores` = o
+número da garagem em cada nível.
+
+**Módulo** (passivo): ou multiplica campos da ficha — `campos` (caminhos com pontos; `*` vale para todos,
+ex.: `'habilidades.*.recarga'`) — ou liga um efeito do jogo — `efeito` (`curaFimOnda` = fração da vida
+consertada no fim de cada onda; `bonusDiamantes` = fração de diamantes a mais). `valores` = 6 números
+(comprado, bolinha 1..5). Os módulos **somam** com as melhorias: Blindagem +30% com Casca +12% dá +42%
+(nunca multiplicam entre si). `pesoPoder` = Poder por ponto percentual. `sinal` = o que aparece no jogo
+quando ele age:
+
+| campo do sinal | o que faz |
+|---|---|
+| `quando` | tanque: `tiro`, `andar`, `dano`, `pronta` (LB/RB recarregou), `fimOnda`, `diamantes`, `subida`; drone: `tiroDrone`, `usarDrone`, `prontaDrone` |
+| `faiscas`, `fumaca` | quantas faíscas / bolinhas de fumaça |
+| `anel`, `anelTanque` | anel em volta de onde agiu / em volta do tanque (raio em metros) |
+| `cor`, `intervalo` | cor; tempo mínimo (s) entre dois sinais |
+| `numero` | (Kit Remendo) mostra o "+N" verde da vida consertada |
+
+O jogo confere tudo ao abrir: peça sem nome ou ícone, campo que não existe na ficha, nível faltando ou
+`quando` desconhecido aparecem na tela de erro com o arquivo e o campo.
+
+**Teto da soma** (`data/garagem.js`, `equipamentos.tetos`): limita melhoria + módulo num mesmo campo
+(ex.: `'canhao.multiplicadorDano': 0.5` = no máximo +50%). Só pesa com melhoria alta **e** módulo alto; foi
+ajustado com os testes de bots para o conjunto no máximo não ficar muito mais forte que na v0.10.3. Se
+subir um módulo e "não mudar nada", confira se o teto daquele campo já foi alcançado.
+
+### Exemplo 17 — Módulo "Bateria Grande" para o drone (testado e desfeito)
+
+No fim de `data/equipamentos/drone-modulos.js`, antes do `};`, acrescente (lembre a vírgula depois do
+bloco `relogio`):
+
+```js
+  bateria: {
+    nome: 'Bateria Grande', icone: 'energia', preco: 450,
+    descricao: 'O drone guarda mais energia.',
+    campos: ['energia.maxima'],
+    valores: [1.15, 1.17, 1.18, 1.19, 1.2, 1.22],
+    mostrar: { texto: '+{n}% de energia' }, pesoPoder: 0.15,
+    sinal: { quando: 'usarDrone', faiscas: 6, cor: '#9fd8ff' }
+  }
+```
+
+Recarregue a página: a Bateria Grande aparece na prateleira dos encaixes de módulo do drone, por 450
+diamantes. Equipada, a energia máxima do drone vai de 100 para 115 (somando com a melhoria "Bateria", se
+tiver); ao usar A, B ou X saem 6 faíscas azuis do drone. Para desfazer, apague o bloco — um save que
+tinha a peça comprada a perde sem erro (o encaixe fica vazio).
 
 ## Como criar um tipo de habilidade
 

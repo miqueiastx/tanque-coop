@@ -57,8 +57,8 @@ export default {
     regeneracao: 10        // energia recuperada por segundo
   },
 
-  // Habilidades. O NOME de cada bloco (escudo, conserto, turbo) é a ação do
-  // controle que dispara a habilidade (veja data/controles.js).
+  // Habilidades do drone: desde a v0.11.0 ficam nas peças de data/equipamentos/drone-ativos.js
+  // (encaixes A, B e X, cada um ligado a uma ação de data/controles.js). Campos de cada uma:
   //   custo    = energia gasta
   //   duracao  = quanto tempo o efeito dura no tanque
   //   recarga  = tempo de espera até poder usar de novo
