@@ -63,7 +63,12 @@ export default {
   },
 
   // Peças que vêm com o tanque (data/equipamentos/). Quem já comprou avulso paga menos.
-  equipamentos: { inicial: { lb: 'mina', rb: 'investida' } },
+  // ajustes: números próprios de uma peça neste tanque (v0.11.0, testes com bots): o Jabuti é
+  // pesado, então Míssil e Foguetes recarregam mais devagar nele (8,5 e 10 s; nos outros: 7 e 6 s).
+  equipamentos: {
+    inicial: { lb: 'mina', rb: 'investida' },
+    ajustes: { missil: { recarga: 8.5 }, foguetes: { recarga: 10 } }
+  },
 
   garagem: {
     nome: 'Jabuti',

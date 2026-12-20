@@ -23,7 +23,7 @@ export default {
     nome: 'Motor Arretado', icone: 'velocidade', preco: 400,
     descricao: 'Anda e acelera mais rápido.',
     campos: ['motor.velocidade', 'motor.torque'],
-    valores: [1.1, 1.12, 1.14, 1.16, 1.19, 1.22],
+    valores: [1.1, 1.12, 1.13, 1.14, 1.15, 1.16],
     mostrar: { texto: '+{n}% de velocidade' }, pesoPoder: 0.3,
     sinal: { quando: 'andar', fumaca: 1, cor: '#d8d0c4', intervalo: 0.12 }
   },
@@ -31,7 +31,7 @@ export default {
     nome: 'Casca Grossa', icone: 'casca', preco: 500,
     descricao: 'Mais vida para aguentar.',
     campos: ['vida'],
-    valores: [1.12, 1.14, 1.16, 1.19, 1.22, 1.25],
+    valores: [1.12, 1.14, 1.15, 1.16, 1.17, 1.18],
     mostrar: { texto: '+{n}% de vida' }, pesoPoder: 0.4,
     sinal: { quando: 'dano', anel: 2.6, faiscas: 6, cor: '#ffd23f', intervalo: 0.6 }
   },
@@ -39,7 +39,7 @@ export default {
     nome: 'Pólvora Apimentada', icone: 'polvora', preco: 600,
     descricao: 'Canhão, mísseis e minas batem mais forte.',
     campos: ['canhao.multiplicadorDano'],
-    valores: [1.1, 1.12, 1.14, 1.16, 1.18, 1.2],
+    valores: [1.1, 1.12, 1.13, 1.14, 1.15, 1.16],
     mostrar: { texto: '+{n}% de dano' }, pesoPoder: 0.4,
     sinal: { quando: 'tiro', faiscas: 7, cor: '#ff6a1f' }
   },
@@ -47,7 +47,7 @@ export default {
     nome: 'Dedo Ligeiro', icone: 'recarga', preco: 600,
     descricao: 'LB e RB voltam mais cedo.',
     campos: ['habilidades.lb.recarga', 'habilidades.rb.recarga'],
-    valores: [0.88, 0.86, 0.84, 0.82, 0.8, 0.77],
+    valores: [0.88, 0.86, 0.85, 0.84, 0.83, 0.82],
     mostrar: { texto: '-{n}% de recarga (LB RB)' }, pesoPoder: 0.4,
     sinal: { quando: 'pronta', anel: 2.2, faiscas: 5, cor: '#5fd3ff' }
   },
@@ -55,7 +55,7 @@ export default {
     nome: 'Kit Remendo', icone: 'cruz', preco: 500,
     descricao: 'Conserta o tanque no fim de cada onda.',
     efeito: 'curaFimOnda',
-    valores: [0.12, 0.14, 0.16, 0.18, 0.2, 0.25],
+    valores: [0.12, 0.14, 0.15, 0.16, 0.17, 0.18],
     mostrar: { texto: '+{n}% de vida no fim da onda' }, pesoPoder: 0.3,
     sinal: { quando: 'fimOnda', anel: 2.4, faiscas: 8, cor: '#6dff7a', numero: true }
   },

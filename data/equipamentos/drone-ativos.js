@@ -42,14 +42,14 @@ export default {
   turbo: {
     nome: 'Turbo', icone: 'raio', preco: 0,
     descricao: 'Canhão em rajada e drone com mísseis.',
-    mostrar: { texto: '{n} s de turbo', valores: [5, 5.3, 5.6, 5.9, 6.2, 7] },
-    poder: [0, 1, 2, 3, 4, 5],
+    mostrar: { texto: '{n} s de turbo', valores: [5, 5.15, 5.3, 5.45, 5.6, 5.8] },
+    poder: [0, 1, 2, 3, 4, 4.5],
     habilidade: {
       nome: 'Turbo', custo: 30, duracao: 5, recarga: 10,
       sons: { liga: 'turbo', armas: 'turbo_misseis' },  // ao usar; armas = troca para mísseis
       efeito: { armasTurbo: true, cargaEspecialMult: 1.5 },
       visual: { tipo: 'brilho', cor: '#ffb030' }
     },
-    niveis: [{ duracao: 5.3 }, { duracao: 5.6 }, { duracao: 5.9 }, { duracao: 6.2 }, { duracao: 7 }]
+    niveis: [{ duracao: 5.15 }, { duracao: 5.3 }, { duracao: 5.45 }, { duracao: 5.6 }, { duracao: 5.8 }]
   }
 };

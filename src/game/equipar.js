@@ -43,7 +43,7 @@ export function montar(f, pr, dono, escolha, niveisPecas) {
   let r = cache.get(chave);
   if (!r) {
     const m = montarEquipamentos(base, encaixesDe(f, dono), esc, f.equipamentos, np);
-    r = { ficha: aplicarMelhorias(m.ficha, nm, m.extras), efeitos: m.efeitos, sinais: m.sinais, poder: m.poder };
+    r = { ficha: aplicarMelhorias(m.ficha, nm, m.extras, f.garagem.equipamentos.tetos), efeitos: m.efeitos, sinais: m.sinais, poder: m.poder };
     if (cache.size > 200) cache.clear();
     cache.set(chave, r);
   }

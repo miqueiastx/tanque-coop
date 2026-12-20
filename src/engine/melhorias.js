@@ -72,7 +72,10 @@ export function percentualMelhoria(def, nivel) {
 //   [{ campos: ['vida'], fator: 1.12 }, ...]. Tudo SOMA no mesmo campo: melhoria +50% e
 //   módulo +25% = +75% (x1,75), não x1,5 x1,25. Multiplicadores abaixo de 1 (recarga)
 //   também somam: -30% e -15% = -45%. O campo nunca cai abaixo de 5% do valor da ficha.
-export function aplicarMelhorias(ficha, niveis, extras) {
+//   tetos (opcional, v0.11.0) = { caminho: maior soma }: limita a soma de melhorias +
+//   módulos num mesmo campo (ex.: 'canhao.multiplicadorDano': 0.55 = no máximo +55%,
+//   'habilidades.*.recarga': 0.4 = no máximo -40%). "*" vale para qualquer nome.
+export function aplicarMelhorias(ficha, niveis, extras, tetos) {
   const g = ficha.garagem;
   const r = copiarFicha(ficha);
   const soma = new Map();
@@ -82,7 +85,12 @@ export function aplicarMelhorias(ficha, niveis, extras) {
   };
   if (g && g.melhorias && niveis) for (const [id, def] of Object.entries(g.melhorias)) juntar(def.campos, fatorMelhoria(def, niveis[id] || 0));
   for (const e of extras || []) juntar(e.campos, e.fator);
-  for (const [cam, d] of soma) multiplicarCampo(r, cam, Math.max(0.05, 1 + d));
+  const lim = tetos ? Object.entries(tetos).map(([c, t]) => [new RegExp('^' + c.replace(/\./g, '\\.').replace(/\*/g, '[^.]+') + '$'), t]) : [];
+  for (const [cam, d0] of soma) {
+    let d = d0;
+    for (const [re, t] of lim) if (re.test(cam)) d = Math.max(-t, Math.min(t, d));
+    multiplicarCampo(r, cam, Math.max(0.05, 1 + d));
+  }
   return r;
 }
 

@@ -127,6 +127,13 @@ export default {
   equipamentos: {
     custosPadrao: [100, 200, 300, 450, 650],
     descontoTanque: true, minimoTanque: 200,
+    // Teto da soma melhoria + módulo num mesmo campo (v0.11.0, testes com bots): com tudo
+    // no máximo o conjunto não fica muito mais forte que na v0.10.3. Só pesa no fim
+    // (melhoria alta + módulo); no começo o módulo vale inteiro. "*" = qualquer nome.
+    tetos: {
+      'vida': 0.6, 'canhao.multiplicadorDano': 0.5, 'multiplicadorDano': 0.5,
+      'motor.velocidade': 0.32, 'motor.torque': 0.32, 'habilidades.*.recarga': 0.36
+    },
     encaixes: {
       tanque: [
         { id: 'lb', tipo: 'ativo', habilidade: 'lb', botao: 'LB' },
