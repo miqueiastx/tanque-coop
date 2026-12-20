@@ -7,12 +7,13 @@ export default {
   botoes: {
     jogar: 'JOGAR', garagem: 'GARAGEM', opcoes: 'OPÇÕES', continuar: 'CONTINUAR', sair: 'SAIR',
     proxima: 'PRÓXIMA', denovo: 'DE NOVO', menu: 'MENU', nao: 'NÃO', apagar: 'APAGAR',
-    selecionar: 'USAR', emUso: 'EM USO', melhorar: 'MELHORAR', comprar: 'COMPRAR', faltam: 'FALTAM', voltar: 'VOLTAR', cancelar: 'CANCELAR'
+    selecionar: 'USAR', emUso: 'EM USO', melhorar: 'MELHORAR', equipar: 'EQUIPAR', comprar: 'COMPRAR', faltam: 'FALTAM', voltar: 'VOLTAR', cancelar: 'CANCELAR'
   },
   // BARRA DE DICAS (rodapé): palavra ao lado de cada botão do controle
   dicas: {
     confirmar: 'Confirmar', voltar: 'Voltar', entrar: 'Entrar', sair: 'Sair', continuar: 'Continuar', jogar: 'Jogar',
-    semFim: 'Sem fim', mudar: 'Mudar', aba: 'Aba', menu: 'Menu', trocar: 'Trocar', comprar: 'Comprar', melhorar: 'Melhorar', usar: 'Usar', cancelar: 'Cancelar', pular: 'Pular'
+    semFim: 'Sem fim', mudar: 'Mudar', aba: 'Aba', menu: 'Menu', trocar: 'Trocar', comprar: 'Comprar', melhorar: 'Melhorar', usar: 'Usar', cancelar: 'Cancelar', pular: 'Pular',
+    equipar: 'Equipar', escolher: 'Escolher', abrir: 'Abrir'
   },
   // Título e entrada dos jogadores
   aperte: 'Aperte',
@@ -27,6 +28,7 @@ export default {
     menu: 'Aperte JOGAR e vamos libertar o mapa!',
     fases: 'Vença uma fase para abrir a próxima!',
     garagem: 'Aqui você melhora seu tanque com diamantes!',
+    equipar: 'Escolha um encaixe e coloque uma peça!',
     opcoes: 'Deixe o jogo do seu jeito!'
   },
   // Chefão
@@ -88,6 +90,16 @@ export default {
   garagemFaltamAviso: 'Faltam {n} diamantes',
   garagemConfirmarCompra: 'Comprar o {nome}?',
   garagemComprado: '{nome} comprado!',
+  // Equipamentos (v0.11.0): tela EQUIPAR da garagem
+  garagemTituloEncaixe: '{encaixe} do {nome}',      // título da prateleira: "LB do Jabuti"
+  garagemModulo: 'MÓDULO',                         // rótulo do cartão de módulo
+  garagemModuloCurto: 'M',                         // "M2" na peça que está no outro encaixe de módulo
+  garagemVazio: 'Vazio',
+  garagemSegundoEncaixe: '2º encaixe de módulo',
+  garagemConfirmarPeca: 'Comprar {nome}?',
+  garagemPecaComprada: 'Comprou: {nome}!',
+  garagemEncaixeComprado: 'Encaixe liberado!',
+  garagemEquipado: '{nome} equipado!',
   garagemNovo: 'NOVO!',
   garagemNivelMaximo: 'Nível máximo',
   garagemMaximo: 'MÁX',

@@ -13,9 +13,12 @@ export class Guia {
 
   atualizar(p, dt) {
     const c = this.f.ui.aurora;
-    if (p.estado !== this.estado) {
-      this.estado = p.estado; this.atual = null;
-      const tela = TELAS[p.estado], frase = tela && this.f.textos.guia[tela];
+    // a garagem tem uma "sub-tela": EQUIPAR (encaixes e peças, v0.11.0)
+    const gm = p.estado === 'garagem' && p.menus.garagem.modo;
+    const chave = gm === 'encaixes' || gm === 'pecas' ? 'equipar' : p.estado;
+    if (chave !== this.estado) {
+      this.estado = chave; this.atual = null;
+      const tela = chave === 'equipar' ? 'equipar' : TELAS[p.estado], frase = tela && this.f.textos.guia[tela];
       const pr = p.progresso;
       if (c.guia && frase && pr && !(p.estado === 'opcoes' && p.menus.opcoesDe === 'pausa') && !pr.dicaVista('guia-' + tela)) this.atual = { tela, frase, t: 0, fim: 0 };
     }

@@ -3,9 +3,11 @@
 // Páginas (◀ ▶): um tanque por página (ordem em data/garagem.js) e, no fim, o drone.
 //   Tanque bloqueado: "Comprar" (com confirmação). Sem diamantes, o botão fica
 //   apagado e diz quanto falta.
-//   Tanque do jogador: "Usar" (vai para as partidas) e "Melhorar" (lista das melhorias
-//   com nível e preço; o efeito da escolhida aparece embaixo). B volta.
-//   Drone: a lista de melhorias direto (valem para todos os tanques).
+//   Tanque do jogador: "Usar" (vai para as partidas), "Equipar" (encaixes e peças,
+//   src/game/garagem-equipar.js) e "Melhorar" (lista das melhorias com nível e preço;
+//   o efeito da escolhida aparece embaixo). B volta.
+//   Drone: "Equipar" e "Melhorar" (valem para todos os tanques).
+//   v0.11.0: o preço do tanque desconta as peças que vêm com ele e já foram compradas.
 // Números, textos e sons: data/garagem.js, fichas (bloco "garagem"), data/textos.js.
 // v0.9.0: o veículo em destaque é a ILUSTRAÇÃO da vitrine (assets/garagem/vitrine-*.webp),
 // parada na plataforma "respirando" de leve, e entra/sai deslizando. Sem imagem, vale o
@@ -19,6 +21,8 @@ import { imagem } from '../engine/imagens.js';
 import { caminhoCirculo, caminhoRetanguloArredondado, forma, diamante } from '../engine/desenho.js';
 import { imagemVitrine, veiculoParado } from './figuras.js';
 import { desenharIcone } from './icones.js';
+import { metodosEquipar } from './garagem-equipar.js';
+import { montar, escolhaDe } from './equipar.js';
 
 const W = 1920, H = 1080;
 const ENCAIXES = ['lb', 'rb', 'especial'];
@@ -28,7 +32,11 @@ const CORES_ATRIBUTO = { vida: '#6fd24a', ataque: '#f2865f', velocidade: '#41b8f
 export class Garagem {
   constructor() {
     this.pagina = 0;
-    this.modo = 'pagina';     // 'pagina' | 'melhorias' | 'confirmar'
+    this.modo = 'pagina';     // 'pagina' | 'melhorias' | 'encaixes' | 'pecas' | 'confirmar'
+    this.encFoco = 0;         // encaixe em foco (modo 'encaixes')
+    this.pecaFoco = 0;        // peça em foco na prateleira (modo 'pecas')
+    this.compra = null;       // o que a confirmação vai comprar: { tipo: 'tanque'|'peca'|'extra', preco, nome }
+    this.modoAntes = 'pagina';
     this.foco = 0;            // botão em foco na página
     this.focoLista = 0;       // linha em foco na lista de melhorias
     this.confirmarSim = false;
@@ -59,8 +67,8 @@ export class Garagem {
   // Botões da página de um tanque.
   botoes(p) {
     const id = this.idPagina(p);
-    if (id === 'drone') return [];
-    return this.possui(p, id) ? ['selecionar', 'melhorar'] : ['comprar'];
+    if (id === 'drone') return ['equipar', 'melhorar'];
+    return this.possui(p, id) ? ['selecionar', 'equipar', 'melhorar'] : ['comprar'];
   }
 
   // Linhas da lista de melhorias.
@@ -73,7 +81,7 @@ export class Garagem {
   abrir(p) {
     const ids = this.paginas(p), sel = p.progresso ? p.progresso.tanqueSelecionado : p.f.partida.tanque;
     this.pagina = Math.max(0, ids.indexOf(sel));
-    this.modo = 'pagina'; this.foco = 0; this.focoLista = 0;
+    this.modo = 'pagina'; this.foco = 0; this.focoLista = 0; this.encFoco = 0; this.pecaFoco = 0;
     this.tTroca = Infinity; this.poeira.length = 0; this.festa = null; this.faiscas.length = 0; this.gasto = null; this.avisoTempo = 0;
     this.saldoMostrado = this.saldo(p); this.saldoT = 1;
   }
@@ -87,13 +95,17 @@ export class Garagem {
     this.animar(p, dt);
     if (this.modo === 'confirmar') {
       if (ap('menuEsquerda') || ap('menuDireita') || ap('menuCima') || ap('menuBaixo')) { this.confirmarSim = !this.confirmarSim; s.interface('menuNavegar'); }
-      if (ap('sair')) { this.modo = 'pagina'; s.interface('menuVoltar'); return; }
+      if (ap('sair')) { this.modo = this.modoAntes; s.interface('menuVoltar'); return; }
       if (!ap('confirmar')) return;
       p.hud.telas.ui.apertar(this.confirmarSim ? 'gar-sim' : 'gar-nao');
-      this.modo = 'pagina';
-      if (this.confirmarSim) this.comprar(p); else s.interface('menuConfirmar');
+      this.modo = this.modoAntes;
+      if (!this.confirmarSim) s.interface('menuConfirmar');
+      else if (this.compra.tipo === 'tanque') this.comprar(p);
+      else this.comprarEquipamento(p);
       return;
     }
+    if (this.modo === 'encaixes') { this.atualizarEncaixes(p, ap); return; }
+    if (this.modo === 'pecas') { this.atualizarPecas(p, ap); return; }
     // ◀ ▶: troca de página (o veículo sai andando e o próximo entra)
     const dir = ap('menuEsquerda') ? -1 : (ap('menuDireita') ? 1 : 0);
     if (dir) {
@@ -108,19 +120,17 @@ export class Garagem {
       // na lista de melhorias, continua nela se o tanque novo for do jogador
       const id = this.idPagina(p);
       if (this.modo === 'melhorias' && id !== 'drone' && !this.possui(p, id)) this.modo = 'pagina';
-      if (id === 'drone') this.modo = 'pagina';
       p.sons.tocar(g.sons.trocar);
       return;
     }
     // A ou B no meio da troca: termina a troca na hora (sem confirmar nada)
     if (this.trocando(p) && (ap('confirmar') || ap('sair'))) { this.tTroca = Infinity; return; }
-    if (this.ehDrone(p) || this.modo === 'melhorias') {
+    if (this.modo === 'melhorias') {
       const n = this.linhas(p).length;
       if (ap('menuCima')) { this.focoLista = (this.focoLista + n - 1) % n; s.interface('menuNavegar'); }
       if (ap('menuBaixo')) { this.focoLista = (this.focoLista + 1) % n; s.interface('menuNavegar'); }
       if (ap('sair')) {
-        if (this.modo === 'melhorias') { this.modo = 'pagina'; this.foco = 1; s.interface('menuVoltar'); }
-        else this.sair(p);
+        this.modo = 'pagina'; this.foco = this.botoes(p).indexOf('melhorar'); s.interface('menuVoltar');
         return;
       }
       if (!ap('confirmar')) return;
@@ -143,21 +153,21 @@ export class Garagem {
       } else s.interface('menuNavegar');
     } else if (b === 'melhorar') {
       this.modo = 'melhorias'; this.focoLista = 0; s.interface('menuConfirmar');
+    } else if (b === 'equipar') {
+      this.modo = 'encaixes'; this.encFoco = 0; s.interface('menuConfirmar');
     } else if (b === 'comprar') {
-      const preco = p.f.veiculos[id].garagem.preco;
-      if (this.saldo(p) < preco) { p.sons.tocar(g.sons.negado); this.avisar(formatar(t.garagemFaltamAviso, { n: preco - this.saldo(p) })); return; }
-      this.modo = 'confirmar'; this.confirmarSim = false; s.interface('menuConfirmar');
+      this.pedirCompra(p, { tipo: 'tanque', preco: this.precoTanque(p, id), nome: p.f.veiculos[id].garagem.nome });
     }
   }
 
   sair(p) { p.irParaMenu(true); p.sons.interface('menuVoltar'); }
 
   comprar(p) {
-    const id = this.idPagina(p), f = p.f.veiculos[id], g = p.f.garagem;
+    const id = this.idPagina(p), f = p.f.veiculos[id], g = p.f.garagem, preco = this.precoTanque(p, id);
     const antes = this.saldo(p);
-    if (!p.progresso || !p.progresso.comprarTanque(id, f.garagem.preco)) { p.sons.tocar(g.sons.negado); return; }
+    if (!p.progresso || !p.progresso.comprarTanque(id, preco)) { p.sons.tocar(g.sons.negado); return; }
     p.sons.tocar(g.sons.comprar);
-    this.comecarGasto(antes, f.garagem.preco);
+    this.comecarGasto(antes, preco);
     this.comecarFesta('compra');
     this.foco = 0;   // "Selecionar"
     this.avisar(formatar(p.f.textos.garagemComprado, { nome: f.garagem.nome }));
@@ -257,25 +267,39 @@ export class Garagem {
     this.fundo(ctx, p);
     // veículo (ou drone) na plataforma; na troca, sai e entra deslizando
     const pos = this.posicaoTroca(p), id = this.paginas(p)[pos.pagina], im = imagemVitrine(p, id);
-    if (im && !im.erro) this.desenharIlustracao(ctx, p, ui, id, im, pos);
-    else if (id === 'drone') this.desenharDrone(ctx, p, pos);
-    else this.desenharVeiculo(ctx, p, p.f.veiculos[id], pos);
-    this.desenharPoeira(ctx);
-    this.desenharFaiscas(ctx, p);
+    const naPrateleira = this.modo === 'pecas' || (this.modo === 'confirmar' && this.modoAntes === 'pecas');
+    if (naPrateleira) telas.veu(ctx, 0.35);
+    else {
+      if (im && !im.erro) this.desenharIlustracao(ctx, p, ui, id, im, pos);
+      else if (id === 'drone') this.desenharDrone(ctx, p, pos);
+      else this.desenharVeiculo(ctx, p, p.f.veiculos[id], pos);
+      this.desenharPoeira(ctx);
+      this.desenharFaiscas(ctx, p);
+      if (pos.vel === 0 && this.modo !== 'encaixes' && this.modoAntes !== 'encaixes') this.desenharSelos(ctx, p, ui);
+    }
 
     // topo: título, páginas e diamantes
-    ui.faixa(ctx, t.garagem, mg.x + (ui.largura(t.garagem, L.titulo) + L.titulo * 2.65) / 2, mg.y + 46, L.titulo, 'laranja', 'garagem');
-    this.pontosPagina(ctx, p, ui, L.pontos);
+    const equipando = this.modo === 'encaixes' || this.modo === 'pecas' || (this.modo === 'confirmar' && this.modoAntes !== 'pagina' && this.modoAntes !== 'melhorias');
+    const drone = this.ehDrone(p), id2 = this.idPagina(p), f = drone ? this.fichaDrone(p) : p.f.veiculos[id2];
+    // título: GARAGEM, EQUIPAR, ou o encaixe aberto ("LB do Jabuti")
+    const titulo = !equipando ? t.garagem : naPrateleira ? this.tituloEncaixe(p) : t.botoes.equipar;
+    ui.faixa(ctx, titulo, mg.x + (ui.largura(titulo, L.titulo) + L.titulo * 2.65) / 2, mg.y + 46, L.titulo, equipando ? 'verde' : 'laranja', equipando ? 'engrenagem' : 'garagem');
+    if (!equipando) this.pontosPagina(ctx, p, ui, L.pontos);
     const muda = this.saldoT < 1;
     ui.pilula(ctx, this.saldoMostrado, W - mg.x, mg.y + u.pilula.altura / 2, { muda });
-    const bal = Math.sin(p.tempo * 4) * 5;
-    ui.icone(ctx, 'anterior', L.setas.x[0] - bal, L.setas.y, L.setas.tamanho, { cor: u.foco.cor });
-    ui.icone(ctx, 'jogar', L.setas.x[1] + bal, L.setas.y, L.setas.tamanho, { cor: u.foco.cor });
+    if (!equipando) {
+      const bal = Math.sin(p.tempo * 4) * 5;
+      ui.icone(ctx, 'anterior', L.setas.x[0] - bal, L.setas.y, L.setas.tamanho, { cor: u.foco.cor });
+      ui.icone(ctx, 'jogar', L.setas.x[1] + bal, L.setas.y, L.setas.tamanho, { cor: u.foco.cor });
+    }
 
-    const drone = this.ehDrone(p), id2 = this.idPagina(p), f = drone ? this.fichaDrone(p) : p.f.veiculos[id2];
-    this.painelFicha(ctx, p, telas, f, drone);
-    if (drone || this.modo === 'melhorias') this.listaMelhorias(ctx, p, telas, f, drone ? null : id2);
-    else this.painelAcoes(ctx, p, telas, f, id2);
+    if (naPrateleira) this.desenharPecas(ctx, p, telas);
+    else if (equipando) this.desenharEncaixes(ctx, p, telas);
+    else {
+      this.painelFicha(ctx, p, telas, f, drone);
+      if (this.modo === 'melhorias' || (this.modo === 'confirmar' && this.modoAntes === 'melhorias')) this.listaMelhorias(ctx, p, telas, f, drone ? null : id2);
+      else this.painelAcoes(ctx, p, telas, f, id2);
+    }
     // "-500" saindo do contador de diamantes
     if (this.gasto) {
       ctx.globalAlpha = Math.max(0, Math.min(1, (1.4 - this.gasto.t) * 2));
@@ -284,8 +308,18 @@ export class Garagem {
     }
     if (this.modo === 'confirmar') this.confirmar(ctx, p, telas);
     if (this.avisoTempo > 0) telas.aviso(ctx, this.aviso, L.aviso, Math.min(1, this.avisoTempo * 3));
-    const acao = this.modo === 'confirmar' ? d.confirmar : drone || this.modo === 'melhorias' ? d.melhorar : this.botoes(p)[this.foco] === 'comprar' ? d.comprar : this.botoes(p)[this.foco] === 'melhorar' ? d.melhorar : d.usar;
-    ui.dicas(ctx, this.modo === 'confirmar' ? [['A', acao], ['B', d.cancelar]] : [['DIR', d.trocar], ['A', acao], ['B', d.voltar]], W);
+    let dicas;
+    if (this.modo === 'confirmar') dicas = [['A', d.confirmar], ['B', d.cancelar]];
+    else if (this.modo === 'encaixes') dicas = [['DIR', d.escolher], ['A', d.abrir], ['B', d.voltar]];
+    else if (this.modo === 'pecas') {
+      const enc = this.encaixeFoco(p), pid = this.pecasDe(p, enc)[this.pecaFoco], ac = pid ? this.acaoPeca(p, enc, pid) : 'maximo';
+      dicas = ac === 'maximo' ? [['DIR', d.escolher], ['B', d.voltar]] : [['DIR', d.escolher], ['A', d[ac]], ['B', d.voltar]];
+    } else {
+      const b = this.botoes(p)[this.foco];
+      const acao = this.modo === 'melhorias' ? d.melhorar : b === 'comprar' ? d.comprar : b === 'melhorar' ? d.melhorar : b === 'equipar' ? d.equipar : d.usar;
+      dicas = [['DIR', d.trocar], ['A', acao], ['B', d.voltar]];
+    }
+    ui.dicas(ctx, dicas, W);
   }
 
   // Ilustração da vitrine: peça pronta já com a luz do hangar (quente em cima, fria embaixo);
@@ -543,15 +577,23 @@ export class Garagem {
     }), W / 2 - w / 2, p.f.garagem.layout.pontosY - r * 2);
   }
 
+  tituloEncaixe(p) {
+    const enc = this.encaixeFoco(p), t = p.f.textos, dono = this.dono(p);
+    const nome = dono === 'drone' ? this.fichaDrone(p).garagem.nome : p.f.veiculos[dono].garagem.nome;
+    return formatar(t.garagemTituloEncaixe, { encaixe: enc.botao || t.garagemModulo + ' ' + enc.id.slice(1), nome });
+  }
+
   // Painel da esquerda: nome, Poder, barras grossas (vida, ataque, velocidade) e habilidades.
-  // Uma peça só, refeita quando algo muda (página, compra, nível).
+  // Uma peça só, refeita quando algo muda (página, compra, nível, peças).
+  // v0.11.0: as habilidades vêm da ficha MONTADA (peças dos encaixes).
   painelFicha(ctx, p, telas, f, drone) {
     const ui = telas.ui, t = p.f.textos, g = p.f.garagem, L = g.layout, P = L.painelEsquerdo, gb = f.garagem, K = p.f.estilo.paleta.contorno;
-    const habs = drone ? Object.keys(f.habilidades) : ENCAIXES.filter((e) => f.habilidades && f.habilidades[e]);
-    const niv = this.niveis(p, drone ? null : f.id), poder = p.poder(drone ? undefined : f.id);
+    const dono = drone ? 'drone' : f.id, fm = montar(p.f, p.progresso, dono).ficha;
+    const habs = drone ? Object.keys(fm.habilidades) : ENCAIXES.filter((e) => fm.habilidades && fm.habilidades[e]);
+    const niv = this.niveis(p, drone ? null : f.id), poder = p.poder(drone ? undefined : f.id), esc = JSON.stringify(escolhaDe(p.f, p.progresso, dono));
     const yb = 24 + L.nome * 1.1 + L.poder * 2, nb = drone ? 0 : ATRIBUTOS.length, yh = yb + nb * L.linhaBarra + 10, h = yh + habs.length * L.linhaHabilidade + 34;
     ui.painel(ctx, P.x, P.y, P.largura, h);
-    ui.colar(ctx, ui.peca('ficha|' + f.id + '|' + poder + '|' + JSON.stringify(niv), P.largura, h, 0, (c) => {
+    ui.colar(ctx, ui.peca('ficha|' + f.id + '|' + poder + '|' + JSON.stringify(niv) + '|' + esc, P.largura, h, 0, (c) => {
       const w = P.largura, pad = 28;
       ui.escrita(c, gb.nome, pad, 26 + L.nome * 0.5, L.nome, '#fff', K, 'left');
       // Poder deste conjunto, com as melhorias compradas
@@ -566,7 +608,7 @@ export class Garagem {
         ui.barra(c, pad + 64, y - L.alturaBarra / 2, w - pad * 2 - 64, L.alturaBarra, v / g.escalaAtributos, CORES_ATRIBUTO[k], v > base + 0.01 ? base / g.escalaAtributos : undefined);
       });
       habs.forEach((nome, i) => {
-        const y = yh + (i + 0.5) * L.linhaHabilidade, h2 = f.habilidades[nome], r = L.raioIcone, b = p.f.controles.rotulos[nome];
+        const y = yh + (i + 0.5) * L.linhaHabilidade, h2 = fm.habilidades[nome], r = L.raioIcone, b = p.f.controles.rotulos[nome];
         ui.pintarBotaoControle(c, b, pad + r * 1.35, y, r);
         caminhoCirculo(c, pad + r * 4, y, r); c.fillStyle = '#f0dcb4'; c.fill(); c.lineWidth = 4; c.strokeStyle = K; c.stroke();
         desenharIcone(c, h2.icone || p.f.ajustes.hud.icones[drone ? nome : h2.tipo], pad + r * 4, y, r * 0.62, K);
@@ -575,21 +617,21 @@ export class Garagem {
     }), P.x, P.y);
   }
 
-  // Direita (página do tanque): botões "Usar" e "Melhorar", ou preço e "Comprar".
+  // Direita (página do tanque ou do drone): "Usar", "Equipar" e "Melhorar", ou preço e "Comprar".
   painelAcoes(ctx, p, telas, f, id) {
     const ui = telas.ui, t = p.f.textos, L = p.f.garagem.layout, P = L.painelDireito, b = t.botoes, cx = P.x + P.largura / 2, wb = P.largura;
-    if (this.possui(p, id)) {
+    if (id === 'drone' || this.possui(p, id)) {
       const sel = p.progresso ? p.progresso.tanqueSelecionado === id : id === p.f.partida.tanque, bts = this.botoes(p);
       for (let i = 0; i < bts.length; i++) {
-        const usar = bts[i] === 'selecionar';
-        ui.botao(ctx, 'gar-' + bts[i], cx, P.y + L.alturaBotao / 2 + i * L.linhaBotao, wb, L.alturaBotao, {
-          texto: usar ? (sel ? b.emUso : b.selecionar) : b.melhorar, icone: usar ? (sel ? 'certo' : 'controle') : 'mais',
-          cor: usar ? (sel ? 'cinza' : 'verde') : 'laranja', foco: this.modo === 'pagina' && i === this.foco, tam: 48
+        const k = bts[i], usar = k === 'selecionar';
+        ui.botao(ctx, 'gar-' + k, cx, P.y + L.alturaBotao / 2 + i * L.linhaBotao, wb, L.alturaBotao, {
+          texto: usar ? (sel ? b.emUso : b.selecionar) : b[k], icone: usar ? (sel ? 'certo' : 'controle') : k === 'equipar' ? 'engrenagem' : 'mais',
+          cor: usar ? (sel ? 'cinza' : 'verde') : k === 'equipar' ? 'azul' : 'laranja', foco: this.modo === 'pagina' && i === this.foco, tam: 48
         });
       }
       return;
     }
-    const preco = f.garagem.preco, falta = preco - this.saldo(p);
+    const preco = this.precoTanque(p, id), falta = preco - this.saldo(p);
     ui.painel(ctx, P.x, P.y, P.largura, falta > 0 ? 372 : 300);
     this.preco(ctx, ui, preco, cx, P.y + 74, 64);
     ui.botao(ctx, 'gar-comprar', cx, P.y + 202, wb - 56, L.alturaBotao, { texto: b.comprar, icone: 'carrinho', cor: 'azul', ativo: falta <= 0, foco: this.modo !== 'melhorias', tam: 46 });
@@ -644,12 +686,16 @@ export class Garagem {
   }
 
   confirmar(ctx, p, telas) {
-    const ui = telas.ui, t = p.f.textos, b = t.botoes, f = p.f.veiculos[this.idPagina(p)], x = W / 2 - 470;
+    const ui = telas.ui, t = p.f.textos, b = t.botoes, c = this.compra, x = W / 2 - 470;
     telas.veu(ctx, 0.75);
     ui.painel(ctx, x, 330, 940, 420);
-    ui.faixa(ctx, formatar(t.garagemConfirmarCompra, { nome: f.garagem.nome }), W / 2, 332, 56, 'azul');
-    this.preco(ctx, ui, f.garagem.preco, W / 2, 478, 84);
+    const frase = formatar(c.tipo === 'tanque' ? t.garagemConfirmarCompra : t.garagemConfirmarPeca, { nome: c.nome });
+    ui.faixa(ctx, frase, W / 2, 332, Math.min(56, Math.floor(56 * 820 / ui.largura(frase, 56))), 'azul');
+    this.preco(ctx, ui, c.preco, W / 2, 478, 84);
     ui.botao(ctx, 'gar-nao', W / 2 - 222, 634, 410, 128, { texto: b.cancelar, icone: 'voltar', cor: 'cinza', foco: !this.confirmarSim, tam: 44 });
     ui.botao(ctx, 'gar-sim', W / 2 + 222, 634, 410, 128, { texto: b.comprar, icone: 'carrinho', cor: 'azul', foco: this.confirmarSim, tam: 44 });
   }
 }
+
+// Encaixes e peças (v0.11.0): src/game/garagem-equipar.js
+Object.assign(Garagem.prototype, metodosEquipar);

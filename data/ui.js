@@ -121,6 +121,7 @@ export default {
       menu:    { x: 1406, y: 175, lado: 'esquerda', retrato: false, altura: 300, larguraTexto: 400 },
       fases:   { x: 1700, y: 300, lado: 'esquerda' },
       garagem: { x: 1240, y: 222, lado: 'esquerda', altura: 130 },
+      equipar: { x: 1250, y: 118, lado: 'esquerda', altura: 124, larguraTexto: 380, tamanho: 32 },   // tela EQUIPAR da garagem
       opcoes:  { x: 1735, y: 112, lado: 'esquerda', altura: 124 }
     }
   },

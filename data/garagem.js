@@ -78,7 +78,15 @@ export default {
     alturaBotao: 126, linhaBotao: 156,
     linhaMelhoria: 112, nomeMelhoria: 32, efeitoMelhoria: 30, precoMelhoria: 36,
     pontos: 11, pontosY: 90, aviso: 190,
-    setas: { x: [578, 1342], y: 560, tamanho: 38 }   // ◀ ▶ dos lados do veículo
+    setas: { x: [578, 1342], y: 560, tamanho: 38 },  // ◀ ▶ dos lados do veículo
+    // tela EQUIPAR (v0.11.0): cartões dos encaixes (ativos à esquerda, módulos à direita),
+    // prateleira de peças (grade) e selos dos módulos sobre a vitrine (raio)
+    equipar: {
+      colunas: [330, 1590], y: 190, especialY: 935,
+      cartao: { largura: 400, altura: 230, espaco: 24 },
+      grade: { x: 96, y: 190, colunas: 4, largura: 290, altura: 270, espaco: 22 },
+      selo: 34
+    }
   },
 
   // Barras de atributo (vida, ataque, velocidade): valores das fichas de 0 a "escala".
