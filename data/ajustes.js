@@ -14,7 +14,8 @@ export default {
     lote: 6,       // ms de trabalho por quadro (uma peça grande pode passar disto)
     descanso: 6,   // ms entre um lote e o próximo
     aviso: 0.5,    // segundos até aparecer "Carregando…"
-    nosMenus: 0.15 // nos menus: um pedaço adiantado a cada tantos segundos
+    nosMenus: 0.15, // nos menus: um pedaço adiantado a cada tantos segundos
+    esperaCena: 5   // s: espera das imagens da cena de antes da fase (abertura) para já subi-las à GPU
   },
 
   fisica: {

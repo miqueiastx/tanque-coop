@@ -20,6 +20,7 @@ import { Veiculo } from '../engine/veiculo.js';
 import { Chefe } from '../engine/chefe.js';
 import { Torre } from '../engine/torre.js';
 import { ApoioAereo } from '../engine/apoio.js';
+import { imagem } from '../engine/imagens.js';
 
 // Ids de veículos, chefes e torres que podem aparecer nesta partida.
 function idsDaPartida(p) {
@@ -133,6 +134,34 @@ export function* passosPreaquecer(p, equipeInimiga) {
     const l = novas.slice(i, i + 8);
     fazer('cores|' + l[0], () => p.particulas.preparar(ctx, l));
     for (const c of l) prontos.add('cor|' + c);
+    yield;
+  }
+}
+
+// v0.11.1: imagens de uma cena da história (quadros e retratos) baixadas, decodificadas e
+// já enviadas à GPU antes de a cena abrir. Sem isto, o primeiro quadro da abertura
+// travava ~0,5 s no Xbox (decodificar e subir imagens grandes, tudo fora do JS).
+// espera = segundos que vale esperar o download (depois disso a cena carrega sozinha).
+export function* passosAquecerCena(p, id, espera) {
+  const h = p.f.historia, cena = id && h.cenas[id];
+  if (!cena) return;
+  const urls = [];
+  for (const q of cena.quadros) { const a = h.arquivos.quadros[q.imagem]; if (a) urls.push(a.arquivo); }
+  for (const pid in h.personagens) { const pe = h.personagens[pid], a = pe.retrato && h.arquivos.retratos[pe.retrato]; if (a) urls.push(a.arquivo); }
+  const lista = [...new Set(urls)].filter((u) => !p.aquecidos.has('img|' + u)).map((u) => [u, imagem(u)]);
+  const t0 = performance.now();
+  while (lista.some(([, r]) => !r.pronta && !r.erro) && performance.now() - t0 < espera * 1000) yield;
+  const ctx = p.tela.ctx;
+  for (const [u, r] of lista) {
+    if (!r.pronta) continue;
+    p.aquecidos.add('img|' + u);
+    if (r.img.decode) {
+      let ok = false;
+      r.img.decode().then(() => { ok = true; }, () => { ok = true; });
+      while (!ok && performance.now() - t0 < espera * 1000) yield;
+    }
+    // desenha minúscula no canto: a imagem inteira vai para a GPU, sem aparecer
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(r.img, 0, 0, 1, 1); ctx.restore();
     yield;
   }
 }

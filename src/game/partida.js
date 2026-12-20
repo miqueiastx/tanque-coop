@@ -8,7 +8,7 @@ import { criarMundo, criarChao, planck } from '../engine/fisica.js';
 import { gerarTerreno } from '../engine/terreno.js';
 import { Camera } from '../engine/camera.js';
 import { configurarArte } from '../engine/arte-veiculo.js';
-import { preaquecer, passosPreaquecer } from './preaquecer.js';
+import { preaquecer, passosPreaquecer, passosAquecerCena } from './preaquecer.js';
 import { tudoLigado } from './laboratorio.js';
 import { Cenario } from '../engine/cenario.js';
 import { Particulas, limparFigurasParticulas, FUMACA, FOGO, FAISCA } from '../engine/particulas.js';
@@ -234,6 +234,7 @@ export class Partida {
   *passosPreparo() {
     yield* passosPreaquecer(this, EQUIPE_INIMIGA);
     yield* this.cenario.passosPreparar(this.camera);
+    if (this.fase && this.fase.cenaAntes) yield* passosAquecerCena(this, this.fase.cenaAntes, this.f.ajustes.preparo.esperaCena);
     // HUD da partida (barras, botões, textos): desenhado uma vez; a próxima tela pinta por cima.
     if (this.aquecidos.has('hud')) return;
     this.aquecidos.add('hud');
