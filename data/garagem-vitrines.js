@@ -24,5 +24,15 @@ export default {
     arquivo: 'assets/garagem/vitrine-drone.webp',
     largura: 664,
     altura: 459
+  },
+  coruja: {
+    arquivo: 'assets/garagem/vitrine-coruja.webp',
+    largura: 740,
+    altura: 478
+  },
+  abelha: {
+    arquivo: 'assets/garagem/vitrine-abelha.webp',
+    largura: 624,
+    altura: 470
   }
 };

@@ -755,8 +755,55 @@ def processar_garagem():
 
 
 # Vitrines da garagem: ilustrações dos veículos em fundo magenta.
-VITRINES = ('tatu', 'jabuti', 'lebre', 'drone')
+VITRINES = ('tatu', 'jabuti', 'lebre', 'drone', 'coruja', 'abelha')
 VITRINE_ALTURA = 640     # px: altura máxima guardada (na tela aparece menor ou igual)
+# v0.12.0: brilhos misturados ao magenta (jatos da Coruja, borrão das hélices da Abelha).
+# O recorte comum deixa o brilho cor-de-rosa e franjas verdes (o magenta tirado "demais").
+#   chama:  caixas (x0, y0, x1, y1) da imagem ORIGINAL com o jato: o brilho ali é refeito do
+#           zero a partir do canal verde (o magenta não tem verde; o miolo do fogo tem muito):
+#           transparência = força do brilho; cor = de laranja (borda) a branco-amarelado (miolo).
+#   neutro: pixels meio transparentes viram cinza-claro (borrão de giro sem rosa nem verde).
+#   manter: caixas (x0, y0, x1, y1, cor) da imagem ORIGINAL onde o brilho tem cor própria
+#           (o bico verde da Abelha): o rosa ali vira essa cor.
+VITRINE_BRILHO = {
+    'coruja': {'chama': [(420, 395, 525, 505), (845, 395, 935, 505)], 'neutro': True},
+    'abelha': {'neutro': True, 'manter': [(690, 520, 860, 640, (120, 235, 140))]},
+}
+
+
+def tratar_brilho(img, cfg, original):
+    """Brilho que estava misturado ao magenta (ver VITRINE_BRILHO): sem rosa e sem franja verde."""
+    w, h = img.size
+    px = img.load()
+    orig = original.load()
+    manter = cfg.get('manter', [])
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            if a == 0:
+                continue
+            dentro = lambda c: c[0] <= x < c[2] and c[1] <= y < c[3]
+            caixa = next((c for c in manter if dentro(c)), None)
+            rosa = b > g + 10 and r > g + 25
+            if caixa and a < 235 and max(r, g, b) > 90:
+                cr, cg, cb = caixa[4]
+                px[x, y] = (cr, cg, cb, int(a * 0.8))
+                continue
+            if any(dentro(c) for c in cfg.get('chama', [])):
+                ro, go, bo = orig[x, y]
+                if ro > 200 and ro - go > 15 and bo > go - 40:
+                    k = min(1.0, go / 230)
+                    alfa = int(min(1.0, k * 1.25) ** 1.5 * 255)
+                    px[x, y] = (255, int(165 + 80 * k), int(70 + 140 * k), alfa)
+                    continue
+            if cfg.get('neutro') and a < 225:
+                m = max(r, g, b) - min(r, b, g)
+                verde = g > max(r, b) + 4
+                if verde or rosa or m < 60:
+                    l = int(0.3 * r + 0.55 * g + 0.15 * b) if not verde else int((r + b) / 2 * 0.6 + g * 0.4)
+                    l = max(l, 150)
+                    px[x, y] = (l, l, min(255, l + 6), a)
+    return img
 
 
 def processar_vitrines():
@@ -774,6 +821,8 @@ def processar_vitrines():
             print('vitrine %-7s (ainda sem imagem em imagens/garagem/: o jogo usa o desenho por código)' % nome)
             continue
         img = recortar(Image.open(origem))
+        if nome in VITRINE_BRILHO:
+            img = tratar_brilho(img, VITRINE_BRILHO[nome], Image.open(origem).convert('RGB'))
         # ruído solto do JPG (alfa muito baixo) some; sobra só o veículo
         img.putalpha(img.getchannel('A').point(lambda v: 0 if v < 20 else v))
         img = img.crop(caixa_alfa(img))
