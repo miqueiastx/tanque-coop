@@ -119,7 +119,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
-- v0.11.2: ativos novos — Chicletão (gruda e deixa lento; chefe 1/4), Mola Maluca (pulo que esmaga, sem capotar), Guarda-chuva de Aço (segura dano; não soma com o Escudo), Chuva de Estalinhos e Bexiga de Tinta (drone; tinta no chefe pela metade). Ícones, sons, figuras pré-desenhadas, chave "Habilidades novas" no laboratório. Bots: nenhuma peça dominante, fase 3 sem melhorias segue difícil.
+- v0.11.2: ativos novos — Chicletão (gruda e deixa lento; chefe 1/4), Mola Maluca (pulo que esmaga, sem capotar), Guarda-chuva de Aço (segura dano; não soma com o Escudo), Chuva de Estalinhos e Bexiga de Tinta (drone; tinta no chefe pela metade). Ícones, sons, figuras pré-desenhadas, chave "Habilidades novas" no laboratório. Bots: nenhuma peça dominante, fase 3 sem melhorias segue difícil. Correção do coordenador: o tanque do jogador agora pisca branco ao levar dano (não mais vermelho, a cor dos inimigos); a tinta da Bexiga é roxa com pingos escorrendo.
 
 - v0.11.1: teste automático de desempenho no modo laboratório (cena fixa do Colosso em fúria, ~20 etapas desligando um item por vez, tabela para foto guardada no navegador); grupos novos no laboratório (chefe, fúria, brilhos, fumaça, vinheta, clima, tremor); imagens da abertura preparadas antes da cena.
 

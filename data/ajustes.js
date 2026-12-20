@@ -205,7 +205,8 @@ export default {
       destaque: '#ffd23f',
       vitoria: '#9bd65e',
       derrota: '#f2865f',
-      dano: '#ff3b30',          // piscada do veículo ao levar dano
+      dano: '#ff3b30',          // piscada do INIMIGO ao levar dano
+      danoJogador: '#ffffff',   // piscada do tanque do jogador (v0.11.2: branca; os inimigos são vermelhos e a criança confundia)
       fundoIcone: 'rgba(52, 32, 20, 0.82)',
       recarga: 'rgba(30, 18, 10, 0.62)',
       cobertura: '#3a2416'      // fundo escurecido das telas

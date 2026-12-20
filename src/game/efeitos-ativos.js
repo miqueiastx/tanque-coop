@@ -108,7 +108,13 @@ const FIG = {
         if (i) g.lineTo(x, y); else g.moveTo(x, y);
       }
       g.closePath(); g.fill(); g.stroke();
-      for (const [px, py, pr] of [[cx - 26, 112, 7], [cx + 14, 118, 5], [cx + 44, 20, 6]]) { g.beginPath(); g.arc(px, py, pr, 0, Math.PI * 2); g.fill(); g.stroke(); }
+      // pingos escorrendo para baixo (tinta fresca) e um respingo solto em cima
+      for (const [px, topo, fim, pr] of [[cx - 20, 88, 110, 7], [cx + 8, 92, 118, 6], [cx + 30, 82, 100, 5]]) {
+        g.beginPath(); g.moveTo(px - pr * 0.7, topo); g.lineTo(px - pr * 0.6, fim); g.arc(px, fim, pr, Math.PI, 0, true); g.lineTo(px + pr * 0.7, topo); g.closePath();
+        g.fill(); g.stroke();
+        g.beginPath(); g.rect(px - pr * 0.7 + 2, topo - 8, pr * 1.4 - 4, 12); g.fill();   // emenda sem contorno com a mancha
+      }
+      g.beginPath(); g.arc(cx + 46, 18, 6, 0, Math.PI * 2); g.fill(); g.stroke();
       g.fillStyle = 'rgba(255,255,255,0.4)'; g.beginPath(); g.ellipse(cx - 12, cy - 14, 12, 7, -0.5, 0, Math.PI * 2); g.fill();
     });
   },

@@ -1689,7 +1689,7 @@ export class Partida {
       if (!v.chassi || v.torre || Math.abs(v.x - cam.x) > limite || !(v.chefe ? pin.chefe : pin.veiculos)) continue;
       if (efeitos && v.chefe && v.estagio > 0 && v.vivo) this.desenharAura(ctx, v);
       if (novas && v === this.tanque && this.habTanque.mola) desenharMola(ctx, v, this.habTanque.mola);
-      v.desenhar(ctx, this.tempo, this.hud.cores.dano);
+      v.desenhar(ctx, this.tempo, v.equipe === EQUIPE_JOGADOR ? this.hud.cores.danoJogador : this.hud.cores.dano);
       if (novas && v.mods.length) desenharMarcasVeiculo(ctx, v, this.tempo);
       if (v === this.tanque) v.desenharLinhaMira(ctx, this.mapa.gravidade);
     }
