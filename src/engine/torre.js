@@ -10,7 +10,7 @@
 //   efeitoDisparo(x, y, ang, arma), som(id, x)
 // ============================================================================
 import { grausParaRad, aleatorioEntre, anguloBalistico, girarPara, limitar } from './matematica.js';
-import { multiplicador } from './modificadores.js';
+import { multiplicador, atualizarModificadores } from './modificadores.js';
 import { arteTorre } from './arte-torre.js';
 import { configVisual } from './arte-veiculo.js';
 
@@ -90,7 +90,8 @@ export class Torre {
     this.piscar -= dt;
     const an = configVisual() && configVisual().animacao;
     if (an) { this.recuo = Math.max(0, this.recuo - dt / an.tempoRecuo); this.clarao = Math.max(0, this.clarao - dt); }
-    this.recarga -= dt;
+    this.recarga -= this.mods.length ? dt * multiplicador(this, 'ritmoMult') : dt;
+    if (this.mods.length) atualizarModificadores(this, dt);   // tinta/chiclete dos ativos (v0.11.2)
     if (!this.vivo) return;
     const f = this.ficha, mira = f.mira;
     const dentro = !!(alvo && alvo.vivo && Math.hypot(alvo.x - this.x, alvo.y - this.topo) <= f.alcance);

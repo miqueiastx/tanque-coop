@@ -13,6 +13,9 @@
 //   'missil'   corpo, ponta, aletas, chama tremendo e rastro de fumaça
 //              (projetil.fumacaCada = segundos entre baforadas)
 //   'bomba'    bomba redonda com aletas, girando, pavio soltando faíscas
+//   'bola'     bolinha redonda com brilho (v0.11.2: chiclete, estalinho, bexiga);
+//              projetil.detalhe: 'no' (nó de bexiga) ou 'papel' (rabinho torcido),
+//              na cor projetil.corDetalhe
 // As formas são pré-desenhadas uma vez por arma (cache) e só giradas.
 // ============================================================================
 import { peca, desenharPeca, sombreado, retArred, circulo, contorno } from './arte-veiculo.js';
@@ -79,6 +82,24 @@ function pecaBomba(id, p) {
     g.restore();
     g.beginPath(); g.ellipse(0, 0, 1.1 * r, r, 0, 0, Math.PI * 2); g.lineWidth = e; g.strokeStyle = contorno(); g.stroke();
     circulo(g, 1.0 * r, 0, 0.18 * r, '#8d8580', e * 0.7);
+  });
+}
+
+function pecaBola(id, p) {
+  const r = p.raio;
+  return peca('proj|' + id, { x0: -1.9 * r, y0: -1.15 * r, x1: 1.15 * r, y1: 1.15 * r }, (g) => {
+    const e = Math.min(ESP * 1.2, r * 0.18);
+    if (p.detalhe === 'no' || p.detalhe === 'papel') {
+      g.beginPath();
+      if (p.detalhe === 'no') { g.moveTo(-0.85 * r, 0); g.lineTo(-1.4 * r, -0.35 * r); g.lineTo(-1.4 * r, 0.35 * r); }
+      else { g.moveTo(-0.7 * r, 0); g.lineTo(-1.8 * r, -0.5 * r); g.lineTo(-1.5 * r, 0); g.lineTo(-1.8 * r, 0.5 * r); }
+      g.closePath(); g.fillStyle = p.corDetalhe || p.cor; g.fill(); g.lineWidth = e; g.strokeStyle = contorno(); g.stroke();
+    }
+    g.beginPath(); g.ellipse(0, 0, 1.05 * r, r, 0, 0, Math.PI * 2);
+    g.fillStyle = p.cor; g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.45)';
+    g.beginPath(); g.ellipse(0.25 * r, 0.4 * r, 0.38 * r, 0.22 * r, -0.4, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(0, 0, 1.05 * r, r, 0, 0, Math.PI * 2); g.lineWidth = e; g.strokeStyle = contorno(); g.stroke();
   });
 }
 
@@ -190,7 +211,7 @@ export class Projeteis {
     let f = this.pecas.get(arma);
     if (!f) {
       const p = arma.projetil, id = arma.nome + '|' + (p.forma || 'granada') + '|' + p.raio;
-      f = p.forma === 'missil' ? pecaMissil(id, p) : p.forma === 'bomba' ? pecaBomba(id, p) : pecaGranada(id, p);
+      f = p.forma === 'missil' ? pecaMissil(id, p) : p.forma === 'bomba' ? pecaBomba(id, p) : p.forma === 'bola' ? pecaBola(id, p) : pecaGranada(id, p);
       this.pecas.set(arma, f);
     }
     return f;
@@ -230,7 +251,7 @@ export class Projeteis {
         desenharPeca(ctx, this.forma(arma), x, y, ang, null);
         continue;
       }
-      if (p.forma === 'bomba') {
+      if (p.forma === 'bomba' || p.forma === 'bola') {
         desenharPeca(ctx, this.forma(arma), x, y, ang, null);
         continue;
       }

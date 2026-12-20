@@ -11,11 +11,12 @@
 //   som(id, x), rastro(x, y, vx, vy, cor),
 //   efeitoImpulso(veiculo, def, dir, k, comecou)  (chama, linhas de velocidade, câmera)
 //   soltarMina(veiculo, def), contatoInvestida(veiculo, def, atingidos)  (v0.6.0)
+//   gravidade, protecao(veiculo, def), quedaMola(veiculo, def, velocidadeQueda)  (v0.11.2)
 // E o estado do controle de quem usa: op = { eixoX } (analógico esquerdo, -1..1).
 // ============================================================================
 import { grausParaRad, limitar, normalizarAngulo } from './matematica.js';
 
-export const TIPOS_HABILIDADE = ['missil_teleguiado', 'impulso', 'apoio_aereo', 'mina', 'investida', 'leque'];
+export const TIPOS_HABILIDADE = ['missil_teleguiado', 'impulso', 'apoio_aereo', 'mina', 'investida', 'leque', 'mola', 'protecao'];
 export const ENCAIXES = ['lb', 'rb', 'especial'];
 
 export class Habilidades {
@@ -29,6 +30,7 @@ export class Habilidades {
     this.salvas = { lb: null, rb: null };
     this.aoPronta = null;    // (enc) => ... chamado quando LB/RB acabam de recarregar (sinais dos módulos)
     this.investida = null;   // investida em andamento: { def, dir, restante, atingidos }
+    this.mola = null;        // pulo da mola em andamento: { def, t, queda } (v0.11.2)
   }
 
   tem(enc) { return !!this.defs[enc]; }
@@ -83,6 +85,10 @@ export class Habilidades {
       case 'apoio_aereo': acoes.chamarApoio(d, v); acoes.som(d.som, v.x); break;
       case 'mina': acoes.soltarMina(v, d); acoes.som(d.som, v.x); break;
       case 'investida': this.comecarInvestida(v, d, acoes); break;
+      case 'mola': this.comecarMola(v, d, acoes, op); break;
+      // Proteção (Guarda-chuva de Aço): um efeito temporário no próprio tanque
+      // (campos duracao, efeito, visual — os mesmos do Escudo do drone).
+      case 'protecao': acoes.protecao(v, d); acoes.som(d.som, v.x); break;
       case 'leque':
         // Foguetes em leque: o primeiro sai já; os outros, um a cada "intervalo".
         lancarFoguete(v, d, 0, acoes);
@@ -190,6 +196,50 @@ Habilidades.prototype.atualizarInvestida = function (v, dt, acoes) {
   return true;
 };
 
+// Mola (v0.11.2): pulo para cima (altura em metros) com um empurrãozinho para o lado do
+// analógico (avanco, m/s). No ar, o giro do casco fica preso (giroMaximo, estabilizar), como
+// na investida, para o tanque não capotar. Ao tocar o chão (depois de "armar" s), avisa o
+// jogo (quedaMola), que machuca e empurra quem estiver perto. Sem pousar em "tempoMaximo" s, acaba.
+Habilidades.prototype.comecarMola = function (v, d, acoes, op) {
+  if (!v.chassi) return;
+  const eixo = op && op.eixoX ? op.eixoX : 0, massa = massaTotal(v);
+  const sobe = Math.sqrt(2 * acoes.gravidade * d.altura) - Math.max(0, v.chassi.getLinearVelocity().y);
+  v.aplicarImpulso(eixo * (d.avanco || 0) * massa, Math.max(0, sobe) * massa);
+  this.mola = { def: d, t: 0, queda: 0 };
+  acoes.som(d.som, v.x);
+};
+
+Habilidades.prototype.atualizarMola = function (v, dt, acoes) {
+  const m = this.mola;
+  if (!m) return false;
+  if (!v.vivo || !v.chassi) { this.mola = null; return false; }
+  const d = m.def;
+  m.t += dt;
+  m.queda = Math.max(m.queda, -v.chassi.getLinearVelocity().y);
+  segurarGiro(v, d);
+  if (m.t >= (d.armar || 0.25) && tocandoAlgo(v)) { this.mola = null; acoes.quedaMola(v, d, m.queda); return false; }
+  if (m.t >= (d.tempoMaximo || 3)) { this.mola = null; return false; }
+  return true;
+};
+
+// Alguma roda (ou o casco) encostando em algo: chão, inimigo, objeto.
+function tocandoAlgo(v) {
+  for (let i = 0; i < v.rodas.length; i++) for (let c = v.rodas[i].getContactList(); c; c = c.next) if (c.contact.isTouching()) return true;
+  for (let c = v.chassi.getContactList(); c; c = c.next) if (c.contact.isTouching()) return true;
+  return false;
+}
+
+// Arma de uma habilidade com o efeito que ela deixa em quem acerta (efeitoAlvo, v0.11.2:
+// chiclete). A cópia é feita uma vez por habilidade (o nível da peça muda os números).
+const armasComEfeito = new WeakMap();
+function armaDe(d, acoes) {
+  const a = acoes.arma(d.arma);
+  if (!d.efeitoAlvo) return a;
+  let c = armasComEfeito.get(d);
+  if (!c || c.base !== a) { c = { base: a, arma: { ...a, efeitoAlvo: d.efeitoAlvo } }; armasComEfeito.set(d, c); }
+  return c.arma;
+}
+
 // Limita o giro do casco (giroMaximo, graus/s) e o puxa de volta para o nível
 // (estabilizar: 0 = nada, 1 = forte). Usado pela investida.
 function segurarGiro(v, d) {
@@ -224,13 +274,13 @@ function lancarMissil(v, d, acoes) {
 // Foguete i de um leque: sai da boca do cano, numa direção espalhada em volta
 // do cano (abertura = ângulo total do leque, em graus). Não é teleguiado.
 function lancarFoguete(v, d, i, acoes) {
-  const arma = acoes.arma(d.arma);
+  const arma = armaDe(d, acoes);
   const p = v.pontaCano({ x: 0, y: 0 });
   const n = d.quantidade || 1, ab = grausParaRad(d.abertura || 0);
   const frac = n > 1 ? i / (n - 1) - 0.5 : 0;
   const ang = v.anguloMundoCano() + frac * ab * (v.direcao === 1 ? 1 : -1) + grausParaRad((Math.random() - 0.5) * (d.dispersao || 0));
   const mult = (v.ficha.canhao.multiplicadorDano || 1) * v.multDano * (d.multDano || 1);
   acoes.disparar(arma, p.x, p.y, Math.cos(ang) * arma.velocidade, Math.sin(ang) * arma.velocidade, mult, null, 0);
-  acoes.som(arma.sons && arma.sons.tiro, v.x);
+  acoes.som(d.som || (arma.sons && arma.sons.tiro), v.x);
   if (d.recuo) v.aplicarImpulso(-Math.cos(ang) * d.recuo, -Math.sin(ang) * d.recuo);
 }

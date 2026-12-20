@@ -107,7 +107,8 @@ export class Veiculo {
   // m de -1 a 1, no sentido do MUNDO (+1 = para a direita).
   acelerar(m) {
     if (!this.chassi) return;
-    const v = -m * this.ficha.motor.velocidade; // roda girando no sentido horário anda para a direita
+    // velocidadeMult: efeito temporário (ex.: chiclete grudado nas rodas, v0.11.2)
+    const v = -m * this.ficha.motor.velocidade * (this.mods.length ? multiplicador(this, 'velocidadeMult') : 1); // roda girando no sentido horário anda para a direita
     for (let i = 0; i < this.juntas.length; i++) this.juntas[i].setMotorSpeed(v);
     if (m !== 0) this.chassi.setAwake(true);
   }
@@ -231,7 +232,7 @@ export class Veiculo {
   get tempoEsperandoDesvirar() { return Math.max(0, this.tempoCapotado - this.ficha.desvirar.tempoConfirmar); }
 
   atualizar(dt, janelaDano) {
-    this.recarga -= dt;
+    this.recarga -= this.mods.length ? dt * multiplicador(this, 'ritmoMult') : dt;   // ritmoMult: chiclete (v0.11.2)
     this.piscar -= dt;
     if (janelaDano) this.danoRecente = Math.max(0, this.danoRecente - this.danoRecente * dt / janelaDano);
     const velGiro = grausParaRad(this.ficha.canhao.velocidadeGiro);

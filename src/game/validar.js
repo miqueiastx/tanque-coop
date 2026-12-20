@@ -281,8 +281,18 @@ const CAMPOS_TIPO_HAB = {
   apoio_aereo: ['duracao', 'altura', 'arma', 'misseis', 'inicioDisparo', 'fimDisparo', 'anguloSaida', 'curvaMaxima', 'aparencia'],
   mina: ['arma', 'armar', 'duracao', 'raioGatilho', 'maximo', 'aparencia'],
   investida: ['duracao', 'aceleracao', 'dano', 'empurrao'],
-  leque: ['arma', 'quantidade', 'abertura']
+  leque: ['arma', 'quantidade', 'abertura'],
+  mola: ['altura', 'dano', 'raio'],                  // v0.11.2
+  protecao: ['duracao', 'efeito']                     // v0.11.2
 };
+const TIPOS_ACAO_DRONE = ['chuva', 'arremesso'];      // habilidade.acao do drone (v0.11.2)
+const TIPOS_VISUAL_ATIVO = ['guardachuva', 'chiclete', 'tinta', 'mola'];
+// efeitoAlvo (chiclete, tinta): efeito que fica em quem a arma acerta.
+function validarEfeitoAlvo(ef, o, exigir) {
+  exigir(ef && ef.efeito && typeof ef.efeito === 'object', `${o}, efeitoAlvo: falta o bloco "efeito"`);
+  if (ef && ef.chefe !== undefined) exigir(ef.chefe >= 0 && ef.chefe <= 1, `${o}, efeitoAlvo: "chefe" (fração do efeito no chefe) precisa ficar entre 0 e 1`);
+  if (ef && ef.visual) exigir(TIPOS_VISUAL_ATIVO.includes(ef.visual.tipo) && ef.visual.cor, `${o}, efeitoAlvo.visual: tipo ${TIPOS_VISUAL_ATIVO.join(', ')} e "cor"`);
+}
 const AERONAVES = ['helicoptero', 'bombardeiro', 'caca'], DISPAROS_APOIO = ['missil', 'bomba', 'rajada'];
 function validarPiscarDano(f, onde, exigir) {
   const pd = f.piscarDano;
@@ -322,6 +332,10 @@ function validarHabilidades(f, habs, onde, exigir, faltando) {
     }
     if (h.tipo === 'investida') exigir(h.duracao > 0 && h.dano >= 0, `${o}: "duracao" precisa ser maior que 0 e "dano" 0 ou mais`);
     if (h.tipo === 'leque') exigir(h.abertura >= 0 && h.abertura <= 180, `${o}: "abertura" (graus) precisa ficar entre 0 e 180`);
+    if (h.tipo === 'mola') exigir(h.altura > 0 && h.dano >= 0 && h.raio > 0, `${o}: "altura" e "raio" (metros) maiores que 0, "dano" 0 ou mais`);
+    if (h.tipo === 'protecao') exigir(h.duracao > 0 && h.efeito && typeof h.efeito === 'object', `${o}: "duracao" maior que 0 e o bloco "efeito"`);
+    if (h.efeitoAlvo) validarEfeitoAlvo(h.efeitoAlvo, o, exigir);
+    som(h.somQueda, o);
     if (h.somRotorContinuo) exigir(ef[h.somRotorContinuo] && ef[h.somRotorContinuo].continuo,
       `${o}: "somRotorContinuo" precisa ser um som contínuo (continuo: true) de data/audio/efeitos.js`);
     if (h.quantidade !== undefined) {
@@ -643,7 +657,18 @@ function validarEquipamentos(f, exigir, faltando) {
         const habs = {};
         (p.niveis || []).forEach((nv, i) => { habs['lb'] = Object.assign({}, p.habilidade, nv); validarHabilidades(f, habs, `${o}, nível ${i + 1}`, exigir, faltando); });
         validarHabilidades(f, { lb: p.habilidade }, o, exigir, faltando);
-      } else faltando(p.habilidade, CAMPOS_HABILIDADE, o);
+      } else {
+        faltando(p.habilidade, CAMPOS_HABILIDADE, o);
+        const ac = p.habilidade.acao;
+        if (ac) {
+          exigir(TIPOS_ACAO_DRONE.includes(ac.tipo), `${o}, acao: tipo "${ac.tipo}" não existe (use ${TIPOS_ACAO_DRONE.join(', ')})`);
+          exigir(f.armas[ac.arma], `${o}, acao: a arma "${ac.arma}" não existe em data/armas`);
+          exigir(ac.alcance > 0 && ac.tempoVoo > 0, `${o}, acao: "alcance" (m) e "tempoVoo" (s) maiores que 0`);
+          if (ac.tipo === 'chuva') exigir(Number.isInteger(ac.quantidade) && ac.quantidade >= 1, `${o}, acao: "quantidade" inteira (1 ou mais)`);
+          if (ac.efeitoAlvo) validarEfeitoAlvo(ac.efeitoAlvo, `${o}, acao`, exigir);
+          if (ac.som) exigir(f.audio.efeitos[ac.som], `${o}, acao: o som "${ac.som}" não existe em data/audio/efeitos.js`);
+        }
+      }
       for (const nv of p.niveis || []) for (const c of Object.keys(nv || {})) exigir(typeof lerCampo(p.habilidade, c) === 'number' || c === 'multDano',
         `${o}, niveis: o campo "${c}" não existe na habilidade (ou não é um número)`);
     } else {

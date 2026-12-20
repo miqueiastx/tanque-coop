@@ -1,6 +1,9 @@
-// Efeitos temporários em uma entidade (escudo, turbo, conserto...).
+// Efeitos temporários em uma entidade (escudo, turbo, conserto, chiclete, tinta...).
 // O motor só sabe aplicar campos genéricos; o que cada efeito faz vem da ficha:
-//   efeito.danoRecebidoMult, efeito.danoCausadoMult, efeito.curaPorSegundo
+//   efeito.danoRecebidoMult, efeito.danoCausadoMult, efeito.curaPorSegundo,
+//   efeito.velocidadeMult (rodas), efeito.ritmoMult (recarga do canhão)  (v0.11.2)
+//   efeito.grupo (v0.11.2): efeitos do mesmo grupo NÃO se multiplicam; vale só o
+//   mais forte (o menor multiplicador). Ex.: Escudo do drone e Guarda-chuva de Aço.
 
 export function aplicarModificador(ent, def) {
   for (let i = 0; i < ent.mods.length; i++) {
@@ -26,10 +29,13 @@ export function temEfeito(ent, campo) {
 }
 
 export function multiplicador(ent, campo) {
-  let r = 1;
+  let r = 1, grupo = null, g = 1;
   for (let i = 0; i < ent.mods.length; i++) {
-    const v = ent.mods[i].def.efeito[campo];
-    if (v !== undefined) r *= v;
+    const ef = ent.mods[i].def.efeito, v = ef[campo];
+    if (v === undefined) continue;
+    if (!ef.grupo) r *= v;
+    else if (grupo === null || grupo === ef.grupo) { g = grupo === null ? v : Math.min(g, v); grupo = ef.grupo; }
+    else r *= v;     // um segundo grupo diferente (raro): multiplica como antes
   }
-  return r;
+  return r * g;
 }
