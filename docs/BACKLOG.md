@@ -7,7 +7,7 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.11.1 (publicada).
+Última conferência: v0.11.2 (publicada).
 
 ---
 
@@ -16,7 +16,9 @@ A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico d
 **Desempenho no Xbox (luta do Colosso: 17 FPS, ~54 ms fora do JS na v0.11.0)**: a v0.11.1 trouxe o teste
 automático no modo laboratório. **Falta rodar no Xbox e mandar a foto da tabela** (roteiro: `docs/TESTE-XBOX.md`);
 as correções de desempenho vêm depois, com esses números.
-**v0.11.2 — ativos novos** (Chiclete, Mola, Guarda-chuva, Estalinhos, Bexiga): **pendente**.
+
+**Próximos pacotes:** v0.11.3 — desempenho com os números do Xbox; v0.12.0 — drones Coruja e Abelha;
+v0.13.0 — Robô Titã.
 
 ---
 
@@ -52,10 +54,12 @@ as correções de desempenho vêm depois, com esses números.
 | Item | Status | Combinado em | Conferido |
 |---|---|---|---|
 | **Equipamentos na garagem** — v0.11.0 (parte 1) | **feito** | v0.10.3 | Encaixes LB/RB + 2 módulos no tanque e A/B/X + 2 módulos no drone; tela EQUIPAR; save v6 com migração; 11 módulos; números finais por bots em `docs/PROPOSTA-EQUIPAMENTOS.md` (seção 0). Pé no Chão virou o módulo comum Esteira Grudenta; Buzina e Anjinho ficaram de fora. |
-| **Ativos novos** Chiclete, Mola, Guarda-chuva, Estalinhos, Bexiga — v0.11.2 | **pendente** | v0.11.0 | Nada no código ainda. Passou da v0.11.1 para a v0.11.2 (a v0.11.1 foi o teste de desempenho). |
-| **Espantalho** (equipamento) | **pendente** | v0.11.0 | Depois da v0.11.2. |
-| Drones compráveis **Coruja** (atirador) e **Abelha** (curandeira), com melhorias próprias | **pendente** | — | Só as imagens de referência existem. Não há ficha em `data/` nem código. Hoje só há o Beija-Flor. |
-| **Robô Titã**: mísseis (~60% de acerto), soco-foguete, salto com jato, chuva de mísseis, ~4000 diamantes | **pendente** | — | Só a imagem de referência existe. Veículos atuais: Tatu, Jabuti, Lebre (e fichas de teste Besouro e Rinoceronte). |
+| **Ativos novos** Chicletão, Mola Maluca, Guarda-chuva de Aço, Chuva de Estalinhos, Bexiga de Tinta — v0.11.2 | **feito** | v0.11.0 | Fichas em `data/equipamentos/`, desenho em `src/game/efeitos-ativos.js` (pré-desenhado; grupo "Habilidades novas" no laboratório). Números finais e bots em `docs/PROPOSTA-EQUIPAMENTOS.md` (seção 0b). Falta ver no Xbox real. |
+| **Espantalho** (equipamento) | **pendente** | v0.11.0 | Ficou fora da v0.11.2. |
+| Desenho dos ativos **guardados** no tanque/drone (pote de chiclete, guarda-chuva fechado, cestinha de estalinhos, bexiga pendurada) | **pendente** | v0.11.0 | A v0.11.2 mostra cada ativo só quando é usado (como os da v0.11.0). |
+| Conserto quase obrigatório na fase 3 (bots sem Conserto perdem mesmo no máximo) | **pendente** | v0.11.2 | Visto nos bots da v0.11.2 (drone com A e B vazios: 0/6). Decidir se é para ser assim. |
+| Drones compráveis **Coruja** (atirador) e **Abelha** (curandeira), com melhorias próprias | **pendente** (v0.12.0) | — | Só as imagens de referência existem. Não há ficha em `data/` nem código. Hoje só há o Beija-Flor. |
+| **Robô Titã**: mísseis (~60% de acerto), soco-foguete, salto com jato, chuva de mísseis, ~4000 diamantes | **pendente** (v0.13.0) | — | Só a imagem de referência existe. Veículos atuais: Tatu, Jabuti, Lebre (e fichas de teste Besouro e Rinoceronte). |
 | **Destruição** (ideia do Isaque): peças voando ao destruir tanques, crateras e rachaduras no chão, casas desabando, árvores caindo | **feito** | — | Peças voando (v0.10.0); casas desabando, árvores tombando, cercas e bonecos de neve quebrando, crateras e rachaduras (v0.10.1). Tudo em `data/destruicao.js`. |
 | **Voz própria por personagem** (regerar as falas mantendo os nomes) | **pendente** | v0.8.0 (falas da história) | Há falas de narrador, Vórtex e Aurora em `assets/falas/` (MP3 e AAC). A regeração com vozes próprias não foi feita. |
 | **Mais fases** e continuação da história; mapa de fases como mapa dos países a recuperar | **pendente** | — | Existem 3 fases (campos, cânion, neve) e um mapa de fases com caminho. Não há fase 4 nem mapa de países. |
@@ -114,6 +118,8 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 ---
 
 ## Feito recentemente (para não se perder)
+
+- v0.11.2: ativos novos — Chicletão (gruda e deixa lento; chefe 1/4), Mola Maluca (pulo que esmaga, sem capotar), Guarda-chuva de Aço (segura dano; não soma com o Escudo), Chuva de Estalinhos e Bexiga de Tinta (drone; tinta no chefe pela metade). Ícones, sons, figuras pré-desenhadas, chave "Habilidades novas" no laboratório. Bots: nenhuma peça dominante, fase 3 sem melhorias segue difícil.
 
 - v0.11.1: teste automático de desempenho no modo laboratório (cena fixa do Colosso em fúria, ~20 etapas desligando um item por vez, tabela para foto guardada no navegador); grupos novos no laboratório (chefe, fúria, brilhos, fumaça, vinheta, clima, tremor); imagens da abertura preparadas antes da cena.
 

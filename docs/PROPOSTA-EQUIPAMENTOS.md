@@ -1,8 +1,60 @@
 # Proposta: equipamentos na garagem (v0.11.0)
 
-**Feito na v0.11.0 (parte 1).** Esta proposta foi escrita antes; os **números finais**, depois dos testes
-com bots, estão logo abaixo e valem sobre os das seções 3 e 4. Ativos novos (Chiclete, Mola, Guarda-chuva,
-Estalinhos, Bexiga) ficam para a v0.11.1; Espantalho depois. As fichas em `data/equipamentos/` mandam.
+**Feito na v0.11.0 (parte 1) e na v0.11.2 (ativos novos).** Esta proposta foi escrita antes; os **números
+finais**, depois dos testes com bots, estão logo abaixo (seções 0 e 0b) e valem sobre os das seções 3 e 4.
+O Espantalho continua no BACKLOG. As fichas em `data/equipamentos/` mandam.
+
+## 0b. Números finais dos ativos novos (v0.11.2)
+
+Mesmas regras da v0.11.0: o comprado já se sente na hora, cada bolinha ganha pouco (metade da proposta, sem
+o salto do nível 5), Poder 0 → 5 como os outros ativos.
+
+| Ativo | Botão | Preço | Recarga | Valores (comprado → nível 5) |
+|---|---|---|---|---|
+| Chicletão | LB/RB | 500 | 9 s | 40 → 45% mais lento (rodas e ritmo do canhão), por 3 → 3,5 s; chefe: 1/4 |
+| Mola Maluca | LB/RB | 700 | 7 s | pula ~2,5 m; queda: 30 → 45 de dano num raio de 3,5 m |
+| Guarda-chuva de Aço | LB/RB | 900 | 12 s | segura 40 → 47,5% do dano, por 2,5 → 3 s |
+| Chuva de Estalinhos | A/B/X (35 de energia) | 600 | 9 s | 6 estalinhos, 72 → 82 de dano no total (até 3 alvos a 16 m do tanque) |
+| Bexiga de Tinta | A/B/X (30 de energia) | 700 | 10 s | pinta por 5 s: +15 → +20% de dano recebido; chefe: metade |
+
+- **Guarda-chuva e Escudo do drone não se multiplicam** (`efeito.grupo: 'protecao'`): conferido em jogo,
+  50 de dano com o Guarda-chuva = 30; com os dois abertos = 13 (só o Escudo, que é mais forte).
+- **Mola** não capota: o casco fica seguro no ar como na Investida (conferido: no máximo 10° no ar).
+- O Chicletão voa no **mesmo arco do canhão** (30 m/s, gravidade normal), para a linha de mira valer.
+- Lentidão também deixa o canhão do inimigo mais lento (`ritmoMult`), além das rodas.
+
+**Testes com bots (v0.11.2)** — dupla, fase 3, mediana do tempo contra o Mamute (s), 10 partidas por linha
+(8 onde marcado). Limite: no máximo ~15% mais rápido que a v0.10.3 (37,8 / 46,3 / 46,75 s).
+
+| Caso (tudo no máximo, Pólvora+Dedo / Bico+Reloginho) | Tatu | Jabuti | Lebre |
+|---|---|---|---|
+| peças de fábrica (Míssil+Nitro / Mina+Investida / Foguetes+Nitro) | 42 | 51 | 53 |
+| LB = Chicletão | 49 | 49 | 61 |
+| RB = Mola Maluca | 36,5 | 49 | 45 |
+| RB = Guarda-chuva | 36 | 49 | 46,5 |
+| **RB vazio** (controle) | 36,5 | — | 42,5 |
+| Míssil + RB vazio (controle) | 38 | 41 | 47,5 |
+| Chicletão + Míssil | 36,5 | 40 | 42,5 |
+| Foguetes + RB vazio (controle) | 39 | 45 | 44,5 |
+| Foguetes + Mola | 37,5 | 45 | 44 |
+| Guarda-chuva + Escudo (8) | 35,5 | 50 | 45,5 |
+| X = Estalinhos | 50 | 63 | 64,5 |
+| X = Bexiga | 51,5 | 64 | 65 |
+
+| Vitórias | Tatu | Jabuti | Lebre |
+|---|---|---|---|
+| Sem melhorias nem peças (10) | 2/10 | 0/10 | 1/10 |
+| Médio + Pólvora 2 + Casca 2, peças de fábrica (Poder 136–140) | 6/6 | 6/6 | 5/6 |
+| idem com Chicletão / Mola / Guarda-chuva / Estalinhos / Bexiga | 6, 4, 5, 5, 5 de 6 | 6, 6, 6, 4, 4 de 6 | 6, 5, 4, 5, 5 de 6 |
+| Tudo no máximo, drone sem Escudo e Conserto (Estalinhos + Bexiga) (8) | 1/8 | 0/8 | 0/8 |
+| Tudo no máximo, drone com A e B **vazios** (controle, 6) | 0/6 | 0/6 | — |
+
+Como ler: nenhuma peça nova é dominante. Mola e Guarda-chuva dão o mesmo tempo que deixar o RB **vazio** —
+a diferença para as "peças de fábrica" vem do Nitro, que faz o bot fugir na hora errada. Por isso algumas
+linhas ficam abaixo do limite (ex.: Tatu 36,5 s), mas o mesmo acontece com o encaixe vazio e com peças da
+v0.11.0 (Míssil sem Nitro: 38 / 41 s); a peça nova soma no máximo ~1–2 s, dentro do ruído. Estalinhos e
+Bexiga no lugar do Turbo deixam a luta com o chefe mais lenta. Sem o **Conserto** o bot perde a fase 3 com
+ou sem peça nova (o drone com A e B vazios também perde): é o Conserto que segura a fase 3 para o bot.
 
 ## 0. Números finais (v0.11.0)
 

@@ -45,8 +45,8 @@ teclas, se a última coisa apertada foi no teclado).
   blindagem, munição, motor e oficina). A página do drone tem **Equipar** e 3 melhorias (bateria, gerador,
   mira) que valem para todos os tanques. O preço de um tanque desconta as peças dele que você já comprou.
 - **Equipar (v0.11.0):** cada veículo tem **encaixes**. Tanque: LB e RB (Míssil, Nitro, Mina, Investida,
-  Foguetes) e 2 módulos (Motor Arretado, Casca Grossa, Pólvora Apimentada, Dedo Ligeiro, Kit Remendo, Ímã
-  Guloso, Esteira Grudenta). Drone: A, B e X (Escudo, Conserto, Turbo, em qualquer botão) e 2 módulos (Pilha
+  Foguetes; v0.11.2: Chicletão, Mola Maluca, Guarda-chuva de Aço) e 2 módulos (Motor Arretado, Casca Grossa, Pólvora Apimentada, Dedo Ligeiro, Kit Remendo, Ímã
+  Guloso, Esteira Grudenta). Drone: A, B e X (Escudo, Conserto, Turbo; v0.11.2: Chuva de Estalinhos, Bexiga de Tinta; em qualquer botão) e 2 módulos (Pilha
   Reserva, Bico Afiado, Abraço Comprido, Reloginho Apressado). Escolhe o encaixe, depois a peça; um botão só
   **compra**, **equipa** ou **melhora** (5 bolinhas). Peça comprada vale para todos os tanques; o 2º encaixe de
   módulo custa 1200 (tanque) e 1000 (drone), uma vez. Os módulos equipados aparecem como selos sobre o veículo

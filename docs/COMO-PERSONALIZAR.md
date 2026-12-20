@@ -433,7 +433,19 @@ números. Trocar uma habilidade, ou dar habilidades diferentes a outro tanque, �
 | `apoio_aereo` | aeronaves cruzam a tela e atacam. `aeronave`: `'helicoptero'` (padrão, Tatu), `'bombardeiro'` (Jabuti) ou `'caca'` (Lebre); `disparo`: `'missil'` (padrão: mísseis guiados repartidos entre os inimigos na tela), `'bomba'` (bombas caem da barriga, uma fileira ao longo do voo; `inerciaBomba` = quanto da velocidade do avião a bomba leva) ou `'rajada'` (tiros retos no inimigo mais perto à frente e embaixo; `dispersao` em graus); `formacao: [{ x, y }]` = aeronaves extras (metros atrás/abaixo da líder) | `duracao`, `altura`, `arma`, `misseis`, `inicioDisparo`/`fimDisparo` (fração do voo), `anguloSaida`, `curvaMaxima`, `som` (chegada), `somRotorContinuo` (som contínuo do rotor) + `rotorDistancia: { perto, longe }` (m: volume cheio até "perto" da câmera, some em "longe"), `somSaida`, `aparencia`. O som de cada míssil vem da arma (`sons.tiro`) |
 | `mina` | solta uma mina atrás do tanque; ela arma depois de `armar` s e explode quando um inimigo chega a `raioGatilho` m dela, ou sozinha depois de `duracao` s. No máximo `maximo` minas ao mesmo tempo (soltar mais uma explode a mais antiga) | `arma` (só a explosão dela importa), `distanciaAtras` (m depois da traseira), `armar`, `duracao`, `raioGatilho`, `maximo`, `som`, `somArmada`, `aparencia: { raio, cor, corBase, corLuz }` |
 | `investida` | arrancada curta **para a frente**; inimigo (ou torre) que encostar na frente leva dano e empurrão, uma vez por investida. O casco é seguro para não capotar | `duracao`, `aceleracao`, `impulsoInicial`, `velocidadeMaxima`, `multVelocidade`, `dano`, `empurrao`, `empurraoVertical`, `alcance` (m além da frente), `recuo`, `giroMaximo` + `estabilizar` (0 a 1), `tremor`, `som`, `somImpacto`, `visual` (igual ao do nitro) |
-| `leque` | vários foguetes **não guiados** saindo em leque em volta do cano | `arma`, `quantidade`, `abertura` (graus do leque inteiro), `intervalo` (s entre eles; 0 = todos juntos), `dispersao` (graus extras de erro), `recuo` |
+| `leque` | vários foguetes **não guiados** saindo em leque em volta do cano (com `quantidade: 1`, um tiro só: é o Chicletão) | `arma`, `quantidade`, `abertura` (graus do leque inteiro), `intervalo` (s entre eles; 0 = todos juntos), `dispersao` (graus extras de erro), `recuo`, `som` (opcional: troca o som de tiro da arma), `efeitoAlvo` (veja abaixo) |
+| `mola` (v0.11.2) | pula `altura` m (com um empurrão de `avanco` m/s para o lado do analógico) e, ao tocar o chão, machuca e empurra quem estiver a até `raio` m. No ar, o casco não gira (`giroMaximo`, `estabilizar`, como a investida). Queda mais lenta que `quedaCheia` m/s bate mais fraco (até metade) | `altura`, `dano`, `raio`, `avanco`, `armar` (s antes de valer o pouso), `tempoMaximo`, `empurrao`, `empurraoVertical`, `poeira` (bolinhas), `tremor`, `som`, `somQueda`, `visual: { tipo: 'mola', cor, corAnel }` |
+| `protecao` (v0.11.2) | um efeito temporário no próprio tanque, no mesmo formato do Escudo do drone (Guarda-chuva de Aço) | `duracao`, `efeito` (ex.: `danoRecebidoMult: 0.6`, `grupo: 'protecao'`), `visual: { tipo: 'guardachuva', cor, corListra, corFaisca }`, `som` |
+
+**`efeitoAlvo` (v0.11.2):** efeito que fica em quem a arma acertar (todo inimigo no raio da explosão), por
+`duracao` s. Campos de `efeito`: `velocidadeMult` (rodas), `ritmoMult` (recarga do canhão),
+`danoRecebidoMult` (leva mais dano). `chefe` = fração do efeito que vale no chefe (0,25 = um quarto).
+`visual`: `tipo` (`'chiclete'` nas rodas ou `'tinta'` no casco), `cor`, `cores` e `respingo` (bolinhas do
+respingo), `poca: true` (poça no chão, largura `larguraPoca` m). Exemplo: o Chicletão
+(`data/equipamentos/tanque-ativos.js`).
+
+**`efeito.grupo` (v0.11.2):** efeitos com o mesmo grupo **não se multiplicam**; vale só o mais forte (o menor
+multiplicador). O Escudo do drone e o Guarda-chuva usam `grupo: 'protecao'`.
 
 Todas têm `nome` (aparece no painel) e, se forem `lb`/`rb`, `recarga`. `icone` (opcional) escolhe outro
 desenho para o botão do HUD e da garagem (lista em `data/ajustes.js`, `hud.icones`; sem ele, vale o do tipo). Qualquer uma aceita
@@ -616,9 +628,9 @@ Desde a v0.11.0 a garagem tem **encaixes**: no tanque, LB e RB (ativos) e 2 mód
 
 | arquivo | o que tem |
 |---|---|
-| `data/equipamentos/tanque-ativos.js` | habilidades de LB/RB: Míssil, Nitro, Mina, Investida, Foguetes |
+| `data/equipamentos/tanque-ativos.js` | habilidades de LB/RB: Míssil, Nitro, Mina, Investida, Foguetes; v0.11.2: Chicletão, Mola Maluca, Guarda-chuva de Aço |
 | `data/equipamentos/tanque-modulos.js` | módulos do tanque |
-| `data/equipamentos/drone-ativos.js` | habilidades de A/B/X: Escudo, Conserto, Turbo |
+| `data/equipamentos/drone-ativos.js` | habilidades de A/B/X: Escudo, Conserto, Turbo; v0.11.2: Chuva de Estalinhos, Bexiga de Tinta |
 | `data/equipamentos/drone-modulos.js` | módulos do drone |
 | `data/garagem.js`, bloco `equipamentos` | encaixes (ordem, botão, preço do 2º encaixe), `custosPadrao` dos níveis e o desconto do tanque |
 | ficha do veículo, bloco `equipamentos` | `inicial` (peça de cada encaixe quando o veículo é comprado) e `ajustes` (números próprios de uma peça neste veículo, ex.: o Nitro da Lebre) |
@@ -630,7 +642,20 @@ Desde a v0.11.0 a garagem tem **encaixes**: no tanque, LB e RB (ativos) e 2 mód
 **Ativo** (vai para um botão): `habilidade` = o mesmo bloco de "Como criar ou trocar uma habilidade" (ou de
 uma habilidade do drone); `niveis` = lista de 5 blocos com os campos que mudam em cada bolinha (valor
 final, não soma); `poder` = 6 números (comprado, bolinha 1..5) somados ao Poder; `mostrar.valores` = o
-número da garagem em cada nível.
+número da garagem em cada nível. Num nível, um campo de dentro de um bloco se escreve com pontos:
+`'efeitoAlvo.efeito.velocidadeMult': 0.59`.
+
+**Ativo do drone que age nos inimigos (v0.11.2):** em vez de um efeito no tanque, o bloco `acao` (o
+`efeito` fica vazio, `{}`): `tipo: 'chuva'` (`quantidade` projéteis da `arma` caem nos inimigos a até
+`alcance` m do tanque, no máximo `alvosMaximo` alvos diferentes) ou `tipo: 'arremesso'` (um projétil no
+inimigo mais perto, chefe primeiro); `tempoVoo` (s até cair), `multDano` (multiplica o dano da arma; é o
+que os níveis mudam), `som`, e `efeitoAlvo` (como acima; a duração é a `duracao` da habilidade, que o
+Abraço Comprido aumenta). Exemplos: Estalinhos e Bexiga em `data/equipamentos/drone-ativos.js`.
+
+**Desenho dos ativos novos:** guarda-chuva, chiclete, poça, tinta e mola são figuras pré-desenhadas uma vez
+(`src/game/efeitos-ativos.js`) e só copiadas; o grupo "Habilidades novas" do modo laboratório desliga
+esses desenhos para medir quanto custam. Projéteis redondos: `projetil.forma: 'bola'` (com `detalhe: 'no'`
+ou `'papel'` e `corDetalhe`); explosão sem fogo: `explosao.estilo: 'respingo'`.
 
 **Módulo** (passivo): ou multiplica campos da ficha — `campos` (caminhos com pontos; `*` vale para todos,
 ex.: `'habilidades.*.recarga'`) — ou liga um efeito do jogo — `efeito` (`curaFimOnda` = fração da vida
@@ -678,7 +703,7 @@ tinha a peça comprada a perde sem erro (o encaixe fica vazio).
 
 ## Como criar um tipo de habilidade
 
-Os **tipos** (`missil_teleguiado`, `impulso`, `apoio_aereo`, `mina`, `investida`, `leque`) são código, em
+Os **tipos** (`missil_teleguiado`, `impulso`, `apoio_aereo`, `mina`, `investida`, `leque`, `mola`, `protecao`) são código, em
 `src/engine/habilidades.js`; as fichas só escolhem um tipo e dão os números. Para um tipo novo:
 
 1. ponha o nome em `TIPOS_HABILIDADE` (no topo de `src/engine/habilidades.js`);
@@ -777,7 +802,7 @@ para fotografar a TV. Posição, tamanho, cores e o atalho ficam em `data/qualid
 
 Durante a partida, segure **RB** e depois **View** por 2 s (no teclado, **F9**; setas = F2/F4/F6/F7). O
 direcional liga/desliga cada grupo de pintura (céu, camada do meio, objetos, terreno, crateras, marcas,
-cache do chão, veículos, chefe, fúria, brilhos, destroços, partículas, fumaça, projéteis, HUD, vinheta,
+cache do chão, veículos, chefe, fúria, brilhos, destroços, partículas, fumaça, projéteis, habilidades novas (v0.11.2), HUD, vinheta,
 clima, tremor da câmera) e troca a resolução interna na hora. A caixa mostra o FPS
 médio da combinação atual e guarda as últimas medidas. Sair da partida desfaz tudo. Números em
 `data/qualidade.js > laboratorio`: `resolucoes`, `espera` (s ignorados após cada troca),
