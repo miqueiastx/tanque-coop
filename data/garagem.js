@@ -82,10 +82,10 @@ export default {
     // tela EQUIPAR (v0.11.0): cartões dos encaixes (ativos à esquerda, módulos à direita),
     // prateleira de peças (grade) e selos dos módulos sobre a vitrine (raio)
     equipar: {
-      colunas: [330, 1590], y: 190, especialY: 935,
+      colunas: [330, 1590], y: 190, especialY: 935, aviso: 870,   // aviso: "Faltam N diamantes" embaixo da grade
       cartao: { largura: 400, altura: 230, espaco: 24 },
       grade: { x: 96, y: 190, colunas: 4, largura: 290, altura: 270, espaco: 22 },
-      selo: 34
+      selo: 42
     }
   },
 

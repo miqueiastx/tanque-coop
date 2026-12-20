@@ -14,6 +14,14 @@ import { encaixesDe, escolhaDe, poderTotal } from './equipar.js';
 
 const W = 1920;
 
+// "+16% de vida" melhorando para 19 -> "+16% → +19% de vida" (o número com o que vem colado nele,
+// antes e depois; o resto da frase uma vez só).
+function textoAntesDepois(texto, a, b) {
+  const m = /^(.*?)\{n\}(\S*)(.*)$/.exec(texto);
+  if (!m) return formatar(texto, { n: a + ' → ' + b });
+  return m[1] + a + m[2] + ' → ' + m[1] + b + m[2] + m[3];
+}
+
 export const metodosEquipar = {
   // ------------------------------------------------------------ dados
   dono(p) { return this.ehDrone(p) ? 'drone' : this.idPagina(p); },
@@ -226,7 +234,7 @@ export const metodosEquipar = {
 
   pecaPrateleira(p, ui, enc, id, possui, nivel, onde, pode, foco) {
     const G = p.f.garagem.layout.equipar.grade, K = p.f.estilo.paleta.contorno, q = p.f.equipamentos[id], w = G.largura, h = G.altura;
-    const rot = onde && onde !== enc.id ? (this.listaEncaixes(p).find((e) => e.id === onde).botao || p.f.textos.garagemModuloCurto + onde.slice(1)) : '';
+    const encOutro = onde && onde !== enc.id ? this.listaEncaixes(p).find((e) => e.id === onde) : null, rot = encOutro ? encOutro.id : '';
     return ui.peca('prat|' + id + '|' + possui + '|' + nivel + '|' + onde + '|' + enc.id + '|' + pode + '|' + foco, w, h, 5, (g) => {
       caminhoRetanguloArredondado(g, 0, 0, w, h, 26); g.fillStyle = foco ? '#ffedc0' : '#f3e3c3'; g.fill(); g.lineWidth = 6; g.strokeStyle = K; g.stroke();
       const r = h * 0.24, cx = w / 2, cy = h * 0.32;
@@ -235,7 +243,12 @@ export const metodosEquipar = {
       ui.escrita(g, q.nome, cx, h * 0.66, this.tamanhoNome(ui, q.nome, w - 24, 30), K, null, 'center');
       const yb = h * 0.85;
       if (onde === enc.id) ui.iconeContornado(g, 'certo', cx, yb, 22, '#6fd24a', 4);
-      else if (rot) ui.escrita(g, rot, cx, yb, 30, '#8a7556', null, 'center');
+      else if (encOutro) {
+        // está no outro encaixe: botão do controle (LB, A...) ou engrenagem + "Módulo 2"
+        const s = encOutro.botao ? '' : p.f.textos.garagemModuloN.replace('{n}', encOutro.id.slice(1)), ls = s ? ui.largura(s, 28) : 0, x0 = cx - (ls + 44) / 2;
+        if (encOutro.botao) ui.pintarBotaoControle(g, encOutro.botao, cx, yb, 20);
+        else { ui.iconeContornado(g, 'engrenagem', x0 + 16, yb, 15, '#8a7556', 3); ui.escrita(g, s, x0 + 42, yb + 1, 28, '#8a7556', null, 'left'); }
+      }
       else if (!possui) {
         const s = String(q.preco), lc = ui.largura(s, 32);
         diamante(g, p.f.estilo, cx - lc / 2 - 14, yb, 28);
@@ -262,7 +275,7 @@ export const metodosEquipar = {
       const r = 70; caminhoCirculo(g, w / 2, 160, r); g.fillStyle = p.f.ui.cores[enc.tipo === 'ativo' ? 'azul' : 'verde'].face; g.fill(); g.lineWidth = 6; g.strokeStyle = K; g.stroke();
       ui.iconeContornado(g, q.icone, w / 2, 160, r * 0.6, '#fff', 4);
       // efeito agora (ou o da compra) e o do próximo nível
-      const n0 = numeroPeca(q, nivel), nTxt = formatar(q.mostrar.texto, { n: acao === 'melhorar' ? n0 + ' → ' + numeroPeca(q, nivel + 1) : n0 });
+      const n0 = numeroPeca(q, nivel), nTxt = acao === 'melhorar' ? textoAntesDepois(q.mostrar.texto, n0, numeroPeca(q, nivel + 1)) : formatar(q.mostrar.texto, { n: n0 });
       ui.escrita(g, nTxt, w / 2, 268, this.tamanhoNome(ui, nTxt, w - 40, 32), K, null, 'center');
       for (let k = 0; k < NIVEL_MAXIMO; k++) { caminhoRetanguloArredondado(g, w / 2 - 85 + k * 34, 300, 28, 18, 7); g.fillStyle = k < nivel ? '#6fd24a' : '#cbb994'; g.fill(); g.lineWidth = 3.5; g.stroke(); }
       // Poder antes → depois

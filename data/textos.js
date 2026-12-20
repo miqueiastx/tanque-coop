@@ -93,7 +93,7 @@ export default {
   // Equipamentos (v0.11.0): tela EQUIPAR da garagem
   garagemTituloEncaixe: '{encaixe} do {nome}',      // título da prateleira: "LB do Jabuti"
   garagemModulo: 'MÓDULO',                         // rótulo do cartão de módulo
-  garagemModuloCurto: 'M',                         // "M2" na peça que está no outro encaixe de módulo
+  garagemModuloN: 'Módulo {n}',                    // peça que está no outro encaixe de módulo
   garagemVazio: 'Vazio',
   garagemSegundoEncaixe: '2º encaixe de módulo',
   garagemConfirmarPeca: 'Comprar {nome}?',

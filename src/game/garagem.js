@@ -307,7 +307,7 @@ export class Garagem {
       ctx.globalAlpha = 1;
     }
     if (this.modo === 'confirmar') this.confirmar(ctx, p, telas);
-    if (this.avisoTempo > 0) telas.aviso(ctx, this.aviso, L.aviso, Math.min(1, this.avisoTempo * 3));
+    if (this.avisoTempo > 0) telas.aviso(ctx, this.aviso, equipando ? L.equipar.aviso : L.aviso, Math.min(1, this.avisoTempo * 3));
     let dicas;
     if (this.modo === 'confirmar') dicas = [['A', d.confirmar], ['B', d.cancelar]];
     else if (this.modo === 'encaixes') dicas = [['DIR', d.escolher], ['A', d.abrir], ['B', d.voltar]];

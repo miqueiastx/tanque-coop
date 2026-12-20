@@ -50,10 +50,16 @@ export function desenharIcone(ctx, nome, x, y, s, cor) {
       ctx.closePath(); ctx.fill(); ctx.restore();
       break;
     case 'chama':
-      ctx.moveTo(x, y - s); ctx.quadraticCurveTo(x + s * 1.1, y - s * 0.1, x + s * 0.55, y + s * 0.8);
-      ctx.quadraticCurveTo(x, y + s * 1.1, x - s * 0.55, y + s * 0.8);
-      ctx.quadraticCurveTo(x - s * 1.0, y, x - s * 0.2, y - s * 0.3);
-      ctx.quadraticCurveTo(x - s * 0.1, y - s * 0.6, x, y - s); ctx.fill();
+      // v0.11.0: chama de três línguas (a de uma ponta só parecia uma gota)
+      ctx.moveTo(x, y + s);
+      ctx.quadraticCurveTo(x + s * 0.9, y + s, x + s * 0.8, y + s * 0.3);
+      ctx.quadraticCurveTo(x + s * 0.85, y - s * 0.1, x + s * 0.6, y - s * 0.5);
+      ctx.quadraticCurveTo(x + s * 0.45, y - s * 0.2, x + s * 0.3, y - s * 0.05);
+      ctx.quadraticCurveTo(x + s * 0.45, y - s * 0.6, x + s * 0.05, y - s * 1.08);
+      ctx.quadraticCurveTo(x - s * 0.25, y - s * 0.6, x - s * 0.3, y - s * 0.2);
+      ctx.quadraticCurveTo(x - s * 0.4, y - s * 0.3, x - s * 0.62, y - s * 0.58);
+      ctx.quadraticCurveTo(x - s * 0.95, y - s * 0.05, x - s * 0.8, y + s * 0.35);
+      ctx.quadraticCurveTo(x - s * 0.8, y + s, x, y + s); ctx.fill();
       break;
     case 'helice':
       ctx.lineWidth = s * 0.32;
