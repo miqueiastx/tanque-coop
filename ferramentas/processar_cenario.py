@@ -45,7 +45,7 @@ Só usa Pillow (sem numpy), para não exigir mais instalações.
 """
 import os
 import sys
-from PIL import Image
+from PIL import Image, ImageFilter
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENTRADA = os.path.join(RAIZ, 'imagens', 'cenarios', 'campos')
@@ -793,16 +793,30 @@ def tratar_brilho(img, cfg, original):
                 ro, go, bo = orig[x, y]
                 if ro > 200 and ro - go > 15 and bo > go - 40:
                     k = min(1.0, go / 230)
-                    alfa = int(min(1.0, k * 1.25) ** 1.5 * 255)
-                    px[x, y] = (255, int(165 + 80 * k), int(70 + 140 * k), alfa)
+                    # v0.12.0 (coordenador): miolo amarelo-alaranjado mais opaco, para ler como
+                    # fogo também no hangar escuro (antes parecia fumaça bege)
+                    alfa = int(min(1.0, k * 1.5) ** 1.15 * 255)
+                    px[x, y] = (255, int(135 + 95 * k), int(25 + 95 * k), alfa)
                     continue
             if cfg.get('neutro') and a < 225:
                 m = max(r, g, b) - min(r, b, g)
                 verde = g > max(r, b) + 4
-                if verde or rosa or m < 60:
-                    l = int(0.3 * r + 0.55 * g + 0.15 * b) if not verde else int((r + b) / 2 * 0.6 + g * 0.4)
+                l = int(0.3 * r + 0.55 * g + 0.15 * b) if not verde else int((r + b) / 2 * 0.6 + g * 0.4)
+                # só o borrão claro; o antisserrilhado escuro do contorno fica como está
+                if (verde or rosa or m < 60) and max(r, g, b) >= 120:
                     l = max(l, 150)
                     px[x, y] = (l, l, min(255, l + 6), a)
+    # Fio arroxeado no contorno (sobra do magenta no JPG, em pixels já opacos perto da borda):
+    # tira o roxo sem mexer na transparência (o contorno não afina).
+    borda = img.getchannel('A').filter(ImageFilter.MinFilter(5)).load()
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            if a == 0 or borda[x, y] == 255:
+                continue
+            if b > g + 4 and r >= g - 5:
+                ex = b - g
+                px[x, y] = (min(r, max(g, r - ex)), g, int(g + ex * 0.15), a)
     return img
 
 
