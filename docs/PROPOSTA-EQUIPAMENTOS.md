@@ -1,8 +1,55 @@
 # Proposta: equipamentos na garagem (v0.11.0)
 
-**Feito na v0.11.0 (parte 1), na v0.11.2 (ativos novos) e na v0.12.0 (drones Coruja e Abelha).** Esta proposta foi escrita antes; os **números
+**Feito na v0.11.0 (parte 1), na v0.11.2 (ativos novos), na v0.12.0 (drones Coruja e Abelha) e na v0.13.0 (Robô Titã).** Esta proposta foi escrita antes; os **números
 finais**, depois dos testes com bots, estão logo abaixo (seções 0 e 0b) e valem sobre os das seções 3 e 4.
 O Espantalho continua no BACKLOG. As fichas em `data/equipamentos/` mandam.
+
+## 0d. Robô Titã (v0.13.0)
+
+Números finais, depois dos bots. As fichas mandam: `data/veiculos/tita.js`, `data/armas/missil-tita.js`,
+`data/armas/missil-chuva-tita.js` e, para as peças, `data/equipamentos/tanque-ativos.js`.
+
+| | Titã | Tatu (referência) |
+|---|---|---|
+| Preço | 4000 💎 | já vem |
+| Vida | 950 | 300 |
+| Motor (velocidade / força) | 14 / 120: o mais lento, mas sobe rampas de 50° (21 m no teste) onde os tanques param | 22 / 35 |
+| Arma (RT) | míssil do ombro: 56 de dano, raio 2,3 m, a cada 0,8 s; **6 de cada 10 perseguem o alvo** (cone 28°, até 42 m), os outros erram de propósito | bala de canhão |
+| Y — Chuva de Mísseis | carga 560; 14 mísseis (55 de dano cada) caem de 4 a 26 m à frente, 8 deles atrás de alvos; **metade do dano no chefe** e a carga enche devagar na luta do chefe (peso 0,06) | — |
+| LB / RB | Soco-Foguete / Pulo a Jato | Foguetes / Nitro |
+| Poder na garagem (sem melhorias) | 106 | 100 |
+
+Peças ativas novas (vêm com o Titã; servem em qualquer tanque, como as outras — o desconto vale para quem
+já tem a peça):
+
+| Peça | Preço | Recarga | O que faz |
+|---|---|---|---|
+| **Soco-Foguete** | 900 | 6 s | o punho voa reto até 10 m (11 no nível 5), acerta 85 de dano (até 105), empurra forte e volta; no chefe, metade. Num tanque, sai da boca do cano |
+| **Pulo a Jato** | 800 | 7 s | salto de ~6 m (até 7,5) com jato; o analógico guia no ar; ao pousar, impacto pequeno (25 de dano, raio 3,2 m). Não passa do teto da fase nem sai da tela |
+
+**Bots (fase 3, dupla; tempo de vitória contra o Mamute, mediana em segundos):**
+
+| Caso | Titã | Limite / referência |
+|---|---|---|
+| Tudo no máximo, Pólvora+Dedo / Bico+Reloginho — Beija-flor | 53 | ≥ 37,8 (Tatu 39) |
+| idem — Coruja | 42,5 | Tatu 39,5 |
+| idem — Abelha | 69,5 | Tatu 64,5 |
+| Vitórias no máximo | 6/6 (mais 9/9 na rodada anterior, com motor 95) | |
+| **Sem melhorias nem peças** (Poder 106): vitórias | 3/12 (perde quase sempre nas ondas 4 a 6) | Tatu 2/12 |
+| "Médio + Pólvora 2 + Casca 2" (Poder 142): vitórias / tempo | 6/6, 70 s | Tatu 3/3 (59 s), Jabuti 2/3, Lebre 2/3 (Poder 136–140) |
+| Verificação: 3 fases × solo e dupla × 3 drones ("razoável" + Pólvora 2 + Casca 2) | 18/18, nenhum erro | |
+| Tatu com Soco-Foguete + Pulo a Jato (fase 2, médio) | 2/2, nenhum erro | |
+
+Como os números chegaram aqui: a primeira versão (vida 720, míssil 44) **perdia sempre** a fase 3 no
+"médio" (0/3). Os bots mostraram por quê: o Titã é um alvo grande e alto, levava tiros diretos (32 de dano
+por acerto, contra 17,6 no Tatu) e causava menos dano (27/s × 33/s). Ficou com vida 950, cabeça menor como
+alvo (raio 0,6) e míssil 56 a cada 0,8 s. No máximo ele é **mais lento que o Tatu** contra o chefe — de
+propósito: é o veículo de aguentar pancada, não de derreter chefes. A Chuva, na primeira versão, caía de
+3 a 19 m à frente e contra o Mamute (que fica a ~25 m) acertava só a neve; agora vai até 26 m.
+
+Desvios: o Poder do "médio" ficou em 142, um pouco acima da faixa 135–140, porque a vida alta pesa na conta;
+os bots quase não usam o Pulo a Jato em combate (só para fugir de perigo), então o equilíbrio dele foi visto
+em teste manual (sobe ~9,5 m acima do chão, 1,5 s no ar, inclina no máximo 22°).
 
 ## 0c. Drones Coruja e Abelha (v0.12.0)
 
