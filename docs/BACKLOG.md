@@ -7,7 +7,7 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.13.1 (publicada).
+Última conferência: v0.14.0 (publicada).
 
 ---
 
@@ -74,6 +74,7 @@ as correções de desempenho vêm depois, com esses números.
 
 | Item | Status | Conferido |
 |---|---|---|
+| Fase bônus "Defenda a Base" (v0.14.0) no perfil Leve: até 5 inimigos ao mesmo tempo; FPS e leitura da barra da base na TV | **pendente** | Testada no PC (bots e controle simulado), não no Xbox. |
 | **Teste automático de desempenho (v0.11.1)**: rodar na luta do Colosso e fotografar a tabela | **pendente** | Testado no PC (147 s, sem erros; também com a CPU mais lenta). Os números do PC não valem para o Xbox. |
 | Pico de ~490 ms ao abrir a cena de abertura | **pendente** | v0.11.1 decodifica e sobe as imagens antes (no preparo da fase). O PC não reproduz o pico: só o Xbox confirma. |
 | Luta do Colosso lenta no Xbox (17 FPS na v0.11.0, perfil Leve 1280x720) | **pendente** | Gargalo fora do JS (pintura na GPU). Esperando a tabela do teste automático para corrigir. |
@@ -103,6 +104,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 | Presas do Mamute não levam tiro | **pendente** | Sem correção encontrada. |
 | Torrinhas da Fortaleza saem para a direita | **pendente** | `data/chefes/partes/fortaleza.js` ainda tem `direcao: [1, 0]` nos dois nichos. |
 | "ONDA 5" pisca antes do aviso do chefe | **pendente** | Sem correção encontrada. |
+| Inimigos aéreos na fase bônus | **pendente** | Pedido na v0.14.0; o jogo ainda não tem inimigo voador (só tanques e robôs), então o bônus usa os de chão. Precisa de ficha e desenho novos. |
 | Dificuldade única para dupla e solo (solo vence menos) | **pendente** | Existe o modo solo (`d78a461`), sem ajuste próprio de dificuldade. |
 | Pausa sozinha, observada uma vez em teste | **pendente** | Há pausa ao trocar de aba (`visibilitychange`); a causa da pausa observada não foi achada. |
 | Emenda suave no fundo do cânion | **pendente** | Só há prova de emenda em `capturas/`; sem correção. |
@@ -122,6 +124,8 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 ---
 
 ## Feito recentemente (para não se perder)
+
+- v0.14.0: **desvirar rápido** (aviso "Segure Y" em 0,5 s, segurar Y 0,6 s, sozinho em 2,5 s; todos os veículos; o Titã às vezes leva ~3 s sozinho porque balança de volta perto do limite); avisos de bomba do Mamute em **vermelho** (o validador recusa aviso azul); **estrelas com critérios visíveis** (vencer, vencer com metade da vida, destruir todas as torres; acumulam entre partidas; no cartão do mapa e no resultado); **economia nova** (prêmios 400/800/1400, diamantes dos inimigos ×3/×4,5/×6,5 por fase, repetida paga 50%; tudo no máximo em ~70 partidas, antes ~365); **fase bônus "Defenda a Base"** (uma por fase, liberada com 3 estrelas, 90 s, base com vida, ondas crescentes, leva o que ganhou mesmo perdendo; fala da Aurora na 1ª vez; chave "Fase bônus" no laboratório). Save v9 testado com saves reais, vazio e estragado. Xbox real ainda não visto.
 
 - v0.13.1: ajustes do Titã — a barra de vida mostra o nome do veículo (TATU, JABUTI, LEBRE, TITÃ); o Escudo do drone é uma bolha só, do tamanho de cada veículo (sem o anel solto que parecia uma segunda bolha); lançador do ombro fiel à vitrine, com 6 pontas de mísseis (cada tiro tira uma, que volta na recarga); Titã 25% maior (desenho e corpo físico; massa e velocidade iguais); câmera mantém o robô alto inteiro na tela. Bots refeitos depois de tudo: 18/18 nas 3 fases solo e dupla, nada fora da faixa. Xbox real ainda não visto.
 

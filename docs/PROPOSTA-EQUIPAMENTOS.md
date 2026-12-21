@@ -4,6 +4,50 @@
 finais**, depois dos testes com bots, estão logo abaixo (seções 0 e 0b) e valem sobre os das seções 3 e 4.
 O Espantalho continua no BACKLOG. As fichas em `data/equipamentos/` mandam.
 
+## 0e. Economia nova (v0.14.0)
+
+**Vale sobre a seção 4 e a tabela "Economia e Poder".** Os preços não mudaram; só os prêmios.
+
+Medido com bots (Tatu + Beija-flor, 24 partidas, v0.14.0 antes do ajuste): diamantes ganhos **dentro** da
+partida, sem o prêmio, eram ~168 na fase 1, ~270 na fase 2 e ~330 na fase 3 (~255 quando perde). Partidas de
+3 a 4 minutos.
+
+| Por partida | Antes (1ª vitória / repetida) | Agora (1ª vitória / repetida) |
+|---|---|---|
+| Fase 1 | 318 / 213 | ~900 / ~700 |
+| Fase 2 | 520 / 345 | ~2000 / ~1600 |
+| Fase 3 | 630 / 420 (derrota ~255) | ~3550 / ~2850 (derrota ~1650) |
+| Defenda a Base (Campos / Cânion / Neve) | — | ~1100 / ~1300 a 2300 / ~1700 a 3400 (90 s) |
+
+O que mudou, nas fichas:
+
+- prêmio da 1ª vitória (`recompensa.diamantes`): 150/250/300 → **400/800/1400**;
+- vitória repetida (`progresso.bonusRepetido`): 30% → **50%**;
+- diamantes de cada inimigo, torre, chefe e objeto na fase (`recompensa.inimigos`): ×1 → **×3 / ×4,5 / ×6,5**;
+- modo sem fim (`progresso.inimigosSemFim`): **×3**.
+
+Quanto custa tudo, somando as fichas: veículos 12.200 (Jabuti 1500, Lebre 2500, Coruja 2000, Abelha 2200,
+Titã 4000); melhorias de todos os veículos e drones 73.750; peças 14.200; bolinhas das peças 50.100; encaixes
+extras 2.200. **Tudo no máximo ≈ 152.450** (a conta antiga de "~130 partidas" era da v0.11, antes do Titã, dos
+drones novos e das bolinhas).
+
+Partidas até comprar (simulação: fases 1, 2, duas derrotas e a vitória na 3, depois repetindo a fase 3 e o
+bônus de 3 estrelas que dá mais):
+
+| Compra | Antes | Agora |
+|---|---|---|
+| 1º módulo (400) | 2 | 1 |
+| Jabuti (1500) | 5 | 2 |
+| Coruja (2000) | 6 | 2 |
+| Abelha (2200) | 7 | 2 |
+| Lebre (2500) | 7 | 2 |
+| Titã (4000) | 12 | 3 |
+| Tudo no máximo (152.450) | ~365 | **~70** |
+
+A fase 3 não ficou mais fácil: só paga mais. Bots da v0.14.0 sem melhorias (perfil "zero", 4 veículos × 3
+drones) venceram 2 de 12, como na v0.13.1; com melhorias médias e no máximo, 4/4 e 8/8. O bônus rende mais por minuto que uma fase normal, mas só abre
+com as 3 estrelas da fase, e a fase normal ainda paga o prêmio da 1ª vitória e libera a próxima.
+
 ## 0d. Robô Titã (v0.13.0)
 
 Números finais, depois dos bots. As fichas mandam: `data/veiculos/tita.js`, `data/armas/missil-tita.js`,
@@ -310,11 +354,11 @@ Energia 100, recupera 10 por segundo.
 
 | Fase | Prêmio (1ª vez / repetida) | Diamantes de inimigos* | Poder recomendado |
 |---|---|---|---|
-| 1 Campos Ondulados | 150 / 45 | ~170 | 95 |
-| 2 Cânion Dourado | 250 / 75 | ~305 | 105 |
-| 3 Picos Gelados | 300 / 90 | ~335 na vitória, ~165 na derrota sem melhorias | 135 |
+| 1 Campos Ondulados | 400 / 200 | ~500 | 95 |
+| 2 Cânion Dourado | 800 / 400 | ~1200 | 105 |
+| 3 Picos Gelados | 1400 / 700 | ~2150 na vitória, ~1650 na derrota | 135 |
 
-\* Média medida com bots na v0.7.0. Os prêmios não mudaram desde então, mas vale medir de novo antes de fechar preços.
+\* Valores da v0.14.0 (seção 0e). Até a v0.13.1 eram 150/45, 250/75 e 300/90, com ~170, ~270 e ~330 dos inimigos.
 
 Poder vai de **100** (Tatu sem melhorias) a **192** (Tatu e drone no máximo).
 

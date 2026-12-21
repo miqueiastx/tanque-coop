@@ -74,6 +74,12 @@ import fase1 from './fases/fase-1.js';
 import fase2 from './fases/fase-2.js';
 import fase3 from './fases/fase-3.js';
 
+// --- Fases bônus "Defenda a Base" (v0.14.0): uma por fase, liberada com as 3 estrelas dela ---
+import baseEsperanca from './bonus/base-esperanca.js';
+import defendaCampos from './bonus/defenda-campos.js';
+import defendaCanion from './bonus/defenda-canion.js';
+import defendaNeve from './bonus/defenda-neve.js';
+
 // --- Áudio (sons e música gerados por código) ---
 import efeitosAudio from './audio/efeitos.js';
 import musicaAudio from './audio/musica.js';
@@ -92,7 +98,7 @@ function porId(lista) {
 }
 
 // Versão do jogo (aparece na tabela do teste de desempenho do laboratório).
-export const versao = '0.13.1';
+export const versao = '0.14.0';
 
 export const veiculos = porId([tatu, jabuti, lebre, tita, besouro, rinoceronte]);
 export const chefes = porId([colosso, fortaleza, mamute]);
@@ -124,6 +130,10 @@ export const modos = porId([ondas, semFim]);
 const listaFases = [fase1, fase2, fase3];
 export const fases = porId(listaFases);
 export const ordemFases = listaFases.map((f) => f.id);
+// Fases bônus: por id e "qual bônus é de qual fase" (o mapa mostra o selo ao lado da fase).
+export const bonus = porId([defendaCampos, defendaCanion, defendaNeve]);
+export const bonusDaFase = Object.fromEntries(Object.values(bonus).map((b) => [b.fase, b.id]));
+export const bases = porId([baseEsperanca]);
 
 // Qual conteúdo é usado numa partida. Troque os ids para usar outras fichas.
 // Estilo visual (paleta, contornos, fonte): docs/GUIA-DE-ESTILO.md

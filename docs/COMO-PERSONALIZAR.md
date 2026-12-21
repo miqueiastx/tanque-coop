@@ -81,7 +81,7 @@ export default {
     velocidadeGiro: 40, expoenteGiro: 1.5, comprimento: 1.5, espessura: 0.3,
     multiplicadorDano: 1.3
   },
-  desvirar: { anguloLimite: 75, tempoConfirmar: 1, tempoSegurar: 1, tempoAutomatico: 3,
+  desvirar: { anguloLimite: 75, tempoConfirmar: 0.5, tempoSegurar: 0.6, tempoAutomatico: 2,
               penalidadeVida: 0, alturaReposicao: 2 },
 
   ia: {
@@ -147,7 +147,8 @@ Pronto. Salve e aperte F5.
   - `tempoConfirmar`: segundos seguidos capotado até aparecer "Segure Y para desvirar" (evita avisos em
     sacudidas rápidas);
   - `tempoSegurar`: segundos segurando Y para desvirar (a barra de progresso enche nesse tempo);
-  - `tempoAutomatico`: segundos depois do aviso até desvirar sozinho;
+  - `tempoAutomatico`: segundos depois do aviso até desvirar sozinho (v0.14.0, veículos do jogador:
+    aviso em 0,5 s, segurar Y 0,6 s, sozinho 2 s depois do aviso = 2,5 s desde que capotou);
   - `penalidadeVida`: vida perdida ao desvirar; `alturaReposicao`: altura (m) em que ele é recolocado.
 - **ia** (só inimigos) — distância que ele tenta manter, alcance de tiro e `imprecisao` (erro de mira em
   graus: quanto maior, mais fácil para o jogador).
@@ -1439,10 +1440,60 @@ Deixe o que for importante a pelo menos `margem` (96 x 54 px) da borda: algumas 
 `this.ui.botao(ctx, 'meu-botao', x, y, largura, altura, { texto: 'LOJA', icone: 'carrinho', cor: 'azul', foco: true })`.
 Ícones prontos: `src/engine/ui/icones.js` (lista `ICONES_UI`) e `src/game/icones.js`.
 
+## Como ajustar estrelas, prêmios e a fase bônus (v0.14.0)
+
+### Estrelas
+
+Cada fase tem 3 estrelas, uma por **critério** da lista `progresso.estrelas` de `data/ajustes.js`. Hoje:
+
+| Estrela | Critério | Frase no jogo |
+|---|---|---|
+| 1 | `{ tipo: 'vencer' }` | "Vencer a fase" |
+| 2 | `{ tipo: 'vida', minimo: 0.5 }` | "Vencer com metade da vida" |
+| 3 | `{ tipo: 'torres' }` | "Destruir todas as torres" (as da estrada; as que o chefe chama não contam) |
+
+Cada critério conseguido fica marcado para sempre, mesmo em partidas diferentes (vencer com metade da vida
+numa partida e destruir as torres em outra dá as 3). O cartão da fase no mapa e a tela de resultado mostram
+os 3, com ícone (`icone`: trofeu, coracao, torre, estrela... de `src/engine/ui/icones.js`) e a frase
+(`texto`). Para trocar um critério, mude o `minimo`, a frase ou o tipo; a lista precisa ter 3.
+
+### Prêmios
+
+- **Primeira vitória:** `recompensa.diamantes` da ficha da fase (400 / 800 / 1400).
+- **Vitória repetida:** essa recompensa × `progresso.bonusRepetido` de `data/ajustes.js` (0,5), ou
+  `recompensa.repetida` da fase, se existir.
+- **Durante a partida:** cada inimigo, torre, chefe e objeto do cenário dá os `diamantes` da ficha dele ×
+  `recompensa.inimigos` da fase (3 / 4,5 / 6,5). No modo sem fim: × `progresso.inimigosSemFim` (3).
+- Os diamantes ganhos durante a partida ficam mesmo na derrota.
+
+### Fase bônus "Defenda a Base"
+
+Uma ficha por fase em `data/bonus/` (`defenda-campos.js`, `defenda-canion.js`, `defenda-neve.js`),
+registrada em `data/index.js` (lista `bonus`). Ela libera quando a fase do campo `fase` tem as 3 estrelas; no
+mapa, o selo laranja ao lado da fase (cinza com cadeado antes disso) e a última linha do cartão mostram o
+estado, e o **Y** entra. Pode ser repetida à vontade.
+
+| Campo | O que faz |
+|---|---|
+| `fase` | fase normal dona do bônus: cenário, música e a exigência das 3 estrelas |
+| `duracao` | segundos até a base estar salva |
+| `base`, `baseVida` | ficha da estrutura (`data/bonus/base-esperanca.js`: tamanho, cores) e a vida dela nesta fase |
+| `tanqueAFrente` | metros entre a base (logo depois da parede da esquerda) e onde o tanque nasce |
+| `distanciaDaBase`, `variacaoSurgimento` | onde os inimigos surgem: a tantos metros da base (quase no alcance dela), mais um sorteio; nunca a menos de 10 m na frente do tanque |
+| `maxSimultaneos` | `{ normal, leve }`: inimigos vivos ao mesmo tempo; o perfil leve (Xbox) usa o `leve` (`data/qualidade.js`, `limiteBonus`) |
+| `etapas` | por tempo, até `ate` segundos: `intervalo` entre surgimentos, `grupo` (quantos de uma vez), `inimigos` (sorteio; repita um tipo para vir mais), `vida` e `dano` (multiplicadores) |
+| `diamantes` | `porInimigo` (por tipo, troca os da ficha do inimigo só no bônus) e `baseSalva` (no fim, se a base aguentar) |
+
+Os inimigos vêm da direita e vão atrás da base: atiram nela quando ela entra no alcance deles, por cima do
+tanque. A partida acaba quando o tempo termina (base salva: + `baseSalva`), quando a base cai ou quando o
+tanque é destruído; em todos os casos o jogador **leva** os diamantes ganhos. Na primeira vez, a Aurora
+explica em uma fala curta (`bonusFala` em `data/textos.js`). A chave **"Fase bônus"** do laboratório liga e
+desliga o desenho da base e da fala.
+
 ## Diamantes
 
-Cada inimigo (`data/veiculos/`), torre (`data/torres/`) e chefe (`data/chefes/`) tem um campo `diamantes`; a
-fase tem `recompensa.diamantes`, pago só ao vencer. Os diamantes ganhos numa partida são guardados mesmo se os
+Cada inimigo (`data/veiculos/`), torre (`data/torres/`) e chefe (`data/chefes/`) tem um campo `diamantes`
+(multiplicado pela fase, veja a seção anterior); a fase tem `recompensa.diamantes`, pago só ao vencer. Os diamantes ganhos numa partida são guardados mesmo se os
 jogadores perderem ou voltarem ao menu. Eles são gastos na **garagem** (tanques e melhorias; veja
 "Como criar um tanque novo para a garagem").
 
@@ -1452,7 +1503,9 @@ O jogo guarda no navegador (`localStorage`, chave `tanqueCoop.progresso`): fases
 estrelas de cada fase, diamantes, dicas já vistas, volumes e a garagem (tanques comprados, tanque escolhido,
 níveis das melhorias de cada tanque e do drone). Saves antigos (v0.5) são convertidos sozinhos, sem perder nada. Se o navegador não deixar salvar, o jogo
 funciona normalmente e mostra "Progresso não será salvo". "Apagar progresso", em Opções > Jogo (com
-confirmação dupla), zera tudo menos os volumes (inclusive a garagem: volta só o tanque inicial). Estrelas: `data/ajustes.js`, bloco `progresso`.
+confirmação dupla), zera tudo menos os volumes (inclusive a garagem: volta só o tanque inicial). Estrelas: `data/ajustes.js`, bloco `progresso`. v0.14.0 (versão 9 do save): cada fase guarda os critérios
+já conseguidos (`metas`) e as fases bônus guardam partidas, recorde e vezes que a base aguentou; saves
+antigos viram critérios sem perder estrela (1 = vencer; 2 = vencer + vida; 3 = as três).
 
 ## Como mudar ou criar um som
 
