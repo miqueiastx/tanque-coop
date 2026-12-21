@@ -7,7 +7,7 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.11.2 (publicada).
+Última conferência: v0.12.0 (publicada).
 
 ---
 
@@ -17,7 +17,7 @@ A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico d
 automático no modo laboratório. **Falta rodar no Xbox e mandar a foto da tabela** (roteiro: `docs/TESTE-XBOX.md`);
 as correções de desempenho vêm depois, com esses números.
 
-**Próximos pacotes:** v0.11.3 — desempenho com os números do Xbox; v0.12.0 — drones Coruja e Abelha;
+**Próximos pacotes:** v0.11.3 — desempenho com os números do Xbox (Coruja e Abelha entram no teste);
 v0.13.0 — Robô Titã.
 
 ---
@@ -58,7 +58,9 @@ v0.13.0 — Robô Titã.
 | **Espantalho** (equipamento) | **pendente** | v0.11.0 | Ficou fora da v0.11.2. |
 | Desenho dos ativos **guardados** no tanque/drone (pote de chiclete, guarda-chuva fechado, cestinha de estalinhos, bexiga pendurada) | **pendente** | v0.11.0 | A v0.11.2 mostra cada ativo só quando é usado (como os da v0.11.0). |
 | Conserto quase obrigatório na fase 3 (bots sem Conserto perdem mesmo no máximo) | **pendente** | v0.11.2 | Visto nos bots da v0.11.2 (drone com A e B vazios: 0/6). Decidir se é para ser assim. |
-| Drones compráveis **Coruja** (atirador) e **Abelha** (curandeira), com melhorias próprias | **pendente** (v0.12.0) | — | Só as imagens de referência existem. Não há ficha em `data/` nem código. Hoje só há o Beija-Flor. |
+| Drones compráveis **Coruja** (atiradora de longe) e **Abelha** (curandeira), com melhorias próprias | **feito** | — | v0.12.0: fichas em `data/suportes/`, desenho por partes em `src/engine/arte-drones.js`, mini-abelhas em `src/game/mini-abelhas.js`, garagem com uma página por drone, save v7. Bots e números em `docs/PROPOSTA-EQUIPAMENTOS.md` (seção 0c). Falta ver no Xbox real. |
+| Coruja e Abelha **mais lentas** contra o chefe que o Beija-flor com Turbo (bots no máximo: 51 e 64,5 s × 39 s no Tatu) | **pendente** | v0.12.0 | Dentro do combinado (nenhum drone rápido demais). Decidir se a Coruja, "atiradora", deve bater mais forte no chefe. |
+| Desenho por código dos drones na garagem (só aparece se faltar a ilustração) é grande e simples | **pendente** | v0.12.0 | Visto no exemplo "Vagalume" do COMO-PERSONALIZAR. Os 3 drones do jogo têm ilustração. |
 | **Robô Titã**: mísseis (~60% de acerto), soco-foguete, salto com jato, chuva de mísseis, ~4000 diamantes | **pendente** (v0.13.0) | — | Só a imagem de referência existe. Veículos atuais: Tatu, Jabuti, Lebre (e fichas de teste Besouro e Rinoceronte). |
 | **Destruição** (ideia do Isaque): peças voando ao destruir tanques, crateras e rachaduras no chão, casas desabando, árvores caindo | **feito** | — | Peças voando (v0.10.0); casas desabando, árvores tombando, cercas e bonecos de neve quebrando, crateras e rachaduras (v0.10.1). Tudo em `data/destruicao.js`. |
 | **Voz própria por personagem** (regerar as falas mantendo os nomes) | **pendente** | v0.8.0 (falas da história) | Há falas de narrador, Vórtex e Aurora em `assets/falas/` (MP3 e AAC). A regeração com vozes próprias não foi feita. |
@@ -118,6 +120,8 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 ---
 
 ## Feito recentemente (para não se perder)
+
+- v0.12.0: drones **Coruja** (atiradora de longe, 2000: tiro lento e forte, mira assistida generosa, Olhar de Coruja) e **Abelha** (curandeira, 2200: tiro fraco, cura e Escudo reforçados, 2 mini-abelhas, Enxame). Ativos novos do drone em qualquer drone: Olhar de Coruja (tiro carregado que atravessa) e Enxame (mini-abelhas que curam e picam). Garagem com uma página por drone (◀ ▶ ou LB/RB; Comprar, Usar, Equipar, Melhorar; barras de ataque, cura e energia). Save v7 (drones, níveis e encaixes por drone; melhorias antigas do drone passam para o Beija-flor). Aurora avisa "Sem Conserto, o tanque não se cura!". Chave "Drones novos" no laboratório. Vitrines: chama da Coruja quente e sem franja roxa. Bots: nada rápido demais; Abelha sem melhorias foi enfraquecida (vencia 7/12, agora 5/20). "Como criar um drone novo" no COMO-PERSONALIZAR.
 
 - v0.11.2: ativos novos — Chicletão (gruda e deixa lento; chefe 1/4), Mola Maluca (pulo que esmaga, sem capotar), Guarda-chuva de Aço (segura dano; não soma com o Escudo), Chuva de Estalinhos e Bexiga de Tinta (drone; tinta no chefe pela metade). Ícones, sons, figuras pré-desenhadas, chave "Habilidades novas" no laboratório. Bots: nenhuma peça dominante, fase 3 sem melhorias segue difícil. Correção do coordenador: o tanque do jogador agora pisca branco ao levar dano (não mais vermelho, a cor dos inimigos); a tinta da Bexiga é roxa com pingos escorrendo.
 

@@ -39,14 +39,19 @@ teclas, se a última coisa apertada foi no teclado).
   A pula).
 - **Opções:** quatro abas trocadas com **LB / RB**: Som (música, efeitos, vozes), Jogo (legendas, entrada
   dos chefes, apagar progresso com confirmação dupla), Tela (qualidade, quadros, medidor) e Botões.
-- **Garagem:** num hangar, ◀ ▶ troca entre os tanques e o drone. Tanque bloqueado mostra cadeado, preço e
+- **Garagem:** num hangar, ◀ ▶ (ou LB / RB) troca entre os tanques e os drones. Tanque bloqueado mostra cadeado, preço e
   **Comprar** (pede confirmação; sem diamantes suficientes o botão fica apagado e diz quanto falta). Tanque
   comprado: **Usar** (é o que vai para as partidas), **Equipar** e **Melhorar** (4 melhorias de 5 níveis:
-  blindagem, munição, motor e oficina). A página do drone tem **Equipar** e 3 melhorias (bateria, gerador,
-  mira) que valem para todos os tanques. O preço de um tanque desconta as peças dele que você já comprou.
+  blindagem, munição, motor e oficina). **Drones (v0.12.0):** Beija-flor (equilibrado, já vem), **Coruja**
+  (atiradora de longe, 2000: tiro lento e forte, mira assistida generosa) e **Abelha** (curandeira, 2200:
+  tiro fraco, cura e proteção mais fortes, mini-abelhas em volta do tanque). Cada drone tem página própria
+  com Comprar, ou Usar, Equipar e Melhorar (bateria, gerador, mira), barras de ataque, cura e energia, e
+  encaixes e melhorias só dele; valem para todos os tanques. Drone sem nenhuma cura: a Aurora avisa. O
+  preço de um tanque ou drone desconta as peças dele que você já comprou.
 - **Equipar (v0.11.0):** cada veículo tem **encaixes**. Tanque: LB e RB (Míssil, Nitro, Mina, Investida,
   Foguetes; v0.11.2: Chicletão, Mola Maluca, Guarda-chuva de Aço) e 2 módulos (Motor Arretado, Casca Grossa, Pólvora Apimentada, Dedo Ligeiro, Kit Remendo, Ímã
-  Guloso, Esteira Grudenta). Drone: A, B e X (Escudo, Conserto, Turbo; v0.11.2: Chuva de Estalinhos, Bexiga de Tinta; em qualquer botão) e 2 módulos (Pilha
+  Guloso, Esteira Grudenta). Drone: A, B e X (Escudo, Conserto, Turbo; v0.11.2: Chuva de Estalinhos, Bexiga de Tinta; v0.12.0: Olhar de
+  Coruja — tiro carregado que atravessa inimigos — e Enxame — mini-abelhas que curam e picam; em qualquer botão) e 2 módulos (Pilha
   Reserva, Bico Afiado, Abraço Comprido, Reloginho Apressado). Escolhe o encaixe, depois a peça; um botão só
   **compra**, **equipa** ou **melhora** (5 bolinhas). Peça comprada vale para todos os tanques; o 2º encaixe de
   módulo custa 1200 (tanque) e 1000 (drone), uma vez. Os módulos equipados aparecem como selos sobre o veículo

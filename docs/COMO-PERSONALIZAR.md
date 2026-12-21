@@ -390,7 +390,8 @@ Se o estilo tiver um nome que não existe, a tela de erros avisa qual ficha est�
 
 ### Drone, helicóptero, torres e projéteis
 
-- **Drone** (`data/suportes/beija-flor.js`, bloco `aparencia`): `tamanho`, cores do corpo
+- **Drone** (`data/suportes/beija-flor.js`, `coruja.js`, `abelha.js`, bloco `aparencia`; `desenho` escolhe o
+  desenho por partes — veja "Como criar um drone novo"): `tamanho`, cores do corpo
   (`corCorpo`, `corClaro`, `corEscuro`), `corOlho` (lente), `corHelice`, `corArma`, `corMetal`,
   `corDetalhe` e a inclinação ao andar (`inclinacaoMaxima` em graus, `inclinacaoPorVelocidade`).
 - **Helicóptero do especial** (`data/veiculos/tatu.js`, `habilidades.especial.aparencia`): `tamanho`,
@@ -620,6 +621,76 @@ e, no bloco `visual.cores`, troque `casco: '#2f7fd1'` por `casco: '#e07aa8'` (e 
 
 Um tanque da lista sem bloco `garagem`, um campo de melhoria que não existe na ficha ou um ícone
 desconhecido aparecem na tela de erro com o arquivo e o campo.
+
+## Como criar um drone novo (v0.12.0)
+
+Os drones que o Jogador 2 pode usar ficam na lista `drones` de `data/garagem.js` (as páginas vêm depois
+das dos tanques; troca com o direcional ou LB/RB). Cada drone é uma ficha em `data/suportes/` registrada
+em `data/index.js` (lista `suportes`). O drone que já vem com o jogo é `partida.drone` em `data/index.js`
+(preço 0). A melhor base é copiar uma das três fichas: `beija-flor.js` (equilibrado), `coruja.js`
+(atiradora de longe) ou `abelha.js` (curandeira).
+
+| campo | o que faz |
+|---|---|
+| `arma` | o tiro do drone (`data/armas/`). Coruja: `luneta-coruja` (lento, forte, teleguiado de leve) |
+| `mira.assistencia` | o quanto a mira "gruda" no inimigo: `forca`, `cone` (graus), `alcance` (m), `puxarParado` |
+| `energia` | `maxima` e `regeneracao` (por segundo) — quanto A/B/X podem ser usados |
+| `equipamentos.inicial` | as 3 peças de fábrica (`a`, `b`, `x`); vêm junto na compra |
+| `equipamentos.reforco` | (opcional) multiplica campos das habilidades do drone, de qualquer peça, depois do nível: `{ 'efeito.curaPorSegundo': 1.2 }` = cura 20% a mais |
+| `ajudantes` | (opcional) mini-abelhas a partida toda: `quantidade`, `arma`, `alcance`, `intervalo`, `raio` |
+| `garagem.preco` | diamantes; 0 = já vem com o jogo |
+| `garagem.atributos` | `{ ataque, cura, energia }` de 0 a 10: só as barras da tela |
+| `garagem.feminino` | `true` escreve "B **da** Coruja" nos títulos |
+| `garagem.vitrine` | (opcional) chave da ilustração em `data/garagem-vitrines.js`; sem ela, o id do drone; sem ilustração, aparece o desenho do jogo |
+| `garagem.melhorias` | como as dos tanques; `atributo` pode ser `ataque`, `cura` ou `energia` |
+| `aparencia.desenho` | o desenho por partes: `'coruja'` ou `'abelha'` (`src/engine/arte-drones.js`); sem ele, o do Beija-flor. As cores vêm do mesmo bloco |
+
+Encaixes, níveis das melhorias e Poder são **de cada drone** (o save guarda um por drone). As peças
+(Escudo, Conserto, Olhar de Coruja, Enxame...) são compradas uma vez e servem em qualquer drone. Se o
+jogador deixar um drone **sem nenhuma cura**, a Aurora avisa na garagem (`garagemSemCura` em
+`data/textos.js`). Ativos com `acao.tipo` `'carregado'` (tiro carregado que atravessa: `arma.perfura`) e
+`'enxame'` (mini-abelhas por um tempo) estão explicados no topo de `data/equipamentos/drone-ativos.js`.
+
+### Exemplo 18 — Um drone "Vagalume" para a garagem (testado e desfeito)
+
+Testado no navegador: apareceu como 7ª página da garagem, com cadeado e preço 1500 (no teste, 600: o
+jogador já tinha o Enxame, que vem com ele), foi comprado, posto em uso e jogado na fase 1 com o desenho
+da Abelha em verde e uma mini-abelha; depois tudo foi desfeito.
+
+**1.** Copie `data/suportes/abelha.js` para `data/suportes/vagalume.js` e troque:
+
+```js
+  id: 'vagalume',
+  nome: 'Vagalume',
+  ...
+  ajudantes: { quantidade: 1, arma: 'ferrao-mini-abelha', alcance: 8, intervalo: 2, raio: 1.5 },
+  ...
+  garagem: {
+    nome: 'Vagalume',
+    descricao: 'Treino: uma Abelha verde que brilha.',
+    preco: 1500,
+    atributos: { ataque: 4, cura: 7, energia: 6 },
+    ...                      // o resto (melhorias) pode ficar igual
+  },
+  ...
+  aparencia: {
+    desenho: 'abelha',       // usa o desenho da Abelha, com as cores abaixo
+    corCorpo: '#7ed957', corClaro: '#b4f08c', corEscuro: '#4f9e33',
+    corOlho: '#fff36b',
+    ...
+  }
+```
+
+e apague as linhas `feminino: true` (é "o" Vagalume) e `vitrine: 'abelha'` (sem ilustração própria, a
+garagem mostra o desenho do jogo, em verde).
+
+**2.** Em `data/index.js`: `import vagalume from './suportes/vagalume.js';` e ponha `vagalume` na lista
+`suportes`.
+
+**3.** Em `data/garagem.js`: `drones: ['beija-flor', 'coruja', 'abelha', 'vagalume']`.
+
+Mantendo `vitrine: 'abelha'`, a página usa a ilustração (amarela) da Abelha. Um drone da lista sem bloco `garagem`, um `desenho` que não existe ou um campo de
+`reforco` errado aparecem na tela de erro com o arquivo e o campo.
 
 ## Como criar ou ajustar um equipamento
 

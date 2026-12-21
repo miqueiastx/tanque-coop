@@ -574,7 +574,7 @@ export class Garagem {
     const cx = pl.x * W + pos.desloc, cy = pl.y * H - g.droneGrande.altura - sobe * fl.px;
     this.sombraPlataforma(ctx, p, 2.2 * ppm * 0.6, pos.desloc, 0.5 + sobe * 0.25);
     const antes = resolucaoArte(ppm * (p.tela.escala || 1));
-    this.comLuz(ctx, p, { x0: cx - 1.8 * ppm, x1: cx + 1.8 * ppm, y0: cy - 1.4 * ppm, y1: cy + 1.4 * ppm }, (g2) => {
+    this.comLuz(ctx, p, { x0: cx - 1.8 * ppm, x1: cx + 1.8 * ppm, y0: cy - 2 * ppm, y1: cy + 1.4 * ppm }, (g2) => {
       g2.translate(cx, cy);
       g2.rotate(-pos.vel / 30000);   // inclina um pouco voando de lado
       g2.scale(ppm, -ppm);
