@@ -1494,7 +1494,8 @@ estado, e o **Y** entra. Pode ser repetida à vontade.
 |---|---|
 | `fase` | fase normal dona do bônus: cenário, música e a exigência das 3 estrelas |
 | `duracao` | segundos até a base estar salva |
-| `base`, `baseVida` | ficha da estrutura (`data/bonus/base-esperanca.js`: tamanho, cores) e a vida dela nesta fase |
+| `base`, `baseVida` | ficha da estrutura (`data/bonus/base-esperanca.js`: tamanho, ilustração, efeitos) e a vida dela nesta fase |
+| `neveNoTelhado` | (v0.14.2) `true` = montinhos de neve nos telhados da base (bloco `neve` da ficha da base) |
 | `tanqueAFrente` | metros entre a base (logo depois da parede da esquerda) e onde o tanque nasce |
 | `distanciaDaBase`, `variacaoSurgimento` | onde os inimigos surgem: a tantos metros da base (quase no alcance dela), mais um sorteio; nunca a menos de 10 m na frente do tanque |
 | `maxSimultaneos` | `{ normal, leve }`: inimigos vivos ao mesmo tempo; o perfil leve (Xbox) usa o `leve` (`data/qualidade.js`, `limiteBonus`) |
@@ -1506,6 +1507,16 @@ tanque. A partida acaba quando o tempo termina (base salva: + `baseSalva`), quan
 tanque é destruído; em todos os casos o jogador **leva** os diamantes ganhos. Na primeira vez, a Aurora
 explica em uma fala curta (`bonusFala` em `data/textos.js`). A chave **"Fase bônus"** do laboratório liga e
 desliga o desenho da base e da fala.
+
+**Desenho da base (v0.14.2).** A Base Esperança é a ilustração `imagens/cenarios/base-esperanca.jpeg` (intacta e
+danificada), recortada por `python ferramentas/processar_cenario.py base` (veja `imagens/LEIAME.md`). Na ficha
+`data/bonus/base-esperanca.js`: `largura`/`altura` = a caixa que os tiros acertam; bloco `imagem` = `escala`
+(metros por pixel: o tamanho na tela), `ancora` de cada vista (o ponto da imagem que fica no chão; as duas vistas
+se alinham por ele), `trocaAbaixo` (fração da vida em que passa a danificada) e `transicao` (segundos da troca
+suave); `piscar` (cor, força e duração do piscar ao levar dano); `pedacinhos` (quantos, de quanto em quanto
+tempo e as cores; o perfil leve corta junto com as outras partículas); `queda` (explosão, tremor, quanto a base
+caída escurece); `neve` (linhas na beira de cima de cada telhado, em pixels da imagem). Sem a imagem, aparece o
+castelinho por código (bloco `cores`).
 
 ## Diamantes
 

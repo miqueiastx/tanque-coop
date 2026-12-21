@@ -23,6 +23,8 @@ imagens/
       objetos-folha.jpg            cabana (inteira e destruída), pinheiro grande, pinheiro pequeno,
                                    boneco de neve, cristal de gelo, pedra nevada grande e pequena,
                                    trenó, cerca — fundo magenta
+    base-esperanca.jpeg            BASE ESPERANÇA da fase bônus (v0.14.2), fundo magenta: ESQUERDA =
+                                   intacta, DIREITA = muito danificada → assets/bonus/base-esperanca.webp
   garagem/                         tela da GARAGEM (menu principal > Garagem)
     hangar.jpg (ou .jpeg)          interior de hangar com a plataforma giratória vazia no centro
                                    → só convertido para WebP, sem recorte
@@ -145,6 +147,16 @@ rode `python ferramentas/processar_cenario.py historia` e faça commit de
 câmera de cada quadro (zoom e deslizamento) fica na ficha da cena em
 `data/historia/` — confira se o enquadramento ainda faz sentido com a imagem nova.
 Para um quadro NOVO (outro nome), acrescente-o também na lista `quadros` da ficha da cena.
+
+## Base Esperança (fase bônus, v0.14.2)
+`python ferramentas/processar_cenario.py base` (script `ferramentas/processar_base.py`) recorta o fundo
+magenta de `imagens/cenarios/base-esperanca.jpeg` (limpeza de franja, como os chefões), separa as duas
+vistas pelas colunas vazias entre elas (esquerda = `intacta`, direita = `danificada`) e gera
+`assets/bonus/base-esperanca.webp` (atlas) + `data/bonus/base-imagens.js` (GERADO). Provas sobre fundo
+escuro e claro: `capturas/processamento/base/`. **Para trocar a imagem**: mesmo nome, as duas vistas lado a
+lado com magenta entre elas, rode o script e confira na ficha `data/bonus/base-esperanca.js` (bloco
+`imagem`) a `ancora` de cada vista (o pé do prédio embaixo da cúpula, em pixels da imagem) e a `escala`;
+se os telhados mudarem de lugar, as linhas do bloco `neve` também.
 
 ## Peças de veículo em imagem (v0.14.1, TESTE do Titã)
 `python ferramentas/processar_cenario.py pecas` (script `ferramentas/processar_pecas.py`) lê
