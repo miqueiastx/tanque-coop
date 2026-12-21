@@ -7,6 +7,7 @@
 // sem texto. No canto de baixo à direita, o veículo montado (parado) como referência.
 // Manda para o script:
 //   <id>-folha-para-repintar.png    a folha
+//   <id>-montado-referencia.png     (v0.14.4) só o veículo montado, grande, fundo magenta
 //   <id>-folha-para-repintar.json   o mapa: caixa de cada peça na folha (pixels), a caixa dela em
 //                                   metros do desenho e a MÁSCARA (PNG da peça original: o alfa é
 //                                   o molde do recorte; as cores servem de reserva)
@@ -15,14 +16,15 @@
 import * as F from '../data/index.js';
 import { configurarArte, arteDe, resolucaoArte } from '../src/engine/arte-veiculo.js';
 import { veiculoParado } from '../src/game/figuras.js';
-import '../src/engine/arte-tita.js';           // registra os desenhos especiais (como o jogo faz)
+import '../src/engine/arte-tita-novo.js';           // registra os desenhos especiais (como o jogo faz)
 
-const LARGURA = 3200, ALTURA = 1800;   // folha 16:9
+const LARGURA = 5120, ALTURA = 2880;   // folha 16:9 (v0.14.4: maior, mais detalhe para a repintura)
 const FUNDO = '#FF00FF';
 const PPM_JOGO = 63;                    // pixels por metro do jogo (data/ajustes.js, camera.pixelsPorMetro)
-const AUMENTO = 4;                      // peças ~4x o tamanho de jogo (detalhe para a repintura)
-const VAO = 70, MARGEM = 70;            // espaço entre as peças e até a borda (pixels)
-const PPM_REFERENCIA = 150;             // tamanho do veículo montado (referência)
+const AUMENTO = 6;                      // tenta 6x o tamanho de jogo; diminui até caber
+const VAO = 90, MARGEM = 90;            // espaço entre as peças e até a borda (pixels)
+const PPM_REFERENCIA = 230;             // tamanho do veículo montado no canto da folha
+const PPM_MONTADO = 520;                // tamanho do veículo montado na imagem só dele
 
 const estado = document.getElementById('estado');
 const dizer = (t) => { estado.textContent = t; };
@@ -41,11 +43,12 @@ function recortarAlfa(c) {
 }
 
 // Veículo montado e parado (referência de encaixe).
-function referencia(ficha, arte) {
-  const c = document.createElement('canvas'); c.width = 6 * PPM_REFERENCIA; c.height = 7 * PPM_REFERENCIA;
+function referencia(ficha, arte, ppmRef = PPM_REFERENCIA) {
+  const c = document.createElement('canvas'); c.width = 6 * ppmRef; c.height = 7 * ppmRef;
   const g = c.getContext('2d'), v = veiculoParado(ficha);
   v.dados = {}; v.anim.piscar = 2;
-  g.translate(c.width / 2, c.height - PPM_REFERENCIA); g.scale(PPM_REFERENCIA, -PPM_REFERENCIA);
+  resolucaoArte(ppmRef);
+  g.translate(c.width / 2, c.height - ppmRef); g.scale(ppmRef, -ppmRef);
   g.translate(0, -(ficha.rodas.alturaY - ficha.rodas.raio));
   arte.desenhar(g, v, 0.3, '#ffffff');
   return recortarAlfa(c);
@@ -88,6 +91,7 @@ async function principal() {
   const arte = arteDe(ficha, 0);
   if (!arte.pecasParaRepintar) { dizer('Este veículo não tem a lista de peças para repintar (pecasParaRepintar no motor).'); return; }
   const ref = referencia(ficha, arte);
+  const montado = referencia(ficha, arte, PPM_MONTADO);
   // tenta ~4x o tamanho de jogo; se não couber, diminui um pouco
   let lista = null, lugarRef = null, ppm = PPM_JOGO * AUMENTO;
   for (let k = 0; k < 12 && !lugarRef; k++, ppm *= 0.92) { lista = pecas(arte, ppm); lugarRef = arrumar(lista, ref); }
@@ -98,7 +102,7 @@ async function principal() {
   for (const p of lista) g.drawImage(p.c, p.lugar[0], p.lugar[1]);
   g.drawImage(ref, lugarRef.x, lugarRef.y);
   const mapa = {
-    veiculo: id, largura: LARGURA, altura: ALTURA, fundo: FUNDO,
+    veiculo: id, design: arte.design || null, largura: LARGURA, altura: ALTURA, fundo: FUNDO,
     pixelsPorMetro: +(ppm * (arte.S || 1)).toFixed(3), aumento: +(ppm / PPM_JOGO).toFixed(3),
     referencia: [lugarRef.x, lugarRef.y, ref.width, ref.height],
     pecas: Object.fromEntries(lista.map((p) => [p.nome, {
@@ -111,14 +115,18 @@ async function principal() {
   const png = await new Promise((r) => folha.toBlob(r, 'image/png'));
   const json = JSON.stringify(mapa, null, 1);
   const base = id + '-folha-para-repintar';
-  const ok = (await enviar(base + '.png', png)) && (await enviar(base + '.json', json));
+  const m = document.createElement('canvas'); m.width = montado.width + 2 * MARGEM; m.height = montado.height + 2 * MARGEM;
+  const gm = m.getContext('2d'); gm.fillStyle = FUNDO; gm.fillRect(0, 0, m.width, m.height); gm.drawImage(montado, MARGEM, MARGEM);
+  const pngMontado = await new Promise((r) => m.toBlob(r, 'image/png'));
+  const nomeMontado = id + '-montado-referencia.png';
+  const ok = (await enviar(base + '.png', png)) && (await enviar(base + '.json', json)) && (await enviar(nomeMontado, pngMontado));
   // sem o script (ou se falhar): links para baixar
   const links = document.getElementById('links');
-  for (const [nome, blob] of [[base + '.png', png], [base + '.json', new Blob([json], { type: 'application/json' })]]) {
+  for (const [nome, blob] of [[base + '.png', png], [base + '.json', new Blob([json], { type: 'application/json' })], [nomeMontado, pngMontado]]) {
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; a.textContent = 'Baixar ' + nome; links.appendChild(a);
   }
-  dizer(ok ? `Pronto: ${lista.length} peças (${mapa.aumento}x o tamanho de jogo) gravadas em imagens/pecas/${base}.png e .json. Pode fechar esta aba.`
-    : `Folha pronta (${lista.length} peças), mas o script não recebeu: baixe os dois arquivos abaixo e ponha em imagens/pecas/.`);
+  dizer(ok ? `Pronto: ${lista.length} peças (${mapa.aumento}x o tamanho de jogo) gravadas em imagens/pecas/${base}.png e .json, e ${nomeMontado}. Pode fechar esta aba.`
+    : `Folha pronta (${lista.length} peças), mas o script não recebeu: baixe os três arquivos abaixo e ponha em imagens/pecas/.`);
   window.exportacao = { ok, pecas: lista.length, aumento: mapa.aumento };
 }
 

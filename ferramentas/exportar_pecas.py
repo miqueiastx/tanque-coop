@@ -14,7 +14,8 @@ As peças são desenhadas pelo próprio jogo (o desenho é JavaScript), então o
 Com --sem-abrir, só mostra o endereço (abra você mesmo).
 
 Saídas (NÃO vão para o git, como as outras imagens de imagens/):
-  imagens/pecas/<id>-folha-para-repintar.png    folha 3200x1800, fundo magenta #FF00FF, sem texto
+  imagens/pecas/<id>-folha-para-repintar.png    folha 5120x2880, fundo magenta #FF00FF, sem texto
+  imagens/pecas/<id>-montado-referencia.png     (v0.14.4) o veículo montado, grande, fundo magenta
   imagens/pecas/<id>-folha-para-repintar.json   mapa: caixa de cada peça na folha, caixa em metros
                                                 e máscara (PNG da peça original, em base64)
 Só usa a biblioteca padrão.
@@ -31,7 +32,7 @@ from urllib.parse import urlparse, parse_qs
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PASTA = os.path.join(RAIZ, 'imagens', 'pecas')
 ESPERA = 180   # segundos esperando a página mandar a folha
-NOME_OK = re.compile(r'^[a-z0-9-]+-folha-para-repintar\.(png|json)$')
+NOME_OK = re.compile(r'^[a-z0-9-]+-(folha-para-repintar\.(png|json)|montado-referencia\.png)$')
 
 
 def exportar_pecas(veiculo='tita', abrir=True):
@@ -58,7 +59,7 @@ def exportar_pecas(veiculo='tita', abrir=True):
             print('  gravado imagens/pecas/%s (%.0f KB)' % (nome, len(corpo) / 1024))
             recebidos.add(nome)
             self.send_response(200); self.end_headers(); self.wfile.write(b'ok')
-            if len(recebidos) >= 2:
+            if len(recebidos) >= 3:
                 pronto.set()
 
     servidor = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Pedido, directory=RAIZ))

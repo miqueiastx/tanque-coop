@@ -15,7 +15,7 @@ Entradas (NÃO vão para o git; veja imagens/LEIAME.md, "Repintar peças de veí
 
 Para cada peça: corta a caixa dela na folha repintada; o CONTORNO (alfa) vem da máscara original
 (a borda é a do código); a COR vem da repintura. Onde a repintura ficou magenta dentro da peça
-(pintou para dentro ou deixou falha), usa a cor original. Depois reduz (ESCALA_ATLAS) e monta o atlas.
+(pintou para dentro ou deixou falha), usa a cor original. Depois reduz (AUMENTO_ATLAS) e monta o atlas.
 
 Saídas (vão para o git):
   assets/veiculos/<id>-repintada.webp        atlas das peças repintadas
@@ -36,7 +36,7 @@ from processar_chefes import montar_atlas, js
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PASTA = os.path.join(RAIZ, 'imagens', 'pecas')
 EXTENSOES = ['.png', '.jpg', '.jpeg', '.webp']
-ESCALA_ATLAS = 0.5      # a folha tem as peças ~4x o tamanho de jogo; no atlas ficam ~2x (nítidas no perfil alto)
+AUMENTO_ATLAS = 2.0     # no atlas as peças ficam ~2x o tamanho de jogo (nítidas no perfil alto); a folha tem ~4 a 6x
 MAGENTA = 70            # min(R, B) - G acima disto = magenta (fundo que vazou para dentro da peça)
 QUALIDADE = 90
 
@@ -94,11 +94,12 @@ def processar_veiculo(veiculo, teste=False):
         print('  folha %dx%d ajustada para %dx%d%s' % (folha.width, folha.height, W, H, aviso))
         folha = folha.resize((W, H), Image.LANCZOS)
     lista, info = [], {}
+    escala = min(1.0, AUMENTO_ATLAS / float(mapa.get('aumento') or 4))
     for nome, p in mapa['pecas'].items():
         img, falhas = recortar(folha, p['caixa'], mascara(p['mascara']))
         if falhas > 0.02:
             print('  %-8s %.0f%% da peça ficou magenta na repintura (usei a cor original ali)' % (nome, falhas * 100))
-        w, h = max(1, round(img.width * ESCALA_ATLAS)), max(1, round(img.height * ESCALA_ATLAS))
+        w, h = max(1, round(img.width * escala)), max(1, round(img.height * escala))
         lista.append((nome, img.resize((w, h), Image.LANCZOS)))
         info[nome] = p['metros']
     atlas, lugares = montar_atlas(lista)
@@ -112,7 +113,7 @@ def processar_veiculo(veiculo, teste=False):
     fundo.alpha_composite(atlas)
     fundo.convert('RGB').save(os.path.join(pasta, veiculo + '-pecas.png'))
     print('  %-8s %d peças de %s, atlas %dx%d  %.1f KB' % (veiculo, len(lista), os.path.relpath(origem, RAIZ), atlas.width, atlas.height, os.path.getsize(destino) / 1024))
-    return {'arquivo': 'assets/veiculos/%s-repintada.webp' % veiculo, 'largura': atlas.width, 'altura': atlas.height,
+    return {'arquivo': 'assets/veiculos/%s-repintada.webp' % veiculo, 'design': mapa.get('design') or 'antigo', 'largura': atlas.width, 'altura': atlas.height,
             'pecas': {n: {'atlas': lugares[n], 'metros': info[n]} for n, _ in lista}}
 
 
