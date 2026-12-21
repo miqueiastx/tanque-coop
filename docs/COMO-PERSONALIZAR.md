@@ -682,6 +682,15 @@ Habilidades do Titã (tipos novos, explicados no topo de cada ficha):
 A chave **"Titã"** do modo laboratório desliga a chama do soco (e as do estoque comum de partículas
 continuam valendo para o resto).
 
+**Titã com peças em imagem (v0.14.1, TESTE).** `visual.modo` escolhe o desenho: `'codigo'` (padrão, o
+robô desenhado por código) ou `'pecas'` (as peças recortadas de `imagens/pecas/tita-pecas.jpeg`, montadas
+no MESMO esqueleto e com a mesma animação: caminhada, pulo com chamas, soco com o punho voando, lançador
+perdendo e recuperando as pontas, piloto piscando na cabine). `visual.pecasIA` liga o atlas gerado
+(`data/veiculos/pecas-imagens.js`) aos pontos das peças (`data/veiculos/partes/tita.js`: `caixa`,
+`ancora`, `ponta` ou `escala`, `largura` = afinar o membro) e `escurecerTras` (0 a 1) escurece a perna e
+o braço de trás. No laboratório (`?lab=1`), a chave **"Titã com peças IA"** troca com o jogo rodando
+(começa desligada). Como trocar a imagem: `imagens/LEIAME.md` (Peças de veículo em imagem).
+
 ### Exemplo 19 — Um robô "Sentinela" azul para a garagem (testado e desfeito)
 
 Testado no navegador: apareceu como 5ª página da garagem (depois do Titã), com cadeado e preço 3000,
@@ -1172,12 +1181,12 @@ chefe, cada vez mais forte, e o chefe volta a cada `chefeACada` ondas extras (0 
 ## História: cenas, quadros e falas (v0.8.0)
 
 A história é contada em **cenas** de quadrinhos animados (tela cheia, faixas de cinema, câmera lenta em
-cada quadro e uma legenda numa faixa embaixo, com o retrato pequeno de quem fala). Tudo fica em `data/historia/`:
+cada quadro e uma legenda numa faixa embaixo, com o retrato de quem fala saindo da faixa). Tudo fica em `data/historia/`:
 
 | Arquivo | O que tem |
 |---|---|
 | `abertura.js`, `vitoria-*.js` | as cenas: lista de quadros (imagem, duração mínima, câmera, fala, legenda, quem) |
-| `personagens.js` | quem fala: nome, retrato, cor; ajuste do retrato no círculo |
+| `personagens.js` | quem fala: nome, cor, `retratos` (uma imagem por expressão), `expressao` padrão e `escalaRetrato` |
 | `reproducao.js` | tempos e tamanhos (dissolve, respiro depois da fala, trava do botão de pular, legenda...) |
 | `arquivos.js` | **GERADO** pelo script: tamanhos dos quadros e duração das falas (não edite) |
 
@@ -1196,6 +1205,14 @@ cada quadro e uma legenda numa faixa embaixo, com o retrato pequeno de quem fala
   o id em `historia.cenas` e `historia.ordem`; depois aponte uma fase para ela.
 - **Legenda** (`reproducao.js`, bloco `legenda`): letra `tamanho` (diminui até `tamanhoMinimo` para caber em
   `maxLinhas`), retrato, fundo da faixa. Lugar da dica "A Pular": bloco `ajuda`.
+- **Retratos e expressões (v0.14.1):** o retrato é o personagem recortado, SEM moldura: ele fica em pé
+  sobre a borda de baixo da faixa e "sai" por cima dela. `legenda.retrato` = altura (px de tela 1080p),
+  multiplicada por `escalaRetrato` do personagem; `legenda.balanco` = o balanço enquanto fala (`altura` px,
+  `pulso` = quanto cresce, `ritmo`). Cada fala pode dizer a cara: `expressao: 'bravo'` no quadro da cena
+  (Vórtex: `'normal'` | `'bravo'`; Aurora: `'feliz'` | `'preocupada'`); sem o campo vale a `expressao` do
+  personagem. O mesmo campo vale na apresentação do chefe (`apresentacao.expressao` na ficha do chefe) e
+  nas falas da Aurora guia (`data/ui.js`, `aurora.expressoes`: semCura, poder, bonus, ativacao; ou
+  `expressao` numa posição). Expressão nova: veja `imagens/LEIAME.md` (Retratos).
 - **Opções do jogador:** *Legendas* (ligadas/desligadas) e *Volume das vozes*, salvos no progresso.
 
 ## Como criar uma fase

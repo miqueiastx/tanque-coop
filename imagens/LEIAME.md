@@ -31,8 +31,13 @@ imagens/
     vitoria-colosso                depois de vencer o Colosso (fase 1)
     vitoria-fortaleza              depois de vencer a Fortaleza (fase 2)
     vitoria-mamute                 depois de vencer o Mamute (fase 3)
-  personagens/                     FICHAS DE PERSONAGEM em fundo BRANCO, com duas vistas
-    aurora, vortex                 → a vista da ESQUERDA vira o retrato (assets/historia/retratos/)
+  personagens/                     RETRATOS (v0.14.1) em fundo MAGENTA, uma expressão por vista
+    retrato-vortex.jpeg            esquerda = normal (debochado), direita = bravo (com fumacinhas)
+    retrato-aurora.jpeg            esquerda = feliz, direita = preocupada (determinada)
+                                   → assets/historia/retratos/<id>-<expressão>.webp
+    aurora, vortex                 fichas antigas em fundo branco (só usadas se não houver retrato-<id>)
+  pecas/                           PEÇAS DE VEÍCULO EM IMAGEM (v0.14.1, TESTE) → assets/veiculos/
+    tita-pecas.jpeg                peças do Titã soltas em fundo magenta (3/4, sem rótulos)
   logo/                            LOGOTIPO OFICIAL (v0.10.1) → assets/logo/
     logo.jpeg                      "STEEL FAUNA" em aço e dourado, fundo magenta #FF00FF
   referencias/         SÓ MODELO DE DESENHO — NÃO entram no jogo
@@ -123,11 +128,14 @@ de verdade é `ferramentas/processar_historia.py`; ele também converte as falas
 
 - **Quadros**: cada imagem de `imagens/historia/` vira `assets/historia/<nome>.webp`
   (WebP qualidade 84; largura até 1920 — imagens menores ficam do tamanho que estão).
-- **Retratos**: cada ficha de `imagens/personagens/` tem o fundo branco recortado (só o
-  branco que toca a borda da imagem e os bolsões de branco liso; o branco do desenho,
-  cercado pelo contorno, continua) e a vista da ESQUERDA é guardada em
-  `assets/historia/retratos/<id>.webp` (transparente, até 480 px de altura). Provas
-  sobre fundo escuro e claro em `capturas/processamento/historia/`.
+- **Retratos (v0.14.1)**: `imagens/personagens/retrato-<id>.jpeg` (fundo MAGENTA, uma vista por
+  expressão, lado a lado) tem o magenta recortado com limpeza de franja; cada vista vira
+  `assets/historia/retratos/<id>-<expressão>.webp` (transparente, até 480 px de altura). A ordem
+  das vistas → expressões fica em `EXPRESSOES` no script (vortex: normal, bravo; aurora: feliz,
+  preocupada). Para outra expressão, acrescente uma vista à imagem e um nome na lista, e o
+  retrato em `data/historia/personagens.js` (`retratos`). As fichas antigas em fundo branco
+  (`<id>.jpeg`) só são usadas se não houver `retrato-<id>`. Provas sobre fundo escuro e claro
+  em `capturas/processamento/historia/`.
 - O script escreve `data/historia/arquivos.js` (tamanhos e durações, GERADO).
 
 **Como trocar um quadro** (ex.: as vitórias provisórias): salve a imagem nova com o
@@ -137,6 +145,18 @@ rode `python ferramentas/processar_cenario.py historia` e faça commit de
 câmera de cada quadro (zoom e deslizamento) fica na ficha da cena em
 `data/historia/` — confira se o enquadramento ainda faz sentido com a imagem nova.
 Para um quadro NOVO (outro nome), acrescente-o também na lista `quadros` da ficha da cena.
+
+## Peças de veículo em imagem (v0.14.1, TESTE do Titã)
+`python ferramentas/processar_cenario.py pecas` (script `ferramentas/processar_pecas.py`) lê
+cada ficha `data/veiculos/partes/<id>.js`, recorta as peças de `imagens/pecas/<id>-pecas.jpeg`
+(fundo magenta) e gera `assets/veiculos/<id>-pecas.webp` (atlas) + `data/veiculos/pecas-imagens.js`.
+Na ficha de partes, cada peça tem `caixa` (retângulo na imagem), `ancora` (junta que prende no
+esqueleto) e, nos membros, `ponta` (a outra junta: o membro estica de uma à outra) ou, nas peças
+fixas, `escala` (metros por pixel). Prova com caixas e juntas: `capturas/processamento/pecas/`.
+Ligar no jogo: `visual.modo: 'pecas'` na ficha do Titã, ou a chave "Titã com peças IA" do
+laboratório (`?lab=1`). **O que pedir numa imagem nova**: peças de PERFIL (vistas de lado, não 3/4),
+punho separado do antebraço, mochila vista de lado, o lançador de lado com a boca para a
+direita (o jogo aceita qualquer número de pontas; esta tem 9), a coxa e a canela finas (encaixam no joelho) e o pé de lado com o calcanhar à esquerda.
 
 ## Referências
 São imagens de inspiração (geradas por IA, em três-quartos). Os veículos do

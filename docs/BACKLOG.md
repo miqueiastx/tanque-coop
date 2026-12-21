@@ -7,7 +7,7 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.14.0 (publicada).
+Última conferência: v0.14.1 (publicada).
 
 ---
 
@@ -44,6 +44,9 @@ as correções de desempenho vêm depois, com esses números.
 | `vitrine-tatu`, `vitrine-jabuti`, `vitrine-lebre` | **feito** | Em uso na garagem, na entrada e no menu. |
 | `vitrine-drone` | **feito** | Processada na v0.9.1. Em uso na garagem, na entrada e no menu. |
 | Referência do bombardeiro e dos jatos | **feito** | `imagens/referencias/bombardeiro.jpeg` e `jatos.jpeg` existem e as aeronaves foram redesenhadas a partir delas (v0.8.2, commit `7c63e40`). |
+| Retratos com expressões `retrato-vortex` e `retrato-aurora` (fundo magenta) | **feito** | v0.14.1: recortados por expressão (Vórtex normal e bravo com fumacinhas; Aurora feliz e preocupada), em uso em todas as falas com retrato. |
+| Peças do Titã para o teste (`imagens/pecas/tita-pecas.jpeg`) | **feito** | v0.14.1: 13 peças recortadas e montadas (veja "Titã com peças IA" abaixo). |
+| Peças do Titã **de perfil** (se o teste agradar) | **pendente** | O que pedir: `imagens/LEIAME.md` (Peças de veículo em imagem) e relatório da v0.14.1. |
 | Referências dos novos drones e do Titã | **feito** | Usadas: Coruja e Abelha na v0.12.0, Titã (vitrine `imagens/garagem/vitrine-tita.jpeg`) na v0.13.0. |
 
 ---
@@ -63,6 +66,8 @@ as correções de desempenho vêm depois, com esses números.
 | **Robô Titã**: mísseis (~60% de acerto), soco-foguete, salto com jato, chuva de mísseis, ~4000 diamantes | **feito** | — | v0.13.0: ficha `data/veiculos/tita.js`, desenho por partes `src/engine/arte-tita.js` (pernas andam, jatos, punho voa), efeitos `src/game/efeitos-tita.js`, Soco-Foguete e Pulo a Jato como peças de qualquer tanque, vitrine processada, save v8. Bots na PROPOSTA-EQUIPAMENTOS (0d). Falta ver no Xbox real. |
 | Bots quase não usam o Pulo a Jato em combate | **pendente** | v0.13.0 | O equilíbrio do pulo foi visto à mão; o bot só pula para fugir. |
 | Ajustes do Titã: nome do veículo no HUD, bolha do Escudo do tamanho de cada veículo, lançador com as pontas dos mísseis, Titã 25% maior | **feito** | v0.13.1 | `src/game/hud.js` (nomeVeiculo), `src/engine/veiculo.js` (bolha e caixaDesenho), `src/engine/arte-tita.js` (pecaLancador, escala), `data/veiculos/tita.js`. Bots na PROPOSTA-EQUIPAMENTOS (0d). |
+| **Retratos dos personagens sem moldura**, com expressão por fala e balanço ao falar | **feito** | v0.14.1 | `src/engine/cenas.js` (desenharRetrato), `data/historia/personagens.js` (retratos, expressao, escalaRetrato), `expressao` nas cenas, nos chefes e em `data/ui.js` (aurora.expressoes); validado em `src/game/validar.js`. Capturas: abertura, 3 vitórias, 3 chefes, guia da Aurora. |
+| **Titã com peças IA** (teste): mesmo esqueleto e animação, peças do Nano Banana | **feito** (teste) | v0.14.1 | `ArteTitaPecas` em `src/engine/arte-tita.js`, `ferramentas/processar_pecas.py`, `data/veiculos/partes/tita.js`; `visual.modo` 'codigo' (padrão) / 'pecas'; chave "Titã com peças IA" no laboratório. **Decidir** se vira o padrão (o relatório da v0.14.1 diz o que não encaixou). |
 | Avisos de bomba do Mamute têm quase a cor do Escudo (#3fb6ff × #5fd3ff): dois círculos azuis grandes no chão (círculo + anel que fecha) que parecem uma bolha | **pendente** (sugestão) | v0.13.1 | Visto na captura `partida-chefe-chuva.jpg` da v0.13.0: não era o Escudo. Fora do escopo fechado da v0.13.1; trocar a cor em `data/chefes/mamute.js` (aviso.cor) resolve. |
 | **Destruição** (ideia do Isaque): peças voando ao destruir tanques, crateras e rachaduras no chão, casas desabando, árvores caindo | **feito** | — | Peças voando (v0.10.0); casas desabando, árvores tombando, cercas e bonecos de neve quebrando, crateras e rachaduras (v0.10.1). Tudo em `data/destruicao.js`. |
 | **Voz própria por personagem** (regerar as falas mantendo os nomes) | **pendente** | v0.8.0 (falas da história) | Há falas de narrador, Vórtex e Aurora em `assets/falas/` (MP3 e AAC). A regeração com vozes próprias não foi feita. |
@@ -74,6 +79,7 @@ as correções de desempenho vêm depois, com esses números.
 
 | Item | Status | Conferido |
 |---|---|---|
+| Retratos sem moldura e Titã com peças IA (v0.14.1) na TV: leitura do retrato, nitidez das peças no perfil Leve | **pendente** | Vistos no PC; não no Xbox. |
 | Fase bônus "Defenda a Base" (v0.14.0) no perfil Leve: até 5 inimigos ao mesmo tempo; FPS e leitura da barra da base na TV | **pendente** | Testada no PC (bots e controle simulado), não no Xbox. |
 | **Teste automático de desempenho (v0.11.1)**: rodar na luta do Colosso e fotografar a tabela | **pendente** | Testado no PC (147 s, sem erros; também com a CPU mais lenta). Os números do PC não valem para o Xbox. |
 | Pico de ~490 ms ao abrir a cena de abertura | **pendente** | v0.11.1 decodifica e sobe as imagens antes (no preparo da fase). O PC não reproduz o pico: só o Xbox confirma. |
@@ -124,6 +130,8 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 ---
 
 ## Feito recentemente (para não se perder)
+
+- v0.14.1: **retratos recortados** das imagens novas (fundo magenta), sem moldura: o personagem fica em pé sobre a faixa da legenda e balança ao falar; **expressão por fala** (Vórtex normal/bravo, Aurora feliz/preocupada) nas cenas, na apresentação dos chefes e na Aurora guia. **Titã com peças IA** (teste): 13 peças recortadas de `imagens/pecas/tita-pecas.jpeg`, montadas no mesmo esqueleto (andar, pulo com chamas, soco com punho voando, lançador com 9 pontas que somem e voltam, piloto na cabine); `visual.modo` 'codigo' continua o padrão; chave no laboratório. Xbox real ainda não visto.
 
 - v0.14.0: **desvirar rápido** (aviso "Segure Y" em 0,5 s, segurar Y 0,6 s, sozinho em 2,5 s; todos os veículos; o Titã às vezes leva ~3 s sozinho porque balança de volta perto do limite); avisos de bomba do Mamute em **vermelho** (o validador recusa aviso azul); **estrelas com critérios visíveis** (vencer, vencer com metade da vida, destruir todas as torres; acumulam entre partidas; no cartão do mapa e no resultado); **economia nova** (prêmios 400/800/1400, diamantes dos inimigos ×3/×4,5/×6,5 por fase, repetida paga 50%; tudo no máximo em ~70 partidas, antes ~365); **fase bônus "Defenda a Base"** (uma por fase, liberada com 3 estrelas, 90 s, base com vida, ondas crescentes, leva o que ganhou mesmo perdendo; fala da Aurora na 1ª vez; chave "Fase bônus" no laboratório). Save v9 testado com saves reais, vazio e estragado. Xbox real ainda não visto.
 
