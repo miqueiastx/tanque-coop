@@ -78,7 +78,7 @@ export default {
   ataques: [
     { tipo: 'rajada', peso: 3, recarga: 4, alcance: 48, tiros: 6, intervalo: 0.26, imprecisao: 5, preparo: 0.4 },
     { tipo: 'bomba_gigante', peso: 4, recarga: 5, arma: 'bomba-mamute', quantidade: 1, anguloLancamento: 72,
-      preparo: 0.8, previsao: 0.6, aviso: { antecedencia: 1.6, cor: '#3fb6ff', som: 'assobio_bomba' } },
+      preparo: 0.8, previsao: 0.6, aviso: { antecedencia: 1.6, cor: '#ff2a2a', som: 'assobio_bomba' } },
     { tipo: 'invocar', peso: 2, recarga: 14, inimigo: 'besouro', quantidade: 2, limiteVivos: 2, intervalo: 0.9,
       distancia: 3, som: 'chefe_invocar' }
   ],
@@ -92,7 +92,7 @@ export default {
         { tipo: 'rajada', peso: 3, recarga: 3.5, alcance: 48, tiros: 7, intervalo: 0.22, imprecisao: 5, preparo: 0.3 },
         { tipo: 'bomba_gigante', peso: 5, recarga: 4, arma: 'bomba-mamute', quantidade: 2, espalhamento: 7,
           anguloLancamento: 72, preparo: 0.7, previsao: 0.6, escalaRaio: 1.2,
-          aviso: { antecedencia: 1.6, cor: '#3fb6ff', som: 'assobio_bomba' } },
+          aviso: { antecedencia: 1.6, cor: '#ff2a2a', som: 'assobio_bomba' } },
         { tipo: 'invocar', peso: 2, recarga: 12, inimigo: 'besouro', quantidade: 2, limiteVivos: 3, intervalo: 0.9,
           distancia: 3, som: 'chefe_invocar' }
       ]

@@ -15,6 +15,15 @@ const CAMPOS_VEICULO = ['nome', 'vida', 'chassi', 'torre', 'rodas', 'motor', 'ca
 const CAMPOS_ARMA = ['nome', 'velocidade', 'gravidadeMult', 'intervaloTiro', 'dispersao', 'tempoVida',
   'dano', 'raioExplosao', 'impulso', 'projetil', 'explosao', 'disparo'];
 const CAMPOS_IA = ['distanciaPreferida', 'distanciaMinima', 'alcance', 'imprecisao', 'atrasoPrimeiroTiro', 'pausaExtraTiro', 'intervaloMira'];
+// Matiz (graus) de uma cor '#rrggbb' entre 0 e 60 ou acima de 330 = vermelho, laranja ou amarelo.
+function corDePerigo(c) {
+  const r = parseInt(c.slice(1, 3), 16) / 255, g = parseInt(c.slice(3, 5), 16) / 255, b = parseInt(c.slice(5, 7), 16) / 255;
+  const M = Math.max(r, g, b), m = Math.min(r, g, b);
+  if (M - m < 0.15) return false;
+  let h = M === r ? ((g - b) / (M - m)) % 6 : (M === g ? (b - r) / (M - m) + 2 : (r - g) / (M - m) + 4);
+  h = (h * 60 + 360) % 360;
+  return h <= 60 || h >= 330;
+}
 const CAMPOS_DESVIRAR = ['anguloLimite', 'tempoConfirmar', 'tempoSegurar', 'tempoAutomatico', 'penalidadeVida', 'alturaReposicao'];
 const CAMPOS_HABILIDADE = ['nome', 'custo', 'duracao', 'recarga', 'efeito'];
 
@@ -409,6 +418,8 @@ function validarChefes(f, exigir, faltando) {
         exigir(a.anguloLancamento > 10 && a.anguloLancamento < 89, `${o} (bomba_gigante): "anguloLancamento" precisa estar entre 10 e 89 graus`);
         exigir(a.aviso && a.aviso.antecedencia >= 0 && a.aviso.cor, `${o} (bomba_gigante): falta "aviso: { antecedencia, cor }"`);
         if (a.aviso) som(a.aviso.som, `${o}, aviso`);
+        // v0.14.0: aviso de bomba é cor de PERIGO (vermelho/laranja/amarelo). Azul/verde se confunde com o Escudo.
+        if (a.aviso && /^#[0-9a-f]{6}$/i.test(a.aviso.cor)) exigir(corDePerigo(a.aviso.cor), `${o}: aviso.cor ${a.aviso.cor} precisa ser vermelho, laranja ou amarelo (azul parece o Escudo do drone)`);
       } else if (a.tipo === 'invocar') {
         const v = f.veiculos[a.inimigo], tr = f.torres && f.torres[a.inimigo];
         exigir(v || tr, `${o} (invocar): o inimigo "${a.inimigo}" não existe em data/veiculos nem em data/torres`);
