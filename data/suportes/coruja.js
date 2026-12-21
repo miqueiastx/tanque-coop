@@ -71,7 +71,7 @@ export default {
     corCorpo: '#a8713f', corClaro: '#cf9a62', corEscuro: '#7a4a26',
     corCreme: '#efe2c4', corCremeEscuro: '#cdbb98',
     corOlho: '#f2a91b', corPupila: '#3a2410',
-    corBico: '#8a6a52',
+    corBico: '#6b4a34',     // bico (v0.12.1: mais escuro, para aparecer no disco claro)
     corLatao: '#d8a93a', corLataoEscuro: '#9c7424',
     corCano: '#3d3f44', corLente: '#ffb437',
     corPena: '#d9c7a3', corPenaPonta: '#a8713f',

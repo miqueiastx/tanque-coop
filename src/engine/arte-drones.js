@@ -20,91 +20,92 @@ function traco(g, larg, cor) {
 }
 
 // ----------------------------------------------------------------- CORUJA
+// v0.12.1: de FRENTE (3/4), como a vitrine — na v0.12.0, de perfil, parecia um gato. O que faz
+// ler "coruja" no tamanho de jogo: cabeça larga e redonda, DISCO FACIAL claro com dois olhos
+// grandes âmbar, BICO curvo escuro bem no meio, tufos CURTOS e largos, asas abertas para cima.
+// Medidas em t (tamanho da ficha); centro do corpo em 0,0.
+const OLHOS_CORUJA = [[-0.2, 0.56], [0.44, 0.56]];   // centros dos olhos (x, y)
 class ArteCoruja extends ArteDrone {
-  // asa (pivô no ombro = 0,0): leque de penas para trás e para cima, creme com pontas marrons
+  // asa (pivô no ombro = 0,0), aberta para -x: penas de metal creme com pontas marrons
   get pecaAsa() {
     const a = this.ap, t = this.t;
-    return peca(this.chave + 'asa', { x0: -t * 1.9, y0: -t * 0.5, x1: t * 0.35, y1: t * 1.2 }, (g) => {
-      const penas = [[-1.75, 0.95], [-1.8, 0.55], [-1.65, 0.15], [-1.35, -0.2]];
+    return peca(this.chave + 'asa', { x0: -t * 1.6, y0: -t * 0.55, x1: t * 0.3, y1: t * 0.75 }, (g) => {
+      const penas = [[-1.5, 0.55], [-1.5, 0.22], [-1.35, -0.1], [-1.05, -0.38]];
       for (let i = 0; i < penas.length; i++) {
         const [px, py] = penas[i];
         const pena = (gg) => {
           gg.beginPath();
-          gg.moveTo(-t * 0.1, t * 0.15);
-          gg.quadraticCurveTo(px * t * 0.55, (py + 0.25) * t, px * t, py * t);
-          gg.quadraticCurveTo(px * t * 0.6, (py - 0.18) * t, -t * 0.05, -t * 0.1);
+          gg.moveTo(-t * 0.15, t * 0.16);
+          gg.quadraticCurveTo(px * t * 0.5, (py + 0.2) * t, px * t, py * t);
+          gg.quadraticCurveTo(px * t * 0.55, (py - 0.22) * t, -t * 0.1, -t * 0.12);
           gg.closePath();
         };
-        sombreado(g, pena, a.corPena, '#f4ead2', a.corCremeEscuro, (py - 0.2) * t, (py + 0.3) * t, ESP * 0.8, 0.3, 0.25);
-        // ponta marrom
+        sombreado(g, pena, a.corPena, '#f4ead2', a.corCremeEscuro, (py - 0.2) * t, (py + 0.25) * t, ESP * 0.8, 0.3, 0.25);
         g.save(); pena(g); g.clip();
         g.fillStyle = a.corPenaPonta;
-        g.beginPath(); g.arc(px * t, py * t, t * 0.42, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(px * t, py * t, t * 0.36, 0, Math.PI * 2); g.fill();
         g.restore();
         pena(g); g.lineWidth = ESP * 0.8; g.strokeStyle = contorno(); g.stroke();
       }
-      // braço mecânico da asa com parafuso
-      sombreado(g, (gg) => retArred(gg, -t * 0.55, -t * 0.08, t * 0.75, t * 0.26, t * 0.1), a.corCorpo, a.corClaro, a.corEscuro, -t * 0.08, t * 0.18, ESP);
-      circulo(g, 0, t * 0.05, t * 0.13, a.corLatao, ESP * 0.8);
-      g.beginPath(); g.moveTo(-t * 0.08, t * 0.05); g.lineTo(t * 0.08, t * 0.05); g.lineWidth = ESP * 0.6; g.strokeStyle = contorno(); g.stroke();
+      // braço da asa (marrom) com parafuso de latão
+      sombreado(g, (gg) => retArred(gg, -t * 0.6, -t * 0.1, t * 0.78, t * 0.26, t * 0.11), a.corCorpo, a.corClaro, a.corEscuro, -t * 0.1, t * 0.16, ESP);
+      circulo(g, 0, t * 0.03, t * 0.12, a.corLatao, ESP * 0.8);
     });
   }
 
   get pecaCorpo() {
     const a = this.ap, t = this.t;
-    return peca(this.chave + 'corpo', { x0: -t * 1.5, y0: -t * 1.45, x1: t * 1.25, y1: t * 1.85 }, (g) => {
-      // penas da cauda (atrás, embaixo)
-      for (const [x1, y1] of [[-1.3, -1.0], [-1.1, -1.2], [-0.85, -1.3]]) {
-        g.beginPath(); g.moveTo(-t * 0.45, -t * 0.55); g.quadraticCurveTo(x1 * t * 0.9, (y1 + 0.35) * t, x1 * t, y1 * t);
-        g.quadraticCurveTo(x1 * t * 0.5, (y1 + 0.15) * t, -t * 0.2, -t * 0.75); g.closePath();
-        g.fillStyle = a.corPena; g.fill(); g.lineWidth = ESP * 0.8; g.strokeStyle = contorno(); g.stroke();
+    return peca(this.chave + 'corpo', { x0: -t * 1.15, y0: -t * 1.4, x1: t * 1.35, y1: t * 1.5 }, (g) => {
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      // pés com garras (seguram a luneta)
+      for (const fx of [-0.12, 0.34]) {
+        g.beginPath(); g.moveTo(fx * t, -t * 0.62); g.lineTo(fx * t, -t * 0.98); traco(g, t * 0.12, '#8e8a86');
+        for (const d of [-0.15, 0, 0.15]) { g.beginPath(); g.moveTo(fx * t, -t * 0.98); g.quadraticCurveTo((fx + d * 1.3) * t, -t * 1.12, (fx + d * 1.5) * t, -t * 1.24); traco(g, t * 0.06, '#b9b4ae'); }
       }
-      // pés com garras (seguram o canhão)
-      g.lineCap = 'round';
-      for (const fx of [-0.15, 0.3]) {
-        g.beginPath(); g.moveTo(fx * t, -t * 0.7); g.lineTo(fx * t, -t * 1.05); traco(g, t * 0.12, '#8e8a86');
-        for (const d of [-0.16, 0, 0.16]) { g.beginPath(); g.moveTo(fx * t, -t * 1.05); g.quadraticCurveTo((fx + d * 1.3) * t, -t * 1.2, (fx + d * 1.6) * t, -t * 1.32); traco(g, t * 0.06, '#b9b4ae'); }
+      // bocais dos jatinhos (embaixo dos ombros)
+      for (const jx of [-0.72, 0.92]) {
+        sombreado(g, (gg) => retArred(gg, (jx - 0.17) * t, -t * 0.32, t * 0.34, t * 0.42, t * 0.1), a.corCorpo, a.corClaro, a.corEscuro, -t * 0.32, t * 0.1, ESP);
+        sombreado(g, (gg) => retArred(gg, (jx - 0.19) * t, -t * 0.42, t * 0.38, t * 0.13, t * 0.05), a.corLatao, '#f3d27a', a.corLataoEscuro, -t * 0.42, -t * 0.29, ESP * 0.8);
       }
-      // jatinho do ombro (atrás): bocal de metal com anel de latão
-      sombreado(g, (gg) => retArred(gg, -t * 0.98, -t * 0.12, t * 0.42, t * 0.5, t * 0.12), a.corCorpo, a.corClaro, a.corEscuro, -t * 0.12, t * 0.38, ESP);
-      sombreado(g, (gg) => retArred(gg, -t * 1.0, -t * 0.22, t * 0.46, t * 0.14, t * 0.05), a.corLatao, '#f3d27a', a.corLataoEscuro, -t * 0.22, -t * 0.08, ESP * 0.8);
-      sombreado(g, (gg) => retArred(gg, -t * 0.94, -t * 0.4, t * 0.34, t * 0.2, t * 0.05), '#8d9196', '#c4c8cc', '#5f6368', -t * 0.4, -t * 0.2, ESP * 0.8);
-      // corpo: ovo de lata marrom
-      const ovo = (gg) => { gg.beginPath(); gg.ellipse(0, -t * 0.05, t * 0.82, t * 0.92, 0, 0, Math.PI * 2); };
-      sombreado(g, ovo, a.corCorpo, a.corClaro, a.corEscuro, -t * 0.97, t * 0.87, ESP, 0.22, 0.3);
-      // peito creme com friso dourado
-      g.save(); ovo(g); g.clip();
-      const peito = (gg) => { gg.beginPath(); gg.ellipse(t * 0.28, -t * 0.32, t * 0.55, t * 0.62, 0, 0, Math.PI * 2); };
-      sombreado(g, peito, a.corCreme, '#fbf4e2', a.corCremeEscuro, -t * 0.94, t * 0.3, ESP * 0.8);
-      g.beginPath(); g.moveTo(-t * 0.25, t * 0.2); g.quadraticCurveTo(t * 0.3, -t * 0.05, t * 0.85, t * 0.25);
-      g.lineWidth = t * 0.08; g.strokeStyle = a.corLatao; g.stroke(); g.lineWidth = ESP * 0.5; g.strokeStyle = contorno(); g.stroke();
-      // costuras e rebites
-      g.strokeStyle = contorno(); g.lineWidth = ESP * 0.5;
-      g.beginPath(); g.moveTo(-t * 0.6, t * 0.5); g.quadraticCurveTo(-t * 0.45, -t * 0.2, -t * 0.65, -t * 0.7); g.stroke();
-      for (const [rx, ry] of [[-0.45, 0.35], [-0.5, -0.1], [-0.4, -0.5], [0.6, -0.65]]) circulo(g, rx * t, ry * t, t * 0.04, a.corEscuro, ESP * 0.4);
+      // corpo: redondo e gordinho
+      const corpo = (gg) => { gg.beginPath(); gg.ellipse(t * 0.12, -t * 0.18, t * 0.78, t * 0.66, 0, 0, Math.PI * 2); };
+      sombreado(g, corpo, a.corCorpo, a.corClaro, a.corEscuro, -t * 0.84, t * 0.48, ESP, 0.22, 0.3);
+      g.save(); corpo(g); g.clip();
+      // peito creme
+      sombreado(g, (gg) => { gg.beginPath(); gg.ellipse(t * 0.12, -t * 0.42, t * 0.52, t * 0.5, 0, 0, Math.PI * 2); }, a.corCreme, '#fbf4e2', a.corCremeEscuro, -t * 0.92, t * 0.08, ESP * 0.8);
+      // placa dourada no alto do peito (escudo de latão)
+      sombreado(g, (gg) => { gg.beginPath(); gg.moveTo(-t * 0.42, t * 0.06); gg.lineTo(t * 0.66, t * 0.06); gg.lineTo(t * 0.54, -t * 0.14); gg.lineTo(t * 0.12, -t * 0.3); gg.lineTo(-t * 0.3, -t * 0.14); gg.closePath(); },
+        a.corLatao, '#f3d27a', a.corLataoEscuro, -t * 0.3, t * 0.06, ESP * 0.8);
+      for (const rx of [-0.22, 0.12, 0.46]) circulo(g, rx * t, -t * 0.04, t * 0.035, a.corLataoEscuro, 0);
       g.restore();
-      // cabeça: redonda, com orelhas
-      for (const s of [-1, 1]) {
-        const ox = t * (0.05 + s * 0.42);
-        g.beginPath(); g.moveTo(ox - t * 0.2, t * 1.25); g.lineTo(ox + s * t * 0.12 + t * 0.02, t * 1.78); g.lineTo(ox + t * 0.22, t * 1.32); g.closePath();
-        g.fillStyle = s < 0 ? a.corEscuro : a.corCorpo; g.fill(); g.lineWidth = ESP; g.strokeStyle = contorno(); g.stroke();
+      // tufos CURTOS e largos (penas, não orelhas): base larga, ponta baixa e arredondada
+      for (const [b0, b1, px, py] of [[-0.62, -0.12, -0.6, 1.3], [0.36, 0.86, 0.88, 1.3]]) {
+        g.beginPath(); g.moveTo(b0 * t, t * 1.0); g.quadraticCurveTo(px * t, t * 1.16, px * t, py * t);
+        g.quadraticCurveTo((b0 + b1) / 2 * t, t * 1.24, b1 * t, t * 1.12); g.closePath();
+        g.fillStyle = a.corEscuro; g.fill(); g.lineWidth = ESP; g.strokeStyle = contorno(); g.stroke();
       }
-      const cab = (gg) => { gg.beginPath(); gg.ellipse(t * 0.12, t * 0.92, t * 0.72, t * 0.62, 0, 0, Math.PI * 2); };
-      sombreado(g, cab, a.corCorpo, a.corClaro, a.corEscuro, t * 0.3, t * 1.54, ESP, 0.25, 0.25);
-      // disco do rosto creme (dois círculos)
-      const rosto = (gg) => { gg.beginPath(); gg.arc(t * 0.2, t * 0.86, t * 0.33, 0, Math.PI * 2); gg.arc(t * 0.66, t * 0.86, t * 0.3, 0, Math.PI * 2); };
-      sombreado(g, rosto, a.corCreme, '#fbf4e2', a.corCremeEscuro, t * 0.55, t * 1.19, 0, 0.25, 0.2);
-      g.beginPath(); g.arc(t * 0.2, t * 0.86, t * 0.33, 0, Math.PI * 2); g.lineWidth = ESP * 0.7; g.strokeStyle = contorno(); g.stroke();
-      g.beginPath(); g.arc(t * 0.66, t * 0.86, t * 0.3, 0, Math.PI * 2); g.stroke();
-      // sobrancelhas (penas em "V")
-      g.beginPath(); g.moveTo(-t * 0.08, t * 1.22); g.lineTo(t * 0.42, t * 1.1); g.lineTo(t * 0.88, t * 1.2);
-      g.lineWidth = t * 0.09; g.strokeStyle = a.corEscuro; g.stroke();
-      // bico
-      g.beginPath(); g.moveTo(t * 0.36, t * 0.74); g.lineTo(t * 0.5, t * 0.74); g.lineTo(t * 0.44, t * 0.48); g.closePath();
-      g.fillStyle = a.corBico; g.fill(); g.lineWidth = ESP * 0.7; g.strokeStyle = contorno(); g.stroke();
-      // fundo dos olhos (o olho em si vem por quadro)
-      circulo(g, t * 0.2, t * 0.88, t * 0.25, '#fff6dc', ESP * 0.7);
-      circulo(g, t * 0.66, t * 0.88, t * 0.23, '#fff6dc', ESP * 0.7);
+      // cabeça larga e redonda
+      const cab = (gg) => { gg.beginPath(); gg.ellipse(t * 0.12, t * 0.6, t * 0.84, t * 0.66, 0, 0, Math.PI * 2); };
+      sombreado(g, cab, a.corCorpo, a.corClaro, a.corEscuro, -t * 0.06, t * 1.26, ESP, 0.25, 0.25);
+      // DISCO FACIAL claro: dois círculos + a ponta de baixo (coração). Primeiro o contorno grosso
+      // de todas as partes, depois cada parte preenchida (assim só sobra o contorno de fora).
+      const partes = [
+        ...OLHOS_CORUJA.map(([ex, ey]) => (gg) => { gg.beginPath(); gg.arc(ex * t, ey * t, t * 0.37, 0, Math.PI * 2); }),
+        (gg) => { gg.beginPath(); gg.moveTo(-t * 0.44, t * 0.46); gg.lineTo(t * 0.68, t * 0.46); gg.lineTo(t * 0.12, -t * 0.04); gg.closePath(); }
+      ];
+      g.lineWidth = ESP * 2; g.strokeStyle = contorno();
+      for (const f of partes) { f(g); g.stroke(); }
+      // (contorno quase zero: com 0 o canvas mantém a espessura anterior e o traço cobriria o disco)
+      for (const f of partes) sombreado(g, f, a.corCreme, '#fdf8ea', a.corCremeEscuro, -t * 0.04, t * 0.93, 0.001, 0.3, 0.2);
+      // aro de latão em volta de cada olho (lente) e fundo escuro
+      for (const [ex, ey] of OLHOS_CORUJA) circulo(g, ex * t, ey * t, t * 0.27, a.corLatao, ESP * 0.9);
+      // BICO curvo, bem no meio, descendo entre os olhos
+      g.beginPath();
+      g.moveTo(-t * 0.0, t * 0.5); g.quadraticCurveTo(t * 0.12, t * 0.6, t * 0.24, t * 0.5);
+      g.quadraticCurveTo(t * 0.23, t * 0.22, t * 0.1, t * 0.06);
+      g.quadraticCurveTo(t * 0.06, t * 0.22, -t * 0.0, t * 0.5); g.closePath();
+      g.fillStyle = a.corBico; g.fill(); g.lineWidth = ESP; g.strokeStyle = contorno(); g.stroke();
+      g.fillStyle = 'rgba(255,255,255,0.4)'; g.beginPath(); g.ellipse(t * 0.07, t * 0.4, t * 0.03, t * 0.08, 0, 0, Math.PI * 2); g.fill();
     });
   }
 
@@ -114,9 +115,7 @@ class ArteCoruja extends ArteDrone {
     return peca(this.chave + 'arma', { x0: -t * 0.35, y0: -t * 0.3, x1: t * 1.35, y1: t * 0.4 }, (g) => {
       sombreado(g, (gg) => retArred(gg, -t * 0.3, -t * 0.13, t * 0.6, t * 0.26, t * 0.08), a.corLatao, '#f3d27a', a.corLataoEscuro, -t * 0.13, t * 0.13, ESP * 0.9);
       sombreado(g, (gg) => retArred(gg, t * 0.28, -t * 0.12, t * 0.72, t * 0.24, t * 0.04), a.corCano, '#6d7076', '#24262a', -t * 0.12, t * 0.12, ESP * 0.9);
-      // mira de cima
       sombreado(g, (gg) => retArred(gg, -t * 0.12, t * 0.15, t * 0.5, t * 0.13, t * 0.05), a.corLatao, '#f3d27a', a.corLataoEscuro, t * 0.15, t * 0.28, ESP * 0.7);
-      // boca larga de latão com a lente âmbar
       sombreado(g, (gg) => retArred(gg, t * 0.95, -t * 0.22, t * 0.2, t * 0.44, t * 0.06), a.corLatao, '#f3d27a', a.corLataoEscuro, -t * 0.22, t * 0.22, ESP * 0.9);
       g.beginPath(); g.ellipse(t * 1.17, 0, t * 0.08, t * 0.19, 0, 0, Math.PI * 2);
       g.fillStyle = a.corLente; g.fill(); g.lineWidth = ESP * 0.7; g.strokeStyle = contorno(); g.stroke();
@@ -146,24 +145,25 @@ class ArteCoruja extends ArteDrone {
     ctx.save();
     ctx.scale(lado, 1);
     const bate = Math.sin(tempo * (a.batidaAsas || 7) * Math.PI * 2);
-    // asa de trás (mais escura: por trás do corpo)
-    desenharPeca(ctx, this.pecaAsa, -t * 0.4, t * 0.4, 0.2 + bate * 0.35, null);
+    // asas abertas para cima, uma de cada lado (a de trás espelhada), batendo
+    desenharPeca(ctx, this.pecaAsa, -t * 0.55, t * 0.08, -0.5 + bate * 0.35, null);
+    ctx.save(); ctx.translate(t * 0.8, t * 0.08); ctx.scale(-1, 1);
+    desenharPeca(ctx, this.pecaAsa, 0, 0, -0.5 + bate * 0.35, null);
+    ctx.restore();
     desenharPeca(ctx, this.pecaCorpo, 0, 0, 0, null);
-    // asa da frente (bate para trás do rosto, sem cobrir os olhos)
-    desenharPeca(ctx, this.pecaAsa, -t * 0.35, t * 0.2, 0.2 + bate * 0.4, null);
-    // chama do jatinho tremendo (por cima da asa: tem de aparecer)
-    const k = 1.1 + 0.3 * Math.sin(tempo * 37) + 0.12 * Math.sin(tempo * 23);
-    ctx.save(); ctx.translate(-t * 0.77, -t * 0.4); ctx.scale(1.15, k); desenharPeca(ctx, this.pecaChama, 0, 0, 0, null); ctx.restore();
-    // olhos âmbar: a pupila anda para onde a mira aponta
-    const ox = Math.cos(angLocal) * lado * t * 0.05, oy = Math.sin(angLocal) * t * 0.05;
-    for (const [ex, r] of [[0.2, 0.2], [0.66, 0.185]]) {
-      circulo(ctx, ex * t + ox * 0.6, t * 0.88 + oy * 0.6, r * t, a.corOlho, ESP * 0.5);
-      circulo(ctx, ex * t + ox, t * 0.88 + oy, r * t * 0.55, a.corPupila, 0);
-      circulo(ctx, ex * t + ox - t * 0.04, t * 0.93 + oy, r * t * 0.22, '#ffffff', 0);
+    // chamas dos jatinhos tremendo
+    const k = 1.05 + 0.3 * Math.sin(tempo * 37) + 0.12 * Math.sin(tempo * 23);
+    for (const jx of [-0.72, 0.92]) { ctx.save(); ctx.translate(jx * t, -t * 0.42); ctx.scale(1, k); desenharPeca(ctx, this.pecaChama, 0, 0, 0, null); ctx.restore(); }
+    // olhos âmbar grandes: a pupila anda para onde a mira aponta
+    const ox = Math.cos(angLocal) * lado * t * 0.06, oy = Math.sin(angLocal) * t * 0.06;
+    for (const [ex, ey] of OLHOS_CORUJA) {
+      circulo(ctx, ex * t, ey * t, t * 0.22, a.corOlho, ESP * 0.6);
+      circulo(ctx, ex * t + ox, ey * t + oy, t * 0.11, a.corPupila, 0);
+      circulo(ctx, ex * t + ox - t * 0.04, ey * t + oy + t * 0.05, t * 0.045, '#ffffff', 0);
     }
     ctx.restore();
     // canhão-luneta nas garras, girando para a mira (sem espelho)
-    desenharPeca(ctx, this.pecaArma, lado * t * 0.08, -t * 1.12, angLocal, null);
+    desenharPeca(ctx, this.pecaArma, lado * t * 0.11, -t * 1.05, angLocal, null);
     ctx.restore();
   }
 }
