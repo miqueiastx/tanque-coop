@@ -89,7 +89,8 @@ export default {
   },
 
   empurraoMaximo: 3.5,    // pesado: explosões empurram menos (o Tatu: 5)
-  desvirar: { anguloLimite: 70, tempoConfirmar: 1, tempoSegurar: 1, tempoAutomatico: 5, penalidadeVida: 25, alturaReposicao: 2.5 },
+  // Desvirar (v0.14.0: aviso em 0,5 s, segurar Y 0,6 s, sozinho 2 s depois do aviso; campos explicados em tatu.js).
+  desvirar: { anguloLimite: 70, tempoConfirmar: 0.5, tempoSegurar: 0.6, tempoAutomatico: 2, penalidadeVida: 25, alturaReposicao: 2.5 },
   explosaoMorte: { particulas: 44, cores: ['#ffd166', '#ff7b39', '#7a7a7a', '#3d3d3d'], tamanho: 0.45, tremor: 0.8 },
 
   // DESENHO: visual.desenho 'tita' = robô em partes (src/engine/arte-tita.js), não o

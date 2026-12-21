@@ -181,9 +181,11 @@ export default {
   // Desvirar quando capotado (segurar Y / tecla R).
   desvirar: {
     anguloLimite: 75,      // inclinação (graus) a partir da qual o tanque conta como capotado
-    tempoConfirmar: 1,     // segundos inclinado além do limite até aparecer o aviso
-    tempoSegurar: 1,       // segundos segurando Y para desvirar
-    tempoAutomatico: 5,    // se ninguém segurar Y, desvira sozinho depois destes segundos
+    // v0.14.0: mais rápido (antes 1 / 1 / 5): o aviso aparece logo e ninguém fica esperando.
+    tempoConfirmar: 0.5,   // segundos inclinado além do limite até aparecer o aviso "Segure Y"
+    tempoSegurar: 0.6,     // segundos segurando Y para desvirar (a barra enche)
+    tempoAutomatico: 2,    // se ninguém segurar Y, desvira sozinho estes segundos DEPOIS do aviso
+                           // (0,5 + 2 = 2,5 s desde que capotou)
     penalidadeVida: 20,    // vida perdida ao desvirar
     alturaReposicao: 2     // altura acima do chão onde o tanque reaparece
   },
