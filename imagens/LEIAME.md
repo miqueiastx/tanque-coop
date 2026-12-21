@@ -97,7 +97,7 @@ giratória na imagem (onde o tanque aparece) ficam em `data/garagem.js`: se troc
 a imagem, confira esses números.
 
 **Vitrines (v0.9.0)**: `imagens/garagem/vitrine-tatu.jpeg`, `vitrine-jabuti.jpeg`, `vitrine-lebre.jpeg`
-e `vitrine-drone.jpeg` (veículo de lado, virado para a direita, fundo magenta #FF00FF) viram
+e `vitrine-drone.jpeg` (e, depois, coruja, abelha e `vitrine-tita.jpeg` — v0.13.0) (veículo de lado, virado para a direita, fundo magenta #FF00FF) viram
 `assets/garagem/vitrine-<nome>.webp` recortados, e o script gera `data/garagem-vitrines.js`.
 Veículo sem imagem aparece na garagem desenhado por código. Para trocar ou acrescentar uma
 imagem, basta rodar o mesmo comando e fazer commit de `assets/garagem/` e `data/garagem-vitrines.js`.

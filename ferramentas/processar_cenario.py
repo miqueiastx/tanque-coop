@@ -755,7 +755,7 @@ def processar_garagem():
 
 
 # Vitrines da garagem: ilustrações dos veículos em fundo magenta.
-VITRINES = ('tatu', 'jabuti', 'lebre', 'drone', 'coruja', 'abelha')
+VITRINES = ('tatu', 'jabuti', 'lebre', 'drone', 'coruja', 'abelha', 'tita')
 VITRINE_ALTURA = 640     # px: altura máxima guardada (na tela aparece menor ou igual)
 # v0.12.0: brilhos misturados ao magenta (jatos da Coruja, borrão das hélices da Abelha).
 # O recorte comum deixa o brilho cor-de-rosa e franjas verdes (o magenta tirado "demais").

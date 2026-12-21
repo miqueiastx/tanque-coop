@@ -34,5 +34,10 @@ export default {
     arquivo: 'assets/garagem/vitrine-abelha.webp',
     largura: 624,
     altura: 470
+  },
+  tita: {
+    arquivo: 'assets/garagem/vitrine-tita.webp',
+    largura: 596,
+    altura: 640
   }
 };
