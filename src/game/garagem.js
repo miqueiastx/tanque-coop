@@ -350,7 +350,7 @@ export class Garagem {
     if (al && al.t > 0.35) {
       const c = p.f.ui.aurora, q = c.posicoes[equipando ? 'equipar' : 'garagem'];
       if (!this.cfgAlerta || this.cfgAlerta.q !== q) this.cfgAlerta = { ...c, ...q, q };
-      ui.balao(ctx, p.guia.retrato(), al.frase, q.x, q.y, this.cfgAlerta, q.lado, Math.min(1, (al.t - 0.35) / 0.22, (3.6 - al.t) / 0.2));
+      ui.balao(ctx, p.guia.retrato('semCura'), al.frase, q.x, q.y, this.cfgAlerta, q.lado, Math.min(1, (al.t - 0.35) / 0.22, (3.6 - al.t) / 0.2));
     }
     let dicas;
     if (this.modo === 'confirmar') dicas = [['A', d.confirmar], ['B', d.cancelar]];

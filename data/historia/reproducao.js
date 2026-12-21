@@ -26,7 +26,13 @@ export default {
     tamanhoNome: 26,      // nome ao lado do retrato quando a legenda está desligada
     larguraMax: 1380,     // largura máxima do texto
     folga: 10,            // espaço em cima e embaixo do texto dentro da faixa
-    retrato: 84,          // diâmetro do retrato
+    // v0.14.1: retrato sem moldura, "saindo" da caixa: a base do desenho fica na base da caixa
+    // e a cabeça passa por cima dela (a expressão vem da fala: campo "expressao" no quadro)
+    retrato: 210,         // altura do retrato
+    larguraUtil: 0.78,    // fração da largura do retrato que empurra o texto (o resto fica por cima da borda)
+    baseRetrato: 0,       // desloca a base do retrato (positivo = mais para baixo)
+    alturaCaixa: 0,       // altura mínima da caixa do texto quando há retrato (0 = só o texto)
+    balanco: { altura: 5, pulso: 0.022, ritmo: 9 },   // enquanto fala: pula até "altura" px e pulsa
     espaco: 22,           // entre o retrato e o texto
     margem: 60,           // retrato sozinho (legendas desligadas): distância da borda esquerda
     fundo: 'rgba(8,6,4,0.62)'

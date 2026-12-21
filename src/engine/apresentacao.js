@@ -21,7 +21,7 @@ export class ApresentacaoChefe extends ReprodutorCena {
   constructor(ficha, rec) {
     const ap = ficha.apresentacao || {};
     super({ id: 'apresentacao-' + ficha.id, titulo: ficha.nome, quadros: [{
-      imagem: null, fala: ap.fala || null, legenda: ap.legenda || '', quem: ap.quem || null
+      imagem: null, fala: ap.fala || null, legenda: ap.legenda || '', quem: ap.quem || null, expressao: ap.expressao || null
     }] }, rec);
     this.ficha = ficha;
     this.ap = ap;
@@ -75,6 +75,8 @@ export class ApresentacaoChefe extends ReprodutorCena {
     if (this.pediuPular(ent, this.t > this.a.travaPular)) { this.pulou = true; this.encerrar(); return; }
     if (this.t >= this.duracao) this.encerrar();
   }
+
+  tempoDeFala() { return this.t - this.a.atrasoFala; }
 
   encerrar() {
     if (this.fala) { this.fala.parar(); this.fala = null; }

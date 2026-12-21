@@ -308,7 +308,7 @@ export class Partida {
     const h = this.f.historia, ui = this.hud.telas.ui;
     return {
       arquivos: h.arquivos, personagens: h.personagens, cfg: h.reproducao, textos: this.f.textos,
-      estilo: this.f.estilo, sons: this.sons, legendas: this.opcaoHistoria('legendas'), W: this.tela.W, H: this.tela.H, podePular,
+      estilo: this.f.estilo, sons: this.sons, legendas: this.opcaoHistoria('legendas'), W: this.tela.W, H: this.tela.H, podePular, k: ui.k,
       dica: (botao, texto, pos, alfa) => {
         const ctx = this.tela.ctx;
         ui.teclado = this.entrada.usandoTeclado;

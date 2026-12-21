@@ -9,13 +9,16 @@ um arquivo (mesmo nome), sem mexer em código.
 
 Entradas (NÃO vão para o git; veja imagens/LEIAME.md e falas/LEIAME.md):
   imagens/historia/<nome>.jpg|.jpeg|.png    quadros das cenas (abertura-01, vitoria-colosso...)
-  imagens/personagens/<id>.jpg|.jpeg|.png   ficha do personagem em fundo BRANCO com duas vistas;
-                                            a vista da ESQUERDA vira o retrato
+  imagens/personagens/retrato-<id>.jpeg     (v0.14.1) RETRATOS em fundo MAGENTA, uma expressão por
+                                            vista, da esquerda para a direita (ordem em EXPRESSOES)
+  imagens/personagens/<id>.jpg|.jpeg|.png   ficha antiga em fundo BRANCO com duas vistas; só é usada
+                                            se não houver retrato-<id> (a vista da ESQUERDA vira o retrato)
   falas/<nome>.wav                          falas (qualquer taxa; mono ou estéreo)
 
 Saídas (vão para o git):
   assets/historia/<nome>.webp               quadro (largura até LARGURA_MAX, sem aumentar)
-  assets/historia/retratos/<id>.webp        retrato recortado do fundo branco (transparente)
+  assets/historia/retratos/<id>-<expressao>.webp   retrato de cada expressão (transparente)
+  assets/historia/retratos/<id>.webp        retrato da ficha antiga (só sem retrato-<id>)
   assets/falas/<nome>.mp3 e <nome>.m4a      fala em MP3 e em AAC (codificadores do Windows, ver
                                             converter_fala.ps1). O jogo escolhe o formato que o
                                             navegador toca e, se um falhar, tenta o outro.
@@ -46,6 +49,12 @@ ALTURA_RETRATO = 480   # px (o jogo mostra bem menor; sobra nitidez)
 QUALIDADE_RETRATO = 90
 VAO_ENTRE_VISTAS = 20  # colunas vazias que separam as duas vistas
 LARGURA_MINIMA = 150   # grupos de colunas mais estreitos (brilhos soltos) não contam como vista
+# v0.14.1: nomes das expressões de cada retrato-<id>, na ordem das vistas (esquerda -> direita).
+# O primeiro nome é a expressão padrão (a ficha do personagem diz qual usar em cada fala).
+EXPRESSOES = {
+    'vortex': ['normal', 'bravo'],       # debochado falando, mão levantada | bravo gritando, com fumacinhas
+    'aurora': ['feliz', 'preocupada'],   # feliz falando | determinada/preocupada
+}
 
 # ---- falas
 KBPS_FALA = 48         # mono, 48 kbit/s = voz limpa, ~6 KB por segundo
@@ -154,6 +163,43 @@ def recortar_branco(img):
     return saida
 
 
+def vistas(rgba):
+    """Caixas (x0, y0, x1, y1) de cada vista, da esquerda para a direita (colunas vazias separam)."""
+    w, h = rgba.size
+    ap = rgba.getchannel('A').load()
+    cols = [sum(1 for y in range(0, h, 2) if ap[x, y] > 128) for x in range(w)]
+    grupos, ini, vazio, fim = [], None, 0, 0
+    for x, n in enumerate(cols + [0] * (VAO_ENTRE_VISTAS + 1)):
+        if n > 1:
+            if ini is None:
+                ini = x
+            vazio = 0
+            fim = x
+        elif ini is not None:
+            vazio += 1
+            if vazio > VAO_ENTRE_VISTAS:
+                grupos.append((ini, fim + 1))
+                ini = None
+    caixas = []
+    for x0, x1 in [g for g in grupos if g[1] - g[0] >= LARGURA_MINIMA]:
+        c = rgba.getchannel('A').crop((x0, 0, x1, h)).point(lambda v: 255 if v > 24 else 0).getbbox()
+        caixas.append((x0 + c[0], c[1], x0 + c[2], c[3]))
+    return caixas
+
+
+def salvar_retrato(rgba, caixa, nome, saida, provas, origem):
+    x0, y0, x1, y1 = caixa
+    m = 6
+    rgba = rgba.crop((max(0, x0 - m), max(0, y0 - m), min(rgba.width, x1 + m), min(rgba.height, y1 + m)))
+    if rgba.height > ALTURA_RETRATO:
+        rgba = rgba.resize((round(rgba.width * ALTURA_RETRATO / rgba.height), ALTURA_RETRATO), Image.LANCZOS)
+    destino = os.path.join(saida, nome + '.webp')
+    rgba.save(destino, 'WEBP', quality=QUALIDADE_RETRATO, method=6)
+    prova_retrato(rgba, os.path.join(provas, 'retrato-' + nome + '.png'))
+    print('  retrato %-22s %dx%d  %6.1f KB  (%s)' % (nome, rgba.width, rgba.height, os.path.getsize(destino) / 1024, os.path.basename(origem)))
+    return {'arquivo': 'assets/historia/retratos/%s.webp' % nome, 'largura': rgba.width, 'altura': rgba.height}
+
+
 def vista_da_esquerda(rgba):
     """Caixa (x0, y0, x1, y1) da primeira vista (da esquerda) da ficha do personagem."""
     w, h = rgba.size
@@ -197,7 +243,23 @@ def processar_retratos():
     provas = os.path.join(RAIZ, 'capturas', 'processamento', 'historia')
     os.makedirs(saida, exist_ok=True)
     retratos = {}
-    for nome, origem in listar_imagens(entrada):
+    imagens = dict(listar_imagens(entrada))
+    # v0.14.1: retrato-<id> em fundo magenta, uma vista por expressão
+    from processar_chefes import recortar_magenta
+    for nome, origem in sorted(imagens.items()):
+        if not nome.startswith('retrato-'):
+            continue
+        pid = nome[len('retrato-'):]
+        nomes = EXPRESSOES.get(pid)
+        rgba = recortar_magenta(Image.open(origem))
+        cx = vistas(rgba)
+        if not nomes or len(cx) != len(nomes):
+            raise SystemExit('ERRO: %s tem %d vistas; EXPRESSOES[%r] = %r' % (os.path.basename(origem), len(cx), pid, nomes))
+        for expr, caixa in zip(nomes, cx):
+            retratos[pid + '-' + expr] = salvar_retrato(rgba, caixa, pid + '-' + expr, saida, provas, origem)
+    for nome, origem in sorted(imagens.items()):
+        if nome.startswith('retrato-') or ('retrato-' + nome) in imagens:
+            continue   # ficha antiga substituída pelo retrato-<id>
         rgba = recortar_branco(Image.open(origem))
         x0, y0, x1, y1 = vista_da_esquerda(rgba)
         m = 6

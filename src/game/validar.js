@@ -248,6 +248,13 @@ function validarVeu(v, onde, exigir) {
 // História (v0.8.0): cenas, quadros, falas e quem fala existem; as fases apontam para cenas que existem.
 function validarHistoria(f, exigir, faltando) {
   const h = f.historia, arq = h.arquivos || {}, onde0 = 'data/historia';
+  // v0.14.1: retratos por expressão; cada fala só pode pedir uma expressão que o personagem tem
+  for (const [pid, pe] of Object.entries(h.personagens)) {
+    if (!pe.retratos) continue;
+    exigir(pe.retratos[pe.expressao], `personagem "${pid}" (data/historia/personagens.js): a expressão padrão "${pe.expressao}" precisa estar em "retratos"`);
+    for (const [ex, nome] of Object.entries(pe.retratos)) if (!(arq.retratos || {})[nome]) console.warn(`personagem "${pid}", expressão "${ex}": o retrato "${nome}" não está em data/historia/arquivos.js (rode ferramentas/processar_cenario.py historia)`);
+  }
+  const expressaoOk = (q) => !q.expressao || (h.personagens[q.quem] && (h.personagens[q.quem].retratos || {})[q.expressao]);
   for (const id of h.ordem) exigir(h.cenas[id], `${onde0} (data/index.js, historia.ordem): a cena "${id}" não existe`);
   for (const [id, cena] of Object.entries(h.cenas)) {
     const onde = `cena "${id}" (data/historia/${id}.js)`;
@@ -259,12 +266,14 @@ function validarHistoria(f, exigir, faltando) {
       if (!(arq.quadros || {})[q.imagem]) console.warn(`${oq}: a imagem "${q.imagem}" não está em data/historia/arquivos.js (rode ferramentas/processar_cenario.py historia)`);
       if (q.fala && !(arq.falas || {})[q.fala]) console.warn(`${oq}: a fala "${q.fala}" não está em data/historia/arquivos.js (rode o script)`);
       exigir(!q.quem || h.personagens[q.quem], `${oq}: o personagem "${q.quem}" não existe em data/historia/personagens.js`);
+      exigir(expressaoOk(q), `${oq}: a expressão "${q.expressao}" não existe nos retratos de "${q.quem}" (data/historia/personagens.js)`);
     });
   }
   for (const [id, ch] of Object.entries(f.chefes)) {
     const ap = ch.apresentacao;
     if (!ap) continue;
     exigir(!ap.quem || h.personagens[ap.quem], `chefe "${id}" (data/chefes), apresentacao: o personagem "${ap.quem}" não existe em data/historia/personagens.js`);
+    exigir(expressaoOk(ap), `chefe "${id}" (data/chefes), apresentacao: a expressão "${ap.expressao}" não existe nos retratos de "${ap.quem}"`);
     if (ap.fala && !(arq.falas || {})[ap.fala]) console.warn(`chefe "${id}", apresentacao: a fala "${ap.fala}" não está em data/historia/arquivos.js (rode o script)`);
   }
   for (const [id, fase] of Object.entries(f.fases || {})) {
@@ -620,7 +629,10 @@ function validarInterface(f, exigir, faltando) {
   const a = u.aurora;
   if (a) {
     exigir(typeof a.guia === 'boolean', `${o}, aurora.guia: precisa ser true ou false`);
-    exigir(f.historia && f.historia.arquivos.retratos[a.retrato], `${o}, aurora.retrato: o retrato "${a.retrato}" não existe em data/historia`);
+    const ra = (f.historia && f.historia.personagens.aurora && f.historia.personagens.aurora.retratos) || {};
+    exigir(Object.keys(ra).length, `${o}, aurora: a Aurora precisa de "retratos" em data/historia/personagens.js`);
+    for (const [k, ex] of Object.entries(a.expressoes || {})) exigir(ra[ex], `${o}, aurora.expressoes.${k}: a Aurora não tem a expressão "${ex}"`);
+    for (const [tela, q] of Object.entries(a.posicoes || {})) exigir(!q.expressao || ra[q.expressao], `${o}, aurora.posicoes.${tela}: a Aurora não tem a expressão "${q.expressao}"`);
     for (const tela of ['entrada', 'menu', 'fases', 'garagem', 'opcoes']) exigir(a.posicoes && a.posicoes[tela], `${o}, aurora.posicoes: falta a tela "${tela}"`);
   }
 }

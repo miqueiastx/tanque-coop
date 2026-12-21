@@ -1,17 +1,24 @@
 // ============================================================================
 // PERSONAGENS DA HISTÓRIA — quem fala nas cenas e nas apresentações dos chefes.
-//   nome          aparece embaixo do retrato (ou em cima da legenda, sem retrato)
-//   retrato       nome do retrato em data/historia/arquivos.js (vem de
-//                 imagens/personagens/<nome>.jpg); null = sem retrato (narrador)
-//   cor           cor do nome e da borda da legenda
-//   fundoRetrato  cor do círculo atrás do retrato
-//   zoomRetrato   1 = o retrato inteiro cabe no círculo; maior = mais perto do rosto
-//   ajusteRetrato desloca o retrato dentro do círculo (fração do raio: x, y)
+//   nome       aparece na legenda, na cor do personagem
+//   retratos   (v0.14.1) um retrato por EXPRESSÃO: { expressao: nome em data/historia/arquivos.js }.
+//              Os retratos vêm de imagens/personagens/retrato-<id>.jpeg (fundo magenta, uma vista
+//              por expressão; os nomes das expressões ficam em ferramentas/processar_historia.py).
+//              Sem "retratos" = fala sem retrato (narrador).
+//   expressao  expressão padrão (a fala que não diz "expressao" usa esta)
+//   cor        cor do nome
+//   escalaRetrato  tamanho do retrato na legenda (1 = a altura de data/historia/reproducao.js)
+// Cada fala escolhe a expressão com o campo "expressao" (no quadro da cena, no bloco
+// "apresentacao" do chefe e, para a Aurora guia, em data/ui.js, bloco "aurora").
+// O retrato aparece SEM moldura, saindo da caixa da legenda (tamanhos em
+// data/historia/reproducao.js, bloco "legenda").
 // ============================================================================
 export default {
-  narrador: { nome: 'Narrador', retrato: null, cor: '#ffe9a8' },
+  narrador: { nome: 'Narrador', cor: '#ffe9a8' },
   // AURORA: IA do bem, nasceu na Base Esperança (olhos azuis)
-  aurora: { nome: 'AURORA', retrato: 'aurora', cor: '#6fe4ff', fundoRetrato: '#1f4f6e', zoomRetrato: 1.05, ajusteRetrato: { x: 0, y: 0.05 } },
+  //   feliz = sorrindo, falando | preocupada = determinada, séria
+  aurora: { nome: 'AURORA', cor: '#6fe4ff', retratos: { feliz: 'aurora-feliz', preocupada: 'aurora-preocupada' }, expressao: 'feliz', escalaRetrato: 0.85 },
   // VÓRTEX: IA do mal trapalhona, controla os robôs de visor vermelho
-  vortex: { nome: 'VÓRTEX', retrato: 'vortex', cor: '#ff7a66', fundoRetrato: '#3a2230', zoomRetrato: 1.75, ajusteRetrato: { x: 0.02, y: 0.55 } }
+  //   normal = debochado, mão levantada | bravo = gritando, soltando fumacinha
+  vortex: { nome: 'VÓRTEX', cor: '#ff7a66', retratos: { normal: 'vortex-normal', bravo: 'vortex-bravo' }, expressao: 'normal', escalaRetrato: 1.15 }
 };

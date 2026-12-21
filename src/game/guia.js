@@ -9,7 +9,13 @@ const MINIMO = 1.2;   // segundos antes de A/B poder fechar (para dar tempo de v
 export class Guia {
   constructor(fichas) { this.f = fichas; this.estado = null; this.atual = null; this.saindo = 0; }
 
-  retrato() { return imagem(this.f.historia.arquivos.retratos[this.f.ui.aurora.retrato].arquivo); }
+  // v0.14.1: retrato da Aurora na expressão pedida ('feliz', 'preocupada'...); sem ela, a padrão.
+  // Aceita também o nome de uma situação de data/ui.js (aurora.expressoes: semCura, poder...).
+  retrato(expressao) {
+    const pe = this.f.historia.personagens.aurora, ex = this.f.ui.aurora.expressoes || {};
+    const nome = pe.retratos[ex[expressao] || expressao] || pe.retratos[pe.expressao];
+    return imagem(this.f.historia.arquivos.retratos[nome].arquivo);
+  }
 
   atualizar(p, dt) {
     const c = this.f.ui.aurora;
@@ -37,6 +43,6 @@ export class Guia {
     if (!a) return;
     const u = a.fim ? 1 - (a.t - a.fim) / 0.15 : Math.min(1, (a.t - c.atraso) / 0.22), q = c.posicoes[a.tela];
     if (!a.cfg) a.cfg = { ...c, ...q };
-    ui.balao(ctx, q.retrato === false ? null : this.retrato(), a.frase, q.x, q.y, a.cfg, q.lado, u);
+    ui.balao(ctx, q.retrato === false ? null : this.retrato(q.expressao), a.frase, q.x, q.y, a.cfg, q.lado, u);
   }
 }

@@ -19,10 +19,11 @@ export default {
   sons: { entrada: 'chefe_entrada', estagio: 'chefe_estagio', destruido: 'chefe_derrotado' },
   // Apresentação quando chega (v0.8.0; tempos em data/historia/reproducao.js):
   //   fala = arquivo de voz (falas/<nome>.wav pelo script); legenda = texto na tela;
-  //   quem = personagem (data/historia/personagens.js); subtitulo = embaixo do nome;
+  //   quem = personagem (data/historia/personagens.js); expressao = cara do retrato (v0.14.1);
+  //   subtitulo = embaixo do nome;
   //   anguloPose = até onde o canhão sobe na pose (graus)
   apresentacao: {
-    fala: 'chefe-fortaleza-vortex', quem: 'vortex',
+    fala: 'chefe-fortaleza-vortex', quem: 'vortex', expressao: 'bravo',
     legenda: 'Ninguém passa pela minha Fortaleza! Nem tentem!',
     subtitulo: 'O bunker que não se mexe', anguloPose: 35
   },

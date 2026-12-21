@@ -425,7 +425,7 @@ export class Hud {
     const o = p.ondas;
     if (!p.falaBonus || !o.bonusModo || o.tempo >= 7 || !this.telas.u.aurora.guia) return;
     const alfa = Math.min(1, (2 - o.espera) * 3, (7 - o.tempo) * 2);
-    this.telas.ui.balao(ctx, p.guia.retrato(), this.t.bonusFala, 330, 330, this.telas.u.aurora, 'direita', Math.max(0, alfa));
+    this.telas.ui.balao(ctx, p.guia.retrato('bonus'), this.t.bonusFala, 330, 330, this.telas.u.aurora, 'direita', Math.max(0, alfa));
   }
 
   // Barra grande do chefe: nome, vida e marcas dos limiares de estágio.

@@ -108,7 +108,14 @@ export default {
   // Cada tela mostra o balão só na PRIMEIRA visita (fica marcado no progresso).
   aurora: {
     guia: true,
-    retrato: 'aurora',
+    // v0.14.1: cara da Aurora em cada balão (expressões de data/historia/personagens.js:
+    // 'feliz' ou 'preocupada'). Telas sem "expressao" em "posicoes" usam a padrão (feliz).
+    expressoes: {
+      semCura: 'preocupada',       // garagem: drone sem Conserto
+      poder: 'preocupada',         // resultado: "precisa de mais poder" (garagem)
+      bonus: 'preocupada',         // fase bônus: "defenda a base!" (determinada)
+      ativacao: 'feliz'            // tela de ativação do controle
+    },
     tempo: 7,               // segundos na tela (ou até apertar A/B)
     atraso: 0.35,           // espera a tela assentar
     altura: 150,            // altura do retrato

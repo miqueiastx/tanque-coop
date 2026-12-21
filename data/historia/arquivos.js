@@ -50,14 +50,24 @@ export default {
     }
   },
   retratos: {
-    aurora: {
-      arquivo: 'assets/historia/retratos/aurora.webp',
+    'aurora-feliz': {
+      arquivo: 'assets/historia/retratos/aurora-feliz.webp',
       largura: 562,
-      altura: 430
+      altura: 428
     },
-    vortex: {
-      arquivo: 'assets/historia/retratos/vortex.webp',
-      largura: 431,
+    'aurora-preocupada': {
+      arquivo: 'assets/historia/retratos/aurora-preocupada.webp',
+      largura: 557,
+      altura: 428
+    },
+    'vortex-normal': {
+      arquivo: 'assets/historia/retratos/vortex-normal.webp',
+      largura: 400,
+      altura: 480
+    },
+    'vortex-bravo': {
+      arquivo: 'assets/historia/retratos/vortex-bravo.webp',
+      largura: 358,
       altura: 480
     }
   },

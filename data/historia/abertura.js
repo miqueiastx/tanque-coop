@@ -8,6 +8,8 @@
 //   fala           nome da fala (falas/<nome>.wav, processada pelo script); null = sem voz
 //   legenda        texto na tela (pode desligar em Opções)
 //   quem           quem fala (data/historia/personagens.js)
+//   expressao      (v0.14.1) cara do retrato nesta fala (ex.: 'feliz' ou 'preocupada' para a Aurora,
+//                  'normal' ou 'bravo' para o Vórtex); sem ela, a padrão do personagem
 // Mais: titulo (nome da cena), final (texto no fim; ex.: 'Continua...').
 // ============================================================================
 export default {
@@ -23,7 +25,7 @@ export default {
     {
       imagem: 'abertura-02', duracaoMinima: 5,
       camera: { de: { zoom: 1.0, x: 0.5, y: 0.5 }, para: { zoom: 1.15, x: 0.5, y: 0.4 } },
-      fala: 'abertura-02-vortex', quem: 'vortex',
+      fala: 'abertura-02-vortex', quem: 'vortex', expressao: 'normal',
       legenda: 'Ha-ha! Agora todos os robôs obedecem a mim! Os países serão meus!'
     },
     {
@@ -35,7 +37,7 @@ export default {
     {
       imagem: 'abertura-04', duracaoMinima: 5,
       camera: { de: { zoom: 1.0, x: 0.5, y: 0.5 }, para: { zoom: 1.12, x: 0.55, y: 0.45 } },
-      fala: 'abertura-04-aurora', quem: 'aurora',
+      fala: 'abertura-04-aurora', quem: 'aurora', expressao: 'feliz',
       legenda: 'Olá, pilotos! Eu sou a Aurora. Juntos, vamos recuperar cada país. Preparados?'
     }
   ]

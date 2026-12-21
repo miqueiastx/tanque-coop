@@ -21,10 +21,11 @@ export default {
   sons: { entrada: 'chefe_entrada', estagio: 'chefe_estagio', destruido: 'chefe_derrotado' },
   // Apresentação quando chega (v0.8.0; tempos em data/historia/reproducao.js):
   //   fala = arquivo de voz (falas/<nome>.wav pelo script); legenda = texto na tela;
-  //   quem = personagem (data/historia/personagens.js); subtitulo = embaixo do nome;
+  //   quem = personagem (data/historia/personagens.js); expressao = cara do retrato (v0.14.1);
+  //   subtitulo = embaixo do nome;
   //   anguloPose = até onde o canhão sobe na pose (graus)
   apresentacao: {
-    fala: 'chefe-colosso-vortex', quem: 'vortex',
+    fala: 'chefe-colosso-vortex', quem: 'vortex', expressao: 'normal',
     legenda: 'Conheçam o Colosso, o tanque mais gigante que eu já construí!',
     subtitulo: 'O tanque gigante', anguloPose: 50
   },

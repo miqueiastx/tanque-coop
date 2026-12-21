@@ -155,7 +155,7 @@ export function* passosAquecerCena(p, id, espera) {
   if (!cena) return;
   const urls = [];
   for (const q of cena.quadros) { const a = h.arquivos.quadros[q.imagem]; if (a) urls.push(a.arquivo); }
-  for (const pid in h.personagens) { const pe = h.personagens[pid], a = pe.retrato && h.arquivos.retratos[pe.retrato]; if (a) urls.push(a.arquivo); }
+  for (const pid in h.personagens) for (const ex in h.personagens[pid].retratos || {}) { const a = h.arquivos.retratos[h.personagens[pid].retratos[ex]]; if (a) urls.push(a.arquivo); }
   const lista = [...new Set(urls)].filter((u) => !p.aquecidos.has('img|' + u)).map((u) => [u, imagem(u)]);
   const t0 = performance.now();
   while (lista.some(([, r]) => !r.pronta && !r.erro) && performance.now() - t0 < espera * 1000) yield;

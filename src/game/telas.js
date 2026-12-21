@@ -418,7 +418,7 @@ export class Telas extends TelaMapa {
     // v0.14.0: a 3ª estrela desta fase liberou a fase bônus
     if (bonusAgora) ui.faixa(ctx, t.bonusNovoLiberado, W / 2, P.y + P.h - 8, 38, 'laranja', 'forte');
     // derrota com Poder abaixo do recomendado: a Aurora dá a dica da garagem
-    if (r.dicaGaragem && this.u.aurora.guia) ui.balao(ctx, p.guia.retrato(), t.dicaGaragemPoder, x + 190, P.y + P.h - 100, this.u.aurora, 'direita', limita((tr - 0.9) / 0.25));
+    if (r.dicaGaragem && this.u.aurora.guia) ui.balao(ctx, p.guia.retrato('poder'), t.dicaGaragemPoder, x + 190, P.y + P.h - 100, this.u.aurora, 'direita', limita((tr - 0.9) / 0.25));
     ctx.globalAlpha = 1;
     if (p.menus.resultadoPronto(p)) {
       const b = c.botoes, m = r.opcoes.length, x0 = W / 2 - (m * b.w + (m - 1) * b.espaco) / 2 + b.w / 2;
@@ -511,14 +511,14 @@ export class Telas extends TelaMapa {
     const cfgA = this.cfgAurora || (this.cfgAurora = { ...au, altura: 230, larguraTexto: 470, tamanho: 44 });
     if (a.xbox) {
       // Aurora aponta para o controle; embaixo, os 4 passos ilustrados
-      if (au.guia) ui.balao(ctx, p.guia.retrato(), t.falaXbox, 300, 400, cfgA, 'direita', limita(tt / 0.25));
+      if (au.guia) ui.balao(ctx, p.guia.retrato('ativacao'), t.falaXbox, 300, 400, cfgA, 'direita', limita(tt / 0.25));
       this.controleChamando(ctx, p, 1400, 390, 430, pulso);
       const passos = ['view', 'som', 'controle', 'a'];
       for (let i = 0; i < 4; i++) this.passo(ctx, p, i, passos[i], 333 + i * 418, 742, 372, 330, a, t);
       this.ui.botao(ctx, 'at-teclado', A.teclado.x, A.teclado.y, A.teclado.w, A.teclado.h, { texto: t.teclado, cor: 'cinza', foco: a.foco === 'teclado', tam: 36 });
       ui.dicas(ctx, [['VIEW', t.telaCheia], ['A', t.clicar]], W);
     } else {
-      if (au.guia) ui.balao(ctx, p.guia.retrato(), t.falaPC, 400, 480, cfgA, 'direita', limita(tt / 0.25));
+      if (au.guia) ui.balao(ctx, p.guia.retrato('ativacao'), t.falaPC, 400, 480, cfgA, 'direita', limita(tt / 0.25));
       const b = Math.sin(p.tempo * 9) * Math.max(0, Math.sin(p.tempo * 1.6)) * 10;   // o controle "chama": treme de vez em quando
       this.controleChamando(ctx, p, 1340 + b, 470, 540, pulso);
       const ruim = a.som === 'bloqueado';

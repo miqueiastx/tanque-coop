@@ -13,7 +13,7 @@
 // (data/historia/arquivos.js) e os textos (data/textos.js). O motor não conhece
 // nenhuma cena.
 // ============================================================================
-import { texto, fonteCss, caminhoRetanguloArredondado, caminhoCirculo } from './desenho.js';
+import { texto, fonteCss, caminhoRetanguloArredondado } from './desenho.js';
 import { imagem } from './imagens.js';
 
 const suave = (k) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, k)));
@@ -42,16 +42,24 @@ export class ReprodutorCena {
       if (u) imagem(u);
       if (q.fala) rec.sons.carregarFala(this.urlFala(q));
     }
-    for (const id in rec.personagens) { const u = this.urlRetrato(id); if (u) imagem(u); }
+    for (const id in rec.personagens) for (const ex in rec.personagens[id].retratos || {}) { const u = this.urlRetrato(id, ex); if (u) imagem(u); }
   }
 
   urlQuadro(q) { const a = this.r.arquivos.quadros[q.imagem]; return a ? a.arquivo : null; }
   // { mp3: url, m4a: url } (o motor escolhe o formato que o navegador toca)
   urlFala(q) { const a = this.r.arquivos.falas[q.fala]; return a ? (a.arquivos || a.arquivo) : null; }
-  urlRetrato(id) {
-    const p = this.r.personagens[id], a = p && p.retrato ? this.r.arquivos.retratos[p.retrato] : null;
+  // v0.14.1: um retrato por expressão (ficha do personagem: retratos { expressao: nome }); a fala
+  // escolhe com "expressao"; sem ela (ou expressão sem retrato), vale a expressão padrão do personagem.
+  urlRetrato(id, expressao) {
+    const p = this.r.personagens[id], rs = p && p.retratos;
+    if (!rs) return null;
+    const a = this.r.arquivos.retratos[rs[expressao] || rs[p.expressao]];
     return a ? a.arquivo : null;
   }
+  // Segundos desde que a fala do quadro atual começou (antes disso, negativo).
+  tempoDeFala() { return this.t - this.cfg.atrasoFala; }
+  // Quanto dura a fala do quadro (sem arquivo de voz: tempo de leitura da legenda).
+  tempoFalando(q) { return this.duracaoFala(q) || Math.min(4, 0.055 * (q.legenda || '').length); }
   duracaoFala(q) { const a = q.fala ? this.r.arquivos.falas[q.fala] : null; return a ? a.duracao : 0; }
 
   // Quanto o quadro fica na tela (sem contar o dissolve para o próximo).
@@ -196,34 +204,38 @@ export class ReprodutorCena {
     ctx.globalAlpha = 1;
   }
 
-  // Retrato redondo de quem fala (r = raio; comNome = nome embaixo).
-  desenharRetrato(ctx, quem, x, y, alfa, r, comNome) {
-    const p = this.r.personagens[quem], L = this.cfg.legenda, e = this.r.estilo;
-    if (!p) return;
-    const u = this.urlRetrato(quem);
-    r = r || L.retrato / 2;
-    ctx.globalAlpha = alfa;
-    if (u) {
-      const im = imagem(u);
-      caminhoCirculo(ctx, x, y, r);
-      ctx.fillStyle = p.fundoRetrato || '#fff3dc';
-      ctx.fill();
-      if (im.pronta) {
-        ctx.save();
-        caminhoCirculo(ctx, x, y, r - 3);
-        ctx.clip();
-        const img = im.img, sc = (r * 2 * (p.zoomRetrato || 1)) / Math.max(img.width, img.height);
-        const w = img.width * sc, h = img.height * sc;
-        ctx.drawImage(img, x - w / 2 + (p.ajusteRetrato ? p.ajusteRetrato.x * r : 0), y - h / 2 + (p.ajusteRetrato ? p.ajusteRetrato.y * r : 0), w, h);
-        ctx.restore();
-      }
-      caminhoCirculo(ctx, x, y, r);
-      ctx.lineWidth = Math.max(3, r * 0.08);
-      ctx.strokeStyle = p.cor;
-      ctx.stroke();
-      if (comNome) texto(ctx, e, p.nome, x, y + r + L.tamanhoNome * 0.6, L.tamanhoNome, { cor: p.cor, titulo: true });
+  // v0.14.1: retrato SEM moldura, saindo da caixa da legenda: a base do desenho fica na base da
+  // caixa (o corte do busto some na borda) e a cabeça passa por cima. Enquanto a fala toca, um
+  // balanço leve (sobe e desce e pulsa um pouco). O retrato é pintado UMA vez no tamanho da tela
+  // (cache por arquivo e altura); cada quadro só cola a imagem pronta.
+  // (x, base) = centro da base; devolve a largura ocupada.
+  desenharRetrato(ctx, q, x, base, alfa, altura) {
+    const u = this.urlRetrato(q.quem, q.expressao), L = this.cfg.legenda;
+    if (!u) return 0;
+    const im = imagem(u);
+    if (!im.pronta) return altura * 0.85;
+    const w = Math.round(altura * im.img.width / im.img.height), k = (this.r.k || 1);
+    const chave = u + '|' + altura + '|' + k;
+    if (!this.pecasRetrato) this.pecasRetrato = new Map();
+    let c = this.pecasRetrato.get(chave);
+    if (!c) {
+      c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(altura * k));
+      const g = c.getContext('2d');
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(im.img, 0, 0, c.width, c.height);
+      this.pecasRetrato.set(chave, c);
     }
+    const tf = this.tempoDeFala(), falando = tf > 0 && tf < this.tempoFalando(q);
+    const B = L.balanco || { altura: 5, pulso: 0.025, ritmo: 9 };
+    const ent = Math.min(1, Math.max(0, tf + 0.6) / 0.3);   // entra subindo um pouco
+    const sobe = falando ? Math.abs(Math.sin(tf * B.ritmo)) * B.altura : 0;
+    const esc = 1 + (falando ? Math.sin(tf * B.ritmo * 0.5) * B.pulso : 0);
+    const dw = w * esc, dh = altura * esc;
+    ctx.globalAlpha = alfa;
+    ctx.drawImage(c, x - dw / 2, base - dh - sobe + (1 - ent) * 18, dw, dh);
     ctx.globalAlpha = 1;
+    return w;
   }
 
   // Quebra o texto em linhas de até "largura" (a primeira linha tem "recuo" a menos).
@@ -246,8 +258,10 @@ export class ReprodutorCena {
   // Sem legenda (opção desligada): só o retrato pequeno com o nome.
   desenharLegenda(ctx, q, alfa, semTexto) {
     const { W, H } = this.r, c = this.cfg, L = c.legenda, e = this.r.estilo;
-    const p = this.r.personagens[q.quem], comRetrato = !!(p && this.urlRetrato(q.quem));
-    const rr = L.retrato / 2;
+    const p = this.r.personagens[q.quem], urlR = p ? this.urlRetrato(q.quem, q.expressao) : null, comRetrato = !!urlR;
+    // largura que o retrato ocupa ao lado do texto (altura L.retrato, proporção da imagem)
+    const altR = Math.round(L.retrato * ((p && p.escalaRetrato) || 1));
+    const imR = urlR ? imagem(urlR) : null, wr = comRetrato ? Math.round(altR * (imR.pronta ? imR.img.width / imR.img.height : 0.85) * (L.larguraUtil || 0.8)) : 0;
     const prefixo = p ? p.nome + ': ' : '';
     let tam = L.tamanho, linhas = [], recuo = 0;
     if (!semTexto) {
@@ -266,18 +280,18 @@ export class ReprodutorCena {
       linhas.forEach((l, i) => { largura = Math.max(largura, ctx.measureText(l).width + (i ? 0 : recuo)); });
     }
     const altTexto = semTexto ? 0 : linhas.length * passo;
-    const blocoL = (comRetrato ? L.retrato + L.espaco : 0) + largura;
+    const blocoL = (comRetrato ? wr + L.espaco : 0) + largura;
     const fl = this.legendaFlutuante;   // apresentação do chefe: caixa acima da faixa de baixo
     let alt, by, x0 = semTexto ? L.margem : W / 2 - blocoL / 2;
     ctx.globalAlpha = alfa;
     if (fl) {
-      alt = Math.max(altTexto, comRetrato ? L.retrato : 0) + L.folga * 2;
+      alt = Math.max(altTexto, comRetrato ? L.alturaCaixa || 0 : 0) + L.folga * 2;
       by = fl.base - fl.margem - alt;
       caminhoRetanguloArredondado(ctx, x0 - fl.folgaLados, by, blocoL + fl.folgaLados * 2, alt, fl.raio);
       ctx.fillStyle = L.fundo;
       ctx.fill();
     } else {
-      alt = Math.max(c.faixas * H, Math.max(altTexto, comRetrato ? L.retrato : 0) + L.folga * 2);
+      alt = Math.max(c.faixas * H, Math.max(altTexto, comRetrato ? L.alturaCaixa || 0 : 0) + L.folga * 2);
       by = H - alt;
       // faixa (por cima da faixa de cinema; se a legenda for mais alta, invade pouco o quadro)
       ctx.fillStyle = L.fundo;
@@ -285,8 +299,9 @@ export class ReprodutorCena {
     }
     const cy = by + alt / 2;
     if (comRetrato) {
-      this.desenharRetrato(ctx, q.quem, x0 + rr, cy, alfa, rr, false);
-      x0 += L.retrato + L.espaco;
+      // o retrato fica na base da caixa e "sai" por cima dela (sem círculo nem fundo)
+      this.desenharRetrato(ctx, q, x0 + wr / 2, by + alt + (L.baseRetrato || 0), alfa, altR);
+      x0 += wr + L.espaco;
       if (semTexto) texto(ctx, e, p.nome, x0, cy, L.tamanhoNome, { cor: p.cor, titulo: true, alinhamento: 'left' });
       ctx.globalAlpha = alfa;
     }
