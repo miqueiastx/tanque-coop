@@ -96,7 +96,9 @@ export function* passosPreaquecer(p, equipeInimiga) {
   for (const nome of p.cenario.destrutiveis.regras.keys()) { p.cenario.destrutiveis.prepararTudo(null, nome); yield; }
   ctx.save(); ctx.setTransform(0.0005, 0, 0, -0.0005, 1, 1); p.cenario.destrutiveis.prepararTudo(ctx); ctx.restore();
   yield;
-  if (fazer(p.fichaTanque, () => { try { desenharDuasVezes(ctx, quebrar(p.tanque), 0, p.hud.cores.danoJogador); } finally { delete p.tanque.destrocos; } })) yield;
+  if (fazer(p.fichaTanque, () => { try { desenharDuasVezes(ctx, quebrar(p.tanque), 0, p.hud.cores.danoJogador); } finally { delete p.tanque.destrocos; }
+    if (p.tanque.arte.preaquecer) p.tanque.arte.preaquecer();   // v0.13.0: peças que só aparecem às vezes (chama, punho do Titã)
+  })) yield;
   if (fazer(p.fichaDrone, () => { if (p.drone) p.drone.desenhar(ctx, 0); })) yield;
   // mini-abelhas (v0.12.0): as duas figurinhas (asas em cima e embaixo)
   if (fazer('abelhas|' + p.fichaDrone.id, () => p.abelhas.preaquecer(ctx))) yield;

@@ -31,9 +31,9 @@ export default {
     raio: 0.45,
     posicoesX: [-0.75, 0.75],
     alturaY: -1.55,       // pernas compridas: as rodas (pés) ficam bem abaixo do tronco
-    densidade: 1.6, atrito: 1.3, suspensaoHz: 4, amortecimento: 0.85
+    densidade: 1.6, atrito: 1.6, suspensaoHz: 4, amortecimento: 0.85
   },
-  motor: { velocidade: 14, torque: 95 },
+  motor: { velocidade: 14, torque: 120 },   // teste de rampa (v0.13.0): sobe 50° (21 m); os tanques não sobem
 
   canhao: {
     arma: 'missil-tita',   // mísseis teleguiados (data/armas/missil-tita.js: acerto 60%)
@@ -55,7 +55,7 @@ export default {
       nome: 'Chuva de Mísseis', tipo: 'chuva_misseis', icone: 'chuva',
       carga: 560, pesoTanque: 1, pesoDrone: 1, pesoChefe: 0.06, somPronto: 'especial_pronto',
       arma: 'missil-chuva-tita', quantidade: 14, intervalo: 0.11, guiados: 8,
-      inicio: 3, area: 16, altura: 14, curvaMaxima: 120,
+      inicio: 4, area: 22, altura: 14, curvaMaxima: 120,
       som: 'chuva_misseis'
     }
   },

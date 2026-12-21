@@ -389,6 +389,9 @@ class ArteTita extends ArteVeiculo {
     ctx.restore();
   }
 
+  // Peças que só aparecem às vezes (src/game/preaquecer.js): ficam prontas antes da partida.
+  preaquecer() { return [this.pecaChama, this.pecaPunho, this.pecaClarao]; }
+
   // Punho do Soco-Foguete voando (src/game/efeitos-tita.js): (x, y) no mundo.
   desenharPunhoSolto(ctx, v, x, y, dir) {
     ctx.save(); ctx.translate(x, y); ctx.scale(dir, 1);

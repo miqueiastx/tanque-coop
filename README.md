@@ -39,7 +39,8 @@ teclas, se a última coisa apertada foi no teclado).
   A pula).
 - **Opções:** quatro abas trocadas com **LB / RB**: Som (música, efeitos, vozes), Jogo (legendas, entrada
   dos chefes, apagar progresso com confirmação dupla), Tela (qualidade, quadros, medidor) e Botões.
-- **Garagem:** num hangar, ◀ ▶ (ou LB / RB) troca entre os tanques e os drones. Tanque bloqueado mostra cadeado, preço e
+- **Garagem:** num hangar, ◀ ▶ (ou LB / RB) troca entre os veículos (Tatu, Jabuti, Lebre e, desde a v0.13.0, o
+  **Robô Titã**) e os drones. Tanque bloqueado mostra cadeado, preço e
   **Comprar** (pede confirmação; sem diamantes suficientes o botão fica apagado e diz quanto falta). Tanque
   comprado: **Usar** (é o que vai para as partidas), **Equipar** e **Melhorar** (4 melhorias de 5 níveis:
   blindagem, munição, motor e oficina). **Drones (v0.12.0):** Beija-flor (equilibrado, já vem), **Coruja**
@@ -117,6 +118,10 @@ O painel do Jogador 1 (canto superior esquerdo) mostra a vida, a **barra do espe
 | **Tatu** | já vem | equilibrado, 300 de vida, canhão | 3 mísseis teleguiados | nitro | helicóptero com 10 mísseis |
 | **Jabuti** | 1500 💎 | pesado e lento, 600 de vida, canhão forte e lento | mina atrás do tanque (arma em 0,5 s, até 3) | investida: arrancada com pancada, sem capotar | bombardeiro solta uma fileira de bombas |
 | **Lebre** | 2500 💎 | leve e rápido, 280 de vida, metralhadora dupla | leque de 6 foguetes | nitro | dois caças passam baixo metralhando |
+| **Robô Titã** (v0.13.0) | 4000 💎 | robô pesadão e lento, 950 de vida, sobe rampas íngremes; mísseis teleguiados do ombro (6 de cada 10 perseguem o alvo) | Soco-Foguete: o punho voa, acerta forte e volta | Pulo a Jato: salto alto guiado no ar pelo analógico, pequeno impacto ao pousar | Chuva de Mísseis: 14 mísseis caem na área à frente (metade do dano no chefe) |
+
+O Soco-Foguete (900 💎) e o Pulo a Jato (800 💎) vêm com o Titã, mas são peças como as outras: podem ir no LB
+ou RB de qualquer tanque (num tanque, o punho sai da boca do cano). Quem já tem uma delas paga menos pelo Titã.
 
 A barra do especial enche com o dano que tanque e drone causam (mais rápido durante o turbo); cheia,
 aparece "ESPECIAL PRONTO (Y)". Capotado, Y só desvira.
