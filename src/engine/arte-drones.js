@@ -169,22 +169,32 @@ class ArteCoruja extends ArteDrone {
 }
 
 // ----------------------------------------------------------------- ABELHA
-// hélice vista de lado (igual à do Beija-flor, aqui com cor própria)
+// hélice vista de lado. v0.12.1: cada rotor tem o seu disco de giro (borrão claro e transparente),
+// a pá que gira e um cubo por cima — na v0.12.0 as três se encostavam e pareciam uma barra só.
 function helice(ctx, x, y, raio, tempo, vel, cor) {
   const c = Math.cos(tempo * vel);
   const w = Math.abs(c) * raio + raio * 0.12;
-  ctx.globalAlpha = 0.4;
+  const alto = Math.min(raio * 0.2, 0.09);
+  // borrão do giro
+  ctx.globalAlpha = 0.28;
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.ellipse(x, y, raio * 1.05, alto, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.globalAlpha = 0.55;
   ctx.strokeStyle = contorno();
-  ctx.lineWidth = 0.035;
-  ctx.beginPath(); ctx.ellipse(x, y, raio * 1.05, raio * 0.16, 0, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke();
-  ctx.beginPath(); ctx.ellipse(x, y, raio * 1.05, raio * 0.16, 0, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+  ctx.lineWidth = 0.03;
+  ctx.beginPath(); ctx.ellipse(x, y, raio * 1.05, alto, 0, Math.PI * 0.1, Math.PI * 0.9); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(x, y, raio * 1.05, alto, 0, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
   ctx.globalAlpha = 1;
+  // pá
   ctx.fillStyle = cor;
-  ctx.beginPath(); ctx.ellipse(x, y, w, Math.min(raio * 0.07, 0.05) + 0.02, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x + c * raio * 0.08, y, w, Math.min(raio * 0.07, 0.05) + 0.02, 0, 0, Math.PI * 2); ctx.fill();
   ctx.lineWidth = ESP * 0.8; ctx.strokeStyle = contorno(); ctx.stroke();
+  // cubo
+  circulo(ctx, x, y + 0.02, Math.max(raio * 0.16, 0.04), cor, ESP * 0.7);
 }
 
-const HELICES_ABELHA = [[-0.6, 1.42, 0.62, 41], [0.05, 1.58, 0.42, 47], [0.7, 1.42, 0.62, 44]];   // x, y, raio (x tamanho), giro
+// x, y, raio (x tamanho), giro. Separadas: um vão entre cada disco; a do meio mais alta.
+const HELICES_ABELHA = [[-0.88, 1.36, 0.44, 41], [0.08, 1.66, 0.36, 47], [1.0, 1.36, 0.44, 44]];
 
 class ArteAbelha extends ArteDrone {
   get pecaCorpo() {
