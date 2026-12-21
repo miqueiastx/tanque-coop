@@ -86,12 +86,18 @@ export default {
   // Garagem
   garagem: 'GARAGEM',
   garagemSelecionadoAviso: '{nome} vai para a luta!',
+  // v0.12.0: páginas dos drones
+  garagemDroneEmUso: 'Drone {nome} vai junto!',
+  garagemConfirmarDrone: 'Comprar o drone {nome}?',
+  garagemDroneComprado: 'Drone {nome} comprado!',
+  garagemSemCura: 'Sem Conserto, o tanque não se cura!',   // a Aurora avisa (drone sem nenhuma cura)
   garagemMelhorias: 'MELHORIAS',
   garagemFaltamAviso: 'Faltam {n} diamantes',
   garagemConfirmarCompra: 'Comprar o {nome}?',
   garagemComprado: '{nome} comprado!',
   // Equipamentos (v0.11.0): tela EQUIPAR da garagem
-  garagemTituloEncaixe: '{encaixe} do {nome}',      // título da prateleira: "LB do Jabuti"
+  garagemTituloEncaixe: '{encaixe} {do} {nome}',    // título da prateleira: "LB do Jabuti", "B da Coruja"
+  garagemDo: 'do', garagemDa: 'da',                 // ficha com garagem.feminino: true usa "da"
   garagemModulo: 'MÓDULO',                         // rótulo do cartão de módulo
   garagemModuloN: 'Módulo {n}',                    // peça que está no outro encaixe de módulo
   garagemVazio: 'Vazio',

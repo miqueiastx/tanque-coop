@@ -734,6 +734,7 @@ function validarBlocoGaragem(ficha, o, tanque, g, exigir, faltando) {
     if (m.custos !== undefined) exigir(Array.isArray(m.custos) && m.custos.length === n && m.custos.every((c) => Number.isInteger(c) && c > 0),
       `${om}: "custos" precisa ter um preço (inteiro maior que 0) para cada nível`);
     else exigir(Array.isArray(g.custosPadrao) && g.custosPadrao.length >= n, `${om}: tem ${n} níveis, mas data/garagem.js, custosPadrao, só tem ${g.custosPadrao && g.custosPadrao.length} preços`);
-    if (m.atributo !== undefined) exigir(['vida', 'ataque', 'velocidade'].includes(m.atributo), `${om}: "atributo" precisa ser vida, ataque ou velocidade`);
+    const atrs = tanque ? ['vida', 'ataque', 'velocidade'] : ['ataque', 'cura', 'energia'];
+    if (m.atributo !== undefined) exigir(atrs.includes(m.atributo), `${om}: "atributo" precisa ser ${atrs.join(', ')}`);
   }
 }

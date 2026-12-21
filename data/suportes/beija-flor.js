@@ -86,11 +86,11 @@ export default {
     descricao: 'Drone de apoio: escudo, conserto e turbo. Melhorias valem para todos os tanques.',
     // (Escudo e Conserto eram melhorias até a v0.10.3: agora são os níveis das peças.)
     melhorias: {
-      energia: { nome: 'Bateria', icone: 'energia', texto: '+{n}% de energia',
+      energia: { nome: 'Bateria', icone: 'energia', atributo: 'energia', texto: '+{n}% de energia',
         campos: ['energia.maxima'], niveis: [1.1, 1.2, 1.3, 1.4, 1.5] },
       regeneracao: { nome: 'Gerador', icone: 'raio', texto: '+{n}% de energia/segundo',
         campos: ['energia.regeneracao'], niveis: [1.1, 1.2, 1.32, 1.45, 1.6] },
-      dano: { nome: 'Mira', icone: 'dano', texto: '+{n}% de dano do drone',
+      dano: { nome: 'Mira', icone: 'dano', atributo: 'ataque', texto: '+{n}% de dano do drone',
         campos: ['multiplicadorDano'], niveis: [1.08, 1.16, 1.25, 1.35, 1.45] }
     }
   },

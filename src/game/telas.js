@@ -103,7 +103,7 @@ export class Telas extends TelaMapa {
     });
     const paginas = G.paginas(p);
     paginas.forEach((id, pagina) => {
-      for (const modo of ['pagina', 'melhorias', 'encaixes', 'pecas']) if (modo === 'pagina' || id === 'drone' || G.possui(p, id)) {
+      for (const modo of ['pagina', 'melhorias', 'encaixes', 'pecas']) if (modo === 'pagina' || G.possui(p, id)) {
         // prateleira: a dos ativos (encaixe 0) e a dos módulos (primeiro módulo)
         const encs = modo === 'pecas' ? [0, G.listaEncaixes.call(Object.assign(Object.create(G), { pagina }), p).findIndex((e) => e.tipo === 'modulo')] : [0];
         for (const encFoco of encs) l.push((c) => { const g = Object.assign(Object.create(G), { pagina, modo, encFoco, pecaFoco: 0, saldoMostrado: G.saldo(p), saldoT: 1 }); g.desenhar(c, falso([0, 1], { garagem: g }), this); });

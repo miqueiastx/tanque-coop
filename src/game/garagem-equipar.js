@@ -10,7 +10,7 @@
 import { formatar } from '../engine/matematica.js';
 import { caminhoCirculo, caminhoRetanguloArredondado, diamante } from '../engine/desenho.js';
 import { numeroPeca, NIVEL_MAXIMO } from '../engine/equipamentos.js';
-import { encaixesDe, escolhaDe, poderTotal } from './equipar.js';
+import { encaixesDe, escolhaDe } from './equipar.js';
 
 const W = 1920;
 
@@ -24,7 +24,8 @@ function textoAntesDepois(texto, a, b) {
 
 export const metodosEquipar = {
   // ------------------------------------------------------------ dados
-  dono(p) { return this.ehDrone(p) ? 'drone' : this.idPagina(p); },
+  dono(p) { return this.idPagina(p); },   // tanque ou drone (v0.12.0: cada drone tem seus encaixes)
+  tipoDono(p) { return this.ehDrone(p) ? 'drone' : 'tanque'; },
   listaEncaixes(p) { return encaixesDe(p.f, this.dono(p)); },
   encaixeFoco(p) { return this.listaEncaixes(p)[this.encFoco] || this.listaEncaixes(p)[0]; },
   escolha(p) { return escolhaDe(p.f, p.progresso, this.dono(p)); },
@@ -34,10 +35,10 @@ export const metodosEquipar = {
     l.forEach((e, i) => c[e.tipo === 'ativo' ? 0 : 1].push(i));
     return c;
   },
-  travado(p, enc) { return !!enc.preco && !(p.progresso && p.progresso.extraLiberado(this.dono(p) === 'drone' ? 'drone' : 'tanque')); },
+  travado(p, enc) { return !!enc.preco && !(p.progresso && p.progresso.extraLiberado(this.tipoDono(p))); },
   // Peças que cabem no encaixe, na ordem das fichas.
   pecasDe(p, enc) {
-    const para = this.dono(p) === 'drone' ? 'drone' : 'tanque', r = [];
+    const para = this.tipoDono(p), r = [];
     for (const id in p.f.equipamentos) { const q = p.f.equipamentos[id]; if (q.tipo === enc.tipo && q.para === para) r.push(id); }
     return r;
   },
@@ -52,17 +53,16 @@ export const metodosEquipar = {
     if (this.escolha(p)[enc.id] !== id) return 'equipar';
     return this.nivelPeca(p, id) < NIVEL_MAXIMO ? 'melhorar' : 'maximo';
   },
-  // Preço do tanque: quem já comprou as peças que vêm com ele paga menos (data/garagem.js).
+  // Preço do tanque (ou do drone): quem já comprou as peças que vêm com ele paga menos (data/garagem.js).
   precoTanque(p, id) {
-    const f = p.f.veiculos[id], eq = p.f.garagem.equipamentos, preco = f.garagem.preco;
+    const f = this.fichaPagina(p, id), eq = p.f.garagem.equipamentos, preco = f.garagem.preco || 0;
     if (!eq.descontoTanque || !p.progresso || !preco) return preco;
     let desc = 0;
     const ini = (f.equipamentos && f.equipamentos.inicial) || {};
     for (const k in ini) if (p.progresso.possuiPeca(ini[k])) desc += p.f.equipamentos[ini[k]].preco || 0;
     return desc ? Math.max(eq.minimoTanque, preco - desc) : preco;
   },
-  // Poder do conjunto com o tanque da página (no drone, o tanque em uso), e o "depois".
-  idPoder(p) { return this.ehDrone(p) ? (p.progresso ? p.progresso.tanqueSelecionado : p.f.partida.tanque) : this.idPagina(p); },
+  // Poder do conjunto da página (src/game/garagem.js, poderPagina) depois da troca.
   poderDepois(p, enc, id, acao) {
     const pr = p.progresso, dono = this.dono(p), esc = { ...this.escolha(p) }, niv = { ...(pr ? pr.equipamentos.niveis : {}) };
     if (acao === 'melhorar') niv[id] = (niv[id] || 0) + 1;
@@ -71,7 +71,7 @@ export const metodosEquipar = {
       if (onde) esc[onde] = esc[enc.id];
       esc[enc.id] = id;
     }
-    return poderTotal(p.f, pr, this.idPoder(p), { dono, escolha: esc, niveis: niv });
+    return this.poderPagina(p, { dono, escolha: esc, niveis: niv });
   },
 
   // ------------------------------------------------------------ controle
@@ -114,6 +114,7 @@ export const metodosEquipar = {
       if (!p.progresso.equipar(this.dono(p), enc.id, id)) { s.tocar(g.sons.negado); return; }
       s.tocar(g.sons.melhorar);
       this.avisar(formatar(t.garagemEquipado, { nome: q.nome }));
+      if (this.ehDrone(p)) this.conferirCura(p, this.dono(p));
       return;
     }
     if (acao === 'comprar') { this.pedirCompra(p, { tipo: 'peca', id, preco: q.preco, nome: q.nome, icone: q.icone }); return; }
@@ -136,9 +137,9 @@ export const metodosEquipar = {
   // Compra confirmada de peça (já vai para o encaixe) ou do 2º encaixe de módulo.
   comprarEquipamento(p) {
     const c = this.compra, pr = p.progresso, g = p.f.garagem, t = p.f.textos, antes = this.saldo(p), enc = this.encaixeFoco(p);
-    const ok = c.tipo === 'peca' ? pr.comprarPeca(c.id, c.preco) : pr.comprarExtra(this.dono(p) === 'drone' ? 'drone' : 'tanque', c.preco);
+    const ok = c.tipo === 'peca' ? pr.comprarPeca(c.id, c.preco) : pr.comprarExtra(this.tipoDono(p), c.preco);
     if (!ok) { p.sons.tocar(g.sons.negado); return; }
-    if (c.tipo === 'peca') pr.equipar(this.dono(p), enc.id, c.id);
+    if (c.tipo === 'peca') { pr.equipar(this.dono(p), enc.id, c.id); if (this.ehDrone(p)) this.conferirCura(p, this.dono(p)); }
     p.sons.tocar(g.sons.comprar);
     this.comecarGasto(antes, c.preco);
     this.avisar(formatar(c.tipo === 'peca' ? t.garagemPecaComprada : t.garagemEncaixeComprado, { nome: c.nome }));
@@ -148,7 +149,7 @@ export const metodosEquipar = {
   // Selos dos módulos equipados sobre a vitrine (página do veículo).
   desenharSelos(ctx, p, ui) {
     const c = this.caixaVeiculo, dono = this.dono(p);
-    if (!c || (dono !== 'drone' && !this.possui(p, dono))) return;
+    if (!c || !this.possui(p, dono)) return;
     const esc = this.escolha(p), l = [];
     for (const enc of this.listaEncaixes(p)) if (enc.tipo === 'modulo' && esc[enc.id]) l.push(esc[enc.id]);
     if (!l.length) return;
@@ -265,7 +266,7 @@ export const metodosEquipar = {
     if (!id) return;
     const ui = telas.ui, t = p.f.textos, b = t.botoes, L = p.f.garagem.layout, P = L.painelDireito, K = p.f.estilo.paleta.contorno, q = p.f.equipamentos[id];
     const acao = this.acaoPeca(p, enc, id), nivel = this.nivelPeca(p, id), cx = P.x + P.largura / 2, saldo = this.saldo(p);
-    const antes = p.poder(this.idPoder(p)), depois = acao === 'maximo' ? antes : this.poderDepois(p, enc, id, acao);
+    const antes = this.poderPagina(p), depois = acao === 'maximo' ? antes : this.poderDepois(p, enc, id, acao);
     const custo = acao === 'comprar' ? q.preco : acao === 'melhorar' ? this.custoPeca(p, id, nivel) : 0, falta = custo - saldo;
     const hp = 640 + (falta > 0 ? 40 : 0);
     ui.painel(ctx, P.x, P.y, P.largura, hp);

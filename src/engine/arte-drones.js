@@ -147,13 +147,13 @@ class ArteCoruja extends ArteDrone {
     ctx.scale(lado, 1);
     const bate = Math.sin(tempo * (a.batidaAsas || 7) * Math.PI * 2);
     // asa de trás (mais escura: por trás do corpo)
-    desenharPeca(ctx, this.pecaAsa, -t * 0.25, t * 0.35, 0.15 + bate * 0.45, null);
-    // chama do jatinho tremendo
-    const k = 0.8 + 0.25 * Math.sin(tempo * 37) + 0.1 * Math.sin(tempo * 23);
-    ctx.save(); ctx.translate(-t * 0.77, -t * 0.4); ctx.scale(1, k); desenharPeca(ctx, this.pecaChama, 0, 0, 0, null); ctx.restore();
+    desenharPeca(ctx, this.pecaAsa, -t * 0.4, t * 0.4, 0.2 + bate * 0.35, null);
     desenharPeca(ctx, this.pecaCorpo, 0, 0, 0, null);
-    // asa da frente
-    desenharPeca(ctx, this.pecaAsa, -t * 0.05, t * 0.25, -0.1 + bate * 0.55, null);
+    // asa da frente (bate para trás do rosto, sem cobrir os olhos)
+    desenharPeca(ctx, this.pecaAsa, -t * 0.35, t * 0.2, 0.2 + bate * 0.4, null);
+    // chama do jatinho tremendo (por cima da asa: tem de aparecer)
+    const k = 1.1 + 0.3 * Math.sin(tempo * 37) + 0.12 * Math.sin(tempo * 23);
+    ctx.save(); ctx.translate(-t * 0.77, -t * 0.4); ctx.scale(1.15, k); desenharPeca(ctx, this.pecaChama, 0, 0, 0, null); ctx.restore();
     // olhos âmbar: a pupila anda para onde a mira aponta
     const ox = Math.cos(angLocal) * lado * t * 0.05, oy = Math.sin(angLocal) * t * 0.05;
     for (const [ex, r] of [[0.2, 0.2], [0.66, 0.185]]) {
@@ -216,10 +216,10 @@ class ArteAbelha extends ArteDrone {
       g.restore();
       ovo(g); g.lineWidth = ESP; g.strokeStyle = contorno(); g.stroke();
       // rosto creme
-      const rosto = (gg) => { gg.beginPath(); gg.ellipse(t * 0.62, t * 0.02, t * 0.5, t * 0.55, 0, 0, Math.PI * 2); };
+      const rosto = (gg) => { gg.beginPath(); gg.ellipse(t * 0.6, t * 0.02, t * 0.56, t * 0.6, 0, 0, Math.PI * 2); };
       sombreado(g, rosto, a.corCreme, '#fdf6e6', a.corCremeEscuro, -t * 0.53, t * 0.57, ESP * 0.9, 0.25, 0.25);
       // friso amarelo em volta do rosto (capacete)
-      g.beginPath(); g.ellipse(t * 0.62, t * 0.02, t * 0.5, t * 0.55, 0, Math.PI * 0.55, Math.PI * 1.45);
+      g.beginPath(); g.ellipse(t * 0.6, t * 0.02, t * 0.56, t * 0.6, 0, Math.PI * 0.55, Math.PI * 1.45);
       g.lineWidth = t * 0.07; g.strokeStyle = a.corEscuro; g.stroke();
       // sorriso
       g.beginPath(); g.arc(t * 0.7, -t * 0.12, t * 0.2, Math.PI * 0.15, Math.PI * 0.85);

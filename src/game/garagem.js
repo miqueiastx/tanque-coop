@@ -1,12 +1,14 @@
 // ============================================================================
 // GARAGEM — compra de tanques e melhorias (tanque e drone), pelo controle.
-// Páginas (◀ ▶): um tanque por página (ordem em data/garagem.js) e, no fim, o drone.
+// Páginas (◀ ▶ ou LB RB): um tanque por página e, depois, um drone por página (ordem em
+// data/garagem.js: tanques, drones). v0.12.0: drones Coruja e Abelha à venda.
 //   Tanque bloqueado: "Comprar" (com confirmação). Sem diamantes, o botão fica
 //   apagado e diz quanto falta.
 //   Tanque do jogador: "Usar" (vai para as partidas), "Equipar" (encaixes e peças,
 //   src/game/garagem-equipar.js) e "Melhorar" (lista das melhorias com nível e preço;
 //   o efeito da escolhida aparece embaixo). B volta.
-//   Drone: "Equipar" e "Melhorar" (valem para todos os tanques).
+//   Drone: igual ao tanque (Comprar, ou Usar / Equipar / Melhorar); vale para todos os tanques.
+//   Barras do drone: ataque, cura, energia. Drone sem nenhuma cura: a Aurora avisa.
 //   v0.11.0: o preço do tanque desconta as peças que vêm com ele e já foram compradas.
 // Números, textos e sons: data/garagem.js, fichas (bloco "garagem"), data/textos.js.
 // v0.9.0: o veículo em destaque é a ILUSTRAÇÃO da vitrine (assets/garagem/vitrine-*.webp),
@@ -22,13 +24,17 @@ import { caminhoCirculo, caminhoRetanguloArredondado, forma, diamante } from '..
 import { imagemVitrine, veiculoParado } from './figuras.js';
 import { desenharIcone } from './icones.js';
 import { metodosEquipar } from './garagem-equipar.js';
-import { montar, escolhaDe, idDrone } from './equipar.js';
+import { montar, escolhaDe, idDrone, poderTotal } from './equipar.js';
 
 const W = 1920, H = 1080;
 const ENCAIXES = ['lb', 'rb', 'especial'];
 const ATRIBUTOS = ['vida', 'ataque', 'velocidade'];
 const ICONE_ATRIBUTO = { vida: 'vida', ataque: 'dano', velocidade: 'velocidade' };
-const CORES_ATRIBUTO = { vida: '#6fd24a', ataque: '#f2865f', velocidade: '#41b8f0' };
+const CORES_ATRIBUTO = { vida: '#6fd24a', ataque: '#f2865f', velocidade: '#41b8f0', cura: '#6fd24a', energia: '#ffd23f' };
+const ATRIBUTOS_DRONE = ['ataque', 'cura', 'energia'];
+const ICONE_ATRIBUTO_DRONE = { ataque: 'dano', cura: 'cruz', energia: 'energia' };
+// Tem alguma cura (Conserto, Enxame...) na ficha montada do drone?
+function temCura(fm) { return Object.values(fm.habilidades || {}).some((h) => h.efeito && h.efeito.curaPorSegundo > 0); }
 export class Garagem {
   constructor() {
     this.pagina = 0;
@@ -52,14 +58,32 @@ export class Garagem {
     this.aviso = ''; this.avisoTempo = 0;
     this.vitrines = new Map();
     this.droneVitrine = null;
+    this.alerta = null;       // balão da Aurora (drone sem cura): { frase, t }
   }
 
   // ------------------------------------------------------------ dados
-  paginas(p) { return [...p.f.garagem.tanques, 'drone']; }
+  paginas(p) { return [...p.f.garagem.tanques, ...p.f.garagem.drones]; }
   idPagina(p) { return this.paginas(p)[this.pagina]; }
-  ehDrone(p) { return this.idPagina(p) === 'drone'; }
-  fichaDrone(p) { return p.f.suportes[idDrone(p.f, p.progresso)]; }
-  possui(p, id) { const f = p.f.veiculos[id]; return !p.progresso || p.progresso.possui(id, f.garagem.preco); }
+  ehDroneId(p, id) { return !!p.f.suportes[id]; }
+  ehDrone(p) { return this.ehDroneId(p, this.idPagina(p)); }
+  // Drone da página (ou, numa página de tanque, o drone em uso).
+  fichaDrone(p) { return p.f.suportes[this.ehDrone(p) ? this.idPagina(p) : idDrone(p.f, p.progresso)]; }
+  fichaPagina(p, id) { return p.f.veiculos[id] || p.f.suportes[id]; }
+  possui(p, id) {
+    const f = this.fichaPagina(p, id);
+    if (!p.progresso) return this.ehDroneId(p, id) ? id === p.f.partida.drone : true;
+    return this.ehDroneId(p, id) ? p.progresso.possuiDrone(id, f.garagem.preco || 0) : p.progresso.possui(id, f.garagem.preco);
+  }
+  emUso(p, id) {
+    if (this.ehDroneId(p, id)) return idDrone(p.f, p.progresso) === id;
+    return p.progresso ? p.progresso.tanqueSelecionado === id : id === p.f.partida.tanque;
+  }
+  // Poder da página: tanque da página + drone em uso; drone da página + tanque em uso.
+  poderPagina(p, trocar) {
+    const pr = p.progresso, id = this.idPagina(p);
+    if (!this.ehDrone(p)) return poderTotal(p.f, pr, id, trocar);
+    return poderTotal(p.f, pr, pr ? pr.tanqueSelecionado : p.f.partida.tanque, trocar, id);
+  }
   saldo(p) { return p.progresso ? p.progresso.diamantes : 0; }
   niveis(p, id) { return p.progresso ? p.progresso.niveis(id) : {}; }
   custo(p, m, nivel) { const c = m.custos || p.f.garagem.custosPadrao; return c[nivel]; }
@@ -67,14 +91,12 @@ export class Garagem {
   // Botões da página de um tanque.
   botoes(p) {
     const id = this.idPagina(p);
-    if (id === 'drone') return ['equipar', 'melhorar'];
     return this.possui(p, id) ? ['selecionar', 'equipar', 'melhorar'] : ['comprar'];
   }
 
   // Linhas da lista de melhorias.
   linhas(p) {
-    const f = this.ehDrone(p) ? this.fichaDrone(p) : p.f.veiculos[this.idPagina(p)];
-    return Object.keys(f.garagem.melhorias);
+    return Object.keys(this.fichaPagina(p, this.idPagina(p)).garagem.melhorias);
   }
 
   // Abre a garagem (do menu principal ou da tela de resultado) na página do tanque em uso.
@@ -83,16 +105,30 @@ export class Garagem {
     this.pagina = Math.max(0, ids.indexOf(sel));
     this.modo = 'pagina'; this.foco = 0; this.focoLista = 0; this.encFoco = 0; this.pecaFoco = 0;
     this.tTroca = Infinity; this.poeira.length = 0; this.festa = null; this.faiscas.length = 0; this.gasto = null; this.avisoTempo = 0;
-    this.saldoMostrado = this.saldo(p); this.saldoT = 1;
+    this.saldoMostrado = this.saldo(p); this.saldoT = 1; this.alerta = null;
+    this.curaAntes = {};
+    for (const id of p.f.garagem.drones) this.curaAntes[id] = this.droneComCura(p, id);
   }
 
   avisar(s) { this.aviso = s; this.avisoTempo = 2.2; }
+
+  // O drone "id" tem alguma cura? (Conserto ou outra peça que cura, como o Enxame)
+  droneComCura(p, id) { return temCura(montar(p.f, p.progresso, id).ficha); }
+  // Depois de cada troca: a Aurora avisa uma vez (data/textos.js, garagemSemCura) quando
+  //   - uma peça equipada tira a última cura do drone, ou
+  //   - o jogador passa a usar um drone que está sem cura.
+  conferirCura(p, id, usando) {
+    const tem = this.droneComCura(p, id), antes = this.curaAntes[id] !== false;
+    if (!tem && (usando || antes) && p.f.ui.aurora.guia) { this.alerta = { frase: p.f.textos.garagemSemCura, t: 0 }; p.guia.atual = null; }
+    this.curaAntes[id] = tem;
+  }
 
   // ------------------------------------------------------------ controle
   atualizar(p, dt) {
     const ent = p.entrada, s = p.sons, g = p.f.garagem, t = p.f.textos;
     const ap = (a) => ent.alguemApertou(a);
     this.animar(p, dt);
+    if (this.alerta) { this.alerta.t += dt; if (this.alerta.t > 3.6) this.alerta = null; }
     if (this.modo === 'confirmar') {
       if (ap('menuEsquerda') || ap('menuDireita') || ap('menuCima') || ap('menuBaixo')) { this.confirmarSim = !this.confirmarSim; s.interface('menuNavegar'); }
       if (ap('sair')) { this.modo = this.modoAntes; s.interface('menuVoltar'); return; }
@@ -106,8 +142,8 @@ export class Garagem {
     }
     if (this.modo === 'encaixes') { this.atualizarEncaixes(p, ap); return; }
     if (this.modo === 'pecas') { this.atualizarPecas(p, ap); return; }
-    // ◀ ▶: troca de página (o veículo sai andando e o próximo entra)
-    const dir = ap('menuEsquerda') ? -1 : (ap('menuDireita') ? 1 : 0);
+    // ◀ ▶ (ou LB RB): troca de página (o veículo sai andando e o próximo entra)
+    const dir = ap('menuEsquerda') || ap('habilidadeLb') ? -1 : (ap('menuDireita') || ap('habilidadeRb') ? 1 : 0);
     if (dir) {
       const n = this.paginas(p).length;
       const trocando = this.trocando(p);
@@ -119,7 +155,7 @@ export class Garagem {
       this.foco = 0; this.focoLista = 0;
       // na lista de melhorias, continua nela se o tanque novo for do jogador
       const id = this.idPagina(p);
-      if (this.modo === 'melhorias' && id !== 'drone' && !this.possui(p, id)) this.modo = 'pagina';
+      if (this.modo === 'melhorias' && !this.possui(p, id)) this.modo = 'pagina';
       p.sons.tocar(g.sons.trocar);
       return;
     }
@@ -146,36 +182,37 @@ export class Garagem {
     const b = bts[this.foco], id = this.idPagina(p);
     p.hud.telas.ui.apertar('gar-' + b);
     if (b === 'selecionar') {
-      if (p.progresso && p.progresso.tanqueSelecionado !== id) {
-        p.progresso.selecionar(id);
+      const drone = this.ehDrone(p);
+      if (p.progresso && !this.emUso(p, id)) {
+        if (drone) p.progresso.selecionarDrone(id); else p.progresso.selecionar(id);
         s.interface('menuConfirmar');
-        this.avisar(formatar(t.garagemSelecionadoAviso, { nome: p.f.veiculos[id].garagem.nome }));
+        this.avisar(formatar(drone ? t.garagemDroneEmUso : t.garagemSelecionadoAviso, { nome: this.fichaPagina(p, id).garagem.nome }));
+        if (drone) this.conferirCura(p, id, true);
       } else s.interface('menuNavegar');
     } else if (b === 'melhorar') {
       this.modo = 'melhorias'; this.focoLista = 0; s.interface('menuConfirmar');
     } else if (b === 'equipar') {
       this.modo = 'encaixes'; this.encFoco = 0; s.interface('menuConfirmar');
     } else if (b === 'comprar') {
-      this.pedirCompra(p, { tipo: 'tanque', preco: this.precoTanque(p, id), nome: p.f.veiculos[id].garagem.nome });
+      this.pedirCompra(p, { tipo: 'tanque', preco: this.precoTanque(p, id), nome: this.fichaPagina(p, id).garagem.nome, drone: this.ehDrone(p) });
     }
   }
 
   sair(p) { p.irParaMenu(true); p.sons.interface('menuVoltar'); }
 
   comprar(p) {
-    const id = this.idPagina(p), f = p.f.veiculos[id], g = p.f.garagem, preco = this.precoTanque(p, id);
+    const id = this.idPagina(p), f = this.fichaPagina(p, id), g = p.f.garagem, preco = this.precoTanque(p, id), drone = this.ehDrone(p);
     const antes = this.saldo(p);
-    if (!p.progresso || !p.progresso.comprarTanque(id, preco)) { p.sons.tocar(g.sons.negado); return; }
+    if (!p.progresso || !(drone ? p.progresso.comprarDrone(id, preco) : p.progresso.comprarTanque(id, preco))) { p.sons.tocar(g.sons.negado); return; }
     p.sons.tocar(g.sons.comprar);
     this.comecarGasto(antes, preco);
     this.comecarFesta('compra');
     this.foco = 0;   // "Selecionar"
-    this.avisar(formatar(p.f.textos.garagemComprado, { nome: f.garagem.nome }));
+    this.avisar(formatar(drone ? p.f.textos.garagemDroneComprado : p.f.textos.garagemComprado, { nome: f.garagem.nome }));
   }
 
   melhorar(p, mid) {
-    const drone = this.ehDrone(p), id = drone ? null : this.idPagina(p), g = p.f.garagem, t = p.f.textos;
-    const ficha = drone ? this.fichaDrone(p) : p.f.veiculos[id];
+    const id = this.idPagina(p), g = p.f.garagem, t = p.f.textos, ficha = this.fichaPagina(p, id);
     const m = ficha.garagem.melhorias[mid], niv = this.niveis(p, id), atual = niv[mid] || 0;
     if (atual >= m.niveis.length) { p.sons.tocar(g.sons.negado); this.avisar(t.garagemNivelMaximo); return; }
     const custo = this.custo(p, m, atual), antes = this.saldo(p);
@@ -271,7 +308,7 @@ export class Garagem {
     if (naPrateleira) telas.veu(ctx, 0.35);
     else {
       if (im && !im.erro) this.desenharIlustracao(ctx, p, ui, id, im, pos);
-      else if (id === 'drone') this.desenharDrone(ctx, p, pos);
+      else if (this.ehDroneId(p, id)) this.desenharDrone(ctx, p, pos, id);
       else this.desenharVeiculo(ctx, p, p.f.veiculos[id], pos);
       this.desenharPoeira(ctx);
       this.desenharFaiscas(ctx, p);
@@ -280,7 +317,7 @@ export class Garagem {
 
     // topo: título, páginas e diamantes
     const equipando = this.modo === 'encaixes' || this.modo === 'pecas' || (this.modo === 'confirmar' && this.modoAntes !== 'pagina' && this.modoAntes !== 'melhorias');
-    const drone = this.ehDrone(p), id2 = this.idPagina(p), f = drone ? this.fichaDrone(p) : p.f.veiculos[id2];
+    const drone = this.ehDrone(p), id2 = this.idPagina(p), f = this.fichaPagina(p, id2);
     // título: GARAGEM, EQUIPAR, ou o encaixe aberto ("LB do Jabuti")
     const titulo = !equipando ? t.garagem : naPrateleira ? this.tituloEncaixe(p) : t.botoes.equipar;
     ui.faixa(ctx, titulo, mg.x + (ui.largura(titulo, L.titulo) + L.titulo * 2.65) / 2, mg.y + 46, L.titulo, equipando ? 'verde' : 'laranja', equipando ? 'engrenagem' : 'garagem');
@@ -297,7 +334,7 @@ export class Garagem {
     else if (equipando) this.desenharEncaixes(ctx, p, telas);
     else {
       this.painelFicha(ctx, p, telas, f, drone);
-      if (this.modo === 'melhorias' || (this.modo === 'confirmar' && this.modoAntes === 'melhorias')) this.listaMelhorias(ctx, p, telas, f, drone ? null : id2);
+      if (this.modo === 'melhorias' || (this.modo === 'confirmar' && this.modoAntes === 'melhorias')) this.listaMelhorias(ctx, p, telas, f, id2);
       else this.painelAcoes(ctx, p, telas, f, id2);
     }
     // "-500" saindo do contador de diamantes
@@ -308,6 +345,13 @@ export class Garagem {
     }
     if (this.modo === 'confirmar') this.confirmar(ctx, p, telas);
     if (this.avisoTempo > 0) telas.aviso(ctx, this.aviso, equipando ? L.equipar.aviso : L.aviso, Math.min(1, this.avisoTempo * 3));
+    // Aurora: drone sem cura (curto: some sozinho)
+    const al = this.alerta;
+    if (al && al.t > 0.35) {
+      const c = p.f.ui.aurora, q = c.posicoes[equipando ? 'equipar' : 'garagem'];
+      if (!this.cfgAlerta || this.cfgAlerta.q !== q) this.cfgAlerta = { ...c, ...q, q };
+      ui.balao(ctx, p.guia.retrato(), al.frase, q.x, q.y, this.cfgAlerta, q.lado, Math.min(1, (al.t - 0.35) / 0.22, (3.6 - al.t) / 0.2));
+    }
     let dicas;
     if (this.modo === 'confirmar') dicas = [['A', d.confirmar], ['B', d.cancelar]];
     else if (this.modo === 'encaixes') dicas = [['DIR', d.escolher], ['A', d.abrir], ['B', d.voltar]];
@@ -325,9 +369,10 @@ export class Garagem {
   // Ilustração da vitrine: peça pronta já com a luz do hangar (quente em cima, fria embaixo);
   // bloqueado = escurecida, com cadeado. Parada, sobe/desce e "respira" de leve.
   desenharIlustracao(ctx, p, ui, id, im, pos) {
-    const g = p.f.garagem, v = g.vitrine, pl = g.plataforma, info = v.imagens[id], drone = id === 'drone';
+    const g = p.f.garagem, v = g.vitrine, pl = g.plataforma, drone = this.ehDroneId(p, id);
+    const info = v.imagens[drone ? (p.f.suportes[id].garagem.vitrine || id) : id];
     const esc = Math.min(v.escala, v.larguraMaxima / info.largura), w = Math.round(info.largura * esc), h = Math.round(info.altura * esc);
-    const andando = pos.vel !== 0, preso = !drone && !this.possui(p, id), cx = pl.x * W + pos.desloc;
+    const andando = pos.vel !== 0, preso = !this.possui(p, id), cx = pl.x * W + pos.desloc;
     const onda = Math.sin(p.tempo * (drone ? g.vida.droneFlutuar.velocidade : v.flutuar.velocidade) * Math.PI * 2);
     const sobe = andando ? 0 : onda * (drone ? g.vida.droneFlutuar.px : v.flutuar.px), base = pl.y * H - (drone ? g.droneGrande.altura - h / 2 : 2);
     this.sombraPlataforma(ctx, p, w * (drone ? 0.7 : 1.02), pos.desloc, drone ? 0.5 + onda * 0.25 : 0);
@@ -516,8 +561,8 @@ export class Garagem {
     if (this.festa) this.desenharFesta(ctx, p);
   }
 
-  desenharDrone(ctx, p, pos) {
-    const g = p.f.garagem, pl = g.plataforma, fd = this.fichaDrone(p);
+  desenharDrone(ctx, p, pos, id) {
+    const g = p.f.garagem, pl = g.plataforma, fd = p.f.suportes[id];
     if (!this.droneVitrine || this.droneVitrine.ficha !== fd) {
       this.droneVitrine = new Suporte(fd, p.f.armas[fd.arma]);
     }
@@ -579,8 +624,8 @@ export class Garagem {
 
   tituloEncaixe(p) {
     const enc = this.encaixeFoco(p), t = p.f.textos, dono = this.dono(p);
-    const nome = dono === 'drone' ? this.fichaDrone(p).garagem.nome : p.f.veiculos[dono].garagem.nome;
-    return formatar(t.garagemTituloEncaixe, { encaixe: enc.botao || t.garagemModulo + ' ' + enc.id.slice(1), nome });
+    const gb = this.fichaPagina(p, dono).garagem;
+    return formatar(t.garagemTituloEncaixe, { encaixe: enc.botao || t.garagemModulo + ' ' + enc.id.slice(1), nome: gb.nome, do: gb.feminino ? t.garagemDa : t.garagemDo });
   }
 
   // Painel da esquerda: nome, Poder, barras grossas (vida, ataque, velocidade) e habilidades.
@@ -588,10 +633,11 @@ export class Garagem {
   // v0.11.0: as habilidades vêm da ficha MONTADA (peças dos encaixes).
   painelFicha(ctx, p, telas, f, drone) {
     const ui = telas.ui, t = p.f.textos, g = p.f.garagem, L = g.layout, P = L.painelEsquerdo, gb = f.garagem, K = p.f.estilo.paleta.contorno;
-    const dono = drone ? 'drone' : f.id, fm = montar(p.f, p.progresso, dono).ficha;
+    const dono = f.id, fm = montar(p.f, p.progresso, dono).ficha;
     const habs = drone ? Object.keys(fm.habilidades) : ENCAIXES.filter((e) => fm.habilidades && fm.habilidades[e]);
-    const niv = this.niveis(p, drone ? null : f.id), poder = p.poder(drone ? undefined : f.id), esc = JSON.stringify(escolhaDe(p.f, p.progresso, dono));
-    const yb = 24 + L.nome * 1.1 + L.poder * 2, nb = drone ? 0 : ATRIBUTOS.length, yh = yb + nb * L.linhaBarra + 10, h = yh + habs.length * L.linhaHabilidade + 34;
+    const niv = this.niveis(p, f.id), poder = this.poderPagina(p), esc = JSON.stringify(escolhaDe(p.f, p.progresso, dono));
+    const atrs = drone ? ATRIBUTOS_DRONE : ATRIBUTOS, icones = drone ? ICONE_ATRIBUTO_DRONE : ICONE_ATRIBUTO;
+    const yb = 24 + L.nome * 1.1 + L.poder * 2, nb = gb.atributos ? atrs.length : 0, yh = yb + nb * L.linhaBarra + 10, h = yh + habs.length * L.linhaHabilidade + 34;
     ui.painel(ctx, P.x, P.y, P.largura, h);
     ui.colar(ctx, ui.peca('ficha|' + f.id + '|' + poder + '|' + JSON.stringify(niv) + '|' + esc, P.largura, h, 0, (c) => {
       const w = P.largura, pad = 28;
@@ -602,9 +648,9 @@ export class Garagem {
       c.fillStyle = p.f.ui.cores.laranja.face; c.fill(); c.lineWidth = 5; c.strokeStyle = K; c.stroke();
       ui.iconeContornado(c, 'raio', pad + L.poder, yp, L.poder * 0.46, '#fff', 3);
       ui.escrita(c, s, pad + L.poder * 1.75, yp + 2, L.poder, '#fff', K, 'left');
-      if (!drone) ATRIBUTOS.forEach((k, i) => {
+      if (nb) atrs.forEach((k, i) => {
         const y = yb + (i + 0.5) * L.linhaBarra, v = atributoComMelhorias(f, k, niv), base = gb.atributos[k];
-        ui.iconeContornado(c, ICONE_ATRIBUTO[k], pad + 24, y, 21, CORES_ATRIBUTO[k], 4);
+        ui.iconeContornado(c, icones[k], pad + 24, y, 21, CORES_ATRIBUTO[k], 4);
         ui.barra(c, pad + 64, y - L.alturaBarra / 2, w - pad * 2 - 64, L.alturaBarra, v / g.escalaAtributos, CORES_ATRIBUTO[k], v > base + 0.01 ? base / g.escalaAtributos : undefined);
       });
       habs.forEach((nome, i) => {
@@ -620,8 +666,8 @@ export class Garagem {
   // Direita (página do tanque ou do drone): "Usar", "Equipar" e "Melhorar", ou preço e "Comprar".
   painelAcoes(ctx, p, telas, f, id) {
     const ui = telas.ui, t = p.f.textos, L = p.f.garagem.layout, P = L.painelDireito, b = t.botoes, cx = P.x + P.largura / 2, wb = P.largura;
-    if (id === 'drone' || this.possui(p, id)) {
-      const sel = p.progresso ? p.progresso.tanqueSelecionado === id : id === p.f.partida.tanque, bts = this.botoes(p);
+    if (this.possui(p, id)) {
+      const sel = this.emUso(p, id), bts = this.botoes(p);
       for (let i = 0; i < bts.length; i++) {
         const k = bts[i], usar = k === 'selecionar';
         ui.botao(ctx, 'gar-' + k, cx, P.y + L.alturaBotao / 2 + i * L.linhaBotao, wb, L.alturaBotao, {
@@ -689,7 +735,7 @@ export class Garagem {
     const ui = telas.ui, t = p.f.textos, b = t.botoes, c = this.compra, x = W / 2 - 470;
     telas.veu(ctx, 0.75);
     ui.painel(ctx, x, 330, 940, 420);
-    const frase = formatar(c.tipo === 'tanque' ? t.garagemConfirmarCompra : t.garagemConfirmarPeca, { nome: c.nome });
+    const frase = formatar(c.tipo === 'tanque' ? (c.drone ? t.garagemConfirmarDrone : t.garagemConfirmarCompra) : t.garagemConfirmarPeca, { nome: c.nome });
     ui.faixa(ctx, frase, W / 2, 332, Math.min(56, Math.floor(56 * 820 / ui.largura(frase, 56))), 'azul');
     this.preco(ctx, ui, c.preco, W / 2, 478, 84);
     ui.botao(ctx, 'gar-nao', W / 2 - 222, 634, 410, 128, { texto: b.cancelar, icone: 'voltar', cor: 'cinza', foco: !this.confirmarSim, tam: 44 });

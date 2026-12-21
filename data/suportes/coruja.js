@@ -47,13 +47,14 @@ export default {
     preco: 2000,
     descricao: 'Atiradora de longe: tiro forte que acha o alvo sozinho. Menos energia e menos cura.',
     // Barras da página (0 a 10): o Beija-flor é 5/5/5.
+    feminino: true,        // "B da Coruja" (títulos da garagem)
     atributos: { ataque: 8, cura: 3, energia: 4 },
     melhorias: {
-      energia: { nome: 'Bateria', icone: 'energia', texto: '+{n}% de energia',
+      energia: { nome: 'Bateria', icone: 'energia', atributo: 'energia', texto: '+{n}% de energia',
         campos: ['energia.maxima'], niveis: [1.1, 1.2, 1.3, 1.4, 1.5] },
       regeneracao: { nome: 'Gerador', icone: 'raio', texto: '+{n}% de energia/segundo',
         campos: ['energia.regeneracao'], niveis: [1.1, 1.2, 1.32, 1.45, 1.6] },
-      dano: { nome: 'Mira', icone: 'dano', texto: '+{n}% de dano do drone',
+      dano: { nome: 'Mira', icone: 'dano', atributo: 'ataque', texto: '+{n}% de dano do drone',
         campos: ['multiplicadorDano'], niveis: [1.08, 1.16, 1.25, 1.35, 1.45] }
     }
   },
