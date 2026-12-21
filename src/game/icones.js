@@ -223,31 +223,39 @@ export function desenharIcone(ctx, nome, x, y, s, cor) {
       ctx.beginPath(); ctx.arc(x + s * 0.62, y + s * 0.55, s * 0.32, 0, Math.PI * 2); ctx.fill();
       break;
     case 'soco':
-      // punho fechado (dedos à direita) com riscos de velocidade atrás
-      ctx.moveTo(x - s * 0.2, y - s * 0.6); ctx.lineTo(x + s * 0.75, y - s * 0.6);
-      ctx.quadraticCurveTo(x + s, y - s * 0.6, x + s, y - s * 0.3); ctx.lineTo(x + s, y + s * 0.4);
-      ctx.quadraticCurveTo(x + s, y + s * 0.65, x + s * 0.75, y + s * 0.65); ctx.lineTo(x - s * 0.2, y + s * 0.65);
+      // punho fechado de lado (nós dos dedos à direita, polegar por cima) e riscos de velocidade
+      ctx.moveTo(x - s * 0.25, y - s * 0.5);
+      ctx.lineTo(x + s * 0.55, y - s * 0.5);
+      for (let k = 0; k < 4; k++) {      // quatro nós dos dedos (bolinhas na frente)
+        const yy = y - s * 0.5 + (k + 0.5) * s * 0.29;
+        ctx.arc(x + s * 0.62, yy, s * 0.15, -Math.PI / 2, Math.PI / 2);
+      }
+      ctx.lineTo(x - s * 0.25, y + s * 0.66);
+      ctx.quadraticCurveTo(x - s * 0.5, y + s * 0.08, x - s * 0.25, y - s * 0.5);
       ctx.closePath(); ctx.fill();
-      ctx.fillRect(x - s * 0.55, y - s * 0.35, s * 0.4, s * 0.75);   // punho do braço
       ctx.lineWidth = s * 0.2;
       ctx.beginPath();
-      ctx.moveTo(x - s * 0.7, y - s * 0.3); ctx.lineTo(x - s * 1.05, y - s * 0.3);
-      ctx.moveTo(x - s * 0.7, y + s * 0.3); ctx.lineTo(x - s * 1.05, y + s * 0.3);
+      ctx.moveTo(x - s * 0.55, y - s * 0.25); ctx.lineTo(x - s * 1.05, y - s * 0.25);
+      ctx.moveTo(x - s * 0.6, y + s * 0.15); ctx.lineTo(x - s * 1.0, y + s * 0.15);
+      ctx.moveTo(x - s * 0.55, y + s * 0.52); ctx.lineTo(x - s * 0.9, y + s * 0.52);
       ctx.stroke();
       break;
     case 'jato':
-      // mochila a jato: caixa com dois bocais e duas chamas para baixo
-      ctx.fillRect(x - s * 0.75, y - s, s * 1.5, s * 0.9);
-      ctx.fillRect(x - s * 0.62, y - s * 0.1, s * 0.42, s * 0.25); ctx.fillRect(x + s * 0.2, y - s * 0.1, s * 0.42, s * 0.25);
-      for (const cx of [-0.41, 0.41]) {
-        ctx.beginPath(); ctx.moveTo(x + (cx - 0.22) * s, y + s * 0.2);
-        ctx.quadraticCurveTo(x + cx * s, y + s * 1.3, x + (cx + 0.22) * s, y + s * 0.2); ctx.closePath(); ctx.fill();
-      }
+      // salto a jato: seta grossa para cima e uma chama embaixo
+      ctx.moveTo(x, y - s);
+      ctx.lineTo(x + s * 0.72, y - s * 0.2); ctx.lineTo(x + s * 0.3, y - s * 0.2); ctx.lineTo(x + s * 0.3, y + s * 0.25);
+      ctx.lineTo(x - s * 0.3, y + s * 0.25); ctx.lineTo(x - s * 0.3, y - s * 0.2); ctx.lineTo(x - s * 0.72, y - s * 0.2);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x - s * 0.34, y + s * 0.38);
+      ctx.quadraticCurveTo(x - s * 0.3, y + s * 0.8, x - s * 0.12, y + s * 0.75);
+      ctx.quadraticCurveTo(x, y + s * 1.15, x + s * 0.12, y + s * 0.75);
+      ctx.quadraticCurveTo(x + s * 0.3, y + s * 0.8, x + s * 0.34, y + s * 0.38);
+      ctx.closePath(); ctx.fill();
       break;
     case 'chuva':
       // três mísseis caindo na diagonal, com riscos de rastro
-      for (const [dx, dy] of [[-0.55, -0.35], [0.05, -0.75], [0.55, 0.05]]) {
-        ctx.save(); ctx.translate(x + dx * s, y + dy * s + s * 0.3); ctx.rotate(Math.PI * 0.62);
+      for (const [dx, dy] of [[-0.6, -0.45], [0.05, -0.15], [0.62, -0.5]]) {
+        ctx.save(); ctx.translate(x + dx * s, y + dy * s + s * 0.3); ctx.rotate(Math.PI * 0.5); ctx.scale(1.45, 1.45);
         ctx.beginPath(); ctx.moveTo(s * 0.45, 0); ctx.lineTo(s * 0.2, -s * 0.16); ctx.lineTo(-s * 0.35, -s * 0.16);
         ctx.lineTo(-s * 0.5, -s * 0.3); ctx.lineTo(-s * 0.45, 0); ctx.lineTo(-s * 0.5, s * 0.3); ctx.lineTo(-s * 0.35, s * 0.16);
         ctx.lineTo(s * 0.2, s * 0.16); ctx.closePath(); ctx.fill();
