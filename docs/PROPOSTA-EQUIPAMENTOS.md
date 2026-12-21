@@ -13,7 +13,7 @@ Números finais, depois dos bots. As fichas mandam: `data/veiculos/tita.js`, `da
 |---|---|---|
 | Preço | 4000 💎 | já vem |
 | Vida | 950 | 300 |
-| Motor (velocidade / força) | 14 / 120: o mais lento, mas sobe rampas de 50° (21 m no teste) onde os tanques param | 22 / 35 |
+| Motor (velocidade / força) | 14 / 120 (v0.13.1: 11,2 / 150, roda 25% maior, mesma velocidade): o mais lento, mas sobe rampas de 50° (20–21 m no teste) onde os tanques param | 22 / 35 |
 | Arma (RT) | míssil do ombro: 56 de dano, raio 2,3 m, a cada 0,8 s; **6 de cada 10 perseguem o alvo** (cone 28°, até 42 m), os outros erram de propósito | bala de canhão |
 | Y — Chuva de Mísseis | carga 560; 14 mísseis (55 de dano cada) caem de 4 a 26 m à frente, 8 deles atrás de alvos; **metade do dano no chefe** e a carga enche devagar na luta do chefe (peso 0,06) | — |
 | LB / RB | Soco-Foguete / Pulo a Jato | Foguetes / Nitro |
@@ -46,6 +46,19 @@ por acerto, contra 17,6 no Tatu) e causava menos dano (27/s × 33/s). Ficou com 
 alvo (raio 0,6) e míssil 56 a cada 0,8 s. No máximo ele é **mais lento que o Tatu** contra o chefe — de
 propósito: é o veículo de aguentar pancada, não de derreter chefes. A Chuva, na primeira versão, caía de
 3 a 19 m à frente e contra o Mamute (que fica a ~25 m) acertava só a neve; agora vai até 26 m.
+
+### v0.13.1 — Titã 25% maior
+
+O Titã ficou do tamanho de um tanque grande; agora é 25% maior (desenho e corpo físico, ~4,8 m de
+altura). Massa, velocidade e subida de rampa continuam iguais (densidades ÷1,5625, motor 11,2 / 150).
+Alvo maior, mas os bots ficaram na mesma faixa — **nenhum número de combate mudou**:
+
+| Caso (fase 3, dupla) | v0.13.0 | v0.13.1 | Limite |
+|---|---|---|---|
+| Tudo no máximo — Beija-flor / Coruja / Abelha (s) | 53 / 42,5 / 69,5 | 51,5 / 45 / 68,5 | ≥ 37,8 |
+| Sem melhorias nem peças: vitórias | 3/12 | 0/9 (perde nas ondas 5 a 7) | costuma perder |
+| Médio + Pólvora 2 + Casca 2 (Poder 142): vitórias / tempo | 6/6, 70 s | 5/6, 73 s | parecido com os tanques |
+| Verificação: 3 fases × solo e dupla × 3 drones | 18/18 (antes do torque 120 e da Chuva nova) | **18/18, nenhum erro** | |
 
 Desvios: o Poder do "médio" ficou em 142, um pouco acima da faixa 135–140, porque a vida alta pesa na conta;
 os bots quase não usam o Pulo a Jato em combate (só para fugir de perigo), então o equilíbrio dele foi visto

@@ -627,7 +627,13 @@ desconhecido aparecem na tela de erro com o arquivo e o campo.
 "Veículo" é tudo que o Jogador 1 dirige: os tanques e o **Robô Titã** (`data/veiculos/tita.js`). Para
 o motor eles são iguais — uma ficha de `data/veiculos/` com casco, rodas, motor, canhão, `habilidades`
 (o especial do Y), `equipamentos.inicial` (as peças do LB e do RB que vêm na compra) e o bloco
-`garagem` (seção anterior). O que muda é só o **desenho**, escolhido no bloco `visual`:
+`garagem` (seção anterior). O que muda é só o **desenho**, escolhido no bloco `visual`.
+
+Na partida, a barra de vida do Jogador 1 mostra o nome do veículo (v0.13.1): `garagem.nome` em
+maiúsculas ("TATU", "TITÃ"). Para outro texto, ponha `nomeHud: 'NOME'` na ficha; nome comprido diminui a
+letra até caber. A bolha do Escudo do drone envolve o desenho de cada veículo (a caixa que a arte
+informa); o tamanho dela está na ficha do Escudo (`data/equipamentos/drone-ativos.js`: `visual.escala`,
+`folga` e `aparecer`).
 
 | `visual.desenho` | desenho | física |
 |---|---|---|
@@ -643,6 +649,7 @@ O bloco `visual.robo` (só para `desenho: 'tita'`) tem as medidas e cores do rob
 
 | campo | o que faz |
 |---|---|
+| `escala` (v0.13.1) | tamanho do desenho (1,25 = 25% maior). As outras medidas de `robo` são do robô em escala 1; as **físicas** da ficha (`chassi`, `torre`, `rodas`, `canhao.comprimento` e `saidaY`, `visual.escape`) são as de verdade e precisam estar multiplicadas pela escala (o Titã: escala 1,25, `rodas.alturaY` −1,9375 = −1,55 × 1,25). Para a massa não mudar, divida as densidades por escala² |
 | `passo` | metros de cada passada (passo maior = pernas mais lentas para a mesma velocidade) |
 | `alturaPasso` | quanto o pé sobe a cada passo (m) |
 | `coxa`, `canela` | tamanho dos dois pedaços da perna (m). A soma precisa alcançar do quadril até o chão: com `rodas.alturaY` mais baixo (pernas mais compridas), aumente os dois |
@@ -654,7 +661,10 @@ O bloco `visual.robo` (só para `desenho: 'tita'`) tem as medidas e cores do rob
 | `corChama` | as 3 cores das chamas dos propulsores (miolo, fora, brilho) |
 
 O canhão do Titã é o **lançador do ombro**: `torre.x`/`torre.y` é a articulação (onde ele gira com a
-mira) e `canhao.comprimento` vai dela até a boca. A arma principal pode ser **teleguiada com erro de
+mira) e `canhao.comprimento` vai dela até a face da frente da caixa. `canhao.saidaY` (v0.13.1, vale
+para qualquer veículo) sobe a boca acima do eixo do cano: no Titã a caixa fica um pouco acima da
+articulação e os mísseis saem da face, onde estão as 6 pontas (cada tiro tira uma, que volta na
+recarga). A arma principal pode ser **teleguiada com erro de
 propósito**: bloco `guiado` da ficha da arma (`data/armas/missil-tita.js`): `acerto` 0,6 = 6 de cada 10
 mísseis perseguem o inimigo; os outros saem com um desvio extra de até `erro` graus. Uma arma com
 `fracaoChefe` (ex.: `missil-chuva-tita.js`) faz só essa fração do dano no chefe.

@@ -7,7 +7,7 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.13.0 (publicada).
+Última conferência: v0.13.1 (publicada).
 
 ---
 
@@ -62,6 +62,8 @@ as correções de desempenho vêm depois, com esses números.
 | Desenho por código dos drones na garagem (só aparece se faltar a ilustração) é grande e simples | **pendente** | v0.12.0 | Visto no exemplo "Vagalume" do COMO-PERSONALIZAR. Os 3 drones do jogo têm ilustração. |
 | **Robô Titã**: mísseis (~60% de acerto), soco-foguete, salto com jato, chuva de mísseis, ~4000 diamantes | **feito** | — | v0.13.0: ficha `data/veiculos/tita.js`, desenho por partes `src/engine/arte-tita.js` (pernas andam, jatos, punho voa), efeitos `src/game/efeitos-tita.js`, Soco-Foguete e Pulo a Jato como peças de qualquer tanque, vitrine processada, save v8. Bots na PROPOSTA-EQUIPAMENTOS (0d). Falta ver no Xbox real. |
 | Bots quase não usam o Pulo a Jato em combate | **pendente** | v0.13.0 | O equilíbrio do pulo foi visto à mão; o bot só pula para fugir. |
+| Ajustes do Titã: nome do veículo no HUD, bolha do Escudo do tamanho de cada veículo, lançador com as pontas dos mísseis, Titã 25% maior | **feito** | v0.13.1 | `src/game/hud.js` (nomeVeiculo), `src/engine/veiculo.js` (bolha e caixaDesenho), `src/engine/arte-tita.js` (pecaLancador, escala), `data/veiculos/tita.js`. Bots na PROPOSTA-EQUIPAMENTOS (0d). |
+| Avisos de bomba do Mamute têm quase a cor do Escudo (#3fb6ff × #5fd3ff): dois círculos azuis grandes no chão (círculo + anel que fecha) que parecem uma bolha | **pendente** (sugestão) | v0.13.1 | Visto na captura `partida-chefe-chuva.jpg` da v0.13.0: não era o Escudo. Fora do escopo fechado da v0.13.1; trocar a cor em `data/chefes/mamute.js` (aviso.cor) resolve. |
 | **Destruição** (ideia do Isaque): peças voando ao destruir tanques, crateras e rachaduras no chão, casas desabando, árvores caindo | **feito** | — | Peças voando (v0.10.0); casas desabando, árvores tombando, cercas e bonecos de neve quebrando, crateras e rachaduras (v0.10.1). Tudo em `data/destruicao.js`. |
 | **Voz própria por personagem** (regerar as falas mantendo os nomes) | **pendente** | v0.8.0 (falas da história) | Há falas de narrador, Vórtex e Aurora em `assets/falas/` (MP3 e AAC). A regeração com vozes próprias não foi feita. |
 | **Mais fases** e continuação da história; mapa de fases como mapa dos países a recuperar | **pendente** | — | Existem 3 fases (campos, cânion, neve) e um mapa de fases com caminho. Não há fase 4 nem mapa de países. |
@@ -120,6 +122,8 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 ---
 
 ## Feito recentemente (para não se perder)
+
+- v0.13.1: ajustes do Titã — a barra de vida mostra o nome do veículo (TATU, JABUTI, LEBRE, TITÃ); o Escudo do drone é uma bolha só, do tamanho de cada veículo (sem o anel solto que parecia uma segunda bolha); lançador do ombro fiel à vitrine, com 6 pontas de mísseis (cada tiro tira uma, que volta na recarga); Titã 25% maior (desenho e corpo físico; massa e velocidade iguais); câmera mantém o robô alto inteiro na tela. Bots refeitos depois de tudo: 18/18 nas 3 fases solo e dupla, nada fora da faixa. Xbox real ainda não visto.
 
 - v0.13.0: **Robô Titã** (4000): robô de duas pernas com corpo estável de tanque (pernas só no desenho, os passos seguem o chão), mais lento, 950 de vida, sobe rampas de 50° que os tanques não sobem; mísseis do ombro teleguiados em 6 de cada 10 tiros; Y = Chuva de Mísseis (14 mísseis na área à frente, metade no chefe). Peças novas em qualquer tanque: **Soco-Foguete** (900; o punho voa, bate e volta) e **Pulo a Jato** (800; salto alto guiado no ar, impacto ao pousar). Garagem com o Titã na fila de veículos (compra, usar, equipar, melhorias próprias); vitrine sem franja rosa. Save v8 (testado com saves reais das versões antigas, vazio e estragado). Chave "Titã" no laboratório. "Como criar um veículo novo" no COMO-PERSONALIZAR (exemplo Sentinela testado e desfeito). Xbox real ainda não visto.
 
