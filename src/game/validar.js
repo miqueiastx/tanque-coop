@@ -101,6 +101,7 @@ export function validarFichas(f) {
   for (const [id, m] of Object.entries(f.modos)) validarOndas(f, m.ondas, `modo "${id}"`, exigir);
   validarTorres(f, exigir, faltando);
   validarFases(f, exigir, faltando);
+  validarBonus(f, exigir);
   if (f.historia) validarHistoria(f, exigir, faltando);
   // Qualidade (data/qualidade.js): perfis "alta" e "leve", padrão válido.
   const pa = f.ajustes.preparo;
@@ -773,5 +774,36 @@ function validarBlocoGaragem(ficha, o, tanque, g, exigir, faltando) {
     else exigir(Array.isArray(g.custosPadrao) && g.custosPadrao.length >= n, `${om}: tem ${n} níveis, mas data/garagem.js, custosPadrao, só tem ${g.custosPadrao && g.custosPadrao.length} preços`);
     const atrs = tanque ? ['vida', 'ataque', 'velocidade'] : ['ataque', 'cura', 'energia'];
     if (m.atributo !== undefined) exigir(atrs.includes(m.atributo), `${om}: "atributo" precisa ser ${atrs.join(', ')}`);
+  }
+}
+
+// v0.14.0: estrelas (critérios) e fases bônus "Defenda a Base" (data/bonus/).
+const TIPOS_ESTRELA = ['vencer', 'vida', 'torres'];
+function validarBonus(f, exigir) {
+  const est = f.ajustes.progresso && f.ajustes.progresso.estrelas;
+  exigir(Array.isArray(est) && est.length === 3, 'data/ajustes.js: progresso.estrelas precisa ser uma lista com 3 critérios');
+  (est || []).forEach((c, i) => {
+    const o = `data/ajustes.js, progresso.estrelas ${i + 1}`;
+    exigir(TIPOS_ESTRELA.includes(c.tipo), `${o}: tipo "${c.tipo}" não existe (use ${TIPOS_ESTRELA.join(', ')})`);
+    exigir(typeof c.texto === 'string' && c.texto.length > 0, `${o}: falta "texto"`);
+    if (c.tipo === 'vida') exigir(c.minimo > 0 && c.minimo <= 1, `${o}: "minimo" precisa estar entre 0 e 1`);
+  });
+  for (const id in f.bonus || {}) {
+    const b = f.bonus[id], o = `data/bonus (${id})`;
+    exigir(f.fases[b.fase], `${o}: a fase "${b.fase}" não existe`);
+    exigir(f.bases && f.bases[b.base], `${o}: a base "${b.base}" não existe`);
+    exigir(b.duracao > 0, `${o}: "duracao" precisa ser maior que 0`);
+    exigir(b.tanqueAFrente > 0, `${o}: "tanqueAFrente" precisa ser maior que 0`);
+    exigir(b.distanciaDaBase > 0 && b.variacaoSurgimento >= 0, `${o}: "distanciaDaBase" (maior que 0) e "variacaoSurgimento" (0 ou mais)`);
+    exigir(b.maxSimultaneos && b.maxSimultaneos.normal >= 1 && b.maxSimultaneos.leve >= 1, `${o}: "maxSimultaneos" precisa de normal e leve (1 ou mais)`);
+    exigir(Array.isArray(b.etapas) && b.etapas.length > 0, `${o}: "etapas" precisa ser uma lista`);
+    let antes = 0;
+    (b.etapas || []).forEach((e, i) => {
+      exigir(e.ate > antes && e.intervalo > 0, `${o}, etapa ${i + 1}: "ate" precisa crescer e "intervalo" ser maior que 0`);
+      antes = e.ate;
+      for (const t of e.inimigos || []) exigir(f.veiculos[t], `${o}, etapa ${i + 1}: o inimigo "${t}" não existe`);
+      exigir(Array.isArray(e.inimigos) && e.inimigos.length > 0, `${o}, etapa ${i + 1}: falta a lista "inimigos"`);
+    });
+    exigir(b.diamantes && b.diamantes.baseSalva >= 0 && b.diamantes.porInimigo, `${o}: "diamantes" precisa de porInimigo e baseSalva`);
   }
 }

@@ -12,7 +12,7 @@ export default {
   // BARRA DE DICAS (rodapé): palavra ao lado de cada botão do controle
   dicas: {
     confirmar: 'Confirmar', voltar: 'Voltar', entrar: 'Entrar', sair: 'Sair', continuar: 'Continuar', jogar: 'Jogar',
-    semFim: 'Sem fim', mudar: 'Mudar', aba: 'Aba', menu: 'Menu', trocar: 'Trocar', comprar: 'Comprar', melhorar: 'Melhorar', usar: 'Usar', cancelar: 'Cancelar', pular: 'Pular',
+    semFim: 'Sem fim', bonus: 'Defenda a Base', mudar: 'Mudar', aba: 'Aba', menu: 'Menu', trocar: 'Trocar', comprar: 'Comprar', melhorar: 'Melhorar', usar: 'Usar', cancelar: 'Cancelar', pular: 'Pular',
     equipar: 'Equipar', escolher: 'Escolher', abrir: 'Abrir'
   },
   // Título e entrada dos jogadores
@@ -54,6 +54,21 @@ export default {
   escolhaFase: 'ESCOLHA A FASE',
   faseNumero: 'FASE {n}',
   faseBloqueadaDica: 'Vença a fase anterior',
+  // v0.14.0: estrelas (os critérios vêm de data/ajustes.js) e a fase bônus "Defenda a Base"
+  estrelasDaFase: 'Estrelas:',
+  bonusNome: 'Defenda a Base',
+  bonusBloqueado: 'Defenda a Base: consiga as 3 estrelas',
+  bonusLivre: 'Defenda a Base',
+  bonusRecorde: 'recorde {n}',
+  bonusNovoLiberado: 'DEFENDA A BASE LIBERADO!',
+  bonusBaseSalva: 'A BASE AGUENTOU!',
+  bonusBaseCaiu: 'A BASE CAIU!',
+  bonusTanqueCaiu: 'O TANQUE CAIU!',
+  bonusLeva: 'Você leva todos os diamantes!',
+  bonusInimigos: 'Inimigos destruídos: {n}',
+  bonusPremioBase: 'Base salva',
+  bonusBase: 'BASE',
+  bonusFala: 'Proteja a Base Esperança até o tempo acabar! Cada inimigo destruído vale diamantes.',
   faseBloqueadaAviso: 'Vença a fase anterior!',
   semRecorde: 'Sem recorde ainda',
   // Apagar progresso
@@ -151,7 +166,7 @@ export default {
   labAgora: 'Agora:', labMedindo: 'Agora: medindo...', labHistorico: 'Combinações já medidas:',
   labGrupos: { ceu: 'Céu/fundo', meio: 'Camada do meio', objetos: 'Objetos do cenário', terreno: 'Terreno', deformacao: 'Crateras no contorno', marcas: 'Marcas e rachaduras', cacheChao: 'Chão em cache',
     veiculos: 'Veículos', chefe: 'Chefe', furia: 'Fúria (tinta e aura)', brilhos: 'Brilhos (olhos, luzes, clarões)', pecas: 'Destroços', particulas: 'Partículas',
-    fumaca: 'Fumaça', projeteis: 'Projéteis', habilidadesNovas: 'Habilidades novas (chiclete, mola, guarda-chuva, tinta)', dronesNovos: 'Drones novos (mini-abelhas, carga do Olhar)', tita: 'Titã (chama do soco, propulsores)', hud: 'HUD', vinheta: 'Vinheta de vida baixa', clima: 'Clima (neve, poeira)', tremor: 'Tremor da câmera' },
+    fumaca: 'Fumaça', projeteis: 'Projéteis', habilidadesNovas: 'Habilidades novas (chiclete, mola, guarda-chuva, tinta)', dronesNovos: 'Drones novos (mini-abelhas, carga do Olhar)', tita: 'Titã (chama do soco, propulsores)', bonus: 'Fase bônus (base e fala da Aurora)', hud: 'HUD', vinheta: 'Vinheta de vida baixa', clima: 'Clima (neve, poeira)', tremor: 'Tremor da câmera' },
   // Teste automático de desempenho (v0.11.1, modo laboratório)
   labTeste: {
     linha: 'TESTE AUTOMÁTICO ▶ começar (~{m} min)', linhaUltimo: 'Último resultado ▶ ver', semUltimo: 'Último resultado: nenhum ainda',

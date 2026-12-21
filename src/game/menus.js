@@ -47,6 +47,7 @@ export class Menus {
   // pessoa apertar outra coisa: nunca se espera a animação).
   acionar(p, id, fn) {
     p.sons.interface('menuConfirmar');
+    this.avisoTempo = 0;   // v0.14.0: um aviso do mapa não volta na tela de resultado
     p.hud.telas.ui.apertar(id);
     this.pendente = { t: p.f.ui.apertar.espera, fn };
   }
@@ -90,6 +91,14 @@ export class Menus {
         }
         if (ap('sair')) { p.estado = 'menu'; s.interface('menuVoltar'); return; }
         if (ap('turbo')) { this.acionar(p, 'semFim', () => p.jogar({ tipo: 'semFim' })); return; }   // X: modo sem fim
+        // Y: fase bônus "Defenda a Base" da fase escolhida (v0.14.0), liberada com as 3 estrelas
+        if (ap('especial')) {
+          const fid = ordem[this.fase], bid = p.f.bonusDaFase[fid];
+          if (!bid) return;
+          if (!p.progresso || p.progresso.bonusLiberado(fid)) this.acionar(p, 'bonus', () => p.jogar({ tipo: 'bonus', id: bid }));
+          else { s.interface('negado'); this.avisar(t.bonusBloqueado); }
+          return;
+        }
         if (!ap('confirmar')) return;
         const id = ordem[this.fase];
         if (!p.progresso || p.progresso.liberada(id)) this.acionar(p, 'fase', () => p.jogar({ tipo: 'fase', id }));

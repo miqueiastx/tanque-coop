@@ -27,6 +27,8 @@ import { faixaPoder } from '../engine/melhorias.js';
 import { montar as montarEquipado, poderTotal } from './equipar.js';
 import { grausParaRad, aleatorioEntre, normalizarAngulo, formatar, limitar } from '../engine/matematica.js';
 import { ControleOndas } from './ondas.js';
+import { ControleBonus } from './bonus.js';
+import { BaseDefesa } from '../engine/base-defesa.js';
 import { controlarInimigo, controlarDroneAutomatico, anguloBalistico } from './ia.js';
 import { Hud } from './hud.js';
 import { Guia } from './guia.js';
@@ -147,7 +149,7 @@ export class Partida {
     this.acoesObjetos = {
       lancar: (caco, cx, cy, cfg) => this.lancarPeca(caco, cx, cy, cfg, false, 0),
       som: (id, x) => { if (id) this.sons.tocar(id, x); },
-      diamantes: (n, x, y) => this.ganharDiamantes(n, x, y),
+      diamantes: (n, x, y) => this.ganharDiamantes(this.diamantesDe({ diamantes: n }), x, y),   // coletas: x multiplicador da fase
       // nuvem de poeira/folhas/neve na área do objeto
       poeira: (x, y, w, h, cores, n) => {
         n = Math.ceil(n * this.particulas.densidade);
@@ -219,7 +221,14 @@ export class Partida {
   configurar(sel, depois) {
     const f = this.f;
     let mapaId;
-    if (sel.tipo === 'fase') {
+    this.bonus = null;
+    if (sel.tipo === 'bonus') {
+      // v0.14.0: fase bônus "Defenda a Base": cenário e música da fase dela, sem torres nem ondas
+      const b = f.bonus[sel.id], fase = f.fases[b.fase];
+      this.bonus = b; this.fase = null; this.faseDoBonus = fase;
+      mapaId = fase.mapa;
+      this.modo = { ...f.modos[fase.modo], ondas: [], modoSemFim: false, variacaoSurgimento: b.variacaoSurgimento };
+    } else if (sel.tipo === 'fase') {
       const fase = f.fases[sel.id];
       this.fase = fase;
       mapaId = fase.mapa;
@@ -413,7 +422,10 @@ export class Partida {
       const a = contato.getFixtureA().getBody().getUserData(), b = contato.getFixtureB().getBody().getUserData();
       if ((a === c && b === this.tanque) || (a === this.tanque && b === c)) contato.setEnabled(false);
     });
-    const x = this.mapa.posicaoInicial;
+    // fase bônus: a base fica logo depois da parede da esquerda e o tanque nasce à frente dela
+    const fbase = this.bonus ? this.f.bases[this.bonus.base] : null;
+    const xBase = fbase ? this.mapa.terreno.paredeBorda + fbase.largura / 2 + 1 : 0;
+    const x = fbase ? xBase + this.bonus.tanqueAFrente : this.mapa.posicaoInicial;
     const ft = this.fichaTanque;
     this.tanque = new Veiculo(this.mundo, ft, this.f.armas[ft.canhao.arma], x,
       this.alturaMaxima(x, ft.chassi.largura / 2), 1, EQUIPE_JOGADOR);
@@ -444,7 +456,17 @@ export class Partida {
     this.tanque.dados.rajada = 0;
     this.tanque.dados.tempoRajada = 0;
     this.drone.posicionar(x - this.fichaDrone.seguir.distanciaAtras, this.tanque.y + this.fichaDrone.seguir.altura);
-    this.ondas = new ControleOndas(this.modo, this.f.textos);
+    this.base = null;
+    if (this.bonus) {
+      // a base fica à esquerda; o controle do bônus faz o papel das ondas
+      const b = this.bonus;
+      this.base = new BaseDefesa(fbase, xBase, this.alturaMinima(xBase, fbase.largura / 2), EQUIPE_JOGADOR, b.baseVida);
+      this.veiculos.push(this.base);
+      this.base.peca();   // desenho pronto antes do primeiro quadro
+      const lim = b.maxSimultaneos[(this.f.ajustes.graficos || {}).limiteBonus === 'leve' ? 'leve' : 'normal'];
+      this.ondas = new ControleBonus(b, lim, this.modo.pausaInicial);
+      this.falaBonus = !!(this.progresso && !this.progresso.dicaVista('bonus-fala'));
+    } else this.ondas = new ControleOndas(this.modo, this.f.textos);
     this.pontos = 0;
     this.tempoFim = 0;
     this.chefe = null;          // chefão em jogo (vivo ou explodindo)
@@ -646,7 +668,7 @@ export class Partida {
     const naPausa = this.estado === 'opcoes' && this.menus.opcoesDe === 'pausa';
     if (this.estado === 'titulo' || this.estado === 'inicio' || (ESTADOS_MENU.includes(this.estado) && !naPausa)) return mu.faixaMenu;
     if (this.estado === 'cena' && this.cenaEstadoAntes !== 'vitoria') return mu.faixaMenu;
-    const sel = this.fase ? this.fase.musica : this.f.partida.semFim.musica;
+    const sel = this.fase ? this.fase.musica : (this.bonus ? this.faseDoBonus.musica : this.f.partida.semFim.musica);
     return sel || mu.faixaMenu;
   }
 
@@ -793,12 +815,13 @@ export class Partida {
       if (!e.vivo) continue;
       if (!jogando) e.acelerar(0);
       else if (e.chefe) e.atualizarIA(dt, t, this.acoesChefe);
-      else controlarInimigo(e, t, dt, g, this);
+      else controlarInimigo(e, this.base ? this.alvoNoBonus(e, t) : t, dt, g, this);
       e.atualizar(dt, 0);
       this.verificarDesvirar(e);
     }
     // Torres: só acordam com o tanque no alcance (e só enquanto se joga).
     for (let i = 0; i < this.torres.length; i++) this.torres[i].atualizar(dt, jogando ? t : null, this.acoesChefe);
+    if (this.base) this.base.atualizar(dt);
     d.seguir(this.focoX, this.focoY, t.direcao, this.terreno, dt);
     d.atualizar(dt);
     if (d.carga) atualizarCarga(this, dt, EQUIPE_JOGADOR, this.pintar.dronesNovos);
@@ -876,6 +899,12 @@ export class Partida {
       }
       if (!this.chefe) cam.definirZoom(zoom);
       cam.seguir(this.focoX + this.deslocCombate, this.focoY, t.vivo ? t.vx : 0, dt, this.alturaChao, t.vivo ? t : null);
+      // fase bônus: com o tanque perto da base, a câmera mostra a base inteira (sem esconder o tanque)
+      const bs = this.base;
+      if (bs && bs.vivo) {
+        const limite = bs.x - bs.hw - 1.5 + cam.meiaLargura, minimo = t.x - cam.meiaLargura + 5;
+        if (limite >= minimo && cam.x > limite) cam.x = limite;
+      }
     }
     // o drone nunca sai da tela (folgas em ajustes.camera.droneNaTela; o topo desconta o HUD)
     const dt2 = this.f.ajustes.camera.droneNaTela;
@@ -1279,7 +1308,8 @@ export class Partida {
       if (e.chefe) { this.comecarDerrotaChefe(e); continue; }
       if (!e.dados.semPontos) {
         this.pontos += e.ficha.pontos || 0;
-        this.ganharDiamantes(e.ficha.diamantes, e.x, e.y + 2);
+        const pi = this.bonus && this.bonus.diamantes.porInimigo;
+        this.ganharDiamantes(pi && pi[e.ficha.id] !== undefined ? pi[e.ficha.id] : this.diamantesDe(e.ficha), e.x, e.y + 2);
       }
       this.ondas.inimigoDerrotado(e);
       this.removerVeiculo(e);
@@ -1290,9 +1320,17 @@ export class Partida {
       this.torres.splice(i, 1);
       if (!tr.dados.semPontos) {
         this.pontos += tr.ficha.pontos || 0;
-        this.ganharDiamantes(tr.ficha.diamantes, tr.x, tr.topo + 2);
+        this.ganharDiamantes(this.diamantesDe(tr.ficha), tr.x, tr.topo + 2);
       }
       this.removerVeiculo(tr);
+    }
+    // fase bônus: a base caiu = fim (o jogador leva os diamantes)
+    if (this.base && !this.base.vivo && this.base.chassi && this.estado === 'jogando') {
+      this.particulas.explosao(this.base.x, this.base.y, { cores: ['#ffd166', '#ff7b39', '#7a7a7a', '#3d3d3d'], particulas: 40, tamanho: 0.6 }, 4);
+      this.camera.tremer(0.8);
+      this.base.destruir();
+      this.terminarBonus('base');
+      return;
     }
     const t = this.tanque;
     if (!t.vivo && t.chassi) {
@@ -1531,7 +1569,7 @@ export class Partida {
     if (this.chefeMorrendo <= 0) {
       this.chefeMorrendo = 0;
       this.pontos += (c.ficha.pontos || 0) + (c.ficha.pontosBonus || 0);
-      this.ganharDiamantes(c.ficha.diamantes, c.x, c.y + c.hh + 3);
+      this.ganharDiamantes(this.diamantesDe(c.ficha), c.x, c.y + c.hh + 3);
       if (c.chassi) {
         this.particulas.anel(c.x, c.y, c.hw * 2, '#fff1a8');
         this.particulas.anel(c.x, c.y, c.hw * 3, '#ff5e3a');
@@ -1542,13 +1580,15 @@ export class Partida {
     }
   }
 
-  surgirInimigo(tipo, multVida, multDano) {
+  surgirInimigo(tipo, multVida, multDano, extra = 0) {
     const ficha = this.f.veiculos[tipo];
     const m = this.modo;
     const borda = this.mapa.terreno.paredeBorda + ficha.chassi.largura + 2;
     // Sempre à frente do jogador. Perto do fim do mapa, surge no último trecho
     // livre antes da parede (mais perto do jogador, mas nunca atrás dele).
-    const x = Math.min(this.focoX + m.distanciaSurgimento + Math.random() * m.variacaoSurgimento,
+    // fase bônus: surgem a "distanciaDaBase" da base (já quase no alcance dela), nunca em cima do tanque
+    const origem = this.base ? Math.max(this.base.x + this.bonus.distanciaDaBase, this.focoX + 10) : this.focoX + m.distanciaSurgimento;
+    const x = Math.min(origem + extra + Math.random() * m.variacaoSurgimento,
       this.terreno.comprimento - borda);
     // Se sobrou pouco espaço, cai do alto para não nascer em cima do tanque.
     const perto = x - this.focoX < ficha.chassi.largura + this.fichaTanque.chassi.largura;
@@ -1574,6 +1614,41 @@ export class Partida {
     ctx.fill();
     ctx.globalAlpha = 1;
   }
+  // ---------------------------------------------------------- fase bônus (v0.14.0)
+  // Inimigo no bônus: vai atrás da BASE e atira nela assim que ela entra no alcance (por cima
+  // do tanque, se ele estiver no caminho). Longe da base, só briga com o tanque bem de perto.
+  alvoNoBonus(e, t) {
+    const b = this.base;
+    if (!b || !b.vivo) return t;
+    if (Math.abs(b.x - e.x) - b.hw <= e.ficha.ia.alcance) return b;
+    if (t.vivo && Math.abs(t.x - e.x) < e.ficha.ia.distanciaMinima + 4) return t;
+    return b;
+  }
+  // Fim do bônus: 'tempo' (a base aguentou), 'base' (caiu) ou 'tanque' (o tanque foi destruído).
+  terminarBonus(motivo) {
+    if (this.resultado) return;
+    this.estado = motivo === 'tempo' ? 'vitoria' : 'fim';
+    this.tempoFim = 0;
+    this.cenaVitoriaTocou = true;
+    this.sons.interface(motivo === 'tempo' ? 'vitoria' : 'fimDeJogo');
+    this.finalizarBonus(motivo);
+  }
+  finalizarBonus(motivo) {
+    const b = this.bonus, salvou = motivo === 'tempo';
+    const premioBase = salvou ? b.diamantes.baseSalva || 0 : 0;
+    const doJogo = this.diamantesPartida;
+    this.diamantesPartida += premioBase;
+    const pr = this.progresso;
+    const reg = pr ? pr.registrarBonus({ faseId: b.fase, diamantes: this.diamantesPartida, salvou }) : { recorde: false };
+    if (pr && this.falaBonus) pr.marcarDica('bonus-fala');
+    this.resultado = {
+      bonusModo: true, venceu: salvou, salvou, motivo, abandonou: motivo === 'abandonou', nome: b.nome,
+      derrotados: this.ondas.derrotados, premioBase, doJogo, diamantes: this.diamantesPartida, pontos: this.pontos,
+      bonus: premioBase, estrelas: 0, recorde: reg.recorde, novaLiberada: null, proxima: null, dicaGaragem: null,
+      saldo: pr ? pr.diamantes : this.diamantesPartida, opcoes: ['denovo', 'garagem', 'menu'], indice: 0, somLiberada: false
+    };
+  }
+
   vencer() {
     this.estado = 'vitoria';
     this.tempoFim = 0;
@@ -1582,6 +1657,13 @@ export class Partida {
   }
 
   // ------------------------------------------------------------- diamantes e resultado
+  // v0.14.0: diamantes de um inimigo, torre ou chefe = os da ficha dele x o multiplicador da fase
+  // (recompensa.inimigos na ficha da fase; modo sem fim: ajustes.progresso.inimigosSemFim).
+  diamantesDe(ficha) {
+    const m = this.fase ? (this.fase.recompensa && this.fase.recompensa.inimigos) || 1 : (this.bonus ? 1 : this.f.ajustes.progresso.inimigosSemFim || 1);
+    return Math.round((ficha.diamantes || 0) * m);
+  }
+
   ganharDiamantes(n, x, y) {
     if (!n) return;
     this.diamantesPartida += n;
@@ -1603,16 +1685,23 @@ export class Partida {
     }
   }
 
-  // Estrelas da fase vencida: pela vida que sobrou no tanque (data/ajustes.js, progresso.estrelas).
-  calcularEstrelas() {
-    const e = this.f.ajustes.progresso.estrelas, t = this.tanque;
-    const frac = t.vivo ? t.vida / t.vidaMax : 0;
-    return frac >= e.tres ? 3 : (frac >= e.duas ? 2 : 1);
+  // Critérios das estrelas (data/ajustes.js, progresso.estrelas): quais desta partida foram
+  // conseguidos (lista de true/false, na ordem da ficha). Só conta numa vitória.
+  calcularMetas(venceu) {
+    const lista = this.f.ajustes.progresso.estrelas, t = this.tanque;
+    return lista.map((c) => {
+      if (!venceu) return false;
+      if (c.tipo === 'vencer') return true;
+      if (c.tipo === 'vida') return t.vivo && t.vida / t.vidaMax >= c.minimo;
+      if (c.tipo === 'torres') return !this.torres.some((tr) => tr.vivo && !tr.dados.invocado);
+      return false;
+    });
   }
 
   // Fim da partida: bônus da fase, salva no progresso e monta a tela de resultado.
   finalizarPartida(venceu, abandonou) {
     if (this.resultado) return;
+    if (this.bonus) { this.finalizarBonus(venceu ? 'tempo' : (abandonou ? 'abandonou' : 'tanque')); return; }
     const fase = this.fase;
     let bonus = 0, estrelas = 0;
     let bonusRepetido = false;
@@ -1625,11 +1714,15 @@ export class Partida {
         bonus = Math.round(bonus * (rc.repetida ?? this.f.ajustes.progresso.bonusRepetido));
       }
       this.diamantesPartida += bonus;
-      estrelas = this.calcularEstrelas();
     }
+    const metas = this.calcularMetas(venceu);
     const pr = this.progresso;
-    const reg = pr ? pr.registrarPartida({ faseId: fase ? fase.id : null, venceu, pontos: this.pontos, estrelas, diamantes: this.diamantesPartida })
+    const metasAntes = pr && fase ? pr.metas(fase.id) : metas.map(() => false);
+    const reg = pr ? pr.registrarPartida({ faseId: fase ? fase.id : null, venceu, pontos: this.pontos, metas, diamantes: this.diamantesPartida })
       : { recorde: false, novaLiberada: null };
+    // estrelas = quantas a fase tem agora (as desta partida mais as de antes)
+    estrelas = metas.reduce((n, m, i) => n + (m || metasAntes[i] ? 1 : 0), 0);
+    const bonusLiberado = !!(pr && fase && reg.bonusLiberado);
     const proxima = venceu && fase && pr ? pr.proximaFase(fase.id) : null;
     const opcoes = [];
     // Derrota com Poder abaixo do recomendado: dica da garagem e o atalho vem primeiro.
@@ -1639,7 +1732,7 @@ export class Partida {
     if (dicaGaragem) opcoes.push('garagem', 'denovo', 'menu');
     else opcoes.push('denovo', 'garagem', 'menu');
     this.resultado = {
-      venceu, abandonou: !!abandonou, pontos: this.pontos, diamantes: this.diamantesPartida, bonus, bonusRepetido, estrelas,
+      venceu, abandonou: !!abandonou, pontos: this.pontos, diamantes: this.diamantesPartida, bonus, bonusRepetido, estrelas, metas, metasAntes, bonusLiberado,
       recorde: reg.recorde, novaLiberada: reg.novaLiberada, proxima, dicaGaragem,
       saldo: pr ? pr.diamantes : this.diamantesPartida, opcoes, indice: 0, somLiberada: false
     };
@@ -1726,6 +1819,9 @@ export class Partida {
     configurarArteImagem(op);
     const novas = pin.habilidadesNovas;      // desenhos dos ativos da v0.11.2 (modo laboratório desliga)
     if (novas && this.pocas.length) desenharPocas(ctx, this);
+    // Base da fase bônus: atrás de tudo (os veículos passam na frente dela).
+    const bs = this.base;
+    if (bs && bs.chassi && pin.veiculos && pin.bonus !== false && Math.abs(bs.x - cam.x) <= limite + bs.hw) bs.desenhar(ctx, this.tempo, this.hud.cores.danoJogador);
     // Torres primeiro: ficam atrás dos veículos (que passam na frente delas).
     for (let i = 0; i < this.torres.length; i++) {
       const tr = this.torres[i];

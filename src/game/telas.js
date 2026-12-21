@@ -14,6 +14,7 @@ import { Interface, prepararFundo } from '../engine/ui/componentes.js';
 import { pontosControle } from '../engine/ui/icones.js';
 import { TECLADO } from '../engine/entrada.js';
 import { imagem } from '../engine/imagens.js';
+import { estrela as estrelaDesenho } from '../engine/desenho.js';
 
 const W = 1920, H = 1080, PI = Math.PI;
 const limita = (v) => Math.max(0, Math.min(1, v));
@@ -369,6 +370,7 @@ export class Telas extends TelaMapa {
   resultado(ctx, p) {
     const r = p.resultado, ui = this.ui, t = this.t, c = this.u.resultado, e = this.e;
     if (!r) return;
+    if (r.bonusModo) { this.resultadoBonus(ctx, p, r); return; }
     const tr = p.menus.tResultado, K = e.paleta.contorno;
     if (!(tr > 0)) {
       // a cena da vitória ainda vai entrar: só o título grande
@@ -383,7 +385,7 @@ export class Telas extends TelaMapa {
     const q = limita(tr / 0.3), sobe = (1 - q) * -60 + (tr < 0.5 ? Math.sin(limita((tr - 0.3) / 0.2) * PI) * -12 : 0);
     ui.faixa(ctx, r.venceu ? t.vitoria : t.fimDeJogo, W / 2, P.y - 22 + sobe, 110, r.venceu ? 'verde' : 'vermelho');
     const escuro = { cor: K, contorno: null };
-    let y = P.y + 205;
+    let y = P.y + (p.fase ? 175 : 205);
     if (comEstrelas) {
       const E = c.estrelas;
       for (let i = 0; i < 3; i++) {
@@ -391,11 +393,13 @@ export class Telas extends TelaMapa {
         ui.estrela(ctx, ex, ey, E.raio, false);
         if (i < r.estrelas && u > 0) ui.estrela(ctx, ex, ey, E.raio, true, u < 1 ? 2.1 - 1.1 * u * (2 - u) : 1 + 0.1 * Math.sin(limita((tr - E.inicio - i * E.cada - 0.22) / 0.2) * PI));
       }
-      y += 168;
+      y += 108;
     } else {
       ui.texto(ctx, p.fase ? p.fase.nome : this.h.texto('resOnda', t.resultadoSemFim, { n: p.ondas.numero }, p.ondas.numero), W / 2, y - 60, 52, escuro);
-      y += 40;
+      y += p.fase ? 10 : 40;
     }
+    // v0.14.0: os 3 critérios das estrelas, marcados os já conseguidos (nesta partida ou antes)
+    if (p.fase && r.metas) { this.criteriosEstrelas(ctx, p, r, x + 40, y, P.w - 80, tr); y += 84; }
     // diamantes somando
     const C = c.contar, u = limita((tr - C.inicio) / C.duracao), n = Math.round(r.diamantes * (1 - (1 - u) * (1 - u)));
     const s = '+' + n, lt = ui.largura('+' + r.diamantes, 92);
@@ -408,7 +412,11 @@ export class Telas extends TelaMapa {
       ui.colar(ctx, p2, x + P.w - 300, P.y + 350, 1 + 0.03 * Math.sin(p.tempo * 5));
     }
     this.ui.pilula(ctx, r.saldo - r.diamantes + n, W - this.u.margem.x, this.u.margem.y + this.u.pilula.altura / 2, { muda: u < 1 });
-    if (r.novaLiberada && tr > 1.6) ui.faixa(ctx, this.h.texto('resLib', t.faseNovaLiberada, { nome: p.f.fases[r.novaLiberada].nome }, r.novaLiberada), W / 2, P.y + P.h - 8, 38, 'azul', 'estrela');
+    // faixas: "Nova fase" e "Defenda a Base liberado" no mesmo lugar, uma depois da outra
+    const bonusAgora = r.bonusLiberado && tr > (r.novaLiberada ? 3.6 : 1.9);
+    if (r.novaLiberada && tr > 1.6 && !bonusAgora) ui.faixa(ctx, this.h.texto('resLib', t.faseNovaLiberada, { nome: p.f.fases[r.novaLiberada].nome }, r.novaLiberada), W / 2, P.y + P.h - 8, 38, 'azul', 'estrela');
+    // v0.14.0: a 3ª estrela desta fase liberou a fase bônus
+    if (bonusAgora) ui.faixa(ctx, t.bonusNovoLiberado, W / 2, P.y + P.h - 8, 38, 'laranja', 'forte');
     // derrota com Poder abaixo do recomendado: a Aurora dá a dica da garagem
     if (r.dicaGaragem && this.u.aurora.guia) ui.balao(ctx, p.guia.retrato(), t.dicaGaragemPoder, x + 190, P.y + P.h - 100, this.u.aurora, 'direita', limita((tr - 0.9) / 0.25));
     ctx.globalAlpha = 1;
@@ -419,6 +427,64 @@ export class Telas extends TelaMapa {
     }
     this.h.avisoProgresso(ctx, p);
   }
+  // Linha com os 3 critérios: estrela + ícone + frase. Conseguido = estrela cheia e texto escuro.
+  criteriosEstrelas(ctx, p, r, x, y, w, tr) {
+    const ui = this.ui, K = this.e.paleta.contorno, crit = p.f.ajustes.progresso.estrelas;
+    const chave = 'crit|' + r.metas.join() + '|' + (r.metasAntes || []).join() + '|' + p.fase.id;
+    ui.colar(ctx, ui.peca(chave, w, 70, 0, (g) => {
+      const cw = w / crit.length;
+      crit.forEach((c, k) => {
+        const ok = !!(r.metas[k] || (r.metasAntes && r.metasAntes[k]));
+        const tam = Math.min(28, 28 * (cw - 100) / Math.max(1, ui.largura(c.texto, 28)));
+        estrelaDesenho(g, this.e, k * cw + 24, 35, 20, ok);
+        ui.iconeContornado(g, c.icone, k * cw + 66, 35, 16, ok ? '#ffffff' : '#d8cfc2', 3);
+        ui.escrita(g, c.texto, k * cw + 92, 37, tam, ok ? K : '#9a8b7a', null, 'left');
+      });
+    }), x, y - 35);
+  }
+
+  // Tela de resultado da fase bônus "Defenda a Base": a base aguentou (ou caiu), quantos inimigos,
+  // prêmio da base e os diamantes somando. O jogador SEMPRE leva o que ganhou.
+  resultadoBonus(ctx, p, r) {
+    const ui = this.ui, t = this.t, c = this.u.resultado, e = this.e, K = e.paleta.contorno, tr = p.menus.tResultado;
+    if (!(tr > 0)) return;
+    const k = limita(tr * 5), P = c.painel, x = W / 2 - P.w / 2, escuro = { cor: K, contorno: null };
+    ctx.globalAlpha = 0.6 * k; ctx.fillStyle = '#20130b'; ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = k;
+    ui.painel(ctx, x, P.y, P.w, P.h, 'creme');
+    const q = limita(tr / 0.3), sobe = (1 - q) * -60;
+    const titulo = r.salvou ? t.bonusBaseSalva : (r.motivo === 'base' ? t.bonusBaseCaiu : t.bonusTanqueCaiu);
+    ui.faixa(ctx, titulo, W / 2, P.y - 22 + sobe, 96, r.salvou ? 'verde' : 'laranja', 'forte');
+    let y = P.y + 140;
+    ui.texto(ctx, r.nome, W / 2, y, 50, escuro);
+    y += 74;
+    ui.texto(ctx, this.h.texto('bonusInim', t.bonusInimigos, { n: r.derrotados }, r.derrotados), W / 2, y, 40, escuro);
+    y += 62;
+    if (r.premioBase) {
+      const s = t.bonusPremioBase + '  +' + r.premioBase, lw = ui.largura(s, 40);
+      ui.texto(ctx, s, W / 2 + 22, y, 40, escuro);
+      ui.diamante(ctx, W / 2 - lw / 2 - 18, y, 44);
+      y += 62;
+    }
+    const C = c.contar, u = limita((tr - C.inicio) / C.duracao), n = Math.round(r.diamantes * (1 - (1 - u) * (1 - u)));
+    const s = '+' + n, lt = ui.largura('+' + r.diamantes, 92);
+    ui.diamante(ctx, W / 2 - lt / 2 - 34, y + 30, 96);
+    ui.texto(ctx, s, W / 2 - lt / 2 + 34, y + 32, 92, { alinhar: 'left', cor: e.ui.diamante.claro, muda: u < 1 });
+    if (!r.salvou && tr > 1.0) ui.texto(ctx, t.bonusLeva, W / 2, P.y + P.h - 44, 38, escuro);
+    if (r.recorde && tr > 1.2) {
+      const p2 = ui.peca('recorde', 330, 130, 6, (g) => { g.translate(165, 65); g.rotate(-0.1); this.seloRecorde(g, t.novoRecorde); });
+      ui.colar(ctx, p2, x + P.w - 300, P.y + 330, 1 + 0.03 * Math.sin(p.tempo * 5));
+    }
+    this.ui.pilula(ctx, r.saldo - r.diamantes + n, W - this.u.margem.x, this.u.margem.y + this.u.pilula.altura / 2, { muda: u < 1 });
+    ctx.globalAlpha = 1;
+    if (p.menus.resultadoPronto(p)) {
+      const b = c.botoes, m = r.opcoes.length, x0 = W / 2 - (m * b.w + (m - 1) * b.espaco) / 2 + b.w / 2;
+      for (let i = 0; i < m; i++) this.botaoMenu(ctx, 'res-' + r.opcoes[i], r.opcoes[i], { x: x0 + i * (b.w + b.espaco), y: b.y, w: b.w, h: b.h }, i === r.indice, { tam: 46 });
+      ui.dicas(ctx, [['A', t.dicas.confirmar], ['B', t.dicas.menu]], W);
+    }
+    this.h.avisoProgresso(ctx, p);
+  }
+
   seloRecorde(g, s) {
     const w = 300, h = 74, c = this.u.cores.amarelo;
     g.beginPath(); g.roundRect ? g.roundRect(-w / 2, -h / 2, w, h, 37) : g.rect(-w / 2, -h / 2, w, h);

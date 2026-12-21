@@ -208,6 +208,7 @@ export class Hud {
       this.barra(ctx, x - bi.largura / 2, cam.telaY(tr.topo) - bi.acima, bi.largura, bi.altura, tr.vida / tr.vidaMax, this.cores.vidaInimigo);
     }
     if (t.vivo && t.precisaDesvirar) this.avisoDesvirar(ctx, p, t);
+    if (p.falaBonus && (!p.pintar || p.pintar.bonus !== false)) this.falaBonus(ctx, p);
 
     // --- Topo (barras, botões, onda/chefe): camada própria, refeita só onde algo mudou ---
     this.topoEmCamada(ctx, p);
@@ -339,7 +340,8 @@ export class Hud {
     if (this.chefeTopo !== c || this.ondaTopo !== o.numero || this.pontosTopo !== p.pontos) {
       this.chefeTopo = c; this.ondaTopo = o.numero; this.pontosTopo = p.pontos; this.versaoTopo = (this.versaoTopo || 0) + 1;
     }
-    const corpo = c ? Math.round(c.vida / c.vidaMax * b.largura) * 2 + (c.estagio > 0 ? 1 : 0) : o.derrotados * 200 + o.restantes;
+    const corpo = c ? Math.round(c.vida / c.vidaMax * b.largura) * 2 + (c.estagio > 0 ? 1 : 0)
+      : (o.bonusModo ? Math.ceil(o.falta) * 1000 + Math.round((p.base ? p.base.vida / p.base.vidaMax : 0) * 400) : o.derrotados * 200 + o.restantes);
     return ((this.versaoTopo % 100000) * 10 + pulso) * 1e9 + (p.diamantesPartida % 10000) * 1e5 + corpo % 1e5;
   }
 
@@ -390,6 +392,7 @@ export class Hud {
 
   andamentoOnda(ctx, p) {
     const o = p.ondas;
+    if (o.bonusModo) { this.andamentoBonus(ctx, p, o); return; }
     const n = Math.max(1, o.numero);
     const titulo = o.semFimAtivo
       ? this.texto('onda', this.t.ondaSemFim, { n }, n)
@@ -403,6 +406,26 @@ export class Hud {
     this.escrever(ctx, this.texto('restam', this.t.restam, { n: resta }, resta), W / 2, C.linha2 + 1, C.textoBarra, 'center');
     this.escrever(ctx, this.texto('pontos', this.t.pontos, { n: p.pontos }, p.pontos), W / 2 - 16, C.linha3, C.texto, 'right', this.cores.destaque);
     this.contadorDiamantes(ctx, p.diamantesPartida, W / 2 + 16, C.linha3, C.texto);
+  }
+
+  // Fase bônus (v0.14.0): "Defenda a Base 1:05" (tempo que falta), a vida da BASE e os diamantes.
+  andamentoBonus(ctx, p, o) {
+    const C = this.cfg.topo.centro, s = Math.ceil(o.falta), mm = Math.floor(s / 60), ss = s % 60;
+    const relogio = mm + ':' + (ss < 10 ? '0' : '') + ss;
+    this.escrever(ctx, this.texto('bonusT', this.t.bonusNome + '  ' + relogio, null, s), W / 2, C.linha1, C.titulo, 'center');
+    const bw = C.larguraBarra, bx = W / 2 - bw / 2, b = p.base;
+    const frac = b ? b.vida / b.vidaMax : 0;
+    this.barra(ctx, bx, C.linha2 - C.alturaBarra / 2, bw, C.alturaBarra, frac, frac < 0.3 ? this.cores.vidaBaixa : this.cores.vida);
+    this.escrever(ctx, this.t.bonusBase, W / 2, C.linha2 + 1, C.textoBarra, 'center');
+    this.escrever(ctx, this.texto('pontos', this.t.pontos, { n: p.pontos }, p.pontos), W / 2 - 16, C.linha3, C.texto, 'right', this.cores.destaque);
+    this.contadorDiamantes(ctx, p.diamantesPartida, W / 2 + 16, C.linha3, C.texto);
+  }
+  // Fase bônus, primeira vez: a Aurora explica em uma fala curta (some sozinha em ~7 s).
+  falaBonus(ctx, p) {
+    const o = p.ondas;
+    if (!p.falaBonus || !o.bonusModo || o.tempo >= 7 || !this.telas.u.aurora.guia) return;
+    const alfa = Math.min(1, (2 - o.espera) * 3, (7 - o.tempo) * 2);
+    this.telas.ui.balao(ctx, p.guia.retrato(), this.t.bonusFala, 330, 330, this.telas.u.aurora, 'direita', Math.max(0, alfa));
   }
 
   // Barra grande do chefe: nome, vida e marcas dos limiares de estágio.

@@ -3,7 +3,8 @@
 // logotipo de fabricante). Uma cor só, formas cheias. s = meio tamanho em px.
 // ============================================================================
 export const ICONES_UI = ['jogar', 'anterior', 'garagem', 'engrenagem', 'infinito', 'lixeira', 'casa', 'repetir', 'proximo', 'som', 'musica',
-  'voz', 'legenda', 'chefe', 'qualidade', 'quadros', 'medidor', 'controle', 'tela', 'cadeado', 'certo', 'mais', 'sair', 'voltar', 'carrinho', 'estrela'];
+  'voz', 'legenda', 'chefe', 'qualidade', 'quadros', 'medidor', 'controle', 'tela', 'cadeado', 'certo', 'mais', 'sair', 'voltar', 'carrinho', 'estrela',
+  'trofeu', 'coracao', 'torre', 'forte'];   // v0.14.0: critérios das estrelas e a fase bônus
 
 const T = Math.PI * 2;
 
@@ -13,6 +14,23 @@ export function desenharIconeUi(c, nome, x, y, s, cor) {
   const R = (a, b, w, h, r) => { c.beginPath(); if (c.roundRect) c.roundRect(x + a * s, y + b * s, w * s, h * s, (r || 0) * s); else c.rect(x + a * s, y + b * s, w * s, h * s); };
   const O = (a, b, r) => { c.beginPath(); c.arc(x + a * s, y + b * s, r * s, 0, T); };
   switch (nome) {
+    // v0.14.0 — critérios das estrelas e fase bônus
+    case 'trofeu':
+      L(-0.62, -0.85, 0.62, -0.85, 0.52, -0.05, 0.22, 0.25, 0.14, 0.5, 0.42, 0.62, 0.42, 0.88, -0.42, 0.88, -0.42, 0.62, -0.14, 0.5, -0.22, 0.25, -0.52, -0.05); c.closePath(); c.fill();
+      c.lineWidth = s * 0.16; c.beginPath(); c.arc(x - 0.62 * s, y - 0.48 * s, 0.3 * s, Math.PI * 0.5, Math.PI * 1.5); c.stroke();
+      c.beginPath(); c.arc(x + 0.62 * s, y - 0.48 * s, 0.3 * s, -Math.PI * 0.5, Math.PI * 0.5); c.stroke(); return true;
+    case 'coracao':
+      c.beginPath(); c.moveTo(x, y + 0.9 * s);
+      c.bezierCurveTo(x - 1.25 * s, y + 0.05 * s, x - 0.85 * s, y - 1.05 * s, x, y - 0.42 * s);
+      c.bezierCurveTo(x + 0.85 * s, y - 1.05 * s, x + 1.25 * s, y + 0.05 * s, x, y + 0.9 * s); c.fill(); return true;
+    case 'torre':
+      L(-0.8, 0.95, 0.8, 0.95, 0.55, 0.1, -0.55, 0.1); c.closePath(); c.fill();
+      c.beginPath(); c.arc(x, y + 0.1 * s, 0.55 * s, Math.PI, 0); c.closePath(); c.fill();
+      c.lineWidth = s * 0.3; L(0.2, -0.2, 0.95, -0.8); c.stroke(); return true;
+    case 'forte':
+      L(-0.95, 0.9, -0.95, -0.55, -0.62, -0.55, -0.62, -0.3, -0.3, -0.3, -0.3, -0.55, 0.3, -0.55, 0.3, -0.3, 0.62, -0.3, 0.62, -0.55, 0.95, -0.55, 0.95, 0.9, 0.28, 0.9, 0.28, 0.4,
+        -0.28, 0.4, -0.28, 0.9); c.closePath(); c.fill();
+      c.lineWidth = s * 0.12; L(0, -0.3, 0, -1.0); c.stroke(); L(0, -1.0, 0.5, -0.85, 0, -0.68); c.closePath(); c.fill(); return true;
     case 'jogar': L(-0.62, -0.9, 0.95, 0, -0.62, 0.9); c.closePath(); c.lineWidth = s * 0.22; c.stroke(); c.fill(); return true;
     case 'anterior': L(0.62, -0.9, -0.95, 0, 0.62, 0.9); c.closePath(); c.lineWidth = s * 0.22; c.stroke(); c.fill(); return true;
     case 'garagem':

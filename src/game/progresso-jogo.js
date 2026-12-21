@@ -4,9 +4,9 @@
 // estrelas por fase, diamantes, dicas já vistas, volumes e a GARAGEM (tanques e drones
 // comprados, escolhidos e níveis das melhorias).
 //
-// Formato (versão 7):
-//   { versao: 7,
-//     fases: { 'fase-1': { concluida: true, melhorPontos: 5200, estrelas: 2 } },
+// Formato (versão 9):
+//   { versao: 9,  (v9: + metas por fase e bloco bonus, veja abaixo)
+//     fases: { 'fase-1': { concluida: true, melhorPontos: 5200, metas: [true, true, false], estrelas: 2 } },
 //     diamantes: 340,
 //     dicasVistas: { especial: true },   // dica encerrada de vez
 //     dicasVezes: { especial: 1 },       // em quantas partidas a dica já apareceu (v0.5.0)
@@ -53,6 +53,12 @@
 // (data/garagem.js → tanques), como os drones na v7. Um id desconhecido sai sozinho, sem
 // derrubar o resto. O Titã comprado traz as peças Soco-Foguete e Pulo a Jato (equipadas no
 // LB e no RB dele); quem já tinha uma delas avulsa paga menos pelo Titã. Nada é convertido.
+// Versão 9 (v0.14.0): estrelas por CRITÉRIO (data/ajustes.js, progresso.estrelas). Cada fase guarda
+// "metas": [venceu, vida, torres] (true = já conseguiu, em qualquer partida) e "estrelas" = quantas.
+// A conversão do save antigo não tira estrela de ninguém: 1 estrela = [sim, não, não],
+// 2 = [sim, sim, não], 3 = [sim, sim, sim]. Bloco novo "bonus" (fases bônus "Defenda a Base"):
+//     bonus: { 'fase-1': { vezes: 3, melhor: 420, salvou: 2 } }   // partidas, recorde de diamantes, vezes que a base sobreviveu
+// A fase bônus de uma fase libera quando ela tem as 3 estrelas (não é salvo: sai das metas).
 // Nos métodos abaixo, dono 'drone' (ou id null em niveis) = o drone escolhido.
 // Para mudar o formato no futuro: suba VERSAO e escreva a conversão em migrar().
 // ============================================================================
@@ -60,7 +66,7 @@ import { criarProgresso } from '../engine/progresso.js';
 
 const CHAVE = 'tanqueCoop.progresso';
 const CHAVE_VOLUMES_ANTIGA = 'tanqueCoop.volumes'; // até a v0.2.4 os volumes ficavam aqui
-const VERSAO = 8;
+const VERSAO = 9;
 
 // tanqueInicial: o tanque que todo jogador já tem (data/index.js, partida.tanque).
 // droneInicial: o drone que todo jogador já tem (data/index.js, partida.drone).
@@ -130,9 +136,24 @@ export function validarSave(d, inicial, escolhas = {}, equip = null, droneInicia
   const fases = {};
   if (ehObjeto(d.fases)) for (const id in d.fases) {
     const r = d.fases[id];
-    if (ehObjeto(r)) fases[id] = { ...r, concluida: r.concluida === true, melhorPontos: inteiro(r.melhorPontos, 0, muito, 0), estrelas: inteiro(r.estrelas, 0, 3, 0) };
+    if (!ehObjeto(r)) continue;
+    // v9: metas (critérios das estrelas). Sem a lista (save antigo): sai das estrelas antigas.
+    const est = inteiro(r.estrelas, 0, 3, 0);
+    const metas = Array.isArray(r.metas) ? [0, 1, 2].map((i) => r.metas[i] === true) : [est >= 1, est >= 2, est >= 3];
+    if (r.concluida === true) metas[0] = true;
+    else metas.fill(false);   // fase nunca vencida não tem estrela
+    fases[id] = { ...r, concluida: r.concluida === true, melhorPontos: inteiro(r.melhorPontos, 0, muito, 0), metas, estrelas: metas.filter(Boolean).length };
   }
   d.fases = fases;
+  // v9: fases bônus (recordes). Só números; o que não for objeto sai.
+  const bonus = {};
+  if (ehObjeto(d.bonus)) for (const id in d.bonus) {
+    const b = d.bonus[id];
+    if (!ehObjeto(b)) continue;
+    const vezes = inteiro(b.vezes, 0, muito, 0);
+    bonus[id] = { vezes, melhor: inteiro(b.melhor, 0, muito, 0), salvou: Math.min(vezes, inteiro(b.salvou, 0, muito, 0)) };
+  }
+  d.bonus = bonus;
   d.dicasVistas = marcas(d.dicasVistas);
   d.dicasVezes = niveisValidos(d.dicasVezes);
   for (const k of ['cenasVistas', 'apresentacoesVistas']) if (d[k] !== undefined) d[k] = marcas(d[k]);
@@ -181,7 +202,7 @@ export function validarSave(d, inicial, escolhas = {}, equip = null, droneInicia
 // opcoes.escolhas: { opcao: [valores aceitos] } (src/game/menus.js, ESCOLHAS_OPCOES).
 export function criarProgressoJogo(ordemFases, opcoes = {}) {
   const inicial = opcoes.tanqueInicial || 'tatu', droneIni = opcoes.droneInicial || 'beija-flor', eqo = opcoes.equipamentos;
-  const padrao = () => ({ versao: VERSAO, fases: {}, diamantes: 0, dicasVistas: {}, dicasVezes: {}, volumes: null,
+  const padrao = () => ({ versao: VERSAO, fases: {}, bonus: {}, diamantes: 0, dicasVistas: {}, dicasVezes: {}, volumes: null,
     garagem: garagemNova(inicial, droneIni), equipamentos: equipNovo() });
   const prog = criarProgresso({
     chave: opcoes.chave || CHAVE,
@@ -266,19 +287,42 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
 
     // Fim de uma partida: soma os diamantes e, se venceu a fase, guarda o recorde.
     // Devolve { recorde, novaLiberada } para a tela de resultado.
-    registrarPartida({ faseId, venceu, pontos, estrelas, diamantes }) {
+    // Critérios das estrelas já conseguidos na fase (lista de 3 true/false).
+    metas(id) { const r = registro(id); return r && Array.isArray(r.metas) ? r.metas.slice() : [false, false, false]; },
+    estrelas(id) { const r = registro(id); return r ? r.estrelas || 0 : 0; },
+    // Fase bônus "Defenda a Base" da fase id: liberada com as 3 estrelas dela.
+    bonusLiberado(id) { return this.estrelas(id) >= 3; },
+    recordeBonus(id) { const b = d().bonus && d().bonus[id]; return b ? { ...b } : { vezes: 0, melhor: 0, salvou: 0 }; },
+    // Fim de uma fase bônus: soma os diamantes (ganhos mesmo se a base caiu) e guarda o recorde.
+    registrarBonus({ faseId, diamantes, salvou }) {
+      const dados = d(), n = Math.max(0, Math.floor(diamantes || 0));
+      dados.diamantes += n;
+      const bs = dados.bonus || (dados.bonus = {});
+      const b = bs[faseId] || (bs[faseId] = { vezes: 0, melhor: 0, salvou: 0 });
+      b.vezes++; if (salvou) b.salvou++;
+      const recorde = n > b.melhor;
+      if (recorde) b.melhor = n;
+      prog.salvar();
+      return { recorde };
+    },
+
+    registrarPartida({ faseId, venceu, pontos, metas, diamantes }) {
       const dados = d();
       dados.diamantes += Math.max(0, Math.floor(diamantes || 0));
       const res = { recorde: false, novaLiberada: null };
       if (faseId) {
         const prox = this.proximaFase(faseId);
         const proxAntes = prox ? this.liberada(prox) : true;
-        const r = dados.fases[faseId] || (dados.fases[faseId] = { concluida: false, melhorPontos: 0, estrelas: 0 });
+        const r = dados.fases[faseId] || (dados.fases[faseId] = { concluida: false, melhorPontos: 0, metas: [false, false, false], estrelas: 0 });
+        if (!Array.isArray(r.metas)) r.metas = [false, false, false];
+        const tinha3 = r.estrelas >= 3;
         if (venceu) {
           r.concluida = true;
           if (pontos > r.melhorPontos) { r.melhorPontos = pontos; res.recorde = true; }
-          r.estrelas = Math.max(r.estrelas, estrelas || 0);
+          for (let i = 0; i < 3; i++) if (metas && metas[i]) r.metas[i] = true;
+          r.estrelas = r.metas.filter(Boolean).length;
         }
+        res.bonusLiberado = !tinha3 && r.estrelas >= 3;
         if (prox && !proxAntes && this.liberada(prox)) res.novaLiberada = prox;
       }
       prog.salvar();

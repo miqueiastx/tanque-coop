@@ -105,7 +105,8 @@ export default {
     furiaTinta: true,         // chefe por imagem furioso: tinta vermelha pulsando por cima
     hudTopoCada: 1,           // topo do HUD: confere se algo mudou a cada N quadros (1 = todo quadro)
     hudPulso: 12,             // degraus de brilho do pisca-pisca do topo (menos = redesenha menos)
-    particulaMaxima: 0        // raio máximo (m) de uma bola de fumaça/fogo na tela; 0 = sem limite
+    particulaMaxima: 0,       // raio máximo (m) de uma bola de fumaça/fogo na tela; 0 = sem limite
+    limiteBonus: 'normal'     // fase bônus: qual maxSimultaneos da ficha vale ('normal' ou 'leve')
   },
 
   limites: {
@@ -118,15 +119,27 @@ export default {
 
   vibracao: true,           // vibrar o controle (se o navegador permitir)
 
-  // Progresso das fases: estrelas ao vencer, pela vida que sobrou no tanque.
-  //   1 estrela = venceu; 2 = terminou com pelo menos "duas" da vida; 3 = pelo menos "tres".
+  // Progresso das fases (v0.14.0): cada fase tem 3 ESTRELAS, uma por critério desta lista
+  // (na ordem). Cada critério conseguido fica marcado para sempre, mesmo que seja em partidas
+  // diferentes; a fase mostra quantas estrelas já tem. As 3 estrelas liberam a fase bônus.
+  // Os critérios aparecem no cartão da fase (mapa) e na tela de resultado, com o ícone e a frase.
+  //   tipo 'vencer' : vencer a fase
+  //   tipo 'vida'   : vencer com pelo menos "minimo" da vida (0,5 = metade)
+  //   tipo 'torres' : vencer com todas as torres da estrada destruídas
+  //   icone: um dos ícones de src/engine/ui/icones.js (trofeu, coracao, torre, estrela...)
+  // (Até a v0.13: 1 = venceu, 2 = 40% da vida, 3 = 70% da vida; o save antigo é convertido.)
   progresso: {
-    estrelas: { duas: 0.4, tres: 0.7 },
+    estrelas: [
+      { tipo: 'vencer', icone: 'trofeu', texto: 'Vencer a fase' },
+      { tipo: 'vida', minimo: 0.5, icone: 'coracao', texto: 'Vencer com metade da vida' },
+      { tipo: 'torres', icone: 'torre', texto: 'Destruir todas as torres' }
+    ],
     // Bônus de vitória (recompensa.diamantes da fase): cheio só na PRIMEIRA vitória de
     // cada fase; vitórias repetidas pagam esta fração (v0.7.0). Uma fase pode ter
     // "recompensa.repetida" própria. Diamantes de inimigos, torres e chefes não mudam
     // e continuam valendo na derrota.
-    bonusRepetido: 0.3
+    bonusRepetido: 0.5,       // v0.14.0: era 0,3 (prêmios maiores; ver PROPOSTA-EQUIPAMENTOS, Economia v0.14.0)
+    inimigosSemFim: 3         // modo sem fim: multiplicador dos diamantes de inimigos e objetos (as fases têm o seu)
   },
 
   // Interface (HUD). Tamanhos em pixels da tela 1920x1080.

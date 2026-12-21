@@ -8,6 +8,7 @@ import {
   caminhoCirculo, caminhoRetanguloArredondado, preRenderizar, espessuraContorno
 } from '../engine/desenho.js';
 import { imagem } from '../engine/imagens.js';
+import { desenharBotaoControle } from '../engine/ui/icones.js';
 
 const W = 1920, H = 1080;
 
@@ -197,7 +198,9 @@ export class TelaMapa {
     if (this.rolagem > 4) ui.icone(ctx, 'voltar', mg.x + 30, 600, 36);
     if (this.rolagem < mf.largura - W - 4) ui.icone(ctx, 'proximo', W - mg.x - 30, 600, 36);
     this.infoFase(ctx, p, sel);
-    ui.dicas(ctx, [['A', t.dicas.jogar], ['X', t.dicas.semFim], ['B', t.dicas.voltar]], W);
+    const idSel = ordem[sel], comBonus = !!(p.f.bonusDaFase[idSel] && (!pr || pr.bonusLiberado(idSel)));
+    ui.dicas(ctx, comBonus ? [['A', t.dicas.jogar], ['Y', t.dicas.bonus], ['X', t.dicas.semFim], ['B', t.dicas.voltar]]
+      : [['A', t.dicas.jogar], ['X', t.dicas.semFim], ['B', t.dicas.voltar]], W);
     this.h.avisoProgresso(ctx, p);
   }
 
@@ -221,11 +224,13 @@ export class TelaMapa {
       }), x - 200, y - 200, esc);
     }
     const estrelas = concluida ? reg.estrelas || 0 : 0;
-    this.ui.colar(ctx, this.pecaMarcador(i, r, (liberada ? 1 : 0) + '|' + concluida + '|' + estrelas, (g, x, y) => this.pintarMarcador(g, p, i, x, y, r, liberada, concluida, estrelas, chefe)), x - 200, y - 200, esc);
+    // v0.14.0: selo da fase bônus ao lado (cadeado até as 3 estrelas)
+    const bonus = p.f.bonusDaFase[id] ? (estrelas >= 3 ? 2 : 1) : 0;
+    this.ui.colar(ctx, this.pecaMarcador(i, r, (liberada ? 1 : 0) + '|' + concluida + '|' + estrelas + '|' + bonus, (g, x, y) => this.pintarMarcador(g, p, i, x, y, r, liberada, concluida, estrelas, chefe, bonus)), x - 200, y - 200, esc);
   }
   pecaMarcador(i, r, estado, pintar) { return this.ui.peca('fase' + i + '|' + r + '|' + estado, 400, 400, 0, (g) => pintar(g, 200, 200)); }
 
-  pintarMarcador(ctx, p, i, x, y, r, liberada, concluida, n, chefe) {
+  pintarMarcador(ctx, p, i, x, y, r, liberada, concluida, n, chefe, bonus) {
     const e = this.e, mf = p.f.mapaFases, t = this.t;
     const cor = !liberada ? mf.cores.bloqueada : (concluida ? mf.cores.concluida : mf.cores.liberada);
     forma(ctx, () => caminhoCirculo(ctx, x, y, r), {
@@ -238,8 +243,20 @@ export class TelaMapa {
     if (concluida) {
       for (let k = 0; k < 3; k++) estrela(ctx, e, x + (k - 1) * r * 0.72, y + r + 14 + (k === 1 ? 8 : 0), r * 0.32, k < n);
     }
+    if (bonus && liberada) this.seloBonus(ctx, x + r * 1.55, y - r * 0.55, r * 0.46, bonus === 2);
     const ny = y + r + (concluida ? 70 : 38);
     texto(ctx, e, this.h.texto('mNum' + i, t.faseNumero, { n: i + 1 }, i), x, ny, 32, { cor: liberada ? e.ui.texto : e.ui.textoApagado });
+  }
+
+  // Selo redondo da fase bônus "Defenda a Base": forte laranja (liberada) ou cinza com cadeado.
+  seloBonus(ctx, x, y, s, livre) {
+    const e = this.e;
+    forma(ctx, () => caminhoCirculo(ctx, x, y, s), {
+      cor: livre ? '#ff9b2e' : '#a89a8a', sombra: 'rgba(78,48,32,0.35)', deslocamento: s * 0.16,
+      contorno: e.paleta.contorno, espessura: espessuraContorno(e, s * 2)
+    });
+    this.ui.iconeContornado(ctx, 'forte', x, y + s * 0.05, s * 0.58, livre ? '#fff6dc' : '#ded4c6', 3);
+    if (!livre) this.cadeado(ctx, x + s * 0.72, y + s * 0.62, s * 0.42);
   }
 
   cadeado(ctx, x, y, s) {
@@ -274,9 +291,13 @@ export class TelaMapa {
     const liberada = !pr || pr.liberada(id), reg = pr ? pr.registro(id) : null;
     const pontos = reg && reg.melhorPontos ? reg.melhorPontos : 0, rep = !!(pr && pr.concluida(id));
     const faixa = liberada && fase.poderRecomendado ? p.faixaPoderFase(fase) : '';
-    const w = 1240, hh = 128, x = W / 2 - w / 2, y = 812;
+    // v0.14.0: + os 3 critérios das estrelas (marcados os já conseguidos) e a linha da fase bônus
+    const metas = pr ? pr.metas(id) : [false, false, false], crit = p.f.ajustes.progresso.estrelas;
+    const temBonus = !!p.f.bonusDaFase[id], bonusLivre = temBonus && (!pr || pr.bonusLiberado(id));
+    const recBonus = temBonus && pr ? pr.recordeBonus(id).melhor : 0;
+    const w = 1240, hh = liberada ? (temBonus ? 226 : 172) : 128, x = W / 2 - w / 2, y = 952 - hh;
     ui.painel(ctx, x, y, w, hh, liberada ? 'creme' : 'vermelho');
-    ui.colar(ctx, ui.peca('info|' + id + '|' + liberada + '|' + pontos + '|' + rep + '|' + faixa, w, hh, 0, (g) => {
+    ui.colar(ctx, ui.peca('info|' + id + '|' + liberada + '|' + pontos + '|' + rep + '|' + faixa + '|' + metas.join() + '|' + bonusLivre + '|' + recBonus, w, hh, 0, (g) => {
       const esc = (s, a, b, tam, al) => ui.escrita(g, s, a, b, tam, K, null, al);
       esc(fase.nome, 44, 40, 46, 'left');
       if (!liberada) { ui.iconeContornado(g, 'cadeado', 66, 86, 20, '#fff', 3); esc(t.faseBloqueadaDica, 104, 88, 34, 'left'); return; }
@@ -297,6 +318,30 @@ export class TelaMapa {
         const s = '+' + valor, lw = ui.largura(s, 36);
         esc(s, w - 48, 90, 36, 'right');
         desenharDiamante(g, e, w - 48 - lw - 30, 88, 36);
+      }
+      // critérios das estrelas: estrela cheia + ícone colorido = já conseguido
+      const cw = (w - 88) / crit.length;
+      crit.forEach((c, k) => {
+        const cx = 44 + k * cw, ok = !!metas[k];
+        const tam = Math.min(28, Math.floor(28 * (cw - 104) / Math.max(1, ui.largura(c.texto, 28))));
+        estrela(g, e, cx + 22, 138, 20, ok);
+        ui.iconeContornado(g, c.icone, cx + 64, 138, 17, ok ? '#ffffff' : '#d8cfc2', 3);
+        ui.escrita(g, c.texto, cx + 90, 140, tam, ok ? K : '#9a8b7a', null, 'left');
+      });
+      if (temBonus) {
+        g.globalAlpha = 0.25; g.fillStyle = K; g.fillRect(40, 168, w - 80, 3); g.globalAlpha = 1;
+        this.seloBonus(g, 70, 198, 22, bonusLivre);
+        if (bonusLivre) {
+          ui.escrita(g, t.bonusLivre, 106, 200, 32, K, null, 'left');
+          const bw = ui.largura(t.bonusLivre, 32);
+          desenharBotaoControle(g, 'Y', 106 + bw + 34, 198, 20, ui.u.botoesControle, K, (c, l, a, b2, tt) => ui.escrita(c, l, a, b2, tt, '#fff', null));
+          if (recBonus) {
+            const s = '+' + recBonus, lw = ui.largura(s, 30);
+            ui.escrita(g, h.texto('recB' + i, t.bonusRecorde, { n: '' }, 0), w - 92 - lw, 200, 28, '#7a6a58', null, 'right');
+            ui.escrita(g, s, w - 48, 200, 30, K, null, 'right');
+            desenharDiamante(g, e, w - 48 - lw - 22, 198, 28);
+          }
+        } else ui.escrita(g, t.bonusBloqueado, 106, 200, 30, '#7a6a58', null, 'left');
       }
     }), x, y);
   }

@@ -104,7 +104,8 @@ export default {
           furiaTinta: false,          // fúria do chefe só com a aura (sem a 2ª passada vermelha)
           hudTopoCada: 3,             // topo do HUD: confere se algo mudou a cada 3 quadros
           hudPulso: 4,                // pisca-pisca do topo com poucos degraus de brilho
-          particulaMaxima: 1.1        // fumaça e fogo: raio máximo na tela (m); menos pixels sobrepostos
+          particulaMaxima: 1.1,       // fumaça e fogo: raio máximo na tela (m); menos pixels sobrepostos
+          limiteBonus: 'leve'         // fase bônus: usa o maxSimultaneos.leve da ficha (menos inimigos ao mesmo tempo)
         }
       },
       audio: { maxVozes: 14, maxVozesMusica: 12 },
