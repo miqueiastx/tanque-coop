@@ -15,7 +15,8 @@ export default {
   base: 'base-esperanca',   // ficha de data/bonus/base-esperanca.js
   tanqueAFrente: 9,         // metros entre a base (logo depois da parede da esquerda) e onde o tanque nasce
   baseVida: 1800,          // vida da base nesta fase (troca a da ficha da base)
-  neveNoTelhado: true,      // v0.14.2: montinhos de neve nos telhados da base (ficha da base, bloco "neve")
+  // neveNoTelhado: true,   // v0.14.2: montinhos de neve nos telhados da base (ficha da base, bloco "neve").
+  //                         Desligado na v0.14.3 (ficou como faixas brancas lisas); o recurso continua no motor.
 
   // Inimigos surgem a "distanciaDaBase" metros da base (quase no alcance dela: atiram logo), mais uma
   // variação; se o tanque estiver mais à frente, surgem 10 m depois dele. No máximo "maxSimultaneos"
