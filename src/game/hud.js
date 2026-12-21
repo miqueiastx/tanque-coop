@@ -347,7 +347,8 @@ export class Hud {
   barrasTanque(ctx, p) {
     const t = p.tanque, L = this.cfg.topo, bx = L.margem, fv = t.vida / t.vidaMax, hab = p.habTanque;
     this.barra(ctx, bx, L.linha1 - L.alturaVida / 2, L.larguraBarra, L.alturaVida, fv, this.corVida(fv));
-    this.escrever(ctx, this.t.tanque, bx + L.larguraBarra / 2, L.linha1 + 1, L.textoBarra, 'center');
+    const n = this.nomeVeiculo(ctx, t.ficha, L);
+    this.escrever(ctx, n.s, bx + L.larguraBarra / 2, L.linha1 + 1, n.tam, 'center');
     if (!hab.tem('especial')) return;
     if (hab.especialPronto) ctx.globalAlpha = 0.4 + 0.6 * this.degrau(0.5 + 0.5 * Math.sin(p.tempo * 8));
     const pr = hab.prontidao('especial');
@@ -355,6 +356,28 @@ export class Hud {
     ctx.globalAlpha = 1;
     const pct = Math.floor(pr * 100);
     this.escrever(ctx, this.texto('pctEsp', this.t.especialPorcento, { n: pct }, pct), bx + L.larguraBarra / 2, L.linha2 + 1, L.textoBarra, 'center');
+  }
+
+  // v0.13.1: nome do veículo em uso na barra de vida ("TATU", "TITÃ"...), em maiúsculas.
+  // Vem da ficha: campo "nomeHud" se houver, senão o nome da garagem, senão "nome".
+  // Nome comprido diminui a letra até caber na barra. Calculado uma vez por ficha.
+  nomeVeiculo(ctx, ficha, L) {
+    const c = this.nomesVeiculo || (this.nomesVeiculo = new Map());
+    const chave = ficha.id + '|' + L.larguraBarra + '|' + L.textoBarra;
+    let n = c.get(chave);
+    if (n) return n;
+    const base = ficha.nomeHud || (ficha.garagem && ficha.garagem.nome) || ficha.nome || this.t.tanque;
+    const s = String(base).toLocaleUpperCase('pt-BR'), f = this.estilo.fonte, cabe = L.larguraBarra - 2 * L.textoBarra;
+    let tam = L.textoBarra;
+    ctx.save();
+    for (; tam > 12; tam--) {
+      ctx.font = fonteCss(this.estilo, tam, tam >= f.tamanhos.subtitulo);
+      if (ctx.measureText(s).width <= cabe) break;
+    }
+    ctx.restore();
+    n = { s, tam };
+    c.set(chave, n);
+    return n;
   }
 
   // Aviso discreto no canto quando o navegador ainda não liberou o som.
