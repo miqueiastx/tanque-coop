@@ -21,16 +21,18 @@ export default {
     reticula: null
   },
 
-  // Mais energia que o Beija-flor (100 e 10/s): usa mais vezes o Escudo e o Conserto.
-  energia: { maxima: 115, regeneracao: 11 },
+  // Um pouco mais de energia que o Beija-flor (100 e 10/s): usa mais vezes o Escudo e o Conserto.
+  // (v0.12.0, bots: com 115 e 11/s, cura 1,2 e escudo 0,85 o tanque sem melhorias vencia a fase 3
+  // 7 de 12 vezes — quase imortal. Ficou nos números abaixo.)
+  energia: { maxima: 105, regeneracao: 10.3 },
 
   habilidades: {},
   equipamentos: {
     // Vem com o Enxame no X (comprado junto com o drone).
     inicial: { a: 'escudo', b: 'conserto', x: 'enxame' },
     // Multiplica campos das habilidades do drone (qualquer peça), depois do nível:
-    // cura 20% a mais; o Escudo deixa passar 15% menos dano (25% -> 21%).
-    reforco: { 'efeito.curaPorSegundo': 1.2, 'efeito.danoRecebidoMult': 0.85 }
+    // cura 10% a mais; o Escudo deixa passar 8% menos dano (25% -> 23%).
+    reforco: { 'efeito.curaPorSegundo': 1.1, 'efeito.danoRecebidoMult': 0.92 }
   },
 
   // MINI-ABELHAS que acompanham o tanque a partida toda (src/game/mini-abelhas.js).

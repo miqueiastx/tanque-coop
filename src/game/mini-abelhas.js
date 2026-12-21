@@ -128,7 +128,7 @@ export class MiniAbelhas {
   }
 
   desenhar(ctx, tempo) {
-    const l = this.lista, w = 0.5, h = w * 64 / 72;
+    const l = this.lista, w = 0.66, h = w * 64 / 72;
     for (let i = 0; i < l.length; i++) {
       const b = l[i], f = figura(this.cores, Math.floor(tempo * 24 + i) & 1);
       ctx.save();

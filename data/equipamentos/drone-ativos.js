@@ -131,16 +131,17 @@ export default {
   enxame: {
     nome: 'Enxame', icone: 'abelha', preco: 900,
     descricao: 'Mini-abelhas curam o tanque aos poucos e picam inimigos perto.',
-    mostrar: { texto: '{n} de vida por segundo', valores: [5, 5.4, 5.8, 6.2, 6.6, 7] },
+    mostrar: { texto: '{n} de vida por segundo', valores: [4, 4.3, 4.6, 4.9, 5.2, 5.5] },
     poder: [0, 1, 2, 3, 4, 5],
     habilidade: {
       nome: 'Enxame', custo: 40, duracao: 8, recarga: 14,
       sons: { liga: 'enxame' },
-      efeito: { curaPorSegundo: 5 },
-      acao: { tipo: 'enxame', arma: 'ferrao-mini-abelha', quantidade: 4, alcance: 9, intervalo: 1.1, raio: 2 },
+      efeito: { curaPorSegundo: 4 },
+      // v0.12.0, bots: com 4 abelhas a cada 1,1 s e cura 5/s, a Abelha sem melhorias vencia a fase 3 demais
+      acao: { tipo: 'enxame', arma: 'ferrao-mini-abelha', quantidade: 3, alcance: 9, intervalo: 1.4, raio: 2 },
       visual: { tipo: 'cruzes', cor: '#ffd23f' }
     },
-    niveis: [{ 'efeito.curaPorSegundo': 5.4 }, { 'efeito.curaPorSegundo': 5.8 }, { 'efeito.curaPorSegundo': 6.2 },
-      { 'efeito.curaPorSegundo': 6.6 }, { 'efeito.curaPorSegundo': 7 }]
+    niveis: [{ 'efeito.curaPorSegundo': 4.3 }, { 'efeito.curaPorSegundo': 4.6 }, { 'efeito.curaPorSegundo': 4.9 },
+      { 'efeito.curaPorSegundo': 5.2 }, { 'efeito.curaPorSegundo': 5.5 }]
   }
 };

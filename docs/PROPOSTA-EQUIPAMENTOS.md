@@ -6,25 +6,46 @@ O Espantalho continua no BACKLOG. As fichas em `data/equipamentos/` mandam.
 
 ## 0c. Drones Coruja e Abelha (v0.12.0)
 
-Números de partida (antes dos bots; a tabela final dos bots entra aqui no fim do pacote). As fichas mandam:
+Números finais, depois dos bots. As fichas mandam:
 `data/suportes/coruja.js`, `data/suportes/abelha.js`, `data/equipamentos/drone-ativos.js`.
 
 | Drone | Preço | Papel | Tiro | Energia | Cura (Conserto) | Vem com |
 |---|---|---|---|---|---|---|
 | Beija-flor | já vem | equilibrado | rápido, médio | 100, +10/s | normal | Escudo, Conserto, Turbo |
 | Coruja | 2000 | atiradora de longe: tiro lento e forte, mira assistida generosa (até 60 m) | 27 a cada 0,6 s, teleguiado de leve | 85, +9/s | ×0,85 | Escudo, Conserto, **Olhar de Coruja** |
-| Abelha | 2200 | curandeira: tiro fraco, cura e proteção mais fortes, 2 mini-abelhas a partida toda | 4,2 a cada 0,14 s | 115, +11/s | ×1,2 (Escudo também protege 15% mais) | Escudo, Conserto, **Enxame** |
+| Abelha | 2200 | curandeira: tiro fraco, cura e proteção mais fortes, 2 mini-abelhas a partida toda | 4,2 a cada 0,14 s | 105, +10,3/s | ×1,1 (Escudo deixa passar 8% menos) | Escudo, Conserto, **Enxame** |
 
 Ativos novos do drone (servem em qualquer drone):
 
 | Ativo | Preço | Energia | Recarga | O que faz |
 |---|---|---|---|---|
 | **Olhar de Coruja** | 800 | 40 | 9 s | carrega 0,45 s e solta um tiro reto que atravessa até 5 inimigos (55 de dano cada) |
-| **Enxame** | 900 | 40 | 14 s | 4 mini-abelhas por 8 s: curam o tanque aos poucos (5/s) e picam inimigos a até 9 m |
+| **Enxame** | 900 | 40 | 14 s | 3 mini-abelhas por 8 s: curam o tanque aos poucos (4 → 5,5/s) e picam inimigos a até 9 m |
 
 Referência de economia: Jabuti 1500, Lebre 2500. A Coruja e a Abelha ficam no meio, porque o drone pesa
 menos que o tanque na partida. Comprar um drone traz o ativo dele (o desconto da peça que já vem junto
 segue a regra dos tanques).
+
+**Bots (fase 3, dupla; tempo de vitória contra o Mamute, mediana em segundos):**
+
+| Caso | Tatu | Jabuti | Lebre |
+|---|---|---|---|
+| Limite: até 15% mais rápido que a v0.10.3 no máximo (44,5 / 54,5 / 55) | ≥ 37,8 | ≥ 46,3 | ≥ 46,8 |
+| Beija-flor, tudo no máximo, Pólvora+Dedo / Bico+Reloginho (6 cada) | 39 | 51 | 56,5 |
+| Coruja, idem | 51 | 61 | 56 |
+| Abelha, idem | 64,5 | 78 | 83 |
+| Vitórias no máximo (cada drone, 6 por tanque) | 18/18 cada drone | | |
+| Máximo com a configuração de **fábrica**, sem módulos (Tatu, 4 cada) | Beija-flor 4/4 (42,5 s), Coruja 4/4 (53 s), Abelha 4/4 (72 s) | | |
+| **Sem melhorias nem peças**: vitórias | Beija-flor 2/12, Coruja 1/12, Abelha 5/20 (v0.11.0: 3/12) | | |
+| Poder do "médio + Pólvora 2 + Casca 2" | 136 / 140 / 138 com qualquer drone | | |
+
+Como ler: nenhum drone deixa a luta rápida demais (a Coruja e a Abelha são **mais lentas** contra o chefe
+que o Beija-flor com Turbo; a Coruja compensa com alcance e o Olhar, a Abelha com sobrevivência). A
+primeira versão da Abelha (energia 115, cura ×1,2, Escudo ×0,85, Enxame com 4 abelhas a cada 1,1 s e cura
+5/s) vencia a fase 3 **sem melhorias** 7 de 12 vezes — quase imortal; quem segurava era o Enxame no lugar
+do Turbo. Ficou nos números da tabela acima (5 de 20). Partidas das 3 fases, solo e dupla, com cada drone
+(Tatu "razoável" + Pólvora 2 + Casca 2): 17 de 18 vitórias, nenhum erro no console. Nitro continua
+fazendo o bot fugir na hora errada (distorce os tempos do Tatu e da Lebre, como na v0.11).
 
 ## 0b. Números finais dos ativos novos (v0.11.2)
 
