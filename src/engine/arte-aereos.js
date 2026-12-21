@@ -44,6 +44,10 @@ export class ArteDrone {
     this.lado = 1;
   }
 
+  // Até onde o desenho vai, em metros, a partir do centro (v0.12.1): a partida usa isto para
+  // manter o drone inteiro na tela. hw = meia largura (os dois lados), cima/baixo.
+  get extensao() { const t = this.t; return { hw: t * 1.6, cima: t * 1.5, baixo: t * 1.5 }; }
+
   get pecaCorpo() {
     const a = this.ap, t = this.t;
     const rx = t * 1.15, ry = t * 0.88;

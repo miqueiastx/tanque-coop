@@ -26,6 +26,9 @@ function traco(g, larg, cor) {
 // Medidas em t (tamanho da ficha); centro do corpo em 0,0.
 const OLHOS_CORUJA = [[-0.2, 0.56], [0.44, 0.56]];   // centros dos olhos (x, y)
 class ArteCoruja extends ArteDrone {
+  // asas abertas e luneta embaixo (ver ArteDrone.extensao)
+  get extensao() { const t = this.t; return { hw: t * 2.0, cima: t * 1.5, baixo: t * 1.4 }; }
+
   // asa (pivô no ombro = 0,0), aberta para -x: penas de metal creme com pontas marrons
   get pecaAsa() {
     const a = this.ap, t = this.t;
@@ -197,6 +200,9 @@ function helice(ctx, x, y, raio, tempo, vel, cor) {
 const HELICES_ABELHA = [[-0.88, 1.36, 0.44, 41], [0.08, 1.66, 0.36, 47], [1.0, 1.36, 0.44, 44]];
 
 class ArteAbelha extends ArteDrone {
+  // ferrão atrás, hélices em cima (ver ArteDrone.extensao)
+  get extensao() { const t = this.t; return { hw: t * 1.8, cima: t * 1.85, baixo: t * 1.2 }; }
+
   get pecaCorpo() {
     const a = this.ap, t = this.t;
     return peca(this.chave + 'corpo', { x0: -t * 1.75, y0: -t * 1.0, x1: t * 1.35, y1: t * 1.85 }, (g) => {

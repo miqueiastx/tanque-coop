@@ -38,6 +38,17 @@ export class Suporte {
     if (this.y < chao) this.y = chao;
   }
 
+  // v0.12.1: o drone fica inteiro dentro da tela (x0..x1, y0..y1 = visão da câmera, em metros),
+  // com "folga" metros a mais; o tamanho vem do desenho (cada drone tem o seu). Antes ele só seguia
+  // o tanque e, com a câmera puxada para um inimigo, ficava meio para fora na borda.
+  manterNaTela(x0, x1, y0, y1, folga, folgaTopo) {
+    const e = this.arte.extensao, osc = this.ficha.seguir.oscilacao || 0;
+    const a = x0 + e.hw + folga, b = x1 - e.hw - folga;
+    if (a < b) this.x = Math.min(b, Math.max(a, this.x));
+    const c = y0 + e.baixo + osc + folga, d = y1 - e.cima - osc - folgaTopo;
+    if (c < d) this.y = Math.min(d, Math.max(c, this.y));
+  }
+
   mirarAngulo(a) { this.anguloAlvo = a; }
 
   // Mira com o analógico: a mira GIRA em direção para onde ele aponta, com

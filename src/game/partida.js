@@ -868,6 +868,10 @@ export class Partida {
       if (!this.chefe) cam.definirZoom(zoom);
       cam.seguir(this.focoX + this.deslocCombate, this.focoY, t.vivo ? t.vx : 0, dt, this.alturaChao, t.vivo ? t : null);
     }
+    // o drone nunca sai da tela (folgas em ajustes.camera.droneNaTela; o topo desconta o HUD)
+    const dt2 = this.f.ajustes.camera.droneNaTela;
+    if (dt2) d.manterNaTela(cam.x - cam.meiaLargura, cam.x + cam.meiaLargura, cam.y - cam.meiaAltura, cam.y + cam.meiaAltura,
+      dt2.folga, dt2.folga + dt2.topo * 2 * cam.meiaAltura);
     this.hud.atualizar(dt);
   }
 

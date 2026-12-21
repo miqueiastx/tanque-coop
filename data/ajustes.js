@@ -47,6 +47,9 @@ export default {
     // da base (frações da altura). Se tanque e chefe não couberem juntos, o chefe
     // é que fica parcialmente de fora. Para desligar, apague o bloco.
     manterNaTela: { margem: 0.08, margemTopo: 0.12, margemBase: 0.06 },
+    // v0.12.1: o DRONE também fica inteiro na tela (vale para todos; o tamanho vem do desenho).
+    // folga = metros a mais entre o drone e a borda; topo = fração da altura reservada ao HUD.
+    droneNaTela: { folga: 0.3, topo: 0.12 },
     // Luta de chefe: a câmera afasta um pouco e enquadra o tanque e o chefe juntos.
     chefe: {
       zoom: 0.8,            // zoom da luta (multiplica pixelsPorMetro)
