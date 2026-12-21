@@ -96,6 +96,12 @@ export function* passosPreaquecer(p, equipeInimiga) {
   for (const nome of p.cenario.destrutiveis.regras.keys()) { p.cenario.destrutiveis.prepararTudo(null, nome); yield; }
   ctx.save(); ctx.setTransform(0.0005, 0, 0, -0.0005, 1, 1); p.cenario.destrutiveis.prepararTudo(ctx); ctx.restore();
   yield;
+  // v0.14.2: Base Esperança (fase bônus): as vistas da ilustração, a escurecida e as versões piscando
+  if (p.base) {
+    const b = p.base, nome = 'base|' + b.ficha.id + (b.neve ? '|neve' : '');
+    if (fazer(nome, () => { const d0 = b.dano; b.peca(); for (const d of [0, 1]) { b.dano = d; desenharDuasVezes(ctx, b, 0, corDano); } b.dano = d0; }) && !b.imagemPronta()) prontos.delete(nome);
+    yield;
+  }
   if (fazer(p.fichaTanque, () => { try { desenharDuasVezes(ctx, quebrar(p.tanque), 0, p.hud.cores.danoJogador); } finally { delete p.tanque.destrocos; }
     if (p.tanque.arte.preaquecer) p.tanque.arte.preaquecer();   // v0.13.0: peças que só aparecem às vezes (chama, punho do Titã)
   })) yield;
@@ -133,6 +139,7 @@ export function* passosPreaquecer(p, equipeInimiga) {
   cores.add(p.f.visuais.fumacaVidaBaixa.cor);
   coletarCores(p.fichaTanque, cores);
   coletarCores(p.fichaDrone, cores);
+  if (p.base) coletarCores(p.base.ficha, cores);   // pedacinhos e queda da base (fase bônus)
   for (const k in p.sinaisModulos || {}) for (const s of p.sinaisModulos[k]) if (s.def.cor) cores.add(s.def.cor);   // sinais dos módulos
   for (const id of veiculos) coletarCores(f.veiculos[id], cores);
   for (const id of chefes) coletarCores(f.chefes[id], cores);

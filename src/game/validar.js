@@ -828,4 +828,19 @@ function validarBonus(f, exigir) {
     });
     exigir(b.diamantes && b.diamantes.baseSalva >= 0 && b.diamantes.porInimigo, `${o}: "diamantes" precisa de porInimigo e baseSalva`);
   }
+  // v0.14.2: base em imagem (data/bonus/<base>.js, bloco "imagem") e efeitos do dano e da queda
+  for (const id in f.bases || {}) {
+    const bs = f.bases[id], o = `data/bonus/${id}.js`, im = bs.imagem;
+    exigir(bs.vida > 0 && bs.largura > 0 && bs.altura > 0, `${o}: "vida", "largura" e "altura" precisam ser maiores que 0`);
+    if (im) {
+      exigir(im.atlas && im.atlas.vistas && im.atlas.vistas.intacta && im.atlas.vistas.danificada, `${o}: imagem.atlas sem as vistas intacta e danificada (rode python ferramentas/processar_cenario.py base)`);
+      exigir(im.escala > 0, `${o}: imagem.escala (metros por pixel) precisa ser maior que 0`);
+      for (const v of ['intacta', 'danificada']) exigir(im[v] && Array.isArray(im[v].ancora) && im[v].ancora.length === 2, `${o}: imagem.${v}.ancora precisa ser [x, y] (pixels)`);
+      exigir(im.trocaAbaixo > 0 && im.trocaAbaixo < 1 && im.transicao >= 0, `${o}: imagem.trocaAbaixo (entre 0 e 1) e imagem.transicao (segundos)`);
+    }
+    if (bs.piscar) exigir(typeof bs.piscar.cor === 'string' && bs.piscar.alfa > 0 && bs.piscar.duracao > 0, `${o}: piscar precisa de cor, alfa e duracao`);
+    if (bs.pedacinhos) exigir(bs.pedacinhos.quantidade >= 1 && bs.pedacinhos.intervalo > 0 && Array.isArray(bs.pedacinhos.cores) && bs.pedacinhos.cores.length, `${o}: pedacinhos precisa de quantidade, intervalo e cores`);
+    if (bs.queda) exigir(bs.queda.explosao && bs.queda.escurecer >= 0 && bs.queda.escurecer <= 1, `${o}: queda precisa de explosao e escurecer (0 a 1)`);
+    if (bs.neve) for (const v of ['intacta', 'danificada']) exigir(Array.isArray(bs.neve[v]) && bs.neve[v].every((l) => l.length === 4), `${o}: neve.${v} precisa ser uma lista de linhas [x0, y0, x1, y1]`);
+  }
 }

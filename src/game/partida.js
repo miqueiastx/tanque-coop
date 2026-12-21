@@ -30,6 +30,7 @@ import { grausParaRad, aleatorioEntre, normalizarAngulo, formatar, limitar } fro
 import { ControleOndas } from './ondas.js';
 import { ControleBonus } from './bonus.js';
 import { BaseDefesa } from '../engine/base-defesa.js';
+import { imagem } from '../engine/imagens.js';
 import { controlarInimigo, controlarDroneAutomatico, anguloBalistico } from './ia.js';
 import { Hud } from './hud.js';
 import { Guia } from './guia.js';
@@ -134,6 +135,8 @@ export class Partida {
       tetoPulo: (v, def) => this.tetoPulo(v, def)
     };
     this.tita = new EfeitosTita();
+    // v0.14.2: a ilustração da Base Esperança (fase bônus) começa a baixar já na abertura do jogo
+    for (const k in fichas.bases || {}) if (fichas.bases[k].imagem) imagem(fichas.bases[k].imagem.atlas.arquivo);
     this.pocas = [];             // poças de chiclete no chão (v0.11.2)
     configurarEfeitosAtivos(fichas.estilo);
     this.abelhas = new MiniAbelhas();   // mini-abelhas do drone Abelha e do Enxame (v0.12.0)
@@ -461,7 +464,7 @@ export class Partida {
     if (this.bonus) {
       // a base fica à esquerda; o controle do bônus faz o papel das ondas
       const b = this.bonus;
-      this.base = new BaseDefesa(fbase, xBase, this.alturaMinima(xBase, fbase.largura / 2), EQUIPE_JOGADOR, b.baseVida);
+      this.base = new BaseDefesa(fbase, xBase, this.alturaMinima(xBase, fbase.largura / 2), EQUIPE_JOGADOR, b.baseVida, b.neveNoTelhado);
       this.veiculos.push(this.base);
       this.base.peca();   // desenho pronto antes do primeiro quadro
       const lim = b.maxSimultaneos[(this.f.ajustes.graficos || {}).limiteBonus === 'leve' ? 'leve' : 'normal'];
@@ -822,7 +825,7 @@ export class Partida {
     }
     // Torres: só acordam com o tanque no alcance (e só enquanto se joga).
     for (let i = 0; i < this.torres.length; i++) this.torres[i].atualizar(dt, jogando ? t : null, this.acoesChefe);
-    if (this.base) this.base.atualizar(dt);
+    if (this.base) this.base.atualizar(dt, this.particulas);
     d.seguir(this.focoX, this.focoY, t.direcao, this.terreno, dt);
     d.atualizar(dt);
     if (d.carga) atualizarCarga(this, dt, EQUIPE_JOGADOR, this.pintar.dronesNovos);
@@ -1327,8 +1330,9 @@ export class Partida {
     }
     // fase bônus: a base caiu = fim (o jogador leva os diamantes)
     if (this.base && !this.base.vivo && this.base.chassi && this.estado === 'jogando') {
-      this.particulas.explosao(this.base.x, this.base.y, { cores: ['#ffd166', '#ff7b39', '#7a7a7a', '#3d3d3d'], particulas: 40, tamanho: 0.6 }, 4);
-      this.camera.tremer(0.8);
+      const q = this.base.ficha.queda || { explosao: { cores: ['#ffd166', '#ff7b39', '#7a7a7a', '#3d3d3d'], particulas: 40, tamanho: 0.6 }, raio: 4, tremor: 0.8 };
+      this.particulas.explosao(this.base.x, this.base.y, q.explosao, q.raio);
+      this.camera.tremer(q.tremor);
       this.base.destruir();
       this.terminarBonus('base');
       return;
@@ -1823,7 +1827,7 @@ export class Partida {
     if (novas && this.pocas.length) desenharPocas(ctx, this);
     // Base da fase bônus: atrás de tudo (os veículos passam na frente dela).
     const bs = this.base;
-    if (bs && bs.chassi && pin.veiculos && pin.bonus !== false && Math.abs(bs.x - cam.x) <= limite + bs.hw) bs.desenhar(ctx, this.tempo, this.hud.cores.danoJogador);
+    if (bs && (bs.chassi || bs.caida) && pin.veiculos && pin.bonus !== false && Math.abs(bs.x - cam.x) <= limite + bs.hw) bs.desenhar(ctx, this.tempo, this.hud.cores.danoJogador);
     // Torres primeiro: ficam atrás dos veículos (que passam na frente delas).
     for (let i = 0; i < this.torres.length; i++) {
       const tr = this.torres[i];
