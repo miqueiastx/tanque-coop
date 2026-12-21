@@ -391,11 +391,19 @@ function caixaDasFormas(formas, cx) {
 // ============================================================================
 // ARTE DE UM VEÍCULO (uma por ficha; as peças ficam no cache)
 // ============================================================================
+// Desenhos especiais (v0.13.0): visual.desenho = nome registrado aqui por outro arquivo do
+// motor (ex.: 'tita' → src/engine/arte-tita.js, robô com pernas). Sem nome: casco de tanque.
+const DESENHOS = {};
+export function registrarDesenho(nome, criar) { DESENHOS[nome] = criar; }
+export function desenhoExiste(nome) { return !!DESENHOS[nome]; }
+
 export function arteDe(ficha, equipe) {
   let a = artes.get(ficha);
   if (!a) {
     // visual.imagem (chefes): desenho a partir da imagem recortada em partes (arte-imagem.js)
-    a = ficha.visual && ficha.visual.imagem ? criarArteImagem(ficha) : new ArteVeiculo(ficha, equipe === EQUIPE_JOGADOR ? 'amigavel' : 'brutal');
+    const estilo = equipe === EQUIPE_JOGADOR ? 'amigavel' : 'brutal', dz = ficha.visual && ficha.visual.desenho;
+    a = ficha.visual && ficha.visual.imagem ? criarArteImagem(ficha)
+      : dz && DESENHOS[dz] ? DESENHOS[dz](ficha, estilo) : new ArteVeiculo(ficha, estilo);
     artes.set(ficha, a);
   }
   return a;
@@ -1154,6 +1162,6 @@ export function danoAnimacao(v) {
 export function configVisual() { return VISUAIS; }
 guardarPecas(ArteVeiculo);
 
-export { peca, desenharPeca, sombreado, sombraContato, retArred, poligono, circulo, rebite, espinho, desgaste };
+export { peca, desenharPeca, sombreado, sombraContato, retArred, poligono, circulo, rebite, espinho, desgaste, ArteVeiculo };
 export function contorno() { return CONTORNO; }
 export function resolucao() { return RES; }

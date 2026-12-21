@@ -1,0 +1,420 @@
+// ============================================================================
+// DESENHO EM PARTES do ROBÔ TITÃ (v0.13.0) — visual.desenho = 'tita'.
+//
+// Referência: imagens/garagem/vitrine-tita.jpeg (visto de lado, olhando para a frente):
+// tronco redondo verde-oliva com camuflagem areia, cabine de vidro com o robozinho piloto
+// (olhos cianos que piscam), cabeça de capacete com visor ciano e antena, lançador de
+// mísseis no ombro de trás (gira com a mira), braço da frente com o punho-foguete, braço de
+// trás com canhãozinho, mochila de propulsores nas costas e propulsores nas canelas.
+//
+// PERNAS: só desenho. A física é a de um tanque (casco + rodas escondidas). Cada pé vai
+// para o chão embaixo dele (estimado pela altura das duas rodas, que acompanham o terreno),
+// num passo que avança com a distância andada; o joelho sai por cálculo de 2 segmentos
+// (coxa e canela). No ar (Pulo a Jato) as pernas encolhem e os propulsores acendem.
+//
+// Desempenho: todas as peças são pré-desenhadas uma vez (como os tanques); por quadro só
+// copiar/girar ~16 peças, os olhos do piloto e as chamas (uma figurinha esticada).
+// Medidas e cores: data/veiculos/tita.js (bloco visual.robo).
+// ============================================================================
+import { ArteVeiculo, registrarDesenho, guardarPecas, peca, desenharPeca, sombreado, retArred, poligono, circulo, rebite,
+  contorno, resolucao, soltaDe, configVisual } from './arte-veiculo.js';
+import { figuraDaPeca, quebrar, ROBO, REDONDO } from './destrocos.js';
+
+// Pontos do robô (metros, x para a frente, y para cima, origem no centro do casco).
+const OMBRO_F = { x: -0.2, y: 0.38 }, OMBRO_T = { x: -0.42, y: 0.44 };
+const QUADRIL_F = { x: 0.2, y: -0.7 }, QUADRIL_T = { x: -0.26, y: -0.7 };
+const PESCOCO = { x: 0.22, y: 0.9 }, CABINE = { x: 0.48, y: 0.38, r: 0.36 };
+const PE_ALTURA = 0.15;   // tornozelo acima do chão
+
+// Manchas de camuflagem (fixas): [x, y, raio x, raio y] dentro do tronco.
+const CAMUFLAGEM = [[-0.62, 0.45, 0.26, 0.16], [-0.25, -0.2, 0.3, 0.14], [0.2, 0.72, 0.22, 0.1], [-0.75, -0.25, 0.16, 0.2],
+  [0.78, -0.3, 0.18, 0.12], [-0.05, 0.3, 0.12, 0.09]];
+
+function manchas(g, lista, cor, esc = 1) {
+  g.fillStyle = cor;
+  for (const [x, y, rx, ry] of lista) {
+    g.beginPath();
+    for (let k = 0; k < 8; k++) {
+      const a = k / 8 * Math.PI * 2, f = 0.75 + 0.3 * Math.sin(k * 2.3 + x * 7);
+      const px = x * esc + Math.cos(a) * rx * esc * f, py = y * esc + Math.sin(a) * ry * esc * f;
+      if (k) g.lineTo(px, py); else g.moveTo(px, py);
+    }
+    g.closePath(); g.fill();
+  }
+}
+
+class ArteTita extends ArteVeiculo {
+  constructor(ficha, estilo) {
+    super(ficha, estilo);
+    const rb = this.vis.robo;
+    this.rb = rb;
+    this.L1 = rb.coxa; this.L2 = rb.canela;
+    this.semRodas = true;
+    // medidas para a garagem e os menus (caixa do desenho)
+    this.xTras = -1.3; this.raioMotriz = 0; this.e = 0;
+    this.tTopo = PESCOCO.y + 0.5;
+    this.antenaAltura = 0.45;
+    this.ps = 0.5;
+    this.punho = { x: 0.82, y: -0.18 };    // centro do punho no braço (Soco-Foguete sai daqui)
+    this.chave = 'tita|' + this.id + '|';
+    this.pe = [{ x: 0, y: 0 }, { x: 0, y: 0 }];     // tornozelos (temporário por quadro)
+    this.joelho = { x: 0, y: 0 };
+  }
+
+  // ---------------------------------------------------------- peças estáticas
+  get pecaTronco() {
+    const rb = this.rb, esp = this.vis.contorno;
+    return peca(this.chave + 'tronco', { x0: -1.35, y0: -1.0, x1: 1.15, y1: 1.05 }, (g) => {
+      // mochila de propulsores nas costas
+      sombreado(g, (gg) => retArred(gg, -1.24, -0.38, 0.46, 0.95, 0.12), rb.corMetal, rb.corMetalClaro, rb.corMetalEscuro, -0.38, 0.57, esp);
+      for (const yy of [-0.2, 0.15, 0.42]) { g.lineWidth = esp * 0.6; g.strokeStyle = contorno(); g.beginPath(); g.moveTo(-1.2, yy); g.lineTo(-0.85, yy); g.stroke(); }
+      poligono(g, [-1.16, -0.38, -0.86, -0.38, -0.9, -0.52, -1.12, -0.52]);
+      g.fillStyle = rb.corMetalEscuro; g.fill(); g.lineWidth = esp; g.strokeStyle = contorno(); g.stroke();
+      // quadril
+      sombreado(g, (gg) => retArred(gg, -0.52, -0.9, 0.98, 0.55, 0.14), rb.corVerdeEscuro, rb.corVerde, '#3a4a24', -0.9, -0.35, esp);
+      // tronco (ovo largo) com camuflagem
+      const tronco = (gg) => {
+        gg.beginPath();
+        gg.moveTo(-0.95, 0.1);
+        gg.bezierCurveTo(-0.98, 0.72, -0.5, 0.98, 0.05, 0.98);
+        gg.bezierCurveTo(0.62, 0.98, 1.02, 0.68, 1.02, 0.12);
+        gg.bezierCurveTo(1.02, -0.38, 0.62, -0.62, 0.05, -0.62);
+        gg.bezierCurveTo(-0.55, -0.62, -0.93, -0.4, -0.95, 0.1);
+        gg.closePath();
+      };
+      sombreado(g, tronco, rb.corVerde, rb.corVerdeClaro, rb.corVerdeEscuro, -0.62, 0.98, esp, 0.24, 0.26,
+        (gg) => { gg.globalAlpha = 0.85; manchas(gg, CAMUFLAGEM, rb.corAreia); gg.globalAlpha = 1; });
+      // faixa de placa embaixo da cabine e rebites
+      poligono(g, [0.1, -0.22, 0.95, -0.22, 0.86, -0.42, 0.18, -0.42]);
+      g.fillStyle = rb.corAreiaEscura; g.fill(); g.lineWidth = esp * 0.8; g.strokeStyle = contorno(); g.stroke();
+      for (const [x, y] of [[-0.7, 0.62], [-0.82, 0.05], [-0.55, -0.42], [0.92, 0.42], [0.3, 0.86]]) rebite(g, x, y, 0.035, rb.corMetalClaro);
+      // gola do pescoço
+      sombreado(g, (gg) => retArred(gg, 0.0, 0.84, 0.46, 0.16, 0.05), rb.corMetal, rb.corMetalClaro, rb.corMetalEscuro, 0.84, 1.0, esp);
+      // CABINE: aro de metal, vidro, piloto (corpo e cabeça; os olhos são por quadro)
+      const c = CABINE;
+      circulo(g, c.x, c.y, c.r, rb.corMetal, esp);
+      circulo(g, c.x, c.y, c.r * 0.84, '#24343c', esp * 0.8);
+      // piloto: tronco e cabeça brancos, fundo do rosto escuro
+      retArred(g, c.x - 0.13, c.y - 0.26, 0.26, 0.16, 0.05); g.fillStyle = rb.corRobo; g.fill(); g.lineWidth = esp * 0.6; g.strokeStyle = contorno(); g.stroke();
+      circulo(g, c.x + 0.02, c.y + 0.03, 0.14, rb.corRobo, esp * 0.6);
+      retArred(g, c.x - 0.08, c.y - 0.03, 0.2, 0.11, 0.05); g.fillStyle = '#1c2a33'; g.fill();
+      g.lineWidth = esp * 0.6; g.beginPath(); g.moveTo(c.x + 0.02, c.y + 0.17); g.lineTo(c.x + 0.02, c.y + 0.24); g.stroke();
+      // painel (alavanca) na frente do piloto
+      retArred(g, c.x + 0.1, c.y - 0.24, 0.16, 0.08, 0.02); g.fillStyle = rb.corMetalEscuro; g.fill();
+      // vidro por cima (azulado translúcido) e reflexo
+      g.globalAlpha = 0.3; circulo(g, c.x, c.y, c.r * 0.84, rb.corVidro, 0); g.globalAlpha = 0.75;
+      g.strokeStyle = '#ffffff'; g.lineWidth = 0.035; g.beginPath(); g.arc(c.x, c.y, c.r * 0.68, Math.PI * 0.6, Math.PI * 0.95); g.stroke();
+      g.globalAlpha = 1;
+      for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + 0.3; rebite(g, c.x + Math.cos(a) * c.r * 0.92, c.y + Math.sin(a) * c.r * 0.92, 0.025, rb.corMetalClaro); }
+    });
+  }
+
+  get pecaCabeca() {
+    const rb = this.rb, esp = this.vis.contorno;
+    return peca(this.chave + 'cabeca', { x0: -0.42, y0: -0.05, x1: 0.42, y1: 0.98 }, (g) => {
+      // antena
+      g.lineWidth = 0.05; g.strokeStyle = contorno(); g.beginPath(); g.moveTo(-0.16, 0.4); g.lineTo(-0.24, 0.88); g.stroke();
+      g.lineWidth = 0.025; g.strokeStyle = rb.corMetalClaro; g.beginPath(); g.moveTo(-0.16, 0.4); g.lineTo(-0.24, 0.88); g.stroke();
+      circulo(g, -0.245, 0.9, 0.04, rb.corMetalEscuro, esp * 0.7);
+      // capacete
+      const cap = (gg) => {
+        gg.beginPath(); gg.moveTo(-0.3, 0.02); gg.lineTo(-0.32, 0.26);
+        gg.quadraticCurveTo(-0.3, 0.52, 0.0, 0.52); gg.quadraticCurveTo(0.3, 0.52, 0.34, 0.28);
+        gg.lineTo(0.34, 0.06); gg.lineTo(0.22, 0.0); gg.closePath();
+      };
+      sombreado(g, cap, rb.corAreia, '#e0cd94', rb.corAreiaEscura, 0, 0.52, esp, 0.25, 0.3,
+        (gg) => { gg.globalAlpha = 0.8; manchas(gg, [[-0.15, 0.36, 0.13, 0.08], [0.12, 0.08, 0.1, 0.07]], rb.corVerde); gg.globalAlpha = 1; });
+      // visor (frente)
+      poligono(g, [0.02, 0.17, 0.36, 0.17, 0.36, 0.33, 0.06, 0.33]);
+      g.fillStyle = '#163c46'; g.fill(); g.lineWidth = esp * 0.8; g.strokeStyle = contorno(); g.stroke();
+      poligono(g, [0.08, 0.21, 0.33, 0.21, 0.33, 0.29, 0.1, 0.29]); g.fillStyle = rb.corVisor; g.fill();
+      // orelha (disco de metal)
+      circulo(g, -0.14, 0.22, 0.11, rb.corMetal, esp); circulo(g, -0.14, 0.22, 0.05, rb.corMetalEscuro, 0);
+    });
+  }
+
+  get pecaLancador() {
+    const rb = this.rb, esp = this.vis.contorno, L = this.cL;
+    return peca(this.chave + 'lancador', { x0: -0.5, y0: -0.36, x1: L + 0.12, y1: 0.36 }, (g) => {
+      circulo(g, 0, 0, 0.17, rb.corMetalEscuro, esp);
+      // canos dos mísseis (pontas saindo pela frente)
+      for (let i = 0; i < 3; i++) {
+        const yy = -0.15 + i * 0.15, cor = rb.corMisseis[i % rb.corMisseis.length];
+        poligono(g, [L - 0.2, yy - 0.055, L - 0.04, yy - 0.055, L + 0.08, yy, L - 0.04, yy + 0.055, L - 0.2, yy + 0.055]);
+        g.fillStyle = cor; g.fill(); g.lineWidth = esp * 0.7; g.strokeStyle = contorno(); g.stroke();
+      }
+      const caixa = (gg) => retArred(gg, -0.42, -0.27, L - 0.28 + 0.42, 0.54, 0.08);
+      sombreado(g, caixa, rb.corVerde, rb.corVerdeClaro, rb.corVerdeEscuro, -0.27, 0.27, esp, 0.25, 0.28,
+        (gg) => { gg.globalAlpha = 0.85; manchas(gg, [[-0.15, 0.1, 0.16, 0.09], [0.3, -0.14, 0.12, 0.07]], rb.corAreia); gg.globalAlpha = 1; });
+      // tampa da frente
+      retArred(g, L - 0.34, -0.25, 0.14, 0.5, 0.04); g.fillStyle = rb.corMetalEscuro; g.fill(); g.lineWidth = esp * 0.8; g.strokeStyle = contorno(); g.stroke();
+      for (const x of [-0.3, 0.3]) rebite(g, x, 0.17, 0.03, rb.corMetalClaro);
+    });
+  }
+
+  // n = 0: braço da frente (punho); n = 1: braço de trás (canhãozinho, mais escuro)
+  pecaBraco(n) {
+    const rb = this.rb, esp = this.vis.contorno, tras = n === 1;
+    const verde = tras ? rb.corVerdeEscuro : rb.corVerde, claro = tras ? rb.corVerde : rb.corVerdeClaro, escuro = tras ? '#3a4a24' : rb.corVerdeEscuro;
+    return peca(this.chave + 'braco' + n, { x0: -0.45, y0: -0.95, x1: 1.0, y1: 0.4 }, (g) => {
+      const seg = (x0, y0, x1, y1, r) => {
+        const a = Math.atan2(y1 - y0, x1 - x0), L = Math.hypot(x1 - x0, y1 - y0);
+        g.save(); g.translate(x0, y0); g.rotate(a);
+        sombreado(g, (gg) => retArred(gg, -r * 0.6, -r, L + r * 1.2, r * 2, r * 0.7), verde, claro, escuro, -r, r, esp, 0.3, 0.3);
+        g.restore();
+      };
+      if (!tras) {
+        seg(0.05, -0.5, 0.62, -0.56, 0.17);                       // antebraço (horizontal, para a frente)
+        retArred(g, 0.2, -0.82, 0.42, 0.12, 0.05); g.fillStyle = rb.corMetalEscuro; g.fill(); g.lineWidth = esp * 0.7; g.strokeStyle = contorno(); g.stroke();
+        circulo(g, 0.64, -0.76, 0.06, '#1c1c1c', esp * 0.7);      // canhãozinho embaixo do antebraço
+        seg(0, 0, 0.05, -0.5, 0.15);                              // braço
+      } else {
+        seg(0, 0, -0.08, -0.48, 0.15);
+        seg(-0.08, -0.48, 0.25, -0.72, 0.15);
+        // canhão do braço de trás
+        sombreado(g, (gg) => retArred(gg, 0.05, -0.92, 0.55, 0.2, 0.08), rb.corMetal, rb.corMetalClaro, rb.corMetalEscuro, -0.92, -0.72, esp);
+        circulo(g, 0.62, -0.82, 0.07, '#1c1c1c', esp * 0.7);
+      }
+      circulo(g, tras ? -0.08 : 0.05, -0.49, 0.11, rb.corMetalEscuro, esp);   // cotovelo
+      // ombreira
+      const omb = (gg) => { gg.beginPath(); gg.moveTo(-0.38, -0.12); gg.quadraticCurveTo(-0.4, 0.34, 0.0, 0.34); gg.quadraticCurveTo(0.38, 0.34, 0.36, -0.12); gg.closePath(); };
+      sombreado(g, omb, tras ? rb.corAreiaEscura : rb.corAreia, tras ? rb.corAreia : '#e0cd94', tras ? '#7d6e43' : rb.corAreiaEscura, -0.12, 0.34, esp, 0.25, 0.3);
+      rebite(g, 0.0, 0.18, 0.035, rb.corMetalClaro);
+    });
+  }
+
+  get pecaPunho() {
+    const rb = this.rb, esp = this.vis.contorno;
+    return peca(this.chave + 'punho', { x0: -0.3, y0: -0.3, x1: 0.32, y1: 0.3 }, (g) => {
+      sombreado(g, (gg) => retArred(gg, -0.26, -0.15, 0.16, 0.3, 0.05), rb.corMetal, rb.corMetalClaro, rb.corMetalEscuro, -0.15, 0.15, esp);
+      sombreado(g, (gg) => retArred(gg, -0.12, -0.23, 0.4, 0.46, 0.12), rb.corVerde, rb.corVerdeClaro, rb.corVerdeEscuro, -0.23, 0.23, esp, 0.3, 0.3,
+        (gg) => { gg.globalAlpha = 0.8; manchas(gg, [[0.0, 0.08, 0.1, 0.07]], rb.corAreia); gg.globalAlpha = 1; });
+      g.lineWidth = esp * 0.8; g.strokeStyle = contorno(); g.beginPath();
+      for (const y of [-0.11, 0.0, 0.11]) { g.moveTo(0.12, y); g.lineTo(0.27, y); }
+      g.stroke();
+      retArred(g, -0.06, 0.12, 0.16, 0.12, 0.04); g.fillStyle = rb.corAreia; g.fill(); g.stroke();   // polegar
+    });
+  }
+
+  // Coxa (n 0 frente / 1 trás), ao longo de +x a partir do quadril.
+  pecaCoxa(n) {
+    const rb = this.rb, esp = this.vis.contorno, L = this.L1, tras = n === 1;
+    return peca(this.chave + 'coxa' + n, { x0: -0.3, y0: -0.3, x1: L + 0.25, y1: 0.3 }, (g) => {
+      sombreado(g, (gg) => retArred(gg, -0.16, -0.21, L + 0.24, 0.42, 0.14),
+        tras ? rb.corVerdeEscuro : rb.corVerde, tras ? rb.corVerde : rb.corVerdeClaro, tras ? '#3a4a24' : rb.corVerdeEscuro, -0.21, 0.21, esp, 0.28, 0.28,
+        (gg) => { gg.globalAlpha = tras ? 0.5 : 0.85; manchas(gg, [[L * 0.45, 0.05, 0.15, 0.09]], rb.corAreia); gg.globalAlpha = 1; });
+    });
+  }
+
+  // Canela com joelheira e propulsor (na parte de trás da perna: y negativo daqui).
+  pecaCanela(n) {
+    const rb = this.rb, esp = this.vis.contorno, L = this.L2, tras = n === 1;
+    return peca(this.chave + 'canela' + n, { x0: -0.3, y0: -0.4, x1: L + 0.2, y1: 0.32 }, (g) => {
+      sombreado(g, (gg) => retArred(gg, L * 0.35, -0.33, L * 0.42, 0.2, 0.06), rb.corMetal, rb.corMetalClaro, rb.corMetalEscuro, -0.33, -0.13, esp);
+      const can = (gg) => poligono(gg, [-0.05, -0.18, L + 0.05, -0.25, L + 0.05, 0.25, -0.05, 0.18]);
+      sombreado(g, can, tras ? rb.corVerdeEscuro : rb.corVerde, tras ? rb.corVerde : rb.corVerdeClaro, tras ? '#3a4a24' : rb.corVerdeEscuro, -0.25, 0.25, esp, 0.28, 0.28,
+        (gg) => { gg.globalAlpha = tras ? 0.5 : 0.85; manchas(gg, [[L * 0.6, -0.05, 0.14, 0.1]], rb.corAreia); gg.globalAlpha = 1; });
+      circulo(g, 0, 0, 0.2, tras ? rb.corAreiaEscura : rb.corAreia, esp);       // joelheira
+      rebite(g, 0, 0, 0.04, rb.corMetalClaro);
+    });
+  }
+
+  pecaPe(n) {
+    const rb = this.rb, esp = this.vis.contorno, tras = n === 1;
+    return peca(this.chave + 'pe' + n, { x0: -0.4, y0: -0.25, x1: 0.5, y1: 0.18 }, (g) => {
+      retArred(g, -0.32, -PE_ALTURA, 0.78, 0.07, 0.03); g.fillStyle = '#2e2e2e'; g.fill(); g.lineWidth = esp; g.strokeStyle = contorno(); g.stroke();
+      const pe = (gg) => poligono(gg, [-0.3, -0.09, 0.44, -0.09, 0.42, -0.01, 0.16, 0.08, -0.12, 0.08, -0.3, 0.0]);
+      sombreado(g, pe, tras ? rb.corAreiaEscura : rb.corAreia, tras ? rb.corAreia : '#e0cd94', tras ? '#7d6e43' : rb.corAreiaEscura, -0.09, 0.08, esp, 0.3, 0.3);
+    });
+  }
+
+  get pecaJunta() { return peca(this.chave + 'junta', { x0: -0.16, y0: -0.16, x1: 0.16, y1: 0.16 }, (g) => circulo(g, 0, 0, 0.13, this.rb.corMetalEscuro, this.vis.contorno)); }
+
+  // Chama de propulsor ao longo de +x (âncora no bocal).
+  get pecaChama() {
+    const cs = this.rb.corChama;
+    return peca('tita|chama', { x0: -0.05, y0: -0.16, x1: 0.85, y1: 0.16 }, (g) => {
+      g.beginPath(); g.moveTo(0, -0.13); g.quadraticCurveTo(0.45, -0.12, 0.8, 0); g.quadraticCurveTo(0.45, 0.12, 0, 0.13); g.closePath();
+      g.fillStyle = cs[1]; g.fill();
+      g.beginPath(); g.moveTo(0, -0.08); g.quadraticCurveTo(0.3, -0.07, 0.55, 0); g.quadraticCurveTo(0.3, 0.07, 0, 0.08); g.closePath();
+      g.fillStyle = cs[0]; g.fill();
+      g.beginPath(); g.moveTo(0, -0.04); g.quadraticCurveTo(0.15, -0.03, 0.28, 0); g.quadraticCurveTo(0.15, 0.03, 0, 0.04); g.closePath();
+      g.fillStyle = cs[2]; g.fill();
+    });
+  }
+
+  // ---------------------------------------------------------- animação
+  atualizar(v, dt) {
+    super.atualizar(v, dt);
+    const s = v.anim, d = v.dados || {};
+    s.passo = (s.passo || 0) + (v.vx || 0) * v.direcao * dt;
+    const alvo = Math.min(1, Math.abs(v.vx || 0) / 1.2);
+    s.ritmo = (s.ritmo || 0) + (alvo - (s.ritmo || 0)) * Math.min(1, dt * 6);
+    s.ar = (s.ar || 0) + ((d.noAr ? 1 : 0) - (s.ar || 0)) * Math.min(1, dt * 8);
+    s.jato = d.jato > 0 || d.noAr ? 1 : Math.max(0, (s.jato || 0) - dt * 4);
+  }
+
+  // Joelho (saida) para quadril q e tornozelo p; perna dobra para a frente.
+  ik(qx, qy, px, py, saida) {
+    const L1 = this.L1, L2 = this.L2;
+    let dx = px - qx, dy = py - qy, d = Math.hypot(dx, dy);
+    const max = L1 + L2 - 0.01;
+    if (d > max) { const k = max / d; dx *= k; dy *= k; d = max; }
+    d = Math.max(d, 0.2);
+    const a = Math.atan2(dy, dx), cb = (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d);
+    const b = Math.acos(Math.max(-1, Math.min(1, cb)));
+    saida.x = qx + Math.cos(a + b) * L1; saida.y = qy + Math.sin(a + b) * L1;
+    return { px: qx + dx, py: qy + dy };
+  }
+
+  desenharPerna(ctx, n, q, alvoX, alvoY, angPe, flash) {
+    const j = this.joelho, p = this.ik(q.x, q.y, alvoX, alvoY, j);
+    desenharPeca(ctx, this.pecaCoxa(n), q.x, q.y, Math.atan2(j.y - q.y, j.x - q.x), flash);
+    const angC = Math.atan2(p.py - j.y, p.px - j.x);
+    desenharPeca(ctx, this.pecaCanela(n), j.x, j.y, angC, flash);
+    desenharPeca(ctx, this.pecaPe(n), p.px, p.py, angPe, flash);
+    desenharPeca(ctx, this.pecaJunta, q.x, q.y, 0, null);
+    // bocal do propulsor da canela (atrás da perna)
+    const bx = j.x + Math.cos(angC) * this.L2 * 0.62 + Math.sin(angC) * 0.24, by = j.y + Math.sin(angC) * this.L2 * 0.62 - Math.cos(angC) * 0.24;
+    this.pe[n].x = bx; this.pe[n].y = by;
+  }
+
+  chama(ctx, x, y, ang, k, tempo, fase) {
+    const f = k * (0.8 + 0.25 * Math.sin(tempo * 47 + fase) + 0.15 * Math.sin(tempo * 83 + fase * 2));
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(f, 0.7 + 0.3 * k);
+    desenharPeca(ctx, this.pecaChama, 0, 0, 0, null);
+    ctx.restore();
+  }
+
+  desenhar(ctx, v, tempo, corDano) {
+    const s = v.anim, dir = v.direcao, ang = v.angulo, x = v.x, y = v.y, rb = this.rb;
+    const pd = v.ficha.piscarDano;
+    const flash = v.piscar > 0 ? (pd ? { cor: corDano, alfa: pd.intensidade } : corDano) : null;
+    const ca = Math.cos(ang), sa = Math.sin(ang);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(ang);
+    ctx.scale(dir, 1);
+
+    // chão embaixo de cada pé: reta entre o fundo das duas rodas (coordenadas do casco)
+    const rl = s.rodasLocais, n = v.rodas.length;
+    for (let i = 0; i < n; i++) {
+      const p = v.rodas[i].getPosition(), dx = p.x - x, dy = p.y - y;
+      rl[i * 2] = (dx * ca + dy * sa) * dir;
+      rl[i * 2 + 1] = -dx * sa + dy * ca;
+    }
+    let ax = rl[0], ay = rl[1] - this.r, bx = rl[2], by = rl[3] - this.r;
+    if (ax > bx) { let t = ax; ax = bx; bx = t; t = ay; ay = by; by = t; }
+    const incl = (by - ay) / Math.max(0.1, bx - ax), angPe = Math.atan(incl) * (1 - (s.ar || 0));
+    const chao = (px) => ay + (px - ax) * incl;
+
+    // passo: fase pela distância andada; meio ciclo no chão (pé vai para trás), meio no ar
+    const passo = rb.passo, A = passo / 4 * (s.ritmo || 0), h = rb.alturaPasso * (s.ritmo || 0), ar = s.ar || 0;
+    const fase0 = ((s.passo || 0) / passo) * Math.PI * 2;
+    const alvo = (q, fase, out) => {
+      let u = fase % (Math.PI * 2); if (u < 0) u += Math.PI * 2;
+      let ox, lev;
+      if (u < Math.PI) { ox = A - 2 * A * u / Math.PI; lev = 0; } else { ox = -A + 2 * A * (u - Math.PI) / Math.PI; lev = h * Math.sin(u - Math.PI); }
+      const px = q.x + 0.05 + ox, py = chao(px) + PE_ALTURA + lev;
+      // no ar: pés encolhidos embaixo do quadril
+      out.x = px * (1 - ar) + (q.x + 0.15) * ar;
+      out.y = py * (1 - ar) + (q.y - 0.8) * ar;
+      return out;
+    };
+    const pT = alvo(QUADRIL_T, fase0 + Math.PI, { x: 0, y: 0 }), pF = alvo(QUADRIL_F, fase0, { x: 0, y: 0 });
+    // balanço do corpo com o passo
+    const bob = -Math.abs(Math.sin(fase0)) * 0.035 * (s.ritmo || 0) * (1 - ar);
+    const balanco = Math.sin(fase0) * 0.08 * (s.ritmo || 0);
+    const jato = s.jato || 0;
+
+    // --- atrás: perna de trás, braço de trás, chama da mochila, lançador
+    this.desenharPerna(ctx, 1, QUADRIL_T, pT.x, pT.y, angPe, flash);
+    if (jato > 0) this.chama(ctx, this.pe[1].x, this.pe[1].y, -Math.PI / 2 - 0.25, jato * 0.9, tempo, 1.3);
+    ctx.save();
+    ctx.translate(0, bob);
+    desenharPeca(ctx, this.pecaBraco(1), OMBRO_T.x, OMBRO_T.y, balanco, flash);
+    if (jato > 0) this.chama(ctx, -1.01, -0.52, -Math.PI / 2 - 0.3, jato * 1.3, tempo, 0);
+    const am = this.vis.animacao || configVisual().animacao;
+    const recuo = s.recuo * am.recuo * 0.4;
+    const ac = v.anguloCano, cc = Math.cos(ac), sc = Math.sin(ac);
+    const turbo = v.visualAtivo('brilho');
+    if (turbo) {
+      ctx.save(); ctx.translate(this.tx, this.ty); ctx.rotate(ac);
+      ctx.globalAlpha = 0.45 + 0.25 * Math.sin(tempo * 20); ctx.fillStyle = turbo.cor;
+      ctx.fillRect(-0.4, -0.4, this.cL + 0.6, 0.8); ctx.globalAlpha = 1; ctx.restore();
+    }
+    desenharPeca(ctx, this.pecaLancador, this.tx - cc * recuo, this.ty - sc * recuo, ac, flash);
+
+    // --- tronco, cabeça (acompanha um pouco a mira), olhos do piloto
+    desenharPeca(ctx, this.pecaTronco, 0, 0, 0, flash);
+    desenharPeca(ctx, this.pecaCabeca, PESCOCO.x, PESCOCO.y, (ac + (v.olhar || 0)) * 0.12, flash);
+    // brilho do visor (pulsa de leve)
+    ctx.globalAlpha = 0.25 + 0.2 * Math.sin(tempo * 3);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(PESCOCO.x + 0.1, PESCOCO.y + 0.23, 0.2, 0.03);
+    ctx.globalAlpha = 1;
+    const c = CABINE, fechado = s.piscar < 0, ry = fechado ? 0.008 : 0.035;
+    ctx.fillStyle = rb.corOlhos;
+    for (let i = -1; i <= 1; i += 2) {
+      const ex = c.x + 0.02 + i * 0.05 + Math.cos(ac) * 0.015, ey = c.y + 0.025 + Math.sin(ac) * 0.012;
+      ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.ellipse(ex, ey, 0.045, ry * 1.6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1; ctx.beginPath(); ctx.ellipse(ex, ey, 0.026, ry, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    // --- frente: perna da frente, braço da frente com o punho
+    this.desenharPerna(ctx, 0, QUADRIL_F, pF.x, pF.y, angPe, flash);
+    if (jato > 0) this.chama(ctx, this.pe[0].x, this.pe[0].y, -Math.PI / 2 - 0.25, jato * 0.9, tempo, 2.1);
+    ctx.save();
+    ctx.translate(0, bob);
+    ctx.translate(OMBRO_F.x, OMBRO_F.y); ctx.rotate(-balanco * 0.6); ctx.translate(-OMBRO_F.x, -OMBRO_F.y);
+    desenharPeca(ctx, this.pecaBraco(0), OMBRO_F.x, OMBRO_F.y, 0, flash);
+    if (v.dados && v.dados.punhoFora > 0) {
+      // punho voando: no pulso fica o bocal aceso
+      circulo(ctx, this.punho.x - 0.2, this.punho.y, 0.1, '#2e2e2e', this.vis.contorno);
+      ctx.globalAlpha = 0.6 + 0.3 * Math.sin(tempo * 40); circulo(ctx, this.punho.x - 0.2, this.punho.y, 0.06, rb.corChama[0], 0); ctx.globalAlpha = 1;
+    } else desenharPeca(ctx, this.pecaPunho, this.punho.x, this.punho.y, 0, flash);
+    ctx.restore();
+
+    if (s.clarao > 0) {
+      const k = s.clarao / configVisual().animacao.tempoClarao;
+      ctx.save();
+      ctx.translate(this.tx + cc * this.cL, this.ty + sc * this.cL);
+      ctx.rotate(ac);
+      ctx.scale(0.5 + 0.5 * k, 0.5 + 0.5 * k);
+      ctx.globalAlpha = Math.min(1, k * 1.6);
+      desenharPeca(ctx, this.pecaClarao, 0, 0, 0, null);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // Punho do Soco-Foguete voando (src/game/efeitos-tita.js): (x, y) no mundo.
+  desenharPunhoSolto(ctx, v, x, y, dir) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(dir, 1);
+    desenharPeca(ctx, this.pecaPunho, 0, 0, 0, null);
+    ctx.restore();
+  }
+
+  // DESTRUIÇÃO: tronco em pedaços, cabeça, lançador, braços, pernas e o piloto pulando fora.
+  pecasDoVeiculo(v, cfg) {
+    const l = [], a = v.angulo, d = v.direcao, RES = resolucao();
+    const por = (nome, p, px, py, ang, modo) => {
+      const base = this.pontoNoMundo(v, { x: px, y: py }, { x: 0, y: 0 });
+      soltaDe(l, nome, p && figuraDaPeca(p, RES), base.x, base.y, ang, d, modo);
+    };
+    const o = this.pontoNoMundo(v, { x: 0, y: 0 }, { x: 0, y: 0 });
+    for (const f of quebrar(figuraDaPeca(this.pecaTronco, RES), cfg.pedacos[0], cfg.pedacos[1], RES, 5)) soltaDe(l, 'casco', f, o.x, o.y, a, d);
+    por('cabeca', this.pecaCabeca, PESCOCO.x, PESCOCO.y, a);
+    por('cano', this.pecaLancador, this.tx, this.ty, a + d * v.anguloCano);
+    por('braco', this.pecaBraco(0), OMBRO_F.x, OMBRO_F.y, a);
+    por('punho', this.pecaPunho, this.punho.x, this.punho.y, a, REDONDO);
+    por('coxa', this.pecaCoxa(0), QUADRIL_F.x, QUADRIL_F.y, a - d * Math.PI / 2);
+    por('canela', this.pecaCanela(1), QUADRIL_T.x, QUADRIL_T.y - this.L1, a - d * Math.PI / 2);
+    if (cfg.piloto) por('piloto', this.pecaPilotoSolto, CABINE.x, CABINE.y + 0.4, a, ROBO);
+    return l;
+  }
+}
+guardarPecas(ArteTita);
+
+registrarDesenho('tita', (ficha, estilo) => new ArteTita(ficha, estilo));
