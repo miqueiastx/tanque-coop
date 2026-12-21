@@ -639,7 +639,7 @@ informa); o tamanho dela está na ficha do Escudo (`data/equipamentos/drone-ativ
 | `visual.desenho` | desenho | física |
 |---|---|---|
 | (sem o campo) | casco de tanque em partes: esteira, rodas, torre, cano, piloto na escotilha (`src/engine/arte-veiculo.js`) | rodas com mola e motor |
-| `'tita'` | robô em partes: tronco com cabine e piloto, cabeça, lançador no ombro, braços com punho, **pernas que andam** e propulsores (`src/engine/arte-tita.js`) | a mesma dos tanques, com as rodas escondidas (`semRodas: true`) embaixo dos pés |
+| `'tita'` | robô em partes: tronco com cabine e piloto, cabeça, lançador no ombro, braços com punho, **pernas que andam** e propulsores (design novo: `src/engine/arte-tita-novo.js`; antigo: `src/engine/arte-tita.js`) | a mesma dos tanques, com as rodas escondidas (`semRodas: true`) embaixo dos pés |
 
 As pernas do Titã são só desenho: cada pé pisa no chão embaixo dele (pela altura das duas rodas
 escondidas), o passo avança com a distância andada e o joelho dobra sozinho. Quem segura o robô em pé
@@ -658,8 +658,36 @@ O bloco `visual.robo` (só para `desenho: 'tita'`) tem as medidas e cores do rob
 | `corAreia`, `corAreiaEscura` | a camuflagem, ombreiras, capacete e pés |
 | `corMetal`, `corMetalClaro`, `corMetalEscuro` | juntas, mochila de propulsores, aro da cabine |
 | `corVidro`, `corVisor`, `corRobo`, `corOlhos` | vidro da cabine, visor da cabeça, o robozinho piloto e os olhos dele |
+| `design` (v0.14.4) | `'novo'` (padrão: 34 peças, ombreira, saia, joelheira, pistões, pé em 2 partes) ou `'antigo'` (o desenho até a v0.14.3) |
+| `movimento` (v0.14.4, design novo) | o movimento secundário, todo em números (tabela abaixo) |
 | `corMisseis` | pontas dos mísseis no lançador (lista) |
 | `corChama` | as 3 cores das chamas dos propulsores (miolo, fora, brilho) |
+
+**Movimento secundário do design novo (`visual.robo.movimento`).** Nada disso mexe na física: é só
+desenho, calculado a cada quadro a partir do passo, do pulo e do soco (as peças já estão prontas no
+atlas; por quadro elas só são posicionadas). Ângulos em radianos (0,1 ≈ 6 graus).
+
+| campo | o que faz |
+|---|---|
+| `subirDescer` | quanto o corpo sobe e desce a cada passo (m) |
+| `inclinar` | inclinação para a frente ao andar |
+| `balancoTronco` | o tronco balança de um lado para o outro a cada passo |
+| `bracos.balanco`, `bracos.cotovelo` | balanço dos braços e dobra do cotovelo ao andar |
+| `bracos.soco` | quanto o braço da frente estica no soco |
+| `ombreira.acompanha` | 0 a 1: quanto a ombreira segue o braço (0 = fica parada, 1 = gruda nele) |
+| `ombreira.giro`, `ombreira.atraso` | balanço próprio da ombreira e o atraso dela em relação ao passo (fase) |
+| `saia.acompanha`, `saia.giro`, `saia.atraso` | o mesmo para as placas da saia (seguem a coxa) |
+| `saia.abrirNoAr` | as placas abrem um pouco no Pulo a Jato |
+| `pe.calcanhar`, `pe.dedos` | quanto o calcanhar sobe e a ponta do pé dobra ao sair do chão |
+| `pouso.afundar`, `pouso.duracao` | o "peso" na aterrissagem: quanto o corpo afunda (m) e em quantos segundos volta |
+| `pouso.atraso`, `pouso.sacudir`, `pouso.inclinar` | atraso do afundar, quanto ombreira/saia sacodem e o tronco inclina no pouso |
+| `escurecerTras` | 0 a 1: quanto o braço e a perna de trás ficam mais escuros |
+
+As **juntas** (onde fica o pivô de cada peça: ombros, quadris, pescoço, cotovelo, joelho, tornozelo,
+dedos, e onde prendem os pistões) são a geometria do desenho e ficam no motor, na tabela `ESQ` no topo
+de `src/engine/arte-tita-novo.js`, com um comentário em cada uma; mudar ali só serve para quem refizer
+o desenho das peças. A ordem de desenho é fixa: perna e braço de trás (mais escuros) atrás do tronco;
+saia, perna, braço e ombreira da frente na frente.
 
 O canhão do Titã é o **lançador do ombro**: `torre.x`/`torre.y` é a articulação (onde ele gira com a
 mira) e `canhao.comprimento` vai dela até a face da frente da caixa. `canhao.saidaY` (v0.13.1, vale

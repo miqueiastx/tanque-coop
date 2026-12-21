@@ -161,18 +161,35 @@ lado com magenta entre elas, rode o script e confira na ficha `data/bonus/base-e
 `imagem`) a `ancora` de cada vista (o pé do prédio embaixo da cúpula, em pixels da imagem) e a `escala`;
 se os telhados mudarem de lugar, as linhas do bloco `neve` também.
 
-## Repintar peças de veículo (v0.14.3)
+## Titã: design novo (v0.14.4)
+Desde a v0.14.4 o Titã por código é um desenho novo, feito a partir da vitrine
+(`imagens/garagem/vitrine-tita.jpeg`): o mesmo robô visto de perfil, com 34 peças pré-desenhadas
+(motor: `src/engine/arte-tita-novo.js`). O desenho antigo continua na ficha:
+`visual.robo.design: 'antigo'` em `data/veiculos/tita.js` (até o coordenador aprovar o novo).
+
+Peças (o "n" 0 = lado da frente, 1 = lado de trás, mais escuro): tronco (placas de peito, recorte da
+cabine com o piloto), mochila (2 bocais), quadril, saia em 3 placas (frente, lado, trás), cabeça
+(visor ciano, antena, "orelha" lateral), lançador (6 pontas), e para cada lado: ombreira grande,
+braço, cotovelo, antebraço (o da frente com propulsores no pulso; o de trás com um cilindro),
+mão/punho (placas nos nós dos dedos), coxa, joelheira, canela (propulsor na panturrilha),
+calcanhar, dedos do pé, junta, e o pistão de cada membro em 2 partes (cilindro e haste).
+Cada peça tem uma extensão escondida dentro da junta, para não abrir fresta quando dobra.
+Juntas e movimento secundário: `docs/COMO-PERSONALIZAR.md` (Como criar um veículo novo).
+
+## Repintar peças de veículo (v0.14.3; folha maior na v0.14.4)
 Caminho para trocar a pintura do Titã sem mexer na forma: as peças desenhadas por código viram uma
 folha, a folha é repintada fora do jogo (à mão ou com IA) e volta recortada pela forma ORIGINAL.
 
 1. **Exportar**: `python ferramentas/processar_cenario.py exportar-pecas tita`. O script sobe um
    servidor local só para isso e abre o navegador em `ferramentas/exportar-pecas.html`; a página
-   desenha as peças e o script grava `imagens/pecas/tita-folha-para-repintar.png` (3200x1800, fundo
-   magenta #FF00FF, sem texto; peças ~4x o tamanho de jogo, cada uma na pose neutra, com espaço
-   entre elas; no canto de baixo à direita o Titã montado, parado, como referência) e o mapa
+   desenha as peças e o script grava `imagens/pecas/tita-folha-para-repintar.png` (5120x2880, fundo
+   magenta #FF00FF, sem texto; peças ~5,5x o tamanho de jogo, cada uma na pose neutra, com espaço
+   entre elas; no canto de baixo à direita o Titã montado, parado, como referência), a imagem
+   `tita-montado-referencia.png` (só o Titã montado, grande, fundo magenta) e o mapa
    `tita-folha-para-repintar.json` (caixa de cada peça na folha, caixa em metros e a máscara, um
    PNG da peça original). Com `--sem-abrir` ele só mostra o endereço. Se o script não receber, a
-   página mostra links para baixar os dois arquivos.
+   página mostra links para baixar os três arquivos. O mapa
+   guarda o design de onde a folha saiu (`design`: 'novo' ou 'antigo').
 2. **Repintar**: pinte por cima de cada peça SEM mudar a forma nem o lugar; o fundo continua
    magenta. Salve como `imagens/pecas/tita-folha-repintada.png` (também `.jpg`, `.jpeg` ou `.webp`).
    Pode ter outro tamanho, desde que seja 16:9 (ela é ajustada; proporção diferente gera aviso).
@@ -182,14 +199,15 @@ folha, a folha é repintada fora do jogo (à mão ou com IA) e volta recortada p
    da peça (falha ou pintura que vazou), fica a cor original (o script avisa quanto). Gera
    `assets/veiculos/tita-repintada.webp` + `data/veiculos/pecas-repintadas.js` e a prova
    `capturas/processamento/repintura/tita-pecas.png`. Faça commit desses dois arquivos.
+   A repintura só vale para o design de onde a folha saiu (`design` em `pecas-repintadas.js`).
 4. **Ver no jogo**: `visual.modo: 'pecas'` em `data/veiculos/tita.js`, ou a chave "Titã com peças IA"
    do laboratório (`?lab=1`). Com a repintura presente, o modo 'pecas' usa ela (sem ela, as peças do
    Nano Banana). Esqueleto, animação, chamas, punho voando, lançador perdendo pontas: tudo igual.
 
 `--teste` no passo 3 usa a própria folha exportada (sem repintar), só para conferir o caminho.
-Peças da folha: tronco (com mochila, cabine e piloto; os olhos piscam por código), cabeça,
-lançador (o "sem ponta" é a peça repintada + o bocal vazio por código), braço da frente e de
-trás, punho, coxa, canela e pé (frente e trás) e a junta. A chama e o clarão continuam por código.
+Peças da folha (design novo, 34): as da seção "Titã: design novo" acima; os olhos do piloto piscam
+por código; o lançador "sem ponta" é a peça repintada + o bocal vazio por código. A chama e o clarão
+continuam por código. (Design antigo: tronco, cabeça, lançador, braços, punho, coxa, canela, pé, junta.)
 Se o desenho por código mudar, exporte a folha de novo (as caixas mudam).
 
 ## Peças de veículo em imagem (v0.14.1, TESTE do Titã)
