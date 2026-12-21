@@ -1,0 +1,112 @@
+// ============================================================================
+// FICHA DE VEÍCULO — "Robô Titã" (veículo do Jogador 1, alternativa aos tanques; v0.13.0)
+// ----------------------------------------------------------------------------
+// Papel: o PESADÃO caro. Muita vida, mísseis teleguiados que às vezes erram, sobe
+// rampas íngremes melhor que os tanques — mas é LENTO. Não é o melhor em tudo.
+// Referência de desenho: imagens/garagem/vitrine-tita.jpeg (verde-oliva e areia com
+// camuflagem, cabine de vidro com o robozinho piloto, cabeça de visor ciano e antena,
+// lançador de mísseis no ombro, punho-foguete, propulsores nas costas e nas pernas).
+//
+// FÍSICA: igual à dos tanques (um casco com rodas e mola), só que as rodas ficam
+// ESCONDIDAS: as pernas são só desenho e acompanham o chão (src/engine/arte-tita.js).
+// O casco é estável (chassi.estabilidade): o Titã não capota fácil.
+// Campos explicados em data/veiculos/tatu.js; aqui só o que muda tem comentário.
+// ============================================================================
+export default {
+  id: 'tita',
+  nome: 'Robô Titã',
+  sons: { motor: 'motor_tanque', dano: 'impacto_tanque', destruido: 'explosao_jogador', desvirar: 'desvirar' },
+  vida: 720,              // o Jabuti: 600; o Tatu: 300
+
+  // Casco = tronco do robô (a caixa que leva tiro). Centro de massa baixo e
+  // estabilidade: passou de 22°, o giro é puxado de volta (como nos chefes).
+  chassi: { largura: 2.3, altura: 1.5, chanfro: 0.35, densidade: 1.25, atrito: 0.5, amortecimentoGiro: 1.2,
+    centroMassa: { x: 0, y: -0.55 }, estabilidade: { anguloMaximo: 22, giroVolta: 35 } },
+  // Torre = pivô do lançador de mísseis no ombro de trás; raio = área que leva tiro
+  // (cabeça e ombros).
+  torre: { x: -0.5, y: 1.25, raio: 0.8 },
+  // Rodas escondidas embaixo dos pés. Atrito alto e torque alto = sobe rampas
+  // íngremes; velocidade baixa = lento (~6,3 m/s; o Tatu: ~9).
+  rodas: {
+    raio: 0.45,
+    posicoesX: [-0.75, 0.75],
+    alturaY: -1.55,       // pernas compridas: as rodas (pés) ficam bem abaixo do tronco
+    densidade: 1.6, atrito: 1.3, suspensaoHz: 4, amortecimento: 0.85
+  },
+  motor: { velocidade: 14, torque: 95 },
+
+  canhao: {
+    arma: 'missil-tita',   // mísseis teleguiados (data/armas/missil-tita.js: acerto 60%)
+    anguloMin: -20, anguloMax: 75, anguloInicial: 12,
+    velocidadeGiro: 70, expoenteGiro: 1.6,
+    linhaMira: null,
+    comprimento: 0.9,      // da articulação do ombro até a boca do lançador
+    espessura: 0.5,
+    multiplicadorDano: 1
+  },
+
+  // Y: CHUVA DE MÍSSEIS (tipo 'chuva_misseis', v0.13.0). Enche com dano, como os outros
+  // especiais. "quantidade" mísseis caem do alto (a "altura" m acima do Titã) sobre a área à
+  // frente: de "inicio" a "inicio + area" m na direção para onde ele olha, um a cada
+  // "intervalo" s. "guiados" = quantos deles vão nos inimigos que estiverem na área (o resto
+  // cai espalhado). No chefe, cada míssil faz só metade do dano (fracaoChefe da arma).
+  habilidades: {
+    especial: {
+      nome: 'Chuva de Mísseis', tipo: 'chuva_misseis', icone: 'chuva',
+      carga: 560, pesoTanque: 1, pesoDrone: 1, pesoChefe: 0.06, somPronto: 'especial_pronto',
+      arma: 'missil-chuva-tita', quantidade: 14, intervalo: 0.11, guiados: 8,
+      inicio: 3, area: 16, altura: 14, curvaMaxima: 120,
+      som: 'chuva_misseis'
+    }
+  },
+
+  // Soco-Foguete no LB e Pulo a Jato no RB (comprados junto com o Titã; trocáveis
+  // por qualquer peça e usáveis em qualquer tanque).
+  equipamentos: { inicial: { lb: 'soco', rb: 'pulo' } },
+
+  garagem: {
+    nome: 'Titã',
+    descricao: 'Robô pesadão: mísseis teleguiados, soco-foguete e pulo a jato. Lento.',
+    preco: 4000,
+    atributos: { vida: 9, ataque: 6.5, velocidade: 2 },
+    poder: 106,            // Poder sem melhorias (data/garagem.js, bloco "poder")
+    melhorias: {
+      vida: { nome: 'Blindagem', icone: 'vida', atributo: 'vida', texto: '+{n}% de vida',
+        campos: ['vida'], niveis: [1.1, 1.2, 1.3, 1.4, 1.5] },
+      dano: { nome: 'Munição', icone: 'dano', atributo: 'ataque', texto: '+{n}% de dano',
+        campos: ['canhao.multiplicadorDano'], niveis: [1.08, 1.16, 1.25, 1.35, 1.45] },
+      velocidade: { nome: 'Motor', icone: 'velocidade', atributo: 'velocidade', texto: '+{n}% de velocidade',
+        campos: ['motor.velocidade', 'motor.torque'], niveis: [1.04, 1.08, 1.12, 1.17, 1.22] },
+      recarga: { nome: 'Oficina', icone: 'recarga', texto: '-{n}% de recarga (LB RB Y)',
+        campos: ['habilidades.lb.recarga', 'habilidades.rb.recarga', 'habilidades.especial.carga'],
+        niveis: [0.94, 0.88, 0.82, 0.76, 0.7] }
+    }
+  },
+
+  empurraoMaximo: 3.5,    // pesado: explosões empurram menos (o Tatu: 5)
+  desvirar: { anguloLimite: 70, tempoConfirmar: 1, tempoSegurar: 1, tempoAutomatico: 5, penalidadeVida: 25, alturaReposicao: 2.5 },
+  explosaoMorte: { particulas: 44, cores: ['#ffd166', '#ff7b39', '#7a7a7a', '#3d3d3d'], tamanho: 0.45, tremor: 0.8 },
+
+  // DESENHO: visual.desenho 'tita' = robô em partes (src/engine/arte-tita.js), não o
+  // casco de tanque. semRodas: as rodas da física não aparecem.
+  //   passo: metros de cada passada; alturaPasso: quanto o pé sobe (m);
+  //   coxa / canela: tamanho dos pedaços da perna (m); piscarVisor: ritmo do brilho do visor.
+  visual: {
+    estilo: 'amigavel',
+    desenho: 'tita',
+    semRodas: true,
+    escape: { x: -1.0, y: 0.55 },     // de onde sai a fumacinha (costas)
+    robo: {
+      passo: 1.3, alturaPasso: 0.3, coxa: 0.74, canela: 0.72,
+      corVerde: '#6f8a45', corVerdeClaro: '#93ac62', corVerdeEscuro: '#4b5f2f',
+      corAreia: '#c8b37a', corAreiaEscura: '#9f8c57',
+      corMetal: '#7d848a', corMetalClaro: '#aab1b6', corMetalEscuro: '#51575c',
+      corVidro: '#a9dcea', corVisor: '#5ff3ff', corRobo: '#eef2f5', corOlhos: '#5ff3ff',
+      corMisseis: ['#e04a3a', '#f2b33a'], corChama: ['#ffd23f', '#ff7b39', '#fff3b0']
+    }
+  },
+  aparencia: {
+    corChassi: '#6f8a45', corBorda: '#3b4a24', corTorre: '#93ac62',
+    corCano: '#51575c', corRodas: '#c9c2a8', corEsteira: '#2b2b2b', corDetalhe: '#5ff3ff'
+  }
+};

@@ -12,11 +12,13 @@
 //   efeitoImpulso(veiculo, def, dir, k, comecou)  (chama, linhas de velocidade, câmera)
 //   soltarMina(veiculo, def), contatoInvestida(veiculo, def, atingidos)  (v0.6.0)
 //   gravidade, protecao(veiculo, def), quedaMola(veiculo, def, velocidadeQueda)  (v0.11.2)
+//   soco(veiculo, def), chuvaMisseis(veiculo, def), tetoPulo(veiculo, def)  (v0.13.0)
 // E o estado do controle de quem usa: op = { eixoX } (analógico esquerdo, -1..1).
 // ============================================================================
 import { grausParaRad, limitar, normalizarAngulo } from './matematica.js';
 
-export const TIPOS_HABILIDADE = ['missil_teleguiado', 'impulso', 'apoio_aereo', 'mina', 'investida', 'leque', 'mola', 'protecao'];
+export const TIPOS_HABILIDADE = ['missil_teleguiado', 'impulso', 'apoio_aereo', 'mina', 'investida', 'leque', 'mola', 'protecao',
+  'soco', 'pulo_jato', 'chuva_misseis'];   // v0.13.0: Robô Titã
 export const ENCAIXES = ['lb', 'rb', 'especial'];
 
 export class Habilidades {
@@ -31,6 +33,7 @@ export class Habilidades {
     this.aoPronta = null;    // (enc) => ... chamado quando LB/RB acabam de recarregar (sinais dos módulos)
     this.investida = null;   // investida em andamento: { def, dir, restante, atingidos }
     this.mola = null;        // pulo da mola em andamento: { def, t, queda } (v0.11.2)
+    this.pulo = null;        // Pulo a Jato em andamento: { def, t, queda, empuxo } (v0.13.0)
   }
 
   tem(enc) { return !!this.defs[enc]; }
@@ -89,6 +92,10 @@ export class Habilidades {
       // Proteção (Guarda-chuva de Aço): um efeito temporário no próprio tanque
       // (campos duracao, efeito, visual — os mesmos do Escudo do drone).
       case 'protecao': acoes.protecao(v, d); acoes.som(d.som, v.x); break;
+      // v0.13.0 (Robô Titã): o punho e a chuva ficam com o jogo (src/game/efeitos-ativos.js)
+      case 'soco': acoes.soco(v, d); acoes.som(d.som, v.x); break;
+      case 'chuva_misseis': acoes.chuvaMisseis(v, d); acoes.som(d.som, v.x); break;
+      case 'pulo_jato': this.comecarPulo(v, d, acoes); break;
       case 'leque':
         // Foguetes em leque: o primeiro sai já; os outros, um a cada "intervalo".
         lancarFoguete(v, d, 0, acoes);
@@ -219,6 +226,46 @@ Habilidades.prototype.atualizarMola = function (v, dt, acoes) {
   segurarGiro(v, d);
   if (m.t >= (d.armar || 0.25) && tocandoAlgo(v)) { this.mola = null; acoes.quedaMola(v, d, m.queda); return false; }
   if (m.t >= (d.tempoMaximo || 3)) { this.mola = null; return false; }
+  return true;
+};
+
+// Pulo a Jato (v0.13.0): salto para cima (altura, m) e, por "empuxo" s, os propulsores seguem
+// empurrando. No AR o analógico esquerdo leva para os lados (controle m/s², até velocidadeAr m/s).
+// Nunca passa de acoes.tetoPulo(v, d) (altura máxima acima do chão, teto da fase e topo da tela):
+// lá em cima a subida é cortada. O giro fica preso como na Mola. Ao pousar (depois de "armar"
+// s), avisa o jogo (quedaMola: impacto pequeno). v.dados.jato > 0 = propulsores acesos (desenho).
+Habilidades.prototype.comecarPulo = function (v, d, acoes) {
+  if (!v.chassi) return;
+  const massa = massaTotal(v);
+  const sobe = Math.sqrt(2 * acoes.gravidade * d.altura) - Math.max(0, v.chassi.getLinearVelocity().y);
+  v.aplicarImpulso(0, Math.max(0, sobe) * massa);
+  this.pulo = { def: d, t: 0, queda: 0 };
+  v.dados.jato = 0.35 + (d.empuxo || 0);
+  v.dados.noAr = true;
+  acoes.som(d.som, v.x);
+};
+
+Habilidades.prototype.atualizarPulo = function (v, dt, acoes, mover = 0) {
+  const m = this.pulo;
+  if (!m) return false;
+  if (!v.vivo || !v.chassi) { this.pulo = null; v.dados.noAr = false; return false; }
+  const d = m.def, massa = massaTotal(v), vel = v.chassi.getLinearVelocity();
+  m.t += dt;
+  if (v.dados.jato > 0) v.dados.jato -= dt;
+  // empuxo: enquanto dura, cancela a gravidade (sobe mais e mais devagar)
+  if (m.t < (d.empuxo || 0)) v.empurrar(0, acoes.gravidade * massa);
+  // controle no ar: puxa a velocidade lateral para mover * velocidadeAr
+  const alvo = mover * (d.velocidadeAr || 0), dv = alvo - vel.x;
+  if (Math.abs(dv) > 0.05) v.empurrar(Math.sign(dv) * Math.min(Math.abs(dv) / dt, d.controle || 0) * massa, 0);
+  // teto: lá em cima, nada de subir mais
+  const teto = acoes.tetoPulo(v, d);
+  if (v.y > teto && vel.y > 0) {
+    v.aplicarImpulso(0, -vel.y * massa);   // corta a subida (casco e rodas juntos)
+  }
+  m.queda = Math.max(m.queda, -vel.y);
+  segurarGiro(v, d);
+  if (m.t >= (d.armar || 0.3) && tocandoAlgo(v)) { this.pulo = null; v.dados.noAr = false; acoes.quedaMola(v, d, m.queda); return false; }
+  if (m.t >= (d.tempoMaximo || 4)) { this.pulo = null; v.dados.noAr = false; return false; }
   return true;
 };
 

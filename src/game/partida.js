@@ -37,6 +37,7 @@ import { ReprodutorCena } from '../engine/cenas.js';
 import { ApresentacaoChefe } from '../engine/apresentacao.js';
 import { configurarEfeitosAtivos, limparFigurasAtivos, marcarAlvo, respingo, atualizarPocas, protecao, faiscasProtecao,
   quedaMola, acaoDrone, atualizarCarga, desenharMarcasVeiculo, desenharMola, desenharPocas } from './efeitos-ativos.js';
+import { EfeitosTita } from './efeitos-tita.js';
 import { MiniAbelhas, configurarMiniAbelhas, limparFigurasAbelhas } from './mini-abelhas.js';
 
 export const EQUIPE_JOGADOR = 0;
@@ -123,8 +124,13 @@ export class Partida {
       // v0.11.2: Mola Maluca e Guarda-chuva de Aço (src/game/efeitos-ativos.js)
       get gravidade() { return self.mapa.gravidade; },
       protecao: (v, def) => protecao(this, v, def),
-      quedaMola: (v, def, queda) => quedaMola(this, v, def, queda, EQUIPE_JOGADOR)
+      quedaMola: (v, def, queda) => quedaMola(this, v, def, queda, EQUIPE_JOGADOR),
+      // v0.13.0 (Robô Titã): Soco-Foguete, Chuva de Mísseis e o teto do Pulo a Jato
+      soco: (v, def) => this.tita.soco(this, v, def),
+      chuvaMisseis: (v, def) => this.tita.chuvaMisseis(this, v, def),
+      tetoPulo: (v, def) => this.tetoPulo(v, def)
     };
+    this.tita = new EfeitosTita();
     this.pocas = [];             // poças de chiclete no chão (v0.11.2)
     configurarEfeitosAtivos(fichas.estilo);
     this.abelhas = new MiniAbelhas();   // mini-abelhas do drone Abelha e do Enxame (v0.12.0)
@@ -417,6 +423,7 @@ export class Partida {
     this.drone.armaTurbo = this.fichaDrone.armaTurbo ? this.f.armas[this.fichaDrone.armaTurbo] : null;
     this.drone.carga = null;    // Olhar de Coruja carregando (v0.12.0)
     this.abelhas.preparar(this.fichaDrone, this.f.armas);
+    this.tita.limpar();
     this.habTanque = new Habilidades(ft.habilidades);
     // sinais dos módulos (Dedo Ligeiro, Reloginho): LB/RB ou A/B/X acabaram de recarregar
     this.habTanque.aoPronta = this.sinaisModulos.pronta ? () => this.sinalizar('pronta', this.tanque.x, this.tanque.y + 0.4) : null;
@@ -740,6 +747,7 @@ export class Partida {
       this.habTanque.atualizarSalva(t, dt, this.acoesHab);
       this.habTanque.atualizarInvestida(t, dt, this.acoesHab);
       this.habTanque.atualizarMola(t, dt, this.acoesHab);
+      this.habTanque.atualizarPulo(t, dt, this.acoesHab, jogando ? j1.mover : 0);
       this.continuarRajada(t, dt);
       t.atualizar(dt, this.fichaDrone.iaAutomatica.janelaDano);
       if (this.sinaisModulos.dano && t.vida < this.vidaAntes - 0.5) this.sinalizar('dano', t.x, t.y + 0.3);
@@ -795,6 +803,7 @@ export class Partida {
     d.atualizar(dt);
     if (d.carga) atualizarCarga(this, dt, EQUIPE_JOGADOR, this.pintar.dronesNovos);
     if (this.abelhas.lista.length) this.abelhas.atualizar(this, dt, jogando);
+    if (this.tita.socos.length || this.tita.chuvas.length) this.tita.atualizar(this, dt, EQUIPE_JOGADOR, this.pintar.tita);
 
     const p = this.f.ajustes.fisica;
     this.atualizarPassagemChefe();
@@ -1004,9 +1013,18 @@ export class Partida {
   dispararCanhao(v, k) {
     const a = v.arma;
     v.pontaCano(tmp);
-    const ang = v.anguloMundoCano() + grausParaRad(aleatorioEntre(-a.dispersao, a.dispersao));
+    let ang = v.anguloMundoCano() + grausParaRad(aleatorioEntre(-a.dispersao, a.dispersao));
     const mult = k * (v.ficha.canhao.multiplicadorDano || 1) * v.multDano * multiplicador(v, 'danoCausadoMult');
-    this.projeteis.disparar(a, tmp.x, tmp.y, Math.cos(ang) * a.velocidade, Math.sin(ang) * a.velocidade, v.equipe, mult);
+    // v0.13.0: arma principal teleguiada (mísseis do Titã). "acerto" = chance de perseguir o
+    // alvo; nos outros tiros, sem alvo e com um desvio extra de até "erro" graus.
+    const gd = v.equipe === EQUIPE_JOGADOR ? a.guiado : null;
+    let alvo = null;
+    if (gd) {
+      if (Math.random() < (gd.acerto ?? 1)) alvo = this.alvoNoCone(tmp.x, tmp.y, ang, grausParaRad(gd.cone), gd.alcance);
+      else ang += grausParaRad(aleatorioEntre(-(gd.erro || 0), gd.erro || 0));
+    }
+    this.projeteis.disparar(a, tmp.x, tmp.y, Math.cos(ang) * a.velocidade, Math.sin(ang) * a.velocidade, v.equipe, mult,
+      alvo, alvo ? grausParaRad(gd.curvaMaxima) : 0);
     this.sons.tocar(som(a, 'tiro'), v.x);
     if (a.recuo) v.aplicarImpulso(-Math.cos(ang) * a.recuo, -Math.sin(ang) * a.recuo);
     this.efeitoDisparo(tmp.x, tmp.y, ang, a);
@@ -1102,6 +1120,13 @@ export class Partida {
       this.sons.tocar(d.somImpacto, px);
       this.entrada.vibrar(0, 0.8, 180);
     }
+  }
+
+  // Pulo a Jato (v0.13.0): o ponto mais alto que o centro do veículo pode alcançar —
+  // alturaMaxima acima do chão (ficha da peça) e sem sair pelo topo da tela.
+  tetoPulo(v, d) {
+    const cam = this.camera, folga = (v.ficha.torre.y + v.ficha.torre.raio) + 0.6;
+    return Math.min(this.terreno.alturaEm(v.x) + d.alturaMaxima, cam.y + cam.meiaAltura * (1 - 2 * this.f.ajustes.camera.manterNaTela.margemTopo) - folga);
   }
 
   // Arma do drone: o tiro normal, o do Turbo e as marcadas com doDrone (Olhar, mini-abelhas).
@@ -1233,7 +1258,9 @@ export class Partida {
         if (!(arma.dano > 0)) continue;
         // v0.12.1: bônus do drone contra chefes (ficha do drone, campo danoChefe; a Coruja)
         const bonus = v.chefe && equipe === EQUIPE_JOGADOR && this.fichaDrone.danoChefe && this.armaDoDrone(arma) ? this.fichaDrone.danoChefe : 1;
-        const real = v.receberDano(arma.dano * mult * frac * bonus);
+        // v0.13.0: arma.fracaoChefe = fração do dano no chefe (mísseis da Chuva de Mísseis)
+        const noChefe = v.chefe && arma.fracaoChefe !== undefined ? arma.fracaoChefe : 1;
+        const real = v.receberDano(arma.dano * mult * frac * bonus * noChefe);
         if (equipe === EQUIPE_JOGADOR && real > 0) this.carregarEspecial(arma, real, v);
         if (v === this.tanque && real > 0) {
           if (ex.vibracao) this.entrada.vibrar(0, ex.vibracao, 200);
@@ -1659,6 +1686,7 @@ export class Partida {
     if (pin.veiculos) {
       this.drone.desenhar(ctx, this.tempo);
       if (pin.dronesNovos && this.abelhas.lista.length) this.abelhas.desenhar(ctx, this.tempo);
+      if (this.tita.socos.length) this.tita.desenhar(ctx, this);
       for (let i = 0; i < this.apoios.length; i++) this.apoios[i].desenhar(ctx, this.tempo);
       if (this.estado !== 'inicio' && this.tanque.vivo) this.drone.desenharReticula(ctx);
     }

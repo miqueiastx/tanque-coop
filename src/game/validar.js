@@ -304,7 +304,10 @@ const CAMPOS_TIPO_HAB = {
   investida: ['duracao', 'aceleracao', 'dano', 'empurrao'],
   leque: ['arma', 'quantidade', 'abertura'],
   mola: ['altura', 'dano', 'raio'],                  // v0.11.2
-  protecao: ['duracao', 'efeito']                     // v0.11.2
+  protecao: ['duracao', 'efeito'],                    // v0.11.2
+  soco: ['velocidade', 'alcance', 'raio', 'dano'],    // v0.13.0
+  pulo_jato: ['altura', 'controle', 'velocidadeAr', 'alturaMaxima', 'dano', 'raio'],
+  chuva_misseis: ['arma', 'quantidade', 'intervalo', 'inicio', 'area', 'altura']
 };
 const TIPOS_ACAO_DRONE = ['chuva', 'arremesso', 'carregado', 'enxame'];      // habilidade.acao do drone (v0.11.2; v0.12.0)
 const TIPOS_VISUAL_ATIVO = ['guardachuva', 'chiclete', 'tinta', 'mola'];
@@ -354,6 +357,12 @@ function validarHabilidades(f, habs, onde, exigir, faltando) {
     if (h.tipo === 'investida') exigir(h.duracao > 0 && h.dano >= 0, `${o}: "duracao" precisa ser maior que 0 e "dano" 0 ou mais`);
     if (h.tipo === 'leque') exigir(h.abertura >= 0 && h.abertura <= 180, `${o}: "abertura" (graus) precisa ficar entre 0 e 180`);
     if (h.tipo === 'mola') exigir(h.altura > 0 && h.dano >= 0 && h.raio > 0, `${o}: "altura" e "raio" (metros) maiores que 0, "dano" 0 ou mais`);
+    if (h.tipo === 'soco') exigir(h.velocidade > 0 && h.alcance > 0 && h.raio > 0 && h.dano >= 0 && (h.chefe === undefined || (h.chefe >= 0 && h.chefe <= 1)),
+      `${o}: "velocidade", "alcance" e "raio" maiores que 0, "dano" 0 ou mais, "chefe" entre 0 e 1`);
+    if (h.tipo === 'pulo_jato') exigir(h.altura > 0 && h.alturaMaxima >= h.altura && h.controle >= 0 && h.velocidadeAr >= 0,
+      `${o}: "altura" maior que 0, "alturaMaxima" (m) pelo menos igual à altura, "controle" e "velocidadeAr" 0 ou mais`);
+    if (h.tipo === 'chuva_misseis') exigir(h.area > 0 && h.altura > 0 && (h.guiados || 0) <= h.quantidade,
+      `${o}: "area" e "altura" (m) maiores que 0 e "guiados" no máximo igual à quantidade`);
     if (h.tipo === 'protecao') exigir(h.duracao > 0 && h.efeito && typeof h.efeito === 'object', `${o}: "duracao" maior que 0 e o bloco "efeito"`);
     if (h.efeitoAlvo) validarEfeitoAlvo(h.efeitoAlvo, o, exigir);
     som(h.somQueda, o);

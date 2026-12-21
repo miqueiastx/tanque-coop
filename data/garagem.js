@@ -11,7 +11,7 @@ import vitrines from './garagem-vitrines.js';   // GERADO pelo script
 export default {
   // Páginas, na ordem do direcional ◀ ▶ (ou LB/RB): os tanques e, depois, os drones (v0.12.0).
   // O primeiro drone é o que já vem com o jogo (data/index.js, partida.drone).
-  tanques: ['tatu', 'jabuti', 'lebre'],
+  tanques: ['tatu', 'jabuti', 'lebre', 'tita'],   // v0.13.0: o Robô Titã entra na fila dos veículos do jogador 1
   drones: ['beija-flor', 'coruja', 'abelha'],
 
   // Fundo: imagem processada por ferramentas/processar_cenario.py (data/cenarios/garagem.js).

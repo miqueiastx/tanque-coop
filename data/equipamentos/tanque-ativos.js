@@ -149,5 +149,46 @@ export default {
     niveis: [{ 'efeito.danoRecebidoMult': 0.585, duracao: 2.6 }, { 'efeito.danoRecebidoMult': 0.57, duracao: 2.7 },
       { 'efeito.danoRecebidoMult': 0.555, duracao: 2.8 }, { 'efeito.danoRecebidoMult': 0.54, duracao: 2.9 },
       { 'efeito.danoRecebidoMult': 0.525, duracao: 3 }]
+  },
+
+  // ---------------------------------------------------------- v0.13.0 (vêm com o Robô Titã)
+  // Soco-Foguete (vem com o Titã; avulso por 900). O punho sai voando RETO para a frente do
+  // veículo (na altura do braço), acerta o primeiro inimigo no caminho — dano forte e empurrão —
+  // e volta para o braço. Sem acertar ninguém, vai até "alcance" m (ou bate no chão) e volta.
+  //   velocidade / velocidadeVolta (m/s), raio (m: tamanho da área que acerta), dano,
+  //   empurrao / empurraoVertical (força do empurrão), tremor (câmera), chefe (fração no chefe).
+  //   Em tanque sem punho no desenho, sai da boca do cano.
+  soco: {
+    nome: 'Soco-Foguete', icone: 'soco', preco: 900,
+    descricao: 'O punho voa, acerta forte e volta.',
+    mostrar: { texto: '{n} de dano', valores: [85, 89, 93, 97, 101, 105] },
+    poder: [0, 1, 2, 3, 4, 5],
+    habilidade: { nome: 'Soco-Foguete', tipo: 'soco', recarga: 6, piscarPronto: true,
+      velocidade: 24, velocidadeVolta: 30, alcance: 10, raio: 0.9,
+      dano: 85, empurrao: 45, empurraoVertical: 18, chefe: 0.5, tremor: 0.45,
+      som: 'soco_foguete', somImpacto: 'soco_impacto',
+      visual: { coresChama: ['#ffd23f', '#ff7b39', '#fff3b0'], tamanhoChama: 0.22 } },
+    niveis: [{ dano: 89 }, { dano: 93 }, { dano: 97 }, { dano: 101 }, { dano: 105, alcance: 11 }]
+  },
+
+  // Pulo a Jato (vem com o Titã; avulso por 800). Os propulsores levantam o veículo bem alto e,
+  // no ar, o analógico esquerdo leva para os lados (controle no ar). Ao pousar: pequeno impacto
+  // (machuca e empurra quem estiver perto, como a Mola Maluca, só que mais fraco).
+  //   altura (m), empuxo (s com os propulsores ligados empurrando para cima depois do salto),
+  //   controle (aceleração para os lados no ar, m/s²), velocidadeAr (m/s máximos para os lados),
+  //   alturaMaxima (m acima do chão: nunca passa disso — nem do teto da fase, nem da tela),
+  //   armar, tempoMaximo, giroMaximo, estabilizar: como na Mola Maluca.
+  pulo: {
+    nome: 'Pulo a Jato', icone: 'jato', preco: 800,
+    descricao: 'Propulsores: salto alto, guiado no ar.',
+    mostrar: { texto: '{n} m de altura', valores: [6, 6.3, 6.6, 6.9, 7.2, 7.5] },
+    poder: [0, 1, 2, 3, 4, 5],
+    habilidade: { nome: 'Pulo a Jato', tipo: 'pulo_jato', recarga: 7,
+      altura: 6, empuxo: 0.5, controle: 16, velocidadeAr: 8, alturaMaxima: 9,
+      armar: 0.35, tempoMaximo: 5, giroMaximo: 30, estabilizar: 0.8,
+      dano: 25, raio: 3.2, quedaCheia: 10, empurrao: 25, empurraoVertical: 14,
+      poeira: 12, tremor: 0.45, som: 'pulo_jato', somQueda: 'pulo_queda',
+      visual: { coresChama: ['#ffd23f', '#ff7b39', '#fff3b0'], tamanhoChama: 0.3, corAnel: '#fff3b0' } },
+    niveis: [{ altura: 6.3 }, { altura: 6.6 }, { altura: 6.9 }, { altura: 7.2 }, { altura: 7.5, dano: 32 }]
   }
 };

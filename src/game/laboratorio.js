@@ -11,7 +11,7 @@ import { criarCaixa } from '../engine/medidor.js';
 // v0.11.1: "efeitos" virou vinheta (vida baixa), furia (tinta e aura do chefe) e clima;
 // entraram chefe, brilhos (olhos/luzes/clarões somados), fumaca e tremor (da câmera).
 export const GRUPOS = ['ceu', 'meio', 'objetos', 'terreno', 'deformacao', 'marcas', 'cacheChao', 'veiculos', 'chefe', 'furia', 'brilhos',
-  'pecas', 'particulas', 'fumaca', 'projeteis', 'habilidadesNovas', 'dronesNovos', 'hud', 'vinheta', 'clima', 'tremor'];
+  'pecas', 'particulas', 'fumaca', 'projeteis', 'habilidadesNovas', 'dronesNovos', 'tita', 'hud', 'vinheta', 'clima', 'tremor'];
 // Botões do direcional (mapeamento padrão dos controles): cima, baixo, esquerda, direita.
 const DIRECIONAL = [12, 13, 14, 15];
 

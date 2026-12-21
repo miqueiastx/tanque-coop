@@ -11,7 +11,9 @@ export const ICONES = ['foguete', 'chama', 'helice', 'escudo', 'chave', 'raio', 
   // v0.11.2: ativos novos
   'chiclete', 'mola', 'guardachuva', 'estalinho', 'bexiga',
   // v0.12.0: drones Coruja e Abelha
-  'olho', 'abelha'];
+  'olho', 'abelha',
+  // v0.13.0: Robô Titã (Soco-Foguete, Pulo a Jato, Chuva de Mísseis)
+  'soco', 'jato', 'chuva'];
 
 function estrela(ctx, x, y, r1, r2, n) {
   ctx.beginPath();
@@ -219,6 +221,38 @@ export function desenharIcone(ctx, nome, x, y, s, cor) {
       ctx.arc(x, y - s * 0.12, s * 0.78, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.ellipse(x - s * 0.25, y + s * 0.62, s * 0.2, s * 0.36, 0, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.arc(x + s * 0.62, y + s * 0.55, s * 0.32, 0, Math.PI * 2); ctx.fill();
+      break;
+    case 'soco':
+      // punho fechado (dedos à direita) com riscos de velocidade atrás
+      ctx.moveTo(x - s * 0.2, y - s * 0.6); ctx.lineTo(x + s * 0.75, y - s * 0.6);
+      ctx.quadraticCurveTo(x + s, y - s * 0.6, x + s, y - s * 0.3); ctx.lineTo(x + s, y + s * 0.4);
+      ctx.quadraticCurveTo(x + s, y + s * 0.65, x + s * 0.75, y + s * 0.65); ctx.lineTo(x - s * 0.2, y + s * 0.65);
+      ctx.closePath(); ctx.fill();
+      ctx.fillRect(x - s * 0.55, y - s * 0.35, s * 0.4, s * 0.75);   // punho do braço
+      ctx.lineWidth = s * 0.2;
+      ctx.beginPath();
+      ctx.moveTo(x - s * 0.7, y - s * 0.3); ctx.lineTo(x - s * 1.05, y - s * 0.3);
+      ctx.moveTo(x - s * 0.7, y + s * 0.3); ctx.lineTo(x - s * 1.05, y + s * 0.3);
+      ctx.stroke();
+      break;
+    case 'jato':
+      // mochila a jato: caixa com dois bocais e duas chamas para baixo
+      ctx.fillRect(x - s * 0.75, y - s, s * 1.5, s * 0.9);
+      ctx.fillRect(x - s * 0.62, y - s * 0.1, s * 0.42, s * 0.25); ctx.fillRect(x + s * 0.2, y - s * 0.1, s * 0.42, s * 0.25);
+      for (const cx of [-0.41, 0.41]) {
+        ctx.beginPath(); ctx.moveTo(x + (cx - 0.22) * s, y + s * 0.2);
+        ctx.quadraticCurveTo(x + cx * s, y + s * 1.3, x + (cx + 0.22) * s, y + s * 0.2); ctx.closePath(); ctx.fill();
+      }
+      break;
+    case 'chuva':
+      // três mísseis caindo na diagonal, com riscos de rastro
+      for (const [dx, dy] of [[-0.55, -0.35], [0.05, -0.75], [0.55, 0.05]]) {
+        ctx.save(); ctx.translate(x + dx * s, y + dy * s + s * 0.3); ctx.rotate(Math.PI * 0.62);
+        ctx.beginPath(); ctx.moveTo(s * 0.45, 0); ctx.lineTo(s * 0.2, -s * 0.16); ctx.lineTo(-s * 0.35, -s * 0.16);
+        ctx.lineTo(-s * 0.5, -s * 0.3); ctx.lineTo(-s * 0.45, 0); ctx.lineTo(-s * 0.5, s * 0.3); ctx.lineTo(-s * 0.35, s * 0.16);
+        ctx.lineTo(s * 0.2, s * 0.16); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
       break;
     case 'mola':
       // mola em zigue-zague com tampas em cima e embaixo

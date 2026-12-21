@@ -740,5 +740,44 @@ export default {
       { tipo: 'onda', onda: 'sawtooth', freq: 233, freqFinal: 275, volume: 0.2, ataque: 0.08, duracao: 0.6, filtro: { tipo: 'bandpass', freq: 1100, q: 2 } },
       { tipo: 'onda', onda: 'triangle', freq: 880, freqFinal: 1320, volume: 0.15, atraso: 0.1, ataque: 0.02, duracao: 0.3 }
     ]
+  },
+
+  // ---------------------------------------------------------- v0.13.0: Robô Titã
+  soco_foguete: {            // punho saindo: estalo de trava + chiado de foguete subindo
+    volume: 0.75, prioridade: 2, intervaloMinimo: 0.2,
+    camadas: [
+      { tipo: 'onda', onda: 'square', freq: 320, freqFinal: 160, volume: 0.3, ataque: 0.001, duracao: 0.05 },
+      { tipo: 'ruido', volume: 0.7, ataque: 0.02, duracao: 0.45, filtro: { tipo: 'bandpass', freq: 900, freqFinal: 2400, q: 1.2 } }
+    ]
+  },
+  soco_impacto: {            // punho acertando: pancada grave de metal
+    volume: 0.9, prioridade: 3, intervaloMinimo: 0.1,
+    camadas: [
+      { tipo: 'onda', onda: 'sine', freq: 150, freqFinal: 50, volume: 1, ataque: 0.002, duracao: 0.3 },
+      { tipo: 'ruido', volume: 0.6, ataque: 0.002, duracao: 0.2, filtro: { tipo: 'lowpass', freq: 1800, freqFinal: 300, q: 0.8 } },
+      { tipo: 'onda', onda: 'triangle', freq: 620, freqFinal: 480, volume: 0.25, ataque: 0.001, duracao: 0.25 }
+    ]
+  },
+  pulo_jato: {               // propulsores acendendo: ronco que sobe
+    volume: 0.8, prioridade: 2, intervaloMinimo: 0.3,
+    camadas: [
+      { tipo: 'ruido', volume: 0.8, ataque: 0.05, duracao: 0.8, filtro: { tipo: 'lowpass', freq: 500, freqFinal: 1600, q: 0.9 } },
+      { tipo: 'onda', onda: 'sawtooth', freq: 70, freqFinal: 110, volume: 0.25, ataque: 0.05, duracao: 0.7, filtro: { tipo: 'lowpass', freq: 400 } }
+    ]
+  },
+  pulo_queda: {              // aterrissagem do Titã: baque pesado
+    volume: 0.85, prioridade: 2, intervaloMinimo: 0.2,
+    camadas: [
+      { tipo: 'onda', onda: 'sine', freq: 90, freqFinal: 35, volume: 1, ataque: 0.002, duracao: 0.35 },
+      { tipo: 'ruido', volume: 0.5, ataque: 0.002, duracao: 0.3, filtro: { tipo: 'lowpass', freq: 900, freqFinal: 200 } }
+    ]
+  },
+  chuva_misseis: {           // especial: alarme de dois tons + salva saindo
+    volume: 0.8, prioridade: 3, intervaloMinimo: 0.5,
+    camadas: [
+      { tipo: 'onda', onda: 'square', freq: 880, volume: 0.2, ataque: 0.005, duracao: 0.12, filtro: { tipo: 'lowpass', freq: 2500 } },
+      { tipo: 'onda', onda: 'square', freq: 660, volume: 0.2, atraso: 0.14, ataque: 0.005, duracao: 0.12, filtro: { tipo: 'lowpass', freq: 2500 } },
+      { tipo: 'ruido', volume: 0.7, atraso: 0.28, ataque: 0.03, duracao: 0.7, filtro: { tipo: 'bandpass', freq: 1200, freqFinal: 3000, q: 1 } }
+    ]
   }
 };
