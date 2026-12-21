@@ -12,7 +12,7 @@ Números finais, depois dos bots. As fichas mandam:
 | Drone | Preço | Papel | Tiro | Energia | Cura (Conserto) | Vem com |
 |---|---|---|---|---|---|---|
 | Beija-flor | já vem | equilibrado | rápido, médio | 100, +10/s | normal | Escudo, Conserto, Turbo |
-| Coruja | 2000 | atiradora de longe: tiro lento e forte, mira assistida generosa (até 60 m) | 27 a cada 0,6 s, teleguiado de leve | 85, +9/s | ×0,85 | Escudo, Conserto, **Olhar de Coruja** |
+| Coruja | 2000 | atiradora de longe e **especialista em chefes** (v0.12.1: armas do drone ×1,4 contra chefes): tiro lento e forte, mira assistida generosa (até 60 m) | 27 a cada 0,6 s, teleguiado de leve | 85, +9/s | ×0,85 | Escudo, Conserto, **Olhar de Coruja** |
 | Abelha | 2200 | curandeira: tiro fraco, cura e proteção mais fortes, 2 mini-abelhas a partida toda | 4,2 a cada 0,14 s | 105, +10,3/s | ×1,1 (Escudo deixa passar 8% menos) | Escudo, Conserto, **Enxame** |
 
 Ativos novos do drone (servem em qualquer drone):
@@ -46,6 +46,32 @@ primeira versão da Abelha (energia 115, cura ×1,2, Escudo ×0,85, Enxame com 4
 do Turbo. Ficou nos números da tabela acima (5 de 20). Partidas das 3 fases, solo e dupla, com cada drone
 (Tatu "razoável" + Pólvora 2 + Casca 2): 17 de 18 vitórias, nenhum erro no console. Nitro continua
 fazendo o bot fugir na hora errada (distorce os tempos do Tatu e da Lebre, como na v0.11).
+
+### v0.12.1 — Coruja especialista em chefes
+
+Decisão do coordenador: a Coruja é a especialista em CHEFES. Campo novo na ficha do drone,
+`danoChefe` (sem ele = 1): multiplica o dano das armas do drone (tiro, Olhar de Coruja, mini-abelhas)
+**só contra chefes**. A Coruja ficou com **×1,4**. Nas ondas nada muda: o tiro dela faz 45 de dano por
+segundo (27 a cada 0,6 s), contra 50/s do Beija-flor (6 a cada 0,12 s), e o Turbo do Beija-flor segue
+melhor que o Olhar contra grupos.
+
+Bots, fase 3 em dupla, tempo de vitória contra o Mamute (mediana, s):
+
+| Coruja | Tatu | Jabuti | Lebre | vitórias |
+|---|---|---|---|---|
+| Limite (15% mais rápido que a v0.10.3) | ≥ 37,8 | ≥ 46,3 | ≥ 46,8 | — |
+| v0.12.0, sem bônus (×1) | 51 | 61 | 56 | 18/18 |
+| ×1,6 (testado e descartado) | 38 | **46** | **42,5** | 18/18 |
+| **×1,4 (final)** | **39,5** | **50** | **48** | 18/18 |
+| Beija-flor, mesma rodada (referência) | 38 | — | — | 6/6 |
+| Máximo de fábrica, sem módulos (Tatu, 4) | 47,5 | | | 4/4 |
+| Sem melhorias nem peças (com ×1,6, o caso mais fácil) | 1/4 | 0/4 | 1/4 | 2/12 |
+| Médio + Pólvora 2 + Casca 2 (com ×1,6) | 57 | 65 | 64 | 9/9 |
+
+Com ×1,6 a Coruja passava dos limites no Jabuti e na Lebre; com ×1,4 todos passam e, no Tatu, ela
+fica parecida com o Beija-flor (39,5 × 38 s). Sem melhorias, a fase 3 segue difícil (2 de 12 já com o
+bônus maior). Verificação das 3 fases, solo e dupla, com cada drone (Tatu "razoável" + Pólvora 2 +
+Casca 2): 18 de 18 vitórias, nenhum erro.
 
 ## 0b. Números finais dos ativos novos (v0.11.2)
 

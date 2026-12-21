@@ -43,7 +43,7 @@ teclas, se a última coisa apertada foi no teclado).
   **Comprar** (pede confirmação; sem diamantes suficientes o botão fica apagado e diz quanto falta). Tanque
   comprado: **Usar** (é o que vai para as partidas), **Equipar** e **Melhorar** (4 melhorias de 5 níveis:
   blindagem, munição, motor e oficina). **Drones (v0.12.0):** Beija-flor (equilibrado, já vem), **Coruja**
-  (atiradora de longe, 2000: tiro lento e forte, mira assistida generosa) e **Abelha** (curandeira, 2200:
+  (atiradora de longe e especialista em chefes, 2000: tiro lento e forte, mira assistida generosa) e **Abelha** (curandeira, 2200:
   tiro fraco, cura e proteção mais fortes, mini-abelhas em volta do tanque). Cada drone tem página própria
   com Comprar, ou Usar, Equipar e Melhorar (bateria, gerador, mira), barras de ataque, cura e energia, e
   encaixes e melhorias só dele; valem para todos os tanques. Drone sem nenhuma cura: a Aurora avisa. O

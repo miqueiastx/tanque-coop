@@ -638,6 +638,7 @@ em `data/index.js` (lista `suportes`). O drone que já vem com o jogo é `partid
 | `equipamentos.inicial` | as 3 peças de fábrica (`a`, `b`, `x`); vêm junto na compra |
 | `equipamentos.reforco` | (opcional) multiplica campos das habilidades do drone, de qualquer peça, depois do nível: `{ 'efeito.curaPorSegundo': 1.2 }` = cura 20% a mais |
 | `ajudantes` | (opcional) mini-abelhas a partida toda: `quantidade`, `arma`, `alcance`, `intervalo`, `raio` |
+| `danoChefe` | (opcional, v0.12.1) multiplica o dano das armas do drone só contra chefes (a Coruja: 1,4; sem o campo = 1) |
 | `garagem.preco` | diamantes; 0 = já vem com o jogo |
 | `garagem.atributos` | `{ ataque, cura, energia }` de 0 a 10: só as barras da tela |
 | `garagem.feminino` | `true` escreve "B **da** Coruja" nos títulos |
