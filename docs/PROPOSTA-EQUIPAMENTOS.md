@@ -1,8 +1,30 @@
 # Proposta: equipamentos na garagem (v0.11.0)
 
-**Feito na v0.11.0 (parte 1) e na v0.11.2 (ativos novos).** Esta proposta foi escrita antes; os **números
+**Feito na v0.11.0 (parte 1), na v0.11.2 (ativos novos) e na v0.12.0 (drones Coruja e Abelha).** Esta proposta foi escrita antes; os **números
 finais**, depois dos testes com bots, estão logo abaixo (seções 0 e 0b) e valem sobre os das seções 3 e 4.
 O Espantalho continua no BACKLOG. As fichas em `data/equipamentos/` mandam.
+
+## 0c. Drones Coruja e Abelha (v0.12.0)
+
+Números de partida (antes dos bots; a tabela final dos bots entra aqui no fim do pacote). As fichas mandam:
+`data/suportes/coruja.js`, `data/suportes/abelha.js`, `data/equipamentos/drone-ativos.js`.
+
+| Drone | Preço | Papel | Tiro | Energia | Cura (Conserto) | Vem com |
+|---|---|---|---|---|---|---|
+| Beija-flor | já vem | equilibrado | rápido, médio | 100, +10/s | normal | Escudo, Conserto, Turbo |
+| Coruja | 2000 | atiradora de longe: tiro lento e forte, mira assistida generosa (até 60 m) | 27 a cada 0,6 s, teleguiado de leve | 85, +9/s | ×0,85 | Escudo, Conserto, **Olhar de Coruja** |
+| Abelha | 2200 | curandeira: tiro fraco, cura e proteção mais fortes, 2 mini-abelhas a partida toda | 4,2 a cada 0,14 s | 115, +11/s | ×1,2 (Escudo também protege 15% mais) | Escudo, Conserto, **Enxame** |
+
+Ativos novos do drone (servem em qualquer drone):
+
+| Ativo | Preço | Energia | Recarga | O que faz |
+|---|---|---|---|---|
+| **Olhar de Coruja** | 800 | 40 | 9 s | carrega 0,45 s e solta um tiro reto que atravessa até 5 inimigos (55 de dano cada) |
+| **Enxame** | 900 | 40 | 14 s | 4 mini-abelhas por 8 s: curam o tanque aos poucos (5/s) e picam inimigos a até 9 m |
+
+Referência de economia: Jabuti 1500, Lebre 2500. A Coruja e a Abelha ficam no meio, porque o drone pesa
+menos que o tanque na partida. Comprar um drone traz o ativo dele (o desconto da peça que já vem junto
+segue a regra dos tanques).
 
 ## 0b. Números finais dos ativos novos (v0.11.2)
 
@@ -318,7 +340,7 @@ cheia de tinta. O inimigo pintado fica com uma mancha colorida.
 | **Reloginho Apressado** | 500 | A, B e X recarregam mais rápido | 3 → 5 → 7 → 9 → 11 → **13%** | despertador na traseira |
 | **Anjinho da Guarda** | 600 | 1 vez por partida: com a vida abaixo de 20%, o escudo liga sozinho | 1,5 → 1,7 → 1,9 → 2,1 → 2,4 → **3 s** | auréola que apaga depois de usada |
 
-### 3.5 Coruja e Abelha, no futuro
+### 3.5 Coruja e Abelha (feito na v0.12.0, números na seção 0c)
 
 A ficha de cada drone diz com quais 3 ativos ele começa. O catálogo do drone é um só, e os módulos e o 2º
 encaixe valem para todos. Quando a Coruja e a Abelha chegarem, as habilidades delas entram no catálogo, como

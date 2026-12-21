@@ -242,6 +242,17 @@ export function quedaMola(p, v, d, queda, equipeJogador) {
 const armasBexiga = new WeakMap();
 export function acaoDrone(p, def, equipeJogador) {
   const ac = def.acao, d = p.drone, t = p.tanque, base = p.f.armas[ac.arma];
+  // v0.12.0: Olhar de Coruja (carrega e solta um tiro que atravessa) e Enxame (mini-abelhas)
+  if (ac.tipo === 'carregado') {
+    d.carga = { t: ac.carga, def, faisca: 0 };
+    if (ac.somCarga) p.sons.tocar(ac.somCarga, d.x);
+    return;
+  }
+  if (ac.tipo === 'enxame') {
+    p.abelhas.adicionar(ac.quantidade, base, ac, def.duracao);
+    if (ac.som) p.sons.tocar(ac.som, t.x);
+    return;
+  }
   let arma = base;
   if (ac.efeitoAlvo) {
     // duração do efeito = a da habilidade (o Abraço Comprido aumenta)
@@ -264,6 +275,48 @@ export function acaoDrone(p, def, equipeJogador) {
     p.projeteis.disparar(arma, x0, y0, (tx - x0) / T, (ty - y0) / T + 0.5 * g * T, equipeJogador, mult);
   }
   p.sons.tocar(ac.som, d.x);
+}
+
+// Olhar de Coruja carregando (v0.12.0): faíscas âmbar puxadas para a boca da arma e, no fim,
+// o tiro reto no inimigo mais alinhado com a mira (ou o mais perto do drone).
+const bocaCarga = { x: 0, y: 0 };
+export function atualizarCarga(p, dt, equipeJogador, mostrar) {
+  const d = p.drone, c = d.carga;
+  c.t -= dt;
+  d.pontaArma(bocaCarga);
+  const ac = c.def.acao, cor = (c.def.visual && c.def.visual.cor) || '#ffb437';
+  c.faisca -= dt;
+  if (mostrar && c.faisca <= 0) {
+    c.faisca = 0.05;
+    const a = Math.random() * Math.PI * 2, r = 0.9;
+    p.particulas.emitir(bocaCarga.x + Math.cos(a) * r, bocaCarga.y + Math.sin(a) * r, -Math.cos(a) * 7, -Math.sin(a) * 7, 0.13, 0.09, cor, 0, FAISCA);
+  }
+  if (c.t > 0) return;
+  d.carga = null;
+  if (!p.tanque.vivo) return;
+  const arma = p.f.armas[ac.arma], cone = ac.cone * Math.PI / 180;
+  let alvo = p.alvoNoCone(d.x, d.y, d.angulo, cone, ac.alcance);
+  if (!alvo) {
+    let md = ac.alcance * ac.alcance;
+    for (let i = 0; i < p.alvos.length; i++) {
+      const e = p.alvos[i];
+      if (!e.vivo) continue;
+      const dx = e.x - d.x, dy = e.y - d.y, d2 = dx * dx + dy * dy;
+      if (d2 < md) { md = d2; alvo = e; }
+    }
+  }
+  let ang = d.angulo;
+  if (alvo) {
+    const ey = alvo.topo !== undefined ? (alvo.topo + alvo.base) / 2 : alvo.y;
+    ang = Math.atan2(ey - bocaCarga.y, alvo.x - bocaCarga.x);
+    d.anguloAlvo = ang; d.angulo = ang;      // o drone vira junto (a criança vê para onde foi)
+  }
+  const mult = (d.ficha.multiplicadorDano || 1) * (ac.multDano || 1);
+  p.projeteis.disparar(arma, bocaCarga.x, bocaCarga.y, Math.cos(ang) * arma.velocidade, Math.sin(ang) * arma.velocidade, equipeJogador, mult);
+  p.efeitoDisparo(bocaCarga.x, bocaCarga.y, ang, arma);
+  p.particulas.anel(bocaCarga.x, bocaCarga.y, 0.9, cor);
+  if (ac.som) p.sons.tocar(ac.som, d.x);
+  p.entrada.vibrar(1, 0.5, 120);
 }
 
 // ---------------------------------------------------------------- desenho

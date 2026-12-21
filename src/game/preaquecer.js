@@ -98,6 +98,8 @@ export function* passosPreaquecer(p, equipeInimiga) {
   yield;
   if (fazer(p.fichaTanque, () => { try { desenharDuasVezes(ctx, quebrar(p.tanque), 0, p.hud.cores.danoJogador); } finally { delete p.tanque.destrocos; } })) yield;
   if (fazer(p.fichaDrone, () => { if (p.drone) p.drone.desenhar(ctx, 0); })) yield;
+  // mini-abelhas (v0.12.0): as duas figurinhas (asas em cima e embaixo)
+  if (fazer('abelhas|' + p.fichaDrone.id, () => p.abelhas.preaquecer(ctx))) yield;
   for (const id of veiculos) {
     const fi = f.veiculos[id];
     if (uma('veiculo|' + id, () => new Veiculo(mundo, fi, f.armas[fi.canhao.arma], 0, 0, -1, equipeInimiga), true)) yield;

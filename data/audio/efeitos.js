@@ -692,5 +692,53 @@ export default {
       { tipo: 'ruido', volume: 0.5, ataque: 0.03, duracao: 0.25, filtro: { tipo: 'bandpass', freq: 600, freqFinal: 1400, q: 1 } },
       { tipo: 'onda', onda: 'square', freq: 990, volume: 0.25, atraso: 0.22, ataque: 0.001, duracao: 0.03, filtro: { tipo: 'lowpass', freq: 2500 } }
     ]
+  },
+
+  // --------------------------------------------------- drones Coruja e Abelha (v0.12.0)
+  luneta_tiro: {             // canhão-luneta da Coruja: "tum" de brinquedo, com brilho
+    volume: 0.5, prioridade: 2, intervaloMinimo: 0.2, maxSimultaneos: 2,
+    variacao: { tom: 1.5, volume: 0.1 },
+    camadas: [
+      { tipo: 'ruido', volume: 0.5, ataque: 0.001, duracao: 0.09, filtro: { tipo: 'lowpass', freq: 1400 } },
+      { tipo: 'onda', onda: 'triangle', freq: 520, freqFinal: 260, volume: 0.5, ataque: 0.002, duracao: 0.14 },
+      { tipo: 'onda', onda: 'sine', freq: 1560, volume: 0.15, atraso: 0.02, ataque: 0.002, duracao: 0.12 }
+    ]
+  },
+  olhar_carregar: {          // Olhar de Coruja carregando: zumbido subindo
+    volume: 0.5, prioridade: 2, intervaloMinimo: 0.3,
+    camadas: [
+      { tipo: 'onda', onda: 'triangle', freq: 300, freqFinal: 1200, volume: 0.45, ataque: 0.05, duracao: 0.45 },
+      { tipo: 'onda', onda: 'sine', freq: 600, freqFinal: 2400, volume: 0.15, ataque: 0.05, duracao: 0.45 }
+    ]
+  },
+  olhar_disparo: {           // Olhar de Coruja: "fuuum" do raio saindo
+    volume: 0.7, prioridade: 3, intervaloMinimo: 0.3,
+    camadas: [
+      { tipo: 'ruido', volume: 0.6, ataque: 0.002, duracao: 0.3, filtro: { tipo: 'bandpass', freq: 1500, freqFinal: 500, q: 1 } },
+      { tipo: 'onda', onda: 'sawtooth', freq: 880, freqFinal: 220, volume: 0.3, ataque: 0.002, duracao: 0.35, filtro: { tipo: 'lowpass', freq: 2400 } }
+    ]
+  },
+  abelha_tiro: {             // bico da Abelha: gotinha
+    volume: 0.3, prioridade: 1, intervaloMinimo: 0.08, maxSimultaneos: 2,
+    variacao: { tom: 3, volume: 0.2 },
+    camadas: [
+      { tipo: 'onda', onda: 'sine', freq: 1300, freqFinal: 700, volume: 0.5, ataque: 0.001, duracao: 0.05 }
+    ]
+  },
+  abelha_picada: {           // mini-abelha picando: "zz-tic"
+    volume: 0.4, prioridade: 1, intervaloMinimo: 0.08, maxSimultaneos: 2,
+    variacao: { tom: 3, volume: 0.2 },
+    camadas: [
+      { tipo: 'onda', onda: 'sawtooth', freq: 240, volume: 0.25, ataque: 0.005, duracao: 0.08, filtro: { tipo: 'bandpass', freq: 900, q: 3 } },
+      { tipo: 'ruido', volume: 0.4, atraso: 0.06, ataque: 0.001, duracao: 0.03, filtro: { tipo: 'highpass', freq: 2500 } }
+    ]
+  },
+  enxame: {                  // Enxame saindo: zumbido de várias abelhinhas
+    volume: 0.55, prioridade: 2, intervaloMinimo: 0.4,
+    camadas: [
+      { tipo: 'onda', onda: 'sawtooth', freq: 220, freqFinal: 260, volume: 0.25, ataque: 0.05, duracao: 0.6, filtro: { tipo: 'bandpass', freq: 800, q: 2 } },
+      { tipo: 'onda', onda: 'sawtooth', freq: 233, freqFinal: 275, volume: 0.2, ataque: 0.08, duracao: 0.6, filtro: { tipo: 'bandpass', freq: 1100, q: 2 } },
+      { tipo: 'onda', onda: 'triangle', freq: 880, freqFinal: 1320, volume: 0.15, atraso: 0.1, ataque: 0.02, duracao: 0.3 }
+    ]
   }
 };

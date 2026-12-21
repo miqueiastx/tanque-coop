@@ -1,0 +1,76 @@
+// ============================================================================
+// FICHA DE SUPORTE — "Abelha" (drone do Jogador 2, v0.12.0)
+// ----------------------------------------------------------------------------
+// Papel: CURANDEIRA. Tiro fraco; Conserto cura mais e o Escudo segura mais;
+// mini-abelhas acompanham o tanque e picam inimigos que chegam perto.
+// Campos iguais aos do Beija-flor (data/suportes/beija-flor.js); aqui só o que muda
+// tem comentário. Distâncias em metros, tempos em segundos.
+// ============================================================================
+export default {
+  id: 'abelha',
+  nome: 'Abelha',
+
+  seguir: { distanciaAtras: 2.6, altura: 5, alturaMinimaSolo: 3, suavidade: 3.2, oscilacao: 0.22 },
+
+  arma: 'ferrao-abelha',   // bico de cura: gotinhas verdes, fracas
+  multiplicadorDano: 1,
+
+  mira: {
+    velocidadeMaxima: 180, expoente: 2, limiarAnalogico: 0.3, aproximacao: 12, suavidade: 11,
+    assistencia: { forca: 2, freio: 0.25, puxarParado: false, cone: 14, alcance: 30 },
+    reticula: null
+  },
+
+  // Mais energia que o Beija-flor (100 e 10/s): usa mais vezes o Escudo e o Conserto.
+  energia: { maxima: 115, regeneracao: 11 },
+
+  habilidades: {},
+  equipamentos: {
+    // Vem com o Enxame no X (comprado junto com o drone).
+    inicial: { a: 'escudo', b: 'conserto', x: 'enxame' },
+    // Multiplica campos das habilidades do drone (qualquer peça), depois do nível:
+    // cura 20% a mais; o Escudo deixa passar 15% menos dano (25% -> 21%).
+    reforco: { 'efeito.curaPorSegundo': 1.2, 'efeito.danoRecebidoMult': 0.85 }
+  },
+
+  // MINI-ABELHAS que acompanham o tanque a partida toda (src/game/mini-abelhas.js).
+  // O Enxame (data/equipamentos/drone-ativos.js) põe mais algumas por um tempo.
+  //   quantidade = quantas; arma = picada (data/armas/); alcance = m do tanque até o
+  //   inimigo; intervalo = s entre picadas de cada uma; raio = m da roda em volta do tanque.
+  ajudantes: { quantidade: 2, arma: 'ferrao-mini-abelha', alcance: 8, intervalo: 1.5, raio: 1.7 },
+
+  garagem: {
+    nome: 'Abelha',
+    vitrine: 'abelha',
+    preco: 2200,
+    descricao: 'Curandeira: cura e protege mais, e mini-abelhas picam quem chega perto. Tiro fraco.',
+    atributos: { ataque: 3, cura: 9, energia: 7 },
+    melhorias: {
+      energia: { nome: 'Bateria', icone: 'energia', texto: '+{n}% de energia',
+        campos: ['energia.maxima'], niveis: [1.1, 1.2, 1.3, 1.4, 1.5] },
+      regeneracao: { nome: 'Gerador', icone: 'raio', texto: '+{n}% de energia/segundo',
+        campos: ['energia.regeneracao'], niveis: [1.1, 1.2, 1.32, 1.45, 1.6] },
+      dano: { nome: 'Ferrão', icone: 'dano', texto: '+{n}% de dano do drone e das mini-abelhas',
+        campos: ['multiplicadorDano'], niveis: [1.08, 1.16, 1.25, 1.35, 1.45] }
+    }
+  },
+
+  iaAutomatica: { alcance: 24, imprecisao: 5, danoParaEscudo: 40, janelaDano: 2 },
+
+  // Desenho em partes (src/engine/arte-drones.js, "abelha"): corpo-ovo amarelo com listras
+  // pretas, rosto creme com olhos cianos e sorriso, antenas, cauda com ferrão e aletas,
+  // 3 hélices girando em cima, portinha das mini-abelhas e o bico de cura verde embaixo.
+  aparencia: {
+    desenho: 'abelha',
+    tamanho: 0.7,
+    corCorpo: '#f2b52a', corClaro: '#ffd45e', corEscuro: '#c78a12',
+    corListra: '#34302c',
+    corCreme: '#f3e6c8', corCremeEscuro: '#d6c49e',
+    corOlho: '#4fe3ff', corMetal: '#9aa3ab', corMetalEscuro: '#5f6870',
+    corHelice: '#dfe5ea',
+    corBico: '#5fe36a',
+    corAsaMini: '#e3dcff',
+    inclinacaoMaxima: 20,
+    inclinacaoPorVelocidade: 2.4
+  }
+};

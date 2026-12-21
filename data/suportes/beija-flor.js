@@ -80,6 +80,9 @@ export default {
   garagem: {
     nome: 'Beija-flor',
     vitrine: 'drone',      // ilustração da garagem (chave de data/garagem-vitrines.js; sem ela, o id do drone)
+    preco: 0,              // v0.12.0: o drone que já vem com o jogo (Coruja 2000, Abelha 2200)
+    // Barras da página do drone (0 a 10), v0.12.0. O Beija-flor é o equilibrado.
+    atributos: { ataque: 5, cura: 5, energia: 5 },
     descricao: 'Drone de apoio: escudo, conserto e turbo. Melhorias valem para todos os tanques.',
     // (Escudo e Conserto eram melhorias até a v0.10.3: agora são os níveis das peças.)
     melhorias: {

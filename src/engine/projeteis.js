@@ -17,6 +17,9 @@
 //              projetil.detalhe: 'no' (nó de bexiga) ou 'papel' (rabinho torcido),
 //              na cor projetil.corDetalhe
 // As formas são pré-desenhadas uma vez por arma (cache) e só giradas.
+// v0.12.0: arma.perfura = N -> o projétil ATRAVESSA até N inimigos depois do primeiro
+// (cada um leva o dano uma vez; no chão ele para).
+
 // ============================================================================
 import { peca, desenharPeca, sombreado, retArred, circulo, contorno } from './arte-veiculo.js';
 import { FUMACA, FAISCA } from './particulas.js';
@@ -117,6 +120,7 @@ export class Projeteis {
     this.alvo = new Array(limite).fill(null);
     this.curva = new Float32Array(limite);
     this.fumaca = new Float32Array(limite);   // relógio do rastro de fumaça (mísseis)
+    this.atingidos = new Array(limite).fill(null);   // quem um tiro que atravessa já acertou (v0.12.0)
     this.cursor = 0;
     this.particulas = null;                    // definido pela partida (rastros)
     this.pecas = new Map();                    // arma -> forma pré-desenhada
@@ -137,6 +141,7 @@ export class Projeteis {
       this.alvo[i] = alvo || null;
       this.curva[i] = curva || 0;
       this.fumaca[i] = 0;
+      if (arma.perfura) { const l = this.atingidos[i] || (this.atingidos[i] = []); l.length = 0; }
       return true;
     }
     return false; // sem espaço: tiro ignorado
@@ -198,6 +203,15 @@ export class Projeteis {
           const v = alvos[a];
           if (!v.vivo || v.equipe === this.equipe[i]) continue;
           if (v.contem(x, y, raio)) {
+            if (arma.perfura) {
+              const l = this.atingidos[i];
+              if (l.includes(v)) continue;
+              l.push(v);
+              if (l.length > arma.perfura) this.ativo[i] = 0;
+              aoImpactar(arma, x, y, this.equipe[i], this.mult[i], v);
+              if (!this.ativo[i]) break;
+              continue;
+            }
             this.ativo[i] = 0;
             aoImpactar(arma, x, y, this.equipe[i], this.mult[i], v);
             break;

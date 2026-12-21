@@ -4,7 +4,7 @@
 // Tudo vem da ficha (data/suportes/).
 // ============================================================================
 import { grausParaRad, girarPara, suavizar, normalizarAngulo } from './matematica.js';
-import { ArteDrone } from './arte-aereos.js';
+import { arteDrone } from './arte-drones.js';
 
 export class Suporte {
   constructor(ficha, arma) {
@@ -20,7 +20,7 @@ export class Suporte {
     for (const n of this.nomesHabilidades) this.recargas[n] = 0;
     this.usouAgora = 0; // animação ao usar habilidade
     this.aoPronta = null; // (nome) => ... quando uma habilidade acaba de recarregar
-    this.arte = new ArteDrone(ficha); // desenho (inclinação, olho, rotores)
+    this.arte = arteDrone(ficha); // desenho (aparencia.desenho: Beija-flor, Coruja ou Abelha)
   }
 
   posicionar(x, y) { this.x = x; this.y = y; }

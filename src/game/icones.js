@@ -9,7 +9,9 @@ export const ICONES = ['foguete', 'chama', 'helice', 'escudo', 'chave', 'raio', 
   // v0.11.0: módulos da garagem
   'casca', 'polvora', 'cruz', 'ima', 'esteira', 'bico', 'ampulheta', 'relogio',
   // v0.11.2: ativos novos
-  'chiclete', 'mola', 'guardachuva', 'estalinho', 'bexiga'];
+  'chiclete', 'mola', 'guardachuva', 'estalinho', 'bexiga',
+  // v0.12.0: drones Coruja e Abelha
+  'olho', 'abelha'];
 
 function estrela(ctx, x, y, r1, r2, n) {
   ctx.beginPath();
@@ -247,6 +249,24 @@ export function desenharIcone(ctx, nome, x, y, s, cor) {
       ctx.ellipse(x - s * 0.1, y - s * 0.2, s * 0.62, s * 0.75, 0, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.moveTo(x - s * 0.1, y + s * 0.5); ctx.lineTo(x - s * 0.32, y + s * 0.8); ctx.lineTo(x + s * 0.12, y + s * 0.8); ctx.closePath(); ctx.fill();
       for (const [dx, dy, r] of [[0.75, 0.45, 0.16], [0.85, 0.05, 0.11], [0.62, 0.8, 0.12]]) { ctx.beginPath(); ctx.arc(x + dx * s, y + dy * s, r * s, 0, Math.PI * 2); ctx.fill(); }
+      break;
+    case 'olho':
+      // olho de coruja (anel com pupila; o meio fica vazado pelo "evenodd") e raio para a direita
+      ctx.arc(x - s * 0.25, y, s * 0.62, 0, Math.PI * 2);
+      ctx.moveTo(x - s * 0.25 + s * 0.3, y); ctx.arc(x - s * 0.25, y, s * 0.3, 0, Math.PI * 2);
+      ctx.fill('evenodd');
+      ctx.beginPath(); ctx.arc(x - s * 0.2, y + s * 0.05, s * 0.14, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x + s * 0.3, y - s * 0.16); ctx.lineTo(x + s * 1.05, y - s * 0.32); ctx.lineTo(x + s * 1.05, y + s * 0.32); ctx.lineTo(x + s * 0.3, y + s * 0.16); ctx.closePath(); ctx.fill();
+      break;
+    case 'abelha':
+      // abelhinha de lado: corpo em 3 gomos (as listras são os vãos), asas e ferrão
+      ctx.save();
+      ctx.beginPath(); ctx.ellipse(x - s * 0.05, y + s * 0.2, s * 0.75, s * 0.5, 0, 0, Math.PI * 2); ctx.clip();
+      for (const [x0, x1] of [[-0.85, -0.38], [-0.24, 0.1], [0.24, 0.75]]) ctx.fillRect(x + x0 * s, y - s * 0.4, (x1 - x0) * s, s * 1.2);
+      ctx.restore();
+      ctx.beginPath(); ctx.moveTo(x - s * 0.78, y + s * 0.2); ctx.lineTo(x - s * 1.1, y + s * 0.3); ctx.lineTo(x - s * 0.78, y + s * 0.4); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x - s * 0.25, y - s * 0.5, s * 0.28, s * 0.42, -0.4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x + s * 0.2, y - s * 0.52, s * 0.24, s * 0.38, 0.3, 0, Math.PI * 2); ctx.fill();
       break;
   }
 }

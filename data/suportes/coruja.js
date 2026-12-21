@@ -1,0 +1,82 @@
+// ============================================================================
+// FICHA DE SUPORTE — "Coruja" (drone do Jogador 2, v0.12.0)
+// ----------------------------------------------------------------------------
+// Papel: ATIRADORA DE LONGE. Tiro lento e forte, de longe, com MIRA ASSISTIDA
+// generosa (o Jogador 2 pode ser uma criança pequena: basta apontar mais ou menos).
+// Em troca: menos energia e o Conserto cura um pouco menos.
+// Campos iguais aos do Beija-flor (data/suportes/beija-flor.js); aqui só o que muda
+// tem comentário. Distâncias em metros, tempos em segundos.
+// ============================================================================
+export default {
+  id: 'coruja',
+  nome: 'Coruja',
+
+  seguir: { distanciaAtras: 3.5, altura: 6, alturaMinimaSolo: 3, suavidade: 3, oscilacao: 0.3 },
+
+  arma: 'luneta-coruja',   // canhão-luneta de latão com lente âmbar (tiro guiado de leve)
+  multiplicadorDano: 1,
+
+  mira: {
+    velocidadeMaxima: 170,
+    expoente: 2,
+    limiarAnalogico: 0.3,
+    aproximacao: 12,
+    suavidade: 11,
+    // Assistência GENEROSA (o Beija-flor: força 1,5, cone 10°, sem puxar parado): procura
+    // inimigos até 24° da mira e 60 m, puxa com força e continua puxando com o analógico
+    // solto. Com a curva do tiro (arma, bloco guiado), errar fica difícil.
+    assistencia: { forca: 5, freio: 0.35, puxarParado: true, cone: 24, alcance: 60 },
+    reticula: null
+  },
+
+  // Menos energia que o Beija-flor (100 e 10/s).
+  energia: { maxima: 85, regeneracao: 9 },
+
+  habilidades: {},
+  equipamentos: {
+    // Vem com o Olhar de Coruja no X (comprado junto com o drone).
+    inicial: { a: 'escudo', b: 'conserto', x: 'olhar' },
+    // Multiplica campos das habilidades do drone (qualquer peça), depois do nível:
+    // a Coruja cura 15% menos (Conserto e Enxame).
+    reforco: { 'efeito.curaPorSegundo': 0.85 }
+  },
+
+  garagem: {
+    nome: 'Coruja',
+    vitrine: 'coruja',
+    preco: 2000,
+    descricao: 'Atiradora de longe: tiro forte que acha o alvo sozinho. Menos energia e menos cura.',
+    // Barras da página (0 a 10): o Beija-flor é 5/5/5.
+    atributos: { ataque: 8, cura: 3, energia: 4 },
+    melhorias: {
+      energia: { nome: 'Bateria', icone: 'energia', texto: '+{n}% de energia',
+        campos: ['energia.maxima'], niveis: [1.1, 1.2, 1.3, 1.4, 1.5] },
+      regeneracao: { nome: 'Gerador', icone: 'raio', texto: '+{n}% de energia/segundo',
+        campos: ['energia.regeneracao'], niveis: [1.1, 1.2, 1.32, 1.45, 1.6] },
+      dano: { nome: 'Mira', icone: 'dano', texto: '+{n}% de dano do drone',
+        campos: ['multiplicadorDano'], niveis: [1.08, 1.16, 1.25, 1.35, 1.45] }
+    }
+  },
+
+  // Piloto automático (só 1 controle): enxerga mais longe e erra menos.
+  iaAutomatica: { alcance: 40, imprecisao: 2, danoParaEscudo: 45, janelaDano: 2 },
+
+  // Desenho em partes (src/engine/arte-drones.js, "coruja"): corpo de lata marrom com peito
+  // creme, rosto creme com olhos âmbar grandes e bico, orelhas, asas de penas que batem,
+  // jatinhos nos ombros e o canhão-luneta embaixo (latão, cano escuro, lente âmbar).
+  aparencia: {
+    desenho: 'coruja',
+    tamanho: 0.72,
+    corCorpo: '#a8713f', corClaro: '#cf9a62', corEscuro: '#7a4a26',
+    corCreme: '#efe2c4', corCremeEscuro: '#cdbb98',
+    corOlho: '#f2a91b', corPupila: '#3a2410',
+    corBico: '#8a6a52',
+    corLatao: '#d8a93a', corLataoEscuro: '#9c7424',
+    corCano: '#3d3f44', corLente: '#ffb437',
+    corPena: '#d9c7a3', corPenaPonta: '#a8713f',
+    corJato: '#ffcf6b',
+    batidaAsas: 7,          // batidas por segundo (asas)
+    inclinacaoMaxima: 18,
+    inclinacaoPorVelocidade: 2.2
+  }
+};

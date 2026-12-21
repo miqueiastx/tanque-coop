@@ -5,6 +5,7 @@ import { montarFaixa } from '../engine/audio/musica.js';
 import { lerCampo, caminhosCampo } from '../engine/melhorias.js';
 import { montarEquipamentos, NIVEL_MAXIMO } from '../engine/equipamentos.js';
 import { ICONES } from './icones.js';
+import { DESENHOS_DRONE } from '../engine/arte-drones.js';
 
 // Confere as fichas antes de começar e devolve uma lista de erros em português.
 // Assim, se uma ficha nova tiver um erro de digitação, a tela diz exatamente qual.
@@ -54,6 +55,25 @@ export function validarFichas(f) {
       exigir(f.controles.botoes[nome], `${onde}: a habilidade "${nome}" não tem botão em data/controles.js (botoes.${nome})`);
     }
     if (s.equipamentos) validarInicial(f, s, onde, 'drone', exigir);
+    // v0.12.0: desenho, mini-abelhas, reforço das habilidades e barras da garagem
+    const ap = s.aparencia || {};
+    if (ap.desenho !== undefined) exigir(DESENHOS_DRONE.includes(ap.desenho), `${onde}, aparencia.desenho: "${ap.desenho}" não existe (use ${DESENHOS_DRONE.join(', ')} ou apague a linha para o desenho do Beija-flor)`);
+    if (s.ajudantes) {
+      faltando(s.ajudantes, ['quantidade', 'arma', 'alcance', 'intervalo'], `${onde} (bloco ajudantes)`);
+      exigir(f.armas[s.ajudantes.arma], `${onde}, ajudantes: a arma "${s.ajudantes.arma}" não existe em data/armas`);
+      exigir(Number.isInteger(s.ajudantes.quantidade) && s.ajudantes.quantidade >= 0 && s.ajudantes.alcance > 0 && s.ajudantes.intervalo > 0,
+        `${onde}, ajudantes: "quantidade" inteira, "alcance" e "intervalo" maiores que 0`);
+    }
+    const ref = s.equipamentos && s.equipamentos.reforco;
+    if (ref) for (const [c, v] of Object.entries(ref)) exigir(typeof v === 'number' && v > 0 && c.startsWith('efeito.'), `${onde}, equipamentos.reforco: "${c}" precisa ser um campo "efeito.<nome>" com um número maior que 0`);
+    const gb = s.garagem;
+    if (gb) {
+      if (gb.preco !== undefined) exigir(Number.isInteger(gb.preco) && gb.preco >= 0, `${onde}, garagem.preco: número inteiro (0 = já vem com o jogo)`);
+      for (const k of ['ataque', 'cura', 'energia']) {
+        const v = gb.atributos && gb.atributos[k];
+        exigir(typeof v === 'number' && v >= 0 && v <= 10, `${onde}, garagem.atributos.${k}: precisa ser um número de 0 a 10`);
+      }
+    }
   }
 
   const solo = f.controles.soloHabilidadesNoJogador1;
@@ -285,7 +305,7 @@ const CAMPOS_TIPO_HAB = {
   mola: ['altura', 'dano', 'raio'],                  // v0.11.2
   protecao: ['duracao', 'efeito']                     // v0.11.2
 };
-const TIPOS_ACAO_DRONE = ['chuva', 'arremesso'];      // habilidade.acao do drone (v0.11.2)
+const TIPOS_ACAO_DRONE = ['chuva', 'arremesso', 'carregado', 'enxame'];      // habilidade.acao do drone (v0.11.2; v0.12.0)
 const TIPOS_VISUAL_ATIVO = ['guardachuva', 'chiclete', 'tinta', 'mola'];
 // efeitoAlvo (chiclete, tinta): efeito que fica em quem a arma acerta.
 function validarEfeitoAlvo(ef, o, exigir) {
@@ -671,7 +691,10 @@ function validarEquipamentos(f, exigir, faltando) {
         if (ac) {
           exigir(TIPOS_ACAO_DRONE.includes(ac.tipo), `${o}, acao: tipo "${ac.tipo}" não existe (use ${TIPOS_ACAO_DRONE.join(', ')})`);
           exigir(f.armas[ac.arma], `${o}, acao: a arma "${ac.arma}" não existe em data/armas`);
-          exigir(ac.alcance > 0 && ac.tempoVoo > 0, `${o}, acao: "alcance" (m) e "tempoVoo" (s) maiores que 0`);
+          if (ac.tipo === 'chuva' || ac.tipo === 'arremesso') exigir(ac.alcance > 0 && ac.tempoVoo > 0, `${o}, acao: "alcance" (m) e "tempoVoo" (s) maiores que 0`);
+          if (ac.tipo === 'carregado') exigir(ac.alcance > 0 && ac.carga >= 0 && ac.cone > 0, `${o}, acao: "alcance" (m), "cone" (graus) e "carga" (s) precisam existir`);
+          if (ac.tipo === 'enxame') exigir(ac.alcance > 0 && ac.intervalo > 0 && Number.isInteger(ac.quantidade) && ac.quantidade >= 1, `${o}, acao: "quantidade" inteira, "alcance" (m) e "intervalo" (s) maiores que 0`);
+          if (ac.somCarga) exigir(f.audio.efeitos[ac.somCarga], `${o}, acao: o som "${ac.somCarga}" não existe em data/audio/efeitos.js`);
           if (ac.tipo === 'chuva') exigir(Number.isInteger(ac.quantidade) && ac.quantidade >= 1, `${o}, acao: "quantidade" inteira (1 ou mais)`);
           if (ac.efeitoAlvo) validarEfeitoAlvo(ac.efeitoAlvo, `${o}, acao`, exigir);
           if (ac.som) exigir(f.audio.efeitos[ac.som], `${o}, acao: o som "${ac.som}" não existe em data/audio/efeitos.js`);

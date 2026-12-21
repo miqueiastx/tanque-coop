@@ -36,7 +36,8 @@ import { TECLADO } from '../engine/entrada.js';
 import { ReprodutorCena } from '../engine/cenas.js';
 import { ApresentacaoChefe } from '../engine/apresentacao.js';
 import { configurarEfeitosAtivos, limparFigurasAtivos, marcarAlvo, respingo, atualizarPocas, protecao, faiscasProtecao,
-  quedaMola, acaoDrone, desenharMarcasVeiculo, desenharMola, desenharPocas } from './efeitos-ativos.js';
+  quedaMola, acaoDrone, atualizarCarga, desenharMarcasVeiculo, desenharMola, desenharPocas } from './efeitos-ativos.js';
+import { MiniAbelhas, configurarMiniAbelhas, limparFigurasAbelhas } from './mini-abelhas.js';
 
 export const EQUIPE_JOGADOR = 0;
 export const EQUIPE_INIMIGA = 1;
@@ -126,6 +127,8 @@ export class Partida {
     };
     this.pocas = [];             // poças de chiclete no chão (v0.11.2)
     configurarEfeitosAtivos(fichas.estilo);
+    this.abelhas = new MiniAbelhas();   // mini-abelhas do drone Abelha e do Enxame (v0.12.0)
+    configurarMiniAbelhas(fichas.estilo);
     // Minas do jogador no chão (habilidade 'mina').
     this.minas = new Minas();
     this.acoesMinas = {
@@ -172,6 +175,7 @@ export class Partida {
     limparFigurasParticulas();
     limparFigurasChefe();
     limparFigurasAtivos();
+    limparFigurasAbelhas();
     this.projeteis.pecas.clear();
     this.hud.mudarEscala(escala);
     const antes = this.cenario;
@@ -411,6 +415,8 @@ export class Partida {
     this.inimigos = [];
     this.drone = new Suporte(this.fichaDrone, this.f.armas[this.fichaDrone.arma]);
     this.drone.armaTurbo = this.fichaDrone.armaTurbo ? this.f.armas[this.fichaDrone.armaTurbo] : null;
+    this.drone.carga = null;    // Olhar de Coruja carregando (v0.12.0)
+    this.abelhas.preparar(this.fichaDrone, this.f.armas);
     this.habTanque = new Habilidades(ft.habilidades);
     // sinais dos módulos (Dedo Ligeiro, Reloginho): LB/RB ou A/B/X acabaram de recarregar
     this.habTanque.aoPronta = this.sinaisModulos.pronta ? () => this.sinalizar('pronta', this.tanque.x, this.tanque.y + 0.4) : null;
@@ -787,6 +793,8 @@ export class Partida {
     for (let i = 0; i < this.torres.length; i++) this.torres[i].atualizar(dt, jogando ? t : null, this.acoesChefe);
     d.seguir(this.focoX, this.focoY, t.direcao, this.terreno, dt);
     d.atualizar(dt);
+    if (d.carga) atualizarCarga(this, dt, EQUIPE_JOGADOR, this.pintar.dronesNovos);
+    if (this.abelhas.lista.length) this.abelhas.atualizar(this, dt, jogando);
 
     const p = this.f.ajustes.fisica;
     this.atualizarPassagemChefe();
@@ -1100,7 +1108,7 @@ export class Partida {
     // Tiros que ainda estavam no ar (ou o helicóptero) acertando depois da derrota não carregam nada.
     if (!this.tanque.vivo) return;
     const d = this.drone;
-    const doDrone = arma === d.arma || arma === d.armaTurbo;
+    const doDrone = arma === d.arma || arma === d.armaTurbo || !!arma.doDrone;
     const pesoAlvo = alvo && alvo.chefe && esp.pesoChefe !== undefined ? esp.pesoChefe : 1;
     const q = real * pesoAlvo * (doDrone ? esp.pesoDrone : esp.pesoTanque) * multiplicador(this.tanque, 'cargaEspecialMult');
     if (this.habTanque.carregar(q)) {
@@ -1125,7 +1133,8 @@ export class Partida {
     if (!def || !this.tanque.vivo) return;
     const cor = def.visual ? def.visual.cor : '#ffffff';
     if (def.acao) acaoDrone(this, def, EQUIPE_JOGADOR);   // v0.11.2: Estalinhos, Bexiga (age nos inimigos)
-    else {
+    // v0.12.0: ativo com "acao" E efeito no tanque (Enxame: cura aos poucos) faz as duas coisas
+    if (!def.acao || def.efeito.curaPorSegundo || def.efeito.danoRecebidoMult) {
       aplicarModificador(this.tanque, def);
       this.sons.tocar(som(def, 'liga'), this.tanque.x);
       if (def.efeito.armasTurbo) this.sons.tocar(som(def, 'armas'), this.drone.x);
@@ -1638,6 +1647,7 @@ export class Partida {
     if (pin.projeteis) this.avisos.desenhar(ctx, this.tempo);
     if (pin.veiculos) {
       this.drone.desenhar(ctx, this.tempo);
+      if (pin.dronesNovos && this.abelhas.lista.length) this.abelhas.desenhar(ctx, this.tempo);
       for (let i = 0; i < this.apoios.length; i++) this.apoios[i].desenhar(ctx, this.tempo);
       if (this.estado !== 'inicio' && this.tanque.vivo) this.drone.desenharReticula(ctx);
     }

@@ -16,6 +16,17 @@
 //   tempoVoo = s até o projétil cair; multDano = multiplica o dano da arma (nível).
 //   efeitoAlvo = efeito que fica em quem a arma acerta, por "duracao" s (a da
 //   habilidade); chefe = fração do efeito que vale no chefe (0,5 = metade).
+//
+// v0.12.0 (drones Coruja e Abelha):
+//   acao.tipo 'carregado' = o drone brilha por "carga" s e solta UM tiro da "arma" reto no
+//                           inimigo mais alinhado com a mira (até "cone" graus para cada lado e
+//                           "alcance" m; sem ninguém no cone, o mais perto do drone). A arma pode
+//                           atravessar inimigos ("perfura" na ficha da arma).
+//   acao.tipo 'enxame'    = "quantidade" mini-abelhas a mais em volta do tanque durante a
+//                           habilidade (src/game/mini-abelhas.js), picando inimigos a até
+//                           "alcance" m do tanque a cada "intervalo" s com a "arma".
+//   Com "acao", o "efeito" (se tiver campos) também vale no tanque: o Enxame cura aos poucos.
+//   Ativos que vêm com um drone: comprados junto com ele (ou avulsos) e usáveis em qualquer drone.
 // ============================================================================
 export default {
   escudo: {
@@ -96,5 +107,40 @@ export default {
     niveis: [{ 'acao.efeitoAlvo.efeito.danoRecebidoMult': 1.16 }, { 'acao.efeitoAlvo.efeito.danoRecebidoMult': 1.17 },
       { 'acao.efeitoAlvo.efeito.danoRecebidoMult': 1.18 }, { 'acao.efeitoAlvo.efeito.danoRecebidoMult': 1.19 },
       { 'acao.efeitoAlvo.efeito.danoRecebidoMult': 1.2 }]
+  },
+
+  // Olhar de Coruja (v0.12.0): vem com a Coruja; avulso por 800. Tiro carregado que atravessa
+  // até 5 inimigos em linha (55 de dano em cada).
+  olhar: {
+    nome: 'Olhar de Coruja', icone: 'olho', preco: 800,
+    descricao: 'Tiro carregado que atravessa os inimigos.',
+    mostrar: { texto: '{n} de dano em cada um', valores: [55, 57, 59, 61, 63, 65] },
+    poder: [0, 1, 2, 3, 4, 5],
+    habilidade: {
+      nome: 'Olhar', custo: 40, duracao: 0.5, recarga: 9,
+      efeito: {},
+      acao: { tipo: 'carregado', arma: 'olhar-coruja', carga: 0.45, cone: 40, alcance: 55, multDano: 1,
+        somCarga: 'olhar_carregar', som: 'olhar_disparo' },
+      visual: { tipo: 'olhar', cor: '#ffb437' }
+    },
+    niveis: [{ 'acao.multDano': 1.036 }, { 'acao.multDano': 1.073 }, { 'acao.multDano': 1.109 }, { 'acao.multDano': 1.145 }, { 'acao.multDano': 1.182 }]
+  },
+
+  // Enxame (v0.12.0): vem com a Abelha; avulso por 900. 4 mini-abelhas a mais por 8 s: curam o
+  // tanque aos poucos (5 de vida por segundo = 40) e picam inimigos perto dele.
+  enxame: {
+    nome: 'Enxame', icone: 'abelha', preco: 900,
+    descricao: 'Mini-abelhas curam o tanque aos poucos e picam inimigos perto.',
+    mostrar: { texto: '{n} de vida por segundo', valores: [5, 5.4, 5.8, 6.2, 6.6, 7] },
+    poder: [0, 1, 2, 3, 4, 5],
+    habilidade: {
+      nome: 'Enxame', custo: 40, duracao: 8, recarga: 14,
+      sons: { liga: 'enxame' },
+      efeito: { curaPorSegundo: 5 },
+      acao: { tipo: 'enxame', arma: 'ferrao-mini-abelha', quantidade: 4, alcance: 9, intervalo: 1.1, raio: 2 },
+      visual: { tipo: 'cruzes', cor: '#ffd23f' }
+    },
+    niveis: [{ 'efeito.curaPorSegundo': 5.4 }, { 'efeito.curaPorSegundo': 5.8 }, { 'efeito.curaPorSegundo': 6.2 },
+      { 'efeito.curaPorSegundo': 6.6 }, { 'efeito.curaPorSegundo': 7 }]
   }
 };

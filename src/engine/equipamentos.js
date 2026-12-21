@@ -33,12 +33,21 @@ function mesclar(base, por) {
 
 export const NIVEL_MAXIMO = 5;
 
+function lerCampo(obj, caminho) {
+  let o = obj;
+  for (const p of caminho.split('.')) { if (!o || typeof o !== 'object') return undefined; o = o[p]; }
+  return o;
+}
+
 // Habilidade de uma peça ativa no nível "nivel" (0 = base), com os ajustes do veículo.
-export function habilidadeDaPeca(peca, nivel, ajuste) {
+// reforco (v0.12.0, opcional) = { 'efeito.curaPorSegundo': 1.2 }: multiplica, depois do nível,
+// os campos que a habilidade tiver (o drone Abelha cura mais; a Coruja, menos).
+export function habilidadeDaPeca(peca, nivel, ajuste, reforco) {
   const h = copiarFicha(peca.habilidade);
   if (ajuste) mesclar(h, ajuste);
   const nv = nivel > 0 && peca.niveis ? peca.niveis[Math.min(nivel, peca.niveis.length) - 1] : null;
   if (nv) for (const c of Object.keys(nv)) definirCampo(h, c, nv[c]);
+  if (reforco) for (const c of Object.keys(reforco)) { const v = lerCampo(h, c); if (typeof v === 'number') definirCampo(h, c, v * reforco[c]); }
   h.id = peca.id;
   if (!h.icone) h.icone = peca.icone;
   return h;
@@ -74,7 +83,7 @@ export function poderPeca(peca, nivel) {
 //   catalogo = fichas.equipamentos; niveis = { missil: 2, ... }
 // Devolve { ficha, extras (para aplicarMelhorias), efeitos { nome: soma }, sinais [def], poder }.
 export function montarEquipamentos(ficha, encaixes, escolha, catalogo, niveis) {
-  const r = copiarFicha(ficha), aj = (ficha.equipamentos && ficha.equipamentos.ajustes) || {};
+  const r = copiarFicha(ficha), aj = (ficha.equipamentos && ficha.equipamentos.ajustes) || {}, ref = ficha.equipamentos && ficha.equipamentos.reforco;
   r.habilidades = r.habilidades || {};
   const extras = [], efeitos = {}, sinais = [], pecas = [];
   let poder = 0;
@@ -84,7 +93,7 @@ export function montarEquipamentos(ficha, encaixes, escolha, catalogo, niveis) {
     const n = (niveis && niveis[id]) || 0;
     pecas.push(id);
     poder += poderPeca(p, n);
-    if (e.tipo === 'ativo') { r.habilidades[e.habilidade] = habilidadeDaPeca(p, n, aj[id]); continue; }
+    if (e.tipo === 'ativo') { r.habilidades[e.habilidade] = habilidadeDaPeca(p, n, aj[id], ref); continue; }
     const v = valorModulo(p, n);
     if (p.campos) extras.push({ campos: p.campos, fator: v });
     if (p.efeito) efeitos[p.efeito] = (efeitos[p.efeito] || 0) + v;
