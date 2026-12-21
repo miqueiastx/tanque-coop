@@ -42,6 +42,9 @@ export default {
   // Poder recomendado (v0.7.0): mostrado no mapa em verde (seu Poder alcança),
   // amarelo (perto) ou vermelho (abaixo). Derrota com Poder abaixo = dica da garagem.
   poderRecomendado: 95,
-  // Bônus de vitória: cheio na 1ª vitória; repetida paga 30% (data/ajustes.js). Era 60 até a v0.6.
-  recompensa: { diamantes: 150 }
+  // Bônus de vitória: cheio na 1ª vitória; repetida paga 50% (data/ajustes.js).
+  recompensa: {
+    diamantes: 400,     // 1ª vitória (v0.14.0: era 150); repetida paga ajustes.progresso.bonusRepetido
+    inimigos: 3        // v0.14.0: multiplica os diamantes de cada inimigo, torre, chefe e objeto do cenário nesta fase
+  }
 };
