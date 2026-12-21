@@ -175,9 +175,11 @@ export class Veiculo {
     const lx = t.x * this.direcao, ly = t.y;
     const px = this.x + lx * ca - ly * sa;
     const py = this.y + lx * sa + ly * ca;
-    const am = this.anguloMundoCano();
-    saida.x = px + Math.cos(am) * this.ficha.canhao.comprimento;
-    saida.y = py + Math.sin(am) * this.ficha.canhao.comprimento;
+    const am = this.anguloMundoCano(), k = this.ficha.canhao, cs = Math.cos(am), sn = Math.sin(am);
+    saida.x = px + cs * k.comprimento;
+    saida.y = py + sn * k.comprimento;
+    // v0.13.1: canhao.saidaY = boca acima do eixo do cano (lançador do Titã, na caixa alta)
+    if (k.saidaY) { saida.x -= sn * k.saidaY * this.direcao; saida.y += cs * k.saidaY * this.direcao; }
     return saida;
   }
 

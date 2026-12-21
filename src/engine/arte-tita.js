@@ -55,6 +55,7 @@ class ArteTita extends ArteVeiculo {
     this.tTopo = PESCOCO.y + 0.5;
     this.antenaAltura = 0.45;
     this.ps = 0.5;
+    this.oy = ficha.canhao.saidaY || 0;   // caixa do lançador acima da articulação
     this.punho = { x: 0.82, y: -0.18 };    // centro do punho no braço (Soco-Foguete sai daqui)
     this.chave = 'tita|' + this.id + '|';
     this.pe = [{ x: 0, y: 0 }, { x: 0, y: 0 }];     // tornozelos (temporário por quadro)
@@ -133,22 +134,37 @@ class ArteTita extends ArteVeiculo {
     });
   }
 
-  get pecaLancador() {
-    const rb = this.rb, esp = this.vis.contorno, L = this.cL;
-    return peca(this.chave + 'lancador', { x0: -0.5, y0: -0.36, x1: L + 0.12, y1: 0.36 }, (g) => {
+  // Lançador do ombro (v0.13.1, fiel à vitrine): caixa camuflada atrás e acima da cabeça
+  // (canhao.saidaY acima da articulação), com a face da frente em 3/4 mostrando 6 pontas de
+  // mísseis (3 linhas x 2 colunas). n = ponta que acabou de sair (0 a 5) ou 6 = todas no lugar.
+  // São 7 figuras prontas: trocar de figura não custa nada por quadro.
+  pecaLancador(n) {
+    const rb = this.rb, esp = this.vis.contorno, L = this.cL, OY = this.oy, xf = L - 0.2;
+    return peca(this.chave + 'lancador' + n, { x0: -0.85, y0: Math.min(-0.25, OY - 0.42), x1: L + 0.12, y1: OY + 0.45 }, (g) => {
+      // articulação e suporte até a caixa
+      if (OY > 0.3) sombreado(g, (gg) => retArred(gg, -0.13, -0.05, 0.24, OY - 0.2, 0.06), rb.corMetal, rb.corMetalClaro, rb.corMetalEscuro, -0.05, OY - 0.25, esp);
       circulo(g, 0, 0, 0.17, rb.corMetalEscuro, esp);
-      // canos dos mísseis (pontas saindo pela frente)
-      for (let i = 0; i < 3; i++) {
-        const yy = -0.15 + i * 0.15, cor = rb.corMisseis[i % rb.corMisseis.length];
-        poligono(g, [L - 0.2, yy - 0.055, L - 0.04, yy - 0.055, L + 0.08, yy, L - 0.04, yy + 0.055, L - 0.2, yy + 0.055]);
-        g.fillStyle = cor; g.fill(); g.lineWidth = esp * 0.7; g.strokeStyle = contorno(); g.stroke();
+      // lado da caixa
+      const caixa = (gg) => retArred(gg, -0.72, OY - 0.33, xf + 0.72, 0.66, 0.1);
+      sombreado(g, caixa, rb.corVerde, rb.corVerdeClaro, rb.corVerdeEscuro, OY - 0.33, OY + 0.33, esp, 0.25, 0.28,
+        (gg) => { gg.globalAlpha = 0.85; manchas(gg, [[-0.45, OY + 0.12, 0.17, 0.1], [-0.05, OY - 0.15, 0.14, 0.08]], rb.corAreia); gg.globalAlpha = 1; });
+      g.lineWidth = esp * 0.7; g.strokeStyle = contorno();
+      g.beginPath(); g.moveTo(-0.66, OY - 0.12); g.lineTo(xf - 0.05, OY - 0.12); g.stroke();
+      for (const x of [-0.6, -0.15]) rebite(g, x, OY + 0.22, 0.03, rb.corMetalClaro);
+      // face da frente (vista de 3/4) com os bocais
+      const face = (gg) => poligono(gg, [xf, OY - 0.33, xf + 0.24, OY - 0.28, xf + 0.24, OY + 0.28, xf, OY + 0.33]);
+      sombreado(g, face, rb.corMetal, rb.corMetalClaro, rb.corMetalEscuro, OY - 0.33, OY + 0.33, esp, 0.3, 0.25);
+      const cores = rb.corMisseis;
+      for (let lin = 0; lin < 3; lin++) for (let col = 0; col < 2; col++) {
+        const i = lin * 2 + col, cx = xf + 0.07 + col * 0.1, cy = OY + 0.18 - lin * 0.18, enc = col ? 0.85 : 1;
+        g.beginPath(); g.ellipse(cx, cy, 0.04 * enc, 0.065, 0, 0, Math.PI * 2);
+        g.fillStyle = '#26221f'; g.fill(); g.lineWidth = esp * 0.6; g.strokeStyle = contorno(); g.stroke();
+        if (i === n) continue;                                   // esta já saiu: só o bocal vazio
+        g.beginPath(); g.ellipse(cx + 0.005, cy, 0.032 * enc, 0.052, 0, 0, Math.PI * 2);
+        g.fillStyle = cores[(lin + col) % cores.length]; g.fill();
+        g.beginPath(); g.ellipse(cx - 0.008, cy + 0.02, 0.01, 0.014, 0, 0, Math.PI * 2);
+        g.fillStyle = 'rgba(255,255,255,0.75)'; g.fill();
       }
-      const caixa = (gg) => retArred(gg, -0.42, -0.27, L - 0.28 + 0.42, 0.54, 0.08);
-      sombreado(g, caixa, rb.corVerde, rb.corVerdeClaro, rb.corVerdeEscuro, -0.27, 0.27, esp, 0.25, 0.28,
-        (gg) => { gg.globalAlpha = 0.85; manchas(gg, [[-0.15, 0.1, 0.16, 0.09], [0.3, -0.14, 0.12, 0.07]], rb.corAreia); gg.globalAlpha = 1; });
-      // tampa da frente
-      retArred(g, L - 0.34, -0.25, 0.14, 0.5, 0.04); g.fillStyle = rb.corMetalEscuro; g.fill(); g.lineWidth = esp * 0.8; g.strokeStyle = contorno(); g.stroke();
-      for (const x of [-0.3, 0.3]) rebite(g, x, 0.17, 0.03, rb.corMetalClaro);
     });
   }
 
@@ -252,7 +268,11 @@ class ArteTita extends ArteVeiculo {
     s.ritmo = (s.ritmo || 0) + (alvo - (s.ritmo || 0)) * Math.min(1, dt * 6);
     s.ar = (s.ar || 0) + ((d.noAr ? 1 : 0) - (s.ar || 0)) * Math.min(1, dt * 8);
     s.jato = d.jato > 0 || d.noAr ? 1 : Math.max(0, (s.jato || 0) - dt * 4);
+    s.tTiro = (s.tTiro || 0) + dt;
   }
+
+  // Cada tiro tira uma ponta do lançador (na ordem); ela volta quando o tiro recarrega.
+  marcarTiro(v) { const s = v.anim; s.tiros = (s.tiros || 0) + 1; s.tTiro = 0; }
 
   // Joelho (saida) para quadril q e tornozelo p; perna dobra para a frente.
   ik(qx, qy, px, py, saida) {
@@ -341,9 +361,10 @@ class ArteTita extends ArteVeiculo {
     if (turbo) {
       ctx.save(); ctx.translate(this.tx, this.ty); ctx.rotate(ac);
       ctx.globalAlpha = 0.45 + 0.25 * Math.sin(tempo * 20); ctx.fillStyle = turbo.cor;
-      ctx.fillRect(-0.4, -0.4, this.cL + 0.6, 0.8); ctx.globalAlpha = 1; ctx.restore();
+      ctx.fillRect(-0.8, this.oy - 0.42, this.cL + 0.95, 0.84); ctx.globalAlpha = 1; ctx.restore();
     }
-    desenharPeca(ctx, this.pecaLancador, this.tx - cc * recuo, this.ty - sc * recuo, ac, flash);
+    const falta = s.tiros > 0 && s.tTiro < (v.arma ? v.arma.intervaloTiro * 0.9 : 0.5) ? (s.tiros - 1) % 6 : 6;
+    desenharPeca(ctx, this.pecaLancador(falta), this.tx - cc * recuo, this.ty - sc * recuo, ac, flash);
 
     // --- tronco, cabeça (acompanha um pouco a mira), olhos do piloto
     desenharPeca(ctx, this.pecaTronco, 0, 0, 0, flash);
@@ -379,9 +400,9 @@ class ArteTita extends ArteVeiculo {
     if (s.clarao > 0) {
       const k = s.clarao / configVisual().animacao.tempoClarao;
       ctx.save();
-      ctx.translate(this.tx + cc * this.cL, this.ty + sc * this.cL);
+      ctx.translate(this.tx + cc * (this.cL + 0.05) - sc * this.oy, this.ty + sc * (this.cL + 0.05) + cc * this.oy);
       ctx.rotate(ac);
-      ctx.scale(0.5 + 0.5 * k, 0.5 + 0.5 * k);
+      ctx.scale((0.5 + 0.5 * k) * 0.6, (0.5 + 0.5 * k) * 0.6);   // clarão menor que o de um canhão
       ctx.globalAlpha = Math.min(1, k * 1.6);
       desenharPeca(ctx, this.pecaClarao, 0, 0, 0, null);
       ctx.restore();
@@ -393,7 +414,7 @@ class ArteTita extends ArteVeiculo {
   caixa() { return { x0: -1.3, x1: 1.12, y0: this.rodaY - this.r, y1: PESCOCO.y + 0.98 }; }
 
   // Peças que só aparecem às vezes (src/game/preaquecer.js): ficam prontas antes da partida.
-  preaquecer() { return [this.pecaChama, this.pecaPunho, this.pecaClarao]; }
+  preaquecer() { const l = [this.pecaChama, this.pecaPunho, this.pecaClarao]; for (let i = 0; i <= 6; i++) l.push(this.pecaLancador(i)); return l; }
 
   // Punho do Soco-Foguete voando (src/game/efeitos-tita.js): (x, y) no mundo.
   desenharPunhoSolto(ctx, v, x, y, dir) {
@@ -412,7 +433,7 @@ class ArteTita extends ArteVeiculo {
     const o = this.pontoNoMundo(v, { x: 0, y: 0 }, { x: 0, y: 0 });
     for (const f of quebrar(figuraDaPeca(this.pecaTronco, RES), cfg.pedacos[0], cfg.pedacos[1], RES, 5)) soltaDe(l, 'casco', f, o.x, o.y, a, d);
     por('cabeca', this.pecaCabeca, PESCOCO.x, PESCOCO.y, a);
-    por('cano', this.pecaLancador, this.tx, this.ty, a + d * v.anguloCano);
+    por('cano', this.pecaLancador(6), this.tx, this.ty, a + d * v.anguloCano);
     por('braco', this.pecaBraco(0), OMBRO_F.x, OMBRO_F.y, a);
     por('punho', this.pecaPunho, this.punho.x, this.punho.y, a, REDONDO);
     por('coxa', this.pecaCoxa(0), QUADRIL_F.x, QUADRIL_F.y, a - d * Math.PI / 2);

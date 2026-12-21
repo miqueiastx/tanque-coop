@@ -40,7 +40,9 @@ export default {
     anguloMin: -20, anguloMax: 75, anguloInicial: 12,
     velocidadeGiro: 70, expoenteGiro: 1.6,
     linhaMira: null,
-    comprimento: 0.9,      // da articulação do ombro até a boca do lançador
+    comprimento: 0.22,     // da articulação do ombro até a face da frente do lançador
+    saidaY: 0.1,           // v0.13.1: a caixa do lançador fica um pouco acima da articulação (atrás
+                           // da cabeça, como na vitrine): os mísseis saem da face, 0,1 m acima do eixo
     espessura: 0.5,
     multiplicadorDano: 1
   },
