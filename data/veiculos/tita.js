@@ -16,7 +16,7 @@ export default {
   id: 'tita',
   nome: 'Robô Titã',
   sons: { motor: 'motor_tanque', dano: 'impacto_tanque', destruido: 'explosao_jogador', desvirar: 'desvirar' },
-  vida: 720,              // o Jabuti: 600; o Tatu: 300
+  vida: 950,              // o Jabuti: 600; o Tatu: 300. Grande: leva mais tiros em cheio (bots v0.13.0)
 
   // Casco = tronco do robô (a caixa que leva tiro). Centro de massa baixo e
   // estabilidade: passou de 22°, o giro é puxado de volta (como nos chefes).
@@ -24,7 +24,7 @@ export default {
     centroMassa: { x: 0, y: -0.55 }, estabilidade: { anguloMaximo: 22, giroVolta: 35 } },
   // Torre = pivô do lançador de mísseis no ombro de trás; raio = área que leva tiro
   // (cabeça e ombros).
-  torre: { x: -0.5, y: 1.25, raio: 0.8 },
+  torre: { x: -0.5, y: 1.25, raio: 0.6 },
   // Rodas escondidas embaixo dos pés. Atrito alto e torque alto = sobe rampas
   // íngremes; velocidade baixa = lento (~6,3 m/s; o Tatu: ~9).
   rodas: {

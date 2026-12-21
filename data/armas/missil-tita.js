@@ -15,13 +15,13 @@ export default {
 
   velocidade: 22,
   gravidadeMult: 0,        // voa reto (sem curva da gravidade)
-  intervaloTiro: 0.85,     // o canhão do Tatu: 0,75
+  intervaloTiro: 0.8,      // o canhão do Tatu: 0,75
   dispersao: 3,
   recuo: 0,
   tempoVida: 2.6,          // ~57 m
 
-  dano: 44,                // o canhão do Tatu: 40 (mas acerta onde mira)
-  raioExplosao: 2.0,
+  dano: 56,                // o canhão do Tatu: 40 (mas este erra 4 de cada 10)
+  raioExplosao: 2.3,
   cratera: { raio: 1.1, profundidade: 0.2 },
   impulso: 7,
 
