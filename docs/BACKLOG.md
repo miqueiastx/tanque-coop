@@ -7,7 +7,7 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.14.2 (publicada).
+Última conferência: v0.14.3 (publicada).
 
 ---
 
@@ -47,7 +47,8 @@ as correções de desempenho vêm depois, com esses números.
 | Retratos com expressões `retrato-vortex` e `retrato-aurora` (fundo magenta) | **feito** | v0.14.1: recortados por expressão (Vórtex normal e bravo com fumacinhas; Aurora feliz e preocupada), em uso em todas as falas com retrato. |
 | Peças do Titã para o teste (`imagens/pecas/tita-pecas.jpeg`) | **feito** | v0.14.1: 13 peças recortadas e montadas (veja "Titã com peças IA" abaixo). |
 | Ilustração da Base Esperança (`imagens/cenarios/base-esperanca.jpeg`, intacta e danificada) | **feito** | v0.14.2: em uso nas 3 fases bônus. |
-| Peças do Titã **de perfil** (se o teste agradar) | **pendente** | O que pedir: `imagens/LEIAME.md` (Peças de veículo em imagem) e relatório da v0.14.1. |
+| Peças do Titã **de perfil** (se o teste agradar) | **substituído** | O Nano Banana não desenha perfil exato; na v0.14.3 o caminho passou a ser repintar as peças por código (linha abaixo). |
+| **Folha do Titã repintada** (`imagens/pecas/tita-folha-repintada.png`, a partir de `tita-folha-para-repintar.png`) | **pendente** | v0.14.3: exportação e volta prontas e testadas com uma repintura de teste; falta a repintura de verdade e rodar `python ferramentas/processar_cenario.py repintura tita`. |
 | Referências dos novos drones e do Titã | **feito** | Usadas: Coruja e Abelha na v0.12.0, Titã (vitrine `imagens/garagem/vitrine-tita.jpeg`) na v0.13.0. |
 
 ---
@@ -67,7 +68,8 @@ as correções de desempenho vêm depois, com esses números.
 | **Robô Titã**: mísseis (~60% de acerto), soco-foguete, salto com jato, chuva de mísseis, ~4000 diamantes | **feito** | — | v0.13.0: ficha `data/veiculos/tita.js`, desenho por partes `src/engine/arte-tita.js` (pernas andam, jatos, punho voa), efeitos `src/game/efeitos-tita.js`, Soco-Foguete e Pulo a Jato como peças de qualquer tanque, vitrine processada, save v8. Bots na PROPOSTA-EQUIPAMENTOS (0d). Falta ver no Xbox real. |
 | Bots quase não usam o Pulo a Jato em combate | **pendente** | v0.13.0 | O equilíbrio do pulo foi visto à mão; o bot só pula para fugir. |
 | Ajustes do Titã: nome do veículo no HUD, bolha do Escudo do tamanho de cada veículo, lançador com as pontas dos mísseis, Titã 25% maior | **feito** | v0.13.1 | `src/game/hud.js` (nomeVeiculo), `src/engine/veiculo.js` (bolha e caixaDesenho), `src/engine/arte-tita.js` (pecaLancador, escala), `data/veiculos/tita.js`. Bots na PROPOSTA-EQUIPAMENTOS (0d). |
-| **Base Esperança ilustrada** na fase bônus: intacta/danificada pela vida, piscar e pedacinhos no dano, queda escurecida, neve no telhado na Neve | **feito** | v0.14.2 | `src/engine/base-defesa.js`, `data/bonus/base-esperanca.js`, `ferramentas/processar_base.py`. Capturas nas 3 fases (`capturas/v0.14.2/`). |
+| **Base Esperança ilustrada** na fase bônus: intacta/danificada pela vida, piscar e pedacinhos no dano, queda escurecida | **feito** | v0.14.2 | `src/engine/base-defesa.js`, `data/bonus/base-esperanca.js`, `ferramentas/processar_base.py`. Capturas nas 3 fases (`capturas/v0.14.2/`). Neve no telhado desligada na v0.14.3 (faixas lisas; o recurso continua no motor). |
+| **Repintar peças de veículo**: folha das peças por código (fundo magenta, mapa com máscaras) e volta pela forma original | **feito** | v0.14.3 | `ferramentas/exportar_pecas.py` + `exportar-pecas.html/.js`, `ferramentas/repintar_pecas.py`, `ArteTitaRepintada` em `src/engine/arte-tita.js`. |
 | **Retratos dos personagens sem moldura**, com expressão por fala e balanço ao falar | **feito** | v0.14.1 | `src/engine/cenas.js` (desenharRetrato), `data/historia/personagens.js` (retratos, expressao, escalaRetrato), `expressao` nas cenas, nos chefes e em `data/ui.js` (aurora.expressoes); validado em `src/game/validar.js`. Capturas: abertura, 3 vitórias, 3 chefes, guia da Aurora. |
 | **Titã com peças IA** (teste): mesmo esqueleto e animação, peças do Nano Banana | **feito** (teste) | v0.14.1 | `ArteTitaPecas` em `src/engine/arte-tita.js`, `ferramentas/processar_pecas.py`, `data/veiculos/partes/tita.js`; `visual.modo` 'codigo' (padrão) / 'pecas'; chave "Titã com peças IA" no laboratório. **Decidir** se vira o padrão (o relatório da v0.14.1 diz o que não encaixou). |
 | Avisos de bomba do Mamute têm quase a cor do Escudo (#3fb6ff × #5fd3ff): dois círculos azuis grandes no chão (círculo + anel que fecha) que parecem uma bolha | **pendente** (sugestão) | v0.13.1 | Visto na captura `partida-chefe-chuva.jpg` da v0.13.0: não era o Escudo. Fora do escopo fechado da v0.13.1; trocar a cor em `data/chefes/mamute.js` (aviso.cor) resolve. |
@@ -132,6 +134,8 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 ---
 
 ## Feito recentemente (para não se perder)
+
+- v0.14.3: neve do telhado da base desligada na fase bônus da Neve (ficou como faixas brancas lisas); **folha de peças do Titã para repintar**: `exportar-pecas tita` gera a folha (3200x1800, magenta, peças por código ~3,7x o tamanho de jogo, Titã montado no canto) e o mapa com as máscaras; `repintura tita` recorta a folha repintada pela forma original e alimenta o modo 'pecas' (testado com uma repintura de teste e desfeito). Xbox real ainda não visto.
 
 - v0.14.2: **Base Esperança ilustrada** na fase bônus (Campos, Cânion e Neve): a imagem do usuário (intacta e danificada) no lugar do castelinho por código, ~8 m de largura no lado esquerdo; troca suave para a danificada abaixo de 50% da vida; pisca branco e solta pedacinhos/poeira ao levar dano; ao cair, explosão e base danificada escurecida (o jogador continua levando os diamantes); montinhos de neve nos telhados na fase da Neve. Tudo pré-desenhado. Xbox real ainda não visto.
 

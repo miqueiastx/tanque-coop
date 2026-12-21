@@ -98,7 +98,7 @@ function porId(lista) {
 }
 
 // Versão do jogo (aparece na tabela do teste de desempenho do laboratório).
-export const versao = '0.14.2';
+export const versao = '0.14.3';
 
 export const veiculos = porId([tatu, jabuti, lebre, tita, besouro, rinoceronte]);
 export const chefes = porId([colosso, fortaleza, mamute]);

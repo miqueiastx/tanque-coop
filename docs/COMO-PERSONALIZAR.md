@@ -691,6 +691,11 @@ perdendo e recuperando as pontas, piloto piscando na cabine). `visual.pecasIA` l
 o braço de trás. No laboratório (`?lab=1`), a chave **"Titã com peças IA"** troca com o jogo rodando
 (começa desligada). Como trocar a imagem: `imagens/LEIAME.md` (Peças de veículo em imagem).
 
+**Peças repintadas (v0.14.3).** `visual.repintura` (gerado em `data/veiculos/pecas-repintadas.js`) = as peças
+por código repintadas fora do jogo, na mesma forma e no mesmo lugar. Quando existe, o modo `'pecas'` usa ela no
+lugar das peças do Nano Banana. Fluxo completo (exportar a folha, repintar, voltar): `imagens/LEIAME.md`,
+"Repintar peças de veículo".
+
 ### Exemplo 19 — Um robô "Sentinela" azul para a garagem (testado e desfeito)
 
 Testado no navegador: apareceu como 5ª página da garagem (depois do Titã), com cadeado e preço 3000,

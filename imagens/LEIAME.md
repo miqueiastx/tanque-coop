@@ -40,6 +40,9 @@ imagens/
     aurora, vortex                 fichas antigas em fundo branco (só usadas se não houver retrato-<id>)
   pecas/                           PEÇAS DE VEÍCULO EM IMAGEM (v0.14.1, TESTE) → assets/veiculos/
     tita-pecas.jpeg                peças do Titã soltas em fundo magenta (3/4, sem rótulos)
+    tita-folha-para-repintar.png   (v0.14.3) GERADA: peças do Titã por código, para repintar
+    tita-folha-para-repintar.json  GERADO: mapa da folha (caixas e máscaras); não apague
+    tita-folha-repintada.png       a folha REPINTADA (você salva aqui) → assets/veiculos/tita-repintada.webp
   logo/                            LOGOTIPO OFICIAL (v0.10.1) → assets/logo/
     logo.jpeg                      "STEEL FAUNA" em aço e dourado, fundo magenta #FF00FF
   referencias/         SÓ MODELO DE DESENHO — NÃO entram no jogo
@@ -157,6 +160,37 @@ escuro e claro: `capturas/processamento/base/`. **Para trocar a imagem**: mesmo 
 lado com magenta entre elas, rode o script e confira na ficha `data/bonus/base-esperanca.js` (bloco
 `imagem`) a `ancora` de cada vista (o pé do prédio embaixo da cúpula, em pixels da imagem) e a `escala`;
 se os telhados mudarem de lugar, as linhas do bloco `neve` também.
+
+## Repintar peças de veículo (v0.14.3)
+Caminho para trocar a pintura do Titã sem mexer na forma: as peças desenhadas por código viram uma
+folha, a folha é repintada fora do jogo (à mão ou com IA) e volta recortada pela forma ORIGINAL.
+
+1. **Exportar**: `python ferramentas/processar_cenario.py exportar-pecas tita`. O script sobe um
+   servidor local só para isso e abre o navegador em `ferramentas/exportar-pecas.html`; a página
+   desenha as peças e o script grava `imagens/pecas/tita-folha-para-repintar.png` (3200x1800, fundo
+   magenta #FF00FF, sem texto; peças ~4x o tamanho de jogo, cada uma na pose neutra, com espaço
+   entre elas; no canto de baixo à direita o Titã montado, parado, como referência) e o mapa
+   `tita-folha-para-repintar.json` (caixa de cada peça na folha, caixa em metros e a máscara, um
+   PNG da peça original). Com `--sem-abrir` ele só mostra o endereço. Se o script não receber, a
+   página mostra links para baixar os dois arquivos.
+2. **Repintar**: pinte por cima de cada peça SEM mudar a forma nem o lugar; o fundo continua
+   magenta. Salve como `imagens/pecas/tita-folha-repintada.png` (também `.jpg`, `.jpeg` ou `.webp`).
+   Pode ter outro tamanho, desde que seja 16:9 (ela é ajustada; proporção diferente gera aviso).
+   O Titã montado do canto é só referência: não é usado na volta.
+3. **Voltar**: `python ferramentas/processar_cenario.py repintura tita`. Para cada peça: o CONTORNO
+   (alfa) vem da máscara original, a COR vem da repintura; onde a repintura deixou magenta dentro
+   da peça (falha ou pintura que vazou), fica a cor original (o script avisa quanto). Gera
+   `assets/veiculos/tita-repintada.webp` + `data/veiculos/pecas-repintadas.js` e a prova
+   `capturas/processamento/repintura/tita-pecas.png`. Faça commit desses dois arquivos.
+4. **Ver no jogo**: `visual.modo: 'pecas'` em `data/veiculos/tita.js`, ou a chave "Titã com peças IA"
+   do laboratório (`?lab=1`). Com a repintura presente, o modo 'pecas' usa ela (sem ela, as peças do
+   Nano Banana). Esqueleto, animação, chamas, punho voando, lançador perdendo pontas: tudo igual.
+
+`--teste` no passo 3 usa a própria folha exportada (sem repintar), só para conferir o caminho.
+Peças da folha: tronco (com mochila, cabine e piloto; os olhos piscam por código), cabeça,
+lançador (o "sem ponta" é a peça repintada + o bocal vazio por código), braço da frente e de
+trás, punho, coxa, canela e pé (frente e trás) e a junta. A chama e o clarão continuam por código.
+Se o desenho por código mudar, exporte a folha de novo (as caixas mudam).
 
 ## Peças de veículo em imagem (v0.14.1, TESTE do Titã)
 `python ferramentas/processar_cenario.py pecas` (script `ferramentas/processar_pecas.py`) lê
