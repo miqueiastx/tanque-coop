@@ -58,6 +58,7 @@ export function validarFichas(f) {
     // v0.12.0: desenho, mini-abelhas, reforço das habilidades e barras da garagem
     const ap = s.aparencia || {};
     if (ap.desenho !== undefined) exigir(DESENHOS_DRONE.includes(ap.desenho), `${onde}, aparencia.desenho: "${ap.desenho}" não existe (use ${DESENHOS_DRONE.join(', ')} ou apague a linha para o desenho do Beija-flor)`);
+    if (s.danoChefe !== undefined) exigir(s.danoChefe > 0, `${onde}: danoChefe precisa ser maior que 0 (1 = sem bônus contra chefes)`);
     if (s.ajudantes) {
       faltando(s.ajudantes, ['quantidade', 'arma', 'alcance', 'intervalo'], `${onde} (bloco ajudantes)`);
       exigir(f.armas[s.ajudantes.arma], `${onde}, ajudantes: a arma "${s.ajudantes.arma}" não existe em data/armas`);

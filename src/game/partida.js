@@ -1104,6 +1104,12 @@ export class Partida {
     }
   }
 
+  // Arma do drone: o tiro normal, o do Turbo e as marcadas com doDrone (Olhar, mini-abelhas).
+  armaDoDrone(arma) {
+    const d = this.drone;
+    return arma === d.arma || arma === d.armaTurbo || !!arma.doDrone;
+  }
+
   // Dano causado pelos jogadores enche o especial do tanque (pesos da ficha).
   // Dano em chefão conta "pesoChefe" (a luta do chefe tem muito mais vida para tirar).
   carregarEspecial(arma, real, alvo) {
@@ -1111,8 +1117,7 @@ export class Partida {
     if (!esp || (arma.id && arma.id === esp.arma)) return;   // o próprio especial não recarrega
     // Tiros que ainda estavam no ar (ou o helicóptero) acertando depois da derrota não carregam nada.
     if (!this.tanque.vivo) return;
-    const d = this.drone;
-    const doDrone = arma === d.arma || arma === d.armaTurbo || !!arma.doDrone;
+    const doDrone = this.armaDoDrone(arma);
     const pesoAlvo = alvo && alvo.chefe && esp.pesoChefe !== undefined ? esp.pesoChefe : 1;
     const q = real * pesoAlvo * (doDrone ? esp.pesoDrone : esp.pesoTanque) * multiplicador(this.tanque, 'cargaEspecialMult');
     if (this.habTanque.carregar(q)) {
@@ -1226,7 +1231,9 @@ export class Partida {
       if (v.equipe !== equipe && this.estado !== 'vitoria') {
         if (efAlvo) marcarAlvo(this, v, efAlvo);
         if (!(arma.dano > 0)) continue;
-        const real = v.receberDano(arma.dano * mult * frac);
+        // v0.12.1: bônus do drone contra chefes (ficha do drone, campo danoChefe; a Coruja)
+        const bonus = v.chefe && equipe === EQUIPE_JOGADOR && this.fichaDrone.danoChefe && this.armaDoDrone(arma) ? this.fichaDrone.danoChefe : 1;
+        const real = v.receberDano(arma.dano * mult * frac * bonus);
         if (equipe === EQUIPE_JOGADOR && real > 0) this.carregarEspecial(arma, real, v);
         if (v === this.tanque && real > 0) {
           if (ex.vibracao) this.entrada.vibrar(0, ex.vibracao, 200);

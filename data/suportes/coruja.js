@@ -4,6 +4,7 @@
 // Papel: ATIRADORA DE LONGE. Tiro lento e forte, de longe, com MIRA ASSISTIDA
 // generosa (o Jogador 2 pode ser uma criança pequena: basta apontar mais ou menos).
 // Em troca: menos energia e o Conserto cura um pouco menos.
+// v0.12.1: é a especialista em CHEFES (danoChefe); nas ondas continua mais fraca que o Beija-flor.
 // Campos iguais aos do Beija-flor (data/suportes/beija-flor.js); aqui só o que muda
 // tem comentário. Distâncias em metros, tempos em segundos.
 // ============================================================================
@@ -15,6 +16,10 @@ export default {
 
   arma: 'luneta-coruja',   // canhão-luneta de latão com lente âmbar (tiro guiado de leve)
   multiplicadorDano: 1,
+  // v0.12.1: ESPECIALISTA EM CHEFES. Multiplica o dano das armas do drone (tiro, Olhar,
+  // mini-abelhas) só contra chefes. Sem este campo = 1 (Beija-flor e Abelha).
+  // Ajustado pelos bots: no máximo, com o Tatu, o Mamute cai em ~39–42 s (o Beija-flor: 39 s).
+  danoChefe: 1.4,
 
   mira: {
     velocidadeMaxima: 170,
