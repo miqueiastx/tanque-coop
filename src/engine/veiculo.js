@@ -375,6 +375,9 @@ export class Veiculo {
     return (this._caixa = c);
   }
 
+  // Quanto o desenho sobe acima do centro do casco (câmera: veículo inteiro na tela).
+  get alturaTopo() { return this.caixaDesenho().y1; }
+
   // Efeito ativo cujo visual é de certo tipo (o próprio modificador, com o tempo restante), ou null.
   modAtivo(tipo) {
     for (let i = 0; i < this.mods.length; i++) {

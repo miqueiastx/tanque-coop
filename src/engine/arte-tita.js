@@ -17,7 +17,7 @@
 // Medidas e cores: data/veiculos/tita.js (bloco visual.robo).
 // ============================================================================
 import { ArteVeiculo, registrarDesenho, guardarPecas, peca, desenharPeca, sombreado, retArred, poligono, circulo, rebite,
-  contorno, resolucao, soltaDe, configVisual } from './arte-veiculo.js';
+  contorno, resolucao, resolucaoArte, soltaDe, configVisual } from './arte-veiculo.js';
 import { figuraDaPeca, quebrar, ROBO, REDONDO } from './destrocos.js';
 
 // Pontos do robô (metros, x para a frente, y para cima, origem no centro do casco).
@@ -25,6 +25,7 @@ const OMBRO_F = { x: -0.2, y: 0.38 }, OMBRO_T = { x: -0.42, y: 0.44 };
 const QUADRIL_F = { x: 0.2, y: -0.7 }, QUADRIL_T = { x: -0.26, y: -0.7 };
 const PESCOCO = { x: 0.22, y: 0.9 }, CABINE = { x: 0.48, y: 0.38, r: 0.36 };
 const PE_ALTURA = 0.15;   // tornozelo acima do chão
+const PUNHO = { x: 0.82, y: -0.18 };   // centro do punho no braço (Soco-Foguete sai daqui)
 
 // Manchas de camuflagem (fixas): [x, y, raio x, raio y] dentro do tronco.
 const CAMUFLAGEM = [[-0.62, 0.45, 0.26, 0.16], [-0.25, -0.2, 0.3, 0.14], [0.2, 0.72, 0.22, 0.1], [-0.75, -0.25, 0.16, 0.2],
@@ -48,24 +49,46 @@ class ArteTita extends ArteVeiculo {
     super(ficha, estilo);
     const rb = this.vis.robo;
     this.rb = rb;
+    // v0.13.1: visual.robo.escala amplia o desenho. Todas as medidas deste arquivo são do
+    // robô em escala 1 ("d" = medidas da ficha divididas pela escala); as peças são
+    // pré-desenhadas com mais pixels (nítidas) e o contorno fica igual ao dos tanques.
+    const S = this.S = rb.escala || 1;
+    this.esp = this.vis.contorno / S;
+    this.d = { r: this.r / S, tx: this.tx / S, ty: this.ty / S, cL: this.cL / S, oy: (ficha.canhao.saidaY || 0) / S };
     this.L1 = rb.coxa; this.L2 = rb.canela;
     this.semRodas = true;
-    // medidas para a garagem e os menus (caixa do desenho)
-    this.xTras = -1.3; this.raioMotriz = 0; this.e = 0;
-    this.tTopo = PESCOCO.y + 0.5;
-    this.antenaAltura = 0.45;
-    this.ps = 0.5;
-    this.oy = ficha.canhao.saidaY || 0;   // caixa do lançador acima da articulação
-    this.punho = { x: 0.82, y: -0.18 };    // centro do punho no braço (Soco-Foguete sai daqui)
+    // medidas para a garagem e os menus (caixa do desenho, em metros de verdade)
+    this.xTras = -1.3 * S; this.raioMotriz = 0; this.e = 0;
+    this.tTopo = (PESCOCO.y + 0.5) * S;
+    this.antenaAltura = 0.45 * S;
+    this.ps = 0.5 * S;
+    this.punho = { x: PUNHO.x * S, y: PUNHO.y * S };   // no mundo (src/game/efeitos-tita.js)
     this.chave = 'tita|' + this.id + '|';
     this.pe = [{ x: 0, y: 0 }, { x: 0, y: 0 }];     // tornozelos (temporário por quadro)
     this.joelho = { x: 0, y: 0 };
   }
 
+  // Peça pré-desenhada com S vezes mais pixels por metro (desenhada depois com dp()).
+  pc(nome, caixa, desenhar) {
+    const S = this.S, r = resolucao();
+    if (S === 1) return peca(this.chave + nome, caixa, desenhar);
+    resolucaoArte(r * S);
+    try { return peca(this.chave + nome + '*' + S, caixa, desenhar); } finally { resolucaoArte(r); }
+  }
+
+  // Desenha uma peça de pc() dentro do desenho já ampliado por S.
+  dp(ctx, p, x, y, ang, flash) {
+    if (this.S === 1) { desenharPeca(ctx, p, x, y, ang, flash); return; }
+    ctx.save(); ctx.translate(x, y); if (ang) ctx.rotate(ang);
+    const k = 1 / this.S; ctx.scale(k, k);
+    desenharPeca(ctx, p, 0, 0, 0, flash);
+    ctx.restore();
+  }
+
   // ---------------------------------------------------------- peças estáticas
   get pecaTronco() {
-    const rb = this.rb, esp = this.vis.contorno;
-    return peca(this.chave + 'tronco', { x0: -1.35, y0: -1.0, x1: 1.15, y1: 1.05 }, (g) => {
+    const rb = this.rb, esp = this.esp;
+    return this.pc('tronco', { x0: -1.35, y0: -1.0, x1: 1.15, y1: 1.05 }, (g) => {
       // mochila de propulsores nas costas
       sombreado(g, (gg) => retArred(gg, -1.24, -0.38, 0.46, 0.95, 0.12), rb.corMetal, rb.corMetalClaro, rb.corMetalEscuro, -0.38, 0.57, esp);
       for (const yy of [-0.2, 0.15, 0.42]) { g.lineWidth = esp * 0.6; g.strokeStyle = contorno(); g.beginPath(); g.moveTo(-1.2, yy); g.lineTo(-0.85, yy); g.stroke(); }
@@ -111,8 +134,8 @@ class ArteTita extends ArteVeiculo {
   }
 
   get pecaCabeca() {
-    const rb = this.rb, esp = this.vis.contorno;
-    return peca(this.chave + 'cabeca', { x0: -0.42, y0: -0.05, x1: 0.42, y1: 0.98 }, (g) => {
+    const rb = this.rb, esp = this.esp;
+    return this.pc('cabeca', { x0: -0.42, y0: -0.05, x1: 0.42, y1: 0.98 }, (g) => {
       // antena
       g.lineWidth = 0.05; g.strokeStyle = contorno(); g.beginPath(); g.moveTo(-0.16, 0.4); g.lineTo(-0.24, 0.88); g.stroke();
       g.lineWidth = 0.025; g.strokeStyle = rb.corMetalClaro; g.beginPath(); g.moveTo(-0.16, 0.4); g.lineTo(-0.24, 0.88); g.stroke();
@@ -139,8 +162,8 @@ class ArteTita extends ArteVeiculo {
   // mísseis (3 linhas x 2 colunas). n = ponta que acabou de sair (0 a 5) ou 6 = todas no lugar.
   // São 7 figuras prontas: trocar de figura não custa nada por quadro.
   pecaLancador(n) {
-    const rb = this.rb, esp = this.vis.contorno, L = this.cL, OY = this.oy, xf = L - 0.2;
-    return peca(this.chave + 'lancador' + n, { x0: -0.85, y0: Math.min(-0.25, OY - 0.42), x1: L + 0.12, y1: OY + 0.45 }, (g) => {
+    const rb = this.rb, esp = this.esp, L = this.d.cL, OY = this.d.oy, xf = L - 0.2;
+    return this.pc('lancador' + n, { x0: -0.85, y0: Math.min(-0.25, OY - 0.42), x1: L + 0.12, y1: OY + 0.45 }, (g) => {
       // articulação e suporte até a caixa
       if (OY > 0.3) sombreado(g, (gg) => retArred(gg, -0.13, -0.05, 0.24, OY - 0.2, 0.06), rb.corMetal, rb.corMetalClaro, rb.corMetalEscuro, -0.05, OY - 0.25, esp);
       circulo(g, 0, 0, 0.17, rb.corMetalEscuro, esp);
@@ -170,9 +193,9 @@ class ArteTita extends ArteVeiculo {
 
   // n = 0: braço da frente (punho); n = 1: braço de trás (canhãozinho, mais escuro)
   pecaBraco(n) {
-    const rb = this.rb, esp = this.vis.contorno, tras = n === 1;
+    const rb = this.rb, esp = this.esp, tras = n === 1;
     const verde = tras ? rb.corVerdeEscuro : rb.corVerde, claro = tras ? rb.corVerde : rb.corVerdeClaro, escuro = tras ? (rb.corSombra || '#3a4a24') : rb.corVerdeEscuro;
-    return peca(this.chave + 'braco' + n, { x0: -0.45, y0: -0.95, x1: 1.0, y1: 0.4 }, (g) => {
+    return this.pc('braco' + n, { x0: -0.45, y0: -0.95, x1: 1.0, y1: 0.4 }, (g) => {
       const seg = (x0, y0, x1, y1, r) => {
         const a = Math.atan2(y1 - y0, x1 - x0), L = Math.hypot(x1 - x0, y1 - y0);
         g.save(); g.translate(x0, y0); g.rotate(a);
@@ -200,8 +223,8 @@ class ArteTita extends ArteVeiculo {
   }
 
   get pecaPunho() {
-    const rb = this.rb, esp = this.vis.contorno;
-    return peca(this.chave + 'punho', { x0: -0.3, y0: -0.3, x1: 0.32, y1: 0.3 }, (g) => {
+    const rb = this.rb, esp = this.esp;
+    return this.pc('punho', { x0: -0.3, y0: -0.3, x1: 0.32, y1: 0.3 }, (g) => {
       sombreado(g, (gg) => retArred(gg, -0.26, -0.15, 0.16, 0.3, 0.05), rb.corMetal, rb.corMetalClaro, rb.corMetalEscuro, -0.15, 0.15, esp);
       sombreado(g, (gg) => retArred(gg, -0.12, -0.23, 0.4, 0.46, 0.12), rb.corVerde, rb.corVerdeClaro, rb.corVerdeEscuro, -0.23, 0.23, esp, 0.3, 0.3,
         (gg) => { gg.globalAlpha = 0.8; manchas(gg, [[0.0, 0.08, 0.1, 0.07]], rb.corAreia); gg.globalAlpha = 1; });
@@ -214,8 +237,8 @@ class ArteTita extends ArteVeiculo {
 
   // Coxa (n 0 frente / 1 trás), ao longo de +x a partir do quadril.
   pecaCoxa(n) {
-    const rb = this.rb, esp = this.vis.contorno, L = this.L1, tras = n === 1;
-    return peca(this.chave + 'coxa' + n, { x0: -0.3, y0: -0.3, x1: L + 0.25, y1: 0.3 }, (g) => {
+    const rb = this.rb, esp = this.esp, L = this.L1, tras = n === 1;
+    return this.pc('coxa' + n, { x0: -0.3, y0: -0.3, x1: L + 0.25, y1: 0.3 }, (g) => {
       sombreado(g, (gg) => retArred(gg, -0.16, -0.21, L + 0.24, 0.42, 0.14),
         tras ? rb.corVerdeEscuro : rb.corVerde, tras ? rb.corVerde : rb.corVerdeClaro, tras ? (rb.corSombra || '#3a4a24') : rb.corVerdeEscuro, -0.21, 0.21, esp, 0.28, 0.28,
         (gg) => { gg.globalAlpha = tras ? 0.5 : 0.85; manchas(gg, [[L * 0.45, 0.05, 0.15, 0.09]], rb.corAreia); gg.globalAlpha = 1; });
@@ -224,8 +247,8 @@ class ArteTita extends ArteVeiculo {
 
   // Canela com joelheira e propulsor (na parte de trás da perna: y negativo daqui).
   pecaCanela(n) {
-    const rb = this.rb, esp = this.vis.contorno, L = this.L2, tras = n === 1;
-    return peca(this.chave + 'canela' + n, { x0: -0.3, y0: -0.4, x1: L + 0.2, y1: 0.32 }, (g) => {
+    const rb = this.rb, esp = this.esp, L = this.L2, tras = n === 1;
+    return this.pc('canela' + n, { x0: -0.3, y0: -0.4, x1: L + 0.2, y1: 0.32 }, (g) => {
       sombreado(g, (gg) => retArred(gg, L * 0.35, -0.33, L * 0.42, 0.2, 0.06), rb.corMetal, rb.corMetalClaro, rb.corMetalEscuro, -0.33, -0.13, esp);
       const can = (gg) => poligono(gg, [-0.05, -0.18, L + 0.05, -0.25, L + 0.05, 0.25, -0.05, 0.18]);
       sombreado(g, can, tras ? rb.corVerdeEscuro : rb.corVerde, tras ? rb.corVerde : rb.corVerdeClaro, tras ? (rb.corSombra || '#3a4a24') : rb.corVerdeEscuro, -0.25, 0.25, esp, 0.28, 0.28,
@@ -236,20 +259,20 @@ class ArteTita extends ArteVeiculo {
   }
 
   pecaPe(n) {
-    const rb = this.rb, esp = this.vis.contorno, tras = n === 1;
-    return peca(this.chave + 'pe' + n, { x0: -0.4, y0: -0.25, x1: 0.5, y1: 0.18 }, (g) => {
+    const rb = this.rb, esp = this.esp, tras = n === 1;
+    return this.pc('pe' + n, { x0: -0.4, y0: -0.25, x1: 0.5, y1: 0.18 }, (g) => {
       retArred(g, -0.32, -PE_ALTURA, 0.78, 0.07, 0.03); g.fillStyle = '#2e2e2e'; g.fill(); g.lineWidth = esp; g.strokeStyle = contorno(); g.stroke();
       const pe = (gg) => poligono(gg, [-0.3, -0.09, 0.44, -0.09, 0.42, -0.01, 0.16, 0.08, -0.12, 0.08, -0.3, 0.0]);
       sombreado(g, pe, tras ? rb.corAreiaEscura : rb.corAreia, tras ? rb.corAreia : '#e0cd94', tras ? '#7d6e43' : rb.corAreiaEscura, -0.09, 0.08, esp, 0.3, 0.3);
     });
   }
 
-  get pecaJunta() { return peca(this.chave + 'junta', { x0: -0.16, y0: -0.16, x1: 0.16, y1: 0.16 }, (g) => circulo(g, 0, 0, 0.13, this.rb.corMetalEscuro, this.vis.contorno)); }
+  get pecaJunta() { return this.pc('junta', { x0: -0.16, y0: -0.16, x1: 0.16, y1: 0.16 }, (g) => circulo(g, 0, 0, 0.13, this.rb.corMetalEscuro, this.esp)); }
 
   // Chama de propulsor ao longo de +x (âncora no bocal).
   get pecaChama() {
     const cs = this.rb.corChama;
-    return peca('tita|chama', { x0: -0.05, y0: -0.16, x1: 0.85, y1: 0.16 }, (g) => {
+    return this.pc('chama', { x0: -0.05, y0: -0.16, x1: 0.85, y1: 0.16 }, (g) => {
       g.beginPath(); g.moveTo(0, -0.13); g.quadraticCurveTo(0.45, -0.12, 0.8, 0); g.quadraticCurveTo(0.45, 0.12, 0, 0.13); g.closePath();
       g.fillStyle = cs[1]; g.fill();
       g.beginPath(); g.moveTo(0, -0.08); g.quadraticCurveTo(0.3, -0.07, 0.55, 0); g.quadraticCurveTo(0.3, 0.07, 0, 0.08); g.closePath();
@@ -263,7 +286,7 @@ class ArteTita extends ArteVeiculo {
   atualizar(v, dt) {
     super.atualizar(v, dt);
     const s = v.anim, d = v.dados || {};
-    s.passo = (s.passo || 0) + (v.vx || 0) * v.direcao * dt;
+    s.passo = (s.passo || 0) + (v.vx || 0) * v.direcao * dt / this.S;   // passo no tamanho do desenho
     const alvo = Math.min(1, Math.abs(v.vx || 0) / 1.2);
     s.ritmo = (s.ritmo || 0) + (alvo - (s.ritmo || 0)) * Math.min(1, dt * 6);
     s.ar = (s.ar || 0) + ((d.noAr ? 1 : 0) - (s.ar || 0)) * Math.min(1, dt * 8);
@@ -289,11 +312,11 @@ class ArteTita extends ArteVeiculo {
 
   desenharPerna(ctx, n, q, alvoX, alvoY, angPe, flash) {
     const j = this.joelho, p = this.ik(q.x, q.y, alvoX, alvoY, j);
-    desenharPeca(ctx, this.pecaCoxa(n), q.x, q.y, Math.atan2(j.y - q.y, j.x - q.x), flash);
+    this.dp(ctx, this.pecaCoxa(n), q.x, q.y, Math.atan2(j.y - q.y, j.x - q.x), flash);
     const angC = Math.atan2(p.py - j.y, p.px - j.x);
-    desenharPeca(ctx, this.pecaCanela(n), j.x, j.y, angC, flash);
-    desenharPeca(ctx, this.pecaPe(n), p.px, p.py, angPe, flash);
-    desenharPeca(ctx, this.pecaJunta, q.x, q.y, 0, null);
+    this.dp(ctx, this.pecaCanela(n), j.x, j.y, angC, flash);
+    this.dp(ctx, this.pecaPe(n), p.px, p.py, angPe, flash);
+    this.dp(ctx, this.pecaJunta, q.x, q.y, 0, null);
     // bocal do propulsor da canela (atrás da perna)
     const bx = j.x + Math.cos(angC) * this.L2 * 0.62 + Math.sin(angC) * 0.24, by = j.y + Math.sin(angC) * this.L2 * 0.62 - Math.cos(angC) * 0.24;
     this.pe[n].x = bx; this.pe[n].y = by;
@@ -302,7 +325,7 @@ class ArteTita extends ArteVeiculo {
   chama(ctx, x, y, ang, k, tempo, fase) {
     const f = k * (0.8 + 0.25 * Math.sin(tempo * 47 + fase) + 0.15 * Math.sin(tempo * 83 + fase * 2));
     ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(f, 0.7 + 0.3 * k);
-    desenharPeca(ctx, this.pecaChama, 0, 0, 0, null);
+    this.dp(ctx, this.pecaChama, 0, 0, 0, null);
     ctx.restore();
   }
 
@@ -314,16 +337,16 @@ class ArteTita extends ArteVeiculo {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(ang);
-    ctx.scale(dir, 1);
+    ctx.scale(dir * this.S, this.S);
 
     // chão embaixo de cada pé: reta entre o fundo das duas rodas (coordenadas do casco)
     const rl = s.rodasLocais, n = v.rodas.length;
     for (let i = 0; i < n; i++) {
       const p = v.rodas[i].getPosition(), dx = p.x - x, dy = p.y - y;
-      rl[i * 2] = (dx * ca + dy * sa) * dir;
-      rl[i * 2 + 1] = -dx * sa + dy * ca;
+      rl[i * 2] = (dx * ca + dy * sa) * dir / this.S;
+      rl[i * 2 + 1] = (-dx * sa + dy * ca) / this.S;
     }
-    let ax = rl[0], ay = rl[1] - this.r, bx = rl[2], by = rl[3] - this.r;
+    let ax = rl[0], ay = rl[1] - this.d.r, bx = rl[2], by = rl[3] - this.d.r;
     if (ax > bx) { let t = ax; ax = bx; bx = t; t = ay; ay = by; by = t; }
     const incl = (by - ay) / Math.max(0.1, bx - ax), angPe = Math.atan(incl) * (1 - (s.ar || 0));
     const chao = (px) => ay + (px - ax) * incl;
@@ -352,23 +375,23 @@ class ArteTita extends ArteVeiculo {
     if (jato > 0) this.chama(ctx, this.pe[1].x, this.pe[1].y, -Math.PI / 2 - 0.25, jato * 0.9, tempo, 1.3);
     ctx.save();
     ctx.translate(0, bob);
-    desenharPeca(ctx, this.pecaBraco(1), OMBRO_T.x, OMBRO_T.y, balanco, flash);
+    this.dp(ctx, this.pecaBraco(1), OMBRO_T.x, OMBRO_T.y, balanco, flash);
     if (jato > 0) this.chama(ctx, -1.01, -0.52, -Math.PI / 2 - 0.3, jato * 1.3, tempo, 0);
     const am = this.vis.animacao || configVisual().animacao;
     const recuo = s.recuo * am.recuo * 0.4;
     const ac = v.anguloCano, cc = Math.cos(ac), sc = Math.sin(ac);
     const turbo = v.visualAtivo('brilho');
     if (turbo) {
-      ctx.save(); ctx.translate(this.tx, this.ty); ctx.rotate(ac);
+      ctx.save(); ctx.translate(this.d.tx, this.d.ty); ctx.rotate(ac);
       ctx.globalAlpha = 0.45 + 0.25 * Math.sin(tempo * 20); ctx.fillStyle = turbo.cor;
-      ctx.fillRect(-0.8, this.oy - 0.42, this.cL + 0.95, 0.84); ctx.globalAlpha = 1; ctx.restore();
+      ctx.fillRect(-0.8, this.d.oy - 0.42, this.d.cL + 0.95, 0.84); ctx.globalAlpha = 1; ctx.restore();
     }
     const falta = s.tiros > 0 && s.tTiro < (v.arma ? v.arma.intervaloTiro * 0.9 : 0.5) ? (s.tiros - 1) % 6 : 6;
-    desenharPeca(ctx, this.pecaLancador(falta), this.tx - cc * recuo, this.ty - sc * recuo, ac, flash);
+    this.dp(ctx, this.pecaLancador(falta), this.d.tx - cc * recuo, this.d.ty - sc * recuo, ac, flash);
 
     // --- tronco, cabeça (acompanha um pouco a mira), olhos do piloto
-    desenharPeca(ctx, this.pecaTronco, 0, 0, 0, flash);
-    desenharPeca(ctx, this.pecaCabeca, PESCOCO.x, PESCOCO.y, (ac + (v.olhar || 0)) * 0.12, flash);
+    this.dp(ctx, this.pecaTronco, 0, 0, 0, flash);
+    this.dp(ctx, this.pecaCabeca, PESCOCO.x, PESCOCO.y, (ac + (v.olhar || 0)) * 0.12, flash);
     // brilho do visor (pulsa de leve)
     ctx.globalAlpha = 0.25 + 0.2 * Math.sin(tempo * 3);
     ctx.fillStyle = '#ffffff';
@@ -389,18 +412,18 @@ class ArteTita extends ArteVeiculo {
     ctx.save();
     ctx.translate(0, bob);
     ctx.translate(OMBRO_F.x, OMBRO_F.y); ctx.rotate(-balanco * 0.6); ctx.translate(-OMBRO_F.x, -OMBRO_F.y);
-    desenharPeca(ctx, this.pecaBraco(0), OMBRO_F.x, OMBRO_F.y, 0, flash);
+    this.dp(ctx, this.pecaBraco(0), OMBRO_F.x, OMBRO_F.y, 0, flash);
     if (v.dados && v.dados.punhoFora > 0) {
       // punho voando: no pulso fica o bocal aceso
-      circulo(ctx, this.punho.x - 0.2, this.punho.y, 0.1, '#2e2e2e', this.vis.contorno);
-      ctx.globalAlpha = 0.6 + 0.3 * Math.sin(tempo * 40); circulo(ctx, this.punho.x - 0.2, this.punho.y, 0.06, rb.corChama[0], 0); ctx.globalAlpha = 1;
-    } else desenharPeca(ctx, this.pecaPunho, this.punho.x, this.punho.y, 0, flash);
+      circulo(ctx, PUNHO.x - 0.2, PUNHO.y, 0.1, '#2e2e2e', this.esp);
+      ctx.globalAlpha = 0.6 + 0.3 * Math.sin(tempo * 40); circulo(ctx, PUNHO.x - 0.2, PUNHO.y, 0.06, rb.corChama[0], 0); ctx.globalAlpha = 1;
+    } else this.dp(ctx, this.pecaPunho, PUNHO.x, PUNHO.y, 0, flash);
     ctx.restore();
 
     if (s.clarao > 0) {
       const k = s.clarao / configVisual().animacao.tempoClarao;
       ctx.save();
-      ctx.translate(this.tx + cc * (this.cL + 0.05) - sc * this.oy, this.ty + sc * (this.cL + 0.05) + cc * this.oy);
+      ctx.translate(this.d.tx + cc * (this.d.cL + 0.05) - sc * this.d.oy, this.d.ty + sc * (this.d.cL + 0.05) + cc * this.d.oy);
       ctx.rotate(ac);
       ctx.scale((0.5 + 0.5 * k) * 0.6, (0.5 + 0.5 * k) * 0.6);   // clarão menor que o de um canhão
       ctx.globalAlpha = Math.min(1, k * 1.6);
@@ -411,7 +434,7 @@ class ArteTita extends ArteVeiculo {
   }
 
   // Caixa do desenho (bolha do Escudo): da mochila ao punho, dos pés ao alto da cabeça.
-  caixa() { return { x0: -1.3, x1: 1.12, y0: this.rodaY - this.r, y1: PESCOCO.y + 0.98 }; }
+  caixa() { const S = this.S; return { x0: -1.3 * S, x1: 1.12 * S, y0: this.rodaY - this.r, y1: (PESCOCO.y + 0.98) * S }; }
 
   // Peças que só aparecem às vezes (src/game/preaquecer.js): ficam prontas antes da partida.
   preaquecer() { const l = [this.pecaChama, this.pecaPunho, this.pecaClarao]; for (let i = 0; i <= 6; i++) l.push(this.pecaLancador(i)); return l; }
@@ -427,15 +450,15 @@ class ArteTita extends ArteVeiculo {
   pecasDoVeiculo(v, cfg) {
     const l = [], a = v.angulo, d = v.direcao, RES = resolucao();
     const por = (nome, p, px, py, ang, modo) => {
-      const base = this.pontoNoMundo(v, { x: px, y: py }, { x: 0, y: 0 });
+      const base = this.pontoNoMundo(v, { x: px * this.S, y: py * this.S }, { x: 0, y: 0 });   // (px, py) do desenho
       soltaDe(l, nome, p && figuraDaPeca(p, RES), base.x, base.y, ang, d, modo);
     };
     const o = this.pontoNoMundo(v, { x: 0, y: 0 }, { x: 0, y: 0 });
     for (const f of quebrar(figuraDaPeca(this.pecaTronco, RES), cfg.pedacos[0], cfg.pedacos[1], RES, 5)) soltaDe(l, 'casco', f, o.x, o.y, a, d);
     por('cabeca', this.pecaCabeca, PESCOCO.x, PESCOCO.y, a);
-    por('cano', this.pecaLancador(6), this.tx, this.ty, a + d * v.anguloCano);
+    por('cano', this.pecaLancador(6), this.d.tx, this.d.ty, a + d * v.anguloCano);
     por('braco', this.pecaBraco(0), OMBRO_F.x, OMBRO_F.y, a);
-    por('punho', this.pecaPunho, this.punho.x, this.punho.y, a, REDONDO);
+    por('punho', this.pecaPunho, PUNHO.x, PUNHO.y, a, REDONDO);
     por('coxa', this.pecaCoxa(0), QUADRIL_F.x, QUADRIL_F.y, a - d * Math.PI / 2);
     por('canela', this.pecaCanela(1), QUADRIL_T.x, QUADRIL_T.y - this.L1, a - d * Math.PI / 2);
     if (cfg.piloto) por('piloto', this.pecaPilotoSolto, CABINE.x, CABINE.y + 0.4, a, ROBO);

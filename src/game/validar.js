@@ -547,6 +547,8 @@ function validarVisuais(f, exigir) {
           exigir(typeof rb[k] === 'string', `${onde}: falta visual.robo.${k} (cor)`);
         exigir(Array.isArray(rb.corMisseis) && rb.corMisseis.length && Array.isArray(rb.corChama) && rb.corChama.length === 3,
           `${onde}: visual.robo.corMisseis (lista de cores) e corChama (3 cores: miolo, fora, brilho)`);
+        exigir(rb.escala === undefined || (rb.escala >= 0.5 && rb.escala <= 3),
+          `${onde}: visual.robo.escala (tamanho do desenho) precisa ficar entre 0,5 e 3`);
       }
     }
     if (v.estilo !== undefined) exigir(ids.includes(v.estilo), `${onde}: visual.estilo "${v.estilo}" não existe em data/visuais.js (use ${ids.map((i) => `'${i}'`).join(' ou ')})`);

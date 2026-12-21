@@ -20,30 +20,33 @@ export default {
 
   // Casco = tronco do robô (a caixa que leva tiro). Centro de massa baixo e
   // estabilidade: passou de 22°, o giro é puxado de volta (como nos chefes).
-  chassi: { largura: 2.3, altura: 1.5, chanfro: 0.35, densidade: 1.25, atrito: 0.5, amortecimentoGiro: 1.2,
-    centroMassa: { x: 0, y: -0.55 }, estabilidade: { anguloMaximo: 22, giroVolta: 35 } },
+  // v0.13.1: o Titã ficou 25% maior (era do tamanho de um tanque). Todas as medidas físicas
+  // abaixo já estão x1,25 (o desenho acompanha com visual.robo.escala); as densidades caíram
+  // na mesma conta (massa igual) e o motor foi corrigido para a roda maior (mesma velocidade).
+  chassi: { largura: 2.875, altura: 1.875, chanfro: 0.44, densidade: 0.8, atrito: 0.5, amortecimentoGiro: 1.2,
+    centroMassa: { x: 0, y: -0.69 }, estabilidade: { anguloMaximo: 22, giroVolta: 35 } },
   // Torre = pivô do lançador de mísseis no ombro de trás; raio = área que leva tiro
   // (cabeça e ombros).
-  torre: { x: -0.5, y: 1.25, raio: 0.6 },
+  torre: { x: -0.625, y: 1.5625, raio: 0.75 },
   // Rodas escondidas embaixo dos pés. Atrito alto e torque alto = sobe rampas
   // íngremes; velocidade baixa = lento (~6,3 m/s; o Tatu: ~9).
   rodas: {
-    raio: 0.45,
-    posicoesX: [-0.75, 0.75],
-    alturaY: -1.55,       // pernas compridas: as rodas (pés) ficam bem abaixo do tronco
-    densidade: 1.6, atrito: 1.6, suspensaoHz: 4, amortecimento: 0.85
+    raio: 0.5625,
+    posicoesX: [-0.9375, 0.9375],
+    alturaY: -1.9375,     // pernas compridas: as rodas (pés) ficam bem abaixo do tronco
+    densidade: 1.02, atrito: 1.6, suspensaoHz: 4, amortecimento: 0.85
   },
-  motor: { velocidade: 14, torque: 120 },   // teste de rampa (v0.13.0): sobe 50° (21 m); os tanques não sobem
+  motor: { velocidade: 11.2, torque: 150 },   // ~6,3 m/s; rampa: ver PROPOSTA-EQUIPAMENTOS 0d
 
   canhao: {
     arma: 'missil-tita',   // mísseis teleguiados (data/armas/missil-tita.js: acerto 60%)
     anguloMin: -20, anguloMax: 75, anguloInicial: 12,
     velocidadeGiro: 70, expoenteGiro: 1.6,
     linhaMira: null,
-    comprimento: 0.22,     // da articulação do ombro até a face da frente do lançador
-    saidaY: 0.1,           // v0.13.1: a caixa do lançador fica um pouco acima da articulação (atrás
-                           // da cabeça, como na vitrine): os mísseis saem da face, 0,1 m acima do eixo
-    espessura: 0.5,
+    comprimento: 0.275,    // da articulação do ombro até a face da frente do lançador
+    saidaY: 0.125,         // v0.13.1: a caixa do lançador fica um pouco acima da articulação (atrás
+                           // da cabeça, como na vitrine): os mísseis saem da face, acima do eixo
+    espessura: 0.625,
     multiplicadorDano: 1
   },
 
@@ -91,14 +94,18 @@ export default {
 
   // DESENHO: visual.desenho 'tita' = robô em partes (src/engine/arte-tita.js), não o
   // casco de tanque. semRodas: as rodas da física não aparecem.
+  //   escala (v0.13.1): o desenho do robô é ampliado por este número. As medidas de robo
+  //   (passo, alturaPasso, coxa, canela) são do desenho em escala 1; as físicas (chassi,
+  //   torre, rodas, canhão, escape) são as de verdade e devem estar multiplicadas por ela.
   //   passo: metros de cada passada; alturaPasso: quanto o pé sobe (m);
   //   coxa / canela: tamanho dos pedaços da perna (m); piscarVisor: ritmo do brilho do visor.
   visual: {
     estilo: 'amigavel',
     desenho: 'tita',
     semRodas: true,
-    escape: { x: -1.0, y: 0.55 },     // de onde sai a fumacinha (costas)
+    escape: { x: -1.25, y: 0.69 },    // de onde sai a fumacinha (costas)
     robo: {
+      escala: 1.25,
       passo: 1.3, alturaPasso: 0.3, coxa: 0.74, canela: 0.72,
       corVerde: '#6f8a45', corVerdeClaro: '#93ac62', corVerdeEscuro: '#4b5f2f', corSombra: '#3a4a24',
       corAreia: '#c8b37a', corAreiaEscura: '#9f8c57',

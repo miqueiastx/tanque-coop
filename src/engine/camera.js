@@ -95,7 +95,9 @@ export class Camera {
     const k = this.ppm, r = (o.hw || 0) * k;
     const fx = Math.max(0, this.W / 2 - m.margem * this.W - r) / k;
     this.x = limitar(this.x, o.x - fx, o.x + fx);
-    const acima = Math.max(0, this.H / 2 - m.margemTopo * this.H - r) / k;   // tanque até aqui acima do centro
+    // v0.13.1: em cima vale a altura do desenho (o.alturaTopo: robô alto), nunca menos que a meia largura
+    const rt = Math.max(r, (o.alturaTopo || 0) * k);
+    const acima = Math.max(0, this.H / 2 - m.margemTopo * this.H - rt) / k;   // tanque até aqui acima do centro
     const abaixo = Math.max(0, this.H / 2 - m.margemBase * this.H) / k;      // e até aqui abaixo
     this.y = limitar(this.y, o.y - acima, o.y + abaixo);
   }
