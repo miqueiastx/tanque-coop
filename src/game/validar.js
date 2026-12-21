@@ -579,7 +579,16 @@ function validarVisuais(f, exigir) {
           }
           for (const n of ['bracoFrente', 'bracoTras', 'antebracoFrente', 'antebracoTras', 'coxa', 'canela']) exigir(!pa[n] || pa[n].ponta, `${onde}: visual.pecasIA, peça "${n}": falta "ponta" (a outra junta)`);
           for (const n of ['tronco', 'piloto', 'cabeca', 'mochila', 'pe']) exigir(!pa[n] || pa[n].escala > 0, `${onde}: visual.pecasIA, peça "${n}": falta "escala" (metros por pixel)`);
-        } else exigir(v.modo !== 'pecas', `${onde}: visual.modo 'pecas' precisa de visual.pecasIA`);
+        } else exigir(v.modo !== 'pecas' || v.repintura, `${onde}: visual.modo 'pecas' precisa de visual.pecasIA ou visual.repintura`);
+        // v0.14.3: folha repintada (data/veiculos/pecas-repintadas.js, gerada pelo script)
+        if (v.repintura) {
+          const rp = v.repintura;
+          exigir(typeof rp.arquivo === 'string' && rp.pecas, `${onde}: visual.repintura incompleta (rode python ferramentas/processar_cenario.py repintura ${ficha.id})`);
+          for (const n in rp.pecas || {}) {
+            const pc = rp.pecas[n], m = pc.metros || {};
+            exigir(Array.isArray(pc.atlas) && pc.atlas.length === 4 && m.x1 > m.x0 && m.y1 > m.y0, `${onde}: visual.repintura, peça "${n}": atlas ou metros inválidos`);
+          }
+        }
       }
     }
     if (v.estilo !== undefined) exigir(ids.includes(v.estilo), `${onde}: visual.estilo "${v.estilo}" não existe em data/visuais.js (use ${ids.map((i) => `'${i}'`).join(' ou ')})`);

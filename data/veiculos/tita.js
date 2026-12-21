@@ -14,6 +14,7 @@
 // ============================================================================
 import pecasImagens from './pecas-imagens.js';   // GERADO: atlas das peças em imagem (v0.14.1)
 import partesTita from './partes/tita.js';        // pontos das peças na imagem (v0.14.1)
+import pecasRepintadas from './pecas-repintadas.js';   // GERADO: folha repintada (v0.14.3)
 
 export default {
   id: 'tita',
@@ -108,11 +109,14 @@ export default {
   //   animação. No modo laboratório, a chave "Titã com peças IA" troca com o jogo rodando.
   //   pecasIA: atlas (gerado) + pontos das peças (data/veiculos/partes/tita.js);
   //   escurecerTras: quanto a perna e o braço de trás ficam mais escuros (0 a 1).
+  //   repintura (v0.14.3): as peças por código REPINTADAS fora do jogo (imagens/LEIAME.md, "Repintar
+  //   peças de veículo"); quando existe, o modo 'pecas' usa ela no lugar das peças do Nano Banana.
   visual: {
     estilo: 'amigavel',
     desenho: 'tita',
     modo: 'codigo',
     pecasIA: { atlas: pecasImagens.tita, partes: partesTita.pecas, escurecerTras: 0.28 },
+    repintura: pecasRepintadas.tita || null,
     semRodas: true,
     escape: { x: -1.25, y: 0.69 },    // de onde sai a fumacinha (costas)
     robo: {

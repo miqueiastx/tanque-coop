@@ -7,6 +7,10 @@ para o jogo. Reprodutível: rode de novo sempre que trocar uma imagem.
     python ferramentas/processar_cenario.py canion     (só um: campos, canion, neve, garagem, historia, chefes, pecas, base ou logo)
     python ferramentas/processar_cenario.py historia   (quadros, retratos e falas: ver processar_historia.py)
     python ferramentas/processar_cenario.py chefes     (imagens dos chefões em partes: ver processar_chefes.py)
+    python ferramentas/processar_cenario.py exportar-pecas tita   (folha das peças por código para repintar:
+                                                       ver exportar_pecas.py; abre o navegador)
+    python ferramentas/processar_cenario.py repintura tita        (volta da folha repintada: ver repintar_pecas.py;
+                                                       --teste usa a folha exportada sem repintar)
 
 Cada cenário tem uma pasta em imagens/cenarios/<id>/ e gera assets/cenarios/<id>/
 e data/cenarios/<id>.js. Campos tem um caminho próprio (duas imagens do meio,
@@ -896,6 +900,18 @@ def processar_logo():
 
 
 def main():
+    # v0.14.3: repintura de peças de veículo — o próximo argumento é o veículo (padrão: tita)
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    if args and args[0] in ('exportar-pecas', 'repintura'):
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        veiculo = args[1] if len(args) > 1 else 'tita'
+        if args[0] == 'exportar-pecas':
+            from exportar_pecas import exportar_pecas
+            exportar_pecas(veiculo, abrir='--sem-abrir' not in sys.argv)
+        else:
+            from repintar_pecas import repintar_pecas
+            repintar_pecas(veiculo, teste='--teste' in sys.argv)
+        return
     pedidos = [a for a in sys.argv[1:] if not a.startswith('--')] or ['campos'] + list(CENARIOS) + ['garagem', 'historia', 'chefes', 'base', 'logo']
     for ident in pedidos:
         if ident == 'chefes':

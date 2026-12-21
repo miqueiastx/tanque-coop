@@ -77,9 +77,17 @@ class ArteTita extends ArteVeiculo {
     this.fichaOrig = ficha; this.estiloOrig = estilo;
   }
 
-  // Desenho por peças em imagem (v0.14.1), se ligado e pronto; senão null (desenho por código).
+  // Desenho por peças em imagem, se ligado e pronto; senão null (desenho por código).
+  // v0.14.3: com a folha REPINTADA (visual.repintura, gerada pelo script) ela tem a vez;
+  // sem ela, as peças do Nano Banana (visual.pecasIA, teste da v0.14.1).
   outra() {
-    if (!(MODO_PECAS || this.vis.modo === 'pecas') || !this.vis.pecasIA) return null;
+    if (!(MODO_PECAS || this.vis.modo === 'pecas')) return null;
+    const rp = this.vis.repintura;
+    if (rp && rp.pecas && Object.keys(rp.pecas).length) {
+      const a = this.rep || (this.rep = new ArteTitaRepintada(this.fichaOrig, this.estiloOrig));
+      if (a.pronta()) return a;
+    }
+    if (!this.vis.pecasIA) return null;
     const a = this.ia || (this.ia = new ArteTitaPecas(this.fichaOrig, this.estiloOrig));
     return a.pronta() ? a : null;
   }
@@ -195,9 +203,8 @@ class ArteTita extends ArteVeiculo {
       sombreado(g, face, rb.corMetal, rb.corMetalClaro, rb.corMetalEscuro, OY - 0.33, OY + 0.33, esp, 0.3, 0.25);
       const cores = rb.corMisseis;
       for (let lin = 0; lin < 3; lin++) for (let col = 0; col < 2; col++) {
-        const i = lin * 2 + col, cx = xf + 0.07 + col * 0.1, cy = OY + 0.18 - lin * 0.18, enc = col ? 0.85 : 1;
-        g.beginPath(); g.ellipse(cx, cy, 0.04 * enc, 0.065, 0, 0, Math.PI * 2);
-        g.fillStyle = '#26221f'; g.fill(); g.lineWidth = esp * 0.6; g.strokeStyle = contorno(); g.stroke();
+        const i = lin * 2 + col, [cx, cy, enc] = this.bocal(i);
+        this.bocalVazio(g, i);
         if (i === n) continue;                                   // esta já saiu: só o bocal vazio
         g.beginPath(); g.ellipse(cx + 0.005, cy, 0.032 * enc, 0.052, 0, 0, Math.PI * 2);
         g.fillStyle = cores[(lin + col) % cores.length]; g.fill();
@@ -205,6 +212,27 @@ class ArteTita extends ArteVeiculo {
         g.fillStyle = 'rgba(255,255,255,0.75)'; g.fill();
       }
     });
+  }
+
+  // v0.14.3: peças que vão para a folha de repintura (ferramentas/exportar-pecas.js), cada uma na
+  // pose neutra. Os nomes são os mesmos de pc(): a folha repintada volta para cada peça pelo nome.
+  // A chama e o clarão ficam por código (efeitos).
+  pecasParaRepintar() {
+    return [['tronco', this.pecaTronco], ['cabeca', this.pecaCabeca], ['lancador', this.pecaLancador(this.pontas)],
+      ['braco0', this.pecaBraco(0)], ['braco1', this.pecaBraco(1)], ['punho', this.pecaPunho],
+      ['coxa0', this.pecaCoxa(0)], ['coxa1', this.pecaCoxa(1)], ['canela0', this.pecaCanela(0)], ['canela1', this.pecaCanela(1)],
+      ['pe0', this.pecaPe(0)], ['pe1', this.pecaPe(1)], ['junta', this.pecaJunta]];
+  }
+
+  // Bocal i (0 a 5) da face do lançador: [x, y, encolhimento da coluna de trás].
+  bocal(i) {
+    const lin = (i / 2) | 0, col = i % 2, xf = this.d.cL - 0.2, OY = this.d.oy;
+    return [xf + 0.07 + col * 0.1, OY + 0.18 - lin * 0.18, col ? 0.85 : 1];
+  }
+  bocalVazio(g, i) {
+    const [cx, cy, enc] = this.bocal(i);
+    g.beginPath(); g.ellipse(cx, cy, 0.04 * enc, 0.065, 0, 0, Math.PI * 2);
+    g.fillStyle = '#26221f'; g.fill(); g.lineWidth = this.esp * 0.6; g.strokeStyle = contorno(); g.stroke();
   }
 
   // n = 0: braço da frente (punho); n = 1: braço de trás (canhãozinho, mais escuro)
@@ -615,5 +643,41 @@ class ArteTitaPecas extends ArteTita {
   pecaPe(n) { return this.pc('pe' + n, { x0: -0.6, y0: -0.4, x1: 0.6, y1: 0.4 }, (g) => this.colar(g, 'pe', 0, 0, 0, this.P.pe.escala, 1, n ? this.escuro : 0)); }
 }
 guardarPecas(ArteTitaPecas);
+
+// ============================================================================
+// v0.14.3: o Titã com a FOLHA REPINTADA. A folha foi exportada das peças por código
+// (ferramentas/exportar_pecas.py) e repintada fora do jogo; o script de volta
+// (python ferramentas/processar_cenario.py repintura tita) recortou cada peça com a
+// forma ORIGINAL como molde e gerou o atlas + data/veiculos/pecas-repintadas.js.
+// Aqui cada peça é a mesma do desenho por código (mesma caixa em metros, mesmo
+// esqueleto e animação), só que pintada com a imagem. Peça que faltar na folha
+// continua por código. O lançador sem uma ponta = a peça repintada + o bocal vazio.
+// ============================================================================
+class ArteTitaRepintada extends ArteTita {
+  constructor(ficha, estilo) {
+    super(ficha, estilo);
+    this.R = this.vis.repintura;
+    this.img = imagem(this.R.arquivo);
+    this.chave = 'titaRep|' + this.id + '|';
+  }
+  outra() { return null; }
+  pronta() { return this.img.pronta; }
+
+  pc(nome, caixa, desenhar) {
+    let chave = nome, falta = -1;
+    if (nome.startsWith('lancador')) { chave = 'lancador'; const n = +nome.slice(8); if (n < this.pontas) falta = n; }
+    const r = this.R.pecas[chave];
+    if (!r || !this.img.pronta) return super.pc(nome, caixa, desenhar);
+    const m = r.metros, [ax, ay, w, h] = r.atlas;
+    const cx = { x0: Math.min(caixa.x0, m.x0), y0: Math.min(caixa.y0, m.y0), x1: Math.max(caixa.x1, m.x1), y1: Math.max(caixa.y1, m.y1) };
+    return super.pc(nome, cx, (g) => {
+      g.save(); g.translate(m.x0, m.y1); g.scale((m.x1 - m.x0) / w, -(m.y1 - m.y0) / h);
+      g.drawImage(this.img.img, ax, ay, w, h, 0, 0, w, h);
+      g.restore();
+      if (falta >= 0) this.bocalVazio(g, falta);
+    });
+  }
+}
+guardarPecas(ArteTitaRepintada);
 
 registrarDesenho('tita', (ficha, estilo) => new ArteTita(ficha, estilo));

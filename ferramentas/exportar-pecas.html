@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Exportar peças para repintar — Steel Fauna</title>
+<style>
+  body { background: #222; color: #eee; font: 15px sans-serif; margin: 16px; }
+  #estado { margin: 8px 0 12px; }
+  canvas { max-width: 100%; border: 1px solid #555; }
+  a { color: #7fd0ff; margin-right: 16px; }
+</style>
+</head>
+<body>
+<!-- Ferramenta (v0.14.3): aberta por "python ferramentas/processar_cenario.py exportar-pecas <id>".
+     Desenha as peças POR CÓDIGO do veículo numa folha com fundo magenta e manda a folha e o
+     mapa (caixas + máscaras) para o script gravar em imagens/pecas/. Veja imagens/LEIAME.md. -->
+<h2>Exportar peças para repintar</h2>
+<div id="estado">Preparando…</div>
+<div id="links"></div>
+<canvas id="folha"></canvas>
+<script type="module" src="exportar-pecas.js"></script>
+</body>
+</html>
