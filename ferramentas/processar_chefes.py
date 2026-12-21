@@ -332,7 +332,7 @@ def js(v, ind='  '):
     if isinstance(v, dict):
         if not v:
             return '{}'
-        itens = ',\n'.join('%s  %s: %s' % (ind, k, js(x, ind + '  ')) for k, x in v.items())
+        itens = ',\n'.join('%s  %s: %s' % (ind, k if k.isidentifier() else "'%s'" % k, js(x, ind + '  ')) for k, x in v.items())   # chave com '-' vai entre aspas
         return '{\n' + itens + '\n' + ind + '}'
     if isinstance(v, list):
         if all(not isinstance(x, (dict, list)) for x in v):

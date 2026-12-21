@@ -4,7 +4,7 @@ Processa as imagens de cenário (geradas pelo usuário) em arquivos prontos
 para o jogo. Reprodutível: rode de novo sempre que trocar uma imagem.
 
     python ferramentas/processar_cenario.py            (todos os cenários)
-    python ferramentas/processar_cenario.py canion     (só um: campos, canion, neve, garagem, historia, chefes, pecas ou logo)
+    python ferramentas/processar_cenario.py canion     (só um: campos, canion, neve, garagem, historia, chefes, pecas, base ou logo)
     python ferramentas/processar_cenario.py historia   (quadros, retratos e falas: ver processar_historia.py)
     python ferramentas/processar_cenario.py chefes     (imagens dos chefões em partes: ver processar_chefes.py)
 
@@ -896,7 +896,7 @@ def processar_logo():
 
 
 def main():
-    pedidos = [a for a in sys.argv[1:] if not a.startswith('--')] or ['campos'] + list(CENARIOS) + ['garagem', 'historia', 'chefes', 'logo']
+    pedidos = [a for a in sys.argv[1:] if not a.startswith('--')] or ['campos'] + list(CENARIOS) + ['garagem', 'historia', 'chefes', 'base', 'logo']
     for ident in pedidos:
         if ident == 'chefes':
             # Chefões a partir das imagens (ferramentas/processar_chefes.py)
@@ -913,6 +913,11 @@ def main():
             sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
             from processar_pecas import processar_pecas
             processar_pecas()
+        elif ident == 'base':
+            # Base Esperança da fase bônus em imagem (v0.14.2: ferramentas/processar_base.py)
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            from processar_base import processar_base
+            processar_base()
         elif ident == 'logo':
             processar_logo()
         elif ident == 'campos':
@@ -923,7 +928,7 @@ def main():
         elif ident in CENARIOS:
             processar_padrao(ident, CENARIOS[ident])
         else:
-            sys.exit('Cenário desconhecido: %s (use campos, %s, garagem, historia, chefes, pecas ou logo)' % (ident, ', '.join(CENARIOS)))
+            sys.exit('Cenário desconhecido: %s (use campos, %s, garagem, historia, chefes, pecas, base ou logo)' % (ident, ', '.join(CENARIOS)))
 
 
 if __name__ == '__main__':
