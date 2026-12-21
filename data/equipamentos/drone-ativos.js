@@ -39,7 +39,9 @@ export default {
       nome: 'Escudo', custo: 40, duracao: 4, recarga: 8,
       sons: { liga: 'escudo_liga', desliga: 'escudo_desliga' },  // ao usar / quando o efeito acaba
       efeito: { danoRecebidoMult: 0.25, grupo: 'protecao' },   // grupo: não soma com o Guarda-chuva de Aço (vale o mais forte)
-      visual: { tipo: 'bolha', cor: '#5fd3ff' }
+      // bolha em volta do desenho do veículo (v0.13.1): elipse = caixa do desenho x escala
+      // + folga (metros); aparecer = segundos encolhendo até o tamanho certo ao ligar
+      visual: { tipo: 'bolha', cor: '#5fd3ff', escala: 1.12, folga: 0.2, aparecer: 0.2 }
     },
     niveis: [{ 'efeito.danoRecebidoMult': 0.225 }, { 'efeito.danoRecebidoMult': 0.2 }, { 'efeito.danoRecebidoMult': 0.175 },
       { 'efeito.danoRecebidoMult': 0.15 }, { 'efeito.danoRecebidoMult': 0.125 }]

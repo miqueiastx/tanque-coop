@@ -1080,6 +1080,18 @@ class ArteVeiculo {
   }
 
   // Ponto do escapamento e do motor no mundo (para a fumaça).
+  // Caixa do desenho (coordenadas do casco, x para a frente): esteira/rodas, casco, torre e
+  // piloto, sem o cano. Usada pela bolha do Escudo (src/engine/veiculo.js). v0.13.1
+  caixa() {
+    const e = this.semRodas ? 0 : this.e;
+    return {
+      x0: Math.min(-this.hw, this.semRodas ? -this.hw : this.xTras - e),
+      x1: Math.max(this.hw, this.semRodas ? this.hw : this.xFrente + e, this.tx + this.tw / 2),
+      y0: this.semRodas ? -this.hh : Math.min(-this.hh, this.rodaY - this.r - e),
+      y1: Math.max(this.hh, this.tTopo + (this.vis.piloto ? 0.6 * this.ps : 0))   // com a cabeça do piloto
+    };
+  }
+
   pontoNoMundo(v, p, saida) {
     const a = v.angulo, ca = Math.cos(a), sa = Math.sin(a), lx = p.x * v.direcao;
     saida.x = v.x + lx * ca - p.y * sa;

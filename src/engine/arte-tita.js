@@ -389,6 +389,9 @@ class ArteTita extends ArteVeiculo {
     ctx.restore();
   }
 
+  // Caixa do desenho (bolha do Escudo): da mochila ao punho, dos pés ao alto da cabeça.
+  caixa() { return { x0: -1.3, x1: 1.12, y0: this.rodaY - this.r, y1: PESCOCO.y + 0.98 }; }
+
   // Peças que só aparecem às vezes (src/game/preaquecer.js): ficam prontas antes da partida.
   preaquecer() { return [this.pecaChama, this.pecaPunho, this.pecaClarao]; }
 

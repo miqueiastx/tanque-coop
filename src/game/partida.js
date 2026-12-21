@@ -1172,7 +1172,8 @@ export class Partida {
       aplicarModificador(this.tanque, def);
       this.sons.tocar(som(def, 'liga'), this.tanque.x);
       if (def.efeito.armasTurbo) this.sons.tocar(som(def, 'armas'), this.drone.x);
-      this.particulas.anel(this.tanque.x, this.tanque.y, this.tanque.hw + 1.5, cor);
+      // a bolha (Escudo) já aparece encolhendo em volta do veículo: sem anel solto (v0.13.1)
+      if (!def.visual || def.visual.tipo !== 'bolha') this.particulas.anel(this.tanque.x, this.tanque.y, this.tanque.hw + 1.5, cor);
     }
     this.particulas.anel(this.drone.x, this.drone.y, 1.5, cor);
     if (this.sinaisModulos.usarDrone) this.sinalizar('usarDrone', this.drone.x, this.drone.y);

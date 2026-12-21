@@ -319,19 +319,29 @@ export class Veiculo {
     if (!this.chassi) return;
     this.arte.desenhar(ctx, this, tempo, corDano);
 
-    // Escudo ("bolha")
-    const bolha = this.visualAtivo('bolha');
-    if (bolha) {
-      const raio = this.hw + 0.6;
+    // Escudo ("bolha"), v0.13.1: UMA bolha que envolve a caixa do desenho do veículo (elipse
+    // com folga pequena, girando com ele), do tamanho de cada veículo. Ao ligar, encolhe até
+    // o tamanho certo em "aparecer" segundos (no lugar do anel solto, que ficava para trás).
+    const mb = this.modAtivo('bolha');
+    if (mb) {
+      const bolha = mb.def.visual, c = this.caixaDesenho(), folga = bolha.folga === undefined ? 0.3 : bolha.folga;
+      const ap = bolha.aparecer || 0, idade = mb.def.duracao - mb.restante;
+      const k = ap > 0 && idade < ap ? 1 + 0.25 * (1 - idade / ap) : 1;
+      const e = bolha.escala || 1;   // elipse um pouco maior que a caixa: cobre os cantos
+      const rx = ((c.x1 - c.x0) / 2 * e + folga) * k, ry = ((c.y1 - c.y0) / 2 * e + folga) * k;
+      ctx.save();
+      ctx.translate(this.x, this.y);
+      ctx.rotate(this.angulo);
+      ctx.beginPath();
+      ctx.ellipse((c.x0 + c.x1) / 2 * this.direcao, (c.y0 + c.y1) / 2, rx, ry, 0, 0, Math.PI * 2);
       ctx.globalAlpha = 0.18;
       ctx.fillStyle = bolha.cor;
-      ctx.beginPath();
-      ctx.arc(this.x, this.y + 0.2, raio, 0, Math.PI * 2);
       ctx.fill();
       ctx.globalAlpha = 0.6 + 0.3 * Math.sin(tempo * 8);
       ctx.strokeStyle = bolha.cor;
       ctx.lineWidth = 0.12;
       ctx.stroke();
+      ctx.restore();
       ctx.globalAlpha = 1;
     }
 
@@ -349,6 +359,27 @@ export class Veiculo {
       }
       ctx.globalAlpha = 1;
     }
+  }
+
+  // Caixa do desenho em coordenadas do casco (x para a frente): a arte diz (caixa()); sem
+  // isso, a caixa física (casco, rodas, torre). Calculada uma vez.
+  caixaDesenho() {
+    if (this._caixa) return this._caixa;
+    let c = this.arte.caixa ? this.arte.caixa() : null;
+    if (!c) {
+      const f = this.ficha, r = f.rodas, t = f.torre;
+      c = { x0: -this.hw, x1: this.hw, y0: r ? Math.min(-this.hh, r.alturaY - r.raio) : -this.hh, y1: t ? Math.max(this.hh, t.y + t.raio) : this.hh };
+    }
+    return (this._caixa = c);
+  }
+
+  // Efeito ativo cujo visual é de certo tipo (o próprio modificador, com o tempo restante), ou null.
+  modAtivo(tipo) {
+    for (let i = 0; i < this.mods.length; i++) {
+      const v = this.mods[i].def.visual;
+      if (v && v.tipo === tipo) return this.mods[i];
+    }
+    return null;
   }
 
   // Retorna o "visual" de um efeito ativo de certo tipo, ou null.
