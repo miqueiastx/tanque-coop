@@ -570,6 +570,15 @@ function validarVisuais(f, exigir) {
           `${onde}: visual.robo.corMisseis (lista de cores) e corChama (3 cores: miolo, fora, brilho)`);
         exigir(rb.escala === undefined || (rb.escala >= 0.5 && rb.escala <= 3),
           `${onde}: visual.robo.escala (tamanho do desenho) precisa ficar entre 0,5 e 3`);
+        // v0.14.4: design do robô (novo ou antigo) e o movimento secundário do design novo
+        exigir(rb.design === undefined || rb.design === 'novo' || rb.design === 'antigo', `${onde}: visual.robo.design precisa ser 'novo' ou 'antigo'`);
+        if ((rb.design || 'novo') === 'novo') {
+          const mv = rb.movimento || {};
+          exigir(rb.movimento && mv.bracos && mv.ombreira && mv.saia && mv.pe && mv.pouso,
+            `${onde}: o design 'novo' precisa de visual.robo.movimento com bracos, ombreira, saia, pe e pouso (veja data/veiculos/tita.js)`);
+          exigir(!mv.pouso || (mv.pouso.duracao > 0 && mv.pouso.afundar >= 0), `${onde}: visual.robo.movimento.pouso precisa de duracao (> 0) e afundar (m)`);
+          exigir(mv.escurecerTras === undefined || (mv.escurecerTras >= 0 && mv.escurecerTras < 1), `${onde}: visual.robo.movimento.escurecerTras fica entre 0 e 1`);
+        }
         // v0.14.1: modo do desenho (código ou peças em imagem) e as peças que o esqueleto usa
         exigir(!v.modo || v.modo === 'codigo' || v.modo === 'pecas', `${onde}: visual.modo precisa ser 'codigo' ou 'pecas'`);
         if (v.pecasIA) {

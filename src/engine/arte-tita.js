@@ -31,14 +31,14 @@ export function titaComPecas(sim) { MODO_PECAS = !!sim; }
 const OMBRO_F = { x: -0.2, y: 0.38 }, OMBRO_T = { x: -0.42, y: 0.44 };
 const QUADRIL_F = { x: 0.2, y: -0.7 }, QUADRIL_T = { x: -0.26, y: -0.7 };
 const PESCOCO = { x: 0.22, y: 0.9 }, CABINE = { x: 0.48, y: 0.38, r: 0.36 };
-const PE_ALTURA = 0.15;   // tornozelo acima do chão
+export const PE_ALTURA = 0.15;   // tornozelo acima do chão
 const PUNHO = { x: 0.82, y: -0.18 };   // centro do punho no braço (Soco-Foguete sai daqui)
 
 // Manchas de camuflagem (fixas): [x, y, raio x, raio y] dentro do tronco.
 const CAMUFLAGEM = [[-0.62, 0.45, 0.26, 0.16], [-0.25, -0.2, 0.3, 0.14], [0.2, 0.72, 0.22, 0.1], [-0.75, -0.25, 0.16, 0.2],
   [0.78, -0.3, 0.18, 0.12], [-0.05, 0.3, 0.12, 0.09]];
 
-function manchas(g, lista, cor, esc = 1) {
+export function manchas(g, lista, cor, esc = 1) {
   g.fillStyle = cor;
   for (const [x, y, rx, ry] of lista) {
     g.beginPath();
@@ -51,7 +51,7 @@ function manchas(g, lista, cor, esc = 1) {
   }
 }
 
-class ArteTita extends ArteVeiculo {
+export class ArteTita extends ArteVeiculo {
   constructor(ficha, estilo) {
     super(ficha, estilo);
     const rb = this.vis.robo;
@@ -75,7 +75,11 @@ class ArteTita extends ArteVeiculo {
     this.joelho = { x: 0, y: 0 };
     this.pontas = 6;                                 // pontas de míssil no lançador
     this.fichaOrig = ficha; this.estiloOrig = estilo;
+    this.design = 'antigo';                          // v0.14.4: visual.robo.design
   }
+
+  // v0.14.4: a folha repintada só serve no design de onde ela foi exportada.
+  criarRepintada() { return new ArteTitaRepintada(this.fichaOrig, this.estiloOrig); }
 
   // Desenho por peças em imagem, se ligado e pronto; senão null (desenho por código).
   // v0.14.3: com a folha REPINTADA (visual.repintura, gerada pelo script) ela tem a vez;
@@ -83,8 +87,8 @@ class ArteTita extends ArteVeiculo {
   outra() {
     if (!(MODO_PECAS || this.vis.modo === 'pecas')) return null;
     const rp = this.vis.repintura;
-    if (rp && rp.pecas && Object.keys(rp.pecas).length) {
-      const a = this.rep || (this.rep = new ArteTitaRepintada(this.fichaOrig, this.estiloOrig));
+    if (rp && rp.pecas && Object.keys(rp.pecas).length && (rp.design || 'antigo') === this.design) {
+      const a = this.rep || (this.rep = this.criarRepintada());
       if (a.pronta()) return a;
     }
     if (!this.vis.pecasIA) return null;
@@ -653,12 +657,12 @@ guardarPecas(ArteTitaPecas);
 // esqueleto e animação), só que pintada com a imagem. Peça que faltar na folha
 // continua por código. O lançador sem uma ponta = a peça repintada + o bocal vazio.
 // ============================================================================
-class ArteTitaRepintada extends ArteTita {
+export const comRepintura = (Base) => class extends Base {
   constructor(ficha, estilo) {
     super(ficha, estilo);
     this.R = this.vis.repintura;
     this.img = imagem(this.R.arquivo);
-    this.chave = 'titaRep|' + this.id + '|';
+    this.chave = 'titaRep|' + this.design + '|' + this.id + '|';
   }
   outra() { return null; }
   pronta() { return this.img.pronta; }
@@ -677,7 +681,10 @@ class ArteTitaRepintada extends ArteTita {
       if (falta >= 0) this.bocalVazio(g, falta);
     });
   }
-}
+};
+const ArteTitaRepintada = comRepintura(ArteTita);
 guardarPecas(ArteTitaRepintada);
 
+// O design novo (v0.14.4, src/engine/arte-tita-novo.js) registra de novo o desenho 'tita'
+// e escolhe entre os dois pela ficha (visual.robo.design).
 registrarDesenho('tita', (ficha, estilo) => new ArteTita(ficha, estilo));

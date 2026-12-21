@@ -109,6 +109,19 @@ export default {
   //   animação. No modo laboratório, a chave "Titã com peças IA" troca com o jogo rodando.
   //   pecasIA: atlas (gerado) + pontos das peças (data/veiculos/partes/tita.js);
   //   escurecerTras: quanto a perna e o braço de trás ficam mais escuros (0 a 1).
+  //   design (v0.14.4): 'novo' = desenho profissional em camadas (src/engine/arte-tita-novo.js, padrão) |
+  //   'antigo' = o desenho da v0.13 (src/engine/arte-tita.js), guardado até o coordenador aprovar o novo.
+  //   movimento (v0.14.4, só no design novo; ângulos em radianos, distâncias em metros do desenho):
+  //     subirDescer: quanto o corpo desce a cada passo; inclinar: tronco para a frente andando;
+  //     balancoTronco: balanço do tronco a cada passo; bracos.balanco: braços contra as pernas;
+  //     bracos.cotovelo: cotovelo dobra andando; bracos.soco: o braço levanta no Soco-Foguete;
+  //     ombreira / saia: acompanha (fração do giro do braço / da coxa), giro (balanço a cada passo),
+  //       atraso (quanto o balanço vem depois do passo); saia.abrirNoAr: placas abrem no pulo;
+  //     pe.calcanhar: o calcanhar sobe no fim do passo (o pé gira na junta dos dedos);
+  //     pe.dedos: a ponta do pé dobra ao sair do chão;
+  //     pouso: aterrissagem do Pulo a Jato — afundar (m), duracao (s), atraso (s) e sacudir (das
+  //       placas), inclinar (tronco para a frente ao afundar);
+  //     escurecerTras: quanto a perna e o braço de trás ficam mais escuros (0 a 1).
   //   repintura (v0.14.3): as peças por código REPINTADAS fora do jogo (imagens/LEIAME.md, "Repintar
   //   peças de veículo"); quando existe, o modo 'pecas' usa ela no lugar das peças do Nano Banana.
   visual: {
@@ -121,6 +134,16 @@ export default {
     escape: { x: -1.25, y: 0.69 },    // de onde sai a fumacinha (costas)
     robo: {
       escala: 1.25,
+      design: 'novo',
+      movimento: {
+        subirDescer: 0.04, inclinar: 0.05, balancoTronco: 0.025,
+        bracos: { balanco: 0.22, cotovelo: 0.16, soco: 0.6 },
+        ombreira: { acompanha: 0.45, giro: 0.07, atraso: 0.9 },
+        saia: { acompanha: 0.4, giro: 0.06, atraso: 1.2, abrirNoAr: 0.2 },
+        pe: { calcanhar: 0.4, dedos: 0.35 },
+        pouso: { afundar: 0.26, duracao: 0.5, atraso: 0.07, sacudir: 2.2, inclinar: 0.35 },
+        escurecerTras: 0.24
+      },
       passo: 1.3, alturaPasso: 0.3, coxa: 0.74, canela: 0.72,
       corVerde: '#6f8a45', corVerdeClaro: '#93ac62', corVerdeEscuro: '#4b5f2f', corSombra: '#3a4a24',
       corAreia: '#c8b37a', corAreiaEscura: '#9f8c57',

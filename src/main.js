@@ -2,7 +2,7 @@
 import { escolherPerfil, aplicarQualidade, lerSinais, criarVigiaQuadros } from './game/qualidade.js';
 import { criarDesempenho } from './game/desempenho.js';
 import { arteDe } from './engine/arte-veiculo.js';
-import './engine/arte-tita.js';   // v0.13.0: registra o desenho 'tita' (robô com pernas)
+import './engine/arte-tita-novo.js';   // v0.13.0: registra o desenho 'tita' (robô com pernas; v0.14.4: design novo ou antigo)
 import * as fichas from '../data/index.js';
 import { criarTela } from './engine/tela.js';
 import { criarEntrada } from './engine/entrada.js';
