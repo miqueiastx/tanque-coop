@@ -13,7 +13,7 @@ export function opcoesEquipamentos(f) {
   for (const id in f.equipamentos) pecas[id] = { tipo: f.equipamentos[id].tipo, para: f.equipamentos[id].para };
   for (const id of f.garagem.tanques) iniciais[id] = (f.veiculos[id].equipamentos && f.veiculos[id].equipamentos.inicial) || {};
   for (const id of f.garagem.drones) { const dr = f.suportes[id]; iniciais[id] = (dr.equipamentos && dr.equipamentos.inicial) || {}; }
-  return { pecas, iniciais, drones: f.garagem.drones.slice(), encaixes: f.garagem.equipamentos.encaixes, nivelMaximo: 5 };
+  return { pecas, iniciais, drones: f.garagem.drones.slice(), tanques: f.garagem.tanques.slice(), encaixes: f.garagem.equipamentos.encaixes, nivelMaximo: 5 };
 }
 
 // v0.12.0: "dono" pode ser o id de um tanque, o id de um drone ou 'drone' (= o drone escolhido).

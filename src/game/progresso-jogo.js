@@ -48,6 +48,11 @@
 // (garagem.drone) e os encaixes do drone (encaixes.drone) passam a ser do drone inicial (o
 // Beija-flor), sem perder nada. Cada drone tem as suas melhorias e os seus encaixes; as peças
 // compradas e o 2º encaixe de módulo do drone valem para todos os drones.
+// Versão 8 (v0.13.0): Robô Titã. O formato é o mesmo; muda a conferência: a lista de veículos
+// comprados (e as melhorias de cada um) só aceita ids de veículos que existem na garagem
+// (data/garagem.js → tanques), como os drones na v7. Um id desconhecido sai sozinho, sem
+// derrubar o resto. O Titã comprado traz as peças Soco-Foguete e Pulo a Jato (equipadas no
+// LB e no RB dele); quem já tinha uma delas avulsa paga menos pelo Titã. Nada é convertido.
 // Nos métodos abaixo, dono 'drone' (ou id null em niveis) = o drone escolhido.
 // Para mudar o formato no futuro: suba VERSAO e escreva a conversão em migrar().
 // ============================================================================
@@ -55,7 +60,7 @@ import { criarProgresso } from '../engine/progresso.js';
 
 const CHAVE = 'tanqueCoop.progresso';
 const CHAVE_VOLUMES_ANTIGA = 'tanqueCoop.volumes'; // até a v0.2.4 os volumes ficavam aqui
-const VERSAO = 7;
+const VERSAO = 8;
 
 // tanqueInicial: o tanque que todo jogador já tem (data/index.js, partida.tanque).
 // droneInicial: o drone que todo jogador já tem (data/index.js, partida.drone).
@@ -154,10 +159,12 @@ export function validarSave(d, inicial, escolhas = {}, equip = null, droneInicia
   }
   // garagem: cada parte conferida sozinha (uma parte ruim não custa os tanques comprados)
   const g = ehObjeto(d.garagem) ? d.garagem : {};
-  const possuidos = Array.isArray(g.possuidos) ? g.possuidos.filter((x, i, a) => typeof x === 'string' && a.indexOf(x) === i) : [];
+  // v8: só ids de veículos que existem (quando a lista é conhecida); o inicial sempre está
+  const conheceT = (id) => !equip || !equip.tanques || equip.tanques.includes(id);
+  const possuidos = Array.isArray(g.possuidos) ? g.possuidos.filter((x, i, a) => typeof x === 'string' && conheceT(x) && a.indexOf(x) === i) : [];
   if (!possuidos.includes(inicial)) possuidos.unshift(inicial);
   const niveis = {};
-  if (ehObjeto(g.niveis)) for (const id in g.niveis) niveis[id] = niveisValidos(g.niveis[id]);
+  if (ehObjeto(g.niveis)) for (const id in g.niveis) if (conheceT(id)) niveis[id] = niveisValidos(g.niveis[id]);
   // drones (v7): só ids que existem (quando a lista é conhecida); o inicial sempre está
   const gd = ehObjeto(g.drones) ? g.drones : {}, conhece = (id) => !equip || !equip.drones || equip.drones.includes(id);
   const dPoss = Array.isArray(gd.possuidos) ? gd.possuidos.filter((x, i, a) => typeof x === 'string' && conhece(x) && a.indexOf(x) === i) : [];
@@ -206,6 +213,7 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
         const enc = ehObjeto(d.equipamentos) && ehObjeto(d.equipamentos.encaixes) ? d.equipamentos.encaixes : null;
         if (enc && enc.drone !== undefined && enc[droneIni] === undefined) enc[droneIni] = enc.drone;
       }
+      // v8: nada a converter (a conferência dos ids de veículos fica em validarSave).
       if (ehObjeto(d.garagem)) delete d.garagem.drone;
       if (ehObjeto(d.equipamentos) && ehObjeto(d.equipamentos.encaixes)) delete d.equipamentos.encaixes.drone;
       d.versao = VERSAO;
