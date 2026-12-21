@@ -8,6 +8,7 @@ import { criarMundo, criarChao, planck } from '../engine/fisica.js';
 import { gerarTerreno } from '../engine/terreno.js';
 import { Camera } from '../engine/camera.js';
 import { configurarArte } from '../engine/arte-veiculo.js';
+import { titaComPecas } from '../engine/arte-tita.js';
 import { preaquecer, passosPreaquecer, passosAquecerCena } from './preaquecer.js';
 import { tudoLigado } from './laboratorio.js';
 import { Cenario } from '../engine/cenario.js';
@@ -1742,6 +1743,7 @@ export class Partida {
   desenhar() {
     const ctx = this.tela.ctx;
     const cam = this.camera;
+    titaComPecas(this.pintar.titaPecas);   // v0.14.1: chave "Titã com peças IA" do laboratório
     // Menus: tela própria (ilustração), sem o mundo do jogo atrás.
     if (this.hud.telas.telaPropria(this)) { this.tela.modoTela(); this.hud.desenhar(ctx, this); return; }
     if (this.estado === 'preparando') {

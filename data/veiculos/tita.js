@@ -12,6 +12,9 @@
 // O casco é estável (chassi.estabilidade): o Titã não capota fácil.
 // Campos explicados em data/veiculos/tatu.js; aqui só o que muda tem comentário.
 // ============================================================================
+import pecasImagens from './pecas-imagens.js';   // GERADO: atlas das peças em imagem (v0.14.1)
+import partesTita from './partes/tita.js';        // pontos das peças na imagem (v0.14.1)
+
 export default {
   id: 'tita',
   nome: 'Robô Titã',
@@ -100,9 +103,16 @@ export default {
   //   torre, rodas, canhão, escape) são as de verdade e devem estar multiplicadas por ela.
   //   passo: metros de cada passada; alturaPasso: quanto o pé sobe (m);
   //   coxa / canela: tamanho dos pedaços da perna (m); piscarVisor: ritmo do brilho do visor.
+  //   modo (v0.14.1, TESTE): 'codigo' = desenho por código (padrão) | 'pecas' = peças recortadas da
+  //   imagem do Nano Banana (imagens/pecas/tita-pecas.jpeg), no mesmo esqueleto e com a mesma
+  //   animação. No modo laboratório, a chave "Titã com peças IA" troca com o jogo rodando.
+  //   pecasIA: atlas (gerado) + pontos das peças (data/veiculos/partes/tita.js);
+  //   escurecerTras: quanto a perna e o braço de trás ficam mais escuros (0 a 1).
   visual: {
     estilo: 'amigavel',
     desenho: 'tita',
+    modo: 'codigo',
+    pecasIA: { atlas: pecasImagens.tita, partes: partesTita.pecas, escurecerTras: 0.28 },
     semRodas: true,
     escape: { x: -1.25, y: 0.69 },    // de onde sai a fumacinha (costas)
     robo: {

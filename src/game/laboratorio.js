@@ -15,13 +15,16 @@ export const GRUPOS = ['ceu', 'meio', 'objetos', 'terreno', 'deformacao', 'marca
 // Botões do direcional (mapeamento padrão dos controles): cima, baixo, esquerda, direita.
 const DIRECIONAL = [12, 13, 14, 15];
 
-export function tudoLigado() { const o = {}; for (const g of GRUPOS) o[g] = true; return o; }
+// v0.14.1: ESCOLHAS = chaves de comparação que começam DESLIGADAS (não são grupos de pintura).
+export const ESCOLHAS = ['titaPecas'];
+
+export function tudoLigado() { const o = {}; for (const g of GRUPOS) o[g] = true; for (const g of ESCOLHAS) o[g] = false; return o; }
 
 // teste = teste automático (src/game/teste-desempenho.js): as duas primeiras linhas da lista.
 export function criarLaboratorio(fichas, partida, entrada, medidor, teste) {
   const cfg = fichas.qualidade.laboratorio, t = fichas.textos;
   const caixa = criarCaixa(cfg);
-  const linhas = ['teste', 'ultimo', ...GRUPOS, 'resolucao'];
+  const linhas = ['teste', 'ultimo', ...GRUPOS, ...ESCOLHAS, 'resolucao'];
   let ligado = false, indice = 0, escalaInicial = 1;
   let n = 0, somaMs = 0, somaJs = 0, desde = 0;    // média desta combinação
   const historico = [];
@@ -29,7 +32,8 @@ export function criarLaboratorio(fichas, partida, entrada, medidor, teste) {
   const largura = (e) => Math.round(partida.tela.W * e) + 'x' + Math.round(partida.tela.H * e);
   function nomeCombinacao() {
     const fora = GRUPOS.filter((g) => !partida.pintar[g]).map((g) => t.labGrupos[g]);
-    return largura(partida.tela.escala) + ' · ' + (fora.length === 0 ? t.labTudo : fora.length === GRUPOS.length ? t.labNada : t.labSem + ' ' + fora.join(', '));
+    const com = ESCOLHAS.filter((g) => partida.pintar[g]).map((g) => ' · ' + t.labGrupos[g]).join('');
+    return largura(partida.tela.escala) + ' · ' + (fora.length === 0 ? t.labTudo : fora.length === GRUPOS.length ? t.labNada : t.labSem + ' ' + fora.join(', ')) + com;
   }
   const media = () => (n ? { fps: 1000 * n / somaMs, ms: somaMs / n, js: somaJs / n, seg: somaMs / 1000 } : null);
   // Guarda a combinação que acabou (se durou o bastante) e começa outra conta.

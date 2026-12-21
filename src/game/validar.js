@@ -570,6 +570,16 @@ function validarVisuais(f, exigir) {
           `${onde}: visual.robo.corMisseis (lista de cores) e corChama (3 cores: miolo, fora, brilho)`);
         exigir(rb.escala === undefined || (rb.escala >= 0.5 && rb.escala <= 3),
           `${onde}: visual.robo.escala (tamanho do desenho) precisa ficar entre 0,5 e 3`);
+        // v0.14.1: modo do desenho (código ou peças em imagem) e as peças que o esqueleto usa
+        exigir(!v.modo || v.modo === 'codigo' || v.modo === 'pecas', `${onde}: visual.modo precisa ser 'codigo' ou 'pecas'`);
+        if (v.pecasIA) {
+          const pi = v.pecasIA, pa = pi.partes || {}, at = (pi.atlas && pi.atlas.pecas) || {};
+          for (const n of ['tronco', 'piloto', 'cabeca', 'lancador', 'mochila', 'bracoFrente', 'bracoTras', 'antebracoFrente', 'punho', 'antebracoTras', 'coxa', 'canela', 'pe']) {
+            exigir(pa[n] && pa[n].ancora && at[n], `${onde}: visual.pecasIA sem a peça "${n}" (data/veiculos/partes/tita.js e rode python ferramentas/processar_cenario.py pecas)`);
+          }
+          for (const n of ['bracoFrente', 'bracoTras', 'antebracoFrente', 'antebracoTras', 'coxa', 'canela']) exigir(!pa[n] || pa[n].ponta, `${onde}: visual.pecasIA, peça "${n}": falta "ponta" (a outra junta)`);
+          for (const n of ['tronco', 'piloto', 'cabeca', 'mochila', 'pe']) exigir(!pa[n] || pa[n].escala > 0, `${onde}: visual.pecasIA, peça "${n}": falta "escala" (metros por pixel)`);
+        } else exigir(v.modo !== 'pecas', `${onde}: visual.modo 'pecas' precisa de visual.pecasIA`);
       }
     }
     if (v.estilo !== undefined) exigir(ids.includes(v.estilo), `${onde}: visual.estilo "${v.estilo}" não existe em data/visuais.js (use ${ids.map((i) => `'${i}'`).join(' ou ')})`);
