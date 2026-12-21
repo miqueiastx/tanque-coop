@@ -98,7 +98,7 @@ export default {
     escape: { x: -1.0, y: 0.55 },     // de onde sai a fumacinha (costas)
     robo: {
       passo: 1.3, alturaPasso: 0.3, coxa: 0.74, canela: 0.72,
-      corVerde: '#6f8a45', corVerdeClaro: '#93ac62', corVerdeEscuro: '#4b5f2f',
+      corVerde: '#6f8a45', corVerdeClaro: '#93ac62', corVerdeEscuro: '#4b5f2f', corSombra: '#3a4a24',
       corAreia: '#c8b37a', corAreiaEscura: '#9f8c57',
       corMetal: '#7d848a', corMetalClaro: '#aab1b6', corMetalEscuro: '#51575c',
       corVidro: '#a9dcea', corVisor: '#5ff3ff', corRobo: '#eef2f5', corOlhos: '#5ff3ff',

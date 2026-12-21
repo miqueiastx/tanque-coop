@@ -6,6 +6,7 @@ import { lerCampo, caminhosCampo } from '../engine/melhorias.js';
 import { montarEquipamentos, NIVEL_MAXIMO } from '../engine/equipamentos.js';
 import { ICONES } from './icones.js';
 import { DESENHOS_DRONE } from '../engine/arte-drones.js';
+import { desenhoExiste } from '../engine/arte-veiculo.js';
 
 // Confere as fichas antes de começar e devolve uma lista de erros em português.
 // Assim, se uma ficha nova tiver um erro de digitação, a tela diz exatamente qual.
@@ -534,6 +535,19 @@ function validarVisuais(f, exigir) {
       const im = v.imagem;
       exigir(im.arquivo && im.escala > 0 && im.cima && im.cima.atlas, `${onde}: visual.imagem incompleto (rode python ferramentas/processar_cenario.py chefes)`);
       return;
+    }
+    // v0.13.0: desenho especial (ex.: 'tita' = robô com pernas, src/engine/arte-tita.js)
+    if (v.desenho !== undefined) {
+      exigir(desenhoExiste(v.desenho), `${onde}: visual.desenho "${v.desenho}" não existe (use 'tita' ou apague o campo para o casco de tanque)`);
+      if (v.desenho === 'tita') {
+        const rb = v.robo || {};
+        exigir(rb.passo > 0 && rb.alturaPasso >= 0 && rb.coxa > 0 && rb.canela > 0,
+          `${onde}: o desenho 'tita' precisa do bloco visual.robo com passo, alturaPasso, coxa e canela (metros)`);
+        for (const k of ['corVerde', 'corVerdeClaro', 'corVerdeEscuro', 'corAreia', 'corAreiaEscura', 'corMetal', 'corMetalClaro', 'corMetalEscuro', 'corVidro', 'corVisor', 'corRobo', 'corOlhos'])
+          exigir(typeof rb[k] === 'string', `${onde}: falta visual.robo.${k} (cor)`);
+        exigir(Array.isArray(rb.corMisseis) && rb.corMisseis.length && Array.isArray(rb.corChama) && rb.corChama.length === 3,
+          `${onde}: visual.robo.corMisseis (lista de cores) e corChama (3 cores: miolo, fora, brilho)`);
+      }
     }
     if (v.estilo !== undefined) exigir(ids.includes(v.estilo), `${onde}: visual.estilo "${v.estilo}" não existe em data/visuais.js (use ${ids.map((i) => `'${i}'`).join(' ou ')})`);
     const rg = v.rodagem;

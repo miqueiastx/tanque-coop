@@ -520,7 +520,8 @@ export class Garagem {
     // largura do desenho (metros): da roda motriz até a boca do cano
     const esq = Math.min(a.xTras - a.raioMotriz - a.e, -a.hw - 0.3);
     const dir = Math.max(a.hw + 0.5, a.tx + a.cL + 0.2);
-    const ppm = Math.min(gv.pixelsPorMetro, gv.larguraMaxima / (dir - esq));
+    const alto = a.tTopo + a.antenaAltura + 0.3 - (a.rodaY - a.r);
+    const ppm = Math.min(gv.pixelsPorMetro, gv.larguraMaxima / (dir - esq), gv.alturaMaxima ? gv.alturaMaxima / alto : Infinity);
     const cx = pl.x * W - (esq + dir) / 2 * ppm + pos.desloc;
     const andando = pos.vel !== 0, vi = g.vida;
     // parado: motor ligado dá um tranquinho de vez em quando (a esteira anda um tiquinho)

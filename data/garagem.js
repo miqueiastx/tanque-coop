@@ -25,6 +25,7 @@ export default {
   veiculo: {
     pixelsPorMetro: 180,
     larguraMaxima: 920,     // px: nenhum veículo passa disto
+    alturaMaxima: 560,      // px (v0.13.0): robôs altos (desenho 'tita') sem ilustração cabem embaixo do balão
     balanco: 3,             // px de sobe-e-desce
     velocidadeBalanco: 1.2, // ciclos por segundo (x 2π)
     giroCano: 10            // graus que o cano sobe e desce devagar

@@ -622,6 +622,96 @@ e, no bloco `visual.cores`, troque `casco: '#2f7fd1'` por `casco: '#e07aa8'` (e 
 Um tanque da lista sem bloco `garagem`, um campo de melhoria que não existe na ficha ou um ícone
 desconhecido aparecem na tela de erro com o arquivo e o campo.
 
+## Como criar um veículo novo (v0.13.0)
+
+"Veículo" é tudo que o Jogador 1 dirige: os tanques e o **Robô Titã** (`data/veiculos/tita.js`). Para
+o motor eles são iguais — uma ficha de `data/veiculos/` com casco, rodas, motor, canhão, `habilidades`
+(o especial do Y), `equipamentos.inicial` (as peças do LB e do RB que vêm na compra) e o bloco
+`garagem` (seção anterior). O que muda é só o **desenho**, escolhido no bloco `visual`:
+
+| `visual.desenho` | desenho | física |
+|---|---|---|
+| (sem o campo) | casco de tanque em partes: esteira, rodas, torre, cano, piloto na escotilha (`src/engine/arte-veiculo.js`) | rodas com mola e motor |
+| `'tita'` | robô em partes: tronco com cabine e piloto, cabeça, lançador no ombro, braços com punho, **pernas que andam** e propulsores (`src/engine/arte-tita.js`) | a mesma dos tanques, com as rodas escondidas (`semRodas: true`) embaixo dos pés |
+
+As pernas do Titã são só desenho: cada pé pisa no chão embaixo dele (pela altura das duas rodas
+escondidas), o passo avança com a distância andada e o joelho dobra sozinho. Quem segura o robô em pé
+é `chassi.estabilidade` (passou de `anguloMaximo` graus, o giro é puxado de volta) e `chassi.centroMassa`
+baixo. Lento e forte em rampa = `motor.velocidade` baixo, `motor.torque` alto e `rodas.atrito` alto.
+
+O bloco `visual.robo` (só para `desenho: 'tita'`) tem as medidas e cores do robô:
+
+| campo | o que faz |
+|---|---|
+| `passo` | metros de cada passada (passo maior = pernas mais lentas para a mesma velocidade) |
+| `alturaPasso` | quanto o pé sobe a cada passo (m) |
+| `coxa`, `canela` | tamanho dos dois pedaços da perna (m). A soma precisa alcançar do quadril até o chão: com `rodas.alturaY` mais baixo (pernas mais compridas), aumente os dois |
+| `corVerde`, `corVerdeClaro`, `corVerdeEscuro`, `corSombra` | a cor principal (tronco, braços, pernas) em três tons, e o tom mais escuro (quadril, braço e perna de trás) |
+| `corAreia`, `corAreiaEscura` | a camuflagem, ombreiras, capacete e pés |
+| `corMetal`, `corMetalClaro`, `corMetalEscuro` | juntas, mochila de propulsores, aro da cabine |
+| `corVidro`, `corVisor`, `corRobo`, `corOlhos` | vidro da cabine, visor da cabeça, o robozinho piloto e os olhos dele |
+| `corMisseis` | pontas dos mísseis no lançador (lista) |
+| `corChama` | as 3 cores das chamas dos propulsores (miolo, fora, brilho) |
+
+O canhão do Titã é o **lançador do ombro**: `torre.x`/`torre.y` é a articulação (onde ele gira com a
+mira) e `canhao.comprimento` vai dela até a boca. A arma principal pode ser **teleguiada com erro de
+propósito**: bloco `guiado` da ficha da arma (`data/armas/missil-tita.js`): `acerto` 0,6 = 6 de cada 10
+mísseis perseguem o inimigo; os outros saem com um desvio extra de até `erro` graus. Uma arma com
+`fracaoChefe` (ex.: `missil-chuva-tita.js`) faz só essa fração do dano no chefe.
+
+Habilidades do Titã (tipos novos, explicados no topo de cada ficha):
+
+- `soco` (peça Soco-Foguete, `data/equipamentos/tanque-ativos.js`): o punho voa reto, acerta o primeiro
+  inimigo e volta. Num tanque, sai da boca do cano.
+- `pulo_jato` (peça Pulo a Jato): salto alto, analógico esquerdo guia no ar, impacto pequeno ao pousar;
+  nunca passa de `alturaMaxima` acima do chão nem sai pelo topo da tela.
+- `chuva_misseis` (o especial Y do Titã, bloco `habilidades.especial` da ficha): `quantidade` mísseis caem
+  do alto sobre a área à frente (de `inicio` até `inicio + area` m), `guiados` deles nos inimigos da área.
+
+A chave **"Titã"** do modo laboratório desliga a chama do soco (e as do estoque comum de partículas
+continuam valendo para o resto).
+
+### Exemplo 19 — Um robô "Sentinela" azul para a garagem (testado e desfeito)
+
+Testado no navegador: apareceu como 5ª página da garagem (depois do Titã), com cadeado e preço 3000,
+desenhado por código (sem ilustração), foi comprado, posto em uso e jogado na fase 1 com o desenho do
+Titã em azul e branco; depois tudo foi desfeito.
+
+**1.** Copie `data/veiculos/tita.js` para `data/veiculos/sentinela.js` e troque:
+
+```js
+  id: 'sentinela',
+  nome: 'Robô Sentinela',
+  ...
+  garagem: {
+    nome: 'Sentinela',
+    descricao: 'Treino: um Titã azul e mais barato.',
+    preco: 3000,
+    ...                      // o resto (atributos, melhorias) pode ficar igual
+  },
+  ...
+  visual: {
+    desenho: 'tita',         // o mesmo robô com pernas
+    robo: {
+      ...
+      corVerde: '#3f7fc4', corVerdeClaro: '#6fa6e0', corVerdeEscuro: '#2a5a8e', corSombra: '#1f4470',
+      corAreia: '#e8eef4', corAreiaEscura: '#b9c4cf',
+      ...
+    }
+  }
+```
+
+**2.** Em `data/index.js`: `import sentinela from './veiculos/sentinela.js';` e ponha `sentinela` na lista
+`veiculos`.
+
+**3.** Em `data/garagem.js`: `tanques: ['tatu', 'jabuti', 'lebre', 'tita', 'sentinela']`.
+
+O Sentinela já vem com Soco-Foguete e Pulo a Jato (as peças de `equipamentos.inicial`): quem já tem o
+Titã (e portanto as duas peças) paga 3000 menos o preço delas (900 + 800), ou seja 1300.
+Sem ilustração na garagem, o robô é desenhado por código, do tamanho de `veiculo.alturaMaxima`
+(`data/garagem.js`). Um `visual.desenho` que não existe ou um bloco `robo` sem medida ou cor aparece na
+tela de erro com o arquivo e o campo.
+
 ## Como criar um drone novo (v0.12.0)
 
 Os drones que o Jogador 2 pode usar ficam na lista `drones` de `data/garagem.js` (as páginas vêm depois

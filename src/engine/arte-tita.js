@@ -71,7 +71,7 @@ class ArteTita extends ArteVeiculo {
       poligono(g, [-1.16, -0.38, -0.86, -0.38, -0.9, -0.52, -1.12, -0.52]);
       g.fillStyle = rb.corMetalEscuro; g.fill(); g.lineWidth = esp; g.strokeStyle = contorno(); g.stroke();
       // quadril
-      sombreado(g, (gg) => retArred(gg, -0.52, -0.9, 0.98, 0.55, 0.14), rb.corVerdeEscuro, rb.corVerde, '#3a4a24', -0.9, -0.35, esp);
+      sombreado(g, (gg) => retArred(gg, -0.52, -0.9, 0.98, 0.55, 0.14), rb.corVerdeEscuro, rb.corVerde, (rb.corSombra || '#3a4a24'), -0.9, -0.35, esp);
       // tronco (ovo largo) com camuflagem
       const tronco = (gg) => {
         gg.beginPath();
@@ -155,7 +155,7 @@ class ArteTita extends ArteVeiculo {
   // n = 0: braço da frente (punho); n = 1: braço de trás (canhãozinho, mais escuro)
   pecaBraco(n) {
     const rb = this.rb, esp = this.vis.contorno, tras = n === 1;
-    const verde = tras ? rb.corVerdeEscuro : rb.corVerde, claro = tras ? rb.corVerde : rb.corVerdeClaro, escuro = tras ? '#3a4a24' : rb.corVerdeEscuro;
+    const verde = tras ? rb.corVerdeEscuro : rb.corVerde, claro = tras ? rb.corVerde : rb.corVerdeClaro, escuro = tras ? (rb.corSombra || '#3a4a24') : rb.corVerdeEscuro;
     return peca(this.chave + 'braco' + n, { x0: -0.45, y0: -0.95, x1: 1.0, y1: 0.4 }, (g) => {
       const seg = (x0, y0, x1, y1, r) => {
         const a = Math.atan2(y1 - y0, x1 - x0), L = Math.hypot(x1 - x0, y1 - y0);
@@ -201,7 +201,7 @@ class ArteTita extends ArteVeiculo {
     const rb = this.rb, esp = this.vis.contorno, L = this.L1, tras = n === 1;
     return peca(this.chave + 'coxa' + n, { x0: -0.3, y0: -0.3, x1: L + 0.25, y1: 0.3 }, (g) => {
       sombreado(g, (gg) => retArred(gg, -0.16, -0.21, L + 0.24, 0.42, 0.14),
-        tras ? rb.corVerdeEscuro : rb.corVerde, tras ? rb.corVerde : rb.corVerdeClaro, tras ? '#3a4a24' : rb.corVerdeEscuro, -0.21, 0.21, esp, 0.28, 0.28,
+        tras ? rb.corVerdeEscuro : rb.corVerde, tras ? rb.corVerde : rb.corVerdeClaro, tras ? (rb.corSombra || '#3a4a24') : rb.corVerdeEscuro, -0.21, 0.21, esp, 0.28, 0.28,
         (gg) => { gg.globalAlpha = tras ? 0.5 : 0.85; manchas(gg, [[L * 0.45, 0.05, 0.15, 0.09]], rb.corAreia); gg.globalAlpha = 1; });
     });
   }
@@ -212,7 +212,7 @@ class ArteTita extends ArteVeiculo {
     return peca(this.chave + 'canela' + n, { x0: -0.3, y0: -0.4, x1: L + 0.2, y1: 0.32 }, (g) => {
       sombreado(g, (gg) => retArred(gg, L * 0.35, -0.33, L * 0.42, 0.2, 0.06), rb.corMetal, rb.corMetalClaro, rb.corMetalEscuro, -0.33, -0.13, esp);
       const can = (gg) => poligono(gg, [-0.05, -0.18, L + 0.05, -0.25, L + 0.05, 0.25, -0.05, 0.18]);
-      sombreado(g, can, tras ? rb.corVerdeEscuro : rb.corVerde, tras ? rb.corVerde : rb.corVerdeClaro, tras ? '#3a4a24' : rb.corVerdeEscuro, -0.25, 0.25, esp, 0.28, 0.28,
+      sombreado(g, can, tras ? rb.corVerdeEscuro : rb.corVerde, tras ? rb.corVerde : rb.corVerdeClaro, tras ? (rb.corSombra || '#3a4a24') : rb.corVerdeEscuro, -0.25, 0.25, esp, 0.28, 0.28,
         (gg) => { gg.globalAlpha = tras ? 0.5 : 0.85; manchas(gg, [[L * 0.6, -0.05, 0.14, 0.1]], rb.corAreia); gg.globalAlpha = 1; });
       circulo(g, 0, 0, 0.2, tras ? rb.corAreiaEscura : rb.corAreia, esp);       // joelheira
       rebite(g, 0, 0, 0.04, rb.corMetalClaro);
