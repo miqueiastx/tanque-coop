@@ -573,7 +573,7 @@ function validarGaragem(f, exigir, faltando) {
   const g = f.garagem, og = 'data/garagem.js';
   exigir(g, `${og} não foi encontrado`);
   if (!g) return;
-  faltando(g, ['tanques', 'drone', 'fundo', 'plataforma', 'veiculo', 'troca', 'layout', 'poder', 'escalaAtributos', 'custosPadrao', 'sons', 'festa', 'vitrine'], og);
+  faltando(g, ['tanques', 'drones', 'fundo', 'plataforma', 'veiculo', 'troca', 'layout', 'poder', 'escalaAtributos', 'custosPadrao', 'sons', 'festa', 'vitrine'], og);
   if (g.poder) {
     faltando(g.poder, ['base', 'pesosTanque', 'pesosDrone', 'pesoPadrao', 'faixaPerto', 'cores'], `${og}, bloco poder`);
     exigir(g.poder.faixaPerto > 0 && g.poder.faixaPerto <= 1, `${og}, poder.faixaPerto: precisa ser maior que 0 e no máximo 1`);
@@ -596,7 +596,15 @@ function validarGaragem(f, exigir, faltando) {
     exigir((g.tanques || []).includes(f.partida.tanque), `${og}, tanques: falta o tanque inicial "${f.partida.tanque}" (data/index.js, partida.tanque)`);
     exigir(inicial.garagem && inicial.garagem.preco === 0, `veículo "${f.partida.tanque}": é o tanque inicial (data/index.js), então garagem.preco precisa ser 0`);
   }
-  exigir(f.suportes[g.drone] && f.suportes[g.drone].garagem, `${og}, drone: "${g.drone}" não existe em data/suportes ou não tem o bloco "garagem"`);
+  exigir(Array.isArray(g.drones) && g.drones.length > 0, `${og}: "drones" precisa ter pelo menos um drone`);
+  for (const id of g.drones || []) exigir(f.suportes[id] && f.suportes[id].garagem, `${og}, drones: "${id}" não existe em data/suportes ou não tem o bloco "garagem"`);
+  if (f.partida && Array.isArray(g.drones)) exigir(g.drones.includes(f.partida.drone), `${og}, drones: falta o drone inicial "${f.partida.drone}" (data/index.js, partida.drone)`);
+  const di = f.partida && f.suportes[f.partida.drone];
+  if (di && di.garagem) exigir(!di.garagem.preco, `suporte "${f.partida.drone}": é o drone inicial (data/index.js), então garagem.preco precisa ser 0 (ou não existir)`);
+  for (const id of g.drones || []) {
+    const s = f.suportes[id], vit = s && s.garagem && s.garagem.vitrine;
+    if (vit) exigir(g.vitrine && g.vitrine.imagens[vit], `suporte "${id}", garagem.vitrine: "${vit}" não existe em data/garagem-vitrines.js`);
+  }
   for (const [id, v] of Object.entries(f.veiculos)) if (v.garagem) validarBlocoGaragem(montada(f, v, 'tanque'), `veículo "${id}", garagem`, true, g, exigir, faltando);
   for (const [id, s] of Object.entries(f.suportes)) if (s.garagem) validarBlocoGaragem(montada(f, s, 'drone'), `suporte "${id}", garagem`, false, g, exigir, faltando);
 }
@@ -639,7 +647,7 @@ function validarEquipamentos(f, exigir, faltando) {
       if (e.preco !== undefined) exigir(Number.isInteger(e.preco) && e.preco > 0, `${og}, encaixe "${para}.${e.id}": "preco" precisa ser inteiro maior que 0`);
     }
   }
-  const tanque = f.veiculos[f.partida.tanque], drone = f.suportes[f.garagem.drone];
+  const tanque = f.veiculos[f.partida.tanque], drone = f.suportes[f.partida.drone];
   for (const [id, p] of Object.entries(f.equipamentos)) {
     const o = `peça "${id}" (data/equipamentos/)`;
     faltando(p, ['nome', 'icone', 'preco', 'descricao', 'mostrar'], o);

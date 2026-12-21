@@ -79,6 +79,7 @@ export default {
   // qualquer tanque). Mesmo formato das melhorias dos tanques (veja data/veiculos/tatu.js).
   garagem: {
     nome: 'Beija-flor',
+    vitrine: 'drone',      // ilustração da garagem (chave de data/garagem-vitrines.js; sem ela, o id do drone)
     descricao: 'Drone de apoio: escudo, conserto e turbo. Melhorias valem para todos os tanques.',
     // (Escudo e Conserto eram melhorias até a v0.10.3: agora são os níveis das peças.)
     melhorias: {

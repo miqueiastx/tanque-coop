@@ -1,11 +1,11 @@
 // ============================================================================
 // PROGRESSO DO JOGO — o que é salvo entre uma visita e outra (localStorage,
 // via src/engine/progresso.js): fases liberadas/concluídas, melhor pontuação e
-// estrelas por fase, diamantes, dicas já vistas, volumes e a GARAGEM (tanques
-// comprados, tanque escolhido e níveis das melhorias).
+// estrelas por fase, diamantes, dicas já vistas, volumes e a GARAGEM (tanques e drones
+// comprados, escolhidos e níveis das melhorias).
 //
-// Formato (versão 5):
-//   { versao: 5,
+// Formato (versão 7):
+//   { versao: 7,
 //     fases: { 'fase-1': { concluida: true, melhorPontos: 5200, estrelas: 2 } },
 //     diamantes: 340,
 //     dicasVistas: { especial: true },   // dica encerrada de vez
@@ -19,12 +19,15 @@
 //       possuidos: ['tatu', 'jabuti'],    // tanques comprados (o de preço 0 vale sempre)
 //       selecionado: 'jabuti',            // tanque usado na partida
 //       niveis: { jabuti: { vida: 2, dano: 1 } },   // nível de cada melhoria, por tanque
-//       drone: { energia: 1 } },          // níveis das melhorias do drone (compartilhadas)
+//       drones: {                         // v0.12.0 (versão 7): um bloco por drone, como os tanques
+//         possuidos: ['beija-flor', 'coruja'],      // drones comprados (o inicial vale sempre)
+//         selecionado: 'coruja',                    // drone usado na partida
+//         niveis: { 'beija-flor': { energia: 1 } } } },   // melhorias de cada drone
 //     equipamentos: {                     // v0.11.0 (versão 6), bloco próprio (fora de "garagem")
 //       possuidos: ['missil', 'nitro', 'casca'],   // peças compradas (valem para todos os tanques)
 //       niveis: { casca: 2 },             // nível de cada peça (0 = recém-comprada; máximo 5)
 //       encaixes: { tatu: { lb: 'missil', rb: 'nitro', m1: 'casca', m2: null },
-//                   drone: { a: 'escudo', b: 'conserto', x: 'turbo', m1: null, m2: null } },
+//                   'beija-flor': { a: 'escudo', b: 'conserto', x: 'turbo', m1: null, m2: null } },
 //       extras: { tanque: false, drone: false } } }   // 2º encaixe de módulo comprado
 // Versão 1 (até a v0.3.x) guardava "moedas": a migração passa o saldo para
 // "diamantes", sem perder nada. Versão 2 (v0.4 a v0.5.2) não tinha "garagem":
@@ -41,16 +44,23 @@
 // módulo de graça. Os níveis das melhorias "Escudo" e "Conserto" do drone viram os níveis
 // das peças Escudo e Conserto (mesmo efeito). Um bloco de equipamentos que já exista
 // nunca é trocado pela migração.
+// Versão 7 (v0.12.0): drones compráveis (Coruja, Abelha). As melhorias que eram "do drone"
+// (garagem.drone) e os encaixes do drone (encaixes.drone) passam a ser do drone inicial (o
+// Beija-flor), sem perder nada. Cada drone tem as suas melhorias e os seus encaixes; as peças
+// compradas e o 2º encaixe de módulo do drone valem para todos os drones.
+// Nos métodos abaixo, dono 'drone' (ou id null em niveis) = o drone escolhido.
 // Para mudar o formato no futuro: suba VERSAO e escreva a conversão em migrar().
 // ============================================================================
 import { criarProgresso } from '../engine/progresso.js';
 
 const CHAVE = 'tanqueCoop.progresso';
 const CHAVE_VOLUMES_ANTIGA = 'tanqueCoop.volumes'; // até a v0.2.4 os volumes ficavam aqui
-const VERSAO = 6;
+const VERSAO = 7;
 
 // tanqueInicial: o tanque que todo jogador já tem (data/index.js, partida.tanque).
-const garagemNova = (tanqueInicial) => ({ possuidos: [tanqueInicial], selecionado: tanqueInicial, niveis: {}, drone: {} });
+// droneInicial: o drone que todo jogador já tem (data/index.js, partida.drone).
+const dronesNovo = (droneInicial) => ({ possuidos: [droneInicial], selecionado: droneInicial, niveis: {} });
+const garagemNova = (tanqueInicial, droneInicial) => ({ possuidos: [tanqueInicial], selecionado: tanqueInicial, niveis: {}, drones: dronesNovo(droneInicial) });
 
 const ehObjeto = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
 // Número inteiro entre min e max; texto numérico também vale. Não deu: "padrao".
@@ -73,12 +83,15 @@ function niveisValidos(o) {
 const equipNovo = () => ({ possuidos: [], niveis: {}, encaixes: {}, extras: { tanque: false, drone: false } });
 
 // Equipamentos: cada parte conferida sozinha. eq = { pecas: { id: { tipo, para } },
-// encaixes: { tanque: [...], drone: [...] }, iniciais: { tatu: { lb, rb }, drone: { a, b, x } },
-// nivelMaximo } (src/game/equipar.js, opcoesEquipamentos). Sem "eq" (testes antigos), nada muda.
+// encaixes: { tanque: [...], drone: [...] }, iniciais: { tatu: { lb, rb }, 'beija-flor': { a, b, x } },
+// drones: ['beija-flor', ...], nivelMaximo } (src/game/equipar.js, opcoesEquipamentos).
+// Sem "eq" (testes antigos), nada muda.
+const ehIdDrone = (eq, id) => !!(eq && eq.drones && eq.drones.includes(id));
 export function validarEquipamentos(d, eq) {
   if (!eq) return d;
   const e = ehObjeto(d.equipamentos) ? d.equipamentos : equipNovo(), pecas = eq.pecas, max = eq.nivelMaximo || 5;
-  const donos = [...d.garagem.possuidos.filter((id) => eq.iniciais[id]), 'drone'];
+  const dr = d.garagem.drones && Array.isArray(d.garagem.drones.possuidos) ? d.garagem.drones.possuidos : [];
+  const donos = [...d.garagem.possuidos.filter((id) => eq.iniciais[id]), ...dr.filter((id) => eq.iniciais[id])];
   const poss = Array.isArray(e.possuidos) ? e.possuidos.filter((x, i, a) => typeof x === 'string' && pecas[x] && a.indexOf(x) === i) : [];
   // as peças que vêm com os tanques comprados (e com o drone) nunca faltam
   for (const dono of donos) for (const id of Object.values(eq.iniciais[dono] || {})) if (pecas[id] && !poss.includes(id)) poss.push(id);
@@ -88,7 +101,7 @@ export function validarEquipamentos(d, eq) {
   const extras = { tanque: ex.tanque === true, drone: ex.drone === true };
   const encaixes = {}, salvos = ehObjeto(e.encaixes) ? e.encaixes : {};
   for (const dono of donos) {
-    const tipoDono = dono === 'drone' ? 'drone' : 'tanque', lista = eq.encaixes[tipoDono] || [], ini = eq.iniciais[dono] || {};
+    const tipoDono = ehIdDrone(eq, dono) ? 'drone' : 'tanque', lista = eq.encaixes[tipoDono] || [], ini = eq.iniciais[dono] || {};
     const antes = ehObjeto(salvos[dono]) ? salvos[dono] : {}, r = {}, usadas = new Set();
     const serve = (id, enc) => typeof id === 'string' && poss.includes(id) && pecas[id].tipo === enc.tipo && pecas[id].para === tipoDono && !usadas.has(id)
       && (enc.tipo === 'ativo' || !enc.preco || extras[tipoDono]);
@@ -106,7 +119,7 @@ export function validarEquipamentos(d, eq) {
 
 // Confere o save inteiro, campo a campo. O que for inválido volta ao padrão; o resto fica como estava.
 // escolhas = { opcao: [valores aceitos] }
-export function validarSave(d, inicial, escolhas = {}, equip = null) {
+export function validarSave(d, inicial, escolhas = {}, equip = null, droneInicial = 'beija-flor') {
   const muito = Number.MAX_SAFE_INTEGER;
   d.diamantes = inteiro(d.diamantes, 0, muito, 0);
   const fases = {};
@@ -145,7 +158,14 @@ export function validarSave(d, inicial, escolhas = {}, equip = null) {
   if (!possuidos.includes(inicial)) possuidos.unshift(inicial);
   const niveis = {};
   if (ehObjeto(g.niveis)) for (const id in g.niveis) niveis[id] = niveisValidos(g.niveis[id]);
-  d.garagem = { possuidos, selecionado: possuidos.includes(g.selecionado) ? g.selecionado : inicial, niveis, drone: niveisValidos(g.drone) };
+  // drones (v7): só ids que existem (quando a lista é conhecida); o inicial sempre está
+  const gd = ehObjeto(g.drones) ? g.drones : {}, conhece = (id) => !equip || !equip.drones || equip.drones.includes(id);
+  const dPoss = Array.isArray(gd.possuidos) ? gd.possuidos.filter((x, i, a) => typeof x === 'string' && conhece(x) && a.indexOf(x) === i) : [];
+  if (!dPoss.includes(droneInicial)) dPoss.unshift(droneInicial);
+  const dNiv = {};
+  if (ehObjeto(gd.niveis)) for (const id in gd.niveis) if (conhece(id)) dNiv[id] = niveisValidos(gd.niveis[id]);
+  d.garagem = { possuidos, selecionado: possuidos.includes(g.selecionado) ? g.selecionado : inicial, niveis,
+    drones: { possuidos: dPoss, selecionado: dPoss.includes(gd.selecionado) ? gd.selecionado : droneInicial, niveis: dNiv } };
   return validarEquipamentos(d, equip);
 }
 
@@ -153,14 +173,14 @@ export function validarSave(d, inicial, escolhas = {}, equip = null) {
 // opcoes.tanqueInicial: id do tanque que já vem na garagem (padrão 'tatu').
 // opcoes.escolhas: { opcao: [valores aceitos] } (src/game/menus.js, ESCOLHAS_OPCOES).
 export function criarProgressoJogo(ordemFases, opcoes = {}) {
-  const inicial = opcoes.tanqueInicial || 'tatu';
+  const inicial = opcoes.tanqueInicial || 'tatu', droneIni = opcoes.droneInicial || 'beija-flor', eqo = opcoes.equipamentos;
   const padrao = () => ({ versao: VERSAO, fases: {}, diamantes: 0, dicasVistas: {}, dicasVezes: {}, volumes: null,
-    garagem: garagemNova(inicial), equipamentos: equipNovo() });
+    garagem: garagemNova(inicial, droneIni), equipamentos: equipNovo() });
   const prog = criarProgresso({
     chave: opcoes.chave || CHAVE,
     versao: VERSAO,
     padrao,
-    validar: (d) => validarSave(d, inicial, opcoes.escolhas, opcoes.equipamentos),
+    validar: (d) => validarSave(d, inicial, opcoes.escolhas, opcoes.equipamentos, droneIni),
     // Formatos antigos -> atual.
     migrar(d, versao) {
       if (versao < 2) {
@@ -168,7 +188,7 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
         d.diamantes = (Number.isFinite(d.diamantes) ? d.diamantes : 0) + saldo;
         delete d.moedas;
       }
-      if (versao < 3 && !d.garagem) d.garagem = garagemNova(inicial);
+      if (versao < 3 && !d.garagem) d.garagem = garagemNova(inicial, droneIni);
       if (versao < 5 && ehObjeto(d.opcoes)) delete d.opcoes.apresentacaoChefe;
       // v6: bloco de equipamentos (as peças em si saem de validarEquipamentos, pelos tanques
       // comprados). Os níveis das melhorias Escudo/Conserto do drone viram os das peças.
@@ -177,6 +197,17 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
         for (const id of ['escudo', 'conserto']) if (dr[id] !== undefined) { e.niveis[id] = inteiro(dr[id], 0, 5, 0); delete dr[id]; }
         d.equipamentos = e;
       }
+      // v7: melhorias e encaixes "do drone" passam a ser do drone inicial (Beija-flor).
+      // Um bloco "drones" que já exista nunca é trocado.
+      if (versao < 7 && ehObjeto(d.garagem) && !ehObjeto(d.garagem.drones)) {
+        const nd = dronesNovo(droneIni);
+        if (ehObjeto(d.garagem.drone)) nd.niveis[droneIni] = d.garagem.drone;
+        d.garagem.drones = nd;
+        const enc = ehObjeto(d.equipamentos) && ehObjeto(d.equipamentos.encaixes) ? d.equipamentos.encaixes : null;
+        if (enc && enc.drone !== undefined && enc[droneIni] === undefined) enc[droneIni] = enc.drone;
+      }
+      if (ehObjeto(d.garagem)) delete d.garagem.drone;
+      if (ehObjeto(d.equipamentos) && ehObjeto(d.equipamentos.encaixes)) delete d.equipamentos.encaixes.drone;
       d.versao = VERSAO;
       return d;
     },
@@ -193,11 +224,18 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
   // Garagem sempre válida (salvo corrompido ou editado à mão volta ao começo).
   const gar = () => {
     const g = d().garagem;
-    if (!g || !Array.isArray(g.possuidos) || typeof g.niveis !== 'object' || !g.niveis || typeof g.drone !== 'object' || !g.drone) {
-      d().garagem = garagemNova(inicial);
+    if (!g || !Array.isArray(g.possuidos) || typeof g.niveis !== 'object' || !g.niveis) {
+      d().garagem = garagemNova(inicial, droneIni);
     } else if (!g.possuidos.includes(g.selecionado)) g.selecionado = inicial;
+    const gd = d().garagem.drones;
+    if (!ehObjeto(gd) || !Array.isArray(gd.possuidos) || !ehObjeto(gd.niveis)) d().garagem.drones = dronesNovo(droneIni);
+    else if (!gd.possuidos.includes(gd.selecionado)) gd.selecionado = droneIni;
     return d().garagem;
   };
+  const drs = () => gar().drones;
+  // dono 'drone' = o drone escolhido; outro id = ele mesmo
+  const idDono = (dono) => dono === 'drone' ? drs().selecionado : dono;
+  const tipoDe = (dono) => dono === 'drone' || ehIdDrone(eqo, dono) ? 'drone' : 'tanque';
   const registro = (id) => d().fases[id] || null;
 
   return {
@@ -277,6 +315,17 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
       d().diamantes -= n;
       return true;
     },
+    // ------------------------------------------------------------ drones (v0.12.0)
+    get droneSelecionado() { return drs().selecionado; },
+    possuiDrone(id, preco) { return preco === 0 || id === droneIni || drs().possuidos.includes(id); },
+    selecionarDrone(id) { if (!drs().possuidos.includes(id)) return false; drs().selecionado = id; prog.salvar(); return true; },
+    comprarDrone(id, preco) {
+      if (this.possuiDrone(id, preco) || !this.gastar(preco)) return false;
+      drs().possuidos.push(id);
+      validarEquipamentos(d(), eqo);   // a peça que vem com o drone entra junto
+      prog.salvar();
+      return true;
+    },
     comprarTanque(id, preco) {
       if (this.possui(id, preco) || !this.gastar(preco)) return false;
       gar().possuidos.push(id);
@@ -290,7 +339,7 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
     get equipamentos() { return d().equipamentos || equipNovo(); },
     possuiPeca(id) { return this.equipamentos.possuidos.includes(id); },
     nivelPeca(id) { return this.equipamentos.niveis[id] || 0; },
-    encaixes(dono) { return (this.equipamentos.encaixes || {})[dono] || {}; },
+    encaixes(dono) { return (this.equipamentos.encaixes || {})[idDono(dono)] || {}; },
     extraLiberado(tipo) { return !!(this.equipamentos.extras && this.equipamentos.extras[tipo]); },
     comprarPeca(id, preco) {
       if (this.possuiPeca(id) || !this.gastar(preco)) return false;
@@ -314,23 +363,27 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
     // Põe a peça no encaixe (grátis, só na garagem). Peça que já estava em outro encaixe
     // do mesmo dono troca de lugar com a antiga. peca = null tira um módulo (ativo nunca fica vazio).
     equipar(dono, encaixe, peca) {
-      const eq = opcoes.equipamentos, e = d().equipamentos, enc = e.encaixes[dono];
+      const eq = opcoes.equipamentos, e = d().equipamentos, tipo = tipoDe(dono), enc = e.encaixes[idDono(dono)];
       if (!eq || !enc || !(encaixe in enc)) return false;
-      const def = eq.encaixes[dono === 'drone' ? 'drone' : 'tanque'].find((x) => x.id === encaixe);
+      const def = eq.encaixes[tipo].find((x) => x.id === encaixe);
       if (peca === null) { if (def.tipo === 'ativo') return false; enc[encaixe] = null; prog.salvar(); return true; }
       const p = eq.pecas[peca];
       if (!p || !this.possuiPeca(peca) || p.tipo !== def.tipo) return false;
-      if (def.preco && !this.extraLiberado(dono === 'drone' ? 'drone' : 'tanque')) return false;
+      if (def.preco && !this.extraLiberado(tipo)) return false;
       for (const k in enc) if (k !== encaixe && enc[k] === peca) enc[k] = enc[encaixe];
       enc[encaixe] = peca;
       validarEquipamentos(d(), eq);
       prog.salvar();
       return true;
     },
-    // Níveis das melhorias de um tanque ({ vida: 2, ... }) ou do drone (id = null).
+    // Níveis das melhorias de um tanque ({ vida: 2, ... }), de um drone (pelo id) ou do drone
+    // escolhido (id = null ou 'drone').
     niveis(id) {
       const g = gar();
-      if (id === null) return g.drone;
+      if (id === null || id === 'drone' || ehIdDrone(eqo, id)) {
+        const n = drs().niveis, k = id === null || id === 'drone' ? drs().selecionado : id;
+        return n[k] || (n[k] = {});
+      }
       return g.niveis[id] || (g.niveis[id] = {});
     },
     // Sobe uma melhoria em 1 nível pagando "custo". maximo = número de níveis.

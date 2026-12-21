@@ -22,7 +22,7 @@ import { caminhoCirculo, caminhoRetanguloArredondado, forma, diamante } from '..
 import { imagemVitrine, veiculoParado } from './figuras.js';
 import { desenharIcone } from './icones.js';
 import { metodosEquipar } from './garagem-equipar.js';
-import { montar, escolhaDe } from './equipar.js';
+import { montar, escolhaDe, idDrone } from './equipar.js';
 
 const W = 1920, H = 1080;
 const ENCAIXES = ['lb', 'rb', 'especial'];
@@ -58,7 +58,7 @@ export class Garagem {
   paginas(p) { return [...p.f.garagem.tanques, 'drone']; }
   idPagina(p) { return this.paginas(p)[this.pagina]; }
   ehDrone(p) { return this.idPagina(p) === 'drone'; }
-  fichaDrone(p) { return p.f.suportes[p.f.garagem.drone]; }
+  fichaDrone(p) { return p.f.suportes[idDrone(p.f, p.progresso)]; }
   possui(p, id) { const f = p.f.veiculos[id]; return !p.progresso || p.progresso.possui(id, f.garagem.preco); }
   saldo(p) { return p.progresso ? p.progresso.diamantes : 0; }
   niveis(p, id) { return p.progresso ? p.progresso.niveis(id) : {}; }

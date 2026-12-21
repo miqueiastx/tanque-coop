@@ -4,10 +4,13 @@
 import { arteDe, novoEstadoAnimacao, resolucaoArte } from '../engine/arte-veiculo.js';
 import { Suporte } from '../engine/suporte.js';
 import { imagem } from '../engine/imagens.js';
+import { idDrone } from './equipar.js';
 
-// Imagem da vitrine de "id" (tanque ou 'drone'): { img, pronta } ou null se não há arquivo.
+// Imagem da vitrine de "id" (tanque, id de drone ou 'drone' = o escolhido): { img, pronta } ou
+// null se não há arquivo. Drone: a imagem é a do campo garagem.vitrine da ficha (ou o próprio id).
 export function imagemVitrine(p, id) {
-  const v = p.f.garagem.vitrine.imagens[id];
+  const fd = id === 'drone' || p.f.suportes[id] ? p.f.suportes[idDrone(p.f, p.progresso, id)] : null;
+  const v = p.f.garagem.vitrine.imagens[fd ? (fd.garagem.vitrine || fd.id) : id];
   return v ? imagem(v.arquivo) : null;
 }
 
@@ -28,10 +31,11 @@ export function veiculoParado(ficha) {
 // Desenha o veículo com o centro da base em (x, y) e "larg" px de largura.
 export function figuraVeiculo(ctx, p, ui, id, x, y, larg) {
   const im = imagemVitrine(p, id);
-  if (im && !im.erro) { if (im.pronta) ui.figura(ctx, 'vit-' + id, im.img, x, y, larg); return; }
-  if (id === 'drone') {
-    const fd = p.f.suportes[p.f.garagem.drone], ppm = larg / 2.9, h = larg * 0.75;
-    const pc = ui.peca('cod-drone|' + larg, larg, h, 12, (g) => {
+  const drone = id === 'drone' || !!p.f.suportes[id], fd = drone ? p.f.suportes[idDrone(p.f, p.progresso, id)] : null;
+  if (im && !im.erro) { if (im.pronta) ui.figura(ctx, 'vit-' + (fd ? fd.id : id), im.img, x, y, larg); return; }
+  if (drone) {
+    const ppm = larg / 2.9, h = larg * 0.75;
+    const pc = ui.peca('cod-' + fd.id + '|' + larg, larg, h, 12, (g) => {
       const s = new Suporte(fd, p.f.armas[fd.arma]), antes = resolucaoArte(ppm * ui.k);
       s.anguloAlvo = -0.1; s.atualizar(1 / 60); s.posicionar(0, 0);
       g.translate(larg / 2, h * 0.52); g.scale(ppm, -ppm);

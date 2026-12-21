@@ -9,6 +9,7 @@ import { TelaMapa } from './tela-mapa.js';
 import { ITENS_PRINCIPAL, ITENS_PAUSA, itensOpcoes, ABAS_OPCOES } from './menus.js';
 import { desenharIcone } from './icones.js';
 import { figuraVeiculo } from './figuras.js';
+import { idDrone } from './equipar.js';
 import { Interface, prepararFundo } from '../engine/ui/componentes.js';
 import { pontosControle } from '../engine/ui/icones.js';
 import { TECLADO } from '../engine/entrada.js';
@@ -210,7 +211,7 @@ export class Telas extends TelaMapa {
       this.pisoBoxe(ctx, cx, y + h - 190, w - 130);
       const larg = j === 0 ? 480 : 400, sobe = j === 0 ? Math.sin(p.tempo * 2) * 2 : 26 + Math.sin(p.tempo * 3) * 10;
       figuraVeiculo(ctx, p, ui, id, cx, y + h - 176 - sobe, larg);
-      const nome = j === 0 ? p.f.veiculos[id].garagem.nome : p.f.suportes[p.f.garagem.drone].garagem.nome;
+      const nome = j === 0 ? p.f.veiculos[id].garagem.nome : p.f.suportes[idDrone(p.f, p.progresso)].garagem.nome;
       ui.texto(ctx, nome, cx, y + h - 112, 56);
       ui.icone(ctx, 'certo', x + w - 74, y + 74, 30, { cor: '#8be04f' });
       if (p.entrada.vaga(j) === TECLADO) ui.texto(ctx, t.ativacao.teclado, x + 40, y + 78, 30, { alinhar: 'left' });
