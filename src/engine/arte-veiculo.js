@@ -395,6 +395,13 @@ function caixaDasFormas(formas, cx) {
 // motor (ex.: 'tita' → src/engine/arte-tita.js, robô com pernas). Sem nome: casco de tanque.
 const DESENHOS = {};
 export function registrarDesenho(nome, criar) { DESENHOS[nome] = criar; }
+
+// v0.16.0: TANQUE PINTADO (visual.modo 'pintado' + visual.pintado, gerado pelo script): o desenho
+// por código fica de reserva — chave "Tanques por código" do laboratório ou visual.modo 'codigo'.
+// O desenho pintado mora em src/engine/arte-tanque-pintado.js (registra-se aqui).
+let TANQUES_CODIGO = false, criarTanquePintado = null;
+export function tanquesPorCodigo(sim) { TANQUES_CODIGO = !!sim; }
+export function registrarTanquePintado(criar) { criarTanquePintado = criar; }
 export function desenhoExiste(nome) { return !!DESENHOS[nome]; }
 
 export function arteDe(ficha, equipe) {
@@ -413,6 +420,7 @@ class ArteVeiculo {
   constructor(ficha, estiloPadrao) {
     this.ficha = ficha;
     this.id = ficha.id;
+    this.estiloPadrao = estiloPadrao;
     const v = this.vis = visualDe(ficha, estiloPadrao);
     const ch = ficha.chassi, r = ficha.rodas, t = ficha.torre, k = ficha.canhao;
     this.hw = ch.largura / 2;
@@ -776,8 +784,21 @@ class ArteVeiculo {
     s.andar += Math.abs(vx) * dt;
   }
 
+  // v0.16.0: o desenho pintado deste veículo, se a ficha pede e a imagem já carregou; senão null
+  // (desenho por código). As subclasses (Titã) têm o seu.
+  outra() {
+    if (TANQUES_CODIGO || this.vis.modo !== 'pintado' || !this.vis.pintado || !criarTanquePintado) return null;
+    const a = this.pin || (this.pin = criarTanquePintado(this.ficha, this.estiloPadrao));
+    return a.pronta() ? a : null;
+  }
+  // Boca do cano no mundo quando o desenho tem a dele (pintado); senão null (veiculo.js usa a ficha).
+  bocaArte(v, saida) { const o = this.outra(); return o ? o.bocaArte(v, saida) : null; }
+  preaquecer() { const o = this.outra(); return o && o.preaquecer ? o.preaquecer() : []; }
+
   // ---------------------------------------------------------- desenho
   desenhar(ctx, v, tempo, corDano) {
+    const o = this.outra();
+    if (o) { o.desenhar(ctx, v, tempo, corDano); return; }
     const s = v.anim, dir = v.direcao, ang = v.angulo, x = v.x, y = v.y;
     const pd = v.ficha.piscarDano;
     const flash = v.piscar > 0 ? (pd ? { cor: corDano, alfa: pd.intensidade } : corDano) : null;
@@ -1083,6 +1104,8 @@ class ArteVeiculo {
   // Caixa do desenho (coordenadas do casco, x para a frente): esteira/rodas, casco, torre e
   // piloto, sem o cano. Usada pela bolha do Escudo (src/engine/veiculo.js). v0.13.1
   caixa() {
+    const o = this.outra();
+    if (o) return o.caixa();
     const e = this.semRodas ? 0 : this.e;
     return {
       x0: Math.min(-this.hw, this.semRodas ? -this.hw : this.xTras - e),
@@ -1124,6 +1147,8 @@ class ArteVeiculo {
   // DESTRUIÇÃO: cada peça com a figura e o lugar no mundo (centro, ângulo, espelho), pronta
   // para virar destroço (src/engine/destrocos.js). cfg: data/destruicao.js + ficha do veículo.
   pecasDoVeiculo(v, cfg) {
+    const outra = this.outra();
+    if (outra) return outra.pecasDoVeiculo(v, cfg);
     const l = [], a = v.angulo, d = v.direcao;
     const por = (nome, p, px, py, ang, modo) => {
       const base = this.pontoNoMundo(v, { x: px, y: py }, { x: 0, y: 0 });

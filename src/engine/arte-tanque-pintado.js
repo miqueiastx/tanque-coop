@@ -1,0 +1,322 @@
+// ============================================================================
+// TANQUE PINTADO (v0.16.0) — visual.modo = 'pintado' na ficha do tanque (padrão do Tatu).
+//
+// As peças são RECORTADAS da arte (três vistas laterais da mesma imagem) pelo script
+// ferramentas/processar_tanque_pintado.py: casco, torre (com a escotilha), piloto, antena, cano,
+// cada roda (polia, roda dentada, roletes e rodas de apoio) e um trecho reto dos elos da esteira.
+// Atlas: assets/veiculos/<id>-pintado.webp; medidas em metros: data/veiculos/pecas-pintadas-<id>.js.
+//
+// Movimento (como nos jogos 2D com tanques em peças):
+//   - rodas GIRAM com a velocidade (o giro das rodas da física);
+//   - rodas de apoio acompanham a ALTURA das rodas da física (suspensão), até "curso" metros;
+//     polia, roda dentada e roletes ficam presos no casco;
+//   - ESTEIRA: a textura dos elos CORRE ao longo do caminho em volta das rodas. A parte de cima
+//     (polia, roletes, roda dentada) é pré-desenhada UMA vez em "fases" deslocamentos por elo (o
+//     quadro só escolhe a fase); a parte de baixo, que segue as rodas de apoio, são poucos trechos
+//     retos copiados do mesmo trecho de elos;
+//   - cano gira com a mira no pivô do mantelete (recua no tiro); tiro e clarão saem da boca;
+//   - piloto se abaixa ao levar dano e pisca (pálpebra por código); antena balança.
+// A física, a caixa de colisão e os números do tanque não mudam. O desenho por código fica de
+// reserva (src/engine/arte-veiculo.js: chave "Tanques por código" ou visual.modo 'codigo').
+// ============================================================================
+import { ArteVeiculo, guardarPecas, peca, desenharPeca, registrarTanquePintado, resolucao, soltaDe, configVisual } from './arte-veiculo.js';
+import { imagem } from './imagens.js';
+import { figuraDaPeca, quebrar, REDONDO, ROBO } from './destrocos.js';
+
+const DOIS_PI = Math.PI * 2;
+
+// Tangente de fora entre dois círculos (esteira por fora, sentido horário com y para cima).
+// Escreve os pontos em c1 e c2 em "o" = [x1, y1, x2, y2]. Raio 0 = ponto.
+function tangente(x1, y1, r1, x2, y2, r2, o) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1e-6, ux = dx / L, uy = dy / L;
+  const s = Math.max(-1, Math.min(1, (r2 - r1) / L)), c = Math.sqrt(1 - s * s);
+  const nx = s * ux + c * uy, ny = s * uy - c * ux;     // normal da esteira para o centro (à direita)
+  o[0] = x1 - r1 * nx; o[1] = y1 - r1 * ny; o[2] = x2 - r2 * nx; o[3] = y2 - r2 * ny;
+  return o;
+}
+
+export class ArteTanquePintado extends ArteVeiculo {
+  constructor(ficha, estilo) {
+    super(ficha, estilo);
+    const P = this.P = this.vis.pintado;
+    this.design = 'pintado';
+    this.chave = 'tp|' + this.id + '|';
+    this.img = imagem(P.arquivo);
+    this.k = P.escala;
+    const R = P.rodas, rodas = Object.keys(R).map((n) => ({ nome: n, ...R[n] }));
+    this.guia = rodas.find((r) => r.tipo === 'guia');
+    this.motriz = rodas.find((r) => r.tipo === 'motriz');
+    this.roletes = rodas.filter((r) => r.tipo === 'rolete').sort((a, b) => a.centro[0] - b.centro[0]);
+    this.apoio = rodas.filter((r) => r.tipo === 'apoio').sort((a, b) => a.centro[0] - b.centro[0]);
+    this.yApoio = new Float32Array(this.apoio.length);
+    this.restY = ficha.rodas.alturaY;          // altura das rodas da física sem carga (m do casco)
+    this.rFis = ficha.rodas.raio;
+    const E = P.esteira;
+    this.fases = E.fases;
+    this.hElos = E.atlas[3];
+    this.wElos = E.atlas[2];
+    this.t0 = [0, 0, 0, 0];
+    this.tb = { x: 0, y: 0 };
+    this.montarEsteira();
+  }
+  outra() { return null; }
+  pronta() { return this.img.pronta; }
+
+  // ---------------------------------------------------------- esteira (geometria, em metros)
+  // Caminho de cima, fixo no casco: da polia (atrás) pelos roletes até a roda dentada (frente),
+  // começando onde a esteira chega da roda de apoio de trás e terminando onde sai para a da frente.
+  montarEsteira() {
+    const g = this.guia, m = this.motriz, a0 = this.apoio[0], aN = this.apoio[this.apoio.length - 1];
+    const cir = [[a0.centro[0], a0.centro[1], a0.esteira], [g.centro[0], g.centro[1], g.esteira],
+      ...this.roletes.map((r) => [r.centro[0], r.centro[1], r.esteira]), [m.centro[0], m.centro[1], m.esteira],
+      [aN.centro[0], aN.centro[1], aN.esteira]];
+    const t = [];
+    for (let i = 0; i + 1 < cir.length; i++) t.push(tangente(...cir[i], ...cir[i + 1], [0, 0, 0, 0]));
+    const pts = [];
+    // arcos nos círculos do meio (polia, roletes, roda dentada) e as retas entre eles
+    for (let i = 1; i + 1 < cir.length; i++) {
+      const [cx, cy, r] = cir[i];
+      let a0 = Math.atan2(t[i - 1][3] - cy, t[i - 1][2] - cx), a1 = Math.atan2(t[i][1] - cy, t[i][0] - cx);
+      while (a1 > a0) a1 -= DOIS_PI;                        // horário (y para cima)
+      const n = Math.max(1, Math.ceil((a0 - a1) * r / (this.k * 4)));   // ~4 px da arte por pedaço
+      for (let j = 0; j <= n; j++) { const a = a0 + (a1 - a0) * j / n; pts.push(cx + r * Math.cos(a), cy + r * Math.sin(a)); }
+    }
+    this.cima = pts;                                        // x, y, x, y...
+    this.pIni = [pts[0], pts[1]];                           // chega da roda de apoio de trás
+    this.pFim = [pts[pts.length - 2], pts[pts.length - 1]]; // sai para a roda de apoio da frente
+    let L = 0;
+    for (let i = 2; i < pts.length; i += 2) L += Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]);
+    this.lCima = L;
+    // comprimento total parado: o passo dos elos é ajustado para fechar um número inteiro de elos
+    for (let j = 0; j < this.apoio.length; j++) this.yApoio[j] = this.apoio[j].centro[1];
+    const total = L + this.baixo(null, 0);
+    const passo = this.P.esteira.passo * this.k, n = Math.max(1, Math.round(total / passo));
+    this.passo = total / n;                                 // m por elo
+    this.su = this.passo / passo;                           // estica a textura (quase 1)
+  }
+
+  // Parte de baixo: da roda dentada pelas rodas de apoio (alturas em this.yApoio) até a polia.
+  // Com ctx, desenha os trechos de elos começando na posição u (m) da textura; devolve o comprimento.
+  baixo(ctx, u) {
+    const ap = this.apoio, t = this.t0, pts = this.pb || (this.pb = []);
+    pts.length = 0;
+    pts.push(this.pFim[0], this.pFim[1]);
+    let px = this.pFim[0], py = this.pFim[1], pr = 0;
+    for (let j = ap.length - 1; j >= -1; j--) {
+      const fim = j < 0;
+      const cx = fim ? this.pIni[0] : ap[j].centro[0], cy = fim ? this.pIni[1] : this.yApoio[j], r = fim ? 0 : ap[j].esteira;
+      tangente(px, py, pr, cx, cy, r, t);
+      if (pr > 0) {   // arco curto embaixo da roda anterior
+        const a0 = Math.atan2(pts[pts.length - 1] - py, pts[pts.length - 2] - px);
+        let a1 = Math.atan2(t[1] - py, t[0] - px);
+        while (a1 > a0) a1 -= DOIS_PI;
+        if (a0 - a1 > 0.05 && a0 - a1 < Math.PI) { const am = (a0 + a1) / 2; pts.push(px + pr * Math.cos(am), py + pr * Math.sin(am)); }
+        pts.push(t[0], t[1]);
+      }
+      pts.push(t[2], t[3]);
+      px = cx; py = cy; pr = r;
+    }
+    let L = 0;
+    for (let i = 2; i < pts.length; i += 2) {
+      const l = Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]);
+      if (ctx && l > 0.005) this.trecho(ctx, pts[i - 2], pts[i - 1], pts[i], pts[i + 1], l, u + this.lCima + L);
+      L += l;
+    }
+    return L;
+  }
+
+  // Um trecho reto de elos de (x0, y0) a (x1, y1), comprimento l (m), textura a partir de u (m).
+  trecho(g, x0, y0, x1, y1, l, u) {
+    const E = this.P.esteira.atlas, kx = this.k * this.su, w = this.wElos;
+    let ux = ((u / kx) % w + w) % w;                       // px dentro do trecho de elos
+    let falta = l / kx + 3, x = -1.5;                       // 1,5 px a mais de cada lado: sem frestas nas dobras
+    ux = ((ux - 1.5) % w + w) % w;
+    g.save();
+    g.translate(x0, y0);
+    g.rotate(Math.atan2(y1 - y0, x1 - x0));
+    g.scale(kx, -this.k);
+    while (falta > 0.01) {
+      const n = Math.min(falta, w - ux);
+      g.drawImage(this.img.img, E[0] + ux, E[1], n, this.hElos, x, -this.P.esteira.linha, n, this.hElos);
+      x += n; falta -= n; ux = 0;
+    }
+    g.restore();
+  }
+
+  // Parte de cima da esteira na fase f (0..fases-1): peça pré-desenhada (atlas do jogo).
+  pecaCima(f) {
+    const p = this.cima, m = this.hElos * this.k;
+    const cx = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+    for (let i = 0; i < p.length; i += 2) {
+      cx.x0 = Math.min(cx.x0, p[i] - m); cx.x1 = Math.max(cx.x1, p[i] + m);
+      cx.y0 = Math.min(cx.y0, p[i + 1] - m); cx.y1 = Math.max(cx.y1, p[i + 1] + m);
+    }
+    return peca(this.chave + 'cima' + f, cx, (g) => {
+      let s = -f / this.fases * this.passo;
+      for (let i = 2; i < p.length; i += 2) {
+        const l = Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]);
+        this.trecho(g, p[i - 2], p[i - 1], p[i], p[i + 1], l, s);
+        s += l;
+      }
+    });
+  }
+
+  // ---------------------------------------------------------- peças da arte
+  // Peça do atlas com a âncora no pixel (ax, ay) da imagem.
+  pa(nome, r, ax, ay) {
+    const k = this.k, [x, y, w, h] = r.atlas, [ox, oy] = r.origem;
+    const cx = { x0: (ox - ax) * k, x1: (ox + w - ax) * k, y0: -(oy + h - ay) * k, y1: -(oy - ay) * k };
+    return peca(this.chave + nome, cx, (g) => {
+      g.save(); g.scale(k, -k); g.translate(-ax, -ay);
+      g.drawImage(this.img.img, x, y, w, h, ox, oy, w, h);
+      g.restore();
+    });
+  }
+  fixa(nome) { const o = this.P.origem; return this.pa(nome, this.P.pecas[nome], o[0], o[1]); }
+  get pecaCascoP() { return this.fixa('casco'); }
+  get pecaTorreP() { return this.fixa('torre'); }
+  get pecaPilotoP() { return this.fixa('piloto'); }
+  get pecaAntenaP() { const j = this.P.juntas.px.antena; return this.pa('antena', this.P.pecas.antena, j[0], j[1]); }
+  get pecaCanoP() { const j = this.P.juntas.px.cano; return this.pa('cano', this.P.pecas.cano, j[0], j[1]); }
+  pecaRodaP(nome) { const r = this.P.rodas[nome]; return this.pa(nome, r, r.px[0], r.px[1]); }
+
+  // ---------------------------------------------------------- desenho
+  desenhar(ctx, v, tempo, corDano) {
+    const s = v.anim, dir = v.direcao, ang = v.angulo, x = v.x, y = v.y;
+    const pd = v.ficha.piscarDano;
+    const flash = v.piscar > 0 ? (pd ? { cor: corDano, alfa: pd.intensidade } : corDano) : null;
+    const ca = Math.cos(ang), sa = Math.sin(ang), J = this.P.juntas;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(ang);
+    ctx.scale(dir, 1);
+    // rodas da física no sistema do casco -> altura de cada roda de apoio pintada
+    const n = v.rodas.length, rl = s.rodasLocais;
+    for (let i = 0; i < n; i++) {
+      const p = v.rodas[i].getPosition(), dx = p.x - x, dy = p.y - y;
+      rl[i * 2] = (dx * ca + dy * sa) * dir;
+      rl[i * 2 + 1] = -dx * sa + dy * ca;
+    }
+    const curso = this.P.curso;
+    for (let j = 0; j < this.apoio.length; j++) {
+      const ax = this.apoio[j].centro[0];
+      let k = 0;
+      while (k < n - 2 && ax > rl[(k + 1) * 2]) k++;
+      const x0 = rl[k * 2], x1 = n > 1 ? rl[(k + 1) * 2] : x0, y0 = rl[k * 2 + 1], y1 = n > 1 ? rl[(k + 1) * 2 + 1] : y0;
+      const t = x1 === x0 ? 0 : Math.max(-0.5, Math.min(1.5, (ax - x0) / (x1 - x0)));
+      const d = Math.max(-curso, Math.min(curso, y0 + (y1 - y0) * t - this.restY));
+      this.yApoio[j] = this.apoio[j].centro[1] + d;
+    }
+    const giro = (v.rodas.length ? v.rodas[0].getAngle() - ang : v.giro || 0) * dir;
+    const anda = -giro * this.rFis;                         // m que a esteira andou (por cima, para a frente)
+
+    // casco (balança de leve na suspensão quando anda)
+    const am = this.vis.animacao || this.anim0();
+    const bal = am.balancoSuspensao * Math.min(1, Math.abs(v.vx) / 3) * Math.sin(tempo * 17 + this.hw);
+    desenharPeca(ctx, this.pecaCascoP, 0, bal, 0, flash);
+
+    // roletes, polia e roda dentada (presos no casco), esteira, rodas de apoio
+    const roda = (r, cy) => desenharPeca(ctx, this.pecaRodaP(r.nome), r.centro[0], cy, -anda / r.esteira, null);
+    for (const r of this.roletes) roda(r, r.centro[1]);
+    roda(this.guia, this.guia.centro[1]);
+    roda(this.motriz, this.motriz.centro[1]);
+    const fase = Math.floor(((anda / this.passo) % 1 + 1) % 1 * this.fases) % this.fases;
+    desenharPeca(ctx, this.pecaCima(fase), 0, 0, 0, null);
+    this.baixo(ctx, -fase / this.fases * this.passo);
+    for (let j = 0; j < this.apoio.length; j++) roda(this.apoio[j], this.yApoio[j]);
+
+    // torre: antena, piloto (abaixa no dano, pisca), cano (mira e recuo), torre, clarão
+    ctx.translate(0, bal);
+    desenharPeca(ctx, this.pecaAntenaP, J.antena[0], J.antena[1], s.antA * 0.5, null);
+    const abaixa = s.abaixar > 0 ? Math.min(1, s.abaixar / 0.15) : 0, dyP = -abaixa * 0.3;
+    desenharPeca(ctx, this.pecaPilotoP, 0, dyP, 0, null);
+    if (s.piscar < 0) this.palpebra(ctx, dyP);
+    const anim = this.vis.animacao || this.anim0();
+    const recuo = s.recuo * anim.recuo * Math.min(1, this.cL / 3);
+    const ac = v.anguloCano, cc = Math.cos(ac), sc = Math.sin(ac);
+    const turbo = v.visualAtivo('brilho');
+    if (turbo) {
+      const L = Math.hypot(J.boca[0] - J.cano[0], J.boca[1] - J.cano[1]);
+      ctx.save(); ctx.translate(J.cano[0], J.cano[1]); ctx.rotate(ac);
+      ctx.globalAlpha = 0.45 + 0.25 * Math.sin(tempo * 20); ctx.fillStyle = turbo.cor;
+      ctx.fillRect(0, -this.cE * 1.6, L + 0.2, this.cE * 3.2);
+      ctx.restore();
+    }
+    desenharPeca(ctx, this.pecaCanoP, J.cano[0] - cc * recuo, J.cano[1] - sc * recuo, ac, flash);
+    desenharPeca(ctx, this.pecaTorreP, 0, 0, 0, flash);
+    if (s.clarao > 0) {
+      const b = this.bocaLocal(ac, this.tb), k = s.clarao / this.anim0().tempoClarao;
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.rotate(ac);
+      ctx.scale(0.6 + 0.6 * k, 0.6 + 0.6 * k);
+      ctx.globalAlpha = Math.min(1, k * 1.6);
+      desenharPeca(ctx, this.pecaClarao, 0, 0, 0, null);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  anim0() { return configVisual().animacao; }
+
+  // Pálpebra por cima do olho pintado (o piloto pisca).
+  palpebra(ctx, dy) {
+    const [x, y, rx, ry] = this.P.juntas.olho;
+    ctx.fillStyle = '#2a3238';
+    ctx.beginPath(); ctx.ellipse(x, y + dy, rx * 1.25, ry * 1.1, 0, 0, DOIS_PI); ctx.fill();
+    ctx.fillStyle = this.vis.cores.olhos || '#3ff0ff';
+    ctx.fillRect(x - rx * 0.9, y + dy - ry * 0.12, rx * 1.8, ry * 0.24);
+  }
+
+  // Boca do cano (centro) no sistema do casco, com a mira ac.
+  bocaLocal(ac, o) {
+    const J = this.P.juntas, dx = J.boca[0] - J.cano[0], dy = J.boca[1] - J.cano[1], c = Math.cos(ac), s = Math.sin(ac);
+    o.x = J.cano[0] + dx * c - dy * s; o.y = J.cano[1] + dx * s + dy * c;
+    return o;
+  }
+  bocaArte(v, saida) { return this.pontoNoMundo(v, this.bocaLocal(v.anguloCano, this.tb), saida); }
+
+  // Caixa do desenho (bolha do Escudo, barra de vida): casco, rodagem, torre e piloto, sem o cano.
+  caixa() {
+    if (this.cx) return this.cx;
+    const P = this.P, k = this.k, [ox, oy] = P.origem;
+    const c = { x0: Infinity, y0: this.ficha.rodas.alturaY - this.ficha.rodas.raio, x1: -Infinity, y1: -Infinity };
+    const por = (r) => {
+      const [, , w, h] = r.atlas, [px, py] = r.origem;
+      c.x0 = Math.min(c.x0, (px - ox) * k); c.x1 = Math.max(c.x1, (px + w - ox) * k);
+      c.y1 = Math.max(c.y1, -(py - oy) * k);
+    };
+    for (const n in P.pecas) if (n !== 'cano') por(P.pecas[n]);
+    for (const n in P.rodas) por(P.rodas[n]);
+    return (this.cx = c);
+  }
+
+  preaquecer() {
+    const l = [this.pecaClarao, this.pecaTorreP, this.pecaCanoP, this.pecaPilotoP];
+    for (let f = 0; f < this.fases; f++) l.push(this.pecaCima(f));
+    return l;
+  }
+
+  // DESTRUIÇÃO: casco em pedaços, torre, cano, algumas rodas, antena e o piloto pulando fora.
+  pecasDoVeiculo(v, cfg) {
+    const l = [], a = v.angulo, d = v.direcao, RES = resolucao(), J = this.P.juntas;
+    const por = (nome, p, px, py, ang, modo) => {
+      const base = this.pontoNoMundo(v, { x: px, y: py }, { x: 0, y: 0 });
+      soltaDe(l, nome, p && figuraDaPeca(p, RES), base.x, base.y, ang, d, modo);
+    };
+    const o = this.pontoNoMundo(v, { x: 0, y: 0 }, { x: 0, y: 0 });
+    for (const f of quebrar(figuraDaPeca(this.pecaCascoP, RES), cfg.pedacos[0], cfg.pedacos[1], RES, 5)) soltaDe(l, 'casco', f, o.x, o.y, a, d);
+    por('torre', this.pecaTorreP, 0, 0, a);
+    por('cano', this.pecaCanoP, J.cano[0], J.cano[1], a + d * v.anguloCano);
+    por('antena', this.pecaAntenaP, J.antena[0], J.antena[1], a);
+    const n = Math.min(cfg.rodas, this.apoio.length);
+    for (let i = 0; i < n; i++) {
+      const r = this.apoio[Math.round(i * (this.apoio.length - 1) / Math.max(1, n - 1))];
+      por('roda', this.pecaRodaP(r.nome), r.centro[0], r.centro[1], a, REDONDO);
+    }
+    if (cfg.piloto) por('piloto', this.pecaPilotoP, 0, 0, a, ROBO);
+    return l;
+  }
+}
+guardarPecas(ArteTanquePintado);
+
+registrarTanquePintado((ficha, estilo) => new ArteTanquePintado(ficha, estilo));

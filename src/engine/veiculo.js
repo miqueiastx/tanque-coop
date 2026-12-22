@@ -172,6 +172,7 @@ export class Veiculo {
   pontaCano(saida) {
     const ar = this.arte;   // v0.15.1: o Titã pintado tem a boca do lançador da arte
     if (ar.bocaLancador && ar.bocaLancador(this, saida)) return saida;
+    if (ar.bocaArte && ar.bocaArte(this, saida)) return saida;   // v0.16.0: tanque pintado (boca da arte)
     const t = this.ficha.torre;
     const a = this.angulo, ca = Math.cos(a), sa = Math.sin(a);
     const lx = t.x * this.direcao, ly = t.y;
@@ -368,8 +369,11 @@ export class Veiculo {
   // Caixa do desenho em coordenadas do casco (x para a frente): a arte diz (caixa()); sem
   // isso, a caixa física (casco, rodas, torre). Calculada uma vez.
   caixaDesenho() {
-    if (this._caixa) return this._caixa;
-    let c = this.arte.caixa ? this.arte.caixa() : null;
+    // v0.16.0: refeita quando o desenho em uso muda (pintado x código, chave do laboratório)
+    const ar = this.arte, o = ar.outra ? ar.outra() : null;
+    if (this._caixa && this._caixaDe === o) return this._caixa;
+    this._caixaDe = o;
+    let c = ar.caixa ? ar.caixa() : null;
     if (!c) {
       const f = this.ficha, r = f.rodas, t = f.torre;
       c = { x0: -this.hw, x1: this.hw, y0: r ? Math.min(-this.hh, r.alturaY - r.raio) : -this.hh, y1: t ? Math.max(this.hh, t.y + t.raio) : this.hh };
