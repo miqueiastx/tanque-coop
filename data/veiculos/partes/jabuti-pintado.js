@@ -19,8 +19,9 @@ export default {
   vista: [395, 200, 1000, 600],   // só a vista do meio da folha de giro
   limiar: 40,
 
-  // A saia (402 a 917 px) ocupa a largura do casco físico do Jabuti (3,9 m).
-  escala: 0.00757,
+  // v0.16.3: ORDEM DE TAMANHO (imagens/LEIAME.md). O Jabuti é o PESADO: claramente maior que o Tatu.
+  // Casco pintado ~4,6 m (a caixa física continua 3,9 m: a arte passa ~0,35 m de cada lado).
+  escala: 0.0092,
   origemX: 659.5,         // meio da saia
   sola: 591,              // y da sola da esteira (pixel)
   chao: -1.12,            // rodas.alturaY - rodas.raio do Jabuti

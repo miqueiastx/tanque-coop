@@ -24,8 +24,9 @@ export default {
   vista: [400, 130, 1000, 620],
   limiar: 40,             // diferença de cor que separa uma imagem da outra
 
-  // Escala: metros do jogo por pixel. A arte ocupa a caixa física do Tatu (3,4 m de casco).
-  escala: 0.0077,
+  // Escala: metros do jogo por pixel. v0.16.3: ORDEM DE TAMANHO Tatu < Lebre < Jabuti < Titã (ver
+  // imagens/LEIAME.md). O Tatu, tanque inicial, é o menor: casco pintado ~3,3 m (caixa física 3,4 m).
+  escala: 0.0072,
   origemX: 663,           // x do centro do casco (pixel)
   sola: 606,              // y da sola da esteira (pixel)
   chao: -1.02,            // onde a sola fica, em m abaixo do centro do casco (= rodas.alturaY - rodas.raio)
