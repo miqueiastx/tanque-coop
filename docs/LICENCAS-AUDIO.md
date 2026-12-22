@@ -42,7 +42,7 @@ Fonte: Kenney (kenney.nl) · Licença: CC0 1.0 (domínio público)
 | `impactGlass_light_002.ogg` | kenney_impact-sounds | 2026-12-22 | diamante#3 |
 | `impactGlass_medium_002.ogg` | kenney_impact-sounds | 2026-12-22 | estilhaco#5 |
 | `impactMetal_heavy_000.ogg` | kenney_impact-sounds | 2026-12-22 | explosao_jogador#4, impacto_tanque#1 |
-| `impactMetal_heavy_001.ogg` | kenney_impact-sounds | 2026-12-22 | explosao_inimigo#1 |
+| `impactMetal_heavy_001.ogg` | kenney_impact-sounds | 2026-12-22 | explosao_inimigo#1, passos_tita#6 |
 | `impactMetal_heavy_002.ogg` | kenney_impact-sounds | 2026-12-22 | investida_impacto#2 |
 | `impactMetal_heavy_003.ogg` | kenney_impact-sounds | 2026-12-22 | explosao_inimigo#4, impacto_tanque#2 |
 | `impactMetal_light_000.ogg` | kenney_impact-sounds | 2026-12-22 | tiro_jato#2 |
@@ -52,7 +52,7 @@ Fonte: Kenney (kenney.nl) · Licença: CC0 1.0 (domínio público)
 | `impactPlank_medium_000.ogg` | kenney_impact-sounds | 2026-12-22 | quebra_madeira#1 |
 | `impactPlate_heavy_000.ogg` | kenney_impact-sounds | 2026-12-22 | impacto_tanque#3 |
 | `impactPlate_heavy_001.ogg` | kenney_impact-sounds | 2026-12-22 | explosao_inimigo#3 |
-| `impactPlate_heavy_002.ogg` | kenney_impact-sounds | 2026-12-22 | investida_impacto#1 |
+| `impactPlate_heavy_002.ogg` | kenney_impact-sounds | 2026-12-22 | investida_impacto#1, passos_tita#8 |
 | `impactPlate_heavy_004.ogg` | kenney_impact-sounds | 2026-12-22 | soco_impacto#4 |
 | `impactPlate_light_000.ogg` | kenney_impact-sounds | 2026-12-22 | desvirar#4 |
 | `impactPlate_medium_002.ogg` | kenney_impact-sounds | 2026-12-22 | mina_soltar#4 |
@@ -167,7 +167,7 @@ Fonte: Kenney (kenney.nl) · Licença: CC0 1.0 (domínio público)
 | `switch6.ogg` | kenney_ui-audio | 2026-12-22 | entrou_lobby#3 |
 | `switch7.ogg` | kenney_ui-audio | 2026-12-22 | sair_lobby#4 |
 
-## Sonniss.com — GDC 2026 Game Audio Bundle — 108 arquivos
+## Sonniss.com — GDC 2026 Game Audio Bundle — 145 arquivos
 
 Fonte: Sonniss.com — GDC 2026 Game Audio Bundle · Licença: Sonniss GDC Game Audio Bundle — royalty-free
 
@@ -211,14 +211,51 @@ Fonte: Sonniss.com — GDC 2026 Game Audio Bundle · Licença: Sonniss GDC Game 
 | `ice, surface cracking, fissure, fast, hard-003.wav` | Alexander Kopeikin - 100 kHz Designed Ice | 2026-12-22 | estilhaco#2 |
 | `magic, action gesture, evil presence, onslaught-004.wav` | Alexander Kopeikin - Emotion and Magic | 2026-12-22 | olhar_disparo#4 |
 | `magic, energy flow, astonishment-001.wav` | Alexander Kopeikin - Emotion and Magic | 2026-12-22 | olhar_carregar#3, especial_pronto#6 |
+| `UIMisc_Kalimba 3 Up_CB Sounddesign_APPlicable Sounds.wav` | CB_Sounddesign - Applicable Sounds - Organic UI and Building Games SFX | 2026-12-22 | fase_liberada#6 |
+| `UIMisc_Xylophone Ringtone 2_CB Sounddesign_APPlicable Sounds.wav` | CB_Sounddesign - Applicable Sounds - Organic UI and Building Games SFX | 2026-12-22 | fase_bonus#6 |
+| `Cartoon Bubbles Short.wav` | Cinematic Sound Design - Cartoon & Animation Vol 2 | 2026-12-22 | chiclete_lancar#7, chiclete_ploft#6 |
+| `Cartoon Pull Swoosh Readout.wav` | Cinematic Sound Design - Cartoon & Animation Vol 2 | 2026-12-22 | bexiga_jogar#6 |
+| `Cartoon Transition Bass Down.wav` | Cinematic Sound Design - Cartoon & Animation Vol 2 | 2026-12-22 | bomba_aviao#5, assobio_bomba#6, fim_de_jogo#6 |
+| `Cartoon Confused Dizzy.wav` | Cinematic Sound Design - Cartoon Bloopers | 2026-12-22 | fim_de_jogo#5 |
+| `Vibrato Impact Snap Spin Transition.wav` | Cinematic Sound Design - Cartoon Impacts | 2026-12-22 | mola_boing#6 |
+| `Impact Cut Sweep.wav` | Cinematic Sound Design - Colossal Impacts | 2026-12-22 | explosao#8 |
+| `Transition Frantic Shaker Snap.wav` | Cinematic Sound Design - Colossal Impacts | 2026-12-22 | estalinhos_jogar#6 |
+| `Woosh Debris.wav` | Cinematic Sound Design - Colossal Impacts | 2026-12-22 | desmorona#5 |
+| `Game Entry Happy Short.wav` | Cinematic Sound Design - Hybrid Game & UI Elements | 2026-12-22 | comecar#5, fase_bonus#5 |
+| `Interface Accept Glassy Snap.wav` | Cinematic Sound Design - Interface & Infographics | 2026-12-22 | diamante#8 |
+| `Interface Percussion Snap.wav` | Cinematic Sound Design - Interface & Infographics | 2026-12-22 | estalinho#5 |
+| `Interface Pop High Short.wav` | Cinematic Sound Design - Interface & Infographics | 2026-12-22 | chiclete_lancar#6 |
+| `Dark Industrial Ambience.wav` | Cinematic Sound Design - Sci-Fi Drones | 2026-12-22 | motor_tanque#6 |
+| `Interface Arp Reveal Down Long.wav` | Cinematic Sound Design - System & UI Feedback Elements | 2026-12-22 | especial_pronto#7 |
+| `Interface Deny Low Fat Dark.wav` | Cinematic Sound Design - System & UI Feedback Elements | 2026-12-22 | fim_de_jogo#7 |
+| `Interface Sci-Fi Ping Down.wav` | Cinematic Sound Design - System & UI Feedback Elements | 2026-12-22 | bomba_aviao#6 |
+| `Accept Boing Crunch.wav` | Cinematic Sound Design - UI Interaction Elements | 2026-12-22 | mola_boing#5 |
+| `Ting Coins.wav` | Cinematic Sound Design - UI Interaction Elements | 2026-12-22 | diamante#6 |
+| `Impact Hit Rapid Chord Reverb.wav` | Cinematic Sound Design - Ultra Transitions & Impacts | 2026-12-22 | chefe_estagio#6 |
+| `Transition Braam Slow Dark Creepy.wav` | Cinematic Sound Design - Ultra Transitions & Impacts | 2026-12-22 | chefe_entrada#6 |
+| `Woosh Sweep Slide Infographics Basic.wav` | Cinematic Sound Design - Ultra Transitions & Impacts | 2026-12-22 | bexiga_jogar#5 |
+| `Button Arp Twinkle.wav` | Cinematic Sound Design - User Interface | 2026-12-22 | estrela_1#5, estrela_2#5, estrela_3#5, onda_completa#6 |
+| `Interface Plucks Happy.wav` | Cinematic Sound Design - User Interface | 2026-12-22 | comecar#6 |
+| `METLImpt_METAL SWING HIT Weapon Swing To Metallic Body Impact And Resonant Tail 01_DDUMAIS_MWP2.wav` | David Dumais Audio - Melee Weapons Sound Effects Pack 2 | 2026-12-22 | investida_impacto#5 |
+| `SWSH_SWING IMPACTS Quick Heavy Weapon Swing To Thud Impact Var 01_DDUMAIS_MWP2.wav` | David Dumais Audio - Melee Weapons Sound Effects Pack 2 | 2026-12-22 | passos_tita#7 |
+| `WEAPWhip_WHIP Snap Crack 05_DDUMAIS_MWP2.wav` | David Dumais Audio - Melee Weapons Sound Effects Pack 2 | 2026-12-22 | estalinho#6 |
+| `DSGNStngr_Power Up Bright Positive Successful Light Saturation Crash Shimmer 05_ESM_AG.wav` | Epic Stock Media - Anime Game | 2026-12-22 | estrela_1#6, estrela_2#6, estrela_3#6, onda_completa#5, fase_liberada#5 |
+| `EXPLDsgn_Explosion Small Blast Enemy Death Crunchy Boom Cartoon Noisy Crash Impact Delay 03_ESM_AG.wav` | Epic Stock Media - Anime Game | 2026-12-22 | explosao#6 |
+| `FGHTImpt_Combat Punch Impact Light Hit Delay Crunchy Vintage Quick Smack 05_ESM_AG.wav` | Epic Stock Media - Anime Game | 2026-12-22 | impacto_tanque#6, soco_impacto#6 |
+| `GAMEBoard_Game Play Piece Action Organic Connect Dots Fall Bounce 04_ESM_BG.wav` | Epic Stock Media - Board Game - Sound Set Kit for Tabletop and Digital Games | 2026-12-22 | contar#6 |
+| `GLASMvmt_Whoosh Glass Crystal Fragments Sharp Shards Dry 05_ESM_EMWI.wav` | Epic Stock Media - Elemental Mutation Whooshes and Impacts | 2026-12-22 | estilhaco#6 |
+| `WATRImpt_Impact Water Deep Submerge Bubble Drown Ship Hit 05_ESM_EMWI.wav` | Epic Stock Media - Elemental Mutation Whooshes and Impacts | 2026-12-22 | bexiga_splash#5 |
+| `UIAlert_Collect Scifi Futuristic Electronic Bass Burst Sweep Heavy 04_ESM_FG2.wav` | Epic Stock Media - Fantasy Game 2 - Sound Kit for Enchanted Realms | 2026-12-22 | diamante#7 |
+| `METLImpt_Metal Old File Impact Tap Against Tire Iron Metallic Hit 01_ESM_HDGM.wav` | Epic Stock Media - HD Game Materials | 2026-12-22 | conserto#5 |
+| `WOODFric_Wood Shaker Microphone Head Roll Table Alternate Grainy 05_ESM_HDGM.wav` | Epic Stock Media - HD Game Materials | 2026-12-22 | estalinhos_jogar#7, esteira#5 |
 | `MACHMech_Mechanism Counting Machine Interact Loose Container Short 01_ESM_HDLM.wav` | Epic Stock Media - HD Lock And Mechanism Sound Design Kit | 2026-12-22 | mina_soltar#5 |
 | `MECHLtch_Click Deep Mechanism Latch Button Nearfield Thunk 02_ESM_HDLM.wav` | Epic Stock Media - HD Lock And Mechanism Sound Design Kit | 2026-12-22 | mina_soltar#1, soco_foguete#1, turbo_misseis#1, chefe_invocar#1 |
 | `MECHMisc_Tool Tape Measure Pull Retract Spring Slide Spin Long 07_ESM_HDLM.wav` | Epic Stock Media - HD Lock And Mechanism Sound Design Kit | 2026-12-22 | mola_boing#3, garagem_compra#3, garagem_melhoria#4 |
 | `METLTonl_Item Spring Wire Impact Flick Top Clatter Light Tap Roll Handling Short 01_ESM_HDLM.wav` | Epic Stock Media - HD Lock And Mechanism Sound Design Kit | 2026-12-22 | mola_boing#1, mola_boing#2, desvirar#1 |
 | `AEROInt_Airplane Interior Small Plane Cruise Altitude Calm Flight 01_ESM_CPS.wav` | Epic Stock Media - Public Spaces - Basic Transportation Sounds | 2026-12-22 | helicoptero_rotor_continuo#2, bombardeiro_chegada#1 |
-| `BOATMotr_Diesel Engine Boat Idle Steady Rpm Hum Motor Mic One 01_ESM_CPS.wav` | Epic Stock Media - Public Spaces - Basic Transportation Sounds | 2026-12-22 | motor_tanque#1 |
+| `BOATMotr_Diesel Engine Boat Idle Steady Rpm Hum Motor Mic One 01_ESM_CPS.wav` | Epic Stock Media - Public Spaces - Basic Transportation Sounds | 2026-12-22 | motor_tanque#1, motor_tanque#7 |
 | `TRNElec_Electric Train Passby 02 Long Subway Slow_ESM_CPS.wav` | Epic Stock Media - Public Spaces - Basic Transportation Sounds | 2026-12-22 | helicoptero_saida#4 |
-| `STORM_Texas Rain Thunder Initial Crash Boom Storm 01 Clap Lightning_ESM_CPS.wav` | Epic Stock Media - Public Spaces - Storms Lakes Parks and Rural Nature Exteriors | 2026-12-22 | explosao_gigante#4 |
+| `STORM_Texas Rain Thunder Initial Crash Boom Storm 01 Clap Lightning_ESM_CPS.wav` | Epic Stock Media - Public Spaces - Storms Lakes Parks and Rural Nature Exteriors | 2026-12-22 | explosao#7, explosao_gigante#4 |
 | `AMBRoom_Factory Loop Heavy Machinery Tonal Roomtone Dark Wind Vent_ESM_SGA3.wav` | Epic Stock Media - Strange Game Ambient Loops 3 | 2026-12-22 | bombardeiro_chegada#4 |
 | `MAGShim_Shimmer Loop Small Bell Metal Taps_ESM_SGA3.wav` | Epic Stock Media - Strange Game Ambient Loops 3 | 2026-12-22 | especial_pronto#2, comecar#4, fase_bonus#1 |
 | `AMBTrop_Loop Ambience Jungle Night Humid Birds Bug Chirps 01_ESM_SNLS.wav` | Epic Stock Media - Synthesized Nature Loops and Sounds | 2026-12-22 | enxame#4 |
@@ -226,7 +263,7 @@ Fonte: Sonniss.com — GDC 2026 Game Audio Bundle · Licença: Sonniss GDC Game 
 | `WINDInt_Loop Weather Wind Whipping Constricted Flow Turbulent 01_ESM_SNLS.wav` | Epic Stock Media - Synthesized Nature Loops and Sounds | 2026-12-22 | missil_voo#3 |
 | `DSGNStngr_Action Deploy Units Sword Slice Special Move Layered Swish 04_ESM_TDG.wav` | Epic Stock Media - Tower Defense Game | 2026-12-22 | missil_lancamento#5, foguetes_leque#3, soco_foguete#2, olhar_disparo#5 |
 | `ICEBrk_Skill Freeze Whoosh Break Impact Layered Movement Shatter 03_ESM_TDG.wav` | Epic Stock Media - Tower Defense Game | 2026-12-22 | estilhaco#3 |
-| `ROBTMvmt_Tower Deploy Hitech Robot Motor Dark Thump Servo Whine 04_ESM_TDG.wav` | Epic Stock Media - Tower Defense Game | 2026-12-22 | passos_tita#3, soco_foguete#3, chefe_invocar#5 |
+| `ROBTMvmt_Tower Deploy Hitech Robot Motor Dark Thump Servo Whine 04_ESM_TDG.wav` | Epic Stock Media - Tower Defense Game | 2026-12-22 | passos_tita#3, passos_tita#8, soco_foguete#3, chefe_invocar#5 |
 | `WOODImpt_Hit Blood Spill Splat Wood Impact Light Hit Squelch Small Thump 03_ESM_TDG.wav` | Epic Stock Media - Tower Defense Game | 2026-12-22 | impacto_bala#4, chiclete_ploft#3, bexiga_splash#2 |
 | `EffectiveTrailer_Alarms_Vol2_HalfNotes_003.wav` | Federico Soler - Effective Trailer Alarms Vol. 2 | 2026-12-22 | chuva_misseis#2, chefe_estagio#3 |
 | `EffectiveTrailer_Alarms_Vol2_QuarterNotes_013.wav` | Federico Soler - Effective Trailer Alarms Vol. 2 | 2026-12-22 | chuva_misseis#1, torre_alerta#1 |
@@ -236,7 +273,7 @@ Fonte: Sonniss.com — GDC 2026 Game Audio Bundle · Licença: Sonniss GDC Game 
 | `EffectiveTrailer_Booms_Vol2_214.wav` | Federico Soler - Effective Trailer Booms Vol. 2 | 2026-12-22 | canhao_pesado#3, canhao_jabuti#2, explosao#4, explosao_inimigo#2, explosao_gigante#2, chefe_derrotado#4 |
 | `ELECArc_ArcDesign15_InMotionAudio_Arc.wav` | InMotionAudio - Arc | 2026-12-22 | escudo_liga#4, escudo_desliga#3, olhar_disparo#3, abelha_picada#2 |
 | `ELECArc_ArcPowerUpDesign04_InMotionAudio_Arc.wav` | InMotionAudio - Arc | 2026-12-22 | escudo_liga#1, olhar_carregar#1, especial_pronto#3, fase_liberada#4 |
-| `ELECBuzz_Buzz27_InMotionAudio_Arc.wav` | InMotionAudio - Arc | 2026-12-22 | olhar_carregar#5, enxame#2 |
+| `ELECBuzz_Buzz27_InMotionAudio_Arc.wav` | InMotionAudio - Arc | 2026-12-22 | olhar_carregar#5, enxame#2, helices_drone#5 |
 | `OBJMisc_CrackerPull_WithBang_Effected_03_InMotionAudio_ChristmasCracker.wav` | InMotionAudio - Christmas Cracker | 2026-12-22 | metralhadora_leve#3, metralhadora_dupla#3, tiro_jato#3, estalinho#1 |
 | `FOLYClth_ClothMovement24_InMotionAudio_FoleyT-Shirt.wav` | InMotionAudio - Foley T-Shirt | 2026-12-22 | guardachuva_abre#3, queda_arvore#2 |
 | `FOLYClth_ClothMovement29_InMotionAudio_FoleyT-Shirt.wav` | InMotionAudio - Foley T-Shirt | 2026-12-22 | guardachuva_abre#1, bexiga_jogar#2 |
@@ -265,7 +302,7 @@ Fonte: Sonniss.com — GDC 2026 Game Audio Bundle · Licença: Sonniss GDC Game 
 | `SBmb_Music Box C Wind Up 006.wav` | Sonic Bat - Music Boxes | 2026-12-22 | garagem_compra#1 |
 | `SBvr_Mode Select Wheel 006.wav` | Sonic Bat - Vintage Radio | 2026-12-22 | garagem_troca#3 |
 | `CRWDCheer_Small Club, 50 People, Crowd, Spanish, Cheering and Applause-Surround_KSL_KS015.wav` | Sonik Sound Library - Spanish Crowds | 2026-12-22 | vitoria#4 |
-| `AERORadio_Quadcopter, Toy, Flying Sustained Close to Mic_KSL_KS013.wav` | Sonik Sound Library - Toy Quadcopter | 2026-12-22 | enxame#1, helicoptero_rotor_continuo#1, helices_drone#1 |
+| `AERORadio_Quadcopter, Toy, Flying Sustained Close to Mic_KSL_KS013.wav` | Sonik Sound Library - Toy Quadcopter | 2026-12-22 | enxame#1, helicoptero_rotor_continuo#1, helices_drone#1, helices_drone#6 |
 | `AERORadio_Quadcopter, Toy, Turn On, Turn Off, Syncing, Calibrate, Beeps_KSL_KS013.wav` | Sonik Sound Library - Toy Quadcopter | 2026-12-22 | turbo#1, helicoptero_chegada#3, torre_alerta#4 |
 | `VEHCar_Various Driving at Slow Speed 15 06_SNDBTS_CRS-MMM.wav` | SoundBits - Cars - Mad Mustang Mercury | 2026-12-22 | motor_tanque#2 |
 | `VEHSkid_Tire Skids on Gravel 15 06_SNDBTS_CRS-MMM.wav` | SoundBits - Cars - Mad Mustang Mercury | 2026-12-22 | esteira#2 |
@@ -308,4 +345,4 @@ Fonte: Pixabay (pixabay.com/music) · Licença: Pixabay Content License
 | `tatamusic-winner-winner-music-599003.mp3` | vitoria | 2026-12-22 | onda_completa#4, vitoria#3, fase_bonus#4, musica_vitoria#3 |
 
 ---
-Total: 263 arquivos de origem em 441 usos (manifesto de 2026-12-22 01:42).
+Total: 300 arquivos de origem em 498 usos (manifesto de 2026-12-22 11:28).

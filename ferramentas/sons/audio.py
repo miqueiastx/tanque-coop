@@ -38,11 +38,19 @@ def db(x):
 
 
 # ---------------------------------------------------------------- leitura WAV
+def longo(caminho):
+    """Caminho que o Windows aceita mesmo passando de 260 letras (alguns pacotes da Sonniss
+    têm nomes enormes). Fora do Windows, ou se já tem o prefixo, devolve igual."""
+    if os.name != 'nt' or caminho.startswith('\\\\?\\'):
+        return caminho
+    return '\\\\?\\' + os.path.abspath(caminho)
+
+
 class Wav:
     """Cabeçalho de um WAV (PCM 16/24/32 bits ou ponto flutuante 32 bits)."""
 
     def __init__(self, caminho):
-        self.caminho = caminho
+        self.caminho = caminho = longo(caminho)
         with open(caminho, 'rb') as h:
             r = h.read(12)
             if r[:4] != b'RIFF' or r[8:12] != b'WAVE':

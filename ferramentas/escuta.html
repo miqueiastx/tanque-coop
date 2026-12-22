@@ -54,12 +54,15 @@
   #aviso { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); background: #2d3a52; border: 1px solid #5b6c8f;
            padding: 8px 16px; border-radius: 8px; display: none; z-index: 9; }
   .vazio { color: var(--fraco); font-style: italic; }
+  .selo { background: #e8b53a; color: #1b1b1b; font-size: 0.7em; font-weight: 800; padding: 1px 6px; border-radius: 8px; vertical-align: middle; }
+  #filtro { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
 </style>
 </head>
 <body>
 <header>
   <h1>Escuta dos sons</h1>
   <span id="progresso">carregando…</span>
+  <label id="filtro" title="F no teclado · L3 (apertar o analógico esquerdo) no controle"><input type="checkbox" id="soSem"> Só eventos sem escolha</label>
   <span style="flex:1"></span>
   <button id="parar" title="Esc">■ Parar tudo</button>
   <button id="salvar" title="Start / Menu no controle">💾 Salvar no projeto</button>
@@ -68,8 +71,8 @@
 </header>
 <div id="ajuda">
   <b>Mouse:</b> ▶ ouve · ✔ escolhe · "Em contexto" toca como no jogo (ex.: 3 tiros variando ±2 semitons e ±1,5 dB) ·
-  <b>Teclado:</b> setas movem · Enter ouve · Espaço escolhe · C contexto · H atual (hoje) · N nenhum serve · Esc para ·
-  <b>Controle:</b> direcional move · A ouve · X escolhe · Y em contexto · B ouve o atual · LB/RB categoria · Start salva · View para.
+  <b>Teclado:</b> setas movem · Enter ouve · Espaço escolhe · C contexto · H atual (hoje) · N nenhum serve · F só sem escolha · Esc para ·
+  <b>Controle:</b> direcional move · A ouve · X escolhe · Y em contexto · B ouve o atual · LB/RB categoria · L3 só sem escolha · Start salva · View para. <b>NOVO</b> = candidato acrescentado na v0.17.1.
 </div>
 <main>
   <nav id="categorias"></nav>

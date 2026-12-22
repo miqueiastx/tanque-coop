@@ -1822,9 +1822,14 @@ Nada disso entra no jogo até a parte 2.
    de laço). Se nenhum servir, aperte **Nenhum serve**; a nota é opcional.
 4. Com o controle: direcional move, **A** ouve, **X** escolhe, **Y** em contexto, **B** ouve o de hoje,
    **LB/RB** trocam a categoria, **Start** salva, **View** para tudo. Teclado: setas, Enter, Espaço, C, H, N, Esc.
-5. As escolhas ficam guardadas no navegador a cada clique. **💾 Salvar no projeto** grava
+5. **Só eventos sem escolha** (caixinha no alto, F no teclado, L3 no controle) esconde o que já foi escolhido.
+   Candidatos com o selo **NOVO** foram acrescentados depois (v0.17.1); a categoria mostra quantos eventos sem
+   escolha têm candidatos novos.
+6. As escolhas ficam guardadas no navegador a cada clique. **💾 Salvar no projeto** grava
    `sons/escolhas-audio.json` (é este arquivo que a parte 2 usa); **⬇ Baixar JSON** baixa uma cópia;
-   **⬆ Carregar JSON** volta uma cópia.
+   **⬆ Carregar JSON** volta uma cópia. Ao abrir, a página lê `sons/escolhas-audio.json` e marca o que já foi
+   escolhido (o que você marcou neste navegador e ainda não salvou continua valendo). Antes de gravar por cima, o
+   servidor guarda o arquivo anterior em `sons/trabalho/escolhas-anteriores/`.
 
 **Como os candidatos são feitos** (`ferramentas/sons/`):
 - `sons.py catalogar` mede todas as bibliotecas (`sons/bibliotecas/`, fora do git) e grava o índice
@@ -1833,6 +1838,11 @@ Nada disso entra no jogo até a parte 2.
   (o Python padrão não lê esses formatos).
 - `ferramentas/sons/candidatos.py` é a lista comentada: evento, categoria, onde toca, som de hoje e candidatos
   (arquivo, trecho, velocidade, camadas). Mude ali e rode `sons.py preparar` (ou `sons.py preparar <evento>`).
+- **Acrescentar candidatos sem estragar as escolhas:** ponha os novos no bloco `NOVOS` do fim de `candidatos.py`
+  (eles entram sempre no FIM da lista do evento) e rode `python ferramentas/sons/sons.py preparar --novos`. Só os
+  novos são feitos; os que você já ouviu continuam com o mesmo número e o mesmo MP3. Nunca apague nem reordene
+  candidatos: a escolha salva é o número.
+- Nomes muito longos da Sonniss (mais de 260 letras no caminho) funcionam: os scripts usam o prefixo `\\?\` do Windows.
 - O preparo corta o trecho, passa para mono 44 100 Hz (filtro antes de trocar a taxa), tira o silêncio, faz fade,
   faz laço sem estalo nos contínuos (motor, rotor, hélices: o fim é misturado no começo), acerta a loudness da
   categoria (interface −24 a −27 LUFS, tiros −18, explosões −15, chefão −14 a −16, música −18) sem passar de −1 dBFS

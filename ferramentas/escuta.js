@@ -12,6 +12,7 @@ import { criarEfeitos } from '../src/engine/audio/efeitos.js';
 import { criarTocador } from '../src/engine/audio/musica.js';
 
 const CHAVE = 'steel-fauna-escuta-v1';
+const ESCOLHAS_PROJETO = '../sons/escolhas-audio.json';
 const MANIFESTO = '../sons/candidatos/manifesto.json';
 const $ = (s) => document.querySelector(s);
 
@@ -204,7 +205,7 @@ function exportar() {
   return {
     leia: 'Escolhas feitas na página ferramentas/escuta.html. escolha = número do candidato (1, 2, ...); ' +
       'arquivo/fonte/trecho dizem de onde veio. nenhumServe = nenhum candidato ficou bom. Ainda NÃO está no jogo.',
-    versao: '0.17.0', salvoEm: new Date().toISOString(), manifesto: man.gerado,
+    versao: '0.17.1', salvoEm: new Date().toISOString(), manifesto: man.gerado,
     resumo: { eventos: eventos.length, escolhidos: esc, nenhumServe: nen, semResposta: eventos.length - esc - nen },
     eventos: saida
   };
@@ -249,7 +250,9 @@ function atualizarProgresso() {
   }
 }
 
-function visiveis() { return eventos.filter((e) => e.categoria === catAtual); }
+let soSemEscolha = false;   // filtro "só eventos sem escolha"
+function temEscolha(ev) { const e = escolhas[ev.id]; return !!(e && e.escolha); }
+function visiveis() { return eventos.filter((e) => e.categoria === catAtual && !(soSemEscolha && temEscolha(e))); }
 
 function desenhar() {
   const nav = $('#categorias');
@@ -257,13 +260,15 @@ function desenhar() {
   for (const k of categorias) {
     const b = document.createElement('button');
     b.dataset.cat = k;
-    b.innerHTML = `<span>${man.categorias[k].nome}</span><small></small>`;
+    const novos = eventos.filter((e) => e.categoria === k && !temEscolha(e) && e.candidatos.some((c) => c.novo)).length;
+    b.innerHTML = `<span>${man.categorias[k].nome}${novos ? ' <span class="selo" title="eventos sem escolha com candidatos novos">' + novos + ' NOVO</span>' : ''}</span><small></small>`;
     if (k === catAtual) b.classList.add('ativa');
     b.onclick = () => { catAtual = k; foco = { ev: 0, col: 0 }; desenhar(); };
     nav.appendChild(b);
   }
   const lista = $('#lista');
   lista.innerHTML = '';
+  if (!visiveis().length) lista.innerHTML = '<p class="vazio">Todos os eventos desta categoria já têm escolha. Desligue "Só eventos sem escolha" para vê-los.</p>';
   for (const ev of visiveis()) {
     const div = document.createElement('div');
     div.className = 'evento';
@@ -311,7 +316,7 @@ function desenharEvento(ev) {
     if (c.camadas) extra.push('+ ' + c.camadas.length + ' camada');
     if (c.limitadorDb) extra.push('limitador ' + c.limitadorDb + ' dB');
     if (c.limitadoPeloPico) extra.push('⚠ ficou mais baixo (pico)');
-    t.innerHTML = `<b>${n}${e.escolha === n ? ' ✔ escolhido' : ''}</b>
+    t.innerHTML = `<b>${n}${e.escolha === n ? ' ✔ escolhido' : ''}${c.novo ? ' <span class="selo">NOVO</span>' : ''}</b>
       <div class="acoes"><button data-a="ouvir" title="Ouvir">▶</button><button data-a="contexto" title="${musica ? 'Ouvir a emenda do laço' : 'Em contexto'}">${musica ? '↻' : '🎯'}</button><button data-a="escolher" title="Escolher">✔</button></div>
       <div class="info">${c.biblioteca} · ${curto(c.pacote || '', 26)}<br>${curto(nome, 48)}<br>${c.duracao.toFixed(2)} s · ${c.lufs} LUFS · pico ${c.pico} dB${extra.length ? '<br>' + extra.join(' · ') : ''}${c.nota ? '<br><i>' + c.nota + '</i>' : ''}</div>`;
     t.querySelector('[data-a=ouvir]').onclick = (x) => ouvir(ev, c, x.currentTarget);
@@ -370,6 +375,12 @@ function mover(dEv, dCol) {
   if (dEv) foco.col = Math.min(foco.col, focaveis(Math.max(0, Math.min(visiveis().length - 1, foco.ev))).length - 1);
   aplicarFoco(true);
 }
+function alternarFiltro(v) {
+  soSemEscolha = v === undefined ? !soSemEscolha : v;
+  $('#soSem').checked = soSemEscolha;
+  foco = { ev: 0, col: 0 };
+  desenhar();
+}
 function trocarCategoria(d) {
   const i = categorias.indexOf(catAtual);
   catAtual = categorias[(i + d + categorias.length) % categorias.length];
@@ -379,10 +390,11 @@ function trocarCategoria(d) {
 
 // ---------------------------------------------------------------- teclado e controle
 window.addEventListener('keydown', (k) => {
+  if (k.target && /^(INPUT|TEXTAREA)$/.test(k.target.tagName) && k.target.type !== 'checkbox') return;   // escrevendo a nota
   const m = { ArrowUp: () => mover(-1, 0), ArrowDown: () => mover(1, 0), ArrowLeft: () => mover(0, -1), ArrowRight: () => mover(0, 1),
     Enter: () => acaoFoco('ouvir'), ' ': () => acaoFoco('escolher'), c: () => acaoFoco('contexto'), h: () => acaoFoco('atual'),
     n: () => { const ev = visiveis()[foco.ev]; if (ev) nenhum(ev); }, Escape: pararTudo,
-    PageUp: () => trocarCategoria(-1), PageDown: () => trocarCategoria(1) };
+    PageUp: () => trocarCategoria(-1), PageDown: () => trocarCategoria(1), f: () => alternarFiltro() };
   const f = m[k.key] || m[k.key.toLowerCase()];
   if (f) { k.preventDefault(); f(); }
 });
@@ -402,12 +414,12 @@ function lerPads() {
     const ax = p.axes[0] || 0, ay = p.axes[1] || 0;
     const estadoPad = {
       cima: b(12) || ay < -0.6, baixo: b(13) || ay > 0.6, esq: b(14) || ax < -0.6, dir: b(15) || ax > 0.6,
-      a: b(0), bb: b(1), x: b(2), y: b(3), lb: b(4), rb: b(5), view: b(8), start: b(9)
+      a: b(0), bb: b(1), x: b(2), y: b(3), lb: b(4), rb: b(5), view: b(8), start: b(9), l3: b(10)
     };
     const ant = antes[p.index] || {};
     const acoes = { cima: () => mover(-1, 0), baixo: () => mover(1, 0), esq: () => mover(0, -1), dir: () => mover(0, 1),
       a: () => acaoFoco('ouvir'), bb: () => acaoFoco('atual'), x: () => acaoFoco('escolher'), y: () => acaoFoco('contexto'),
-      lb: () => trocarCategoria(-1), rb: () => trocarCategoria(1), view: pararTudo, start: salvarNoProjeto };
+      lb: () => trocarCategoria(-1), rb: () => trocarCategoria(1), view: pararTudo, start: salvarNoProjeto, l3: () => alternarFiltro() };
     for (const k in acoes) {
       const chave = p.index + k;
       if (estadoPad[k] && !ant[k]) { acoes[k](); repete[chave] = agora + 380; }
@@ -420,6 +432,7 @@ setInterval(lerControles, 33);   // ~30 vezes por segundo (funciona mesmo com a 
 
 // ---------------------------------------------------------------- início
 $('#parar').onclick = pararTudo;
+$('#soSem').onchange = (e) => alternarFiltro(e.target.checked);
 $('#salvar').onclick = salvarNoProjeto;
 $('#baixar').onclick = baixar;
 $('#carregarBtn').onclick = () => $('#carregar').click();
@@ -431,6 +444,20 @@ fetch(MANIFESTO).then((r) => { if (!r.ok) throw new Error(); return r.json(); })
   categorias = Object.keys(m.categorias).filter((k) => eventos.some((e) => e.categoria === k));
   catAtual = categorias[0];
   desenhar();
+  // escolhas já salvas no projeto (sons/escolhas-audio.json): preenchem o que este navegador
+  // ainda não tem; o que você marcou aqui (e ainda não salvou) continua valendo
+  fetch(ESCOLHAS_PROJETO, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => {
+    if (!j || !j.eventos) return;
+    let n = 0;
+    for (const [id, e] of Object.entries(j.eventos)) {
+      const aqui = escolhas[id];
+      if (aqui && (aqui.escolha || aqui.nenhum || aqui.nota)) continue;
+      if (!e.escolha && !e.nenhumServe && !e.nota) continue;
+      escolhas[id] = { escolha: e.escolha || null, nenhum: !!e.nenhumServe, nota: e.nota || '' };
+      n++;
+    }
+    if (n) { guardar(); desenhar(); avisar(n + ' escolhas lidas de sons/escolhas-audio.json'); }
+  }).catch(() => {});
   window.escuta = { man, escolhas, exportar, mixer, carregar, tocarCand, ouvirAtual, pararTudo, get efx() { return efx; } };   // para testes
 }).catch(() => {
   $('#lista').innerHTML = '<p class="vazio">Não achei sons/candidatos/manifesto.json. Rode: <code>python ferramentas/sons/sons.py preparar</code> e abra esta página pelo servidor (<code>python ferramentas/sons/sons.py servir</code>).</p>';

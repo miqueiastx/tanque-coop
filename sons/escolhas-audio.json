@@ -1,0 +1,1103 @@
+{
+  "leia": "Escolhas feitas na página ferramentas/escuta.html. escolha = número do candidato (1, 2, ...); arquivo/fonte/trecho dizem de onde veio. nenhumServe = nenhum candidato ficou bom. Ainda NÃO está no jogo.",
+  "versao": "0.17.0",
+  "salvoEm": "2026-12-22T14:08:11.338Z",
+  "manifesto": "2026-12-22 01:42",
+  "resumo": {
+    "eventos": 100,
+    "escolhidos": 30,
+    "nenhumServe": 0,
+    "semResposta": 70
+  },
+  "eventos": {
+    "canhao_pesado": {
+      "nome": "Tiro do canhão do Tatu",
+      "categoria": "tiros",
+      "escolha": 3,
+      "nenhumServe": false,
+      "nota": "",
+      "arquivo": "sons/candidatos/canhao_pesado/canhao_pesado-3.mp3",
+      "fonte": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Federico Soler - Effective Trailer Booms Vol. 2/EffectiveTrailer_Booms_Vol2_214.wav",
+      "biblioteca": "sonniss-2026",
+      "licenca": "Sonniss GDC Game Audio Bundle — royalty-free",
+      "trecho": [
+        0.2,
+        1.3
+      ],
+      "vel": 1,
+      "laco": null,
+      "lufs": -18,
+      "duracao": 0.9
+    },
+    "canhao_inimigo": {
+      "nome": "Tiro dos tanques inimigos e das torres",
+      "categoria": "tiros",
+      "escolha": 4,
+      "nenhumServe": false,
+      "nota": "",
+      "arquivo": "sons/candidatos/canhao_inimigo/canhao_inimigo-4.mp3",
+      "fonte": "kenney/kenney_impact-sounds/Audio/impactPunch_heavy_002.ogg",
+      "biblioteca": "kenney",
+      "licenca": "CC0 1.0 (domínio público)",
+      "trecho": [
+        0,
+        0.437
+      ],
+      "vel": 0.9,
+      "laco": null,
+      "lufs": -20.4,
+      "duracao": 0.469
+    },
+    "canhao_jabuti": {
+      "nome": "Tiro do canhão pesado do Jabuti",
+      "categoria": "tiros",
+      "escolha": 2,
+      "nenhumServe": false,
+      "nota": "",
+      "arquivo": "sons/candidatos/canhao_jabuti/canhao_jabuti-2.mp3",
+      "fonte": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Federico Soler - Effective Trailer Booms Vol. 2/EffectiveTrailer_Booms_Vol2_214.wav",
+      "biblioteca": "sonniss-2026",
+      "licenca": "Sonniss GDC Game Audio Bundle — royalty-free",
+      "trecho": [
+        0.2,
+        1.8
+      ],
+      "vel": 0.85,
+      "laco": null,
+      "lufs": -18,
+      "duracao": 1.3
+    },
+    "metralhadora_leve": {
+      "nome": "Metralhadora do Beija-flor e da torre",
+      "categoria": "tiros",
+      "escolha": 4,
+      "nenhumServe": false,
+      "nota": "",
+      "arquivo": "sons/candidatos/metralhadora_leve/metralhadora_leve-4.mp3",
+      "fonte": "kenney/kenney_impact-sounds/Audio/impactGeneric_light_000.ogg",
+      "biblioteca": "kenney",
+      "licenca": "CC0 1.0 (domínio público)",
+      "trecho": [
+        0,
+        0.118
+      ],
+      "vel": 1.2,
+      "laco": null,
+      "lufs": -22,
+      "duracao": 0.098
+    },
+    "metralhadora_dupla": {
+      "nome": "Metralhadora dupla da Lebre",
+      "categoria": "tiros",
+      "escolha": 2,
+      "nenhumServe": false,
+      "nota": "",
+      "arquivo": "sons/candidatos/metralhadora_dupla/metralhadora_dupla-2.mp3",
+      "fonte": "kenney/kenney_sci-fi-sounds/Audio/laserRetro_000.ogg",
+      "biblioteca": "kenney",
+      "licenca": "CC0 1.0 (domínio público)",
+      "trecho": [
+        0,
+        0.215
+      ],
+      "vel": 1,
+      "laco": null,
+      "lufs": -21,
+      "duracao": 0.215
+    },
+    "luneta_tiro": {
+      "nome": "Canhão-luneta da Coruja",
+      "categoria": "tiros",
+      "escolha": 3,
+      "nenhumServe": false,
+      "nota": "",
+      "arquivo": "sons/candidatos/luneta_tiro/luneta_tiro-3.mp3",
+      "fonte": "kenney/kenney_impact-sounds/Audio/impactBell_heavy_004.ogg",
+      "biblioteca": "kenney",
+      "licenca": "CC0 1.0 (domínio público)",
+      "trecho": [
+        0,
+        0.279
+      ],
+      "vel": 1,
+      "laco": null,
+      "lufs": -23.5,
+      "duracao": 0.279
+    },
+    "abelha_tiro": {
+      "nome": "Bico da Abelha (gotinha)",
+      "categoria": "tiros",
+      "escolha": 2,
+      "nenhumServe": false,
+      "nota": "",
+      "arquivo": "sons/candidatos/abelha_tiro/abelha_tiro-2.mp3",
+      "fonte": "kenney/kenney_interface-sounds/Audio/drop_002.ogg",
+      "biblioteca": "kenney",
+      "licenca": "CC0 1.0 (domínio público)",
+      "trecho": [
+        0,
+        0.168
+      ],
+      "vel": 1,
+      "laco": null,
+      "lufs": -22,
+      "duracao": 0.168
+    },
+    "tiro_jato": {
+      "nome": "Canhão dos caças (Lebre)",
+      "categoria": "tiros",
+      "escolha": 1,
+      "nenhumServe": false,
+      "nota": "",
+      "arquivo": "sons/candidatos/tiro_jato/tiro_jato-1.mp3",
+      "fonte": "kenney/kenney_sci-fi-sounds/Audio/laserSmall_002.ogg",
+      "biblioteca": "kenney",
+      "licenca": "CC0 1.0 (domínio público)",
+      "trecho": [
+        0,
+        0.324
+      ],
+      "vel": 1,
+      "laco": null,
+      "lufs": -21,
+      "duracao": 0.25
+    },
+    "chefe_rajada": {
+      "nome": "Tiro do canhão do chefão",
+      "categoria": "tiros",
+      "escolha": 4,
+      "nenhumServe": false,
+      "nota": "",
+      "arquivo": "sons/candidatos/chefe_rajada/chefe_rajada-4.mp3",
+      "fonte": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle5of5/The Noisery - Moaning Metal/DSGNImpt_Metal Hit Thud Thump Low Ring Geofon 1_The Noisery_Moaning Metal.wav",
+      "biblioteca": "sonniss-2026",
+      "licenca": "Sonniss GDC Game Audio Bundle — royalty-free",
+      "trecho": [
+        0,
+        5.1
+      ],
+      "vel": 0.9,
+      "laco": null,
+      "lufs": -19.9,
+      "duracao": 1.4
+    },
+    "bomba_lancamento": {
+      "nome": "Bomba/morteiro saindo do canhão do chefão (\"fum\")",
+      "categoria": "tiros",
+      "escolha": 4,
+      "nenhumServe": false,
+      "nota": "",
+      "arquivo": "sons/candidatos/bomba_lancamento/bomba_lancamento-4.mp3",
+      "fonte": "kenney/kenney_impact-sounds/Audio/impactPunch_heavy_001.ogg",
+      "biblioteca": "kenney",
+      "licenca": "CC0 1.0 (domínio público)",
+      "trecho": [
+        0,
+        0.516
+      ],
+      "vel": 0.7,
+      "laco": null,
+      "lufs": -20.7,
+      "duracao": 0.68
+    },
+    "missil_lancamento": {
+      "nome": "Míssil saindo (Tatu LB, Titã)",
+      "categoria": "misseis",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "missil_voo": {
+      "nome": "Míssil voando (Tatu, chuva do Titã)",
+      "categoria": "misseis",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "missil_drone": {
+      "nome": "Mísseis pequenos do drone (\"fiu\")",
+      "categoria": "misseis",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "missil_helicoptero": {
+      "nome": "Mísseis do helicóptero (\"fssh\")",
+      "categoria": "misseis",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "foguetes_leque": {
+      "nome": "Leque de foguetes da Lebre",
+      "categoria": "misseis",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "chuva_misseis": {
+      "nome": "Chuva de Mísseis do Titã (alarme + salva)",
+      "categoria": "misseis",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "impacto_bala": {
+      "nome": "Bala acertando (estalinho)",
+      "categoria": "explosoes",
+      "escolha": 1,
+      "nenhumServe": false,
+      "nota": "",
+      "arquivo": "sons/candidatos/impacto_bala/impacto_bala-1.mp3",
+      "fonte": "kenney/kenney_impact-sounds/Audio/impactGeneric_light_001.ogg",
+      "biblioteca": "kenney",
+      "licenca": "CC0 1.0 (domínio público)",
+      "trecho": [
+        0,
+        0.095
+      ],
+      "vel": 1,
+      "laco": null,
+      "lufs": -22.4,
+      "duracao": 0.095
+    },
+    "explosao": {
+      "nome": "Projétil explodindo (canhões, mísseis, bombas)",
+      "categoria": "explosoes",
+      "escolha": 4,
+      "nenhumServe": false,
+      "nota": "",
+      "arquivo": "sons/candidatos/explosao/explosao-4.mp3",
+      "fonte": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Federico Soler - Effective Trailer Booms Vol. 2/EffectiveTrailer_Booms_Vol2_214.wav",
+      "biblioteca": "sonniss-2026",
+      "licenca": "Sonniss GDC Game Audio Bundle — royalty-free",
+      "trecho": [
+        0.2,
+        2.2
+      ],
+      "vel": 1.1,
+      "laco": null,
+      "lufs": -16,
+      "duracao": 1.761
+    },
+    "impacto_missil": {
+      "nome": "Míssil pequeno explodindo (drone, Olhar)",
+      "categoria": "explosoes",
+      "escolha": 4,
+      "nenhumServe": false,
+      "nota": "",
+      "arquivo": "sons/candidatos/impacto_missil/impacto_missil-4.mp3",
+      "fonte": "kenney/kenney_impact-sounds/Audio/impactPunch_heavy_003.ogg",
+      "biblioteca": "kenney",
+      "licenca": "CC0 1.0 (domínio público)",
+      "trecho": [
+        0,
+        0.454
+      ],
+      "vel": 1,
+      "laco": null,
+      "lufs": -20.3,
+      "duracao": 0.433
+    },
+    "explosao_inimigo": {
+      "nome": "Inimigo ou torre destruídos (maior, com lata amassando)",
+      "categoria": "explosoes",
+      "escolha": 1,
+      "nenhumServe": false,
+      "nota": "",
+      "arquivo": "sons/candidatos/explosao_inimigo/explosao_inimigo-1.mp3",
+      "fonte": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Federico Soler - Effective Trailer Booms Vol. 2/EffectiveTrailer_Booms_Vol2_011.wav",
+      "biblioteca": "sonniss-2026",
+      "licenca": "Sonniss GDC Game Audio Bundle — royalty-free",
+      "trecho": [
+        0.2,
+        2.7
+      ],
+      "vel": 1,
+      "laco": null,
+      "lufs": -15,
+      "duracao": 2.3
+    },
+    "explosao_jogador": {
+      "nome": "Tanque do jogador destruído (a mais grave)",
+      "categoria": "explosoes",
+      "escolha": 4,
+      "nenhumServe": false,
+      "nota": "",
+      "arquivo": "sons/candidatos/explosao_jogador/explosao_jogador-4.mp3",
+      "fonte": "kenney/kenney_sci-fi-sounds/Audio/lowFrequency_explosion_000.ogg",
+      "biblioteca": "kenney",
+      "licenca": "CC0 1.0 (domínio público)",
+      "trecho": [
+        0,
+        1.4
+      ],
+      "vel": 0.8,
+      "laco": null,
+      "lufs": -16.5,
+      "duracao": 1.75
+    },
+    "explosao_gigante": {
+      "nome": "Bomba do chefão (estrondo longo)",
+      "categoria": "explosoes",
+      "escolha": 5,
+      "nenhumServe": false,
+      "nota": "",
+      "arquivo": "sons/candidatos/explosao_gigante/explosao_gigante-5.mp3",
+      "fonte": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle3of5/Jake Fielding - Interior Wind Rain and Storms/THUN_Interior Thunder Rumble_JF_INT Storm_01.wav",
+      "biblioteca": "sonniss-2026",
+      "licenca": "Sonniss GDC Game Audio Bundle — royalty-free",
+      "trecho": [
+        0.038,
+        16.85
+      ],
+      "vel": 1,
+      "laco": null,
+      "lufs": -18.6,
+      "duracao": 4
+    },
+    "mina_explosao": {
+      "nome": "Mina do Jabuti explodindo (baque seco com terra)",
+      "categoria": "explosoes",
+      "escolha": 1,
+      "nenhumServe": false,
+      "nota": "",
+      "arquivo": "sons/candidatos/mina_explosao/mina_explosao-1.mp3",
+      "fonte": "kenney/kenney_sci-fi-sounds/Audio/lowFrequency_explosion_001.ogg",
+      "biblioteca": "kenney",
+      "licenca": "CC0 1.0 (domínio público)",
+      "trecho": [
+        0,
+        0.95
+      ],
+      "vel": 1,
+      "laco": null,
+      "lufs": -15.4,
+      "duracao": 0.947
+    },
+    "impacto_tanque": {
+      "nome": "Tanque do jogador levando dano (\"clang\")",
+      "categoria": "impactos",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "investida_impacto": {
+      "nome": "Investida do Jabuti batendo num inimigo",
+      "categoria": "impactos",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "soco_impacto": {
+      "nome": "Soco-foguete do Titã acertando",
+      "categoria": "impactos",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "mola_queda": {
+      "nome": "Tanque caindo da Mola Maluca",
+      "categoria": "impactos",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "pulo_queda": {
+      "nome": "Aterrissagem do Titã (baque pesado)",
+      "categoria": "impactos",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "passos_tita": {
+      "nome": "Passos do Robô Titã (NOVO: hoje é mudo)",
+      "categoria": "impactos",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "mina_soltar": {
+      "nome": "Mina caindo atrás do Jabuti (\"clonc\")",
+      "categoria": "habilidades",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "mina_armada": {
+      "nome": "Mina armada (bipe agudo duplo)",
+      "categoria": "habilidades",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "investida": {
+      "nome": "Investida do Jabuti (ronco subindo)",
+      "categoria": "habilidades",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "nitro_turbina": {
+      "nome": "Nitro (estouro + turbina subindo)",
+      "categoria": "habilidades",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "chiclete_lancar": {
+      "nome": "Chicletão saindo do cano (\"plop\")",
+      "categoria": "habilidades",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "chiclete_ploft": {
+      "nome": "Chiclete grudando (\"ploft\")",
+      "categoria": "habilidades",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "mola_boing": {
+      "nome": "Mola Maluca (\"boooing\")",
+      "categoria": "habilidades",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "guardachuva_abre": {
+      "nome": "Guarda-chuva de lata abrindo",
+      "categoria": "habilidades",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "soco_foguete": {
+      "nome": "Soco-foguete do Titã saindo",
+      "categoria": "habilidades",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "pulo_jato": {
+      "nome": "Pulo a Jato do Titã (ronco subindo)",
+      "categoria": "habilidades",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "escudo_liga": {
+      "nome": "Escudo ligando",
+      "categoria": "drone",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "escudo_desliga": {
+      "nome": "Escudo desligando",
+      "categoria": "drone",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "conserto": {
+      "nome": "Conserto (chave + brilho)",
+      "categoria": "drone",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "turbo": {
+      "nome": "Turbo do drone (arrancada)",
+      "categoria": "drone",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "turbo_misseis": {
+      "nome": "Turbo: drone trocando para mísseis (trava + bip)",
+      "categoria": "drone",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "estalinhos_jogar": {
+      "nome": "Drone soltando os estalinhos (chocalho)",
+      "categoria": "drone",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "estalinho": {
+      "nome": "Estalinho estourando",
+      "categoria": "drone",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "bexiga_jogar": {
+      "nome": "Drone soltando a bexiga (\"fiu\")",
+      "categoria": "drone",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "bexiga_splash": {
+      "nome": "Bexiga de tinta estourando",
+      "categoria": "drone",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "olhar_carregar": {
+      "nome": "Olhar de Coruja carregando (zumbido subindo)",
+      "categoria": "drone",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "olhar_disparo": {
+      "nome": "Olhar de Coruja disparando (\"fuuum\")",
+      "categoria": "drone",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "abelha_picada": {
+      "nome": "Mini-abelha picando (\"zz-tic\")",
+      "categoria": "drone",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "enxame": {
+      "nome": "Enxame saindo (zumbido de abelhinhas)",
+      "categoria": "drone",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "motor_tanque": {
+      "nome": "Motor dos tanques (acompanha a velocidade)",
+      "categoria": "continuos",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "esteira": {
+      "nome": "Esteira rodando (NOVO: hoje é só o motor)",
+      "categoria": "continuos",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "helicoptero_rotor_continuo": {
+      "nome": "Rotor do helicóptero (Tatu, especial)",
+      "categoria": "continuos",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "helices_drone": {
+      "nome": "Hélices dos drones (NOVO: hoje é mudo)",
+      "categoria": "continuos",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "helicoptero_chegada": {
+      "nome": "Helicóptero chegando (sopro subindo)",
+      "categoria": "veiculos",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "helicoptero_saida": {
+      "nome": "Helicóptero indo embora (sopro descendo)",
+      "categoria": "veiculos",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "bombardeiro_chegada": {
+      "nome": "Bombardeiro chegando (hélices graves)",
+      "categoria": "veiculos",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "bomba_aviao": {
+      "nome": "Bomba do bombardeiro caindo (assobio curto)",
+      "categoria": "veiculos",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "jatos_passagem": {
+      "nome": "Dois caças em voo rasante (Lebre)",
+      "categoria": "veiculos",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "quebra_madeira": {
+      "nome": "Cerca, placa, barril, tronco quebrando",
+      "categoria": "cenario",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "queda_arvore": {
+      "nome": "Árvore/arbusto/feno/boneco de neve caindo",
+      "categoria": "cenario",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "boneco_neve": {
+      "nome": "Boneco de neve quebrando (NOVO: hoje usa a queda da árvore)",
+      "categoria": "cenario",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "desmorona": {
+      "nome": "Casa desabando",
+      "categoria": "cenario",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "estilhaco": {
+      "nome": "Cristal de gelo partindo",
+      "categoria": "cenario",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "diamante": {
+      "nome": "Diamantes ganhos (\"plim\")",
+      "categoria": "coleta",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "contar": {
+      "nome": "Diamantes somando no resultado (tique)",
+      "categoria": "coleta",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "estrela_1": {
+      "nome": "1ª estrela do resultado",
+      "categoria": "coleta",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "estrela_2": {
+      "nome": "2ª estrela (2 semitons mais aguda)",
+      "categoria": "coleta",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "estrela_3": {
+      "nome": "3ª estrela (4 semitons mais aguda)",
+      "categoria": "coleta",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "menu_navegar": {
+      "nome": "Mover o foco no menu",
+      "categoria": "interface",
+      "escolha": 1,
+      "nenhumServe": false,
+      "nota": "",
+      "arquivo": "sons/candidatos/menu_navegar/menu_navegar-1.mp3",
+      "fonte": "kenney/kenney_ui-audio/Audio/rollover2.ogg",
+      "biblioteca": "kenney",
+      "licenca": "CC0 1.0 (domínio público)",
+      "trecho": [
+        0,
+        0.05
+      ],
+      "vel": 1,
+      "laco": null,
+      "lufs": -27,
+      "duracao": 0.05
+    },
+    "menu_confirmar": {
+      "nome": "Confirmar (A)",
+      "categoria": "interface",
+      "escolha": 1,
+      "nenhumServe": false,
+      "nota": "",
+      "arquivo": "sons/candidatos/menu_confirmar/menu_confirmar-1.mp3",
+      "fonte": "kenney/kenney_interface-sounds/Audio/confirmation_004.ogg",
+      "biblioteca": "kenney",
+      "licenca": "CC0 1.0 (domínio público)",
+      "trecho": [
+        0,
+        0.47
+      ],
+      "vel": 1,
+      "laco": null,
+      "lufs": -24,
+      "duracao": 0.47
+    },
+    "menu_voltar": {
+      "nome": "Voltar (B)",
+      "categoria": "interface",
+      "escolha": 3,
+      "nenhumServe": false,
+      "nota": "",
+      "arquivo": "sons/candidatos/menu_voltar/menu_voltar-3.mp3",
+      "fonte": "kenney/kenney_interface-sounds/Audio/minimize_002.ogg",
+      "biblioteca": "kenney",
+      "licenca": "CC0 1.0 (domínio público)",
+      "trecho": [
+        0,
+        0.238
+      ],
+      "vel": 1,
+      "laco": null,
+      "lufs": -24,
+      "duracao": 0.238
+    },
+    "garagem_negado": {
+      "nome": "Erro / sem diamantes / fase bloqueada",
+      "categoria": "interface",
+      "escolha": 1,
+      "nenhumServe": false,
+      "nota": "",
+      "arquivo": "sons/candidatos/garagem_negado/garagem_negado-1.mp3",
+      "fonte": "kenney/kenney_interface-sounds/Audio/error_008.ogg",
+      "biblioteca": "kenney",
+      "licenca": "CC0 1.0 (domínio público)",
+      "trecho": [
+        0,
+        0.119
+      ],
+      "vel": 1,
+      "laco": null,
+      "lufs": -23.4,
+      "duracao": 0.119
+    },
+    "garagem_compra": {
+      "nome": "Comprar na garagem",
+      "categoria": "interface",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": "mantenha o de hoje"
+    },
+    "garagem_melhoria": {
+      "nome": "Melhorar na garagem",
+      "categoria": "interface",
+      "escolha": 1,
+      "nenhumServe": false,
+      "nota": "",
+      "arquivo": "sons/candidatos/garagem_melhoria/garagem_melhoria-1.mp3",
+      "fonte": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle1of5/344 Audio - Antique Small Metals/METLMvmt_  Tinkering Antique Lock_344 Audio_Antique Small Metals.wav",
+      "biblioteca": "sonniss-2026",
+      "licenca": "Sonniss GDC Game Audio Bundle — royalty-free",
+      "trecho": [
+        0,
+        3
+      ],
+      "vel": 1,
+      "laco": null,
+      "lufs": -24,
+      "duracao": 2
+    },
+    "garagem_troca": {
+      "nome": "Plataforma girando ao trocar de tanque",
+      "categoria": "interface",
+      "escolha": 1,
+      "nenhumServe": false,
+      "nota": "",
+      "arquivo": "sons/candidatos/garagem_troca/garagem_troca-1.mp3",
+      "fonte": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle1of5/344 Audio - Historical Weapons Vol. 2/WEAPArmr_Metal Shield Spin On Floor, Buckler MKH_344 Audio_Medieval Weapons Vol 2.wav",
+      "biblioteca": "sonniss-2026",
+      "licenca": "Sonniss GDC Game Audio Bundle — royalty-free",
+      "trecho": [
+        0.388,
+        4.73
+      ],
+      "vel": 1,
+      "laco": null,
+      "lufs": -22,
+      "duracao": 1.4
+    },
+    "entrou_lobby": {
+      "nome": "Controle novo entrou na tela inicial",
+      "categoria": "interface",
+      "escolha": 1,
+      "nenhumServe": false,
+      "nota": "",
+      "arquivo": "sons/candidatos/entrou_lobby/entrou_lobby-1.mp3",
+      "fonte": "kenney/kenney_interface-sounds/Audio/select_006.ogg",
+      "biblioteca": "kenney",
+      "licenca": "CC0 1.0 (domínio público)",
+      "trecho": [
+        0,
+        0.55
+      ],
+      "vel": 1,
+      "laco": null,
+      "lufs": -22,
+      "duracao": 0.25
+    },
+    "sair_lobby": {
+      "nome": "Jogador saiu da vaga",
+      "categoria": "interface",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": "mantenha o de hoje"
+    },
+    "torre_alerta": {
+      "nome": "Torre acordando (dois bipes de alarme)",
+      "categoria": "avisos",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "assobio_bomba": {
+      "nome": "Bomba do chefão caindo (aviso, dura 1,6 s)",
+      "categoria": "avisos",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "especial_pronto": {
+      "nome": "Especial carregado",
+      "categoria": "avisos",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "desvirar": {
+      "nome": "Tanque desvirando (pulinho + baque)",
+      "categoria": "avisos",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "chefe_entrada": {
+      "nome": "Chefão aparecendo (buzina grave)",
+      "categoria": "chefe",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "chefe_estagio": {
+      "nome": "Chefão furioso (rugido subindo + alarme)",
+      "categoria": "chefe",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "chefe_invocar": {
+      "nome": "Chefão chamando reforços (estalo metálico)",
+      "categoria": "chefe",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "chefe_derrotado": {
+      "nome": "Chefão destruído (estrondo enorme + tom descendo)",
+      "categoria": "chefe",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "comecar": {
+      "nome": "Começar a partida",
+      "categoria": "jingles",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "onda_completa": {
+      "nome": "Fim de onda (e \"Testar som\")",
+      "categoria": "jingles",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "vitoria": {
+      "nome": "Vitória (versão curta)",
+      "categoria": "jingles",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "fim_de_jogo": {
+      "nome": "Fim de jogo (derrota)",
+      "categoria": "jingles",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "fase_liberada": {
+      "nome": "Fase nova liberada",
+      "categoria": "jingles",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "fase_bonus": {
+      "nome": "Entrada na fase bônus (NOVO: hoje é mudo)",
+      "categoria": "jingles",
+      "escolha": null,
+      "nenhumServe": false,
+      "nota": ""
+    },
+    "musica_menu": {
+      "nome": "Música do menu",
+      "categoria": "musica",
+      "escolha": 1,
+      "nenhumServe": false,
+      "nota": "",
+      "arquivo": "sons/candidatos/musica_menu/musica_menu-1.mp3",
+      "fonte": "musica/menu/aberrantrealities-forgotten-grooves-547126.mp3",
+      "biblioteca": "musica",
+      "licenca": "Pixabay Content License",
+      "trecho": null,
+      "vel": 1,
+      "laco": {
+        "inicio": 26.1,
+        "fim": 106.0986,
+        "amostrasInicio": 1151010,
+        "amostrasFim": 4678948,
+        "semelhanca": 0.781,
+        "correlacao": 0.631,
+        "tipo": "ponto achado"
+      },
+      "lufs": -18,
+      "duracao": 106.1
+    },
+    "musica_campos": {
+      "nome": "Música dos Campos (fase 1)",
+      "categoria": "musica",
+      "escolha": 2,
+      "nenhumServe": false,
+      "nota": "",
+      "arquivo": "sons/candidatos/musica_campos/musica_campos-2.mp3",
+      "fonte": "musica/campos/nastelbom-kids-kids-happy-music-490163.mp3",
+      "biblioteca": "musica",
+      "licenca": "Pixabay Content License",
+      "trecho": null,
+      "vel": 1,
+      "laco": {
+        "inicio": 15,
+        "fim": 69.0001,
+        "amostrasInicio": 661500,
+        "amostrasFim": 3042904,
+        "semelhanca": 0.734,
+        "correlacao": 0.865,
+        "tipo": "ponto achado"
+      },
+      "lufs": -18,
+      "duracao": 69
+    },
+    "musica_canion": {
+      "nome": "Música do Cânion",
+      "categoria": "musica",
+      "escolha": 1,
+      "nenhumServe": false,
+      "nota": "",
+      "arquivo": "sons/candidatos/musica_canion/musica_canion-1.mp3",
+      "fonte": "musica/canion/atlasaudio-action-adventure-648363.mp3",
+      "biblioteca": "musica",
+      "licenca": "Pixabay Content License",
+      "trecho": null,
+      "vel": 1,
+      "laco": {
+        "inicio": 8.1,
+        "fim": 74.2514,
+        "amostrasInicio": 357210,
+        "amostrasFim": 3274488,
+        "semelhanca": 0.761,
+        "correlacao": 0.708,
+        "tipo": "ponto achado"
+      },
+      "lufs": -18,
+      "duracao": 74.25
+    },
+    "musica_neve": {
+      "nome": "Música da Neve (picos)",
+      "categoria": "musica",
+      "escolha": 2,
+      "nenhumServe": false,
+      "nota": "",
+      "arquivo": "sons/candidatos/musica_neve/musica_neve-2.mp3",
+      "fonte": "musica/neve/nastelbom-epic-adventure-481604.mp3",
+      "biblioteca": "musica",
+      "licenca": "Pixabay Content License",
+      "trecho": null,
+      "vel": 1,
+      "laco": {
+        "inicio": 7.7,
+        "fim": 120.8429,
+        "amostrasInicio": 339570,
+        "amostrasFim": 5329172,
+        "semelhanca": 0.898,
+        "correlacao": 0.894,
+        "tipo": "ponto achado"
+      },
+      "lufs": -18,
+      "duracao": 120.84
+    },
+    "musica_chefe": {
+      "nome": "Música do chefão (hoje: nível \"chefe\" da faixa da fase)",
+      "categoria": "musica",
+      "escolha": 2,
+      "nenhumServe": false,
+      "nota": "",
+      "arquivo": "sons/candidatos/musica_chefe/musica_chefe-2.mp3",
+      "fonte": "musica/chefe/openmindaudio-japanese-gaming-boss-battle-music-624650.mp3",
+      "biblioteca": "musica",
+      "licenca": "Pixabay Content License",
+      "trecho": null,
+      "vel": 1,
+      "laco": {
+        "inicio": 78.6,
+        "fim": 146.6799,
+        "amostrasInicio": 3466260,
+        "amostrasFim": 6468584,
+        "semelhanca": 0.788,
+        "correlacao": 0.139,
+        "tipo": "ponto achado"
+      },
+      "lufs": -18,
+      "duracao": 146.68
+    },
+    "musica_vitoria": {
+      "nome": "Música da tela de vitória (laço longo)",
+      "categoria": "musica",
+      "escolha": 1,
+      "nenhumServe": false,
+      "nota": "",
+      "arquivo": "sons/candidatos/musica_vitoria/musica_vitoria-1.mp3",
+      "fonte": "musica/vitoria/alex-morgan-victory-591331.mp3",
+      "biblioteca": "musica",
+      "licenca": "Pixabay Content License",
+      "trecho": null,
+      "vel": 1,
+      "laco": {
+        "inicio": 0,
+        "fim": 137.3206,
+        "amostrasInicio": 0,
+        "amostrasFim": 6055840,
+        "semelhanca": 0.665,
+        "tipo": "simples (fim misturado no começo)"
+      },
+      "lufs": -18,
+      "duracao": 137.32
+    }
+  }
+}

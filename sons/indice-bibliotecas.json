@@ -31,9 +31,9 @@
 "pendentes": 0
 },
 "sonniss-2026": {
-"arquivos": 260,
-"bytes": 7249766396,
-"segundos": 11673.0,
+"arquivos": 344,
+"bytes": 7785915006,
+"segundos": 12363.8,
 "pendentes": 0
 }
 },
@@ -13077,6 +13077,2021 @@
 ]
 },
 {
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/CB_Sounddesign - Applicable Sounds - Organic UI and Building Games SFX/GAMEMisc_Magic Creation 23_CB Sounddesign_APPlicable Sounds.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "CB_Sounddesign - Applicable Sounds - Organic UI and Building Games SFX",
+"nome": "GAMEMisc_Magic Creation 23_CB Sounddesign_APPlicable Sounds",
+"formato": "wav",
+"bytes": 918434,
+"data": "2026-12-22",
+"duracao": 3.186,
+"taxa": 48000,
+"canais": 2,
+"bits": 24,
+"lufs": -20.1,
+"lufsMomMax": -15.8,
+"pico": -3.0,
+"graves": 20.0,
+"agudos": 8.0,
+"regioes": [
+[
+0.2,
+2.45,
+-14.6
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/CB_Sounddesign - Applicable Sounds - Organic UI and Building Games SFX/TOONMisc_Bird Flutes 3_CB Sounddesign_APPlicable Sounds.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "CB_Sounddesign - Applicable Sounds - Organic UI and Building Games SFX",
+"nome": "TOONMisc_Bird Flutes 3_CB Sounddesign_APPlicable Sounds",
+"formato": "wav",
+"bytes": 298912,
+"data": "2026-12-22",
+"duracao": 1.033,
+"taxa": 48000,
+"canais": 2,
+"bits": 24,
+"lufs": -13.2,
+"lufsMomMax": -9.4,
+"pico": -3.0,
+"graves": 0.9,
+"agudos": 9.9,
+"regioes": [
+[
+0.0,
+0.8,
+-11.2
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/CB_Sounddesign - Applicable Sounds - Organic UI and Building Games SFX/UIMisc_Kalimba 3 Up_CB Sounddesign_APPlicable Sounds.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "CB_Sounddesign - Applicable Sounds - Organic UI and Building Games SFX",
+"nome": "UIMisc_Kalimba 3 Up_CB Sounddesign_APPlicable Sounds",
+"formato": "wav",
+"bytes": 160420,
+"data": "2026-12-22",
+"duracao": 0.553,
+"taxa": 48000,
+"canais": 2,
+"bits": 24,
+"lufs": -20.8,
+"lufsMomMax": -19.5,
+"pico": -3.0,
+"graves": 3.5,
+"agudos": 6.8,
+"regioes": [
+[
+0.0,
+0.35,
+-19.4
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/CB_Sounddesign - Applicable Sounds - Organic UI and Building Games SFX/UIMisc_Xylophone Ringtone 2_CB Sounddesign_APPlicable Sounds.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "CB_Sounddesign - Applicable Sounds - Organic UI and Building Games SFX",
+"nome": "UIMisc_Xylophone Ringtone 2_CB Sounddesign_APPlicable Sounds",
+"formato": "wav",
+"bytes": 1184042,
+"data": "2026-12-22",
+"duracao": 4.108,
+"taxa": 48000,
+"canais": 2,
+"bits": 24,
+"lufs": -21.2,
+"lufsMomMax": -18.8,
+"pico": -3.0,
+"graves": 2.0,
+"agudos": 5.8,
+"regioes": [
+[
+0.0,
+2.35,
+-16.9
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - Cartoon & Animation Vol 2/Cartoon Bubbles Short.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - Cartoon & Animation Vol 2",
+"nome": "Cartoon Bubbles Short",
+"formato": "wav",
+"bytes": 506006,
+"data": "2026-12-22",
+"duracao": 0.875,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -18.9,
+"lufsMomMax": -16.6,
+"pico": -5.7,
+"graves": 26.7,
+"agudos": 0.5,
+"regioes": [
+[
+0.0,
+0.45,
+-12.5
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - Cartoon & Animation Vol 2/Cartoon Pull Swoosh Readout.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - Cartoon & Animation Vol 2",
+"nome": "Cartoon Pull Swoosh Readout",
+"formato": "wav",
+"bytes": 1321866,
+"data": "2026-12-22",
+"duracao": 2.29,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -21.6,
+"lufsMomMax": -16.4,
+"pico": -1.9,
+"graves": 27.0,
+"agudos": 3.2,
+"regioes": [
+[
+0.1,
+1.75,
+-11.2
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - Cartoon & Animation Vol 2/Cartoon Transition Bass Down.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - Cartoon & Animation Vol 2",
+"nome": "Cartoon Transition Bass Down",
+"formato": "wav",
+"bytes": 2019974,
+"data": "2026-12-22",
+"duracao": 3.5,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -15.9,
+"lufsMomMax": -11.1,
+"pico": -3.0,
+"graves": 35.3,
+"agudos": 0.9,
+"regioes": [
+[
+0.2,
+3.0,
+-10.0
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - Cartoon Bloopers/Arrow Hit Rattle.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - Cartoon Bloopers",
+"nome": "Arrow Hit Rattle",
+"formato": "wav",
+"bytes": 625998,
+"data": "2026-12-22",
+"duracao": 1.083,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -20.2,
+"lufsMomMax": -19.2,
+"pico": -3.3,
+"graves": 28.6,
+"agudos": 4.2,
+"regioes": [
+[
+0.0,
+0.85,
+-17.2
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - Cartoon Bloopers/Cartoon Confused Dizzy.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - Cartoon Bloopers",
+"nome": "Cartoon Confused Dizzy",
+"formato": "wav",
+"bytes": 866310,
+"data": "2026-12-22",
+"duracao": 1.5,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -12.3,
+"lufsMomMax": -8.2,
+"pico": -4.7,
+"graves": 1.1,
+"agudos": 8.1,
+"regioes": [
+[
+0.0,
+0.8,
+-9.4
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - Cartoon Bloopers/Character Elf It Shall Be Done.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - Cartoon Bloopers",
+"nome": "Character Elf It Shall Be Done",
+"formato": "wav",
+"bytes": 351536,
+"data": "2026-12-22",
+"duracao": 0.607,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -19.6,
+"lufsMomMax": -17.7,
+"pico": -6.2,
+"graves": 7.0,
+"agudos": 3.8,
+"regioes": [
+[
+0.0,
+0.5,
+-15.9
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - Cartoon Impacts/Cartoon Airy Impact Creaks.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - Cartoon Impacts",
+"nome": "Cartoon Airy Impact Creaks",
+"formato": "wav",
+"bytes": 1442992,
+"data": "2026-12-22",
+"duracao": 2.5,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -13.0,
+"lufsMomMax": -9.9,
+"pico": -0.0,
+"graves": 86.6,
+"agudos": 0.5,
+"regioes": [
+[
+0.45,
+1.3,
+-3.9
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - Cartoon Impacts/Cartoon Pops Random Sequence Reverb.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - Cartoon Impacts",
+"nome": "Cartoon Pops Random Sequence Reverb",
+"formato": "wav",
+"bytes": 806164,
+"data": "2026-12-22",
+"duracao": 1.396,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -16.8,
+"lufsMomMax": -15.3,
+"pico": -2.2,
+"graves": 8.8,
+"agudos": 1.9,
+"regioes": [
+[
+0.0,
+0.85,
+-11.5
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - Cartoon Impacts/Vibrato Impact Snap Spin Transition.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - Cartoon Impacts",
+"nome": "Vibrato Impact Snap Spin Transition",
+"formato": "wav",
+"bytes": 1844014,
+"data": "2026-12-22",
+"duracao": 3.195,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -17.0,
+"lufsMomMax": -11.0,
+"pico": -0.1,
+"graves": 77.3,
+"agudos": 0.8,
+"regioes": [
+[
+0.4,
+2.15,
+-5.3
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - Colossal Impacts/Impact Cut Sweep.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - Colossal Impacts",
+"nome": "Impact Cut Sweep",
+"formato": "wav",
+"bytes": 1612464,
+"data": "2026-12-22",
+"duracao": 2.792,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -18.2,
+"lufsMomMax": -14.1,
+"pico": -1.2,
+"graves": 93.3,
+"agudos": 0.1,
+"regioes": [
+[
+0.2,
+1.3,
+-6.9
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - Colossal Impacts/Transition Frantic Shaker Snap.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - Colossal Impacts",
+"nome": "Transition Frantic Shaker Snap",
+"formato": "wav",
+"bytes": 843488,
+"data": "2026-12-22",
+"duracao": 1.458,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -18.2,
+"lufsMomMax": -15.0,
+"pico": -0.6,
+"graves": 42.3,
+"agudos": 5.3,
+"regioes": [
+[
+0.1,
+0.95,
+-13.6
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - Colossal Impacts/Woosh Debris.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - Colossal Impacts",
+"nome": "Woosh Debris",
+"formato": "wav",
+"bytes": 1372248,
+"data": "2026-12-22",
+"duracao": 2.375,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -21.0,
+"lufsMomMax": -16.4,
+"pico": -1.4,
+"graves": 93.3,
+"agudos": 0.2,
+"regioes": [
+[
+0.1,
+1.25,
+-10.0
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - Hybrid Game & UI Elements/Cofetti Whoosh Pluck Spill.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - Hybrid Game & UI Elements",
+"nome": "Cofetti Whoosh Pluck Spill",
+"formato": "wav",
+"bytes": 1463808,
+"data": "2026-12-22",
+"duracao": 2.536,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -21.2,
+"lufsMomMax": -16.7,
+"pico": -1.6,
+"graves": 9.8,
+"agudos": 4.9,
+"regioes": [
+[
+0.05,
+1.65,
+-12.5
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - Hybrid Game & UI Elements/Foley Coin Flip Single Fast.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - Hybrid Game & UI Elements",
+"nome": "Foley Coin Flip Single Fast",
+"formato": "wav",
+"bytes": 541916,
+"data": "2026-12-22",
+"duracao": 0.938,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -23.5,
+"lufsMomMax": -21.4,
+"pico": -3.1,
+"graves": 2.7,
+"agudos": 16.4,
+"regioes": [
+[
+0.0,
+0.75,
+-26.5
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - Hybrid Game & UI Elements/Game Entry Happy Short.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - Hybrid Game & UI Elements",
+"nome": "Game Entry Happy Short",
+"formato": "wav",
+"bytes": 505876,
+"data": "2026-12-22",
+"duracao": 0.875,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -17.0,
+"lufsMomMax": -14.5,
+"pico": -4.2,
+"graves": 26.3,
+"agudos": 2.3,
+"regioes": [
+[
+0.0,
+0.3,
+-15.3
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - Interface & Infographics/Interface Accept Glassy Snap.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - Interface & Infographics",
+"nome": "Interface Accept Glassy Snap",
+"formato": "wav",
+"bytes": 253766,
+"data": "2026-12-22",
+"duracao": 0.438,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -22.9,
+"lufsMomMax": -22.9,
+"pico": -9.1,
+"graves": 4.3,
+"agudos": 3.3,
+"regioes": [
+[
+0.0,
+0.25,
+-18.1
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - Interface & Infographics/Interface Percussion Snap.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - Interface & Infographics",
+"nome": "Interface Percussion Snap",
+"formato": "wav",
+"bytes": 379628,
+"data": "2026-12-22",
+"duracao": 0.656,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -28.3,
+"lufsMomMax": -26.4,
+"pico": -5.1,
+"graves": 36.9,
+"agudos": 1.1,
+"regioes": [
+[
+0.0,
+0.4,
+-21.9
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - Interface & Infographics/Interface Pop High Short.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - Interface & Infographics",
+"nome": "Interface Pop High Short",
+"formato": "wav",
+"bytes": 374222,
+"data": "2026-12-22",
+"duracao": 0.646,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -16.2,
+"lufsMomMax": -16.2,
+"pico": -0.7,
+"graves": 1.6,
+"agudos": 6.3,
+"regioes": [
+[
+0.0,
+0.15,
+-11.7
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - Paper Foley/A4 Printing Paper Rattle Page Turn Tail.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - Paper Foley",
+"nome": "A4 Printing Paper Rattle Page Turn Tail",
+"formato": "wav",
+"bytes": 738314,
+"data": "2026-12-22",
+"duracao": 1.28,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -34.3,
+"lufsMomMax": -29.3,
+"pico": -10.5,
+"graves": 28.2,
+"agudos": 6.7,
+"regioes": [
+[
+0.0,
+1.15,
+-31.4
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - Paper Foley/Encyclopedia Glossy Page Turn Muted.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - Paper Foley",
+"nome": "Encyclopedia Glossy Page Turn Muted",
+"formato": "wav",
+"bytes": 317726,
+"data": "2026-12-22",
+"duracao": 0.549,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -39.4,
+"lufsMomMax": -38.2,
+"pico": -19.4,
+"graves": 26.7,
+"agudos": 2.1,
+"regioes": [
+[
+0.0,
+0.3,
+-33.9
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - Paper Foley/Newspaper Static Foley Rummage.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - Paper Foley",
+"nome": "Newspaper Static Foley Rummage",
+"formato": "wav",
+"bytes": 2963434,
+"data": "2026-12-22",
+"duracao": 5.143,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -33.6,
+"lufsMomMax": -27.2,
+"pico": -5.3,
+"graves": 4.8,
+"agudos": 11.6,
+"regioes": [
+[
+0.1,
+4.3,
+-32.5
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - Sci-Fi Drones/Dark Industrial Ambience.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - Sci-Fi Drones",
+"nome": "Dark Industrial Ambience",
+"formato": "wav",
+"bytes": 18045128,
+"data": "2026-12-22",
+"duracao": 31.286,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -19.9,
+"lufsMomMax": -18.6,
+"pico": -6.7,
+"graves": 88.7,
+"agudos": 0.1,
+"regioes": [
+[
+0.3,
+30.55,
+-16.4
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - Sci-Fi Drones/Psycho Glitched Screechy Tones Noise.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - Sci-Fi Drones",
+"nome": "Psycho Glitched Screechy Tones Noise",
+"formato": "wav",
+"bytes": 35985784,
+"data": "2026-12-22",
+"duracao": 62.392,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -23.7,
+"lufsMomMax": -17.2,
+"pico": -9.7,
+"graves": 12.4,
+"agudos": 0.4,
+"regioes": [
+[
+0.7,
+59.45,
+-19.2
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - Sci-Fi Drones/Roomtone Space Ship Interior Muted.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - Sci-Fi Drones",
+"nome": "Roomtone Space Ship Interior Muted",
+"formato": "wav",
+"bytes": 41870872,
+"data": "2026-12-22",
+"duracao": 72.691,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -26.2,
+"lufsMomMax": -23.3,
+"pico": -13.6,
+"graves": 95.2,
+"agudos": 0.0,
+"regioes": [
+[
+0.55,
+71.5,
+-19.9
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - System & UI Feedback Elements/Interface Arp Reveal Down Long.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - System & UI Feedback Elements",
+"nome": "Interface Arp Reveal Down Long",
+"formato": "wav",
+"bytes": 674198,
+"data": "2026-12-22",
+"duracao": 1.167,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -14.4,
+"lufsMomMax": -12.8,
+"pico": -5.7,
+"graves": 2.5,
+"agudos": 9.0,
+"regioes": [
+[
+0.0,
+0.7,
+-15.2
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - System & UI Feedback Elements/Interface Deny Low Fat Dark.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - System & UI Feedback Elements",
+"nome": "Interface Deny Low Fat Dark",
+"formato": "wav",
+"bytes": 429698,
+"data": "2026-12-22",
+"duracao": 0.743,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -18.6,
+"lufsMomMax": -15.6,
+"pico": -2.8,
+"graves": 36.9,
+"agudos": 1.4,
+"regioes": [
+[
+0.0,
+0.45,
+-15.0
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - System & UI Feedback Elements/Interface Sci-Fi Ping Down.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - System & UI Feedback Elements",
+"nome": "Interface Sci-Fi Ping Down",
+"formato": "wav",
+"bytes": 433814,
+"data": "2026-12-22",
+"duracao": 0.75,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -13.4,
+"lufsMomMax": -10.6,
+"pico": -3.4,
+"graves": 19.1,
+"agudos": 1.3,
+"regioes": [
+[
+0.0,
+0.55,
+-9.3
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - UI Interaction Elements/Accept Boing Crunch.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - UI Interaction Elements",
+"nome": "Accept Boing Crunch",
+"formato": "wav",
+"bytes": 559868,
+"data": "2026-12-22",
+"duracao": 0.97,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -16.5,
+"lufsMomMax": -13.7,
+"pico": -3.7,
+"graves": 10.9,
+"agudos": 1.8,
+"regioes": [
+[
+0.0,
+0.75,
+-15.0
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - UI Interaction Elements/Deny Muted.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - UI Interaction Elements",
+"nome": "Deny Muted",
+"formato": "wav",
+"bytes": 461708,
+"data": "2026-12-22",
+"duracao": 0.799,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -11.1,
+"lufsMomMax": -9.7,
+"pico": -5.5,
+"graves": 35.5,
+"agudos": 0.3,
+"regioes": [
+[
+0.0,
+0.45,
+-9.2
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - UI Interaction Elements/Ting Coins.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - UI Interaction Elements",
+"nome": "Ting Coins",
+"formato": "wav",
+"bytes": 637214,
+"data": "2026-12-22",
+"duracao": 1.104,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -24.2,
+"lufsMomMax": -21.9,
+"pico": -6.8,
+"graves": 32.0,
+"agudos": 1.7,
+"regioes": [
+[
+0.05,
+0.65,
+-19.1
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - Ultra Transitions & Impacts/Impact Hit Rapid Chord Reverb.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - Ultra Transitions & Impacts",
+"nome": "Impact Hit Rapid Chord Reverb",
+"formato": "wav",
+"bytes": 1850532,
+"data": "2026-12-22",
+"duracao": 3.206,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -19.9,
+"lufsMomMax": -15.8,
+"pico": -0.1,
+"graves": 15.6,
+"agudos": 4.3,
+"regioes": [
+[
+0.2,
+2.2,
+-16.0
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - Ultra Transitions & Impacts/Transition Braam Slow Dark Creepy.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - Ultra Transitions & Impacts",
+"nome": "Transition Braam Slow Dark Creepy",
+"formato": "wav",
+"bytes": 2596696,
+"data": "2026-12-22",
+"duracao": 4.5,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -16.9,
+"lufsMomMax": -12.3,
+"pico": -2.9,
+"graves": 49.6,
+"agudos": 0.4,
+"regioes": [
+[
+0.2,
+3.15,
+-15.0
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - Ultra Transitions & Impacts/Woosh Sweep Slide Infographics Basic.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - Ultra Transitions & Impacts",
+"nome": "Woosh Sweep Slide Infographics Basic",
+"formato": "wav",
+"bytes": 289696,
+"data": "2026-12-22",
+"duracao": 0.5,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -17.6,
+"lufsMomMax": -15.0,
+"pico": -0.1,
+"graves": 11.3,
+"agudos": 4.8,
+"regioes": [
+[
+0.0,
+0.2,
+-10.1
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - User Interface/Button Arp Twinkle.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - User Interface",
+"nome": "Button Arp Twinkle",
+"formato": "wav",
+"bytes": 1046414,
+"data": "2026-12-22",
+"duracao": 1.812,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -13.6,
+"lufsMomMax": -10.9,
+"pico": -2.4,
+"graves": 0.4,
+"agudos": 16.3,
+"regioes": [
+[
+0.0,
+1.2,
+-16.1
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - User Interface/Interface Plucks Happy.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - User Interface",
+"nome": "Interface Plucks Happy",
+"formato": "wav",
+"bytes": 493094,
+"data": "2026-12-22",
+"duracao": 0.853,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -14.0,
+"lufsMomMax": -12.2,
+"pico": -3.3,
+"graves": 2.2,
+"agudos": 6.1,
+"regioes": [
+[
+0.0,
+0.6,
+-14.5
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Cinematic Sound Design - User Interface/Readout Thin Long.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Cinematic Sound Design - User Interface",
+"nome": "Readout Thin Long",
+"formato": "wav",
+"bytes": 2524336,
+"data": "2026-12-22",
+"duracao": 4.375,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -15.9,
+"lufsMomMax": -15.3,
+"pico": -3.3,
+"graves": 0.3,
+"agudos": 18.9,
+"regioes": [
+[
+0.0,
+4.15,
+-20.4
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/David Dumais Audio - Melee Weapons Sound Effects Pack 2/METLFric_SWING SCRAPE Swift Melee Weapon Swing With A Long Blade 14_DDUMAIS_MWP2.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "David Dumais Audio - Melee Weapons Sound Effects Pack 2",
+"nome": "METLFric_SWING SCRAPE Swift Melee Weapon Swing With A Long Blade 14_DDUMAIS_MWP2",
+"formato": "wav",
+"bytes": 5655626,
+"data": "2026-12-22",
+"duracao": 2.353,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -14.8,
+"lufsMomMax": -12.0,
+"pico": -3.7,
+"graves": 16.4,
+"agudos": 7.5,
+"regioes": [
+[
+0.0,
+0.7,
+-11.5
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/David Dumais Audio - Melee Weapons Sound Effects Pack 2/METLImpt_METAL SWING HIT Weapon Swing To Metallic Body Impact And Resonant Tail 01_DDUMAIS_MWP2.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "David Dumais Audio - Melee Weapons Sound Effects Pack 2",
+"nome": "METLImpt_METAL SWING HIT Weapon Swing To Metallic Body Impact And Resonant Tail 01_DDUMAIS_MWP2",
+"formato": "wav",
+"bytes": 5990378,
+"data": "2026-12-22",
+"duracao": 2.933,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -17.9,
+"lufsMomMax": -14.3,
+"pico": -1.2,
+"graves": 46.5,
+"agudos": 2.5,
+"regioes": [
+[
+0.05,
+2.25,
+-14.4
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/David Dumais Audio - Melee Weapons Sound Effects Pack 2/SWSH_SWING IMPACTS Quick Heavy Weapon Swing To Thud Impact Var 01_DDUMAIS_MWP2.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "David Dumais Audio - Melee Weapons Sound Effects Pack 2",
+"nome": "SWSH_SWING IMPACTS Quick Heavy Weapon Swing To Thud Impact Var 01_DDUMAIS_MWP2",
+"formato": "wav",
+"bytes": 39908232,
+"data": "2026-12-22",
+"duracao": 61.818,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -16.4,
+"lufsMomMax": -12.4,
+"pico": -1.0,
+"graves": 63.7,
+"agudos": 0.1,
+"regioes": [
+[
+0.0,
+0.65,
+-10.5
+],
+[
+3.0,
+0.75,
+-10.2
+],
+[
+6.05,
+0.55,
+-11.3
+],
+[
+9.05,
+0.55,
+-11.2
+],
+[
+12.1,
+0.5,
+-11.9
+],
+[
+15.05,
+0.6,
+-12.0
+],
+[
+18.05,
+0.55,
+-12.7
+],
+[
+21.0,
+0.65,
+-10.4
+],
+[
+24.0,
+0.65,
+-10.5
+],
+[
+27.0,
+0.75,
+-9.7
+],
+[
+29.95,
+1.05,
+-9.1
+],
+[
+33.05,
+0.5,
+-10.2
+],
+[
+36.0,
+0.7,
+-11.5
+],
+[
+39.05,
+0.6,
+-11.2
+],
+[
+42.05,
+0.55,
+-12.2
+],
+[
+45.0,
+0.7,
+-9.8
+],
+[
+47.95,
+0.8,
+-10.3
+],
+[
+51.05,
+0.55,
+-11.8
+],
+[
+54.05,
+0.5,
+-11.2
+],
+[
+57.05,
+0.55,
+-10.9
+],
+[
+60.05,
+0.6,
+-11.1
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/David Dumais Audio - Melee Weapons Sound Effects Pack 2/WEAPWhip_WHIP Snap Crack 05_DDUMAIS_MWP2.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "David Dumais Audio - Melee Weapons Sound Effects Pack 2",
+"nome": "WEAPWhip_WHIP Snap Crack 05_DDUMAIS_MWP2",
+"formato": "wav",
+"bytes": 5146722,
+"data": "2026-12-22",
+"duracao": 1.471,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -13.0,
+"lufsMomMax": -10.9,
+"pico": -1.9,
+"graves": 10.5,
+"agudos": 7.2,
+"regioes": [
+[
+0.1,
+0.95,
+-11.6
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - AAA Game Character British Female Detective/HMNBrth_British Detective Breathing Vocal Female Idle Annoyed Breath Grunt_ESM_AAAGCBFD.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - AAA Game Character British Female Detective",
+"nome": "HMNBrth_British Detective Breathing Vocal Female Idle Annoyed Breath Grunt_ESM_AAAGCBFD",
+"formato": "wav",
+"bytes": 756538,
+"data": "2026-12-22",
+"duracao": 1.038,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -13.4,
+"lufsMomMax": -10.0,
+"pico": -1.0,
+"graves": 33.6,
+"agudos": 2.0,
+"regioes": [
+[
+0.05,
+0.6,
+-6.8
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - AAA Game Character British Female Detective/VOXCry_British Detective Crying Vocal Female Low Energy Weep_ESM_AAAGCBFD.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - AAA Game Character British Female Detective",
+"nome": "VOXCry_British Detective Crying Vocal Female Low Energy Weep_ESM_AAAGCBFD",
+"formato": "wav",
+"bytes": 1686838,
+"data": "2026-12-22",
+"duracao": 2.654,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -12.8,
+"lufsMomMax": -9.2,
+"pico": -1.0,
+"graves": 7.4,
+"agudos": 4.3,
+"regioes": [
+[
+0.05,
+2.15,
+-9.1
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - AAA Game Character British Female Detective/VOXFem_British Detective Custom Lines Vocal Female In A World Of Lies And Deception Im The One They Turn To When They Need The Truth B_ESM_AAAGCBFD.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - AAA Game Character British Female Detective",
+"nome": "VOXFem_British Detective Custom Lines Vocal Female In A World Of Lies And Deception Im The One They Turn To When They Need The Truth B_ESM_AAAGCBFD",
+"formato": "wav",
+"bytes": 2915318,
+"data": "2026-12-22",
+"duracao": 4.784,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -10.6,
+"lufsMomMax": -6.4,
+"pico": -1.0,
+"graves": 38.6,
+"agudos": 0.7,
+"regioes": [
+[
+0.05,
+1.8,
+-6.4
+],
+[
+2.4,
+2.2,
+-6.8
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - AAA Game Character British Female Detective/VOXReac_British Detective Pain Vocal Female Dying High Grunt Breath_ESM_AAAGCBFD.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - AAA Game Character British Female Detective",
+"nome": "VOXReac_British Detective Pain Vocal Female Dying High Grunt Breath_ESM_AAAGCBFD",
+"formato": "wav",
+"bytes": 1354592,
+"data": "2026-12-22",
+"duracao": 2.077,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -17.7,
+"lufsMomMax": -12.3,
+"pico": -1.0,
+"graves": 9.1,
+"agudos": 3.8,
+"regioes": [
+[
+0.0,
+0.45,
+-8.8
+],
+[
+1.2,
+0.25,
+-19.3
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - AAA Game Character Police Officer/HMNBrth_Police Officer Gasp Vocal Male Shocked Alert 1.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - AAA Game Character Police Officer",
+"nome": "HMNBrth_Police Officer Gasp Vocal Male Shocked Alert 1",
+"formato": "wav",
+"bytes": 438054,
+"data": "2026-12-22",
+"duracao": 0.462,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -16.1,
+"lufsMomMax": -14.8,
+"pico": -2.0,
+"graves": 34.8,
+"agudos": 1.0,
+"regioes": [
+[
+0.0,
+0.25,
+-10.8
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - AAA Game Character Police Officer/HMNCough_Police Officer Cough Vocal Male 11.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - AAA Game Character Police Officer",
+"nome": "HMNCough_Police Officer Cough Vocal Male 11",
+"formato": "wav",
+"bytes": 969568,
+"data": "2026-12-22",
+"duracao": 1.385,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -13.5,
+"lufsMomMax": -10.8,
+"pico": -1.9,
+"graves": 10.9,
+"agudos": 9.6,
+"regioes": [
+[
+0.15,
+1.05,
+-12.2
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - AAA Game Character Police Officer/VOXLaff_Police Officer Laugh Vocal Male 1.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - AAA Game Character Police Officer",
+"nome": "VOXLaff_Police Officer Laugh Vocal Male 1",
+"formato": "wav",
+"bytes": 1169080,
+"data": "2026-12-22",
+"duracao": 1.731,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -11.8,
+"lufsMomMax": -9.5,
+"pico": -2.0,
+"graves": 10.9,
+"agudos": 3.5,
+"regioes": [
+[
+0.05,
+1.55,
+-9.9
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - AAA Game Character Police Officer/VOXMale_Police Officer Custom Lines Vocal Male Emergency Shots Fired Need Backup.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - AAA Game Character Police Officer",
+"nome": "VOXMale_Police Officer Custom Lines Vocal Male Emergency Shots Fired Need Backup",
+"formato": "wav",
+"bytes": 1392658,
+"data": "2026-12-22",
+"duracao": 2.118,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -12.3,
+"lufsMomMax": -9.6,
+"pico": -1.9,
+"graves": 10.8,
+"agudos": 5.9,
+"regioes": [
+[
+0.1,
+0.75,
+-10.3
+],
+[
+1.15,
+0.75,
+-11.6
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - Anime Game/DSGNMisc_Misc Monster Tentacle Modulated Creature Shadow Abstract Swept Wobble Lfo 02_ESM_AG.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - Anime Game",
+"nome": "DSGNMisc_Misc Monster Tentacle Modulated Creature Shadow Abstract Swept Wobble Lfo 02_ESM_AG",
+"formato": "wav",
+"bytes": 1726032,
+"data": "2026-12-22",
+"duracao": 2.041,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -14.3,
+"lufsMomMax": -11.2,
+"pico": -1.0,
+"graves": 87.7,
+"agudos": 0.5,
+"regioes": [
+[
+0.0,
+1.9,
+-8.6
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - Anime Game/DSGNStngr_Power Up Bright Positive Successful Light Saturation Crash Shimmer 05_ESM_AG.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - Anime Game",
+"nome": "DSGNStngr_Power Up Bright Positive Successful Light Saturation Crash Shimmer 05_ESM_AG",
+"formato": "wav",
+"bytes": 1428656,
+"data": "2026-12-22",
+"duracao": 1.525,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -15.5,
+"lufsMomMax": -12.9,
+"pico": -1.0,
+"graves": 31.1,
+"agudos": 8.2,
+"regioes": [
+[
+0.05,
+1.15,
+-14.6
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - Anime Game/EXPLDsgn_Explosion Small Blast Enemy Death Crunchy Boom Cartoon Noisy Crash Impact Delay 03_ESM_AG.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - Anime Game",
+"nome": "EXPLDsgn_Explosion Small Blast Enemy Death Crunchy Boom Cartoon Noisy Crash Impact Delay 03_ESM_AG",
+"formato": "wav",
+"bytes": 1402002,
+"data": "2026-12-22",
+"duracao": 1.478,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -18.0,
+"lufsMomMax": -13.2,
+"pico": -1.0,
+"graves": 61.2,
+"agudos": 2.6,
+"regioes": [
+[
+0.0,
+1.0,
+-13.5
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - Anime Game/FGHTImpt_Combat Punch Impact Light Hit Delay Crunchy Vintage Quick Smack 05_ESM_AG.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - Anime Game",
+"nome": "FGHTImpt_Combat Punch Impact Light Hit Delay Crunchy Vintage Quick Smack 05_ESM_AG",
+"formato": "wav",
+"bytes": 1159288,
+"data": "2026-12-22",
+"duracao": 1.057,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -13.3,
+"lufsMomMax": -9.8,
+"pico": -1.0,
+"graves": 9.1,
+"agudos": 9.3,
+"regioes": [
+[
+0.0,
+0.75,
+-13.3
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - Board Game - Sound Set Kit for Tabletop and Digital Games/GAMEBoard_Event Board Reset Organic Multiple Pieces Wood Small 02_ESM_BG.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - Board Game - Sound Set Kit for Tabletop and Digital Games",
+"nome": "GAMEBoard_Event Board Reset Organic Multiple Pieces Wood Small 02_ESM_BG",
+"formato": "wav",
+"bytes": 771518,
+"data": "2026-12-22",
+"duracao": 1.113,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -11.8,
+"lufsMomMax": -8.3,
+"pico": -1.0,
+"graves": 1.2,
+"agudos": 18.6,
+"regioes": [
+[
+0.0,
+0.95,
+-8.6
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - Board Game - Sound Set Kit for Tabletop and Digital Games/GAMEBoard_Game Play Piece Action Organic Connect Dots Fall Bounce 04_ESM_BG.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - Board Game - Sound Set Kit for Tabletop and Digital Games",
+"nome": "GAMEBoard_Game Play Piece Action Organic Connect Dots Fall Bounce 04_ESM_BG",
+"formato": "wav",
+"bytes": 252008,
+"data": "2026-12-22",
+"duracao": 0.215,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -19.9,
+"lufsMomMax": -19.9,
+"pico": -1.0,
+"graves": 1.4,
+"agudos": 16.5,
+"regioes": [
+[
+0.0,
+0.2,
+-18.9
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - Board Game - Sound Set Kit for Tabletop and Digital Games/PAPRHndl_Game Play Cards Dry Show Flip Toss Disgard Near 12_ESM_BG.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - Board Game - Sound Set Kit for Tabletop and Digital Games",
+"nome": "PAPRHndl_Game Play Cards Dry Show Flip Toss Disgard Near 12_ESM_BG",
+"formato": "wav",
+"bytes": 226662,
+"data": "2026-12-22",
+"duracao": 0.167,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -11.3,
+"lufsMomMax": -11.3,
+"pico": -1.0,
+"graves": 1.8,
+"agudos": 18.3,
+"regioes": [
+[
+0.0,
+0.15,
+-14.1
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - Board Game - Sound Set Kit for Tabletop and Digital Games/UIClick_UI Button Analog Vintage Double Click Neutral Dry Press 11_ESM_BG.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - Board Game - Sound Set Kit for Tabletop and Digital Games",
+"nome": "UIClick_UI Button Analog Vintage Double Click Neutral Dry Press 11_ESM_BG",
+"formato": "wav",
+"bytes": 506374,
+"data": "2026-12-22",
+"duracao": 0.167,
+"taxa": 96000,
+"canais": 1,
+"bits": 24,
+"lufs": -21.8,
+"lufsMomMax": -21.8,
+"pico": -1.0,
+"graves": 0.9,
+"agudos": 16.9,
+"regioes": [
+[
+0.0,
+0.15,
+-22.4
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - Elemental Mutation Whooshes and Impacts/ELECMisc_Impact Electric Tonal Deep Movement Motion Hiss Glitch 01_ESM_EMWI.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - Elemental Mutation Whooshes and Impacts",
+"nome": "ELECMisc_Impact Electric Tonal Deep Movement Motion Hiss Glitch 01_ESM_EMWI",
+"formato": "wav",
+"bytes": 2513360,
+"data": "2026-12-22",
+"duracao": 3.689,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -15.1,
+"lufsMomMax": -11.3,
+"pico": -1.0,
+"graves": 66.0,
+"agudos": 4.4,
+"regioes": [
+[
+0.0,
+2.95,
+-10.1
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - Elemental Mutation Whooshes and Impacts/FIREWhsh_Whoosh Fire Deep Growl Monster Saturated Crisp 03_ESM_EMWI.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - Elemental Mutation Whooshes and Impacts",
+"nome": "FIREWhsh_Whoosh Fire Deep Growl Monster Saturated Crisp 03_ESM_EMWI",
+"formato": "wav",
+"bytes": 1819142,
+"data": "2026-12-22",
+"duracao": 2.484,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -14.4,
+"lufsMomMax": -10.8,
+"pico": -1.0,
+"graves": 88.1,
+"agudos": 0.1,
+"regioes": [
+[
+0.1,
+1.8,
+-8.7
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - Elemental Mutation Whooshes and Impacts/GLASMvmt_Whoosh Glass Crystal Fragments Sharp Shards Dry 05_ESM_EMWI.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - Elemental Mutation Whooshes and Impacts",
+"nome": "GLASMvmt_Whoosh Glass Crystal Fragments Sharp Shards Dry 05_ESM_EMWI",
+"formato": "wav",
+"bytes": 1905280,
+"data": "2026-12-22",
+"duracao": 2.633,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -11.8,
+"lufsMomMax": -7.6,
+"pico": -1.0,
+"graves": 1.6,
+"agudos": 17.9,
+"regioes": [
+[
+0.15,
+2.3,
+-13.5
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - Elemental Mutation Whooshes and Impacts/WATRImpt_Impact Water Deep Submerge Bubble Drown Ship Hit 05_ESM_EMWI.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - Elemental Mutation Whooshes and Impacts",
+"nome": "WATRImpt_Impact Water Deep Submerge Bubble Drown Ship Hit 05_ESM_EMWI",
+"formato": "wav",
+"bytes": 1638358,
+"data": "2026-12-22",
+"duracao": 2.17,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -14.3,
+"lufsMomMax": -10.2,
+"pico": -1.0,
+"graves": 46.8,
+"agudos": 0.9,
+"regioes": [
+[
+0.0,
+1.6,
+-9.3
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - Fake Advertisements and Radio Sound Effects Audio Construction Kit/COMStatic_Radio Ham Loop Static Hum Active Powered On Garbled Noise 01_ESM_FA.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - Fake Advertisements and Radio Sound Effects Audio Construction Kit",
+"nome": "COMStatic_Radio Ham Loop Static Hum Active Powered On Garbled Noise 01_ESM_FA",
+"formato": "wav",
+"bytes": 13631298,
+"data": "2026-12-22",
+"duracao": 22.881,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -9.5,
+"lufsMomMax": -8.0,
+"pico": -1.0,
+"graves": 3.5,
+"agudos": 4.7,
+"regioes": [
+[
+0.0,
+22.85,
+-11.5
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - Fake Advertisements and Radio Sound Effects Audio Construction Kit/VOXMale_Voice Wet Male Emergency Broadcast Announcement Dry War 01_ESM_FA.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - Fake Advertisements and Radio Sound Effects Audio Construction Kit",
+"nome": "VOXMale_Voice Wet Male Emergency Broadcast Announcement Dry War 01_ESM_FA",
+"formato": "wav",
+"bytes": 9329650,
+"data": "2026-12-22",
+"duracao": 15.413,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -12.1,
+"lufsMomMax": -9.0,
+"pico": -1.0,
+"graves": 6.9,
+"agudos": 6.0,
+"regioes": [
+[
+0.3,
+0.75,
+-11.4
+],
+[
+1.5,
+3.4,
+-10.2
+],
+[
+5.6,
+3.9,
+-11.1
+],
+[
+10.15,
+4.55,
+-10.0
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - Fantasy Game 2 - Sound Kit for Enchanted Realms/CLOTHFlp_Action Inventory Open Flip Cloth Canvas Bag Slide Light 02_ESM_FG2.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - Fantasy Game 2 - Sound Kit for Enchanted Realms",
+"nome": "CLOTHFlp_Action Inventory Open Flip Cloth Canvas Bag Slide Light 02_ESM_FG2",
+"formato": "wav",
+"bytes": 1000064,
+"data": "2026-12-22",
+"duracao": 0.688,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -19.3,
+"lufsMomMax": -17.6,
+"pico": -1.0,
+"graves": 23.3,
+"agudos": 4.9,
+"regioes": [
+[
+0.05,
+0.5,
+-18.4
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - Fantasy Game 2 - Sound Kit for Enchanted Realms/GAMEMisc_Source Card Tarot Deck Generic Neutral Dry Heavy Shuffle 01_ESM_FG2.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - Fantasy Game 2 - Sound Kit for Enchanted Realms",
+"nome": "GAMEMisc_Source Card Tarot Deck Generic Neutral Dry Heavy Shuffle 01_ESM_FG2",
+"formato": "wav",
+"bytes": 3430834,
+"data": "2026-12-22",
+"duracao": 4.908,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -32.2,
+"lufsMomMax": -27.7,
+"pico": -1.0,
+"graves": 3.3,
+"agudos": 9.6,
+"regioes": [
+[
+0.55,
+0.3,
+-46.4
+],
+[
+1.25,
+0.1,
+-52.2
+],
+[
+2.2,
+1.3,
+-22.8
+],
+[
+3.8,
+0.2,
+-50.0
+],
+[
+4.25,
+0.45,
+-33.2
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - Fantasy Game 2 - Sound Kit for Enchanted Realms/MAGAngl_Magic Light Spell Enchantment Potion Effect Tonal Bright 03_ESM_FG2.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - Fantasy Game 2 - Sound Kit for Enchanted Realms",
+"nome": "MAGAngl_Magic Light Spell Enchantment Potion Effect Tonal Bright 03_ESM_FG2",
+"formato": "wav",
+"bytes": 3599350,
+"data": "2026-12-22",
+"duracao": 5.2,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -13.6,
+"lufsMomMax": -10.6,
+"pico": -1.0,
+"graves": 49.0,
+"agudos": 3.1,
+"regioes": [
+[
+0.0,
+2.2,
+-11.5
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - Fantasy Game 2 - Sound Kit for Enchanted Realms/UIAlert_Collect Scifi Futuristic Electronic Bass Burst Sweep Heavy 04_ESM_FG2.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - Fantasy Game 2 - Sound Kit for Enchanted Realms",
+"nome": "UIAlert_Collect Scifi Futuristic Electronic Bass Burst Sweep Heavy 04_ESM_FG2",
+"formato": "wav",
+"bytes": 782516,
+"data": "2026-12-22",
+"duracao": 0.31,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -12.8,
+"lufsMomMax": -12.8,
+"pico": -1.0,
+"graves": 8.6,
+"agudos": 15.7,
+"regioes": [
+[
+0.0,
+0.25,
+-12.7
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - HD Game Materials/ICEFric_Dry Ice High Metal Squeal Groan Bright Squeak Dissonant Short 13_ESM_HDGM.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - HD Game Materials",
+"nome": "ICEFric_Dry Ice High Metal Squeal Groan Bright Squeak Dissonant Short 13_ESM_HDGM",
+"formato": "wav",
+"bytes": 2683684,
+"data": "2026-12-22",
+"duracao": 3.921,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -8.7,
+"lufsMomMax": -5.9,
+"pico": -1.0,
+"graves": 3.7,
+"agudos": 3.7,
+"regioes": [
+[
+0.0,
+3.7,
+-7.6
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - HD Game Materials/ICEFric_Dry Ice Squeak Metal Animal Mouse Imitation Short 07_ESM_HDGM.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - HD Game Materials",
+"nome": "ICEFric_Dry Ice Squeak Metal Animal Mouse Imitation Short 07_ESM_HDGM",
+"formato": "wav",
+"bytes": 1682408,
+"data": "2026-12-22",
+"duracao": 2.183,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -18.8,
+"lufsMomMax": -12.0,
+"pico": -1.0,
+"graves": 0.3,
+"agudos": 19.2,
+"regioes": [
+[
+0.15,
+0.3,
+-25.7
+],
+[
+0.8,
+0.2,
+-29.6
+],
+[
+1.25,
+0.2,
+-29.8
+],
+[
+1.85,
+0.25,
+-12.8
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - HD Game Materials/METLImpt_Metal Old File Impact Tap Against Tire Iron Metallic Hit 01_ESM_HDGM.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - HD Game Materials",
+"nome": "METLImpt_Metal Old File Impact Tap Against Tire Iron Metallic Hit 01_ESM_HDGM",
+"formato": "wav",
+"bytes": 695688,
+"data": "2026-12-22",
+"duracao": 0.469,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -16.5,
+"lufsMomMax": -16.5,
+"pico": -1.0,
+"graves": 0.6,
+"agudos": 17.0,
+"regioes": [
+[
+0.1,
+0.3,
+-18.6
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - HD Game Materials/WOODFric_Wood Shaker Microphone Head Roll Table Alternate Grainy 05_ESM_HDGM.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - HD Game Materials",
+"nome": "WOODFric_Wood Shaker Microphone Head Roll Table Alternate Grainy 05_ESM_HDGM",
+"formato": "wav",
+"bytes": 2819814,
+"data": "2026-12-22",
+"duracao": 4.157,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -25.4,
+"lufsMomMax": -22.0,
+"pico": -1.0,
+"graves": 24.6,
+"agudos": 7.3,
+"regioes": [
+[
+0.0,
+3.6,
+-24.5
+]
+]
+},
+{
 "id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - HD Lock And Mechanism Sound Design Kit/MACHMech_Mechanism Counting Machine Interact Loose Container Short 01_ESM_HDLM.wav",
 "biblioteca": "sonniss-2026",
 "pacote": "Epic Stock Media - HD Lock And Mechanism Sound Design Kit",
@@ -13178,6 +15193,206 @@
 0.25,
 9.65,
 -17.3
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - Halloween Game - Haunted House and Horror Audio Scare Kit/CREABeast_Creature Werewolf Growl Menacing Monstrous 06_ESM_HALG.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - Halloween Game - Haunted House and Horror Audio Scare Kit",
+"nome": "CREABeast_Creature Werewolf Growl Menacing Monstrous 06_ESM_HALG",
+"formato": "wav",
+"bytes": 3643598,
+"data": "2026-12-22",
+"duracao": 5.973,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -12.1,
+"lufsMomMax": -8.7,
+"pico": -1.0,
+"graves": 23.8,
+"agudos": 2.2,
+"regioes": [
+[
+0.15,
+5.55,
+-11.1
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - Halloween Game - Haunted House and Horror Audio Scare Kit/DSGNEthr_Jumpscare Vocal Aggressive Whisper Harsh Distortion 02_ESM_HALG.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - Halloween Game - Haunted House and Horror Audio Scare Kit",
+"nome": "DSGNEthr_Jumpscare Vocal Aggressive Whisper Harsh Distortion 02_ESM_HALG",
+"formato": "wav",
+"bytes": 1938700,
+"data": "2026-12-22",
+"duracao": 3.013,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -12.2,
+"lufsMomMax": -8.7,
+"pico": -1.0,
+"graves": 7.5,
+"agudos": 8.1,
+"regioes": [
+[
+0.05,
+2.7,
+-13.5
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - Halloween Game - Haunted House and Horror Audio Scare Kit/GORESplt_Gore Designed Transient Heavy Impact Smash 01_ESM_HALG.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - Halloween Game - Haunted House and Horror Audio Scare Kit",
+"nome": "GORESplt_Gore Designed Transient Heavy Impact Smash 01_ESM_HALG",
+"formato": "wav",
+"bytes": 1240452,
+"data": "2026-12-22",
+"duracao": 1.801,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -17.6,
+"lufsMomMax": -12.7,
+"pico": -1.0,
+"graves": 46.5,
+"agudos": 6.3,
+"regioes": [
+[
+0.0,
+1.1,
+-10.7
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - Halloween Game - Haunted House and Horror Audio Scare Kit/UIAlert_Alert Designed Transition Swell Creature Strange Alien Layered 01_ESM_HALG.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - Halloween Game - Haunted House and Horror Audio Scare Kit",
+"nome": "UIAlert_Alert Designed Transition Swell Creature Strange Alien Layered 01_ESM_HALG",
+"formato": "wav",
+"bytes": 3738986,
+"data": "2026-12-22",
+"duracao": 6.138,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -11.3,
+"lufsMomMax": -6.8,
+"pico": -1.0,
+"graves": 62.6,
+"agudos": 1.0,
+"regioes": [
+[
+0.05,
+5.5,
+-8.8
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - Humanoid Creatures Vol 4 - Monstrous and Undead Creature Vocalization Sound Sets/CREAHmn_Designed Orc Male Attack Long Heavy Hit Charged Up 03_ESM_HC4.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - Humanoid Creatures Vol 4 - Monstrous and Undead Creature Vocalization Sound Sets",
+"nome": "CREAHmn_Designed Orc Male Attack Long Heavy Hit Charged Up 03_ESM_HC4",
+"formato": "wav",
+"bytes": 1972086,
+"data": "2026-12-22",
+"duracao": 2.566,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -10.0,
+"lufsMomMax": -7.7,
+"pico": -1.0,
+"graves": 16.6,
+"agudos": 2.7,
+"regioes": [
+[
+0.05,
+2.5,
+-9.3
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - Humanoid Creatures Vol 4 - Monstrous and Undead Creature Vocalization Sound Sets/CREAMnstr_Designed Sea Beast Creature Pain Intense Yell Long 04_ESM_HC4.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - Humanoid Creatures Vol 4 - Monstrous and Undead Creature Vocalization Sound Sets",
+"nome": "CREAMnstr_Designed Sea Beast Creature Pain Intense Yell Long 04_ESM_HC4",
+"formato": "wav",
+"bytes": 3337682,
+"data": "2026-12-22",
+"duracao": 4.937,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -12.6,
+"lufsMomMax": -10.4,
+"pico": -1.0,
+"graves": 4.4,
+"agudos": 8.1,
+"regioes": [
+[
+0.05,
+4.85,
+-14.2
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - Humanoid Creatures Vol 4 - Monstrous and Undead Creature Vocalization Sound Sets/HMNBrth_Construction Kit Male Screeching Breath Inhale Weak Squeal 05_ESM_HC4.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - Humanoid Creatures Vol 4 - Monstrous and Undead Creature Vocalization Sound Sets",
+"nome": "HMNBrth_Construction Kit Male Screeching Breath Inhale Weak Squeal 05_ESM_HC4",
+"formato": "wav",
+"bytes": 1058914,
+"data": "2026-12-22",
+"duracao": 0.981,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -9.2,
+"lufsMomMax": -8.4,
+"pico": -1.0,
+"graves": 8.0,
+"agudos": 4.0,
+"regioes": [
+[
+0.0,
+0.9,
+-10.5
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - Humanoid Creatures Vol 4 - Monstrous and Undead Creature Vocalization Sound Sets/VOXReac_Construction Kit Male Flutter Death Vocal Stuttered Long 05_ESM_HC4.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - Humanoid Creatures Vol 4 - Monstrous and Undead Creature Vocalization Sound Sets",
+"nome": "VOXReac_Construction Kit Male Flutter Death Vocal Stuttered Long 05_ESM_HC4",
+"formato": "wav",
+"bytes": 3346358,
+"data": "2026-12-22",
+"duracao": 4.952,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -12.4,
+"lufsMomMax": -9.3,
+"pico": -1.0,
+"graves": 15.8,
+"agudos": 3.9,
+"regioes": [
+[
+0.0,
+4.75,
+-11.5
 ]
 ]
 },
@@ -13378,6 +15593,31 @@
 0.05,
 147.25,
 -10.6
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - Public Spaces - Storms Lakes Parks and Rural Nature Exteriors/AMBPark_Berlin City Humboldthain Park Strong Wind On Trees Foliage Traffic Wash 03_ESM_CPS.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "Epic Stock Media - Public Spaces - Storms Lakes Parks and Rural Nature Exteriors",
+"nome": "AMBPark_Berlin City Humboldthain Park Strong Wind On Trees Foliage Traffic Wash 03_ESM_CPS",
+"formato": "wav",
+"bytes": 86523068,
+"data": "2026-12-22",
+"duracao": 149.957,
+"taxa": 96000,
+"canais": 2,
+"bits": 24,
+"lufs": -19.7,
+"lufsMomMax": -15.6,
+"pico": -5.3,
+"graves": 34.4,
+"agudos": 0.3,
+"regioes": [
+[
+0.0,
+149.95,
+-17.3
 ]
 ]
 },
@@ -18228,6 +20468,51 @@
 0.0,
 24.15,
 -20.8
+]
+]
+},
+{
+"id": "sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle5of5/The Noisery - Transit Tunes - The German Train Collection/AMBTran_Ambience Platform Bahnhof Train Station Whistle_The Noisery_Transit Tunes_ The German Train Collection.wav",
+"biblioteca": "sonniss-2026",
+"pacote": "The Noisery - Transit Tunes - The German Train Collection",
+"nome": "AMBTran_Ambience Platform Bahnhof Train Station Whistle_The Noisery_Transit Tunes_ The German Train Collection",
+"formato": "wav",
+"bytes": 175348566,
+"data": "2026-12-22",
+"duracao": 113.706,
+"taxa": 192000,
+"canais": 2,
+"bits": 32,
+"lufs": -25.6,
+"lufsMomMax": -10.1,
+"pico": -0.1,
+"graves": 44.0,
+"agudos": 0.2,
+"regioes": [
+[
+0.1,
+107.25,
+-11.4
+],
+[
+107.65,
+0.45,
+-44.0
+],
+[
+108.35,
+0.3,
+-44.3
+],
+[
+108.9,
+0.6,
+-43.2
+],
+[
+110.1,
+0.75,
+-43.6
 ]
 ]
 },

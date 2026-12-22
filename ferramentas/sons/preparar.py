@@ -191,17 +191,28 @@ def preparar_efeito(ev, cand, item, cat, idx):
 
 
 def preparar(filtro):
+    """filtro: ids de eventos (vazio = todos). Com '--novos', só faz os candidatos que ainda
+    não estão no manifesto (os acrescentados no fim da lista); os já feitos — inclusive os
+    que você já ouviu e escolheu — ficam exatamente como estão (mesmo MP3, mesmo número)."""
+    so_novos = '--novos' in filtro
+    filtro = [f for f in filtro if f != '--novos']
     idx = indice()
     eventos = [e for e in C.EVENTOS if not filtro or e['id'] in filtro]
     antigo = {}
-    if filtro and os.path.exists(MANIFESTO):
+    if (filtro or so_novos) and os.path.exists(MANIFESTO):
         antigo = {e['id']: e for e in json.load(open(MANIFESTO, encoding='utf-8'))['eventos']}
     lista_mp3, saida_ev, problemas = [], {}, []
     t0 = time.time()
     for ev in eventos:
         cat = C.CATEGORIAS[ev['categoria']]
         cands = []
+        ja = antigo.get(ev['id'], {}).get('candidatos', []) if so_novos else []
+        if so_novos and len(ja) > len(ev['candidatos']):
+            raise SystemExit('%s: o manifesto tem mais candidatos que a lista; não apague candidatos, só acrescente no fim' % ev['id'])
         for n, cand in enumerate(ev['candidatos'], 1):
+            if n <= len(ja):
+                cands.append(ja[n - 1])      # já feito: fica igual
+                continue
             try:
                 item = resolver(cand['f'], idx)
                 if 'duracao' not in item:
@@ -225,6 +236,8 @@ def preparar(filtro):
             lic = LICENCAS[item['biblioteca']]
             cands.append(dict(info, arquivo=rel(mp3), fonte=item['id'], biblioteca=item['biblioteca'], pacote=item['pacote'],
                               licenca=lic['licenca'], canais=nc, kbps=kbps, nota=cand.get('nota', '')))
+            if cand.get('novo'):
+                cands[-1]['novo'] = cand['novo']
             print('  %-28s #%d  %5.2f s  %6.1f LUFS  pico %5.1f%s' % (ev['id'], n, info['duracao'], info['lufs'], info['pico'],
                                                                      '  (limitado pelo pico)' if info.get('limitadoPeloPico') else ''), flush=True)
         saida_ev[ev['id']] = {k: v for k, v in ev.items() if k != 'candidatos'}
@@ -240,7 +253,8 @@ def preparar(filtro):
     for e in saida_ev.values():
         for c in e['candidatos']:
             p = os.path.join(RAIZ, c['arquivo'])
-            c['bytes'] = os.path.getsize(p) if os.path.exists(p) else 0
+            if not c.get('bytes'):
+                c['bytes'] = os.path.getsize(p) if os.path.exists(p) else 0
     todos = dict(antigo)
     todos.update(saida_ev)
     ordem = [e['id'] for e in C.EVENTOS if e['id'] in todos]

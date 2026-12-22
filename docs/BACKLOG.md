@@ -7,7 +7,7 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.17.0 (só ferramentas, índice e docs; o jogo publicado continua 0.16.3).
+Última conferência: v0.17.1 (só ferramentas, índice e docs; o jogo publicado continua 0.16.3).
 
 ---
 
@@ -57,7 +57,9 @@ as correções de desempenho vêm depois, com esses números.
 
 | Item | Status | Combinado em | Conferido |
 |---|---|---|---|
-| Bibliotecas em `sons/bibliotecas/` (Sonniss GDC 2026, Kenney, Pixabay) fora do git | **feito** | v0.17.0 | `.gitignore`. Sonniss: 260 WAV / 6,8 GB nas 5 partes; o Readme fala em 347 WAV / 7,47 GB — pode faltar parte do download (conferir). |
+| Bibliotecas em `sons/bibliotecas/` (Sonniss GDC 2026, Kenney, Pixabay) fora do git | **feito** | v0.17.0 | `.gitignore`. |
+| Sonniss completa (347 de 347 WAV da Filelist oficial) | **em andamento** | v0.17.1 | 344 de 347: os 84 que faltavam das partes 2 e 5 foram extraídos dos ZIPs (caminhos de até 303 letras). Faltam 3 da Sonik Sound Library (ambiências espanholas), que estão na parte 3 ou 4: os ZIPs dessas partes não estão no PC — baixar de novo `Sonniss.com-GDC2026-GameAudioBundle3of5.zip` e `...4of5.zip` só se quiser esses 3. |
+| Candidatos novos (v0.17.1) | **feito** | v0.17.1 | 56 acrescentados no fim das listas (selo NOVO), `preparar --novos` não mexe nos já ouvidos; as 30 escolhas conferidas (mesmo arquivo, fonte e trecho). Filtro "Só eventos sem escolha". |
 | Índice medido das bibliotecas (duração, LUFS, pico, graves/agudos, trechos) | **feito** | v0.17.0 | `sons/indice-bibliotecas.json` / `.tsv`, 632 arquivos, `ferramentas/sons/sons.py catalogar`. |
 | Lista de todos os eventos de som e onde tocam | **feito** | v0.17.0 | `docs/EVENTOS-SOM.md` (100 eventos; 6 novos que hoje são mudos ou emprestados). |
 | 3 a 5 candidatos por evento, tratados (corte, fade, laço, loudness por categoria, MP3) | **feito** | v0.17.0 | `ferramentas/sons/candidatos.py` + `sons.py preparar` -> `sons/candidatos/` (fora do git, refeito pelo script). |
@@ -158,6 +160,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.17.1: **Sonniss quase completa** (344 de 347; os 84 que faltavam estavam nos ZIPs das partes 2 e 5 e não tinham sido extraídos — nomes longos demais para o Windows) e **56 candidatos novos** no fim das listas (mola, bomba, passos do Titã, esteira, motor, hélices, diamante, estrelas, chiclete, bexiga, estalinhos, vinhetas; 3 explosões de outras gravações). Página: selo NOVO, filtro "Só eventos sem escolha", lê as escolhas salvas no projeto ao abrir. As 30 escolhas do usuário seguem iguais.
 - v0.17.0: **Som profissional, parte 1** (o jogo não mudou): índice medido das bibliotecas Sonniss/Kenney/Pixabay, lista dos 100 eventos de som, 3 a 5 candidatos tratados por evento (MP3 do codificador do Windows, sem instalar nada), página `ferramentas/escuta.html` para ouvir e escolher (mouse, teclado ou controle; som de hoje pelo mesmo motor do jogo; "em contexto"; emenda do laço da música) e `docs/LICENCAS-AUDIO.md`. Falta: escolher de ouvido e a parte 2.
 - v0.16.3: **Lebre pintada** (padrão; reserva "Tanques por código"): cano duplo numa peça só girando no mantelete (a metralhadora não alterna os canos: o tiro sai entre as bocas e o clarão aparece nas duas), 4 rodas de apoio + dentada + polia sob a saia, aerofólio vibrando de leve em alta velocidade e no Nitro, chamas do Nitro e fumaça saindo do escapamento da arte, piloto branco com os olhos piscando, escotilha e antena. **Ordem de tamanho**: o Jabuti parecia menor que o Tatu; escalas da arte agora Tatu 0,0072 < Lebre 0,0072 (mais comprida) < Jabuti 0,0092 < Titã — caixas físicas e números iguais (o Jabuti pintado passa ~0,35 m de cada lado da caixa). Script: juntas em lista (`bocas`), `escape`, peça `asa`, franja roxa limpa sozinha. Testado nas 3 fases, solo e dupla, com os três tanques, sem erros; Lebre desvira sozinha em ~2,5 s e com Y em 1,1 s; Xbox real ainda não visto.
 - v0.16.2: **Jabuti pintado** (padrão; reserva "Tanques por código"): peças das três vistas laterais com a mesma física e números; nova peça `saia` desenhada por cima das rodas e da esteira (a parte escondida de cada roda é completada girando a parte visível); 5 rodas de apoio + dentada + polia girando; cano grosso girando no mantelete; piloto com os dois olhos piscando, se esconde passando de 100° e a escotilha fecha; antena opcional no motor. Script: `saia`, `simetria` por roda, `esteira.girar`/`repetirElo`/`cortarCores`, `olho2`. Esteira (Tatu também): cada trecho reto agora é um desenho só, sem o risco claro nas emendas dos elos. Testado nas 3 fases, solo e dupla, sem erros; desvira sozinho em 2,5 s e com Y em 1,1 s; Xbox real ainda não visto.

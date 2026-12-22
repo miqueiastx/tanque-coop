@@ -17,6 +17,8 @@
 #                                                 ferramentas/sons/candidatos.py) em
 #                                                 sons/candidatos/ + manifesto.json e
 #                                                 refaz docs/LICENCAS-AUDIO.md
+#   python ferramentas/sons/sons.py preparar --novos   só os candidatos acrescentados no fim (os já
+#                                                 ouvidos ficam iguais)
 #   python ferramentas/sons/sons.py licencas      só refaz docs/LICENCAS-AUDIO.md
 #
 # OGG e MP3: o Python não lê. Com o servidor ligado, abra
@@ -25,6 +27,7 @@
 # sons/trabalho/decodificado/. Depois rode "catalogar" de novo.
 # ============================================================================
 import json
+import shutil
 import os
 import sys
 import time
@@ -62,7 +65,9 @@ def rel(p):
 def listar_bibliotecas():
     """Todos os arquivos de áudio das bibliotecas: (caminho, biblioteca, pacote)."""
     saida = []
-    for raiz, _, arqs in os.walk(BIB):
+    pre = audio.longo(BIB)[:-len(BIB)] if os.name == 'nt' else ''
+    for raiz, _, arqs in os.walk(audio.longo(BIB)):
+        raiz = raiz[len(pre):]
         for a in sorted(arqs):
             ext = a.lower().rsplit('.', 1)[-1]
             if ext not in ('wav', 'ogg', 'mp3'):
@@ -91,9 +96,9 @@ def _medir(args):
     ext = c.lower().rsplit('.', 1)[-1]
     item = {'id': os.path.relpath(c, BIB).replace('\\', '/'), 'biblioteca': bib, 'pacote': pacote,
             'nome': os.path.splitext(os.path.basename(c))[0], 'formato': ext,
-            'bytes': os.path.getsize(c), 'data': time.strftime('%Y-%m-%d', time.localtime(os.path.getmtime(c)))}
+            'bytes': os.path.getsize(audio.longo(c)), 'data': time.strftime('%Y-%m-%d', time.localtime(os.path.getmtime(audio.longo(c))))}
     alvo = c if ext == 'wav' else decodificado(c)
-    if not os.path.exists(alvo):
+    if not os.path.exists(audio.longo(alvo)):
         item['pendente'] = 'decodificar (abra ferramentas/sons/decodificar.html com o servidor ligado)'
         return item
     try:
@@ -117,12 +122,12 @@ def catalogar():
     for c, bib, pac in lista:
         i = os.path.relpath(c, BIB).replace('\\', '/')
         a = antigo.get(i)
-        if a and 'lufs' in a and a.get('bytes') == os.path.getsize(c):
+        if a and 'lufs' in a and a.get('bytes') == os.path.getsize(audio.longo(c)):
             prontos.append(a)
         else:
             fazer.append((c, bib, pac))
     # os maiores primeiro (dividem melhor entre os processos)
-    fazer.sort(key=lambda t: -os.path.getsize(t[0]))
+    fazer.sort(key=lambda t: -os.path.getsize(audio.longo(t[0])))
     print('arquivos: %d (já medidos: %d, a medir: %d)' % (len(lista), len(prontos), len(fazer)), flush=True)
     ini = time.time()
     with ProcessPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) - 1)) as ex:
@@ -203,6 +208,11 @@ class Pagina(SimpleHTTPRequestHandler):
                 obj = json.loads(corpo.decode('utf-8'))
             except Exception:
                 return self.responder(400, {'erro': 'JSON inválido'})
+            # cópia do arquivo anterior antes de gravar por cima (sons/trabalho/escolhas-anteriores/)
+            if os.path.exists(ESCOLHAS):
+                pasta = os.path.join(SONS, 'trabalho', 'escolhas-anteriores')
+                os.makedirs(pasta, exist_ok=True)
+                shutil.copy2(ESCOLHAS, os.path.join(pasta, time.strftime('escolhas-%Y%m%d-%H%M%S.json')))
             with open(ESCOLHAS, 'w', encoding='utf-8') as h:
                 json.dump(obj, h, ensure_ascii=False, indent=2)
             return self.responder(200, {'ok': rel(ESCOLHAS)})

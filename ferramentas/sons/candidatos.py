@@ -631,3 +631,93 @@ EVENTOS = [
 
 # Ids de data/audio/efeitos.js que não são tocados por nada hoje (só ficaram na ficha):
 SEM_USO = ['nitro']
+
+# ============================================================================
+# ACRESCENTADOS NA v0.17.1 — depois de completar a Sonniss (84 arquivos que faltavam
+# da parte 2 e 1 da parte 5). Entram SEMPRE NO FIM da lista do evento: a numeração
+# antiga não muda (as escolhas salvas apontam para o número). A página mostra "NOVO".
+# Só entrou o que combina com o evento pelo nome e pelas medidas (ninguém ouviu).
+# ============================================================================
+N = '0.17.1'
+NOVOS = {
+    'mola_boing': [
+        S('Accept Boing Crunch', nota='"boing" de desenho (pacote UI Interaction)'),
+        S('Vibrato Impact Snap Spin Transition', max=1.6, nota='batida com vibrato de desenho')],
+    'assobio_bomba': [
+        S('Cartoon Transition Bass Down', max=1.6, nota='tom caindo de desenho (não é assobio de verdade)')],
+    'bomba_aviao': [
+        S('Cartoon Transition Bass Down', vel=1.3, max=1.0, nota='tom caindo de desenho, mais curto'),
+        S('Interface Sci-Fi Ping Down', vel=0.7, max=1.0, nota='"piu" descendo')],
+    'passos_tita': [
+        K('impact', 'impactMetal_heavy_001', vel=0.55, nota='placa de metal pesada, bem grave'),
+        S('Quick Heavy Weapon Swing To Thud Impact', r=2, rabo=0.2, vel=0.7, max=0.7, nota='baque pesado (pegue o fim do golpe)'),
+        K('impact', 'impactPlate_heavy_002', vel=0.6, mais=[dict(f='S:Tower Deploy Hitech Robot Motor', ganho=-9, max=0.5)],
+          nota='baque + servo de robô por baixo')],
+    'esteira': [
+        S('Wood Shaker Microphone Head Roll Table', t=(0.5, 3.5), vel=0.6, nota='rolar granulado, mais grave')],
+    'motor_tanque': [
+        S('Dark Industrial Ambience', t=(6, 10), nota='zumbido industrial grave'),
+        S('Diesel Engine Boat Idle Steady', t=(12, 15), vel=1.35, nota='o mesmo diesel do #1, rotação mais alta')],
+    'helices_drone': [
+        S('Buzz27_InMotionAudio_Arc', t=(2, 5), nota='zumbido elétrico (combina com a Abelha)'),
+        S(QUAD, t=(14, 17), vel=1.3, nota='quadricóptero mais agudo')],
+    'diamante': [
+        S('Ting Coins', nota='moedinhas'),
+        S('Collect Scifi Futuristic Electronic Bass Burst', nota='"pegou" de jogo'),
+        S('Interface Accept Glassy Snap', nota='vidro curto')],
+    'contar': [
+        S('Connect Dots Fall Bounce', max=0.15, nota='peça de tabuleiro (tique de madeira)')],
+    'estrela_1': [S('Button Arp Twinkle', max=1.4), S('Power Up Bright Positive Successful', max=1.4)],
+    'estrela_2': [S('Button Arp Twinkle', vel=1.1225, max=1.4), S('Power Up Bright Positive Successful', vel=1.1225, max=1.4)],
+    'estrela_3': [S('Button Arp Twinkle', vel=1.26, max=1.4), S('Power Up Bright Positive Successful', vel=1.26, max=1.4)],
+    'chiclete_lancar': [
+        S('Interface Pop High Short', vel=0.75, nota='"pop" mais grave'),
+        S('Cartoon Bubbles Short', max=0.6, nota='bolhas de desenho')],
+    'chiclete_ploft': [
+        S('Cartoon Bubbles Short', vel=0.7, max=0.8, nota='bolhas graves')],
+    'bexiga_jogar': [
+        S('Woosh Sweep Slide Infographics Basic', vel=0.9, nota='"fiu" curto'),
+        S('Cartoon Pull Swoosh Readout', max=0.8, nota='puxão de desenho')],
+    'bexiga_splash': [
+        S('Impact Water Deep Submerge Bubble', vel=1.2, max=1.0, nota='batida de água com bolhas')],
+    'estalinhos_jogar': [
+        S('Transition Frantic Shaker Snap', max=1.0, nota='chocalho rápido'),
+        S('Wood Shaker Microphone Head Roll Table', t=(0, 1.0), nota='chocalho de madeira')],
+    'estalinho': [
+        S('Interface Percussion Snap', nota='estalo seco'),
+        S('WHIP Snap Crack', vel=1.4, max=0.3, nota='estalo de chicote, mais agudo')],
+    'explosao': [
+        S('Explosion Small Blast Enemy Death Crunchy Boom Cartoon', nota='explosão de desenho, outra gravação (tiro e explosão não se confundem)'),
+        S('Texas Rain Thunder Initial Crash Boom', pico=(0.05, 1.7), nota='estrondo de trovão, natural e grave'),
+        S('Impact Cut Sweep', vel=0.8, nota='impacto de cinema, curto e seco')],
+    'comecar': [
+        S('Game Entry Happy Short', nota='entrada alegre de jogo'),
+        S('Interface Plucks Happy')],
+    'onda_completa': [
+        S('Power Up Bright Positive Successful', nota='brilho de "conseguiu"'),
+        S('Button Arp Twinkle')],
+    'fim_de_jogo': [
+        S('Cartoon Confused Dizzy', nota='tontura de desenho (derrota leve, para crianças)'),
+        S('Cartoon Transition Bass Down', max=3.5),
+        S('Interface Deny Low Fat Dark', vel=0.85)],
+    'fase_liberada': [
+        S('Power Up Bright Positive Successful'),
+        S('Kalimba 3 Up', nota='kalimba subindo')],
+    'fase_bonus': [
+        S('Game Entry Happy Short'),
+        S('Xylophone Ringtone 2', t=(0, 3.0), nota='xilofone')],
+    'impacto_tanque': [S('Combat Punch Impact Light Hit Delay Crunchy', max=0.6)],
+    'soco_impacto': [S('Combat Punch Impact Light Hit Delay Crunchy', vel=0.85, max=0.7, nota='soco de anime')],
+    'investida_impacto': [S('METAL SWING HIT Weapon Swing To Metallic Body', t=(0.3, 1.5), nota='golpe em metal')],
+    'chefe_entrada': [S('Transition Braam Slow Dark Creepy', max=4.0, nota='"braam" de cinema')],
+    'chefe_estagio': [S('Impact Hit Rapid Chord Reverb', max=3.0)],
+    'especial_pronto': [S('Interface Arp Reveal Down Long', reverso=True, max=1.2, nota='arpejo subindo (invertido)')],
+    'estilhaco': [S('Whoosh Glass Crystal Fragments Sharp Shards', max=1.2, nota='cacos de vidro')],
+    'desmorona': [S('Woosh Debris', nota='escombros')],
+    'conserto': [S('Metal Old File Impact Tap Against Tire Iron', nota='batidinha de ferramenta')],
+}
+for _e in EVENTOS:
+    for _c in NOVOS.pop(_e['id'], []):
+        _c['novo'] = N
+        _e['candidatos'].append(_c)
+assert not NOVOS, 'evento desconhecido em NOVOS: %s' % list(NOVOS)
