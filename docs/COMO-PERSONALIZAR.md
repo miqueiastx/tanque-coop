@@ -761,6 +761,26 @@ do design novo, só no pintado):
 Escurecer o lado de trás: `visual.robo.movimento.escurecerTras`. Detalhes da arte: `imagens/LEIAME.md`,
 "Titã pintado: de onde vem cada peça".
 
+**Tanque pintado (v0.16.0; PADRÃO do Tatu).** `visual.modo: 'pintado'` + `visual.pintado` (GERADO,
+`data/veiculos/pecas-pintadas-<id>.js`) = o tanque montado com peças recortadas de três vistas laterais da
+arte (`src/engine/arte-tanque-pintado.js`): casco, torre com escotilha, piloto (pisca e se abaixa no dano),
+antena (balança), cano girando com a mira no pivô do mantelete (recuo, tiro e clarão saem do centro da
+boca), cada roda girando com a velocidade, rodas de apoio seguindo a suspensão da física, esteira com os
+elos correndo. Física, caixa de colisão e números não mudam. Reserva: `visual.modo: 'codigo'` ou a chave
+"Tanques por código" do laboratório. Gerar: `python ferramentas/processar_cenario.py pintado-tanque <id>` a
+partir de `data/veiculos/partes/<id>-pintado.js` (passo a passo em `imagens/LEIAME.md`, "Pintar um tanque"):
+
+| Campo da ficha de partes | O que é |
+|---|---|
+| `imagens` | `original` (folha de giro), `semTorre`, `casco` |
+| `alinhar`, `vista`, `limiar` | onde as imagens devem ser iguais; área da vista do meio; diferença de cor que separa uma da outra |
+| `escala`, `origemX`, `sola`, `chao` | m por pixel; x do centro do casco; y da sola; onde a sola fica (m abaixo do centro do casco) |
+| `contorno` | cor e largura (px) da linha nas bordas de corte |
+| `pecas` | casco, torre, piloto, antena, cano: `fonte`, `poligono`, `mais`, `menos`, `diferenca`, `preencher`, `semContorno` |
+| `juntas` | `cano` (pivô), `boca`, `antena` (base), `olho` (centro e raios) |
+| `rodagem` | `guia` (polia), `motriz` (dentada), `roletes`, `apoio` (centros): `centro`, `raio`, `esteira` (raio do meio dos elos); `curso` (m que as rodas de apoio sobem/descem) |
+| `esteira` | `trecho` reto dos elos (número inteiro de elos), `linha` (meio dos elos), `meiaAltura`, `limiarFundo`, `passo` (px por elo), `fases` (desenhos por elo) |
+
 ### Exemplo 19 — Um robô "Sentinela" azul para a garagem (testado e desfeito)
 
 Testado no navegador: apareceu como 5ª página da garagem (depois do Titã), com cadeado e preço 3000,

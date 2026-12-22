@@ -219,6 +219,54 @@ nomes, confira as juntas (pixels) na ficha e rode o script. O Titã pintado é o
 (`visual.modo: 'pintado'` em `data/veiculos/tita.js`); o desenho por código fica de reserva (`'codigo'`
 na ficha ou a chave "Titã por código" do laboratório, `?lab=1`).
 
+## Pintar um tanque: passo a passo (v0.16.0; Tatu pintado)
+O tanque é montado com peças recortadas de TRÊS imagens da mesma vista lateral (mesmo tamanho, mesma
+escala e posição nas três; fundo magenta #FF00FF), em `imagens/pecas/` (fora do git):
+
+| Arquivo | O que é | De lá sai |
+|---|---|---|
+| `<id>-turnaround.jpeg` | folha de giro com 3 vistas; só a do MEIO é usada (perfil virado para a direita, cano na horizontal) | torre (com a escotilha), cano, piloto, antena |
+| `<id>-sem-torre.jpeg` | a mesma vista do meio sem torre/cano/piloto/antena (com o anel da torre no casco) | rodas, roda dentada, polia, roletes e um trecho reto dos elos |
+| `<id>-casco-puro.jpeg` | a mesma vista sem torre E sem rodas/esteira (fundo do casco e braços da suspensão) | casco |
+
+A torre sai da DIFERENÇA entre a folha de giro e a vista sem torre; rodas e esteira, entre a vista sem
+torre e o casco puro. Cada roda é um círculo e GIRA no jogo. A esteira não é recortada inteira: o script
+guarda um trecho reto dos elos (com os dentes) e o jogo faz a textura correr em volta das rodas — a parte
+de cima pré-desenhada em vários deslocamentos por elo (o quadro só escolhe qual), a parte de baixo em
+poucos trechos retos que seguem as rodas de apoio (suspensão). Bordas de corte ganham a linha marrom
+escura da arte; partes escondidas que podem aparecer (o cano dentro do mantelete, a borda da torre sob as
+mãos do piloto) são pintadas por baixo com cor lisa (`preencher`).
+
+Passo a passo para o próximo tanque (ex.: `jabuti`):
+1. Gere as três imagens no Nano Banana (prompts abaixo) e salve como `imagens/pecas/jabuti-turnaround.jpeg`,
+   `jabuti-sem-torre.jpeg` e `jabuti-casco-puro.jpeg`. Confira que as três têm o mesmo tamanho e que o
+   tanque está no mesmo lugar (o script recusa se não estiverem alinhadas).
+2. Copie `data/veiculos/partes/tatu-pintado.js` para `jabuti-pintado.js` e meça em pixels: retângulo da
+   vista, polígonos de torre/piloto/antena/cano, pivô e boca do cano, base da antena, olho do piloto,
+   centro e raio de cada roda (e o raio do MEIO dos elos em volta dela), sola da esteira, um trecho reto
+   dos elos com número inteiro de elos. `escala`: metros por pixel para a arte caber no casco da ficha;
+   `chao` = `rodas.alturaY - rodas.raio` da ficha do tanque.
+3. Rode `python ferramentas/processar_cenario.py pintado-tanque jabuti` (ou com `--ver-preenchimento` para
+   ver as partes completadas em vermelho). Confira as provas em `capturas/processamento/pintado-jabuti/`:
+   `medidas-semTorre.png` mostra os círculos das rodas (azul) e o caminho da esteira (vermelho) sobre a
+   arte; `medidas-original.png`, os polígonos e as juntas; `pecas.png`, as peças soltas.
+4. Na ficha do tanque (`data/veiculos/jabuti.js`): `import pecasPintadas from './pecas-pintadas-jabuti.js'` e,
+   no bloco `visual`, `modo: 'pintado'` e `pintado: pecasPintadas`. Pronto: o motor monta sozinho.
+5. Para voltar ao desenho por código: `modo: 'codigo'` ou a chave "Tanques por código" do laboratório.
+
+Prompts de referência no Nano Banana (os do coordenador não estão gravados no projeto: troque por eles
+quando quiser; o que importa é o resultado descrito):
+1. **Folha de giro**: "Folha de personagem (turnaround) de um tanque de guerra cartunesco [descrição do
+   tanque], estilo de jogo 2D desenhado à mão com contorno marrom escuro, três vistas lado a lado na mesma
+   escala: frente, perfil exato virado para a direita com o cano na horizontal (no meio) e traseira. Piloto
+   robô saindo da escotilha aberta, antena. Fundo magenta puro #FF00FF, sem sombra no chão, sem texto."
+2. **Sem torre** (editar a imagem 1): "Na vista do meio, remova a torre, o cano, o piloto, a escotilha e a
+   antena; deixe o anel da torre no topo do casco. Não mude mais nada: mesmo tamanho, mesma posição,
+   mesmas rodas e esteira. Apague as outras duas vistas (fundo magenta #FF00FF)."
+3. **Casco puro** (editar a imagem 2): "Remova também todas as rodas, a roda dentada, a polia, os roletes e
+   a esteira, mostrando a parte de baixo do casco e os braços da suspensão. Não mude mais nada: mesmo
+   tamanho e mesma posição do casco; fundo magenta #FF00FF."
+
 ## Repintar peças de veículo (v0.14.3; folha maior na v0.14.4)
 Caminho para trocar a pintura do Titã sem mexer na forma: as peças desenhadas por código viram uma
 folha, a folha é repintada fora do jogo (à mão ou com IA) e volta recortada pela forma ORIGINAL.
