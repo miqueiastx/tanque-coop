@@ -7,7 +7,7 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.17.1 (só ferramentas, índice e docs; o jogo publicado continua 0.16.3).
+Última conferência: v0.18.0 (os 30 sons escolhidos tocam no jogo; o resto segue sintetizado).
 
 ---
 
@@ -53,7 +53,7 @@ as correções de desempenho vêm depois, com esses números.
 
 ---
 
-## Som profissional (v0.17.0 — parte 1 de 2)
+## Som profissional (v0.17.0 a v0.18.0)
 
 | Item | Status | Combinado em | Conferido |
 |---|---|---|---|
@@ -65,8 +65,12 @@ as correções de desempenho vêm depois, com esses números.
 | 3 a 5 candidatos por evento, tratados (corte, fade, laço, loudness por categoria, MP3) | **feito** | v0.17.0 | `ferramentas/sons/candidatos.py` + `sons.py preparar` -> `sons/candidatos/` (fora do git, refeito pelo script). |
 | Página de escuta com controle, "em contexto" e escolhas em JSON | **feito** | v0.17.0 | `ferramentas/escuta.html` (atalho `ferramentas/escuta.bat`). Testada no PC; ninguém ouviu ainda. |
 | Licença de cada arquivo candidato | **feito** | v0.17.0 | `docs/LICENCAS-AUDIO.md` (Sonniss proíbe usar para treinar IA; nada foi feito disso). |
-| **Escolher de ouvido** e salvar `sons/escolhas-audio.json` | **pendente** | v0.17.0 | Só o usuário pode (a coordenação e o Claude não ouvem). |
-| **Parte 2: pôr os sons escolhidos no jogo** (pular o atraso de 12 ms do MP3, laços pelos pontos do manifesto, orçamento < ~15 MB) | **pendente** | v0.17.0 | Espera as escolhas. |
+| **Escolher de ouvido** e salvar `sons/escolhas-audio.json` | **em andamento** | v0.17.0 | 30 escolhidos + 2 notas "mantenha o de hoje" (garagem_compra, sair_lobby); 68 eventos sem escolha seguem sintetizados. Só o usuário pode (o Claude não ouve). |
+| **Parte 2: pôr os sons escolhidos no jogo** (pular o atraso de 12 ms do MP3, laços pelos pontos do manifesto, orçamento < ~15 MB) | **feito** | v0.17.0 | v0.18.0: `sons.py aplicar` -> `assets/sons/` (24 efeitos + 6 músicas, 9,45 MB; com as falas, 10,1 MB de áudio) e `data/audio/arquivos.js`. Laço conferido (chefão: 78,612 a 146,692 s no buffer = manifesto + 0,012 s). |
+| Mistura em ficha (`data/audio/mistura.js`): grupos, variação, vozes com prioridade, música abaixa, limitador | **feito** | v0.18.0 | Medido no PC: pico na saída −3,2 dBFS (chefão Fase 3, dupla, 11 inimigos, tempo real, 15 vozes de efeito); −1,8 dBFS com todos os volumes no máximo em tempo acelerado (24 vozes, o limite). Prioridade: enchendo de tiros, 0 avisos e 0 interface cortados. |
+| Arquivo que falha toca o sintetizado; chave "Sons antigos" no laboratório | **feito** | v0.18.0 | Pasta inexistente: 24 falhas, efeito e música "campos" sintetizados tocaram, sem travar. |
+| Música no Xbox: só a faixa atual decodificada, troca sem engasgo | **feito (PC)** | v0.18.0 | PC: decodificar 0,20 a 0,39 s por faixa, fora do quadro (0 tarefas longas, maior intervalo entre quadros igual ao sem troca); memória 24 a 52 MB, até 100 MB nos 1,6 s de troca. **Falta ver no Xbox** (decodificar lá é mais lento; a faixa anterior segue tocando enquanto isso). |
+| **Ouvir no jogo e acertar `ajusteArquivo`** | **pendente** | v0.18.0 | Os ajustes em dB foram medidos (energia do arquivo x sintetizado), não ouvidos. |
 
 ---
 
@@ -117,6 +121,7 @@ as correções de desempenho vêm depois, com esses números.
 | Salvamento: o progresso sobrevive a fechar o Edge? | **pendente** | A página `teste-controle.html` (seção Salvamento) já existe; o resultado no Xbox não foi registrado. |
 | Menus da v0.9.0 na TV: leitura a 2-3 m, margem da tela, ativação do controle, engasgo ao trocar de tela | **pendente** | Medido só no PC, com a CPU 4x mais lenta. |
 | Luta contra o Colosso com muitas crateras | **pendente** | Testada na v0.10.1: 12 FPS com 60 crateras, em 1920x1080 (o Xbox não foi reconhecido). A v0.10.2 desce para Leve sozinha e barateia o chão; falta repetir. |
+| Som profissional (v0.18.0) na TV: volume de cada grupo, música do chefão entrando sem atraso, memória do Edge com a faixa de 52 MB | **pendente** | Medido só no PC. |
 | Som no Xbox | **feito** | Funciona (v0.11.0). Estava mudo por cabo desconectado, não era defeito do jogo. |
 | Como o Edge do Xbox se identifica | **pendente** | A linha "aparelho" do medidor mostra. Com ela, completar `auto.navegador` em `data/qualidade.js`. |
 | Desempenho depois da v0.8.3, com o medidor e o modo laboratório | **pendente** | A v0.8.3 já está no ar. Roteiro: `docs/TESTE-XBOX.md`. Se o laboratório mostrar que o limite é a TV/navegador e não a pintura, usar Opções > Tela > Quadros: 30 estável. |
@@ -160,6 +165,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.18.0: **Som profissional no jogo**: os 30 sons escolhidos tocam (24 efeitos e 6 músicas: menu, as 3 fases, chefão e vitória); os outros 70 eventos (68 sem escolha e 2 com "mantenha o de hoje") seguem sintetizados. `python ferramentas/sons/sons.py aplicar` põe as escolhas no jogo. Mistura comentada em `data/audio/mistura.js` (grupos, ajuste em dB por arquivo, variação, vozes com prioridade, música abaixa na explosão gigante e na entrada do chefão, limitador). A música do chefão entra quando ele aparece e fica até o resultado; a de vitória entra 2,6 s depois da vinheta. Arquivo que falha toca o sintetizado. Chave "Sons antigos (sintetizados)" no laboratório. Testado no PC: 3 fases solo e dupla até o chefão, bônus, garagem, pausa, Testar som e mudo, sem erros; ninguém ouviu ainda.
 - v0.17.1: **Sonniss quase completa** (344 de 347; os 84 que faltavam estavam nos ZIPs das partes 2 e 5 e não tinham sido extraídos — nomes longos demais para o Windows) e **56 candidatos novos** no fim das listas (mola, bomba, passos do Titã, esteira, motor, hélices, diamante, estrelas, chiclete, bexiga, estalinhos, vinhetas; 3 explosões de outras gravações). Página: selo NOVO, filtro "Só eventos sem escolha", lê as escolhas salvas no projeto ao abrir. As 30 escolhas do usuário seguem iguais.
 - v0.17.0: **Som profissional, parte 1** (o jogo não mudou): índice medido das bibliotecas Sonniss/Kenney/Pixabay, lista dos 100 eventos de som, 3 a 5 candidatos tratados por evento (MP3 do codificador do Windows, sem instalar nada), página `ferramentas/escuta.html` para ouvir e escolher (mouse, teclado ou controle; som de hoje pelo mesmo motor do jogo; "em contexto"; emenda do laço da música) e `docs/LICENCAS-AUDIO.md`. Falta: escolher de ouvido e a parte 2.
 - v0.16.3: **Lebre pintada** (padrão; reserva "Tanques por código"): cano duplo numa peça só girando no mantelete (a metralhadora não alterna os canos: o tiro sai entre as bocas e o clarão aparece nas duas), 4 rodas de apoio + dentada + polia sob a saia, aerofólio vibrando de leve em alta velocidade e no Nitro, chamas do Nitro e fumaça saindo do escapamento da arte, piloto branco com os olhos piscando, escotilha e antena. **Ordem de tamanho**: o Jabuti parecia menor que o Tatu; escalas da arte agora Tatu 0,0072 < Lebre 0,0072 (mais comprida) < Jabuti 0,0092 < Titã — caixas físicas e números iguais (o Jabuti pintado passa ~0,35 m de cada lado da caixa). Script: juntas em lista (`bocas`), `escape`, peça `asa`, franja roxa limpa sozinha. Testado nas 3 fases, solo e dupla, com os três tanques, sem erros; Lebre desvira sozinha em ~2,5 s e com Y em 1,1 s; Xbox real ainda não visto.

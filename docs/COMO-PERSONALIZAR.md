@@ -1807,9 +1807,9 @@ estado do som e o que conseguiu liberá-lo.
 
 ### Sons profissionais: escuta e candidatos (v0.17.0)
 
-O jogo ainda toca os sons sintetizados. A v0.17.0 só **prepara a troca**: para cada evento de som há de 3 a 5
-candidatos tirados de bibliotecas profissionais (Kenney, Sonniss, Pixabay) e uma página para você ouvir e escolher.
-Nada disso entra no jogo até a parte 2.
+Para cada evento de som há de 3 a 8 candidatos tirados de bibliotecas profissionais (Kenney, Sonniss, Pixabay) e uma
+página para você ouvir e escolher. Desde a v0.18.0 os escolhidos tocam no jogo (veja "Pôr no jogo" logo abaixo);
+o que não tem escolha continua com o som sintetizado.
 
 **Ouvir e escolher (passo a passo):**
 1. Dê dois cliques em `ferramentas\escuta.bat` (ou rode `python ferramentas/sons/sons.py servir` na pasta do
@@ -1852,6 +1852,44 @@ Nada disso entra no jogo até a parte 2.
   de mistura). Se não acha, faz um laço simples (o fim é misturado no começo) e a página avisa.
 - `docs/LICENCAS-AUDIO.md` (licença e origem de cada arquivo) e `docs/EVENTOS-SOM.md` (todos os eventos) são refeitos
   a cada preparo.
+
+### Pôr no jogo e trocar um som profissional (v0.18.0)
+
+**Trocar um som (passo a passo):**
+1. Abra a página de escuta (passo 1 acima), ache o evento, ouça e aperte ✔ no candidato que quer.
+2. Aperte **💾 Salvar no projeto**.
+3. Na pasta do projeto, rode:
+   ```
+   python ferramentas/sons/sons.py aplicar
+   ```
+   Ele lê `sons/escolhas-audio.json`, copia **só** os MP3 escolhidos para `assets/sons/` (os que saíram da escolha são
+   apagados de lá), escreve `data/audio/arquivos.js` e a seção "No jogo" de `docs/LICENCAS-AUDIO.md`. No fim mostra
+   quantos sons entraram, o tamanho e os avisos.
+4. Abra o jogo (recarregue com Ctrl+F5) e ouça. Se ficou alto ou baixo, mude `ajusteArquivo` do som em
+   `data/audio/mistura.js` (em dB: −3 = um pouco mais baixo, +3 = um pouco mais alto).
+5. Para voltar ao som sintetizado de um evento: na página, escreva na nota **"mantenha o de hoje"** (ou aperte
+   **Nenhum serve**), salve e rode `aplicar` de novo.
+
+**Regras do `aplicar`:**
+- Entra no jogo: evento com escolha (✔). Fica sintetizado: evento sem escolha, com "Nenhum serve" ou com nota
+  "mantenha o de hoje". Nada fica mudo: arquivo que não carregar toca o sintetizado e a partida segue (o console
+  mostra um aviso).
+- Músicas viram `assets/sons/musica-<faixa>.mp3`: menu, campos (Fase 1), canion (Fase 2), picos (Fase 3, a da neve),
+  chefe (entra quando o chefão aparece, em qualquer fase) e vitoria (tela de resultado ao vencer, depois da vinheta).
+- Evento de som que o jogo ainda não tem (ex.: passos do Titã) aparece como aviso: precisa de um gancho no código.
+
+**A mistura** (`data/audio/mistura.js`, comentada): grupos com volume próprio (tiros, explosões, interface, avisos,
+motores, música, falas); variação a cada disparo dos arquivos (tom ±2 semitons e volume ±1,5 dB; interface, avisos e
+vinhetas sem variar o tom); limite de vozes total, por grupo e por evento, com prioridade (avisos e chefão nunca são
+cortados por tiros; falas têm canal próprio); a música abaixa nas falas, na explosão gigante e na entrada do chefão e
+volta suave; um limitador final segura o teto.
+
+**Comparar com os sons antigos:** no laboratório, a chave **Sons antigos (sintetizados)** troca na hora, jogando.
+`sonsNovos: false` na mistura desliga os arquivos de vez.
+
+**Música no Xbox:** só a faixa do momento fica decodificada na memória (de 24 a 52 MB; na troca, as duas por 1,6 s);
+a anterior é solta depois do cruzamento. A faixa do chefão é baixada (só os bytes) no começo da fase, para a troca
+não esperar a rede.
 
 ---
 

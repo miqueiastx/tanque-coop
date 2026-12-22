@@ -23,6 +23,46 @@ Observações:
 - Crédito é opcional nas três. Se quiser: "Sons: Kenney (kenney.nl), Sonniss GDC Game Audio Bundle; músicas: Pixabay".
 
 
+<!-- no-jogo:inicio -->
+## No jogo (assets/sons/) — 30 arquivos
+
+Os únicos sons das bibliotecas que vão junto com o jogo publicado. Refeita por `sons.py aplicar`.
+
+| Arquivo no jogo | Evento (candidato) | Origem | Licença |
+|---|---|---|---|
+| `assets/sons/abelha_tiro.mp3` | abelha_tiro (#2) | `kenney/kenney_interface-sounds/Audio/drop_002.ogg` | CC0 1.0 (domínio público) |
+| `assets/sons/bomba_lancamento.mp3` | bomba_lancamento (#4) | `kenney/kenney_impact-sounds/Audio/impactPunch_heavy_001.ogg` | CC0 1.0 (domínio público) |
+| `assets/sons/canhao_inimigo.mp3` | canhao_inimigo (#4) | `kenney/kenney_impact-sounds/Audio/impactPunch_heavy_002.ogg` | CC0 1.0 (domínio público) |
+| `assets/sons/canhao_jabuti.mp3` | canhao_jabuti (#2) | `sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Federico Soler - Effective Trailer Booms Vol. 2/EffectiveTrailer_Booms_Vol2_214.wav` | Sonniss GDC Game Audio Bundle — royalty-free |
+| `assets/sons/canhao_pesado.mp3` | canhao_pesado (#3) | `sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Federico Soler - Effective Trailer Booms Vol. 2/EffectiveTrailer_Booms_Vol2_214.wav` | Sonniss GDC Game Audio Bundle — royalty-free |
+| `assets/sons/chefe_rajada.mp3` | chefe_rajada (#4) | `sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle5of5/The Noisery - Moaning Metal/DSGNImpt_Metal Hit Thud Thump Low Ring Geofon 1_The Noisery_Moaning Metal.wav` | Sonniss GDC Game Audio Bundle — royalty-free |
+| `assets/sons/entrou_lobby.mp3` | entrou_lobby (#1) | `kenney/kenney_interface-sounds/Audio/select_006.ogg` | CC0 1.0 (domínio público) |
+| `assets/sons/explosao.mp3` | explosao (#4) | `sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Federico Soler - Effective Trailer Booms Vol. 2/EffectiveTrailer_Booms_Vol2_214.wav` | Sonniss GDC Game Audio Bundle — royalty-free |
+| `assets/sons/explosao_gigante.mp3` | explosao_gigante (#5) | `sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle3of5/Jake Fielding - Interior Wind Rain and Storms/THUN_Interior Thunder Rumble_JF_INT Storm_01.wav` | Sonniss GDC Game Audio Bundle — royalty-free |
+| `assets/sons/explosao_inimigo.mp3` | explosao_inimigo (#1) | `sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Federico Soler - Effective Trailer Booms Vol. 2/EffectiveTrailer_Booms_Vol2_011.wav` | Sonniss GDC Game Audio Bundle — royalty-free |
+| `assets/sons/explosao_jogador.mp3` | explosao_jogador (#4) | `kenney/kenney_sci-fi-sounds/Audio/lowFrequency_explosion_000.ogg` | CC0 1.0 (domínio público) |
+| `assets/sons/garagem_melhoria.mp3` | garagem_melhoria (#1) | `sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle1of5/344 Audio - Antique Small Metals/METLMvmt_  Tinkering Antique Lock_344 Audio_Antique Small Metals.wav` | Sonniss GDC Game Audio Bundle — royalty-free |
+| `assets/sons/garagem_negado.mp3` | garagem_negado (#1) | `kenney/kenney_interface-sounds/Audio/error_008.ogg` | CC0 1.0 (domínio público) |
+| `assets/sons/garagem_troca.mp3` | garagem_troca (#1) | `sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle1of5/344 Audio - Historical Weapons Vol. 2/WEAPArmr_Metal Shield Spin On Floor, Buckler MKH_344 Audio_Medieval Weapons Vol 2.wav` | Sonniss GDC Game Audio Bundle — royalty-free |
+| `assets/sons/impacto_bala.mp3` | impacto_bala (#1) | `kenney/kenney_impact-sounds/Audio/impactGeneric_light_001.ogg` | CC0 1.0 (domínio público) |
+| `assets/sons/impacto_missil.mp3` | impacto_missil (#4) | `kenney/kenney_impact-sounds/Audio/impactPunch_heavy_003.ogg` | CC0 1.0 (domínio público) |
+| `assets/sons/luneta_tiro.mp3` | luneta_tiro (#3) | `kenney/kenney_impact-sounds/Audio/impactBell_heavy_004.ogg` | CC0 1.0 (domínio público) |
+| `assets/sons/menu_confirmar.mp3` | menu_confirmar (#1) | `kenney/kenney_interface-sounds/Audio/confirmation_004.ogg` | CC0 1.0 (domínio público) |
+| `assets/sons/menu_navegar.mp3` | menu_navegar (#1) | `kenney/kenney_ui-audio/Audio/rollover2.ogg` | CC0 1.0 (domínio público) |
+| `assets/sons/menu_voltar.mp3` | menu_voltar (#3) | `kenney/kenney_interface-sounds/Audio/minimize_002.ogg` | CC0 1.0 (domínio público) |
+| `assets/sons/metralhadora_dupla.mp3` | metralhadora_dupla (#2) | `kenney/kenney_sci-fi-sounds/Audio/laserRetro_000.ogg` | CC0 1.0 (domínio público) |
+| `assets/sons/metralhadora_leve.mp3` | metralhadora_leve (#4) | `kenney/kenney_impact-sounds/Audio/impactGeneric_light_000.ogg` | CC0 1.0 (domínio público) |
+| `assets/sons/mina_explosao.mp3` | mina_explosao (#1) | `kenney/kenney_sci-fi-sounds/Audio/lowFrequency_explosion_001.ogg` | CC0 1.0 (domínio público) |
+| `assets/sons/tiro_jato.mp3` | tiro_jato (#1) | `kenney/kenney_sci-fi-sounds/Audio/laserSmall_002.ogg` | CC0 1.0 (domínio público) |
+| `assets/sons/musica-campos.mp3` | musica_campos (#2) | `musica/campos/nastelbom-kids-kids-happy-music-490163.mp3` | Pixabay Content License |
+| `assets/sons/musica-canion.mp3` | musica_canion (#1) | `musica/canion/atlasaudio-action-adventure-648363.mp3` | Pixabay Content License |
+| `assets/sons/musica-chefe.mp3` | musica_chefe (#2) | `musica/chefe/openmindaudio-japanese-gaming-boss-battle-music-624650.mp3` | Pixabay Content License |
+| `assets/sons/musica-menu.mp3` | musica_menu (#1) | `musica/menu/aberrantrealities-forgotten-grooves-547126.mp3` | Pixabay Content License |
+| `assets/sons/musica-picos.mp3` | musica_neve (#2) | `musica/neve/nastelbom-epic-adventure-481604.mp3` | Pixabay Content License |
+| `assets/sons/musica-vitoria.mp3` | musica_vitoria (#1) | `musica/vitoria/alex-morgan-victory-591331.mp3` | Pixabay Content License |
+
+<!-- no-jogo:fim -->
+
 ## Kenney (kenney.nl) — 137 arquivos
 
 Fonte: Kenney (kenney.nl) · Licença: CC0 1.0 (domínio público)
