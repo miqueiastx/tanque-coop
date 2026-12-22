@@ -189,7 +189,8 @@ export default {
     tempoAutomatico: 2,    // se ninguém segurar Y, desvira sozinho estes segundos DEPOIS do aviso
                            // (0,5 + 2 = 2,5 s desde que capotou)
     penalidadeVida: 20,    // vida perdida ao desvirar
-    alturaReposicao: 2     // altura acima do chão onde o tanque reaparece
+    alturaReposicao: 2,    // altura acima do chão onde o tanque reaparece
+    anguloDePe: 45         // v0.16.1: depois do aviso, a contagem continua até voltar a menos disto (graus)
   },
 
   // Explosão quando o veículo é destruído.

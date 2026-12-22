@@ -245,7 +245,11 @@ export class Veiculo {
     this.anguloCano = limitar(this.anguloCano, this.anguloMin, this.anguloMax);
     // Conta o tempo capotado; ao voltar à posição normal, desconta em dobro
     // (um balanço rápido não zera tudo, mas ficar de pé de verdade zera logo).
-    if (this.capotado) this.tempoCapotado += dt;
+    // v0.16.1: depois do aviso, a contagem só para quando o veículo volta para perto de pé
+    // (desvirar.anguloDePe); sem isso, quem volta sozinho devagar (Titã) parava a contagem a 70°.
+    const dv = this.ficha.desvirar, aviso = this.tempoCapotado >= dv.tempoConfirmar && dv.anguloDePe !== undefined;
+    const contando = aviso ? this.chassi && Math.abs(normalizarAngulo(this.angulo)) > grausParaRad(dv.anguloDePe) : this.capotado;
+    if (contando) this.tempoCapotado += dt;
     else this.tempoCapotado = Math.max(0, this.tempoCapotado - dt * 2);
     if (!this.precisaDesvirar) this.progressoDesvirar = 0;
     this.estabilizar();
