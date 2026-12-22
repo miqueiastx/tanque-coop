@@ -321,6 +321,7 @@ def processar_tanque_pintado(ident):
         'curso': R.get('curso', 0.12),
         'juntas': {'cano': loc(J['cano']), 'boca': loc(J['boca']), 'antena': loc(J['antena']),
                    'olho': loc(J['olho'][0:2]) + [round(J['olho'][2] * esc, 4), round(J['olho'][3] * esc, 4)],
+                   **{k: loc(v) for k, v in J.items() if k not in ('cano', 'boca', 'antena', 'olho')},
                    'px': {k: v[0:2] for k, v in J.items()}},
         'esteira': {'atlas': lugares['elos'], 'linha': E['linha'], 'passo': E['passo'], 'fases': E['fases']}
     }

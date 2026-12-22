@@ -39,12 +39,13 @@ export default {
   pecas: {
     casco: { fonte: 'casco', poligono: [400, 370, 1000, 370, 1000, 620, 400, 620], semContorno: true },
     torre: { fonte: 'original', diferenca: true, poligono: [524, 296, 800, 296, 800, 414, 524, 414],
-      mais: [[546, 210, 606, 210, 606, 300, 546, 300]],                 // tampa aberta da escotilha
       menos: ['piloto', 'cano', 'antena'],
       // embaixo das mãos do piloto (aparece quando ele se abaixa)
       preencher: [{ poligono: [664, 296, 704, 296, 704, 306, 664, 306], cor: [96, 116, 50] }] },
     piloto: { fonte: 'original', poligono: [606, 140, 706, 140, 706, 297, 700, 297, 700, 306, 664, 306, 664, 297, 606, 297] },
     antena: { fonte: 'original', poligono: [514, 220, 552, 220, 552, 310, 514, 310] },   // fina: sem "diferenca" (o filtro apagaria a haste)
+    // v0.16.1: tampa da escotilha separada da torre (fecha quando o tanque capota); gira na dobradiça
+    escotilha: { fonte: 'original', poligono: [552, 206, 604, 206, 609, 284, 610, 300, 552, 300] },
     cano: { fonte: 'original', diferenca: true, poligono: [772, 330, 990, 330, 990, 380, 772, 380],
       // continua para dentro do mantelete (aparece com a mira alta)
       preencher: [{ poligono: [736, 345, 776, 345, 776, 366, 736, 366], cor: [92, 110, 46] }] }
@@ -55,6 +56,7 @@ export default {
     cano: [758, 355],       // pivô do cano no mantelete (gira com a mira)
     boca: [978, 355],       // centro da boca (tiro e clarão)
     antena: [546, 312],     // base da antena (balança)
+    escotilha: [601, 296],  // dobradiça da tampa (fecha deitando para a direita, sobre o piloto)
     olho: [673, 222, 6, 13] // olho do piloto: centro e raios (pisca)
   },
 

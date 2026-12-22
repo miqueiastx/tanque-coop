@@ -99,6 +99,9 @@ export default {
     tempoPiscar: 0.14,
     abaixarAoDano: 0.55,      // segundos que o piloto fica abaixado depois de tomar dano
     balancoSuspensao: 0.02,   // sobe-e-desce do casco andando (metros)
-    antena: { mola: 60, amortecimento: 5, empurrao: 0.06 }  // balanço da antena
+    antena: { mola: 60, amortecimento: 5, empurrao: 0.06 },  // balanço da antena
+    // v0.16.1 (tanques pintados): passou desta inclinação (graus), o piloto se abaixa para dentro
+    // da torre e a tampa da escotilha fecha; "tempo" = segundos da animação (abrir ou fechar).
+    esconderPiloto: { angulo: 100, tempo: 0.25 }
   }
 };

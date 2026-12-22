@@ -51,6 +51,10 @@ export class ArteTanquePintado extends ArteVeiculo {
     this.yApoio = new Float32Array(this.apoio.length);
     this.restY = ficha.rodas.alturaY;          // altura das rodas da física sem carga (m do casco)
     this.rFis = ficha.rodas.raio;
+    // v0.16.1: borda de cima da torre (onde o piloto some ao se esconder) e quanto ele desce
+    const oy = P.origem[1], pil = P.pecas.piloto, borda = P.juntas.px.escotilha ? P.juntas.px.escotilha[1] + 3 : pil.origem[1] + pil.atlas[3];
+    this.yBorda = (oy - borda) * this.k;
+    this.alturaPiloto = (borda - pil.origem[1] + 4) * this.k;
     const E = P.esteira;
     this.fases = E.fases;
     this.hElos = E.atlas[3];
@@ -178,6 +182,7 @@ export class ArteTanquePintado extends ArteVeiculo {
   get pecaPilotoP() { return this.fixa('piloto'); }
   get pecaAntenaP() { const j = this.P.juntas.px.antena; return this.pa('antena', this.P.pecas.antena, j[0], j[1]); }
   get pecaCanoP() { const j = this.P.juntas.px.cano; return this.pa('cano', this.P.pecas.cano, j[0], j[1]); }
+  get pecaEscotilhaP() { const j = this.P.juntas.px.escotilha, e = this.P.pecas.escotilha; return e && j ? this.pa('escotilha', e, j[0], j[1]) : null; }
   pecaRodaP(nome) { const r = this.P.rodas[nome]; return this.pa(nome, r, r.px[0], r.px[1]); }
 
   // ---------------------------------------------------------- desenho
@@ -228,9 +233,15 @@ export class ArteTanquePintado extends ArteVeiculo {
     // torre: antena, piloto (abaixa no dano, pisca), cano (mira e recuo), torre, clarão
     ctx.translate(0, bal);
     desenharPeca(ctx, this.pecaAntenaP, J.antena[0], J.antena[1], s.antA * 0.5, null);
-    const abaixa = s.abaixar > 0 ? Math.min(1, s.abaixar / 0.15) : 0, dyP = -abaixa * 0.3;
-    desenharPeca(ctx, this.pecaPilotoP, 0, dyP, 0, null);
-    if (s.piscar < 0) this.palpebra(ctx, dyP);
+    // piloto: abaixa no dano; capotado (esconder 0..1) desce para dentro da torre, cortado na borda
+    const esc = s.esconder || 0, abaixa = s.abaixar > 0 ? Math.min(1, s.abaixar / 0.15) : 0;
+    const dyP = -abaixa * 0.3 - esc * this.alturaPiloto;
+    if (esc < 1) {
+      if (esc > 0) { ctx.save(); ctx.beginPath(); ctx.rect(-50, this.yBorda, 100, 50); ctx.clip(); }
+      desenharPeca(ctx, this.pecaPilotoP, 0, dyP, 0, null);
+      if (s.piscar < 0) this.palpebra(ctx, dyP);
+      if (esc > 0) ctx.restore();
+    }
     const anim = this.vis.animacao || this.anim0();
     const recuo = s.recuo * anim.recuo * Math.min(1, this.cL / 3);
     const ac = v.anguloCano, cc = Math.cos(ac), sc = Math.sin(ac);
@@ -244,6 +255,15 @@ export class ArteTanquePintado extends ArteVeiculo {
     }
     desenharPeca(ctx, this.pecaCanoP, J.cano[0] - cc * recuo, J.cano[1] - sc * recuo, ac, flash);
     desenharPeca(ctx, this.pecaTorreP, 0, 0, 0, flash);
+    // tampa da escotilha: aberta (em pé) ou deitada sobre o buraco quando o tanque capota
+    const tampa = this.pecaEscotilhaP;
+    if (tampa) {
+      const je = J.escotilha;
+      ctx.save(); ctx.translate(je[0], je[1]);
+      if (esc > 0) { ctx.rotate(-esc * Math.PI / 2); ctx.scale(1 - 0.45 * esc, 1); }
+      desenharPeca(ctx, tampa, 0, 0, 0, flash);
+      ctx.restore();
+    }
     if (s.clarao > 0) {
       const b = this.bocaLocal(ac, this.tb), k = s.clarao / this.anim0().tempoClarao;
       ctx.save();
@@ -292,6 +312,7 @@ export class ArteTanquePintado extends ArteVeiculo {
 
   preaquecer() {
     const l = [this.pecaClarao, this.pecaTorreP, this.pecaCanoP, this.pecaPilotoP];
+    if (this.pecaEscotilhaP) l.push(this.pecaEscotilhaP);
     for (let f = 0; f < this.fases; f++) l.push(this.pecaCima(f));
     return l;
   }
@@ -308,6 +329,7 @@ export class ArteTanquePintado extends ArteVeiculo {
     por('torre', this.pecaTorreP, 0, 0, a);
     por('cano', this.pecaCanoP, J.cano[0], J.cano[1], a + d * v.anguloCano);
     por('antena', this.pecaAntenaP, J.antena[0], J.antena[1], a);
+    if (this.pecaEscotilhaP) por('escotilha', this.pecaEscotilhaP, J.escotilha[0], J.escotilha[1], a);
     const n = Math.min(cfg.rodas, this.apoio.length);
     for (let i = 0; i < n; i++) {
       const r = this.apoio[Math.round(i * (this.apoio.length - 1) / Math.max(1, n - 1))];

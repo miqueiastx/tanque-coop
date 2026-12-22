@@ -786,6 +786,13 @@ class ArteVeiculo {
     s.antW += (-m.mola * s.antA - m.amortecimento * s.antW - acel * m.empurrao * v.direcao) * dt;
     s.antA = Math.max(-0.6, Math.min(0.6, s.antA + s.antW * dt));
     s.andar += Math.abs(vx) * dt;
+    // v0.16.1: capotado além de esconderPiloto.angulo -> piloto se abaixa e a escotilha fecha
+    const ep = an.esconderPiloto;
+    if (ep) {
+      const alvo = Math.abs(Math.atan2(Math.sin(v.angulo), Math.cos(v.angulo))) > ep.angulo * Math.PI / 180 ? 1 : 0;
+      const passo = dt / ep.tempo;
+      s.esconder = alvo > s.esconder ? Math.min(alvo, s.esconder + passo) : Math.max(alvo, s.esconder - passo);
+    }
   }
 
   // v0.16.0: o desenho pintado deste veículo, se a ficha pede e a imagem já carregou; senão null
@@ -1186,7 +1193,7 @@ const SEM_TRACO = [];
 
 // Estado de animação de um veículo (guardado no próprio veículo).
 export function novoEstadoAnimacao(nRodas) {
-  return { recuo: 0, clarao: 0, abaixar: 0, piscar: 1 + Math.random() * 3, antA: 0, antW: 0, vxAnt: 0, andar: 0,
+  return { recuo: 0, clarao: 0, abaixar: 0, piscar: 1 + Math.random() * 3, antA: 0, antW: 0, vxAnt: 0, andar: 0, esconder: 0,
     rodasLocais: new Float32Array(Math.max(2, nRodas * 2)), fumaca: Math.random() * 0.2, fumacaPreta: 0 };
 }
 
