@@ -149,7 +149,10 @@ Pronto. Salve e aperte F5.
   - `tempoSegurar`: segundos segurando Y para desvirar (a barra de progresso enche nesse tempo);
   - `tempoAutomatico`: segundos depois do aviso até desvirar sozinho (v0.14.0, veículos do jogador:
     aviso em 0,5 s, segurar Y 0,6 s, sozinho 2 s depois do aviso = 2,5 s desde que capotou);
-  - `penalidadeVida`: vida perdida ao desvirar; `alturaReposicao`: altura (m) em que ele é recolocado.
+  - `penalidadeVida`: vida perdida ao desvirar; `alturaReposicao`: altura (m) em que ele é recolocado;
+  - `anguloDePe` (opcional, v0.16.1): depois que o aviso aparece, a contagem só para quando o veículo
+    volta a menos deste ângulo (graus). Sem ele, quem se endireita devagar sozinho (o Titã) parava a
+    contagem ao passar de volta pelos 70°/75° e o aviso sumia antes de desvirar. Jogador: 45.
 - **ia** (só inimigos) — distância que ele tenta manter, alcance de tiro e `imprecisao` (erro de mira em
   graus: quanto maior, mais fácil para o jogador).
 - **aparencia** — cores no formato `'#rrggbb'`. Dica: pesquise "seletor de cores" no navegador.
@@ -761,6 +764,12 @@ do design novo, só no pintado):
 Escurecer o lado de trás: `visual.robo.movimento.escurecerTras`. Detalhes da arte: `imagens/LEIAME.md`,
 "Titã pintado: de onde vem cada peça".
 
+**Capotado (v0.16.1).** Passou de `animacao.esconderPiloto.angulo` (100°, em `data/visuais.js`), o piloto
+desce para dentro da torre e a tampa da escotilha (peça `escotilha` da ficha de partes) deita fechada em
+`esconderPiloto.tempo` segundos; volta ao desvirar. A física continua só com a caixa do casco (como no
+desenho por código): a torre e o cano ainda entram no chão quando o tanque fica de cabeça para baixo.
+O tanque do jogador pisca BRANCO no dano (`hud.cores.danoJogador`), também no desenho pintado.
+
 **Tanque pintado (v0.16.0; PADRÃO do Tatu).** `visual.modo: 'pintado'` + `visual.pintado` (GERADO,
 `data/veiculos/pecas-pintadas-<id>.js`) = o tanque montado com peças recortadas de três vistas laterais da
 arte (`src/engine/arte-tanque-pintado.js`): casco, torre com escotilha, piloto (pisca e se abaixa no dano),
@@ -777,7 +786,7 @@ partir de `data/veiculos/partes/<id>-pintado.js` (passo a passo em `imagens/LEIA
 | `escala`, `origemX`, `sola`, `chao` | m por pixel; x do centro do casco; y da sola; onde a sola fica (m abaixo do centro do casco) |
 | `contorno` | cor e largura (px) da linha nas bordas de corte |
 | `pecas` | casco, torre, piloto, antena, cano: `fonte`, `poligono`, `mais`, `menos`, `diferenca`, `preencher`, `semContorno` |
-| `juntas` | `cano` (pivô), `boca`, `antena` (base), `olho` (centro e raios) |
+| `juntas` | `cano` (pivô), `boca`, `antena` (base), `olho` (centro e raios), `escotilha` (dobradiça da tampa, opcional) |
 | `rodagem` | `guia` (polia), `motriz` (dentada), `roletes`, `apoio` (centros): `centro`, `raio`, `esteira` (raio do meio dos elos); `curso` (m que as rodas de apoio sobem/descem) |
 | `esteira` | `trecho` reto dos elos (número inteiro de elos), `linha` (meio dos elos), `meiaAltura`, `limiarFundo`, `passo` (px por elo), `fases` (desenhos por elo) |
 
