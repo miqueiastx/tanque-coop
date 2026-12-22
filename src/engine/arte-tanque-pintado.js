@@ -139,12 +139,29 @@ export class ArteTanquePintado extends ArteVeiculo {
     g.translate(x0, y0);
     g.rotate(Math.atan2(y1 - y0, x1 - x0));
     g.scale(kx, -this.k);
-    while (falta > 0.01) {
-      const n = Math.min(falta, w - ux);
-      g.drawImage(this.img.img, E[0] + ux, E[1], n, this.hElos, x, -this.P.esteira.linha, n, this.hElos);
-      x += n; falta -= n; ux = 0;
+    // v0.16.2: uma tira longa (o trecho repetido) e UM desenho por trecho reto: antes cada volta da
+    // tira era um desenho, e as bordas suavizadas de dois pedaços vizinhos deixavam um risco claro.
+    const tira = this.tiraLonga(ux + falta);
+    if (tira) g.drawImage(tira, ux, 0, falta, this.hElos, x, -this.P.esteira.linha, falta, this.hElos);
+    else {
+      while (falta > 0.01) {
+        const n = Math.min(falta, w - ux);
+        g.drawImage(this.img.img, E[0] + ux, E[1], n, this.hElos, x, -this.P.esteira.linha, n, this.hElos);
+        x += n; falta -= n; ux = 0;
+      }
     }
     g.restore();
+  }
+  // Tira de elos repetida até "comp" px (feita uma vez, aumentada se precisar).
+  tiraLonga(comp) {
+    const w = this.wElos, E = this.P.esteira.atlas;
+    if (this.tira && this.tira.width >= comp) return this.tira;
+    if (typeof document === 'undefined' || !this.img.img) return null;
+    const n = Math.ceil(Math.max(comp, this.tira ? this.tira.width * 2 : 0, w * 12) / w) + 1;
+    const c = document.createElement('canvas'); c.width = n * w; c.height = this.hElos;
+    const g = c.getContext('2d');
+    for (let i = 0; i < n; i++) g.drawImage(this.img.img, E[0], E[1], w, this.hElos, i * w, 0, w, this.hElos);
+    return (this.tira = c);
   }
 
   // Parte de cima da esteira na fase f (0..fases-1): peça pré-desenhada (atlas do jogo).
@@ -180,7 +197,9 @@ export class ArteTanquePintado extends ArteVeiculo {
   get pecaCascoP() { return this.fixa('casco'); }
   get pecaTorreP() { return this.fixa('torre'); }
   get pecaPilotoP() { return this.fixa('piloto'); }
-  get pecaAntenaP() { const j = this.P.juntas.px.antena; return this.pa('antena', this.P.pecas.antena, j[0], j[1]); }
+  get pecaAntenaP() { const j = this.P.juntas.px.antena; return this.P.pecas.antena && j ? this.pa('antena', this.P.pecas.antena, j[0], j[1]) : null; }
+  // v0.16.2: saia blindada (Jabuti) — por cima das rodas e da esteira
+  get pecaSaiaP() { return this.P.pecas.saia ? this.fixa('saia') : null; }
   get pecaCanoP() { const j = this.P.juntas.px.cano; return this.pa('cano', this.P.pecas.cano, j[0], j[1]); }
   get pecaEscotilhaP() { const j = this.P.juntas.px.escotilha, e = this.P.pecas.escotilha; return e && j ? this.pa('escotilha', e, j[0], j[1]) : null; }
   pecaRodaP(nome) { const r = this.P.rodas[nome]; return this.pa(nome, r, r.px[0], r.px[1]); }
@@ -229,10 +248,12 @@ export class ArteTanquePintado extends ArteVeiculo {
     desenharPeca(ctx, this.pecaCima(fase), 0, 0, 0, null);
     this.baixo(ctx, -fase / this.fases * this.passo);
     for (let j = 0; j < this.apoio.length; j++) roda(this.apoio[j], this.yApoio[j]);
+    const saia = this.pecaSaiaP;
+    if (saia) desenharPeca(ctx, saia, 0, bal, 0, flash);
 
     // torre: antena, piloto (abaixa no dano, pisca), cano (mira e recuo), torre, clarão
     ctx.translate(0, bal);
-    desenharPeca(ctx, this.pecaAntenaP, J.antena[0], J.antena[1], s.antA * 0.5, null);
+    if (this.pecaAntenaP) desenharPeca(ctx, this.pecaAntenaP, J.antena[0], J.antena[1], s.antA * 0.5, null);
     // piloto: abaixa no dano; capotado (esconder 0..1) desce para dentro da torre, cortado na borda
     const esc = s.esconder || 0, abaixa = s.abaixar > 0 ? Math.min(1, s.abaixar / 0.15) : 0;
     const dyP = -abaixa * 0.3 - esc * this.alturaPiloto;
@@ -279,12 +300,17 @@ export class ArteTanquePintado extends ArteVeiculo {
   anim0() { return configVisual().animacao; }
 
   // Pálpebra por cima do olho pintado (o piloto pisca).
+  // v0.16.2: um ou mais olhos (juntas olho, olho2...).
   palpebra(ctx, dy) {
-    const [x, y, rx, ry] = this.P.juntas.olho;
-    ctx.fillStyle = '#2a3238';
-    ctx.beginPath(); ctx.ellipse(x, y + dy, rx * 1.25, ry * 1.1, 0, 0, DOIS_PI); ctx.fill();
-    ctx.fillStyle = this.vis.cores.olhos || '#3ff0ff';
-    ctx.fillRect(x - rx * 0.9, y + dy - ry * 0.12, rx * 1.8, ry * 0.24);
+    const J = this.P.juntas;
+    for (const k in J) {
+      if (k.slice(0, 4) !== 'olho') continue;
+      const [x, y, rx, ry] = J[k];
+      ctx.fillStyle = '#2a3238';
+      ctx.beginPath(); ctx.ellipse(x, y + dy, rx * 1.25, ry * 1.1, 0, 0, DOIS_PI); ctx.fill();
+      ctx.fillStyle = this.vis.cores.olhos || '#3ff0ff';
+      ctx.fillRect(x - rx * 0.9, y + dy - ry * 0.12, rx * 1.8, ry * 0.24);
+    }
   }
 
   // Boca do cano (centro) no sistema do casco, com a mira ac.
@@ -328,7 +354,7 @@ export class ArteTanquePintado extends ArteVeiculo {
     for (const f of quebrar(figuraDaPeca(this.pecaCascoP, RES), cfg.pedacos[0], cfg.pedacos[1], RES, 5)) soltaDe(l, 'casco', f, o.x, o.y, a, d);
     por('torre', this.pecaTorreP, 0, 0, a);
     por('cano', this.pecaCanoP, J.cano[0], J.cano[1], a + d * v.anguloCano);
-    por('antena', this.pecaAntenaP, J.antena[0], J.antena[1], a);
+    if (this.pecaAntenaP) por('antena', this.pecaAntenaP, J.antena[0], J.antena[1], a);
     if (this.pecaEscotilhaP) por('escotilha', this.pecaEscotilhaP, J.escotilha[0], J.escotilha[1], a);
     const n = Math.min(cfg.rodas, this.apoio.length);
     for (let i = 0; i < n; i++) {

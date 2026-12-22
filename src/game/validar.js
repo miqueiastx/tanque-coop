@@ -49,7 +49,7 @@ export function validarFichas(f) {
       const pt = vis.pintado, refaz = `(rode python ferramentas/processar_cenario.py pintado-tanque ${id})`;
       exigir(typeof pt.arquivo === 'string' && pt.escala > 0 && Array.isArray(pt.origem) && pt.pecas && pt.rodas && pt.juntas && pt.esteira,
         `${onde}: visual.pintado incompleto ${refaz}`);
-      for (const n of ['casco', 'torre', 'piloto', 'antena', 'cano']) exigir(pt.pecas && pt.pecas[n], `${onde}: visual.pintado sem a peça "${n}" ${refaz}`);
+      for (const n of ['casco', 'torre', 'piloto', 'cano']) exigir(pt.pecas && pt.pecas[n], `${onde}: visual.pintado sem a peça "${n}" ${refaz}`);
       const tipos = pt.rodas ? Object.values(pt.rodas).map((r) => r.tipo) : [];
       exigir(tipos.includes('guia') && tipos.includes('motriz') && tipos.filter((t) => t === 'apoio').length >= 1,
         `${onde}: visual.pintado.rodas precisa de polia (guia), roda dentada (motriz) e rodas de apoio ${refaz}`);
