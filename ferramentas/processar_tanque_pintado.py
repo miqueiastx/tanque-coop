@@ -108,6 +108,16 @@ def recortar(nome, p, fontes, difs, areas, contorno):
                 tinta.putalpha(borda)
                 fundo = Image.alpha_composite(fundo, tinta)
         peca = Image.alpha_composite(fundo, peca)
+    # v0.16.3: franja arroxeada (magenta misturado na borda do JPEG, ex.: entre os suportes da asa
+    # da Lebre) vira a cor da linha de contorno; só pega tons de magenta (verde, azul, areia não mudam)
+    cor = tuple((contorno or {}).get('cor', [46, 32, 26]))
+    ps = peca.load()
+    bx = peca.getchannel('A').getbbox() or (0, 0, 0, 0)
+    for y in range(bx[1], bx[3]):
+        for x in range(bx[0], bx[2]):
+            r, g, b, al = ps[x, y]
+            if al and min(r, b) - g > 12:
+                ps[x, y] = cor + (al,)
     cx = peca.getchannel('A').point(lambda v: 255 if v > 3 else 0).getbbox()
     if not cx:
         sys.exit('Peça vazia: %s (confira o polígono na ficha)' % nome)
@@ -299,9 +309,10 @@ def provas(f, brutas, lista, pasta):
             d.line([pt(pg[i], pg[i + 1]) for i in range(0, len(pg), 2)] + [pt(pg[0], pg[1])], fill=(255, 140, 0), width=2)
             d.text(pt(pg[0] + 2, pg[1] + 2), nome, fill=(255, 255, 255))
         if chave == 'original':
-            for nome, j in f['juntas'].items():
-                d.ellipse(pt(j[0] - 2, j[1] - 2) + pt(j[0] + 2, j[1] + 2), fill=(0, 255, 120))
-                d.text(pt(j[0] + 3, j[1] + 3), nome, fill=(0, 255, 120))
+            for nome, jj in f['juntas'].items():
+                for j in (jj if isinstance(jj[0], list) else [jj]):
+                    d.ellipse(pt(j[0] - 2, j[1] - 2) + pt(j[0] + 2, j[1] + 2), fill=(0, 255, 120))
+                    d.text(pt(j[0] + 3, j[1] + 3), nome, fill=(0, 255, 120))
         if chave == 'semTorre':
             R = f['rodagem']
             circ = [(R['guia']['centro'], R['guia']['raio'], R['guia']['esteira']), (R['motriz']['centro'], R['motriz']['raio'], R['motriz']['esteira'])]
@@ -398,8 +409,10 @@ def processar_tanque_pintado(ident):
         'curso': R.get('curso', 0.12),
         'juntas': {'cano': loc(J['cano']), 'boca': loc(J['boca']),
                    **{k: loc(v[0:2]) + [round(v[2] * esc, 4), round(v[3] * esc, 4)] for k, v in J.items() if k.startswith('olho')},
-                   **{k: loc(v) for k, v in J.items() if k not in ('cano', 'boca') and not k.startswith('olho')},
-                   'px': {k: v[0:2] for k, v in J.items()}},
+                   # v0.16.3: lista de pontos (ex.: "bocas" do cano duplo) vira lista em metros
+                   **{k: ([loc(q) for q in v] if isinstance(v[0], list) else loc(v)) for k, v in J.items()
+                      if k not in ('cano', 'boca') and not k.startswith('olho')},
+                   'px': {k: (v if isinstance(v[0], list) else v[0:2]) for k, v in J.items()}},
         'esteira': {'atlas': lugares['elos'], 'linha': E['linha'], 'passo': E['passo'], 'fases': E['fases']}
     }
     caminho = os.path.join(RAIZ, 'data', 'veiculos', 'pecas-pintadas-%s.js' % ident)
