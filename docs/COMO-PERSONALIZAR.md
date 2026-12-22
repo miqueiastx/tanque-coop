@@ -724,11 +724,11 @@ por código repintadas fora do jogo, na mesma forma e no mesmo lugar. Quando exi
 lugar das peças do Nano Banana. Fluxo completo (exportar a folha, repintar, voltar): `imagens/LEIAME.md`,
 "Repintar peças de veículo".
 
-**Titã pintado (v0.15.0).** `visual.modo: 'pintado'` = o Titã montado com peças recortadas das vistas laterais
-da arte (estilo da vitrine), no esqueleto e com o movimento do design novo (chamas do pulo, clarão do tiro, punho
-voando, pontas do lançador sumindo e voltando, olhos do piloto piscando). Mesma caixa física e mesmos números.
-O padrão continua `'codigo'` até o coordenador aprovar; a chave "Titã pintado" do laboratório troca com o jogo
-rodando. `visual.pintado` é GERADO (`data/veiculos/pecas-pintadas.js`) por
+**Titã pintado (v0.15.0; PADRÃO desde a v0.15.1).** `visual.modo: 'pintado'` = o Titã montado com peças
+recortadas das vistas laterais da arte (estilo da vitrine), no esqueleto do design novo (chamas do pulo, clarão do
+tiro, punho voando, pontas do lançador sumindo e voltando, olhos do piloto piscando). Mesma caixa física e mesmos
+números. O desenho por código fica de reserva: `visual.modo: 'codigo'` na ficha, ou a chave "Titã por código" do
+laboratório (troca com o jogo rodando). `visual.pintado` é GERADO (`data/veiculos/pecas-pintadas.js`) por
 `python ferramentas/processar_cenario.py pintado` a partir de `data/veiculos/partes/tita-pintado.js`:
 
 | Campo da ficha de partes | O que é |
@@ -740,6 +740,23 @@ rodando. `visual.pintado` é GERADO (`data/veiculos/pecas-pintadas.js`) por
 | `tras` | deslocamento (px) do braço e da perna de trás e giro de cada um |
 | `pecas` | cada peça: `fonte`, `pivo`, `giro`, `poligono` ou `circulo`, `mais`/`menos`, `preencher` |
 | `pontas`, `raioPonta` | as pontas dos mísseis no lançador (quantas tiver a arte) |
+| `chao`, `origemX` | (v0.15.1) chão do jogo em m do desenho e o x do centro do casco; a origem é calculada |
+| `juntas.lancador`, `bocaLancador` | (v0.15.1) onde o lançador gira e de onde saem os mísseis (centro da boca) |
+| `contorno` | (v0.15.1) cor e largura (px) da linha nas bordas de corte e nas partes completadas |
+
+**Caminhada do Titã pintado (v0.15.1)**: `visual.robo.pintado` em `data/veiculos/tita.js` (por cima dos números
+do design novo, só no pintado):
+
+| Campo | O que faz |
+|---|---|
+| `passo` | comprimento da passada (m do desenho); maior = pernas abrem mais, sem o pé escorregar |
+| `alturaPasso` | quanto o pé sobe no passo |
+| `movimento.agachar` | corpo mais baixo enquanto anda (dá folga ao joelho para a passada) |
+| `movimento.apoio` | corpo desce quando os pés estão abertos e sobe na passagem (peso) |
+| `movimento.subirDescer` | o contrário (desce na passagem); no pintado fica 0 |
+| `movimento.pe.calcanhar` / `pe.dedos` | calcanhar sobe e ponta do pé dobra ao sair do chão |
+| `movimento.bracos.balanco` / `bracos.atraso` | quanto o braço balança e quanto vem depois da perna |
+| `movimento.ombreira.giro` / `ombreira.atraso` | balanço da ombreira e o atraso dela |
 
 Escurecer o lado de trás: `visual.robo.movimento.escurecerTras`. Detalhes da arte: `imagens/LEIAME.md`,
 "Titã pintado: de onde vem cada peça".

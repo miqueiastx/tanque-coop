@@ -176,7 +176,7 @@ calcanhar, dedos do pé, junta, e o pistão de cada membro em 2 partes (cilindro
 Cada peça tem uma extensão escondida dentro da junta, para não abrir fresta quando dobra.
 Juntas e movimento secundário: `docs/COMO-PERSONALIZAR.md` (Como criar um veículo novo).
 
-## Titã pintado: de onde vem cada peça (v0.15.0)
+## Titã pintado: de onde vem cada peça (v0.15.0; padrão desde a v0.15.1)
 O Nano Banana não acerta peças soltas de perfil. O que funciona:
 1. a **folha de giro** (`imagens/pecas/tita-turnaround.jpeg`): a vista do MEIO é um perfil exato;
 2. **editar essa vista lateral** pedindo para tirar o braço (`imagens/pecas/tita-lateral-sem-braco.jpeg`):
@@ -199,9 +199,25 @@ embaixo da placa e do joelho, topo da canela, embaixo da canela e do calcanhar n
 da ombreira, antebraço embaixo do cotovelo. `--ver-preenchimento` pinta essas partes de vermelho vivo para
 conferir onde aparecem. A imagem opcional `tita-pecas-da-lateral.jpeg` não é usada.
 
+**Acabamento como num rig (v0.15.1):**
+- **Bordas de corte com contorno**: onde a peça foi separada do resto da arte (do lado de fora havia arte,
+  não magenta), o script pinta uma linha marrom escura na espessura da linha da arte (`contorno` na ficha:
+  cor e largura em pixels). A borda natural da arte já tem a linha dela. As partes completadas também
+  ganham essa linha na borda.
+- **Máscaras suaves**: polígonos desenhados 4x maiores e reduzidos; a máscara do braço (diferença entre
+  as imagens) é alisada e desfocada de leve, sem degraus.
+- **Joelheira presa na canela** (como na arte). Atrás dela, a coxa tem uma **caixa redonda do joelho**
+  (círculo cinza escuro com contorno): quando o joelho dobra, aparece como a peça mecânica da junta, em vez
+  de um buraco. Antes ela girava no meio entre coxa e canela e, na caminhada, ficava "flutuando".
+- **Tamanho**: `escala` 12% maior que na v0.15.0; a origem é calculada para a sola (`juntas.sola`) cair no
+  chão do jogo (`chao`).
+- **Lançador**: gira no encaixe da arte (`juntas.lancador`) e os mísseis saem do centro da boca
+  (`bocaLancador`), não mais da "torre" da física.
+
 Trocar a arte: gere uma folha de giro nova, edite a vista do meio sem o braço, salve as duas com os mesmos
-nomes, confira as juntas (pixels) na ficha e rode o script. Ver no jogo: chave "Titã pintado" do
-laboratório (`?lab=1`) ou `visual.modo: 'pintado'` em `data/veiculos/tita.js`.
+nomes, confira as juntas (pixels) na ficha e rode o script. O Titã pintado é o padrão
+(`visual.modo: 'pintado'` em `data/veiculos/tita.js`); o desenho por código fica de reserva (`'codigo'`
+na ficha ou a chave "Titã por código" do laboratório, `?lab=1`).
 
 ## Repintar peças de veículo (v0.14.3; folha maior na v0.14.4)
 Caminho para trocar a pintura do Titã sem mexer na forma: as peças desenhadas por código viram uma
