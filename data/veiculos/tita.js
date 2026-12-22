@@ -105,12 +105,13 @@ export default {
   //   torre, rodas, canhão, escape) são as de verdade e devem estar multiplicadas por ela.
   //   passo: metros de cada passada; alturaPasso: quanto o pé sobe (m);
   //   coxa / canela: tamanho dos pedaços da perna (m); piscarVisor: ritmo do brilho do visor.
-  //   modo (v0.14.1, TESTE): 'codigo' = desenho por código (padrão) | 'pecas' = peças recortadas da
+  //   modo (v0.14.1, TESTE): 'codigo' = desenho por código (reserva) | 'pecas' = peças recortadas da
   //   imagem do Nano Banana (imagens/pecas/tita-pecas.jpeg), no mesmo esqueleto e com a mesma
   //   animação. No modo laboratório, a chave "Titã com peças IA" troca com o jogo rodando.
   //   (v0.15.0) | 'pintado' = Titã PINTADO, recortado das vistas laterais da arte (estilo da vitrine;
-  //   src/engine/arte-tita-pintado.js) com o esqueleto e o movimento do design novo. Chave
-  //   "Titã pintado" no laboratório. O padrão continua 'codigo' até o coordenador aprovar.
+  //   src/engine/arte-tita-pintado.js) com o esqueleto do design novo e a caminhada de robo.pintado.
+  //   v0.15.1: 'pintado' é o PADRÃO; 'codigo' fica de reserva (aqui ou na chave "Titã por código"
+  //   do laboratório, que troca com o jogo rodando).
   //   pintado: atlas + esqueleto (GERADOS por python ferramentas/processar_cenario.py pintado a partir
   //   de data/veiculos/partes/tita-pintado.js).
   //   pecasIA: atlas (gerado) + pontos das peças (data/veiculos/partes/tita.js);
@@ -133,7 +134,7 @@ export default {
   visual: {
     estilo: 'amigavel',
     desenho: 'tita',
-    modo: 'codigo',
+    modo: 'pintado',
     pecasIA: { atlas: pecasImagens.tita, partes: partesTita.pecas, escurecerTras: 0.28 },
     repintura: pecasRepintadas.tita || null,
     pintado: pecasPintadas.tita || null,
@@ -152,6 +153,21 @@ export default {
         escurecerTras: 0.24
       },
       passo: 1.3, alturaPasso: 0.3, coxa: 0.74, canela: 0.72,
+      // v0.15.1: caminhada do Titã PINTADO (visual.modo 'pintado'): por cima dos números acima.
+      //   passo = comprimento da passada (m do desenho; maior = pernas abrem mais, sem o pé escorregar)
+      //   alturaPasso = quanto o pé sobe no passo; movimento.agachar = corpo mais baixo andando (dá folga
+      //   ao joelho); movimento.apoio = desce quando os pés estão abertos e sobe na passagem (peso);
+      //   pe.calcanhar / pe.dedos = calcanhar sobe e ponta dobra; bracos.atraso / ombreira.atraso =
+      //   braço e ombreira vêm depois da perna (radianos do ciclo).
+      pintado: {
+        passo: 1.7, alturaPasso: 0.38,
+        movimento: {
+          subirDescer: 0, agachar: 0.1, apoio: 0.07, balancoTronco: 0.04,
+          pe: { calcanhar: 0.6, dedos: 0.5 },
+          bracos: { balanco: 0.32, atraso: 0.5 },
+          ombreira: { giro: 0.1, atraso: 1.3 }
+        }
+      },
       corVerde: '#6f8a45', corVerdeClaro: '#93ac62', corVerdeEscuro: '#4b5f2f', corSombra: '#3a4a24',
       corAreia: '#c8b37a', corAreiaEscura: '#9f8c57',
       corMetal: '#7d848a', corMetalClaro: '#aab1b6', corMetalEscuro: '#51575c',

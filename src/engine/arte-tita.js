@@ -30,8 +30,10 @@ export function titaComPecas(sim) { MODO_PECAS = !!sim; }
 // v0.15.0: Titã PINTADO (visual.modo = 'pintado' ou chave "Titã pintado" do laboratório):
 // peças recortadas de vistas laterais da arte (src/engine/arte-tita-pintado.js, que se
 // registra aqui para não haver importação circular).
-let MODO_PINTADO = false, criarPintado = null;
+let MODO_PINTADO = false, MODO_CODIGO = false, criarPintado = null;
 export function titaPintado(sim) { MODO_PINTADO = !!sim; }
+// v0.15.1: o pintado é o padrão; a chave "Titã por código" do laboratório volta ao desenho por código.
+export function titaPorCodigo(sim) { MODO_CODIGO = !!sim; }
 export function registrarPintado(criar) { criarPintado = criar; }
 
 // Pontos do robô (metros, x para a frente, y para cima, origem no centro do casco).
@@ -88,11 +90,14 @@ export class ArteTita extends ArteVeiculo {
   // v0.14.4: a folha repintada só serve no design de onde ela foi exportada.
   criarRepintada() { return new ArteTitaRepintada(this.fichaOrig, this.estiloOrig); }
 
+  // Titã pintado em uso? (ficha visual.modo 'pintado' ou chave; as chaves "por código" e "peças IA" mandam mais)
+  usaPintado() { return !MODO_CODIGO && !MODO_PECAS && (MODO_PINTADO || this.vis.modo === 'pintado'); }
+
   // Desenho por peças em imagem, se ligado e pronto; senão null (desenho por código).
   // v0.14.3: com a folha REPINTADA (visual.repintura, gerada pelo script) ela tem a vez;
   // sem ela, as peças do Nano Banana (visual.pecasIA, teste da v0.14.1).
   outra() {
-    if (MODO_PINTADO || this.vis.modo === 'pintado') {
+    if (this.usaPintado()) {
       if (!criarPintado || !this.vis.pintado) return null;
       const a = this.pin || (this.pin = criarPintado(this.fichaOrig, this.estiloOrig));
       return a.pronta() ? a : null;      // enquanto a imagem carrega: desenho por código
@@ -502,7 +507,16 @@ export class ArteTita extends ArteVeiculo {
   }
 
   // Caixa do desenho (bolha do Escudo): da mochila ao punho, dos pés ao alto da cabeça.
-  caixa() { const S = this.S; return { x0: -1.3 * S, x1: 1.12 * S, y0: this.rodaY - this.r, y1: (PESCOCO.y + 0.98) * S }; }
+  caixa() {
+    const S = this.S, pt = this.vis.pintado;
+    // v0.15.1: Titã pintado: a caixa vem do script (o desenho é maior que o do código)
+    if (this.usaPintado() && pt && pt.caixa) return { x0: pt.caixa[0] * S, x1: pt.caixa[2] * S, y0: this.rodaY - this.r, y1: pt.caixa[3] * S };
+    return { x0: -1.3 * S, x1: 1.12 * S, y0: this.rodaY - this.r, y1: (PESCOCO.y + 0.98) * S };
+  }
+
+  // v0.15.1: boca do lançador no mundo quando o desenho tem a dele (Titã pintado); senão null
+  // (src/engine/veiculo.js usa a "torre" e o canhão da ficha).
+  bocaLancador(v, saida) { const o = this.outra(); return o && o !== this && o.bocaLancador ? o.bocaLancador(v, saida) : null; }
 
   // Peças que só aparecem às vezes (src/game/preaquecer.js): ficam prontas antes da partida.
   preaquecer() {
