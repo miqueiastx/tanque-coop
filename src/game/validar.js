@@ -519,6 +519,52 @@ function validarAudio(f, exigir, faltando) {
   exigir(Array.isArray(vo.saidas) && vo.saidas.length && vo.saidas.every((s) => ['direta', 'folgada', 'elemento'].includes(s)), 'data/audio/volumes.js: saidas só aceita "direta", "folgada" e "elemento"');
   for (const [k, v] of Object.entries(vo.sonsInterface || {})) som(v, `data/audio/volumes.js, sonsInterface.${k}`, false);
 
+  // v0.18.0: mistura e sons em arquivo.
+  const mi = f.audio.mistura, ar = f.audio.arquivos, omi = 'data/audio/mistura.js';
+  if (mi) {
+    faltando(mi, ['canais', 'nivelArquivos', 'grupos', 'variacao', 'vozes', 'abafarMusica', 'limitador', 'musica'], omi);
+    const gruposOk = Object.keys((mi.vozes && mi.vozes.porGrupo) || {});
+    exigir(gruposOk.length, `${omi}: vozes.porGrupo precisa listar os grupos (tiros, explosoes...)`);
+    const visto = {};
+    for (const [g, lista] of Object.entries(mi.grupos || {})) {
+      exigir(gruposOk.includes(g), `${omi}: o grupo "${g}" não está em vozes.porGrupo`);
+      for (const id of lista) {
+        exigir(ef[id], `${omi}, grupos.${g}: o som "${id}" não existe em data/audio/efeitos.js`);
+        exigir(!visto[id], `${omi}: o som "${id}" está em dois grupos (${visto[id]} e ${g})`);
+        visto[id] = g;
+      }
+    }
+    for (const id of Object.keys(ef)) exigir(visto[id], `${omi}: o som "${id}" não está em nenhum grupo (lista "grupos")`);
+    for (const g of gruposOk) {
+      exigir(typeof mi.canais[g] === 'number' && mi.canais[g] >= 0 && mi.canais[g] <= 1.5, `${omi}: canais.${g} precisa ser um número de 0 a 1.5`);
+      exigir(mi.variacao[g] && mi.variacao[g].tom >= 0 && mi.variacao[g].volumeDb >= 0, `${omi}: variacao.${g} precisa de tom e volumeDb (0 ou mais)`);
+      exigir(mi.vozes.prioridade[g] >= 1, `${omi}: vozes.prioridade.${g} precisa ser 1 ou mais`);
+    }
+    for (const id of Object.keys(mi.abafarMusica || {})) {
+      const a = mi.abafarMusica[id];
+      exigir(ef[id], `${omi}, abafarMusica: o som "${id}" não existe em data/audio/efeitos.js`);
+      exigir(a.fator >= 0 && a.fator <= 1 && a.descer >= 0 && a.segurar >= 0 && a.voltar >= 0, `${omi}, abafarMusica.${id}: fator (0 a 1), descer, segurar e voltar (segundos)`);
+    }
+    for (const [id, v] of Object.entries(mi.ajusteArquivo || {})) {
+      exigir(ef[id], `${omi}, ajusteArquivo: o som "${id}" não existe em data/audio/efeitos.js`);
+      exigir(typeof v === 'number' && v >= -40 && v <= 12, `${omi}, ajusteArquivo.${id}: um número de dB entre -40 e 12`);
+    }
+    exigir(mi.limitador.teto <= 0 && mi.limitador.razao >= 1, `${omi}: limitador.teto (dBFS, 0 ou menos) e razao (1 ou mais)`);
+    for (const n of ['calmo', 'combate', 'tenso', 'chefe', 'pausa', 'fim']) exigir(mi.musica.niveis[n], `${omi}: musica.niveis.${n} faltando`);
+  }
+  if (ar) {
+    const oar = 'data/audio/arquivos.js (gerado por sons.py aplicar)';
+    for (const [id, a] of Object.entries(ar.efeitos || {})) {
+      exigir(ef[id], `${oar}: o som "${id}" não existe em data/audio/efeitos.js`);
+      exigir(typeof a.arquivo === 'string' && a.duracao > 0, `${oar}, ${id}: falta arquivo ou duracao`);
+      if (ef[id]) exigir(!!ef[id].continuo === !!a.laco, `${oar}, ${id}: som contínuo precisa de laço (e curto não pode ter)`);
+    }
+    for (const [id, a] of Object.entries(ar.musica || {})) {
+      exigir(typeof a.arquivo === 'string' && a.duracao > 0, `${oar}, música ${id}: falta arquivo ou duracao`);
+      if (a.laco) exigir(a.laco.fim > a.laco.inicio && a.laco.fim <= a.duracao + 0.2, `${oar}, música ${id}: laço inválido`);
+    }
+  }
+
   const om = 'data/audio/musica.js';
   faltando(mu, ['faixaMenu', 'faixaInicial', 'troca', 'comum', 'faixas'], om);
   const faixas = mu.faixas || {};

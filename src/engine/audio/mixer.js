@@ -1,8 +1,10 @@
 // ============================================================================
 // MIXER DE ÁUDIO (motor) — cria o AudioContext e os canais:
-//   efeitos ──────────────┐
-//   música ─> abafador ───┼─> compressor/limitador ─> master ─> alto-falantes
-//   vozes (falas) ────────┘
+//   grupos (tiros, explosoes, interface, avisos, motores) ─> efeitos ─┐
+//   música ─> grupo música ─> abafador (falas) ─> abafador (eventos) ─┼─> compressor ─> master ─> limitador ─> alto-falantes
+//   vozes (falas) ─> grupo falas ─────────────────────────────────────┘
+// (v0.18.0: grupos, abafador por evento e limitador final vêm de data/audio/mistura.js,
+// passado em cfg.mistura; sem ele, tudo vai direto para "efeitos" como antes.)
 // Saída: 'direta' (o normal), 'folgada' (contexto com buffer maior) ou 'elemento' (o som sai
 // por um <audio>, outro caminho dentro do navegador). refazer() joga fora o AudioContext e
 // cria outro: conserta o caso do contexto "running" que não sai no alto-falante.
@@ -25,8 +27,11 @@ export function criarMixer(cfg, opcoes = {}) {
   let medidor = null, amostras = null, elemento = null, saida = opcoes.saida || 'direta', refeitos = 0, semGesto = false, refeitoNoGesto = false;
   let relogioT = 0, relogioEm = 0, socorros = 0;
   let master, efeitos, musica, canalFalas, abafador, compressor, ruido = null;
+  let limitador = null, grupoMusica = null, grupoFalas = null, abafadorEventos = null, abafarAte = 0, abafarFator = 1;
+  const mistura = cfg.mistura || null;
+  const grupos = Object.create(null);   // nome -> GainNode (tiros, explosoes, interface, avisos, motores)
   const vozes = [];             // { fim, prioridade, canal, parar }
-  let picoVozes = 0;
+  let picoVozes = 0, picoEfeitos = 0;
   let origem = '';              // o que liberou o som por último: clique, tecla, controle, automatico
   const tentativas = { clique: 0, tecla: 0, controle: 0 };
   const ouvintes = [];          // avisados quando o contexto passa a 'running'
@@ -50,21 +55,52 @@ export function criarMixer(cfg, opcoes = {}) {
     musica.gain.value = volMusica;
     canalFalas.gain.value = volVozes;
     efeitos.connect(compressor);
-    musica.connect(abafador);
-    abafador.connect(compressor);
-    canalFalas.connect(compressor);
+    grupoMusica = ctx.createGain();
+    grupoFalas = ctx.createGain();
+    abafadorEventos = ctx.createGain();
+    abafarAte = 0; abafarFator = 1;
+    grupoMusica.gain.value = mistura ? mistura.canais.musica : 1;
+    grupoFalas.gain.value = mistura ? mistura.canais.falas : 1;
+    musica.connect(grupoMusica);
+    grupoMusica.connect(abafador);
+    abafador.connect(abafadorEventos);
+    abafadorEventos.connect(compressor);
+    canalFalas.connect(grupoFalas);
+    grupoFalas.connect(compressor);
     compressor.connect(master);
+    for (const k in grupos) delete grupos[k];
+    if (mistura) {
+      for (const nome of Object.keys(mistura.vozes.porGrupo)) {
+        const g = ctx.createGain();
+        g.gain.value = mistura.canais[nome] === undefined ? 1 : mistura.canais[nome];
+        g.connect(efeitos);
+        grupos[nome] = g;
+      }
+    }
+    // Limitador final (o compressor acima segura o grosso; este garante o teto).
+    let fim = master;
+    if (mistura && mistura.limitador) {
+      const L = mistura.limitador;
+      limitador = ctx.createDynamicsCompressor();
+      limitador.threshold.value = L.teto;
+      limitador.knee.value = L.joelho;
+      limitador.ratio.value = L.razao;
+      limitador.attack.value = L.ataque;
+      limitador.release.value = L.soltura;
+      master.connect(limitador);
+      fim = limitador;
+    }
     if (saida === 'elemento' && ctx.createMediaStreamDestination) {
       const fluxo = ctx.createMediaStreamDestination();
-      master.connect(fluxo);
+      fim.connect(fluxo);
       elemento = new Audio();
       elemento.srcObject = fluxo.stream;
       const p = elemento.play();
       if (p && p.catch) p.catch(() => {});   // recusado: tocarElemento() tenta no próximo gesto
-    } else master.connect(ctx.destination);
+    } else fim.connect(ctx.destination);
     if (!opcoes.contexto && ctx.createAnalyser) {
       medidor = ctx.createAnalyser(); medidor.fftSize = 2048;
-      master.connect(medidor);
+      fim.connect(medidor);
       amostras = new Float32Array(medidor.fftSize);
     }
     // Ruído branco compartilhado (2 s em laço), usado por todos os sons de ruído.
@@ -175,6 +211,23 @@ export function criarMixer(cfg, opcoes = {}) {
     g.linearRampToValueAtTime(fator, t + Math.max(0.01, rampa));
   }
 
+  // Música abaixa por causa de um efeito (explosão gigante, chefão chegando) e volta suave.
+  // Independente das falas: os dois abafadores se multiplicam.
+  // a = { fator, descer, segurar, voltar } (data/audio/mistura.js, abafarMusica).
+  function abafarPorEvento(a) {
+    if (!ctx || !abafadorEventos) return;
+    const g = abafadorEventos.gain, t = ctx.currentTime;
+    const ativo = t < abafarAte;
+    const alvo = ativo ? Math.min(abafarFator, a.fator) : a.fator;   // dois ao mesmo tempo: vale o mais fundo
+    abafarFator = alvo;
+    abafarAte = Math.max(ativo ? abafarAte : 0, t + a.descer + a.segurar);
+    g.cancelScheduledValues(t);
+    g.setValueAtTime(g.value, t);
+    g.linearRampToValueAtTime(alvo, t + Math.max(0.01, a.descer));
+    g.setValueAtTime(alvo, abafarAte);
+    g.linearRampToValueAtTime(1, abafarAte + Math.max(0.05, a.voltar));
+  }
+
   // ---- vozes ----
   function limpar() {
     const t = agora();
@@ -185,26 +238,42 @@ export function criarMixer(cfg, opcoes = {}) {
     limpar();
     if (!canal) return vozes.length;
     let n = 0;
-    for (let i = 0; i < vozes.length; i++) if (vozes[i].canal === canal) n++;
+    for (let i = 0; i < vozes.length; i++) if (!vozes[i].cortada && (vozes[i].canal === canal || (canal === 'efeitos' && vozes[i].canal !== 'musica'))) n++;
     return n;
   }
 
-  // Abre espaço para n vozes novas no canal. Se passar do limite, corta as
-  // vozes mais antigas de prioridade menor ou igual. Devolve false se não couber.
-  function reservar(n, prioridade, canal) {
-    limpar();
-    const limite = canal === 'musica' ? cfg.maxVozesMusica : cfg.maxVozes;
-    let usadas = contar(canal);
-    if (usadas + n <= limite) return true;
+  // Corta vozes (as mais antigas primeiro) que "pode(v)" aceitar, até sobrar espaço.
+  function cortar(usadas, n, limite, pode) {
     for (let i = 0; i < vozes.length && usadas + n > limite; i++) {
       const v = vozes[i];
-      if (v.canal !== canal || v.prioridade > prioridade || v.cortada) continue;
+      if (v.cortada || !pode(v)) continue;
       v.cortada = true;
       v.parar();
       v.fim = agora() + 0.03;
       usadas--;
     }
-    return usadas + n <= limite;
+    return usadas;
+  }
+
+  // Abre espaço para n vozes novas no canal ('musica', 'efeitos' ou um grupo da mistura:
+  // 'tiros', 'explosoes'...). Se passar do limite, corta as vozes mais antigas de
+  // prioridade menor ou igual. Grupos: limite do grupo E limite total de efeitos.
+  // Devolve false se não couber.
+  function reservar(n, prioridade, canal) {
+    limpar();
+    if (canal === 'musica') {
+      const usadas = cortar(contar('musica'), n, cfg.maxVozesMusica, (v) => v.canal === 'musica' && v.prioridade <= prioridade);
+      return usadas + n <= cfg.maxVozesMusica;
+    }
+    const V = mistura && mistura.vozes;
+    const limGrupo = V && V.porGrupo[canal] !== undefined ? V.porGrupo[canal] : null;
+    const limTotal = V ? V.total : cfg.maxVozes;
+    if (limGrupo !== null) {
+      const ug = cortar(contar(canal), n, limGrupo, (v) => v.canal === canal && v.prioridade <= prioridade);
+      if (ug + n > limGrupo) return false;
+    }
+    const ut = cortar(contar('efeitos'), n, limTotal, (v) => v.canal !== 'musica' && v.prioridade <= prioridade);
+    return ut + n <= limTotal;
   }
 
   // ---- canais reaproveitáveis ----
@@ -263,6 +332,12 @@ export function criarMixer(cfg, opcoes = {}) {
     vozes.push(voz);
     const n = vozes.length;
     if (n > picoVozes) picoVozes = n;
+    if (voz.canal !== 'musica') {   // efeitos tocando de verdade (sem música e sem as que estão sendo cortadas)
+      const t = agora();
+      let e = 0;
+      for (let i = 0; i < vozes.length; i++) { const v = vozes[i]; if (!v.cortada && v.canal !== 'musica' && v.fim > t) e++; }
+      if (e > picoEfeitos) picoEfeitos = e;
+    }
   }
 
   return {
@@ -272,6 +347,11 @@ export function criarMixer(cfg, opcoes = {}) {
     agora,
     definirVolume,
     abafarMusica,
+    abafarPorEvento,
+    // Nó de saída de um grupo da mistura (sem a mistura: o canal de efeitos).
+    grupo(nome) { return grupos[nome] || efeitos; },
+    get grupos() { return grupos; },
+    get mistura() { return mistura; },
     reservar,
     registrar,
     contar,
@@ -283,7 +363,7 @@ export function criarMixer(cfg, opcoes = {}) {
     get saida() { return saida; },
     get refeitos() { return refeitos; },
     // Ganhos reais neste instante (o que o navegador está aplicando, não o pedido).
-    get ganhos() { return ctx ? { master: master.gain.value, musica: musica.gain.value, efeitos: efeitos.gain.value, vozes: canalFalas.gain.value } : null; },
+    get ganhos() { return ctx ? { master: master.gain.value, musica: musica.gain.value, efeitos: efeitos.gain.value, vozes: canalFalas.gain.value, abafadorEventos: abafadorEventos ? abafadorEventos.gain.value : 1, limitadorReducao: limitador ? limitador.reduction : 0 } : null; },
     aoLiberar(f) { ouvintes.push(f); if (ativo()) f(); },
     get ctx() { return ctx; },
     get estado() { return ctx ? ctx.state : (audioSuportado() ? 'nao-criado' : 'sem-suporte'); },
@@ -294,7 +374,8 @@ export function criarMixer(cfg, opcoes = {}) {
     get saidaVozes() { return canalFalas; },
     get ruido() { return ruido; },
     get picoVozes() { return picoVozes; },
-    zerarPico() { picoVozes = 0; },
+    get picoEfeitos() { return picoEfeitos; },
+    zerarPico() { picoVozes = 0; picoEfeitos = 0; },
     get suportado() { return audioSuportado() || !!opcoes.contexto; }
   };
 }

@@ -226,6 +226,7 @@ export class Partida {
     const f = this.f;
     let mapaId;
     this.bonus = null;
+    this.musicaChefe = false;   // v0.18.0: partida nova começa com a faixa da fase
     if (sel.tipo === 'bonus') {
       // v0.14.0: fase bônus "Defenda a Base": cenário e música da fase dela, sem torres nem ondas
       const b = f.bonus[sel.id], fase = f.fases[b.fase];
@@ -474,6 +475,7 @@ export class Partida {
     this.pontos = 0;
     this.tempoFim = 0;
     this.chefe = null;          // chefão em jogo (vivo ou explodindo)
+    this.musicaChefe = false;   // v0.18.0: a faixa do chefão já entrou nesta partida
     this.apres = null;          // apresentação do chefão em andamento (src/engine/apresentacao.js)
     this.chefeMorrendo = 0;     // segundos restantes da explosão final do chefe
     this.proximaExplosaoChefe = 0;
@@ -708,8 +710,21 @@ export class Partida {
     if (b !== this.botoesAntes) { this.botoesAntes = b; s.liberar('controle'); }
     s.conferir(performance.now());
     s.definirOuvinte(this.camera.x, this.camera.meiaLargura);
-    s.nivelMusica(this.nivelMusica());   // nível antes da faixa: a faixa nova já entra no nível certo
-    s.faixaMusica(this.faixaMusica());
+    s.sonsNovos(!this.pintar.sonsAntigos);   // v0.18.0: chave "Sons antigos (sintetizados)" do laboratório
+    const nivel = this.nivelMusica();
+    s.nivelMusica(nivel);   // nível antes da faixa: a faixa nova já entra no nível certo
+    // v0.18.0: faixas em arquivo do chefão e da vitória; sem o arquivo, a faixa da fase segue (reserva).
+    const mm = this.f.audio.mistura && this.f.audio.mistura.musica, base = this.faixaMusica();
+    // A faixa do chefão entra quando ele aparece e fica até o resultado (também na pausa e
+    // enquanto ele explode); vitória = tela de resultado e a cena da vitória antes dela.
+    const naPartida = base !== this.f.audio.musica.faixaMenu;
+    const lutaChefe = naPartida && this.chefe && this.chefe.vivo && this.ondas && this.ondas.estado === 'ativa';
+    if (lutaChefe) this.musicaChefe = true;
+    const venceu = this.estado === 'vitoria' || (this.estado === 'cena' && this.cenaEstadoAntes === 'vitoria');
+    if (mm && venceu && mm.faixaVitoria) s.faixaMusica(mm.faixaVitoria, base);
+    else if (mm && naPartida && this.musicaChefe && mm.faixaChefe) s.faixaMusica(mm.faixaChefe, base);
+    else s.faixaMusica(base);
+    if (mm && mm.adiantarChefe && this.estado === 'jogando' && !this.musicaChefe && this.fase && this.fase.ondas && this.fase.ondas.some((o) => o.chefe)) s.adiantarMusica(mm.faixaChefe);
     // Motor: acompanha a velocidade e o acelerador.
     const ligado = t.vivo && this.estado === 'jogando';
     let k = 0;

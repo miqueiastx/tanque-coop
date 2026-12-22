@@ -117,12 +117,13 @@ export function tocarCamadas(mixer, camadas, op) {
 // "intensidade" (0 a 1): freqMin..freqMax, volumeMin..volumeMax e filtro.
 // modulacao (opcional): { freq (Hz), profundidade (0 a 1), onda } faz o volume da
 // camada pulsar sozinho (ex.: as pás do rotor), sem custo por quadro.
-export function criarContinuo(mixer, def) {
+// destino (v0.18.0): nó de saída (o grupo "motores" da mistura); sem ele, o canal de efeitos.
+export function criarContinuo(mixer, def, destino) {
   const ctx = mixer.ctx;
   if (!ctx) return null;
   const saida = ctx.createGain();
   saida.gain.value = 0;
-  saida.connect(mixer.saidaEfeitos);
+  saida.connect(destino || mixer.saidaEfeitos);
   const partes = [];
   for (const c of def.camadas) {
     let fonte;
@@ -174,6 +175,12 @@ export function criarContinuo(mixer, def) {
   const cada = def.atualizarCada || 0.1;
   return {
     vozes: partes.length,
+    // Desliga de vez (v0.18.0: troca entre sons novos e antigos).
+    parar() {
+      const t = ctx.currentTime;
+      saida.gain.setTargetAtTime(0, t, 0.03);
+      for (const p of partes) { try { p.fonte.stop(t + 0.15); } catch (e) { /* já parou */ } }
+    },
     // intensidade 0..1; ligado = false silencia (pausa, tanque destruído).
     definir(intensidade, ligado) {
       const t = ctx.currentTime;

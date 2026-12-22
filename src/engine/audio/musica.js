@@ -242,6 +242,13 @@ export function criarTocador(mixer, fichaMusica, opcoes = {}) {
       }
       nivel = nome;
     },
+    // A faixa atual desce até o silêncio (a música em arquivo vai entrar no lugar).
+    // Pedir uma faixa depois disso volta a tocar, mesmo que seja a mesma.
+    silenciar(tempo) {
+      if (atual && atual.tocando) atual.sair(tempo);
+      if (idAtual) anotar({ faixa: null, nivel });
+      idAtual = null;
+    },
     tique() { if (atual) atual.tique(); },
     agendarAte(t) { if (atual) atual.agendarAte(t); },
     get faixa() { return idAtual; },

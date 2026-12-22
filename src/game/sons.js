@@ -9,10 +9,11 @@ import { criarMixer } from '../engine/audio/mixer.js';
 import { criarEfeitos } from '../engine/audio/efeitos.js';
 import { criarTocador } from '../engine/audio/musica.js';
 import { criarFalas } from '../engine/audio/falas.js';
+import { criarTocadorArquivos } from '../engine/audio/arquivos.js';
 
 // Substituto silencioso (testes e partidas sem áudio).
 export const sonsMudos = {
-  tocar() {}, interface() {}, motor() {}, carregarFala() {}, falar() { return { terminou: true, comSom: false, parar() {} }; }, pararFalas() {}, testar() {}, estadoTeste: 'nao', continuo() {}, nivelMusica() {}, faixaMusica() {}, definirOuvinte() {}, liberar() {}, conferir() {}, religar() { return 'direta'; },
+  tocar() {}, interface() {}, motor() {}, sonsNovos() {}, adiantarMusica() {}, carregarFala() {}, falar() { return { terminou: true, comSom: false, parar() {} }; }, pararFalas() {}, testar() {}, estadoTeste: 'nao', continuo() {}, nivelMusica() {}, faixaMusica() {}, definirOuvinte() {}, liberar() {}, conferir() {}, religar() { return 'direta'; },
   volume() { return 0; }, mudarVolume() {}, alternarMudo() {}, get somBloqueado() { return false; }
 };
 
@@ -30,8 +31,12 @@ function lerVolumes(padrao, guarda) {
 // audio = fichas.audio. opcoes.contexto/offline/relogio/semRelogio/nivelInicial: para medições offline.
 export function criarSons(audio, opcoes = {}) {
   const cfg = audio.volumes;
-  const mixer = criarMixer(cfg, { ...opcoes, saida: cfg.saidas.includes(opcoes.saida) ? opcoes.saida : cfg.saidas[0] });
+  // v0.18.0: a mistura (grupos, vozes, limitador) entra no mixer; sons em arquivo em audio.arquivos.
+  const mistura = audio.mistura || null;
+  const mixer = criarMixer(mistura ? { ...cfg, mistura } : cfg, { ...opcoes, saida: cfg.saidas.includes(opcoes.saida) ? opcoes.saida : cfg.saidas[0] });
   let efeitos = null, musica = null, motor = null, idMotor = null;
+  let novos = mistura ? mistura.sonsNovos !== false : false;   // chave "Sons antigos" do laboratório desliga
+  const aoFalhar = (id, motivo) => { console.warn('Som em arquivo não carregou (' + id + '): ' + motivo + ' — tocando o sintetizado.'); };
   let continuos = Object.create(null);
   const guarda = opcoes.volumes || null;
   const salvarVolumes = (v) => { if (guarda) { try { guarda.gravar(v); } catch (e) { /* não salvou */ } } };
@@ -40,8 +45,9 @@ export function criarSons(audio, opcoes = {}) {
   const falas = criarFalas(mixer, cfg.falas, opcoes.aoErro);
   let ouvinteX = 0, meiaLargura = 0;
   let nivelPedido = opcoes.nivelInicial || 'calmo';
-  let faixaPedida = opcoes.faixaInicial || audio.musica.faixaInicial;
+  let faixaPedida = opcoes.faixaInicial || audio.musica.faixaInicial, reservaPedida = null;
   let teste = { n: 0, estado: 'nao' };   // "Testar som": ver testar()
+  const cacheArquivos = Object.create(null);   // efeitos em arquivo já decodificados (sobrevivem ao "Testar som")
 
   const ganho = (v) => Math.pow(v / 10, cfg.curvaVolume);
 
@@ -54,12 +60,16 @@ export function criarSons(audio, opcoes = {}) {
   // Quando o navegador libera o som: prepara efeitos e começa a música.
   mixer.aoLiberar(() => {
     if (!efeitos) {
-      efeitos = criarEfeitos(mixer, audio.efeitos, cfg);
+      efeitos = criarEfeitos(mixer, audio.efeitos, cfg, opcoes.semArquivos ? null : audio.arquivos, { aoFalhar, base: opcoes.base, cache: cacheArquivos });
+      efeitos.usarArquivos(novos);
       if (!opcoes.semPreGerar) efeitos.preparar();
-      musica = criarTocador(mixer, audio.musica, { semRelogio: opcoes.semRelogio });
+      if (!opcoes.semArquivos) efeitos.carregarArquivos();
+      const sint = criarTocador(mixer, audio.musica, { semRelogio: opcoes.semRelogio });
+      musica = mistura && !opcoes.semArquivos ? criarTocadorArquivos(mixer, audio.arquivos, mistura, sint, { aoFalhar, base: opcoes.base }) : sint;
+      if (musica.usarArquivos) musica.usarArquivos(novos);
       aplicarVolumes();
       musica.definirNivel(nivelPedido);
-      musica.tocar(faixaPedida);
+      musica.tocar(faixaPedida, reservaPedida);
     }
   });
 
@@ -161,10 +171,25 @@ export function criarSons(audio, opcoes = {}) {
       if (musica) musica.definirNivel(nome);
     },
     // Faixa de data/audio/musica.js (faixas). A mesma faixa não reinicia.
-    faixaMusica(id) {
-      faixaPedida = id;
-      if (musica) musica.tocar(id);
+    // reserva (v0.18.0): faixa sintetizada a tocar se "id" não tiver arquivo (ex.: 'chefe').
+    faixaMusica(id, reserva) {
+      faixaPedida = id; reservaPedida = reserva || null;
+      if (musica) musica.tocar(id, reserva);
     },
+    // Baixa já os bytes de uma faixa em arquivo (ex.: a do chefão), sem decodificar.
+    adiantarMusica(id) { if (musica && musica.adiantar) musica.adiantar(id); },
+    // Sons novos (arquivos) ligados ou não — chave "Sons antigos" do laboratório.
+    sonsNovos(sim) {
+      sim = !!sim;
+      if (sim === novos) return;
+      novos = sim;
+      if (efeitos) efeitos.usarArquivos(sim);
+      if (musica && musica.usarArquivos) musica.usarArquivos(sim);
+      if (motor && motor.parar) motor.parar();     // o motor nasce de novo no próximo quadro
+      for (const k in continuos) if (continuos[k].som.parar) continuos[k].som.parar();
+      motor = null; idMotor = null; continuos = Object.create(null);
+    },
+    get usandoSonsNovos() { return novos; },
 
     // ---- volumes (0 a 10) ----
     volume(canal) { return vol[canal]; },

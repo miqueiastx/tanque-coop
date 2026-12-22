@@ -7,8 +7,12 @@
 //   prioridade: 1 (baixa) a 3 (alta) -> quem pode ser cortado quando faltam vozes
 // E, se o som tem posição no mapa, abaixa o volume com a distância e põe no
 // lado certo (esquerda/direita) — números em data/audio/volumes.js (posicional).
+// v0.18.0: se o efeito tem ARQUIVO (data/audio/arquivos.js) e os sons novos estão
+// ligados, toca o arquivo (pulando o atraso do MP3), no grupo e com a variação de
+// data/audio/mistura.js. Arquivo que ainda não carregou ou falhou: toca o sintetizado.
 // ============================================================================
 import { tocarCamadas, criarContinuo } from './sintetizador.js';
+import { criarContinuoArquivo, decodificarArquivo } from './arquivos.js';
 import { criarMixer } from './mixer.js';
 
 export function duracaoDoSom(camadas) {
@@ -29,8 +33,23 @@ function preGerar(ctxVivo, def, cfg) {
   return off.startRendering();
 }
 
-export function criarEfeitos(mixer, fichas, cfg) {
+// arquivos = data/audio/arquivos.js (ou null); opcoes.base = endereço da pasta do jogo.
+export function criarEfeitos(mixer, fichas, cfg, arquivos, opcoes = {}) {
   const buffers = Object.create(null);  // id -> AudioBuffer pré-gerado
+  const mistura = mixer.mistura;
+  const grupoDe = Object.create(null);  // id -> grupo da mistura
+  if (mistura) for (const g in mistura.grupos) for (const id of mistura.grupos[g]) grupoDe[id] = g;
+  const arq = (arquivos && arquivos.efeitos) || {};
+  const atrasoMp3 = (arquivos && arquivos.atrasoMp3) || 0;
+  // id -> AudioBuffer do arquivo. opcoes.cache: guardado fora, sobrevive ao "Testar som"
+  // (o AudioBuffer serve em qualquer AudioContext): não baixa nem decodifica de novo.
+  const bufArq = opcoes.cache || Object.create(null);
+  const falhas = Object.create(null);   // id -> motivo
+  let usarArquivos = !mistura || mistura.sonsNovos !== false;
+  let carregando = null, tempoArquivos = 0, bytesArquivos = 0;
+  const contagemArquivo = Object.create(null);
+  const grupo = (id) => (mistura ? grupoDe[id] || 'tiros' : 'efeitos');
+  const prioridadeDe = (id, def) => (mistura ? (mistura.vozes.prioridade[grupo(id)] || 1) * 10 : 0) + ((def && def.prioridade) || 1);
   let preparado = null;
   const ultimo = Object.create(null);
   const tocando = Object.create(null);  // id -> lista de horários de término
@@ -46,16 +65,34 @@ export function criarEfeitos(mixer, fichas, cfg) {
     if (def.intervaloMinimo && ultimo[id] !== undefined && t - ultimo[id] < def.intervaloMinimo) return false;
     const lista = tocando[id] || (tocando[id] = []);
     for (let i = lista.length - 1; i >= 0; i--) if (lista[i] <= t) lista.splice(i, 1);
-    if (def.maxSimultaneos && lista.length >= def.maxSimultaneos) return false;
+    const ba = usarArquivos ? bufArq[id] : null;
+    const grp = grupo(id);
+    let maxSim = def.maxSimultaneos;
+    if (ba && mistura) maxSim = Math.min(maxSim || mistura.vozes.porEvento, mistura.vozes.porEvento);
+    if (maxSim && lista.length >= maxSim) return false;
 
-    let volume = def.volume === undefined ? 1 : def.volume;
-    let fatorTom = 1;
-    const v = def.variacao;
-    if (v) {
-      if (v.tom) fatorTom = Math.pow(2, ((Math.random() * 2 - 1) * v.tom) / 12);
-      if (v.volume) volume *= 1 + (Math.random() * 2 - 1) * v.volume;
+    let volume, fatorTom = 1;
+    if (ba) {
+      // Arquivo: volume do grupo para arquivos e variação da mistura (tom em semitons, volume em dB).
+      volume = mistura ? (mistura.nivelArquivos[grp] === undefined ? 1 : mistura.nivelArquivos[grp]) : 1;
+      const aj = mistura && mistura.ajusteArquivo && mistura.ajusteArquivo[id];
+      if (aj) volume *= Math.pow(10, aj / 20);
+      const v = mistura && mistura.variacao[grp];
+      if (v) {
+        if (v.tom) fatorTom = Math.pow(2, ((Math.random() * 2 - 1) * v.tom) / 12);
+        if (v.volumeDb) volume *= Math.pow(10, ((Math.random() * 2 - 1) * v.volumeDb) / 20);
+      }
+    } else {
+      volume = def.volume === undefined ? 1 : def.volume;
+      const v = def.variacao;
+      if (v) {
+        if (v.tom) fatorTom = Math.pow(2, ((Math.random() * 2 - 1) * v.tom) / 12);
+        if (v.volume) volume *= 1 + (Math.random() * 2 - 1) * v.volume;
+      }
     }
     if (op && op.volume !== undefined) volume *= op.volume;
+    const destino = mixer.grupo ? mixer.grupo(grp) : mixer.saidaEfeitos;
+    const prio = prioridadeDe(id, def);
 
     let pan = 0;
     if (op && op.x !== undefined && op.ouvinteX !== undefined) {
@@ -69,15 +106,16 @@ export function criarEfeitos(mixer, fichas, cfg) {
       if (op.meiaLargura) pan = Math.max(-1, Math.min(1, dx / op.meiaLargura)) * p.estereo;
     }
 
-    const buf = buffers[id];
+    const buf = ba || buffers[id];
+    const pulo = ba ? atrasoMp3 : 0;   // arquivo: pula o silêncio do começo do MP3
     let durReal;
     if (buf) {
-      // Caminho rápido: toca o buffer pré-gerado (1 voz, 1 nó novo).
-      if (!mixer.reservar(1, def.prioridade || 1, 'efeitos')) return false;
+      // Caminho rápido: toca o buffer (arquivo ou pré-gerado): 1 voz, 1 nó novo.
+      if (!mixer.reservar(1, prio, grp)) return false;
       const ctx = mixer.ctx;
       const ini = Math.max(t, ctx.currentTime);
-      durReal = buf.duration / fatorTom;
-      const k = mixer.canalSimples(mixer.saidaEfeitos, pan !== 0);
+      durReal = Math.max(0.01, buf.duration - pulo) / fatorTom;
+      const k = mixer.canalSimples(destino, pan !== 0);
       k.livreEm = ini + durReal + 0.03;
       const g = k.ganho.gain;
       g.cancelScheduledValues(ctx.currentTime);
@@ -88,10 +126,10 @@ export function criarEfeitos(mixer, fichas, cfg) {
       fonte.buffer = buf;
       fonte.playbackRate.value = fatorTom;
       fonte.connect(k.ganho);
-      fonte.start(ini);
+      fonte.start(ini, pulo);
       fonte.onended = () => { try { fonte.disconnect(); } catch (e) { /* já desconectada */ } };
       mixer.registrar({
-        fim: ini + durReal + 0.02, prioridade: def.prioridade || 1, canal: 'efeitos',
+        fim: ini + durReal + 0.02, prioridade: prio, canal: grp,
         parar() {
           const a = ctx.currentTime;
           try {
@@ -104,7 +142,7 @@ export function criarEfeitos(mixer, fichas, cfg) {
       // Ainda não pré-gerado: sintetiza ao vivo (1 voz por camada).
       const n = tocarCamadas(mixer, def.camadas, {
         quando: t, volume, fatorTom, pan,
-        destino: mixer.saidaEfeitos, prioridade: def.prioridade || 1, canal: 'efeitos'
+        destino, prioridade: prio, canal: grp
       });
       if (!n) return false;
       durReal = duracaoDoSom(def.camadas);
@@ -113,13 +151,37 @@ export function criarEfeitos(mixer, fichas, cfg) {
     lista.push(t + durReal);
     disparos++;
     contagem[id] = (contagem[id] || 0) + 1;
+    if (ba) contagemArquivo[id] = (contagemArquivo[id] || 0) + 1;
+    const ab = mistura && mistura.abafarMusica && mistura.abafarMusica[id];
+    if (ab && mixer.abafarPorEvento) mixer.abafarPorEvento(ab);
     return true;
   }
 
   function continuo(id) {
     const def = fichas[id];
     if (!def || !def.continuo || !mixer.ctx) return null;
-    return criarContinuo(mixer, def);
+    const destino = mixer.grupo ? mixer.grupo(grupo(id)) : mixer.saidaEfeitos;
+    const ba = usarArquivos ? bufArq[id] : null;
+    if (ba && arq[id] && arq[id].laco) {
+      const nivel = mistura ? (mistura.nivelArquivos[grupo(id)] === undefined ? 1 : mistura.nivelArquivos[grupo(id)]) : 1;
+      return criarContinuoArquivo(mixer, def, ba, { ...arq[id].laco, atraso: atrasoMp3, nivel, destino });
+    }
+    return criarContinuo(mixer, def, destino);
+  }
+
+  // Carrega os arquivos dos efeitos (assíncrono; até terminar, cada um toca o sintetizado).
+  // Decodifica em 44 100 Hz mono (menos memória que na taxa do console).
+  function carregarArquivos() {
+    if (carregando) return carregando;
+    const ids = Object.keys(arq).filter((id) => fichas[id] && !bufArq[id]);
+    if (!ids.length || !mixer.ctx) return (carregando = Promise.resolve(0));
+    const ini = performance.now();
+    const base = opcoes.base || (typeof document !== 'undefined' ? document.baseURI : '');
+    carregando = Promise.all(ids.map((id) => decodificarArquivo(new URL(arquivos.pasta + arq[id].arquivo, base).href, arq[id].canais || 1)
+      .then((r) => { bufArq[id] = r.buf; bytesArquivos += r.bytes; },
+        (e) => { falhas[id] = String((e && e.message) || e); if (opcoes.aoFalhar) opcoes.aoFalhar(id, falhas[id]); })))
+      .then(() => { tempoArquivos = performance.now() - ini; return Object.keys(bufArq).length; });
+    return carregando;
   }
 
   // Pré-gera todos os efeitos curtos (assíncrono; até terminar, toca ao vivo).
@@ -136,6 +198,18 @@ export function criarEfeitos(mixer, fichas, cfg) {
   }
   let tempoPreparo = 0;
 
-  return { tocar, continuo, preparar, get tempoPreparo() { return tempoPreparo; },
+  return { tocar, continuo, preparar, carregarArquivos,
+    // Liga/desliga os sons novos (chave do laboratório). Os arquivos continuam carregados.
+    usarArquivos(sim) { usarArquivos = !!sim; },
+    get usandoArquivos() { return usarArquivos; },
+    get arquivosCarregados() { return Object.keys(bufArq); },
+    bufferArquivo(id) { return bufArq[id] || null; },
+    get falhasArquivos() { return falhas; },
+    get tempoArquivos() { return tempoArquivos; },
+    get bytesArquivos() { return bytesArquivos; },
+    // Memória dos arquivos decodificados (bytes: amostras x canais x 4).
+    get memoriaArquivos() { let m = 0; for (const k in bufArq) m += bufArq[k].length * bufArq[k].numberOfChannels * 4; return m; },
+    get contagemArquivo() { return contagemArquivo; },
+    get tempoPreparo() { return tempoPreparo; },
     get preGerados() { return Object.keys(buffers).length; }, get disparos() { return disparos; }, get contagem() { return contagem; } };
 }

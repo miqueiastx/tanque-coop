@@ -84,6 +84,8 @@ import defendaNeve from './bonus/defenda-neve.js';
 import efeitosAudio from './audio/efeitos.js';
 import musicaAudio from './audio/musica.js';
 import volumesAudio from './audio/volumes.js';
+import misturaAudio from './audio/mistura.js';     // v0.18.0: grupos, vozes, limitador
+import arquivosAudio from './audio/arquivos.js';   // v0.18.0: sons escolhidos (gerado por sons.py aplicar)
 
 // --- Configurações gerais ---
 import ajustes from './ajustes.js';
@@ -98,7 +100,7 @@ function porId(lista) {
 }
 
 // Versão do jogo (aparece na tabela do teste de desempenho do laboratório).
-export const versao = '0.16.3';
+export const versao = '0.18.0';
 
 export const veiculos = porId([tatu, jabuti, lebre, tita, besouro, rinoceronte]);
 export const chefes = porId([colosso, fortaleza, mamute]);
@@ -165,7 +167,7 @@ export const partida = {
   semFim: { mapa: 'campos-ondulados', modo: 'sem-fim', musica: 'campos' }
 };
 
-export const audio = { efeitos: efeitosAudio, musica: musicaAudio, volumes: volumesAudio };
+export const audio = { efeitos: efeitosAudio, musica: musicaAudio, volumes: volumesAudio, mistura: misturaAudio, arquivos: arquivosAudio };
 
 // --- História (v0.8.0): cenas em quadrinhos, personagens e como tocar ---
 // Cena nova: crie data/historia/<id>.js, importe aqui e ponha na lista "cenas".

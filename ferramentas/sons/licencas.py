@@ -60,10 +60,50 @@ def gerar():
         linhas.append('')
     total = sum(len(v) for v in usos.values())
     linhas.append('---\nTotal: %d arquivos de origem em %d usos (manifesto de %s).\n' % (len(usos), total, man.get('gerado', '')))
+    antes = open(DOC, encoding='utf-8').read() if os.path.exists(DOC) else ''
     with open(DOC, 'w', encoding='utf-8') as h:
         h.write('\n'.join(linhas))
     print('gravado', os.path.relpath(DOC, RAIZ), '-', len(usos), 'arquivos')
+    if NO_JOGO_INI in antes:      # mantém a seção "No jogo" (feita por "aplicar")
+        sec = NO_JOGO_INI + antes.split(NO_JOGO_INI, 1)[1].split(NO_JOGO_FIM, 1)[0] + NO_JOGO_FIM
+        txt = open(DOC, encoding='utf-8').read()
+        i = txt.find('\n## Kenney')
+        with open(DOC, 'w', encoding='utf-8') as h:
+            h.write(txt[:i] + '\n' + sec + '\n' + txt[i:])
     eventos_doc(man)
+
+
+NO_JOGO_INI = '<!-- no-jogo:inicio -->'
+NO_JOGO_FIM = '<!-- no-jogo:fim -->'
+
+
+def texto_no_jogo(efeitos, musica):
+    """Seção "No jogo": só os arquivos que estão em assets/sons/ (gerada por "aplicar")."""
+    L = [NO_JOGO_INI, '## No jogo (assets/sons/) — %d arquivos' % (len(efeitos) + len(musica)), '',
+         'Os únicos sons das bibliotecas que vão junto com o jogo publicado. Refeita por `sons.py aplicar`.', '',
+         '| Arquivo no jogo | Evento (candidato) | Origem | Licença |', '|---|---|---|---|']
+    for k in sorted(efeitos):
+        e = efeitos[k]
+        L.append('| `assets/sons/%s` | %s (#%d) | `%s` | %s |' % (e['arquivo'], e['evento'], e['escolha'], e['fonte'], e['licenca']))
+    for k in sorted(musica):
+        e = musica[k]
+        L.append('| `assets/sons/%s` | %s (#%d) | `%s` | %s |' % (e['arquivo'], e['evento'], e['escolha'], e['fonte'], e['licenca']))
+    L += ['', NO_JOGO_FIM]
+    return '\n'.join(L)
+
+
+def secao_no_jogo(efeitos, musica):
+    txt = open(DOC, encoding='utf-8').read() if os.path.exists(DOC) else ''
+    novo = texto_no_jogo(efeitos, musica)
+    if NO_JOGO_INI in txt:
+        a, resto = txt.split(NO_JOGO_INI, 1)
+        txt = a + novo + resto.split(NO_JOGO_FIM, 1)[1]
+    else:
+        i = txt.find('\n## Kenney')
+        txt = txt[:i] + '\n' + novo + '\n' + txt[i:] if i >= 0 else txt + '\n' + novo + '\n'
+    with open(DOC, 'w', encoding='utf-8', newline='\n') as h:
+        h.write(txt)
+    print('gravado', os.path.relpath(DOC, RAIZ), '(seção "No jogo")')
 
 
 def eventos_doc(man):

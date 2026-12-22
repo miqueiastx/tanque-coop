@@ -19,6 +19,8 @@
 #                                                 refaz docs/LICENCAS-AUDIO.md
 #   python ferramentas/sons/sons.py preparar --novos   só os candidatos acrescentados no fim (os já
 #                                                 ouvidos ficam iguais)
+#   python ferramentas/sons/sons.py aplicar       põe no jogo os sons escolhidos (assets/sons/ +
+#                                                 data/audio/arquivos.js)
 #   python ferramentas/sons/sons.py licencas      só refaz docs/LICENCAS-AUDIO.md
 #
 # OGG e MP3: o Python não lê. Com o servidor ligado, abra
@@ -236,8 +238,11 @@ if __name__ == '__main__':
         import licencas
         preparar.preparar(sys.argv[2:])
         licencas.gerar()
+    elif cmd == 'aplicar':
+        import aplicar
+        aplicar.aplicar()
     elif cmd == 'licencas':
         import licencas
         licencas.gerar()
     else:
-        print('use: python ferramentas/sons/sons.py servir | catalogar | preparar [evento ...] | licencas')
+        print('use: python ferramentas/sons/sons.py servir | catalogar | preparar [evento ...] | aplicar | licencas')
