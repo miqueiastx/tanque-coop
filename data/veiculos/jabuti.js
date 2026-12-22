@@ -5,6 +5,8 @@
 // camuflado, saias de blindagem, 6 rodas, robô de cabeça laranja).
 // Campos explicados em data/veiculos/tatu.js; aqui só o que muda.
 // ============================================================================
+import pecasPintadas from './pecas-pintadas-jabuti.js';   // GERADO: Jabuti pintado (v0.16.2)
+
 export default {
   id: 'jabuti',
   nome: 'Jabuti Pesado',
@@ -98,6 +100,13 @@ export default {
   explosaoMorte: { particulas: 50, cores: ['#ffd166', '#ff7b39', '#7a7a7a', '#3d3d3d'], tamanho: 0.45, tremor: 0.8 },
 
   visual: {
+    // v0.16.2: 'pintado' (PADRÃO) = montado com peças recortadas da arte (como o Tatu; saia blindada
+    //   por cima das rodas). 'codigo' = o desenho por código abaixo (reserva; também pela chave
+    //   "Tanques por código" do laboratório). Física e números não mudam.
+    //   pintado: GERADO por python ferramentas/processar_cenario.py pintado-tanque jabuti
+    //   a partir de data/veiculos/partes/jabuti-pintado.js.
+    modo: 'pintado',
+    pintado: pecasPintadas,
     estilo: 'amigavel',
     torre: 'angular',       // torre de placas (a do Tatu é arredondada)
     esteira: 0.17,
