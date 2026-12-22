@@ -176,6 +176,33 @@ calcanhar, dedos do pé, junta, e o pistão de cada membro em 2 partes (cilindro
 Cada peça tem uma extensão escondida dentro da junta, para não abrir fresta quando dobra.
 Juntas e movimento secundário: `docs/COMO-PERSONALIZAR.md` (Como criar um veículo novo).
 
+## Titã pintado: de onde vem cada peça (v0.15.0)
+O Nano Banana não acerta peças soltas de perfil. O que funciona:
+1. a **folha de giro** (`imagens/pecas/tita-turnaround.jpeg`): a vista do MEIO é um perfil exato;
+2. **editar essa vista lateral** pedindo para tirar o braço (`imagens/pecas/tita-lateral-sem-braco.jpeg`):
+   a edição mantém o ângulo, então as duas imagens ficam na mesma escala e alinhadas (o script confere).
+
+Fundo magenta #FF00FF nas duas. `python ferramentas/processar_cenario.py pintado` (script
+`ferramentas/processar_pintado.py`, ficha `data/veiculos/partes/tita-pintado.js`) recorta as peças nas
+juntas do esqueleto e gera `assets/veiculos/tita-pintado.webp` (atlas) + `data/veiculos/pecas-pintadas.js`
+(peças e esqueleto em metros). Provas: `capturas/processamento/pintado/`.
+
+| Peça | Imagem |
+|---|---|
+| tronco (com cabine, piloto, mochila e cintura), cabeça, lançador (9 pontas), placa do quadril, coxa, joelho, joelheira, canela (com propulsor), tornozelo, calcanhar, dedos | `tita-lateral-sem-braco` |
+| ombreira em camadas, braço, cotovelo, antebraço (propulsores e cabos), punho | vista do meio de `tita-turnaround` (o braço sai pela DIFERENÇA entre as duas imagens) |
+
+A perna e o braço de trás são cópias mais escuras das da frente (a perna de trás que aparece na arte foi
+deixada fora dos recortes). Onde a arte não tem a parte escondida da junta, o script pinta por baixo uma cor
+lisa escura (`preencher` na ficha): embaixo do lançador, cintura embaixo da placa do quadril, pescoço, coxa
+embaixo da placa e do joelho, topo da canela, embaixo da canela e do calcanhar no pé, topo do braço embaixo
+da ombreira, antebraço embaixo do cotovelo. `--ver-preenchimento` pinta essas partes de vermelho vivo para
+conferir onde aparecem. A imagem opcional `tita-pecas-da-lateral.jpeg` não é usada.
+
+Trocar a arte: gere uma folha de giro nova, edite a vista do meio sem o braço, salve as duas com os mesmos
+nomes, confira as juntas (pixels) na ficha e rode o script. Ver no jogo: chave "Titã pintado" do
+laboratório (`?lab=1`) ou `visual.modo: 'pintado'` em `data/veiculos/tita.js`.
+
 ## Repintar peças de veículo (v0.14.3; folha maior na v0.14.4)
 Caminho para trocar a pintura do Titã sem mexer na forma: as peças desenhadas por código viram uma
 folha, a folha é repintada fora do jogo (à mão ou com IA) e volta recortada pela forma ORIGINAL.

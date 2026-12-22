@@ -724,6 +724,26 @@ por código repintadas fora do jogo, na mesma forma e no mesmo lugar. Quando exi
 lugar das peças do Nano Banana. Fluxo completo (exportar a folha, repintar, voltar): `imagens/LEIAME.md`,
 "Repintar peças de veículo".
 
+**Titã pintado (v0.15.0).** `visual.modo: 'pintado'` = o Titã montado com peças recortadas das vistas laterais
+da arte (estilo da vitrine), no esqueleto e com o movimento do design novo (chamas do pulo, clarão do tiro, punho
+voando, pontas do lançador sumindo e voltando, olhos do piloto piscando). Mesma caixa física e mesmos números.
+O padrão continua `'codigo'` até o coordenador aprovar; a chave "Titã pintado" do laboratório troca com o jogo
+rodando. `visual.pintado` é GERADO (`data/veiculos/pecas-pintadas.js`) por
+`python ferramentas/processar_cenario.py pintado` a partir de `data/veiculos/partes/tita-pintado.js`:
+
+| Campo da ficha de partes | O que é |
+|---|---|
+| `imagens` | `lateral` (sem o braço) e `braco` (folha de giro; só a vista do meio) |
+| `limiarBraco` | diferença de cor que separa o braço (maior = menos sujeira, braço mais "comido") |
+| `escala`, `origem` | metros (do robô) por pixel; pixel que vira o centro do casco (a sola cai no chão do jogo) |
+| `juntas` | centro de cada junta em pixels (ombro, cotovelo, pulso, quadril, joelho, tornozelo, dedos...) |
+| `tras` | deslocamento (px) do braço e da perna de trás e giro de cada um |
+| `pecas` | cada peça: `fonte`, `pivo`, `giro`, `poligono` ou `circulo`, `mais`/`menos`, `preencher` |
+| `pontas`, `raioPonta` | as pontas dos mísseis no lançador (quantas tiver a arte) |
+
+Escurecer o lado de trás: `visual.robo.movimento.escurecerTras`. Detalhes da arte: `imagens/LEIAME.md`,
+"Titã pintado: de onde vem cada peça".
+
 ### Exemplo 19 — Um robô "Sentinela" azul para a garagem (testado e desfeito)
 
 Testado no navegador: apareceu como 5ª página da garagem (depois do Titã), com cadeado e preço 3000,
