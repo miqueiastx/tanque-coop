@@ -115,16 +115,19 @@ function peca(chave, caixa, desenhar) {
     desenhar(g);
   });
   p = guardar(canvas);
-  p.ox = ox; p.oy = oy; p.flash = null; p.corFlash = null;
+  p.ox = ox; p.oy = oy; p.flash = null; p.corFlash = null; p.flashes = null;
   pecas.set(chave, p);
   return p;
 }
 
 // Versão "piscando" da peça (dano): mesma silhueta coberta pela cor.
 // "f" é a cor, ou { cor, alfa } (alfa = força da tinta, padrão 0.45).
+// v0.16.1: guarda uma versão por cor (antes só a última: duas cores na tela refaziam todo quadro).
 function comFlash(p, f) {
   const cor = f.cor || f, alfa = f.alfa === undefined ? 0.45 : f.alfa, chave = cor + '|' + alfa;
   if (p.flash && p.corFlash === chave) return p.flash;
+  const outra = p.flashes && p.flashes.get(chave);
+  if (outra) { p.flash = outra; p.corFlash = chave; return outra; }
   p.flash = guardar(preRenderizar(p.w, p.h, (g) => {
     g.drawImage(p.canvas, p.x, p.y, p.w, p.h, 0, 0, p.w, p.h);
     g.globalCompositeOperation = 'source-atop';
@@ -133,6 +136,7 @@ function comFlash(p, f) {
     g.fillRect(0, 0, p.w, p.h);
   }));
   p.corFlash = chave;
+  (p.flashes || (p.flashes = new Map())).set(chave, p.flash);
   return p.flash;
 }
 
