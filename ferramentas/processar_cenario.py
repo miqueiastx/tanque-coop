@@ -13,6 +13,8 @@ para o jogo. Reprodutível: rode de novo sempre que trocar uma imagem.
                                                        --teste usa a folha exportada sem repintar)
     python ferramentas/processar_cenario.py pintado    (v0.15.0: Titã pintado recortado das vistas laterais:
                                                        ver processar_pintado.py)
+    python ferramentas/processar_cenario.py pintado-tanque tatu   (v0.16.0: tanque pintado das três vistas
+                                                       laterais: ver processar_tanque_pintado.py)
 
 Cada cenário tem uma pasta em imagens/cenarios/<id>/ e gera assets/cenarios/<id>/
 e data/cenarios/<id>.js. Campos tem um caminho próprio (duas imagens do meio,
@@ -904,6 +906,14 @@ def processar_logo():
 def main():
     # v0.14.3: repintura de peças de veículo — o próximo argumento é o veículo (padrão: tita)
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    if args and args[0] == 'pintado-tanque':
+        # v0.16.0: tanque pintado das três vistas laterais (ferramentas/processar_tanque_pintado.py)
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from processar_tanque_pintado import processar_tanque_pintado
+        if len(args) < 2:
+            sys.exit('Use: python ferramentas/processar_cenario.py pintado-tanque <id> (ex.: tatu)')
+        processar_tanque_pintado(args[1])
+        return
     if args and args[0] in ('exportar-pecas', 'repintura'):
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         veiculo = args[1] if len(args) > 1 else 'tita'
