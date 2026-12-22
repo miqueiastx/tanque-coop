@@ -5,6 +5,8 @@
 // com listras, 4 rodas, aerofólio, canos duplos, robô branco de olhos ciano).
 // Campos explicados em data/veiculos/tatu.js; aqui só o que muda.
 // ============================================================================
+import pecasPintadas from './pecas-pintadas-lebre.js';
+
 export default {
   id: 'lebre',
   nome: 'Lebre Veloz',
@@ -95,6 +97,12 @@ export default {
   explosaoMorte: { particulas: 36, cores: ['#ffd166', '#ff7b39', '#7a7a7a', '#3d3d3d'], tamanho: 0.38, tremor: 0.6 },
 
   visual: {
+    // v0.16.3: Lebre PINTADA (peças recortadas da arte: data/veiculos/partes/lebre-pintado.js, gerada por
+    // "python ferramentas/processar_cenario.py pintado-tanque lebre"). 'codigo' = o desenho por código
+    // abaixo (reserva; também pela chave "Tanques por código" do laboratório).
+    modo: 'pintado',
+    pintado: pecasPintadas,
+    asaVibra: 0.03,       // pintado: quanto o aerofólio vibra (radianos) em alta velocidade e no Nitro; 0 = parado
     estilo: 'amigavel',
     torre: 'angular',
     cano: { anel: false, freio: false, duplo: true },   // metralhadora: dois canos finos
