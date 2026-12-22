@@ -270,8 +270,27 @@ O que o Jabuti ensinou (v0.16.2) — confira antes de medir o próximo (Lebre):
   informativo.
 - **Opcionais**: `antena` (sem ela, nem peça nem junta), `escotilha`, `olho2` (o segundo olho também pisca;
   qualquer junta `olho*`). Peças obrigatórias: casco, torre, piloto, cano.
-- **Escala**: a arte do casco tem de cobrir a caixa física da ficha (Jabuti: 3,8 m de 3,9 m). Se o tanque
-  parecer baixo ao lado dos outros, é a proporção da arte, não a escala.
+- **Escala** (corrigido na v0.16.3): a escala da arte segue a ORDEM DE TAMANHO abaixo, não a caixa física.
+
+O que a Lebre ensinou (v0.16.3):
+- **Cano duplo**: os dois canos são UMA peça (`cano`) girando no pivô do mantelete; `boca` é o ponto entre
+  as bocas (de onde o tiro sai: a metralhadora não alterna os canos) e `bocas: [[x, y], [x, y]]` põe um
+  clarão menor em cada boca. `preencher` com uma barra para cada cano (não um bloco).
+- **Escapamento**: junta `escape` (boca do cano de escape): a fumacinha e as chamas do Nitro saem dali (sem
+  ela, do ponto do desenho por código).
+- **Aerofólio**: peça `asa` (fonte `casco`) + junta `asa` (base dos suportes); tire a asa do casco e da
+  saia (`menos: ['asa']`). Vibra só em alta velocidade (`visual.asaVibra` na ficha do tanque, radianos).
+- **Esteira só embaixo**: quando a de cima fica sob a saia e a de baixo é reta, `girar` 180° em volta do
+  meio de UM elo limpo (entre duas rodas, sem roda por cima) e `repetirElo`. Passo inteiro (Lebre: 24).
+- **Piloto e torre**: a torre é desenhada DEPOIS do piloto; um `preencher` embaixo do piloto vira uma faixa
+  por cima dele. Termine o polígono do piloto na borda da torre (só as mãos passam).
+- **Franja roxa** (magenta misturado na borda do JPEG): o script troca pela cor do contorno sozinho.
+
+**Ordem de tamanho dos tanques** (decisão de v0.16.3; a criança tem de ver quem é leve e quem é pesado):
+Tatu (inicial) < Lebre (leve: mais comprida que o Tatu) < Jabuti (pesado: claramente maior) < Titã.
+A caixa física e os números NÃO mudam; muda só `escala` na ficha de partes. A arte pode passar um pouco
+da caixa física (Jabuti: ~0,35 m de cada lado). Escalas atuais (m por pixel): Tatu 0,0072, Lebre 0,0072,
+Jabuti 0,0092. Ao fazer um tanque novo, compare na captura de escala (Tatu, Lebre, Jabuti, Titã, Colosso).
 
 Prompts de referência no Nano Banana (os do coordenador não estão gravados no projeto: troque por eles
 quando quiser; o que importa é o resultado descrito):

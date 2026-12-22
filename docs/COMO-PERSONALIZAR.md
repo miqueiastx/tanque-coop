@@ -785,8 +785,8 @@ partir de `data/veiculos/partes/<id>-pintado.js` (passo a passo em `imagens/LEIA
 | `alinhar`, `vista`, `limiar` | onde as imagens devem ser iguais; área da vista do meio; diferença de cor que separa uma da outra |
 | `escala`, `origemX`, `sola`, `chao` | m por pixel; x do centro do casco; y da sola; onde a sola fica (m abaixo do centro do casco) |
 | `contorno` | cor e largura (px) da linha nas bordas de corte |
-| `pecas` | casco, torre, piloto, cano (obrigatórias); antena, escotilha, `saia` (opcionais; a saia é a parte do casco desenhada POR CIMA das rodas): `fonte`, `poligono`, `mais`, `menos`, `diferenca`, `preencher`, `semContorno` |
-| `juntas` | `cano` (pivô), `boca`, `antena` (base, opcional), `olho`/`olho2` (centro e raios; todos piscam), `escotilha` (dobradiça da tampa, opcional) |
+| `pecas` | casco, torre, piloto, cano (obrigatórias); antena, escotilha, `saia` (opcionais; a saia é a parte do casco desenhada POR CIMA das rodas), `asa` (aerofólio que vibra): `fonte`, `poligono`, `mais`, `menos`, `diferenca`, `preencher`, `semContorno` |
+| `juntas` | `cano` (pivô), `boca` (de onde sai o tiro), `bocas` (lista: um clarão em cada, cano duplo), `escape` (fumaça e chamas do Nitro), `asa` (base do aerofólio), `antena` (base, opcional), `olho`/`olho2` (centro e raios; todos piscam), `escotilha` (dobradiça da tampa, opcional) |
 | `rodagem` | `guia` (roda da ESQUERDA da imagem), `motriz` (da DIREITA), `roletes` (pode ser `[]`), `apoio` (centros): `centro`, `raio`, `esteira` (raio do meio dos elos), `simetria` (graus para completar a parte escondida pela saia); `curso` (m que as rodas de apoio sobem/descem) |
 | `esteira` | `trecho` reto dos elos (número inteiro de elos), `linha` (meio dos elos), `meiaAltura`, `limiarFundo`, `passo` (px por elo), `fases` (desenhos por elo); opcionais `girar` (`centro`, `graus`: gira a vista antes de recortar), `repetirElo`, `cortarCores` (`cores`, `tolerancia`) |
 
@@ -794,6 +794,15 @@ partir de `data/veiculos/partes/<id>-pintado.js` (passo a passo em `imagens/LEIA
 `data/veiculos/pecas-pintadas-jabuti.js` + `assets/veiculos/jabuti-pintado.webp`. Saia cobrindo o alto das
 rodas e da esteira, 5 rodas de apoio + dentada (atrás) + polia (frente), dois olhos piscando, sem antena.
 Reserva: `modo: 'codigo'` ou a chave "Tanques por código".
+
+**Lebre pintada (v0.16.3; PADRÃO da Lebre).** `data/veiculos/partes/lebre-pintado.js` →
+`data/veiculos/pecas-pintadas-lebre.js` + `assets/veiculos/lebre-pintado.webp`. Cano duplo numa peça (tiro
+entre as bocas, clarão nas duas), 4 rodas de apoio + dentada + polia, saia, aerofólio que vibra
+(`visual.asaVibra` em `data/veiculos/lebre.js`), chamas do Nitro saindo do escapamento da arte.
+
+**Tamanho na tela (v0.16.3).** `escala` (m por pixel) na ficha de partes decide o tamanho da arte; a física
+não muda. Ordem: Tatu (0,0072) < Lebre (0,0072, mais comprida) < Jabuti (0,0092) < Titã. Depois de mudar,
+rode o script do tanque de novo (as medidas em metros do arquivo gerado mudam).
 
 ### Exemplo 19 — Um robô "Sentinela" azul para a garagem (testado e desfeito)
 
