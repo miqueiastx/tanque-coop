@@ -122,13 +122,61 @@ def roda(nome, centro, raio, fonte, contorno):
                     {nome: mascara_forma(fonte.size, (), [[x, y, raio]])}, contorno)
 
 
+def roda_coberta(nome, centro, raio, fonte, coberta, contorno, simetria=45):
+    """v0.16.2: roda em parte escondida (pela saia): recorta o que aparece e completa o resto
+    girando a própria roda pelo ângulo da simetria dela (ficha: simetria = 360 / nº de parafusos,
+    raios ou dentes). Assim ela pode girar no jogo sem mostrar o buraco."""
+    x, y = centro
+    circ = mascara_forma(fonte.size, (), [[x, y, raio]])
+    m = ImageChops.subtract(circ, coberta)
+    vis = ImageChops.multiply(fonte.getchannel('A'), m)
+    base = fonte.copy()
+    base.putalpha(vis)
+    caixa = (int(x - raio - 2), int(y - raio - 2), int(x + raio + 3), int(y + raio + 3))
+    b = base.crop(caixa)
+    cx, cy = x - caixa[0], y - caixa[1]
+    falta = ImageChops.subtract(circ.crop(caixa), b.getchannel('A').point(lambda v: 255 if v > 200 else 0))
+    if falta.getbbox():
+        g = simetria
+        print('  %s: parte escondida completada girando de %d em %d graus' % (nome, g, g))
+        cheia = b
+        k = 1
+        while k * g < 360 and falta.getbbox():
+            r = b.rotate(k * g, center=(cx, cy), resample=Image.BICUBIC)
+            cheia = Image.alpha_composite(r, cheia)
+            falta = ImageChops.subtract(falta, cheia.getchannel('A').point(lambda v: 255 if v > 200 else 0))
+            k += 1
+        b = cheia
+    b.putalpha(ImageChops.multiply(b.getchannel('A'), circ.crop(caixa)))
+    if contorno:
+        grande = Image.new('RGBA', fonte.size, (0, 0, 0, 0))
+        grande.paste(b, caixa[:2])
+        linha = contorno_de_corte(grande.getchannel('A'), fonte.getchannel('A'), contorno)
+        tinta = Image.new('RGBA', fonte.size, tuple(contorno['cor']) + (255,))
+        tinta.putalpha(linha)
+        b = Image.alpha_composite(grande, tinta).crop(caixa)
+    return b, [caixa[0], caixa[1]]
+
+
+def fonte_dos_elos(f, bruta):
+    """Vista sem torre de onde sai o trecho dos elos (girada se a ficha pede: esteira.girar)."""
+    G = f['esteira'].get('girar')
+    if not G:
+        return bruta
+    return bruta.convert('RGB').rotate(G['graus'], center=tuple(G['centro']), resample=Image.BICUBIC, fillcolor=(255, 0, 255))
+
+
 def elos(f, bruta):
     """Trecho reto dos elos (borda de fora em cima) sem o casco que aparece atrás deles.
     A cor do casco é a mediana da última linha do trecho (entre os dentes); o que fica longe
     dessa cor é esteira. A faixa dos elos (linha ± meiaAltura) fica sempre inteira."""
     E = f['esteira']
     x0, y0, x1, y1 = E['trecho']
-    t = bruta.crop((x0, y0, x1, y1)).convert('RGB')
+    t = fonte_dos_elos(f, bruta).crop((x0, y0, x1, y1)).convert('RGB')
+    if E.get('repetirElo'):     # v0.16.2: um elo limpo (o 1º do trecho) repetido: sem roda nem emenda
+        um = t.crop((0, 0, E['passo'], t.height))
+        for k in range(1, t.width // E['passo']):
+            t.paste(um, (k * E['passo'], 0))
     w, h = t.size
     px = t.load()
     ult = sorted(px[x, h - 1] for x in range(w))
@@ -136,14 +184,20 @@ def elos(f, bruta):
     a = Image.new('L', (w, h), 0)
     pa = a.load()
     meia = E.get('meiaAltura', 5)
+    cortar = E.get('cortarCores')     # v0.16.2: cores que não são esteira (fundo, rodas)
     for y in range(h):
         for x in range(w):
             c = px[x, y]
-            d = math.sqrt(sum((c[i] - fundo[i]) ** 2 for i in range(3)))
             if y < E['linha'] - meia - 1:      # por fora dos elos: só casco
                 v = 0
+            elif abs(y - E['linha']) <= meia:
+                v = 255
+            elif cortar:
+                d = min(math.sqrt(sum((c[i] - k[i]) ** 2 for i in range(3))) for k in cortar['cores'])
+                v = 0 if d < cortar['tolerancia'] else 255
             else:
-                v = 255 if abs(y - E['linha']) <= meia else max(0, min(255, int((d - E.get('limiarFundo', 22)) * 10)))
+                d = math.sqrt(sum((c[i] - fundo[i]) ** 2 for i in range(3)))
+                v = max(0, min(255, int((d - E.get('limiarFundo', 22)) * 10)))
             pa[x, y] = v
     # fecha o miolo dos dentes (cercado pelo contorno): fundo = o que se alcança das bordas de cima e de baixo
     m = a.filter(ImageFilter.MedianFilter(3)).point(lambda v: 0 if v > 110 else 255)
@@ -151,9 +205,26 @@ def elos(f, bruta):
         for y in (0, h - 1):
             if m.getpixel((x, y)) == 255:
                 ImageDraw.floodfill(m, (x, y), 128)
-    a = m.point(lambda v: 0 if v == 128 else 255).filter(ImageFilter.GaussianBlur(0.6))
+    a = m.point(lambda v: 0 if v == 128 else 255)
+    # v0.16.2: desfoca com o trecho repetido dos dois lados (ele se repete na esteira): sem coluna
+    # meio transparente nas pontas, que virava um risco claro em cada emenda
+    tres = Image.new('L', (w * 3, h))
+    for k in range(3):
+        tres.paste(a, (k * w, 0))
+    a = tres.filter(ImageFilter.GaussianBlur(0.6)).crop((w, 0, 2 * w, h))
     saida = t.convert('RGBA')
     saida.putalpha(a)
+    # v0.16.2: borda misturada com o fundo magenta -> some (bem magenta) ou vira a linha escura
+    cor = tuple(f.get('contorno', {}).get('cor', [46, 32, 26]))
+    ps = saida.load()
+    for y in range(h):
+        for x in range(w):
+            r, g, b, al = ps[x, y]
+            k = min(r, b) - g
+            if k > 70:
+                ps[x, y] = (r, g, b, 0)
+            elif k > 6:
+                ps[x, y] = cor + (al,)
     return saida
 
 
@@ -161,6 +232,8 @@ def conferir_passo(f, bruta):
     """O trecho precisa repetir sem emenda: compara o começo com um passo inteiro adiante."""
     x0, y0, x1, y1 = f['esteira']['trecho']
     passo = f['esteira']['passo']
+    if f['esteira'].get('repetirElo'):
+        x1 = x0 + 3 * passo     # mede o passo um pouco além do elo usado
     if (x1 - x0) % passo:
         sys.exit('esteira.trecho precisa ter um número inteiro de elos (largura %d, passo %d)' % (x1 - x0, passo))
     L = bruta.convert('L').load()
@@ -271,7 +344,7 @@ def processar_tanque_pintado(ident):
             print('  alinhamento %s x %s %s: deslocamento (%d, %d), diferença média %.1f' % (a, b, caixa, dx, dy, erro))
             if dx or dy:
                 sys.exit('As vistas %s e %s não estão alinhadas (deslocamento %d, %d): alinhe a edição.' % (a, b, dx, dy))
-    conferir_passo(f, brutas['semTorre'])
+    conferir_passo(f, fonte_dos_elos(f, brutas['semTorre']))
     fontes = {k: so_vista(v, f['vista']) for k, v in brutas.items()}
     difs = {k: diferenca(brutas[k], brutas[b], f['limiar']) for k, b in ABAIXO.items()}
     tam = brutas['casco'].size
@@ -284,17 +357,21 @@ def processar_tanque_pintado(ident):
     R = f['rodagem']
     loc = lambda q: [round((q[0] - ox) * esc, 4), round(-(q[1] - oy) * esc, 4)]
     rodas = {}
-    def nova_roda(nome, r, centro, raio, esteira, tipo):
-        img, org = roda(nome, centro, raio, fontes['semTorre'], f.get('contorno'))
+    coberta = areas.get('saia')     # v0.16.2: saia por cima das rodas -> completar o que ela esconde
+    def nova_roda(nome, r, centro, raio, esteira, tipo, simetria=45):
+        if coberta is not None:
+            img, org = roda_coberta(nome, centro, raio, fontes['semTorre'], coberta, f.get('contorno'), simetria)
+        else:
+            img, org = roda(nome, centro, raio, fontes['semTorre'], f.get('contorno'))
         lista.append((nome, img))
         info[nome] = {'origem': org}
         rodas[nome] = {'tipo': tipo, 'centro': loc(centro), 'raio': round(r * esc, 4), 'esteira': round(esteira * esc, 4), 'px': centro}
-    nova_roda('guia', R['guia']['raio'], R['guia']['centro'], R['guia']['raio'], R['guia']['esteira'], 'guia')
-    nova_roda('motriz', R['motriz']['raio'], R['motriz']['centro'], R['motriz']['raio'], R['motriz']['esteira'], 'motriz')
+    nova_roda('guia', R['guia']['raio'], R['guia']['centro'], R['guia']['raio'], R['guia']['esteira'], 'guia', R['guia'].get('simetria', 45))
+    nova_roda('motriz', R['motriz']['raio'], R['motriz']['centro'], R['motriz']['raio'], R['motriz']['esteira'], 'motriz', R['motriz'].get('simetria', 45))
     for i, r in enumerate(R['roletes']):
         nova_roda('rolete%d' % i, r['raio'], r['centro'], r['raio'], r['esteira'], 'rolete')
     for i, c in enumerate(R['apoio']['centros']):
-        nova_roda('apoio%d' % i, R['apoio']['raio'], c, R['apoio']['raio'], R['apoio']['esteira'], 'apoio')
+        nova_roda('apoio%d' % i, R['apoio']['raio'], c, R['apoio']['raio'], R['apoio']['esteira'], 'apoio', R['apoio'].get('simetria', 45))
     tira = elos(f, brutas['semTorre'])
     lista.append(('elos', tira))
     atlas, lugares = montar_atlas(lista)
@@ -319,9 +396,9 @@ def processar_tanque_pintado(ident):
         'pecas': {n: dict(info[n], atlas=lugares[n]) for n, _ in lista if n in f['pecas']},
         'rodas': {n: dict({k: v for k, v in r.items() if k != 'px'}, atlas=lugares[n], origem=info[n]['origem'], px=r['px']) for n, r in rodas.items()},
         'curso': R.get('curso', 0.12),
-        'juntas': {'cano': loc(J['cano']), 'boca': loc(J['boca']), 'antena': loc(J['antena']),
-                   'olho': loc(J['olho'][0:2]) + [round(J['olho'][2] * esc, 4), round(J['olho'][3] * esc, 4)],
-                   **{k: loc(v) for k, v in J.items() if k not in ('cano', 'boca', 'antena', 'olho')},
+        'juntas': {'cano': loc(J['cano']), 'boca': loc(J['boca']),
+                   **{k: loc(v[0:2]) + [round(v[2] * esc, 4), round(v[3] * esc, 4)] for k, v in J.items() if k.startswith('olho')},
+                   **{k: loc(v) for k, v in J.items() if k not in ('cano', 'boca') and not k.startswith('olho')},
                    'px': {k: v[0:2] for k, v in J.items()}},
         'esteira': {'atlas': lugares['elos'], 'linha': E['linha'], 'passo': E['passo'], 'fases': E['fases']}
     }
