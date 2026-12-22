@@ -6,6 +6,8 @@
 // tanque, copie este arquivo, mude o "id" e registre-o em data/index.js
 // (e em data/garagem.js, lista "tanques", para ele aparecer na garagem).
 // ============================================================================
+import pecasPintadas from './pecas-pintadas-tatu.js';   // GERADO: Tatu pintado (v0.16.0)
+
 export default {
   // Identificador único (minúsculas, sem espaços). Outras fichas usam este nome.
   id: 'tatu',
@@ -203,6 +205,14 @@ export default {
   // de data/visuais.js; qualquer campo do molde pode ser trocado aqui
   // (cores, detalhes, piloto...). Veja docs/COMO-PERSONALIZAR.md.
   visual: {
+    // v0.16.0: MODO DO DESENHO. 'pintado' (PADRÃO) = o Tatu montado com peças recortadas da arte
+    //   (três vistas laterais; src/engine/arte-tanque-pintado.js): rodas girando, esteira correndo,
+    //   cano na mira, piloto pintado. 'codigo' = o desenho por código de antes (reserva; também
+    //   pela chave "Tanques por código" do laboratório). Os números e a física não mudam.
+    //   pintado: atlas + medidas GERADOS por python ferramentas/processar_cenario.py pintado-tanque tatu
+    //   a partir de data/veiculos/partes/tatu-pintado.js (passo a passo em imagens/LEIAME.md).
+    modo: 'pintado',
+    pintado: pecasPintadas,
     estilo: 'amigavel',     // verde, arredondado, robô de cabeça redonda e olhos ciano
     // v0.5.1: mais perto de imagens/referencias/tanque-jogador.jpg — verde oliva,
     // esteira mais grossa e rodagem completa.

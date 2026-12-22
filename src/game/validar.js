@@ -43,6 +43,19 @@ export function validarFichas(f) {
     if (v.desvirar) faltando(v.desvirar, CAMPOS_DESVIRAR, `${onde} (bloco desvirar)`);
     if (v.habilidades) validarHabilidades(f, v.habilidades, onde, exigir, faltando);
     if (v.equipamentos) validarInicial(f, v, onde, 'tanque', exigir);
+    // v0.16.0: tanque pintado (data/veiculos/pecas-pintadas-<id>.js, gerado pelo script)
+    const vis = v.visual || {};
+    if (vis.pintado && !(vis.robo)) {
+      const pt = vis.pintado, refaz = `(rode python ferramentas/processar_cenario.py pintado-tanque ${id})`;
+      exigir(typeof pt.arquivo === 'string' && pt.escala > 0 && Array.isArray(pt.origem) && pt.pecas && pt.rodas && pt.juntas && pt.esteira,
+        `${onde}: visual.pintado incompleto ${refaz}`);
+      for (const n of ['casco', 'torre', 'piloto', 'antena', 'cano']) exigir(pt.pecas && pt.pecas[n], `${onde}: visual.pintado sem a peça "${n}" ${refaz}`);
+      const tipos = pt.rodas ? Object.values(pt.rodas).map((r) => r.tipo) : [];
+      exigir(tipos.includes('guia') && tipos.includes('motriz') && tipos.filter((t) => t === 'apoio').length >= 1,
+        `${onde}: visual.pintado.rodas precisa de polia (guia), roda dentada (motriz) e rodas de apoio ${refaz}`);
+    }
+    exigir(!vis.modo || vis.robo || ['codigo', 'pintado'].includes(vis.modo), `${onde}: visual.modo precisa ser 'codigo' ou 'pintado'`);
+    exigir(vis.modo !== 'pintado' || vis.pintado, `${onde}: visual.modo 'pintado' precisa de visual.pintado`);
   }
   for (const [id, a] of Object.entries(f.armas)) {
     faltando(a, CAMPOS_ARMA, `arma "${id}"`);

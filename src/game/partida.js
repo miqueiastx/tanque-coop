@@ -7,7 +7,7 @@ import { configurarArteImagem, limparFigurasChefe } from '../engine/arte-imagem.
 import { criarMundo, criarChao, planck } from '../engine/fisica.js';
 import { gerarTerreno } from '../engine/terreno.js';
 import { Camera } from '../engine/camera.js';
-import { configurarArte } from '../engine/arte-veiculo.js';
+import { configurarArte, tanquesPorCodigo } from '../engine/arte-veiculo.js';
 import { titaComPecas, titaPorCodigo } from '../engine/arte-tita.js';
 import { preaquecer, passosPreaquecer, passosAquecerCena } from './preaquecer.js';
 import { tudoLigado } from './laboratorio.js';
@@ -1749,6 +1749,7 @@ export class Partida {
     const cam = this.camera;
     titaComPecas(this.pintar.titaPecas);   // v0.14.1: chave "Titã com peças IA" do laboratório
     titaPorCodigo(this.pintar.titaCodigo);   // v0.15.1: chave "Titã por código" (o pintado é o padrão)
+    tanquesPorCodigo(this.pintar.tanquesCodigo);   // v0.16.0: chave "Tanques por código" (o pintado é o padrão)
     // Menus: tela própria (ilustração), sem o mundo do jogo atrás.
     if (this.hud.telas.telaPropria(this)) { this.tela.modoTela(); this.hud.desenhar(ctx, this); return; }
     if (this.estado === 'preparando') {
