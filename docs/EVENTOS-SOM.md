@@ -1,0 +1,182 @@
+# Eventos de som do jogo (v0.17.0)
+
+> Gerado por `ferramentas/sons/sons.py preparar` a partir de `ferramentas/sons/candidatos.py`.
+> "Hoje" = id do som sintetizado em `data/audio/efeitos.js` (ou faixa de `data/audio/musica.js`).
+> Candidatos: ouça e escolha em `ferramentas/escuta.html` (veja `docs/COMO-PERSONALIZAR.md`, "Sons profissionais").
+
+## Tiros
+
+| Evento | Hoje | Onde toca | Candidatos |
+|---|---|---|---|
+| **Tiro do canhão do Tatu** `canhao_pesado` | canhao_pesado | data/armas/canhao-tatu.js | 1) lowFrequency_explosion_001; 2) EffectiveTrailer_Booms_Vol2_011; 3) EffectiveTrailer_Booms_Vol2_214; 4) explosionCrunch_000; 5) impactPunch_heavy_000 |
+| **Tiro dos tanques inimigos e das torres** `canhao_inimigo` | canhao_inimigo | data/armas/canhao-inimigo.js, canhao-torre.js | 1) explosionCrunch_001; 2) lowFrequency_explosion_000; 3) EffectiveTrailer_Booms_Vol2_075; 4) impactPunch_heavy_002 |
+| **Tiro do canhão pesado do Jabuti** `canhao_jabuti` | canhao_jabuti | data/armas/canhao-jabuti.js | 1) EffectiveTrailer_Booms_Vol2_011; 2) EffectiveTrailer_Booms_Vol2_214; 3) lowFrequency_explosion_000; 4) DSGNImpt_Metal Hit Thud Thump Low Ring Geofon 1_ |
+| **Metralhadora do Beija-flor e da torre** `metralhadora_leve` | metralhadora_leve | data/armas/metralhadora-beija-flor.js, metralhadora-torre.js | 1) laserSmall_000; 2) impactSoft_medium_000; 3) OBJMisc_CrackerPull_WithBang_Effected_03_InMotio; 4) impactGeneric_light_000 |
+| **Metralhadora dupla da Lebre** `metralhadora_dupla` | metralhadora_dupla | data/armas/metralhadora-dupla.js | 1) laserSmall_001; 2) laserRetro_000; 3) OBJMisc_CrackerPull_WithBang_Effected_03_InMotio; 4) impactTin_medium_000; 5) impactPunch_medium_000 |
+| **Canhão-luneta da Coruja** `luneta_tiro` | luneta_tiro | data/armas/luneta-coruja.js | 1) laserLarge_000; 2) laserRetro_003; 3) impactBell_heavy_004; 4) GOREMisc_Concrete_MetalPipe02_InMotionAudio_Sini |
+| **Bico da Abelha (gotinha)** `abelha_tiro` | abelha_tiro | data/armas/ferrao-abelha.js | 1) drop_001; 2) drop_002; 3) pluck_001; 4) WATRMisc_Water, Liquid Impact, Bubble, Sci Fi, H |
+| **Canhão dos caças (Lebre)** `tiro_jato` | tiro_jato | data/armas/tiro-jato.js | 1) laserSmall_002; 2) impactMetal_light_000; 3) OBJMisc_CrackerPull_WithBang_Effected_03_InMotio; 4) laserRetro_001 |
+| **Tiro do canhão do chefão** `chefe_rajada` | chefe_rajada | data/armas/canhao-colosso.js, canhao-fortaleza.js, canhao-mamute.js | 1) EffectiveTrailer_Booms_Vol2_011; 2) EffectiveTrailer_Booms_Vol2_075; 3) lowFrequency_explosion_000; 4) DSGNImpt_Metal Hit Thud Thump Low Ring Geofon 1_; 5) WOODImpt_Wooden Hit, Dark, Heavy Hit, Vampire's  |
+| **Bomba/morteiro saindo do canhão do chefão ("fum")** `bomba_lancamento` | bomba_lancamento | data/armas/bomba-colosso.js, bomba-mamute.js, morteiro-fortaleza.js | 1) impactSoft_heavy_000; 2) OBJLug_CaseDown_Concrete12_InMotionAudio_Instrum; 3) lowFrequency_explosion_001; 4) impactPunch_heavy_001 |
+
+## Mísseis e foguetes
+
+| Evento | Hoje | Onde toca | Candidatos |
+|---|---|---|---|
+| **Míssil saindo (Tatu LB, Titã)** `missil_lancamento` | missil_lancamento | data/equipamentos/tanque-ativos.js, data/armas/missil-tita.js | 1) AEROJet_Blast Off Clean_344 Audio_Air Designed; 2) thrusterFire_000; 3) WINDDsgn_Wind, Rush, Whoosh, Long x5 01_344 Audi; 4) METLMisc_Metal, Slow Whoosh, Rattle, Pass By x4 ; 5) DSGNStngr_Action Deploy Units Sword Slice Specia |
+| **Míssil voando (Tatu, chuva do Titã)** `missil_voo` | missil_voo | data/armas/missil-tatu.js, missil-chuva-tita.js | 1) thrusterFire_001; 2) AEROJet_Blast Off Clean_344 Audio_Air Designed; 3) WINDInt_Loop Weather Wind Whipping Constricted F; 4) spaceEngineSmall_000 |
+| **Mísseis pequenos do drone ("fiu")** `missil_drone` | missil_drone | data/armas/missil-beija-flor.js | 1) WINDDsgn_Wind, Rush, Whoosh, Long x5 01_344 Audi; 2) thrusterFire_002; 3) laserSmall_004; 4) OBJTape_VelcroRip29_InMotionAudio_Velcro |
+| **Mísseis do helicóptero ("fssh")** `missil_helicoptero` | missil_helicoptero | data/armas/missil-helicoptero.js | 1) thrusterFire_003; 2) AEROJet_Blast Off Clean_344 Audio_Air Designed; 3) OBJMisc_Spray Bottle, Spray 1_344 Audio_Barbersh; 4) OBJTape_VelcroRip29_InMotionAudio_Velcro |
+| **Leque de foguetes da Lebre** `foguetes_leque` | foguetes_leque | data/armas/foguete-lebre.js | 1) AEROJet_Blast Off Clean_344 Audio_Air Designed; 2) thrusterFire_004; 3) DSGNStngr_Action Deploy Units Sword Slice Specia; 4) METLMisc_Metal, Slow Whoosh, Rattle, Pass By x4  |
+| **Chuva de Mísseis do Titã (alarme + salva)** `chuva_misseis` | chuva_misseis | data/veiculos/tita.js (especial Y) | 1) EffectiveTrailer_Alarms_Vol2_QuarterNotes_013; 2) EffectiveTrailer_Alarms_Vol2_HalfNotes_003; 3) EffectiveTrailer_Alarms_Vol2_WholeNotes_011; 4) AEROJet_Blast Off Clean_344 Audio_Air Designed |
+
+## Explosões
+
+| Evento | Hoje | Onde toca | Candidatos |
+|---|---|---|---|
+| **Bala acertando (estalinho)** `impacto_bala` | impacto_bala | data/armas/metralhadoras, ferrão, luneta, tiro-jato | 1) impactGeneric_light_001; 2) impactMetal_light_001; 3) impactSoft_medium_001; 4) WOODImpt_Hit Blood Spill Splat Wood Impact Light; 5) impactTin_medium_001 |
+| **Projétil explodindo (canhões, mísseis, bombas)** `explosao` | explosao | src/game/partida.js:1266 (armas: sons.explosao) | 1) explosionCrunch_002; 2) explosionCrunch_003; 3) lowFrequency_explosion_000; 4) EffectiveTrailer_Booms_Vol2_214; 5) 13 Fireworks_powerful explosions_multiples in a  |
+| **Míssil pequeno explodindo (drone, Olhar)** `impacto_missil` | impacto_missil | data/armas/missil-beija-flor.js, olhar-coruja.js | 1) explosionCrunch_000; 2) explosionCrunch_004; 3) 13 Fireworks_powerful explosions_multiples in a ; 4) impactPunch_heavy_003 |
+| **Inimigo ou torre destruídos (maior, com lata amassando)** `explosao_inimigo` | explosao_inimigo | data/veiculos/besouro.js, rinoceronte.js, torres | 1) EffectiveTrailer_Booms_Vol2_011; 2) EffectiveTrailer_Booms_Vol2_214; 3) explosionCrunch_003; 4) lowFrequency_explosion_000 |
+| **Tanque do jogador destruído (a mais grave)** `explosao_jogador` | explosao_jogador | data/veiculos/tatu.js, jabuti.js, lebre.js, tita.js | 1) EffectiveTrailer_Booms_Vol2_011; 2) EffectiveTrailer_Booms_Vol2_075; 3) DSGNBass_Bass Drop & Downer Slow 10_344 Audio_Ba; 4) lowFrequency_explosion_000 |
+| **Bomba do chefão (estrondo longo)** `explosao_gigante` | explosao_gigante | data/armas/bomba-colosso.js, bomba-mamute.js, morteiro-fortaleza.js | 1) EffectiveTrailer_Booms_Vol2_011; 2) EffectiveTrailer_Booms_Vol2_214; 3) 13 Fireworks_powerful explosions_multiples in a ; 4) STORM_Texas Rain Thunder Initial Crash Boom Stor; 5) THUN_Interior Thunder Rumble_JF_INT Storm_01 |
+| **Mina do Jabuti explodindo (baque seco com terra)** `mina_explosao` | mina_explosao | data/armas/mina-jabuti.js | 1) lowFrequency_explosion_001; 2) explosionCrunch_001; 3) EffectiveTrailer_Booms_Vol2_075; 4) ice, block of ice crushed, heavy-015 |
+
+## Impactos e baques
+
+| Evento | Hoje | Onde toca | Candidatos |
+|---|---|---|---|
+| **Tanque do jogador levando dano ("clang")** `impacto_tanque` | impacto_tanque | data/veiculos/*.js (sons.dano) | 1) impactMetal_heavy_000; 2) impactMetal_heavy_003; 3) impactPlate_heavy_000; 4) GOREMisc_Concrete_MetalPipe02_InMotionAudio_Sini; 5) DSGNImpt_Metal Hit Thud Thump Low Ring Geofon 1_ |
+| **Investida do Jabuti batendo num inimigo** `investida_impacto` | investida_impacto | data/equipamentos/tanque-ativos.js | 1) impactPlate_heavy_002; 2) impactMetal_heavy_002; 3) FGHTImpt_4 x Punch, Body 02_344 Audio_Cinematic ; 4) DSGNImpt_Metal Hit Thud Thump Low Ring Geofon 1_ |
+| **Soco-foguete do Titã acertando** `soco_impacto` | soco_impacto | data/equipamentos/tanque-ativos.js | 1) FGHTImpt_4 x Punch, Body 02_344 Audio_Cinematic ; 2) FGHTImpt_4 x Punch, Body 02_344 Audio_Cinematic ; 3) impactPunch_heavy_004; 4) impactPlate_heavy_004; 5) DSGNImpt_Metal Hit Thud Thump Low Ring Geofon 1_ |
+| **Tanque caindo da Mola Maluca** `mola_queda` | mola_queda | data/equipamentos/tanque-ativos.js | 1) impactSoft_heavy_001; 2) OBJLug_CaseDown_Concrete12_InMotionAudio_Instrum; 3) EffectiveTrailer_Booms_Vol2_075; 4) PAPRMisc_Pile Of Antique Books Falling Over 8_34 |
+| **Aterrissagem do Titã (baque pesado)** `pulo_queda` | pulo_queda | data/equipamentos/tanque-ativos.js | 1) DSGNImpt_Metal Hit Thud Thump Low Ring Geofon 1_; 2) impactSoft_heavy_002; 3) EffectiveTrailer_Booms_Vol2_075; 4) FGHTImpt_4 x Punch, Body 02_344 Audio_Cinematic  |
+| **Passos do Robô Titã (NOVO: hoje é mudo)** `passos_tita` | — (mudo) | data/veiculos/tita.js (passo) — ainda sem som | 1) footstep_concrete_000; 2) footstep_concrete_003; 3) ROBTMvmt_Tower Deploy Hitech Robot Motor Dark Th; 4) DSGNImpt_Metal Hit Thud Thump Low Ring Geofon 1_; 5) impactMetal_medium_000 |
+
+## Habilidades do tanque
+
+| Evento | Hoje | Onde toca | Candidatos |
+|---|---|---|---|
+| **Mina caindo atrás do Jabuti ("clonc")** `mina_soltar` | mina_soltar | data/equipamentos/tanque-ativos.js | 1) MECHLtch_Click Deep Mechanism Latch Button Nearf; 2) impactMetal_medium_000; 3) OBJLug_Case_Closed06_InMotionAudio_InstrumentCas; 4) impactPlate_medium_002; 5) MACHMech_Mechanism Counting Machine Interact Loo |
+| **Mina armada (bipe agudo duplo)** `mina_armada` | mina_armada | data/equipamentos/tanque-ativos.js | 1) BEEPMed_Thermometer_Beep11_InMotionAudio_Medical; 2) MACHMed_Thermometer_ButtonPress_Beep03_InMotionA; 3) select_004; 4) tick_002 |
+| **Investida do Jabuti (ronco subindo)** `investida` | investida | data/equipamentos/tanque-ativos.js | 1) AEROJet_Blast Off Clean_344 Audio_Air Designed; 2) VEHBy_Kawasaki Ninja ZX 10R Pass By Fast 04 mono; 3) VEHMoto_Honda CB500F Approach Fast Engine Stop 0; 4) VEHFrght_Freight Truck Pass By 22_SNDBTS_PB-TTC2 |
+| **Nitro (estouro + turbina subindo)** `nitro_turbina` | nitro_turbina | data/equipamentos/tanque-ativos.js | 1) AEROJet_Blast Off Clean_344 Audio_Air Designed; 2) thrusterFire_000; 3) AEROJet_Unidentified Encounter_344 Audio_Air Des; 4) DSGNBass_Bass Drop & Downer Fast 16_344 Audio_Ba; 5) forceField_001 |
+| **Chicletão saindo do cano ("plop")** `chiclete_lancar` | chiclete_lancar | data/armas/chiclete.js | 1) drop_003; 2) WATRMisc_Water, Liquid Impact, Bubble, Sci Fi, H; 3) slime_000; 4) pluck_002; 5) ANMLAmph_Animal Frog Echo Short Squished Frequen |
+| **Chiclete grudando ("ploft")** `chiclete_ploft` | chiclete_ploft | data/armas/chiclete.js | 1) slime_000; 2) slime_001; 3) WOODImpt_Hit Blood Spill Splat Wood Impact Light; 4) WATRMisc_Water, Liquid Impact, Bubble, Sci Fi, H; 5) impactSoft_heavy_003 |
+| **Mola Maluca ("boooing")** `mola_boing` | mola_boing | data/equipamentos/tanque-ativos.js | 1) METLTonl_Item Spring Wire Impact Flick Top Clatt; 2) METLTonl_Item Spring Wire Impact Flick Top Clatt; 3) MECHMisc_Tool Tape Measure Pull Retract Spring S; 4) VEHInt_CUP HOLDER, RELEASE 1_344 Audio_Car Foley |
+| **Guarda-chuva de lata abrindo** `guardachuva_abre` | guardachuva_abre | data/equipamentos/tanque-ativos.js | 1) FOLYClth_ClothMovement29_InMotionAudio_FoleyT-Sh; 2) OBJTape_VelcroRip29_InMotionAudio_Velcro; 3) FOLYClth_ClothMovement24_InMotionAudio_FoleyT-Sh; 4) MAGMisc_Wrapping Paper, Opening Present 1_344 Au; 5) open_001 |
+| **Soco-foguete do Titã saindo** `soco_foguete` | soco_foguete | data/equipamentos/tanque-ativos.js | 1) AEROJet_Blast Off Clean_344 Audio_Air Designed; 2) DSGNStngr_Action Deploy Units Sword Slice Specia; 3) ROBTMvmt_Tower Deploy Hitech Robot Motor Dark Th; 4) thrusterFire_004 |
+| **Pulo a Jato do Titã (ronco subindo)** `pulo_jato` | pulo_jato | data/equipamentos/tanque-ativos.js | 1) AEROJet_Blast Off Clean_344 Audio_Air Designed; 2) AEROJet_Unidentified Encounter_344 Audio_Air Des; 3) spaceEngineLarge_001; 4) thrusterFire_002 |
+
+## Habilidades do drone
+
+| Evento | Hoje | Onde toca | Candidatos |
+|---|---|---|---|
+| **Escudo ligando** `escudo_liga` | escudo_liga | data/equipamentos/drone-ativos.js | 1) ELECArc_ArcPowerUpDesign04_InMotionAudio_Arc; 2) forceField_000; 3) forceField_002; 4) ELECArc_ArcDesign15_InMotionAudio_Arc; 5) maximize_005 |
+| **Escudo desligando** `escudo_desliga` | escudo_desliga | data/equipamentos/drone-ativos.js | 1) forceField_003; 2) minimize_005; 3) ELECArc_ArcDesign15_InMotionAudio_Arc; 4) doorClose_000; 5) DSGNBass_Bass Drop & Downer Fast 16_344 Audio_Ba |
+| **Conserto (chave + brilho)** `conserto` | conserto | data/equipamentos/drone-ativos.js | 1) EQUISprt_Climbing Gear, Carabiner, Screwing Lock; 2) METLMvmt_  Tinkering Antique Lock_344 Audio_Anti; 3) confirmation_002; 4) MAGMisc_Magic Christmas Bells 2_344 Audio_Christ |
+| **Turbo do drone (arrancada)** `turbo` | turbo | data/equipamentos/drone-ativos.js | 1) AERORadio_Quadcopter, Toy, Turn On, Turn Off, Sy; 2) OBJMisc_Hair Dryer, On, Idle, Off 4_344 Audio_Ba; 3) thrusterFire_003; 4) AEROJet_Blast Off Clean_344 Audio_Air Designed |
+| **Turbo: drone trocando para mísseis (trava + bip)** `turbo_misseis` | turbo_misseis | data/equipamentos/drone-ativos.js | 1) MECHLtch_Click Deep Mechanism Latch Button Nearf; 2) EQUISprt_Climbing Gear, Flicking Carabiner On Ro; 3) doorOpen_000; 4) switch_002 |
+| **Drone soltando os estalinhos (chocalho)** `estalinhos_jogar` | estalinhos_jogar | data/equipamentos/drone-ativos.js | 1) GAMECas_Automatic Shuffler, Shuffling 1_344 Audi; 2) FOODMisc_Broom Sweeping Up Snacks On Hard Floor ; 3) MAGMisc_Sleigh Movement, Pulling_344 Audio_Chris; 4) scroll_003; 5) FOLYMisc_WashingBasket_Pats&Movement43_InMotionA |
+| **Estalinho estourando** `estalinho` | estalinho | data/armas/estalinho.js | 1) OBJMisc_CrackerPull_WithBang_Effected_03_InMotio; 2) COMType_Typewriter Space Key, Typewriter 05_344 ; 3) impactGeneric_light_003; 4) scratch_005 |
+| **Drone soltando a bexiga ("fiu")** `bexiga_jogar` | bexiga_jogar | data/equipamentos/drone-ativos.js | 1) WINDDsgn_Wind, Rush, Whoosh, Long x5 01_344 Audi; 2) FOLYClth_ClothMovement29_InMotionAudio_FoleyT-Sh; 3) maximize_006; 4) OBJTape_VelcroRip29_InMotionAudio_Velcro |
+| **Bexiga de tinta estourando** `bexiga_splash` | bexiga_splash | data/armas/bexiga-tinta.js | 1) WATRMisc_Water, Liquid Impact, Bubble, Sci Fi, H; 2) WOODImpt_Hit Blood Spill Splat Wood Impact Light; 3) slime_000; 4) 42 Campfire, Putting Out Fire, Water from Bottle |
+| **Olhar de Coruja carregando (zumbido subindo)** `olhar_carregar` | olhar_carregar | data/equipamentos/drone-ativos.js | 1) ELECArc_ArcPowerUpDesign04_InMotionAudio_Arc; 2) ELECEmf_Thermometer02_InMotionAudio_MedicalTherm; 3) magic, energy flow, astonishment-001; 4) forceField_004; 5) ELECBuzz_Buzz27_InMotionAudio_Arc |
+| **Olhar de Coruja disparando ("fuuum")** `olhar_disparo` | olhar_disparo | data/equipamentos/drone-ativos.js | 1) laserLarge_001; 2) laserLarge_003; 3) ELECArc_ArcDesign15_InMotionAudio_Arc; 4) magic, action gesture, evil presence, onslaught-; 5) DSGNStngr_Action Deploy Units Sword Slice Specia |
+| **Mini-abelha picando ("zz-tic")** `abelha_picada` | abelha_picada | data/armas/ferrao-mini-abelha.js | 1) impactGlass_light_000; 2) ELECArc_ArcDesign15_InMotionAudio_Arc; 3) tick_004; 4) CREAInsc_Insectoid Creature Tremble Attack Long  |
+| **Enxame saindo (zumbido de abelhinhas)** `enxame` | enxame | data/equipamentos/drone-ativos.js | 1) AERORadio_Quadcopter, Toy, Flying Sustained Clos; 2) ELECBuzz_Buzz27_InMotionAudio_Arc; 3) CREAInsc_Insectoid Creature Tremble Attack Long ; 4) AMBTrop_Loop Ambience Jungle Night Humid Birds B; 5) spaceEngineSmall_002 |
+
+## Sons contínuos (laço)
+
+| Evento | Hoje | Onde toca | Candidatos |
+|---|---|---|---|
+| **Motor dos tanques (acompanha a velocidade)** `motor_tanque` | continuo:motor_tanque | data/veiculos/*.js (sons.motor) | 1) BOATMotr_Diesel Engine Boat Idle Steady Rpm Hum ; 2) VEHCar_Various Driving at Slow Speed 15 06_SNDBT; 3) engineCircular_000; 4) spaceEngineLow_000; 5) MACHInd_Crane Onboard Ride Squeaks Motors_CW |
+| **Esteira rodando (NOVO: hoje é só o motor)** `esteira` | — (mudo) | novo — junto com o motor | 1) METLFric_Large Metal Box, Drag, Geofon_344 Audio; 2) VEHSkid_Tire Skids on Gravel 15 06_SNDBTS_CRS-MM; 3) MACHInd_Crane Onboard Ride Squeaks Motors_CW; 4) TRNMisc_Pass By Train 41_SNDBTS_PB-TTC2 |
+| **Rotor do helicóptero (Tatu, especial)** `helicoptero_rotor_continuo` | continuo:helicoptero_rotor_continuo | data/veiculos/tatu.js (somRotorContinuo) | 1) AERORadio_Quadcopter, Toy, Flying Sustained Clos; 2) AEROInt_Airplane Interior Small Plane Cruise Alt; 3) engineCircular_002; 4) spaceEngine_000 |
+| **Hélices dos drones (NOVO: hoje é mudo)** `helices_drone` | — (mudo) | novo — drones Beija-flor, Coruja, Abelha | 1) AERORadio_Quadcopter, Toy, Flying Sustained Clos; 2) OBJMisc_Wahl Sterling Trimmer, On, Idle, Off_344; 3) spaceEngineSmall_000; 4) OBJMisc_Hair Dryer, On, Idle, Off 4_344 Audio_Ba |
+
+## Apoio aéreo e passagens
+
+| Evento | Hoje | Onde toca | Candidatos |
+|---|---|---|---|
+| **Helicóptero chegando (sopro subindo)** `helicoptero_chegada` | helicoptero_chegada | data/veiculos/tatu.js | 1) AEROJet_Unidentified Encounter_344 Audio_Air Des; 2) WINDDsgn_Wind, Rush, Whoosh, Long x5 01_344 Audi; 3) AERORadio_Quadcopter, Toy, Turn On, Turn Off, Sy; 4) thrusterFire_001 |
+| **Helicóptero indo embora (sopro descendo)** `helicoptero_saida` | helicoptero_saida | data/veiculos/tatu.js (somSaida) | 1) AEROJet_Unidentified Encounter_344 Audio_Air Des; 2) WINDDsgn_Wind, Rush, Whoosh, Long x5 01_344 Audi; 3) VEHFrght_Freight Truck Pass By 22_SNDBTS_PB-TTC2; 4) TRNElec_Electric Train Passby 02 Long Subway Slo |
+| **Bombardeiro chegando (hélices graves)** `bombardeiro_chegada` | bombardeiro_chegada | data/veiculos/jabuti.js | 1) AEROInt_Airplane Interior Small Plane Cruise Alt; 2) AEROJet_Unidentified Encounter_344 Audio_Air Des; 3) spaceEngineLow_001; 4) AMBRoom_Factory Loop Heavy Machinery Tonal Roomt |
+| **Bomba do bombardeiro caindo (assobio curto)** `bomba_aviao` | bomba_aviao | data/armas/bomba-bombardeiro.js | 1) CREAEthr_Aztec Death Whistle DryPitch12_IMA_Deat; 2) WHSTHmn_Whistle Male 06 09_SNDBTS_VH; 3) DSGNBass_Bass Drop & Downer Fast 12_344 Audio_Ba; 4) CREAEthr_Aztec Death Whistle Distortion_02_IMA_D |
+| **Dois caças em voo rasante (Lebre)** `jatos_passagem` | jatos_passagem | data/veiculos/lebre.js | 1) VEHBy_Kawasaki Ninja ZX 10R Pass By Fast 04 mono; 2) AEROJet_Unidentified Encounter_344 Audio_Air Des; 3) TRNElec_Train Electric Passenger By Close Right ; 4) AMBTraf_Traffic Multiple Cars Passing By 25_SNDB; 5) METLMisc_Metal, Slow Whoosh, Rattle, Pass By x4  |
+
+## Cenário quebrando
+
+| Evento | Hoje | Onde toca | Candidatos |
+|---|---|---|---|
+| **Cerca, placa, barril, tronco quebrando** `quebra_madeira` | quebra_madeira | data/destruicao.js (padrão) | 1) impactPlank_medium_000; 2) impactWood_heavy_001; 3) WEAPBlnt_Spear And Stick Impact, Wooden MKH 2_34; 4) PAPRMisc_Pile Of Antique Books Falling Over 8_34; 5) WOODImpt_Wooden Hit, Dark, Heavy Hit, Vampire's  |
+| **Árvore/arbusto/feno/boneco de neve caindo** `queda_arvore` | queda_arvore | data/destruicao.js (somQueda e arbusto, feno, cacto, boneco-neve) | 1) PAPRMisc_Pile Of Antique Books Falling Over 8_34; 2) FOLYClth_ClothMovement24_InMotionAudio_FoleyT-Sh; 3) impactSoft_heavy_004; 4) FOLYMisc_WashingBasket_Pats&Movement12_InMotionA |
+| **Boneco de neve quebrando (NOVO: hoje usa a queda da árvore)** `boneco_neve` | queda_arvore | data/destruicao.js (boneco-neve) | 1) footstep_snow_001; 2) ice, block of ice crushed, heavy-015; 3) impactSoft_heavy_000; 4) FOLYClth_SinglePats04_InMotionAudio_FoleyT-Shirt |
+| **Casa desabando** `desmorona` | desmorona | data/destruicao.js (casa, casa-adobe, cabana, caixa-dagua) | 1) PAPRMisc_Pile Of Antique Books Falling Over 8_34; 2) ice, block of ice crushed, heavy-015; 3) impactMining_002; 4) WOODImpt_Wooden Hit, Dark, Heavy Hit, Vampire's  |
+| **Cristal de gelo partindo** `estilhaco` | estilhaco | data/destruicao.js (cristal-gelo) | 1) ice, crack, ice block snapping-001; 2) ice, surface cracking, fissure, fast, hard-003; 3) ICEBrk_Skill Freeze Whoosh Break Impact Layered ; 4) impactGlass_heavy_001; 5) impactGlass_medium_002 |
+
+## Diamantes e resultado
+
+| Evento | Hoje | Onde toca | Candidatos |
+|---|---|---|---|
+| **Diamantes ganhos ("plim")** `diamante` | diamante | src/game/partida.js:1677 | 1) glass_003; 2) confirmation_004; 3) impactGlass_light_002; 4) SBmb_Music Box A 013; 5) impactBell_heavy_004 |
+| **Diamantes somando no resultado (tique)** `contar` | contar | src/game/menus.js:236 | 1) tick_001; 2) click4; 3) click_002; 4) COMType_Typewriter Space Key, Typewriter 05_344 ; 5) MECHClik_USALightSwitch_On05_InMotionAudio_USAHo |
+| **1ª estrela do resultado** `estrela_1` | estrela_1 | data/audio/volumes.js (sonsInterface) | 1) impactBell_heavy_002; 2) glass_003; 3) confirmation_003; 4) MAGMisc_Magic Christmas Bells 2_344 Audio_Christ |
+| **2ª estrela (2 semitons mais aguda)** `estrela_2` | estrela_2 | data/audio/volumes.js (sonsInterface) | 1) impactBell_heavy_002; 2) glass_003; 3) confirmation_003; 4) MAGMisc_Magic Christmas Bells 2_344 Audio_Christ |
+| **3ª estrela (4 semitons mais aguda)** `estrela_3` | estrela_3 | data/audio/volumes.js (sonsInterface) | 1) impactBell_heavy_002; 2) glass_003; 3) confirmation_003; 4) MAGMisc_Magic Christmas Bells 2_344 Audio_Christ |
+
+## Interface (menus)
+
+| Evento | Hoje | Onde toca | Candidatos |
+|---|---|---|---|
+| **Mover o foco no menu** `menu_navegar` | menu_navegar | data/audio/volumes.js (sonsInterface) menuNavegar | 1) rollover2; 2) select_004; 3) click3; 4) tick_002; 5) switch4 |
+| **Confirmar (A)** `menu_confirmar` | menu_confirmar | data/audio/volumes.js (sonsInterface) menuConfirmar | 1) confirmation_004; 2) select_002; 3) click1; 4) maximize_002; 5) switch3 |
+| **Voltar (B)** `menu_voltar` | menu_voltar | data/audio/volumes.js (sonsInterface) menuVoltar | 1) back_004; 2) back_001; 3) minimize_002; 4) close_004; 5) switch5 |
+| **Erro / sem diamantes / fase bloqueada** `garagem_negado` | garagem_negado | data/garagem.js + data/audio/volumes.js (sonsInterface) negado | 1) error_008; 2) error_001; 3) error_003; 4) error_006; 5) UIGlitch_Designed_Glitch_Corrupted_Data Error_Th |
+| **Comprar na garagem** `garagem_compra` | garagem_compra | data/garagem.js (comprar) | 1) SBmb_Music Box C Wind Up 006; 2) confirmation_001; 3) MECHMisc_Tool Tape Measure Pull Retract Spring S; 4) glass_003 |
+| **Melhorar na garagem** `garagem_melhoria` | garagem_melhoria | data/garagem.js (melhorar) | 1) METLMvmt_  Tinkering Antique Lock_344 Audio_Anti; 2) EQUISprt_Climbing Gear, Carabiner, Screwing Lock; 3) maximize_003; 4) MECHMisc_Tool Tape Measure Pull Retract Spring S |
+| **Plataforma girando ao trocar de tanque** `garagem_troca` | garagem_troca | data/garagem.js (trocar) | 1) WEAPArmr_Metal Shield Spin On Floor, Buckler MKH; 2) switch_007; 3) SBvr_Mode Select Wheel 006; 4) doorOpen_001 |
+| **Controle novo entrou na tela inicial** `entrou_lobby` | entrou_lobby | data/audio/volumes.js (sonsInterface) entrouLobby | 1) select_006; 2) question_001; 3) switch6; 4) maximize_005 |
+| **Jogador saiu da vaga** `sair_lobby` | sair_lobby | data/audio/volumes.js (sonsInterface) saiuLobby | 1) minimize_005; 2) back_002; 3) close_001; 4) switch7 |
+
+## Avisos
+
+| Evento | Hoje | Onde toca | Candidatos |
+|---|---|---|---|
+| **Torre acordando (dois bipes de alarme)** `torre_alerta` | torre_alerta | data/torres/*.js (sons.ativar) | 1) EffectiveTrailer_Alarms_Vol2_QuarterNotes_013; 2) MACHMed_Thermometer_ButtonPress_Beep03_InMotionA; 3) question_004; 4) AERORadio_Quadcopter, Toy, Turn On, Turn Off, Sy; 5) computerNoise_000 |
+| **Bomba do chefão caindo (aviso, dura 1,6 s)** `assobio_bomba` | assobio_bomba | data/chefes/*.js (aviso.som) | 1) CREAEthr_Aztec Death Whistle DryPitch12_IMA_Deat; 2) WHSTHmn_Whistle Male 06 09_SNDBTS_VH; 3) DSGNBass_Bass Drop & Downer Fast 12_344 Audio_Ba; 4) CREAEthr_Aztec Death Whistle Distortion_02_IMA_D; 5) 02 Fireworks_ explosions_dense_whistles |
+| **Especial carregado** `especial_pronto` | especial_pronto | data/veiculos/*.js (somPronto) | 1) MAGMisc_Magic Christmas Bells 2_344 Audio_Christ; 2) MAGShim_Shimmer Loop Small Bell Metal Taps_ESM_S; 3) ELECArc_ArcPowerUpDesign04_InMotionAudio_Arc; 4) confirmation_001; 5) maximize_004; 6) magic, energy flow, astonishment-001 |
+| **Tanque desvirando (pulinho + baque)** `desvirar` | desvirar | src/game/partida.js:925 | 1) METLTonl_Item Spring Wire Impact Flick Top Clatt; 2) impactSoft_heavy_001; 3) VEHInt_CUP HOLDER, RELEASE 1_344 Audio_Car Foley; 4) impactPlate_light_000 |
+
+## Chefão
+
+| Evento | Hoje | Onde toca | Candidatos |
+|---|---|---|---|
+| **Chefão aparecendo (buzina grave)** `chefe_entrada` | chefe_entrada | data/chefes/*.js (sons.entrada) | 1) DSGNBram____Cinematic Horn Braam, Epic, Cinemati; 2) DSGNBram____Cinematic Horn Braam, Epic, Cinemati; 3) ANMLRept_T Rex_344 Audio_Dinosaurs; 4) ANMLRept_Large Herbivore Roar 01_344 Audio_Dinos; 5) DSGNTonl_Designed Metal Bowed Screech Tonal Reve |
+| **Chefão furioso (rugido subindo + alarme)** `chefe_estagio` | chefe_estagio | data/chefes/*.js (sons.estagio) | 1) ANMLRept_T Rex_344 Audio_Dinosaurs; 2) ANMLRept_Raptor Flair_344 Audio_Dinosaurs; 3) EffectiveTrailer_Alarms_Vol2_HalfNotes_003; 4) ANMLRept_Large Herbivore Roar 01_344 Audio_Dinos; 5) DSGNBass_Bass Drop & Downer Fast 16_344 Audio_Ba |
+| **Chefão chamando reforços (estalo metálico)** `chefe_invocar` | chefe_invocar | data/chefes/*.js (invocar.som) | 1) MECHLtch_Click Deep Mechanism Latch Button Nearf; 2) impactMetal_002; 3) GOREMisc_Concrete_MetalPipe02_InMotionAudio_Sini; 4) doorClose_002; 5) ROBTMvmt_Tower Deploy Hitech Robot Motor Dark Th |
+| **Chefão destruído (estrondo enorme + tom descendo)** `chefe_derrotado` | chefe_derrotado | data/chefes/*.js (sons.destruido) | 1) EffectiveTrailer_Booms_Vol2_011; 2) DSGNBass_Bass Drop & Downer Medium 04_344 Audio_; 3) DSGNBass_Tone Downer (Reverb)_344 Audio_Bass Dro; 4) EffectiveTrailer_Booms_Vol2_214 |
+
+## Vinhetas (começo, vitória, derrota)
+
+| Evento | Hoje | Onde toca | Candidatos |
+|---|---|---|---|
+| **Começar a partida** `comecar` | comecar | src/game/partida.js:655 | 1) lnplusmusic-fanfare-award-awards-music-614541; 2) confirmation_003; 3) SBmb_Music Box A 013; 4) MAGShim_Shimmer Loop Small Bell Metal Taps_ESM_S |
+| **Fim de onda (e "Testar som")** `onda_completa` | onda_completa | src/game/ondas.js:101 | 1) confirmation_001; 2) SBmb_Music Box B 028; 3) MAGMisc_Magic Christmas Bells 2_344 Audio_Christ; 4) tatamusic-winner-winner-music-599003 |
+| **Vitória (versão curta)** `vitoria` | vitoria | src/game/partida.js:1660 | 1) alex-morgan-victory-591331; 2) lnplusmusic-fanfare-award-awards-music-614541; 3) tatamusic-winner-winner-music-599003; 4) CRWDCheer_Small Club, 50 People, Crowd, Spanish, |
+| **Fim de jogo (derrota)** `fim_de_jogo` | fim_de_jogo | src/game/partida.js:1347 | 1) DSGNBass_Tone Downer (Reverb)_344 Audio_Bass Dro; 2) DSGNBass_Bass Drop & Downer Slow 07_344 Audio_Ba; 3) SBmb_Music Box C 059; 4) error_004 |
+| **Fase nova liberada** `fase_liberada` | fase_liberada | data/audio/volumes.js (sonsInterface) faseLiberada | 1) maximize_004; 2) MAGMisc_Magic Christmas Bells 2_344 Audio_Christ; 3) SBmb_Music Box A 013; 4) ELECArc_ArcPowerUpDesign04_InMotionAudio_Arc |
+| **Entrada na fase bônus (NOVO: hoje é mudo)** `fase_bonus` | — (mudo) | src/game/bonus.js | 1) MAGShim_Shimmer Loop Small Bell Metal Taps_ESM_S; 2) MAGMisc_Magic Christmas Bells 2_344 Audio_Christ; 3) SBmb_Music Box C 059; 4) tatamusic-winner-winner-music-599003 |
+
+## Música
+
+| Evento | Hoje | Onde toca | Candidatos |
+|---|---|---|---|
+| **Música do menu** `musica_menu` | musica:menu:calmo | data/audio/musica.js (faixa menu) | 1) aberrantrealities-forgotten-grooves-547126; 2) aberrantrealities-maybe-a-merchant-542391; 3) vaitsez-game-game-music-607172 |
+| **Música dos Campos (fase 1)** `musica_campos` | musica:campos:combate | data/audio/musica.js (faixa campos) | 1) atlasaudio-happy-cartoon-617572; 2) nastelbom-kids-kids-happy-music-490163; 3) the_mountain-kids-cartoon-634007 |
+| **Música do Cânion** `musica_canion` | musica:canion:combate | data/audio/musica.js (faixa canion) | 1) atlasaudio-action-adventure-648363; 2) atlasaudio-adventure-636768; 3) atlasaudio-western-519642 |
+| **Música da Neve (picos)** `musica_neve` | musica:picos:combate | data/audio/musica.js (faixa picos) | 1) atlasaudio-adventure-epic-645072; 2) nastelbom-epic-adventure-481604; 3) nastelbom-epic-adventure-485879 |
+| **Música do chefão (hoje: nível "chefe" da faixa da fase)** `musica_chefe` | musica:campos:chefe | data/audio/musica.js (niveis.chefe) | 1) nastelbom-game-game-music-647409; 2) openmindaudio-japanese-gaming-boss-battle-music-; 3) the_mountain-game-game-music-508018 |
+| **Música da tela de vitória (laço longo)** `musica_vitoria` | — (mudo) | novo — tela de resultado | 1) alex-morgan-victory-591331; 2) lnplusmusic-fanfare-award-awards-music-614541; 3) tatamusic-winner-winner-music-599003 |
+
+Ids de `data/audio/efeitos.js` sem uso hoje (nenhuma ficha toca): `nitro`.

@@ -52,6 +52,7 @@ Para ter noção de tamanho: o Tatu tem 3,4 m de comprimento e a tela mostra uns
 | `data/ajustes.js` | câmera (zoom, horizonte, enquadramento de chefe e de combate em `camera.combate`), desempenho, física geral |
 | `data/textos.js` | todos os textos mostrados na tela |
 | `data/audio/` | sons e música (gerados por código): `efeitos.js`, `musica.js`, `volumes.js` |
+| `sons/` | (v0.17.0) som profissional: bibliotecas originais (fora do git), índice medido, candidatos e escolhas; ferramentas em `ferramentas/sons/` e página `ferramentas/escuta.html` |
 
 ---
 
@@ -1803,6 +1804,44 @@ tela de ativação (com a setinha, ainda no modo navegação). Se o som continua
 sai, use **Opções > Som > Religar som**: cada vez tenta o próximo caminho de
 `saidas`, em `data/audio/volumes.js`, e o escolhido fica salvo. A página `teste-controle.html` mostra o
 estado do som e o que conseguiu liberá-lo.
+
+### Sons profissionais: escuta e candidatos (v0.17.0)
+
+O jogo ainda toca os sons sintetizados. A v0.17.0 só **prepara a troca**: para cada evento de som há de 3 a 5
+candidatos tirados de bibliotecas profissionais (Kenney, Sonniss, Pixabay) e uma página para você ouvir e escolher.
+Nada disso entra no jogo até a parte 2.
+
+**Ouvir e escolher (passo a passo):**
+1. Dê dois cliques em `ferramentas\escuta.bat` (ou rode `python ferramentas/sons/sons.py servir` na pasta do
+   projeto e abra `http://127.0.0.1:8140/ferramentas/escuta.html` no Edge). Deixe a janela preta aberta.
+2. Clique uma vez na página: o navegador só libera o som depois de um clique.
+3. À esquerda, escolha a categoria (Tiros, Explosões...). Cada cartão é um evento do jogo:
+   **Hoje** = o som sintetizado de agora; **1, 2, 3...** = os candidatos.
+   ▶ ouve, 🎯 toca "em contexto" (ex.: 3 tiros seguidos variando ±2 semitons e ±1,5 dB, como no jogo; motor
+   acelerando e parando), ✔ escolhe. Na música, ↻ toca a **emenda do laço** (5 s antes do fim, voltando ao ponto
+   de laço). Se nenhum servir, aperte **Nenhum serve**; a nota é opcional.
+4. Com o controle: direcional move, **A** ouve, **X** escolhe, **Y** em contexto, **B** ouve o de hoje,
+   **LB/RB** trocam a categoria, **Start** salva, **View** para tudo. Teclado: setas, Enter, Espaço, C, H, N, Esc.
+5. As escolhas ficam guardadas no navegador a cada clique. **💾 Salvar no projeto** grava
+   `sons/escolhas-audio.json` (é este arquivo que a parte 2 usa); **⬇ Baixar JSON** baixa uma cópia;
+   **⬆ Carregar JSON** volta uma cópia.
+
+**Como os candidatos são feitos** (`ferramentas/sons/`):
+- `sons.py catalogar` mede todas as bibliotecas (`sons/bibliotecas/`, fora do git) e grava o índice
+  `sons/indice-bibliotecas.json` / `.tsv`: duração, taxa, loudness integrada (LUFS), pico, % de graves e de agudos e
+  os trechos com som de cada arquivo. OGG e MP3 são decodificados antes pela página `ferramentas/sons/decodificar.html`
+  (o Python padrão não lê esses formatos).
+- `ferramentas/sons/candidatos.py` é a lista comentada: evento, categoria, onde toca, som de hoje e candidatos
+  (arquivo, trecho, velocidade, camadas). Mude ali e rode `sons.py preparar` (ou `sons.py preparar <evento>`).
+- O preparo corta o trecho, passa para mono 44 100 Hz (filtro antes de trocar a taxa), tira o silêncio, faz fade,
+  faz laço sem estalo nos contínuos (motor, rotor, hélices: o fim é misturado no começo), acerta a loudness da
+  categoria (interface −24 a −27 LUFS, tiros −18, explosões −15, chefão −14 a −16, música −18) sem passar de −1 dBFS
+  de pico (um limitador corta de 3 a 8 dB dos picos, conforme a categoria; se ainda faltar, o som fica mais baixo e a página avisa) e
+  converte para MP3 com o codificador do próprio Windows (efeitos 96 kbit/s mono; música 112 kbit/s estéreo).
+- Música: procura um ponto de laço limpo (dois instantes que soam igual nos 6 s seguintes, acerto na amostra e 60 ms
+  de mistura). Se não acha, faz um laço simples (o fim é misturado no começo) e a página avisa.
+- `docs/LICENCAS-AUDIO.md` (licença e origem de cada arquivo) e `docs/EVENTOS-SOM.md` (todos os eventos) são refeitos
+  a cada preparo.
 
 ---
 
