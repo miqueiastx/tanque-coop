@@ -170,6 +170,8 @@ export class Veiculo {
 
   // Ponto da boca do cano (escreve em "saida").
   pontaCano(saida) {
+    const ar = this.arte;   // v0.15.1: o Titã pintado tem a boca do lançador da arte
+    if (ar.bocaLancador && ar.bocaLancador(this, saida)) return saida;
     const t = this.ficha.torre;
     const a = this.angulo, ca = Math.cos(a), sa = Math.sin(a);
     const lx = t.x * this.direcao, ly = t.y;

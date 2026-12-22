@@ -13,6 +13,8 @@
 // Braço e perna de TRÁS = as mesmas peças, mais escuras (movimento.escurecerTras), atrás do
 // tronco. Sem pistões (a arte não tem). Continuam por código: chamas, clarão do tiro, ponta
 // do lançador que sai (um bocal escuro por cima da ponta pintada) e o piscar do piloto.
+// v0.15.1: joelheira presa na canela; bordas de corte com contorno (script); lançador gira no
+// encaixe da arte e os mísseis saem da boca; caminhada própria (visual.robo.pintado).
 // A física e a caixa de colisão são as mesmas.
 // ============================================================================
 import { guardarPecas, circulo } from './arte-veiculo.js';
@@ -22,6 +24,8 @@ import { ArteTitaNovo } from './arte-tita-novo.js';
 
 const VAZIO = { x0: -0.01, y0: -0.01, x1: 0.01, y1: 0.01 };
 const xy = (a) => ({ x: a[0], y: a[1] });
+// cópia de a com os campos de b por cima (um nível de objetos dentro)
+const mesclar = (a, b) => { const o = { ...a }; for (const k in b) o[k] = b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) ? { ...(a[k] || {}), ...b[k] } : b[k]; return o; };
 
 export class ArteTitaPintado extends ArteTitaNovo {
   constructor(ficha, estilo) {
@@ -32,6 +36,10 @@ export class ArteTitaPintado extends ArteTitaNovo {
     this.L1 = this.E.coxa; this.L2 = this.E.canela;
     this.pontas = this.E.pontas.length;
     this.escuro = this.mov.escurecerTras ?? 0.24;
+    // v0.15.1: caminhada própria (visual.robo.pintado na ficha): passo, altura do passo e movimento
+    const MP = this.rb.pintado || {};
+    this.rb = { ...this.rb, passo: MP.passo ?? this.rb.passo, alturaPasso: MP.alturaPasso ?? this.rb.alturaPasso };
+    this.mov = mesclar(this.mov, MP.movimento || {});
   }
   outra() { return null; }
   pronta() { return this.img.pronta; }
@@ -50,17 +58,29 @@ export class ArteTitaPintado extends ArteTitaNovo {
       coxa: e.coxa, canela: e.canela, dedos: xy(e.dedos), peAltura: e.peAltura, peX: e.peX,
       saias: [xy(e.quadrilF), xy(e.quadrilF), xy(e.quadrilT)],   // placa do quadril (frente / - / trás)
       bocaisMochila: e.bocaisMochila.map(xy), propulsorCanela: e.propulsorCanela, angCanela: e.angCanela,
-      olho: e.olho, pontas: e.pontas, raioPonta: e.raioPonta
+      olho: e.olho, pontas: e.pontas, raioPonta: e.raioPonta,
+      lancador: xy(e.lancador), bocaLancador: xy(e.bocaLancador),
+      cabine: { x: e.olho[0], y: e.olho[1] - 0.25 }     // de onde o piloto salta na destruição
     };
   }
 
-  // Ponto da arte (pixels) onde fica a articulação do lançador (a "torre" da ficha).
-  pivoTorre() { const [ox, oy] = this.P.origem, k = this.P.escala; return [ox + this.d.tx / k, oy - this.d.ty / k]; }
+  // v0.15.1: o lançador gira no encaixe da arte e os mísseis saem do centro da boca.
+  encaixeLancador() { return this.E.lancador; }
+  bocaLocal(ac, o) {
+    const L = this.E.lancador, B = this.E.bocaLancador, a = ac - this.P.pecas.lancador.giro, c = Math.cos(a), s = Math.sin(a);
+    const dx = B.x - L.x, dy = B.y - L.y;
+    o.x = L.x + dx * c - dy * s; o.y = L.y + dx * s + dy * c; return o;
+  }
+  // Boca no mundo (para os tiros: src/engine/veiculo.js pontaCano).
+  bocaLancador(v, saida) {
+    const b = this.bocaLocal(v.anguloCano, this.tb || (this.tb = { x: 0, y: 0 }));
+    return this.pontoNoMundo(v, { x: b.x * this.S, y: b.y * this.S }, saida);
+  }
 
   // Peça da arte: a junta (pivo) vai na origem e a peça é desfeita do giro que tem na arte,
   // para o esqueleto girar como quiser. escuro = lado de trás; depois(g) = pintura por cima.
   pp(nome, chave, escuro = 0, depois = null) {
-    const r = this.P.pecas[chave], k = this.P.escala, piv = r.pivo || this.pivoTorre();
+    const r = this.P.pecas[chave], k = this.P.escala, piv = r.pivo;
     const [ax, ay, w, h] = r.atlas, [ox, oy] = r.origem, g0 = r.giro, c = Math.cos(-g0), s = Math.sin(-g0);
     const cx = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
     for (const [px, py] of [[ox, oy], [ox + w, oy], [ox, oy + h], [ox + w, oy + h]]) {
@@ -86,7 +106,7 @@ export class ArteTitaPintado extends ArteTitaNovo {
   pecaLancador(n) {
     const E = this.E, g0 = this.P.pecas.lancador.giro, c = Math.cos(-g0), s = Math.sin(-g0);
     return this.pp('lancador' + n, 'lancador', 0, n < this.pontas ? (g) => {
-      const [px, py] = E.pontas[n], lx = px - this.d.tx, ly = py - this.d.ty;
+      const [px, py] = E.pontas[n], lx = px - E.lancador.x, ly = py - E.lancador.y;
       circulo(g, lx * c - ly * s, lx * s + ly * c, E.raioPonta, '#26221f', 0);
     } : null);
   }
@@ -114,7 +134,7 @@ export class ArteTitaPintado extends ArteTitaNovo {
     this.dp(ctx, this.pecaTornozelo(n), pe.p.x, pe.p.y, pe.aK, flash);
     this.dp(ctx, this.pecaCoxa(n), pe.q.x, pe.q.y, pe.aC, flash);
     this.dp(ctx, this.pecaJoelho(n), pe.j.x, pe.j.y, pe.aK, flash);
-    this.dp(ctx, this.pecaJoelheira(n), pe.j.x, pe.j.y, (pe.aC + pe.aK) / 2, flash);
+    this.dp(ctx, this.pecaJoelheira(n), pe.j.x, pe.j.y, pe.aK, flash);   // v0.15.1: presa na canela (antes girava no meio e soltava)
   }
 
   // Braço: punho, antebraço, braço, cotovelo e a ombreira por cima (como na arte).

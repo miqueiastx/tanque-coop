@@ -693,7 +693,10 @@ export class ArteTitaNovo extends ArteTita {
     const fase0 = ((s.passo || 0) / passo) * Math.PI * 2;
     const tp = s.tPouso ?? 99, c = this.afundar(tp), P = M.pouso || {}, sacode = (c - this.afundar(tp - (P.atraso || 0))) * (P.sacudir || 0);
     const anda = ritmo * (1 - ar);
-    const dy = -Math.abs(Math.sin(fase0)) * (M.subirDescer || 0) * anda - c;
+    // v0.15.1: agachar = corpo mais baixo andando; apoio = desce quando os pés estão abertos (apoio)
+    // e sobe na passagem (subirDescer faz o contrário: desce na passagem)
+    const sf = Math.abs(Math.sin(fase0));
+    const dy = -sf * (M.subirDescer || 0) * anda - ((M.agachar || 0) + (1 - sf) * (M.apoio || 0)) * anda - c;
     const giro = -(M.inclinar || 0) * anda + (M.balancoTronco || 0) * Math.sin(2 * fase0) * anda - c * (P.inclinar || 0);
     const onda = (atraso) => Math.sin(2 * fase0 - atraso) * anda;
     const G = this.E.giroTronco;
@@ -709,7 +712,7 @@ export class ArteTitaNovo extends ArteTita {
 
     // braços: balançam contra as pernas; o da frente estica no soco
     const B = M.bracos || {}, soco = s.soco ?? (d.punhoFora > 0 ? 1 : 0);
-    const bal = Math.sin(fase0) * (B.balanco || 0) * anda;
+    const bal = Math.sin(fase0 - (B.atraso || 0)) * (B.balanco || 0) * anda;   // atraso (v0.15.1): o braço vem depois da perna
     const a1F = this.E.bracoF - bal + (B.soco || 0) * soco, a2F = (this.E.antebracoF + (B.cotovelo || 0) * (0.5 + 0.5 * Math.sin(fase0 + 0.6)) * anda) * (1 - soco) + 0.04 * soco;
     const a1T = this.E.bracoT + bal, a2T = this.E.antebracoT - (B.cotovelo || 0) * (0.5 + 0.5 * Math.sin(fase0 + Math.PI + 0.6)) * anda;
     const O = M.ombreira || {}, Sa = M.saia || {};
@@ -728,13 +731,14 @@ export class ArteTitaNovo extends ArteTita {
     const recuo = s.recuo * am.recuo * 0.4;
     const ac = v.anguloCano, cc = Math.cos(ac), sc = Math.sin(ac);
     const turbo = v.visualAtivo('brilho');
+    const L0 = this.encaixeLancador();
     if (turbo) {
-      ctx.save(); ctx.translate(this.d.tx, this.d.ty); ctx.rotate(ac);
+      ctx.save(); ctx.translate(L0.x, L0.y); ctx.rotate(ac);
       ctx.globalAlpha = 0.45 + 0.25 * Math.sin(tempo * 20); ctx.fillStyle = turbo.cor;
       ctx.fillRect(-0.8, this.d.oy - 0.42, this.d.cL + 0.95, 0.84); ctx.globalAlpha = 1; ctx.restore();
     }
     const falta = s.tiros > 0 && s.tTiro < (v.arma ? v.arma.intervaloTiro * 0.9 : 0.5) ? (s.tiros - 1) % this.pontas : this.pontas;
-    const lancador = () => this.dp(ctx, this.pecaLancador(falta), this.d.tx - cc * recuo, this.d.ty - sc * recuo, ac, flash);
+    const lancador = () => this.dp(ctx, this.pecaLancador(falta), L0.x - cc * recuo, L0.y - sc * recuo, ac, flash);
     if (!this.lancadorNaFrente) lancador();
     ctx.restore();
 
@@ -769,7 +773,8 @@ export class ArteTitaNovo extends ArteTita {
     if (s.clarao > 0) {
       const k = s.clarao / configVisual().animacao.tempoClarao;
       ctx.save();
-      ctx.translate(this.d.tx + cc * (this.d.cL + 0.05) - sc * this.d.oy, this.d.ty + sc * (this.d.cL + 0.05) + cc * this.d.oy + dy);
+      const b = this.bocaLocal(ac, this.t5 || (this.t5 = { x: 0, y: 0 }));
+      ctx.translate(b.x, b.y + dy);
       ctx.rotate(ac);
       ctx.scale((0.5 + 0.5 * k) * 0.6, (0.5 + 0.5 * k) * 0.6);
       ctx.globalAlpha = Math.min(1, k * 1.6);
@@ -777,6 +782,14 @@ export class ArteTitaNovo extends ArteTita {
       ctx.restore();
     }
     ctx.restore();
+  }
+
+  // v0.15.1: onde o lançador gira e onde fica a boca (m do desenho, ângulo de mira ac).
+  // O design por código usa a "torre" da ficha; o Titã pintado, o encaixe e a boca da arte.
+  encaixeLancador() { return this.t6 || (this.t6 = { x: this.d.tx, y: this.d.ty }); }
+  bocaLocal(ac, o) {
+    const cc = Math.cos(ac), sc = Math.sin(ac), L = this.d.cL + 0.05;
+    o.x = this.d.tx + cc * L - sc * this.d.oy; o.y = this.d.ty + sc * L + cc * this.d.oy; return o;
   }
 
   // brilho que passa no visor da cabeça
@@ -804,7 +817,8 @@ export class ArteTitaNovo extends ArteTita {
     const o = this.pontoNoMundo(v, { x: 0, y: 0 }, { x: 0, y: 0 });
     for (const f of quebrar(figuraDaPeca(this.pecaTronco, RES), cfg.pedacos[0], cfg.pedacos[1], RES, 5)) soltaDe(l, 'casco', f, o.x, o.y, a, d);
     por('cabeca', this.pecaCabeca, this.E.pescoco.x, this.E.pescoco.y, a);
-    por('cano', this.pecaLancador(this.pontas), this.d.tx, this.d.ty, a + d * v.anguloCano);
+    const L0 = this.encaixeLancador();
+    por('cano', this.pecaLancador(this.pontas), L0.x, L0.y, a + d * v.anguloCano);
     por('braco', this.pecaOmbreira(0), this.E.ombroF.x, this.E.ombroF.y, a);
     por('braco', this.pecaAntebraco(0), this.E.ombroF.x + 0.05, this.E.ombroF.y - 0.5, a);
     por('punho', this.pecaMao(0), this.punho.x / this.S, this.punho.y / this.S, a, REDONDO);

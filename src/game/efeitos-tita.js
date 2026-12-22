@@ -24,7 +24,8 @@ export class EfeitosTita {
 
   // Mão (ou boca do cano) do veículo, no mundo.
   maoDe(v, saida) {
-    const a = v.arte;
+    let a = v.arte;
+    const o = a && a.outra ? a.outra() : null; if (o) a = o;   // v0.15.1: o punho do desenho em uso (pintado)
     if (a && a.punho) return a.pontoNoMundo(v, a.punho, saida);
     return v.pontaCano(saida);
   }
