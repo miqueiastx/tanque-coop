@@ -87,15 +87,32 @@ def mascara_braco(giro, lateral, limiar):
     d = ImageChops.difference(giro.convert('RGB'), lateral.convert('RGB'))
     r, g, b = d.split()
     m = ImageChops.lighter(ImageChops.lighter(r, g), b).point(lambda v: 255 if v > limiar else 0)
-    m = m.filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5))
+    m = m.filter(ImageFilter.MedianFilter(7)).filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.MinFilter(7))
     # fecha os buracos (partes do braço com a mesma cor do tronco atrás): tudo que o fundo não alcança
     inv = m.point(lambda v: 0 if v else 255)
     ImageDraw.floodfill(inv, (0, 0), 128)
     m = inv.point(lambda v: 0 if v == 128 else 255)
-    return m.filter(ImageFilter.MaxFilter(3))      # leva junto o contorno antisserrilhado
+    m = m.filter(ImageFilter.MaxFilter(3))         # leva junto o contorno antisserrilhado
+    # v0.15.1: borda suave (sem degraus): desfoca e reafirma o meio
+    return m.filter(ImageFilter.GaussianBlur(1.4)).point(lambda v: max(0, min(255, (v - 64) * 2)))
 
 
-def recortar(nome, p, fontes, areas, braco):
+def contorno_de_corte(alfa, fonte_alfa, c):
+    """Faixa da borda da peça onde ela foi CORTADA (do lado de fora havia arte, não magenta)."""
+    w = c['largura']
+    dentro = alfa.point(lambda v: 255 if v > 128 else 0)
+    # o que era arte e ficou de fora da peça, alargado até a borda
+    fora = ImageChops.multiply(fonte_alfa.point(lambda v: 255 if v > 128 else 0), ImageChops.invert(dentro))
+    fora = fora.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(0.8)).point(lambda v: 255 if v > 40 else 0)
+    # faixa interna da peça com a espessura pedida (feita maior e desfocada: linha suave)
+    n = max(3, int(round(w)) * 2 + 1)
+    miolo = dentro.filter(ImageFilter.MinFilter(n if n % 2 else n + 1))
+    faixa = ImageChops.subtract(dentro, miolo)
+    linha = ImageChops.multiply(faixa, fora.filter(ImageFilter.MaxFilter(n if n % 2 else n + 1)))
+    return ImageChops.multiply(linha.filter(ImageFilter.GaussianBlur(0.7)), alfa)
+
+
+def recortar(nome, p, fontes, areas, braco, contorno=None):
     fonte = fontes[p['fonte']]
     tam = fonte.size
     m = areas[nome]
@@ -107,6 +124,11 @@ def recortar(nome, p, fontes, areas, braco):
     a = ImageChops.multiply(fonte.getchannel('A'), m)
     peca = fonte.copy()
     peca.putalpha(a)
+    if contorno:   # v0.15.1: linha escura nas bordas de corte (como a linha da arte)
+        linha = contorno_de_corte(a, fonte.getchannel('A'), contorno)
+        tinta = Image.new('RGBA', tam, tuple(contorno['cor']) + (255,))
+        tinta.putalpha(linha)
+        peca = Image.alpha_composite(peca, tinta)
     # partes escondidas: cor lisa por baixo
     if p.get('preencher'):
         fundo = Image.new('RGBA', tam, (0, 0, 0, 0))
@@ -115,6 +137,13 @@ def recortar(nome, p, fontes, areas, braco):
             cor = Image.new('RGBA', tam, (255, 0, 0, 255) if VER else tuple(f['cor']) + (255,))
             cor.putalpha(mf)
             fundo = Image.alpha_composite(fundo, cor)
+            if contorno:   # v0.15.1: a parte completada também tem a linha da arte na borda
+                n = max(3, int(round(contorno['largura'])) * 2 + 1)
+                n += 0 if n % 2 else 1
+                borda = ImageChops.subtract(mf, mf.filter(ImageFilter.MinFilter(n))).filter(ImageFilter.GaussianBlur(0.6))
+                tinta = Image.new('RGBA', tam, tuple(contorno['cor']) + (255,))
+                tinta.putalpha(borda)
+                fundo = Image.alpha_composite(fundo, tinta)
         peca = Image.alpha_composite(fundo, peca)
     cx = peca.getchannel('A').point(lambda v: 255 if v > 3 else 0).getbbox()
     if not cx:
@@ -124,7 +153,7 @@ def recortar(nome, p, fontes, areas, braco):
 
 
 def esqueleto(f):
-    J, esc, (ox, oy) = f['juntas'], f['escala'], f['origem']
+    J, esc, (ox, oy) = f['juntas'], f['escala'], f['origem']   # origem calculada em processar_pintado
     loc = lambda q: [round((q[0] - ox) * esc, 4), round(-(q[1] - oy) * esc, 4)]
     ang = lambda a, b: math.atan2(-(b[1] - a[1]), b[0] - a[0])
     dist = lambda a, b: math.hypot(b[0] - a[0], b[1] - a[1]) * esc
@@ -157,7 +186,8 @@ def esqueleto(f):
         'propulsorCanela': prop, 'angCanela': r4(math.atan2(-P[3], P[2]) - aK),
         'olho': loc(o[0:2]) + [r4(o[2] * esc), r4(o[3] * esc)],
         'pontas': [loc(f['pontas'][i:i + 2]) for i in range(0, len(f['pontas']), 2)],
-        'raioPonta': r4(f['raioPonta'] * esc)
+        'raioPonta': r4(f['raioPonta'] * esc),
+        'lancador': loc(J['lancador']), 'bocaLancador': loc(f['bocaLancador'])
     }
 
 
@@ -201,6 +231,9 @@ def provas(f, fontes, pecas, origens):
 def processar_pintado():
     print('Titã pintado:')
     f = ler_ficha(os.path.join(RAIZ, 'data', 'veiculos', 'partes', 'tita-pintado.js'))
+    # v0.15.1: a origem sai da escala: a sola cai no chão do jogo (f['chao'], m do desenho)
+    f['origem'] = [f['origemX'], round(f['juntas']['sola'] + f['chao'] / f['escala'], 2)]
+    print('  escala %.5f m/px, origem %s' % (f['escala'], f['origem']))
     brutas = {k: Image.open(achar(v)).convert('RGB') for k, v in f['imagens'].items()}
     if brutas['lateral'].size != brutas['braco'].size:
         sys.exit('As duas imagens precisam ter o mesmo tamanho (a edição deve manter tamanho e posição).')
@@ -217,19 +250,23 @@ def processar_pintado():
     J = f['juntas']
     lista, info = [], {}
     for nome, p in f['pecas'].items():
-        img, org = recortar(nome, p, fontes, areas, braco)
+        img, org = recortar(nome, p, fontes, areas, braco, f.get('contorno'))
         lista.append((nome, img))
         pv = p['pivo']
         info[nome] = {'origem': org, 'giro': round(giros[p['giro']] if isinstance(p['giro'], str) else p['giro'], 4)}
-        if pv != 'torre':                     # o lançador gira na "torre" da ficha (o jogo calcula)
-            info[nome]['pivo'] = f['origem'] if pv == 'origem' else J[pv]
+        info[nome]['pivo'] = f['origem'] if pv == 'origem' else J[pv]
     atlas, lugares = montar_atlas(lista)
+    # caixa do desenho (m do desenho): bolha do Escudo e altura da barra de vida
+    esc, (ox, oy) = f['escala'], f['origem']
+    xs = [info[n]['origem'][0] for n, _ in lista] + [info[n]['origem'][0] + im.width for n, im in lista]
+    ys = [info[n]['origem'][1] for n, _ in lista] + [info[n]['origem'][1] + im.height for n, im in lista]
+    caixa = [round((min(xs) - ox) * esc, 3), round(-(max(ys) - oy) * esc, 3), round((max(xs) - ox) * esc, 3), round(-(min(ys) - oy) * esc, 3)]
     destino = os.path.join(RAIZ, 'assets', 'veiculos', 'tita-pintado.webp')
     os.makedirs(os.path.dirname(destino), exist_ok=True)
     atlas.save(destino, 'WEBP', quality=QUALIDADE, method=6)
     provas(f, fontes, lista, info)
     saida = {'tita': {'arquivo': 'assets/veiculos/tita-pintado.webp', 'largura': atlas.width, 'altura': atlas.height,
-                      'escala': f['escala'], 'origem': f['origem'], 'esqueleto': esq,
+                      'escala': f['escala'], 'origem': f['origem'], 'esqueleto': esq, 'caixa': caixa,
                       'pecas': {n: dict(info[n], atlas=lugares[n]) for n, _ in lista}}}
     caminho = os.path.join(RAIZ, 'data', 'veiculos', 'pecas-pintadas.js')
     with open(caminho, 'w', encoding='utf-8', newline='\n') as fo:
@@ -238,8 +275,9 @@ def processar_pintado():
         fo.write('//   python ferramentas/processar_cenario.py pintado). Ficha de origem:\n')
         fo.write('//   data/veiculos/partes/tita-pintado.js\n')
         fo.write('// pecas: atlas = [x, y, largura, altura] no atlas; origem = canto do recorte na imagem;\n')
-        fo.write('//   pivo = junta (pixels da imagem; sem pivo = articulação do lançador, a "torre" da ficha);\n')
+        fo.write('//   pivo = junta (pixels da imagem);\n')
         fo.write('//   giro = ângulo da peça na arte (radianos). esqueleto: juntas em metros do desenho.\n')
+        fo.write('// caixa = [x0, y0, x1, y1] do desenho inteiro em metros do desenho.\n')
         fo.write('// ============================================================================\n')
         fo.write('export default %s;\n' % js(saida, ''))
     print('  %d peças, atlas %dx%d  %.1f KB' % (len(lista), atlas.width, atlas.height, os.path.getsize(destino) / 1024))
