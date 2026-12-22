@@ -61,6 +61,10 @@ export class ArteTanquePintado extends ArteVeiculo {
     this.wElos = E.atlas[2];
     this.t0 = [0, 0, 0, 0];
     this.tb = { x: 0, y: 0 };
+    // v0.16.3: escapamento da arte (fumaça, chamas do Nitro) e as bocas do cano duplo (clarão)
+    const Jm = P.juntas;
+    this.escapeP = Jm.escape ? { x: Jm.escape[0], y: Jm.escape[1] } : null;
+    this.bocasP = Jm.bocas ? Jm.bocas.map(([bx, by]) => [bx - Jm.boca[0], by - Jm.boca[1]]) : null;
     this.montarEsteira();
   }
   outra() { return null; }
@@ -200,6 +204,8 @@ export class ArteTanquePintado extends ArteVeiculo {
   get pecaAntenaP() { const j = this.P.juntas.px.antena; return this.P.pecas.antena && j ? this.pa('antena', this.P.pecas.antena, j[0], j[1]) : null; }
   // v0.16.2: saia blindada (Jabuti) — por cima das rodas e da esteira
   get pecaSaiaP() { return this.P.pecas.saia ? this.fixa('saia') : null; }
+  // v0.16.3: aerofólio (Lebre) — vibra em volta da base dos suportes
+  get pecaAsaP() { const j = this.P.juntas.px.asa; return this.P.pecas.asa && j ? this.pa('asa', this.P.pecas.asa, j[0], j[1]) : null; }
   get pecaCanoP() { const j = this.P.juntas.px.cano; return this.pa('cano', this.P.pecas.cano, j[0], j[1]); }
   get pecaEscotilhaP() { const j = this.P.juntas.px.escotilha, e = this.P.pecas.escotilha; return e && j ? this.pa('escotilha', e, j[0], j[1]) : null; }
   pecaRodaP(nome) { const r = this.P.rodas[nome]; return this.pa(nome, r, r.px[0], r.px[1]); }
@@ -250,6 +256,12 @@ export class ArteTanquePintado extends ArteVeiculo {
     for (let j = 0; j < this.apoio.length; j++) roda(this.apoio[j], this.yApoio[j]);
     const saia = this.pecaSaiaP;
     if (saia) desenharPeca(ctx, saia, 0, bal, 0, flash);
+    // aerofólio: vibração curta e rápida em alta velocidade (Nitro: mais forte); parado, quieto
+    const asa = this.pecaAsaP;
+    if (asa) {
+      const va = (this.vis.asaVibra || 0) * Math.max(0, Math.min(1.6, (Math.abs(v.vx) - 7) / 7));
+      desenharPeca(ctx, asa, J.asa[0], J.asa[1] + bal, va * Math.sin(tempo * 47) * (0.7 + 0.3 * Math.sin(tempo * 13)), flash);
+    }
 
     // torre: antena, piloto (abaixa no dano, pisca), cano (mira e recuo), torre, clarão
     ctx.translate(0, bal);
@@ -290,9 +302,11 @@ export class ArteTanquePintado extends ArteVeiculo {
       ctx.save();
       ctx.translate(b.x, b.y);
       ctx.rotate(ac);
-      ctx.scale(0.6 + 0.6 * k, 0.6 + 0.6 * k);
       ctx.globalAlpha = Math.min(1, k * 1.6);
-      desenharPeca(ctx, this.pecaClarao, 0, 0, 0, null);
+      // cano duplo (v0.16.3): um clarão menor em cada boca; o tiro sai entre elas
+      const bs = this.bocasP, e = (bs ? 0.3 : 0.6) * (1 + k);
+      if (bs) for (const [bx, by] of bs) { ctx.save(); ctx.translate(bx, by); ctx.scale(e, e); desenharPeca(ctx, this.pecaClarao, 0, 0, 0, null); ctx.restore(); }
+      else { ctx.scale(e, e); desenharPeca(ctx, this.pecaClarao, 0, 0, 0, null); }
       ctx.restore();
     }
     ctx.restore();
@@ -339,6 +353,7 @@ export class ArteTanquePintado extends ArteVeiculo {
   preaquecer() {
     const l = [this.pecaClarao, this.pecaTorreP, this.pecaCanoP, this.pecaPilotoP];
     if (this.pecaEscotilhaP) l.push(this.pecaEscotilhaP);
+    if (this.pecaAsaP) l.push(this.pecaAsaP);
     for (let f = 0; f < this.fases; f++) l.push(this.pecaCima(f));
     return l;
   }
@@ -356,6 +371,7 @@ export class ArteTanquePintado extends ArteVeiculo {
     por('cano', this.pecaCanoP, J.cano[0], J.cano[1], a + d * v.anguloCano);
     if (this.pecaAntenaP) por('antena', this.pecaAntenaP, J.antena[0], J.antena[1], a);
     if (this.pecaEscotilhaP) por('escotilha', this.pecaEscotilhaP, J.escotilha[0], J.escotilha[1], a);
+    if (this.pecaAsaP) por('asa', this.pecaAsaP, J.asa[0], J.asa[1], a);
     const n = Math.min(cfg.rodas, this.apoio.length);
     for (let i = 0; i < n; i++) {
       const r = this.apoio[Math.round(i * (this.apoio.length - 1) / Math.max(1, n - 1))];

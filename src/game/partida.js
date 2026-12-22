@@ -986,7 +986,7 @@ export class Partida {
     // Chama: sai do escapamento, para trás do movimento. Indo de ré (nitro para o
     // lado de trás do tanque), sai da ponta da frente, rente ao casco.
     const arte = v.arte;
-    if (dir === v.direcao) arte.pontoNoMundo(v, arte.escape, tmp);
+    if (dir === v.direcao) arte.pontoNoMundo(v, arte.escapeAtual(), tmp);
     else { const pf = this.pontoFrente || (this.pontoFrente = { x: 0, y: 0 }); pf.x = arte.hw * 0.95; pf.y = 0.05; arte.pontoNoMundo(v, pf, tmp); }
     const n = comecou ? 6 : (Math.random() < k ? 2 : 0);
     for (let i = 0; i < n; i++) {
@@ -1016,11 +1016,11 @@ export class Partida {
         an.fumaca -= dt * (1 + Math.min(2, Math.abs(v.vx) * 0.4)) * maisFumaca;
         if (an.fumaca <= 0) {
           an.fumaca = fe.intervalo / this.fracaoFumaca;
-          arte.pontoNoMundo(v, arte.escape, tmp);
+          arte.pontoNoMundo(v, arte.escapeAtual(), tmp);
           pt.emitir(tmp.x, tmp.y, -v.direcao * 0.4 + v.vx * 0.5, 0.9, fe.vida, fe.tamanho * (0.8 + Math.random() * 0.4), fe.cor, 0.6, FUMACA);
         }
         // Motor Arretado: fumaça clara a mais do escapamento quando anda rápido
-        if (v === this.tanque && this.sinaisModulos.andar && Math.abs(v.vx) > 2.5) { arte.pontoNoMundo(v, arte.escape, tmp); this.sinalizar('andar', tmp.x, tmp.y); }
+        if (v === this.tanque && this.sinaisModulos.andar && Math.abs(v.vx) > 2.5) { arte.pontoNoMundo(v, arte.escapeAtual(), tmp); this.sinalizar('andar', tmp.x, tmp.y); }
       }
       if (v.vida < v.vidaMax * fv.abaixoDe) {
         an.fumacaPreta -= dt;

@@ -222,6 +222,8 @@ class ArteImagem {
     return saida;
   }
 
+  // v0.16.3: o jogo pede o escapamento por aqui (nos tanques pintados ele vem da arte)
+  escapeAtual() { return this.escape; }
   pontoNoMundo(v, p, saida) {
     const a = v.angulo, ca = Math.cos(a), sa = Math.sin(a), lx = p.x * v.direcao;
     saida.x = v.x + lx * ca - p.y * sa;

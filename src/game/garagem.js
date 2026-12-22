@@ -552,7 +552,7 @@ export class Garagem {
     });
     resolucaoArte(antes);
     // fumacinha do escapamento (parado, motor ligado)
-    if (!andando && a.vis.detalhes.escapamento && !a.semRodas) this.soltarFumaca(p, cx + a.escape.x * ppm, chao - (a.escape.y - solo) * ppm);
+    if (!andando && a.vis.detalhes.escapamento && !a.semRodas) { const e = a.escapeAtual(); this.soltarFumaca(p, cx + e.x * ppm, chao - (e.y - solo) * ppm); }
     this.desenharFumaca(ctx, p);
     // caixa na tela (para as faíscas)
     this.caixaVeiculo = { x0: cx + esq * ppm, x1: cx + dir * ppm, y0: chao - (a.tTopo + 0.6 - solo) * ppm, y1: chao - 20 };
