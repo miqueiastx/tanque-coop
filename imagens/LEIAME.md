@@ -254,6 +254,25 @@ Passo a passo para o próximo tanque (ex.: `jabuti`):
    no bloco `visual`, `modo: 'pintado'` e `pintado: pecasPintadas`. Pronto: o motor monta sozinho.
 5. Para voltar ao desenho por código: `modo: 'codigo'` ou a chave "Tanques por código" do laboratório.
 
+O que o Jabuti ensinou (v0.16.2) — confira antes de medir o próximo (Lebre):
+- **Nomes de rodagem**: `guia` é a roda da ESQUERDA da imagem e `motriz` a da DIREITA (só para o caminho
+  da esteira; não importa qual é a dentada). Roletes de retorno escondidos: `roletes: []`.
+- **Saia por cima das rodas**: se o casco cobre o alto das rodas e da esteira, crie a peça `saia` (fonte
+  `casco`, polígono da parte do casco que fica na frente das rodas, `semContorno`). O motor desenha a saia
+  DEPOIS das rodas, e o script completa a parte escondida de cada roda girando a parte visível
+  (`simetria`, em graus, por roda: 45 para 8 raios/furos, 30 para a dentada de 12 dentes). A esteira de
+  cima é gerada mesmo assim (aparece ao capotar e nas pontas).
+- **Cubos no casco puro**: dois círculos pequenos nos lugares da dentada/polia na imagem do casco puro são
+  parte do casco (ficam por baixo das rodas) — não meça como roda.
+- **Esteira inclinada ou sem trecho reto limpo**: `esteira.girar: { centro, graus }` gira a vista sem torre
+  antes de recortar; `repetirElo: true` repete o PRIMEIRO elo do trecho (elos tortos na arte); `cortarCores`
+  apaga cores que não são elo (magenta, casco) nas linhas fora da faixa. O passo medido pelo script é só
+  informativo.
+- **Opcionais**: `antena` (sem ela, nem peça nem junta), `escotilha`, `olho2` (o segundo olho também pisca;
+  qualquer junta `olho*`). Peças obrigatórias: casco, torre, piloto, cano.
+- **Escala**: a arte do casco tem de cobrir a caixa física da ficha (Jabuti: 3,8 m de 3,9 m). Se o tanque
+  parecer baixo ao lado dos outros, é a proporção da arte, não a escala.
+
 Prompts de referência no Nano Banana (os do coordenador não estão gravados no projeto: troque por eles
 quando quiser; o que importa é o resultado descrito):
 1. **Folha de giro**: "Folha de personagem (turnaround) de um tanque de guerra cartunesco [descrição do
