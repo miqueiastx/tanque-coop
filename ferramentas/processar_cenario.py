@@ -11,6 +11,8 @@ para o jogo. Reprodutível: rode de novo sempre que trocar uma imagem.
                                                        ver exportar_pecas.py; abre o navegador)
     python ferramentas/processar_cenario.py repintura tita        (volta da folha repintada: ver repintar_pecas.py;
                                                        --teste usa a folha exportada sem repintar)
+    python ferramentas/processar_cenario.py pintado    (v0.15.0: Titã pintado recortado das vistas laterais:
+                                                       ver processar_pintado.py)
 
 Cada cenário tem uma pasta em imagens/cenarios/<id>/ e gera assets/cenarios/<id>/
 e data/cenarios/<id>.js. Campos tem um caminho próprio (duas imagens do meio,
@@ -929,6 +931,11 @@ def main():
             sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
             from processar_pecas import processar_pecas
             processar_pecas()
+        elif ident == 'pintado':
+            # Titã pintado: peças recortadas das vistas laterais (v0.15.0: ferramentas/processar_pintado.py)
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            from processar_pintado import processar_pintado
+            processar_pintado()
         elif ident == 'base':
             # Base Esperança da fase bônus em imagem (v0.14.2: ferramentas/processar_base.py)
             sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -944,7 +951,7 @@ def main():
         elif ident in CENARIOS:
             processar_padrao(ident, CENARIOS[ident])
         else:
-            sys.exit('Cenário desconhecido: %s (use campos, %s, garagem, historia, chefes, pecas, base ou logo)' % (ident, ', '.join(CENARIOS)))
+            sys.exit('Cenário desconhecido: %s (use campos, %s, garagem, historia, chefes, pecas, pintado, base ou logo)' % (ident, ', '.join(CENARIOS)))
 
 
 if __name__ == '__main__':

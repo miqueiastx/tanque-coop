@@ -580,7 +580,19 @@ function validarVisuais(f, exigir) {
           exigir(mv.escurecerTras === undefined || (mv.escurecerTras >= 0 && mv.escurecerTras < 1), `${onde}: visual.robo.movimento.escurecerTras fica entre 0 e 1`);
         }
         // v0.14.1: modo do desenho (código ou peças em imagem) e as peças que o esqueleto usa
-        exigir(!v.modo || v.modo === 'codigo' || v.modo === 'pecas', `${onde}: visual.modo precisa ser 'codigo' ou 'pecas'`);
+        exigir(!v.modo || ['codigo', 'pecas', 'pintado'].includes(v.modo), `${onde}: visual.modo precisa ser 'codigo', 'pecas' ou 'pintado'`);
+        // v0.15.0: Titã pintado (data/veiculos/pecas-pintadas.js, gerado pelo script)
+        exigir(v.modo !== 'pintado' || v.pintado, `${onde}: visual.modo 'pintado' precisa de visual.pintado (rode python ferramentas/processar_cenario.py pintado)`);
+        if (v.pintado) {
+          const pt = v.pintado, pc = pt.pecas || {}, e = pt.esqueleto || {};
+          exigir(typeof pt.arquivo === 'string' && pt.escala > 0 && Array.isArray(pt.origem), `${onde}: visual.pintado incompleto (rode python ferramentas/processar_cenario.py pintado)`);
+          for (const n of ['tronco', 'cabeca', 'lancador', 'saia', 'coxa', 'joelho', 'joelheira', 'canela', 'tornozelo', 'calcanhar', 'dedos',
+            'ombreira', 'braco', 'cotovelo', 'antebraco', 'punho']) {
+            exigir(pc[n] && Array.isArray(pc[n].atlas) && pc[n].atlas.length === 4 && typeof pc[n].giro === 'number',
+              `${onde}: visual.pintado sem a peça "${n}" (data/veiculos/partes/tita-pintado.js e rode python ferramentas/processar_cenario.py pintado)`);
+          }
+          exigir(e.coxa > 0 && e.canela > 0 && e.braco > 0 && Array.isArray(e.pontas) && e.pontas.length > 0, `${onde}: visual.pintado.esqueleto incompleto (rode o script de novo)`);
+        }
         if (v.pecasIA) {
           const pi = v.pecasIA, pa = pi.partes || {}, at = (pi.atlas && pi.atlas.pecas) || {};
           for (const n of ['tronco', 'piloto', 'cabeca', 'lancador', 'mochila', 'bracoFrente', 'bracoTras', 'antebracoFrente', 'punho', 'antebracoTras', 'coxa', 'canela', 'pe']) {

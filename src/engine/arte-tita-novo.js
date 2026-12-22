@@ -46,7 +46,9 @@ const ESQ = {
   propulsorCanela: [-0.35, -0.6],                // bocal da panturrilha (na canela)
   pistaoCoxa: [-0.2, -0.2], pistaoCanela: [-0.2, -0.3],          // âncoras do pistão da perna
   pistaoBraco: [0.13, -0.1], pistaoAntebraco: [0.28, 0.18],      // âncoras do pistão do braço
-  giroTronco: { x: 0, y: -0.55 }                 // o tronco inclina em volta deste ponto
+  giroTronco: { x: 0, y: -0.55 },                // o tronco inclina em volta deste ponto
+  peAltura: PE_ALTURA, peX: 0.05,                // tornozelo acima do chão e à frente do quadril
+  angCanela: -Math.PI / 2                        // direção da chama da panturrilha (no osso da canela)
 };
 
 // ------------------------------------------------------------ ajudantes de pintura
@@ -65,11 +67,13 @@ function sorteador(txt) {
 // ponto (x, y) de uma peça colada em (o.x, o.y) com giro a
 function pt(o, a, x, y, saida) { const c = Math.cos(a), s = Math.sin(a); saida.x = o.x + x * c - y * s; saida.y = o.y + x * s + y * c; return saida; }
 
-class ArteTitaNovo extends ArteTita {
+export class ArteTitaNovo extends ArteTita {
   constructor(ficha, estilo) {
     super(ficha, estilo);
     this.design = 'novo';
     this.chave = 'titaN|' + this.id + '|';
+    // v0.15.0: o esqueleto vem de um método (o Titã pintado usa o da arte: arte-tita-pintado.js)
+    this.E = this.criarEsqueleto();
     this.mov = this.rb.movimento || {};
     const k = this.mov.escurecerTras || 0, rb = this.rb;
     this.cor = [0, k].map((e) => ({
@@ -79,13 +83,18 @@ class ArteTitaNovo extends ArteTita {
       bocal: escurecer('#26221f', e), faixa: escurecer(rb.corFaixa || '#d9822b', e)
     }));
     // centro do punho na pose neutra (o Soco-Foguete sai daqui: src/game/efeitos-tita.js)
-    const S = this.S, ex = ESQ.ombroF.x + Math.cos(ESQ.bracoF) * ESQ.braco, ey = ESQ.ombroF.y + Math.sin(ESQ.bracoF) * ESQ.braco;
-    const Lp = ESQ.antebraco + ESQ.punho;
-    this.punho = { x: (ex + Math.cos(ESQ.antebracoF) * Lp) * S, y: (ey + Math.sin(ESQ.antebracoF) * Lp) * S };
+    const S = this.S, ex = this.E.ombroF.x + Math.cos(this.E.bracoF) * this.E.braco, ey = this.E.ombroF.y + Math.sin(this.E.bracoF) * this.E.braco;
+    const Lp = this.E.antebraco + this.E.punho;
+    this.punho = { x: (ex + Math.cos(this.E.antebracoF) * Lp) * S, y: (ey + Math.sin(this.E.antebracoF) * Lp) * S };
     // temporários por quadro (sem lixo na memória)
     this.pernas = [0, 1].map(() => ({ q: { x: 0, y: 0 }, j: { x: 0, y: 0 }, p: { x: 0, y: 0 }, aC: 0, aK: 0, aPe: 0, aDedo: 0, bx: 0, by: 0, ba: 0 }));
     this.t1 = { x: 0, y: 0 }; this.t2 = { x: 0, y: 0 }; this.t3 = { x: 0, y: 0 }; this.t4 = { x: 0, y: 0 };
   }
+
+  criarEsqueleto() { return ESQ; }
+  // v0.15.0: ordem de desenho (o Titã pintado tem a cabeça atrás do tronco e o lançador na frente)
+  get cabecaAtras() { return false; }
+  get lancadorNaFrente() { return false; }
 
   criarRepintada() { return new ArteTitaNovoRepintada(this.fichaOrig, this.estiloOrig); }
 
@@ -165,7 +174,7 @@ class ArteTitaNovo extends ArteTita {
 
   // ======================================================== peças
   get pecaTronco() {
-    const c = this.cor[0], esp = this.esp, K = ESQ.cabine, rb = this.rb;
+    const c = this.cor[0], esp = this.esp, K = this.E.cabine, rb = this.rb;
     return this.pc('tronco', { x0: -1.08, y0: -0.72, x1: 1.14, y1: 1.12 }, (g) => {
       const casca = (gg) => {
         gg.beginPath(); gg.moveTo(-0.55, -0.56);
@@ -241,7 +250,7 @@ class ArteTitaNovo extends ArteTita {
       g.lineWidth = 0.09; g.strokeStyle = contorno(); g.beginPath(); g.moveTo(-1.1, 0.55); g.quadraticCurveTo(-1.0, 0.78, -0.72, 0.7); g.stroke();
       g.lineWidth = 0.055; g.strokeStyle = c.me; g.stroke();
       // bocais
-      for (const b of ESQ.bocaisMochila) {
+      for (const b of this.E.bocaisMochila) {
         const bocal = (gg) => poligono(gg, [b.x - 0.07, b.y + 0.16, b.x + 0.07, b.y + 0.16, b.x + 0.1, b.y, b.x - 0.1, b.y]);
         this.placa(g, bocal, [c.m, c.mc, c.me], { x0: b.x - 0.1, y0: b.y, x1: b.x + 0.1, y1: b.y + 0.16 }, { desgaste: false });
         g.beginPath(); g.ellipse(b.x, b.y, 0.085, 0.025, 0, 0, Math.PI * 2); g.fillStyle = '#1d1b19'; g.fill();
@@ -377,14 +386,14 @@ class ArteTitaNovo extends ArteTita {
 
   // Braço (ombro → cotovelo, pendurado), com a âncora do pistão na frente.
   pecaBraco(n) {
-    const c = this.cor[n], L = ESQ.braco;
+    const c = this.cor[n], L = this.E.braco;
     return this.pc('braco' + n, { x0: -0.24, y0: -L - 0.16, x1: 0.24, y1: 0.18 }, (g) => {
       const forma = (gg) => retArred(gg, -0.16, -L - 0.08, 0.32, L + 0.22, 0.12);
       this.placa(g, forma, [c.v, c.vc, c.ve], { x0: -0.16, y0: -L - 0.08, x1: 0.16, y1: 0.14 }, { camo: 'braco' + n, n: 3 });
       this.placa(g, (gg) => retArred(gg, -0.04, -L + 0.06, 0.18, L - 0.16, 0.06), [c.a, c.ac, c.ae], { x0: -0.04, y0: -L + 0.06, x1: 0.14, y1: -0.1 }, { camo: 'bracoA' + n, n: 1, areia: c.v, alfa: 0.4 });
       this.linha(g, [-0.12, -0.2, -0.06, -0.2]);
       rebite(g, 0.05, -0.16, 0.025, c.mc); rebite(g, 0.05, -L + 0.12, 0.025, c.mc);
-      circulo(g, ESQ.pistaoBraco[0], ESQ.pistaoBraco[1], 0.045, c.me, this.esp * 0.6);
+      circulo(g, this.E.pistaoBraco[0], this.E.pistaoBraco[1], 0.045, c.me, this.esp * 0.6);
     });
   }
 
@@ -402,7 +411,7 @@ class ArteTitaNovo extends ArteTita {
   // Antebraço (cotovelo → pulso, ao longo de +x). 0: placa areia, propulsores no pulso e
   // canhãozinho embaixo; 1: com o cilindro de faixas laranja e a mangueira.
   pecaAntebraco(n) {
-    const c = this.cor[n], L = ESQ.antebraco, esp = this.esp;
+    const c = this.cor[n], L = this.E.antebraco, esp = this.esp;
     return this.pc('antebraco' + n, { x0: -0.24, y0: -0.4, x1: L + 0.16, y1: 0.42 }, (g) => {
       if (n === 1) {
         g.lineWidth = 0.07; g.strokeStyle = contorno(); g.beginPath(); g.moveTo(0.06, 0.3); g.quadraticCurveTo(-0.16, 0.34, -0.12, 0.1); g.stroke();
@@ -432,7 +441,7 @@ class ArteTitaNovo extends ArteTita {
       if (n === 0) for (const y of [0.1, -0.1]) {   // propulsores do pulso (embutidos no anel)
         circulo(g, L - 0.035, y, 0.04, '#1d1b19', esp * 0.5); circulo(g, L - 0.035, y, 0.018, escurecer(this.rb.corChama[1], 0.35), 0);
       }
-      circulo(g, ESQ.pistaoAntebraco[0], ESQ.pistaoAntebraco[1] - 0.02, 0.045, c.me, esp * 0.6);
+      circulo(g, this.E.pistaoAntebraco[0], this.E.pistaoAntebraco[1] - 0.02, 0.045, c.me, esp * 0.6);
     });
   }
 
@@ -467,7 +476,7 @@ class ArteTitaNovo extends ArteTita {
       this.placa(g, pl, [c.a, c.ac, c.ae], { x0: 0.0, y0: -0.6, x1: 0.29, y1: -0.02 }, { camo: 'coxaA' + n, n: 2, areia: c.v, alfa: 0.4 });
       this.linha(g, [-0.24, -0.32, -0.04, -0.32]);
       for (const [x, y] of [[-0.15, -0.1], [-0.15, -0.52], [0.08, -0.12]]) rebite(g, x, y, 0.026, c.mc);
-      circulo(g, ESQ.pistaoCoxa[0], ESQ.pistaoCoxa[1], 0.045, c.me, this.esp * 0.6);
+      circulo(g, this.E.pistaoCoxa[0], this.E.pistaoCoxa[1], 0.045, c.me, this.esp * 0.6);
     });
   }
 
@@ -486,7 +495,7 @@ class ArteTitaNovo extends ArteTita {
   // Canela (joelho → tornozelo, pendurada): mais larga embaixo, placa areia na frente e o
   // propulsor na panturrilha (atrás).
   pecaCanela(n) {
-    const c = this.cor[n], L = this.L2, esp = this.esp, [bx, by] = ESQ.propulsorCanela;
+    const c = this.cor[n], L = this.L2, esp = this.esp, [bx, by] = this.E.propulsorCanela;
     return this.pc('canela' + n, { x0: -0.52, y0: -L - 0.14, x1: 0.38, y1: 0.2 }, (g) => {
       // propulsor da panturrilha (atrás da canela)
       this.placa(g, (gg) => retArred(gg, bx - 0.12, by + 0.06, 0.24, 0.42, 0.07), [c.m, c.mc, c.me], { x0: bx - 0.12, y0: by + 0.06, x1: bx + 0.12, y1: by + 0.48 }, { desgaste: false });
@@ -501,7 +510,7 @@ class ArteTitaNovo extends ArteTita {
       this.linha(g, [0.04, -0.38, 0.28, -0.4]);
       this.linha(g, [-0.27, -L + 0.18, 0.04, -L + 0.16]);
       for (const [x, y] of [[-0.13, -0.12], [-0.15, -L + 0.08], [0.15, -0.26]]) rebite(g, x, y, 0.026, c.mc);
-      circulo(g, ESQ.pistaoCanela[0], ESQ.pistaoCanela[1], 0.045, c.me, esp * 0.6);
+      circulo(g, this.E.pistaoCanela[0], this.E.pistaoCanela[1], 0.045, c.me, esp * 0.6);
     });
   }
 
@@ -590,7 +599,7 @@ class ArteTitaNovo extends ArteTita {
 
   // Passo de um pé: tornozelo, giro do pé e dobra dos dedos (em this.pernas[n]).
   passoDoPe(n, q, fase, A, h, ar, ritmo, angPe, chao) {
-    const M = this.mov.pe || {}, pe = this.pernas[n], T = ESQ.dedos;
+    const M = this.mov.pe || {}, pe = this.pernas[n], T = this.E.dedos;
     let u = fase % (Math.PI * 2); if (u < 0) u += Math.PI * 2;
     let ox, lev, phi, dobra;
     const calc = (M.calcanhar || 0) * ritmo;
@@ -603,7 +612,7 @@ class ArteTitaNovo extends ArteTita {
       ox = -A + 2 * A * t; lev = h * Math.sin(Math.PI * t);
       phi = -calc * (1 - t) * (1 - t); dobra = calc * (1 - t) * (1 - t) - (M.dedos || 0) * ritmo * Math.sin(Math.PI * t);
     }
-    const x0 = q.x + 0.05 + ox, y0 = chao(x0) + PE_ALTURA + lev;
+    const x0 = q.x + this.E.peX + ox, y0 = chao(x0) + this.E.peAltura + lev;
     // calcanhar sobe girando na junta dos dedos (os dedos ficam onde estavam)
     const a0 = angPe, a1 = angPe + phi, c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
     let px = x0 + T.x * c0 - T.y * s0 - (T.x * c1 - T.y * s1), py = y0 + T.x * s0 + T.y * c0 - (T.x * s1 + T.y * c1);
@@ -622,13 +631,13 @@ class ArteTitaNovo extends ArteTita {
     pe.p.x = r.px; pe.p.y = r.py;
     pe.aC = Math.atan2(pe.j.y - q.y, pe.j.x - q.x) + Math.PI / 2;
     pe.aK = Math.atan2(pe.p.y - pe.j.y, pe.p.x - pe.j.x) + Math.PI / 2;
-    const b = pt(pe.j, pe.aK, ESQ.propulsorCanela[0], ESQ.propulsorCanela[1], this.t1);
-    pe.bx = b.x; pe.by = b.y; pe.ba = pe.aK - Math.PI / 2;
+    const b = pt(pe.j, pe.aK, this.E.propulsorCanela[0], this.E.propulsorCanela[1], this.t1);
+    pe.bx = b.x; pe.by = b.y; pe.ba = pe.aK + this.E.angCanela;
   }
 
   desenharPernaNova(ctx, n, flash) {
-    const pe = this.pernas[n], T = ESQ.dedos;
-    this.pistao(ctx, pt(pe.q, pe.aC, ESQ.pistaoCoxa[0], ESQ.pistaoCoxa[1], this.t2), pt(pe.j, pe.aK, ESQ.pistaoCanela[0], ESQ.pistaoCanela[1], this.t3), n, flash);
+    const pe = this.pernas[n], T = this.E.dedos;
+    this.pistao(ctx, pt(pe.q, pe.aC, this.E.pistaoCoxa[0], this.E.pistaoCoxa[1], this.t2), pt(pe.j, pe.aK, this.E.pistaoCanela[0], this.E.pistaoCanela[1], this.t3), n, flash);
     const tj = pt(pe.p, pe.aPe, T.x, T.y, this.t4);
     this.dp(ctx, this.pecaDedos(n), tj.x, tj.y, pe.aPe + pe.aDedo, flash);
     this.dp(ctx, this.pecaCalcanhar(n), pe.p.x, pe.p.y, pe.aPe, flash);
@@ -640,18 +649,18 @@ class ArteTitaNovo extends ArteTita {
 
   // Braço n: ombro sh, ângulo do braço a1 e do antebraço a2 (direções), ombreira girada aO.
   desenharBracoNovo(ctx, n, sh, a1, a2, aO, flash, semPunho, tempo) {
-    const eb = this.t1; eb.x = sh.x + Math.cos(a1) * ESQ.braco; eb.y = sh.y + Math.sin(a1) * ESQ.braco;
+    const eb = this.t1; eb.x = sh.x + Math.cos(a1) * this.E.braco; eb.y = sh.y + Math.sin(a1) * this.E.braco;
     const r1 = a1 + Math.PI / 2;
-    this.pistao(ctx, pt(sh, r1, ESQ.pistaoBraco[0], ESQ.pistaoBraco[1], this.t2), pt(eb, a2, ESQ.pistaoAntebraco[0], ESQ.pistaoAntebraco[1] - 0.02, this.t3), n, flash);
+    this.pistao(ctx, pt(sh, r1, this.E.pistaoBraco[0], this.E.pistaoBraco[1], this.t2), pt(eb, a2, this.E.pistaoAntebraco[0], this.E.pistaoAntebraco[1] - 0.02, this.t3), n, flash);
     this.dp(ctx, this.pecaBraco(n), sh.x, sh.y, r1, flash);
     this.dp(ctx, this.pecaAntebraco(n), eb.x, eb.y, a2, flash);
-    const c = Math.cos(a2), s = Math.sin(a2), L = ESQ.antebraco;
+    const c = Math.cos(a2), s = Math.sin(a2), L = this.E.antebraco;
     if (semPunho) {
       // punho voando: no pulso fica o bocal aceso
       const x = eb.x + c * (L + 0.06), y = eb.y + s * (L + 0.06);
       circulo(ctx, x, y, 0.11, '#2e2e2e', this.esp);
       ctx.globalAlpha = 0.6 + 0.3 * Math.sin(tempo * 40); circulo(ctx, x, y, 0.07, this.rb.corChama[0], 0); ctx.globalAlpha = 1;
-    } else this.dp(ctx, this.pecaMao(n), eb.x + c * (L + ESQ.punho), eb.y + s * (L + ESQ.punho), a2, flash);
+    } else this.dp(ctx, this.pecaMao(n), eb.x + c * (L + this.E.punho), eb.y + s * (L + this.E.punho), a2, flash);
     this.dp(ctx, this.pecaCotovelo(n), eb.x, eb.y, r1, flash);
     this.dp(ctx, this.pecaOmbreira(n), sh.x, sh.y, aO, flash);
   }
@@ -687,13 +696,13 @@ class ArteTitaNovo extends ArteTita {
     const dy = -Math.abs(Math.sin(fase0)) * (M.subirDescer || 0) * anda - c;
     const giro = -(M.inclinar || 0) * anda + (M.balancoTronco || 0) * Math.sin(2 * fase0) * anda - c * (P.inclinar || 0);
     const onda = (atraso) => Math.sin(2 * fase0 - atraso) * anda;
-    const G = ESQ.giroTronco;
+    const G = this.E.giroTronco;
 
     // pernas: pés no chão (com o calcanhar e os dedos) e joelhos por cálculo
     const qF = this.t3, qT = this.t4;
-    qT.x = ESQ.quadrilT.x; qT.y = ESQ.quadrilT.y + dy;
+    qT.x = this.E.quadrilT.x; qT.y = this.E.quadrilT.y + dy;
     this.passoDoPe(1, qT, fase0 + Math.PI, A, h, ar, ritmo, angPe, chao); this.calcularPerna(1, qT);
-    qF.x = ESQ.quadrilF.x; qF.y = ESQ.quadrilF.y + dy;
+    qF.x = this.E.quadrilF.x; qF.y = this.E.quadrilF.y + dy;
     this.passoDoPe(0, qF, fase0, A, h, ar, ritmo, angPe, chao); this.calcularPerna(0, qF);
     const pF = this.pernas[0], pT = this.pernas[1];
     const jato = s.jato || 0;
@@ -701,19 +710,19 @@ class ArteTitaNovo extends ArteTita {
     // braços: balançam contra as pernas; o da frente estica no soco
     const B = M.bracos || {}, soco = s.soco ?? (d.punhoFora > 0 ? 1 : 0);
     const bal = Math.sin(fase0) * (B.balanco || 0) * anda;
-    const a1F = ESQ.bracoF - bal + (B.soco || 0) * soco, a2F = (ESQ.antebracoF + (B.cotovelo || 0) * (0.5 + 0.5 * Math.sin(fase0 + 0.6)) * anda) * (1 - soco) + 0.04 * soco;
-    const a1T = ESQ.bracoT + bal, a2T = ESQ.antebracoT - (B.cotovelo || 0) * (0.5 + 0.5 * Math.sin(fase0 + Math.PI + 0.6)) * anda;
+    const a1F = this.E.bracoF - bal + (B.soco || 0) * soco, a2F = (this.E.antebracoF + (B.cotovelo || 0) * (0.5 + 0.5 * Math.sin(fase0 + 0.6)) * anda) * (1 - soco) + 0.04 * soco;
+    const a1T = this.E.bracoT + bal, a2T = this.E.antebracoT - (B.cotovelo || 0) * (0.5 + 0.5 * Math.sin(fase0 + Math.PI + 0.6)) * anda;
     const O = M.ombreira || {}, Sa = M.saia || {};
-    const aOF = (a1F - ESQ.bracoF) * (O.acompanha || 0) + (O.giro || 0) * onda(O.atraso || 0) - sacode * 0.5 + 0.08 * ar;
-    const aOT = (a1T - ESQ.bracoT) * (O.acompanha || 0) + (O.giro || 0) * onda((O.atraso || 0) + 0.4) - sacode * 0.5 + 0.08 * ar;
+    const aOF = (a1F - this.E.bracoF) * (O.acompanha || 0) + (O.giro || 0) * onda(O.atraso || 0) - sacode * 0.5 + 0.08 * ar;
+    const aOT = (a1T - this.E.bracoT) * (O.acompanha || 0) + (O.giro || 0) * onda((O.atraso || 0) + 0.4) - sacode * 0.5 + 0.08 * ar;
 
     // ---- atrás: perna de trás e chama, braço de trás, mochila, lançador
     this.desenharPernaNova(ctx, 1, flash);
     if (jato > 0) this.chama(ctx, pT.bx, pT.by, pT.ba, jato * 0.9, tempo, 1.3);
     ctx.save();
     ctx.translate(G.x, G.y + dy); ctx.rotate(giro); ctx.translate(-G.x, -G.y);
-    this.desenharBracoNovo(ctx, 1, ESQ.ombroT, a1T, a2T, aOT, flash, false, tempo);
-    if (jato > 0) for (const b of ESQ.bocaisMochila) this.chama(ctx, b.x, b.y, -Math.PI / 2 - 0.2, jato * 1.1, tempo, b.x * 7);
+    this.desenharBracoNovo(ctx, 1, this.E.ombroT, a1T, a2T, aOT, flash, false, tempo);
+    if (jato > 0) for (const b of this.E.bocaisMochila) this.chama(ctx, b.x, b.y, -Math.PI / 2 - 0.2, jato * 1.1, tempo, b.x * 7);
     this.dp(ctx, this.pecaMochila, 0, 0, 0, flash);
     const am = this.vis.animacao || configVisual().animacao;
     const recuo = s.recuo * am.recuo * 0.4;
@@ -725,35 +734,36 @@ class ArteTitaNovo extends ArteTita {
       ctx.fillRect(-0.8, this.d.oy - 0.42, this.d.cL + 0.95, 0.84); ctx.globalAlpha = 1; ctx.restore();
     }
     const falta = s.tiros > 0 && s.tTiro < (v.arma ? v.arma.intervaloTiro * 0.9 : 0.5) ? (s.tiros - 1) % this.pontas : this.pontas;
-    this.dp(ctx, this.pecaLancador(falta), this.d.tx - cc * recuo, this.d.ty - sc * recuo, ac, flash);
+    const lancador = () => this.dp(ctx, this.pecaLancador(falta), this.d.tx - cc * recuo, this.d.ty - sc * recuo, ac, flash);
+    if (!this.lancadorNaFrente) lancador();
     ctx.restore();
 
     // ---- saia de trás e quadril (acompanham o quadril, sem o giro do tronco)
-    const sT = ESQ.saias[2];
+    const sT = this.E.saias[2];
     this.dp(ctx, this.pecaSaia(2), sT.x, sT.y + dy, Math.min(0, pT.aC) * (Sa.acompanha || 0) + (Sa.giro || 0) * onda((Sa.atraso || 0) + 0.5) - sacode - (Sa.abrirNoAr || 0) * ar, flash);
     this.dp(ctx, this.pecaQuadril, 0, dy, 0, flash);
 
     // ---- tronco, cabeça (acompanha um pouco a mira e fica firme), olhos do piloto
     ctx.save();
     ctx.translate(G.x, G.y + dy); ctx.rotate(giro); ctx.translate(-G.x, -G.y);
+    const aCab = (ac + (v.olhar || 0)) * 0.12 - giro * 0.6, P0 = this.E.pescoco;
+    if (this.cabecaAtras) this.dp(ctx, this.pecaCabeca, P0.x, P0.y, aCab, flash);
     this.dp(ctx, this.pecaTronco, 0, 0, 0, flash);
-    const aCab = (ac + (v.olhar || 0)) * 0.12 - giro * 0.6, P0 = ESQ.pescoco;
-    this.dp(ctx, this.pecaCabeca, P0.x, P0.y, aCab, flash);
-    ctx.save(); ctx.translate(P0.x, P0.y); ctx.rotate(aCab);
-    ctx.globalAlpha = 0.25 + 0.2 * Math.sin(tempo * 3); ctx.fillStyle = '#ffffff'; ctx.fillRect(0.12, 0.23, 0.26, 0.03);
-    ctx.restore(); ctx.globalAlpha = 1;
+    if (!this.cabecaAtras) this.dp(ctx, this.pecaCabeca, P0.x, P0.y, aCab, flash);
+    this.brilhoVisor(ctx, P0, aCab, tempo);
     this.olhos(ctx, s.piscar < 0, ac);
+    if (this.lancadorNaFrente) lancador();
     ctx.restore();
 
     // ---- frente: perna da frente e chama, saias da frente, braço da frente com o punho
     this.desenharPernaNova(ctx, 0, flash);
     if (jato > 0) this.chama(ctx, pF.bx, pF.by, pF.ba, jato * 0.9, tempo, 2.1);
-    const s1 = ESQ.saias[1], s0 = ESQ.saias[0];
+    const s1 = this.E.saias[1], s0 = this.E.saias[0];
     this.dp(ctx, this.pecaSaia(1), s1.x, s1.y + dy, pF.aC * (Sa.acompanha || 0) + (Sa.giro || 0) * onda(Sa.atraso || 0) + sacode * 0.6, flash);
     this.dp(ctx, this.pecaSaia(0), s0.x, s0.y + dy, Math.max(0, pF.aC) * (Sa.acompanha || 0) + (Sa.giro || 0) * onda((Sa.atraso || 0) + 0.3) + sacode + (Sa.abrirNoAr || 0) * ar, flash);
     ctx.save();
     ctx.translate(G.x, G.y + dy); ctx.rotate(giro); ctx.translate(-G.x, -G.y);
-    this.desenharBracoNovo(ctx, 0, ESQ.ombroF, a1F, a2F, aOF, flash, d.punhoFora > 0, tempo);
+    this.desenharBracoNovo(ctx, 0, this.E.ombroF, a1F, a2F, aOF, flash, d.punhoFora > 0, tempo);
     ctx.restore();
 
     if (s.clarao > 0) {
@@ -767,6 +777,13 @@ class ArteTitaNovo extends ArteTita {
       ctx.restore();
     }
     ctx.restore();
+  }
+
+  // brilho que passa no visor da cabeça
+  brilhoVisor(ctx, P0, aCab, tempo) {
+    ctx.save(); ctx.translate(P0.x, P0.y); ctx.rotate(aCab);
+    ctx.globalAlpha = 0.25 + 0.2 * Math.sin(tempo * 3); ctx.fillStyle = '#ffffff'; ctx.fillRect(0.12, 0.23, 0.26, 0.03);
+    ctx.restore(); ctx.globalAlpha = 1;
   }
 
   preaquecer() {
@@ -786,15 +803,15 @@ class ArteTitaNovo extends ArteTita {
     };
     const o = this.pontoNoMundo(v, { x: 0, y: 0 }, { x: 0, y: 0 });
     for (const f of quebrar(figuraDaPeca(this.pecaTronco, RES), cfg.pedacos[0], cfg.pedacos[1], RES, 5)) soltaDe(l, 'casco', f, o.x, o.y, a, d);
-    por('cabeca', this.pecaCabeca, ESQ.pescoco.x, ESQ.pescoco.y, a);
+    por('cabeca', this.pecaCabeca, this.E.pescoco.x, this.E.pescoco.y, a);
     por('cano', this.pecaLancador(this.pontas), this.d.tx, this.d.ty, a + d * v.anguloCano);
-    por('braco', this.pecaOmbreira(0), ESQ.ombroF.x, ESQ.ombroF.y, a);
-    por('braco', this.pecaAntebraco(0), ESQ.ombroF.x + 0.05, ESQ.ombroF.y - 0.5, a);
+    por('braco', this.pecaOmbreira(0), this.E.ombroF.x, this.E.ombroF.y, a);
+    por('braco', this.pecaAntebraco(0), this.E.ombroF.x + 0.05, this.E.ombroF.y - 0.5, a);
     por('punho', this.pecaMao(0), this.punho.x / this.S, this.punho.y / this.S, a, REDONDO);
-    por('coxa', this.pecaCoxa(0), ESQ.quadrilF.x, ESQ.quadrilF.y, a);
-    por('canela', this.pecaCanela(1), ESQ.quadrilT.x, ESQ.quadrilT.y - this.L1, a);
-    por('canela', this.pecaCalcanhar(0), ESQ.quadrilF.x, ESQ.quadrilF.y - 1.2, a);
-    if (cfg.piloto) por('piloto', this.pecaPilotoSolto, ESQ.cabine.x, ESQ.cabine.y + 0.4, a, ROBO);
+    por('coxa', this.pecaCoxa(0), this.E.quadrilF.x, this.E.quadrilF.y, a);
+    por('canela', this.pecaCanela(1), this.E.quadrilT.x, this.E.quadrilT.y - this.L1, a);
+    por('canela', this.pecaCalcanhar(0), this.E.quadrilF.x, this.E.quadrilF.y - 1.2, a);
+    if (cfg.piloto) por('piloto', this.pecaPilotoSolto, this.E.cabine.x, this.E.cabine.y + 0.4, a, ROBO);
     return l;
   }
 }

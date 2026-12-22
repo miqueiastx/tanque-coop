@@ -27,6 +27,13 @@ import { imagem } from './imagens.js';
 let MODO_PECAS = false;
 export function titaComPecas(sim) { MODO_PECAS = !!sim; }
 
+// v0.15.0: Titã PINTADO (visual.modo = 'pintado' ou chave "Titã pintado" do laboratório):
+// peças recortadas de vistas laterais da arte (src/engine/arte-tita-pintado.js, que se
+// registra aqui para não haver importação circular).
+let MODO_PINTADO = false, criarPintado = null;
+export function titaPintado(sim) { MODO_PINTADO = !!sim; }
+export function registrarPintado(criar) { criarPintado = criar; }
+
 // Pontos do robô (metros, x para a frente, y para cima, origem no centro do casco).
 const OMBRO_F = { x: -0.2, y: 0.38 }, OMBRO_T = { x: -0.42, y: 0.44 };
 const QUADRIL_F = { x: 0.2, y: -0.7 }, QUADRIL_T = { x: -0.26, y: -0.7 };
@@ -85,6 +92,11 @@ export class ArteTita extends ArteVeiculo {
   // v0.14.3: com a folha REPINTADA (visual.repintura, gerada pelo script) ela tem a vez;
   // sem ela, as peças do Nano Banana (visual.pecasIA, teste da v0.14.1).
   outra() {
+    if (MODO_PINTADO || this.vis.modo === 'pintado') {
+      if (!criarPintado || !this.vis.pintado) return null;
+      const a = this.pin || (this.pin = criarPintado(this.fichaOrig, this.estiloOrig));
+      return a.pronta() ? a : null;      // enquanto a imagem carrega: desenho por código
+    }
     if (!(MODO_PECAS || this.vis.modo === 'pecas')) return null;
     const rp = this.vis.repintura;
     if (rp && rp.pecas && Object.keys(rp.pecas).length && (rp.design || 'antigo') === this.design) {

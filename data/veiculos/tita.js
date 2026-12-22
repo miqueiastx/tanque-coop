@@ -15,6 +15,7 @@
 import pecasImagens from './pecas-imagens.js';   // GERADO: atlas das peças em imagem (v0.14.1)
 import partesTita from './partes/tita.js';        // pontos das peças na imagem (v0.14.1)
 import pecasRepintadas from './pecas-repintadas.js';   // GERADO: folha repintada (v0.14.3)
+import pecasPintadas from './pecas-pintadas.js';       // GERADO: Titã pintado (v0.15.0)
 
 export default {
   id: 'tita',
@@ -107,6 +108,11 @@ export default {
   //   modo (v0.14.1, TESTE): 'codigo' = desenho por código (padrão) | 'pecas' = peças recortadas da
   //   imagem do Nano Banana (imagens/pecas/tita-pecas.jpeg), no mesmo esqueleto e com a mesma
   //   animação. No modo laboratório, a chave "Titã com peças IA" troca com o jogo rodando.
+  //   (v0.15.0) | 'pintado' = Titã PINTADO, recortado das vistas laterais da arte (estilo da vitrine;
+  //   src/engine/arte-tita-pintado.js) com o esqueleto e o movimento do design novo. Chave
+  //   "Titã pintado" no laboratório. O padrão continua 'codigo' até o coordenador aprovar.
+  //   pintado: atlas + esqueleto (GERADOS por python ferramentas/processar_cenario.py pintado a partir
+  //   de data/veiculos/partes/tita-pintado.js).
   //   pecasIA: atlas (gerado) + pontos das peças (data/veiculos/partes/tita.js);
   //   escurecerTras: quanto a perna e o braço de trás ficam mais escuros (0 a 1).
   //   design (v0.14.4): 'novo' = desenho profissional em camadas (src/engine/arte-tita-novo.js, padrão) |
@@ -130,6 +136,7 @@ export default {
     modo: 'codigo',
     pecasIA: { atlas: pecasImagens.tita, partes: partesTita.pecas, escurecerTras: 0.28 },
     repintura: pecasRepintadas.tita || null,
+    pintado: pecasPintadas.tita || null,
     semRodas: true,
     escape: { x: -1.25, y: 0.69 },    // de onde sai a fumacinha (costas)
     robo: {
