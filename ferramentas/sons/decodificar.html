@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Decodificar OGG/MP3 das bibliotecas</title>
+<style>
+  body { font: 15px system-ui, sans-serif; background: #1b1f27; color: #e8ecf3; padding: 24px; }
+  #log { white-space: pre-wrap; font: 12px ui-monospace, monospace; color: #b8c2d4; max-height: 70vh; overflow: auto; }
+  button { font-size: 16px; padding: 8px 18px; }
+</style>
+</head>
+<body>
+<!--
+  Decodifica os OGG (Kenney) e MP3 (músicas) das bibliotecas para WAV 44 100 Hz / 16 bits,
+  porque o Python padrão não lê esses formatos. Precisa do servidor ligado:
+    python ferramentas/sons/sons.py servir
+  e abrir http://127.0.0.1:8140/ferramentas/sons/decodificar.html
+  Os WAV vão para sons/trabalho/decodificado/ (fora do git). Depois: sons.py catalogar.
+-->
+<h1>Decodificar OGG/MP3</h1>
+<p id="estado">Procurando arquivos…</p>
+<button id="ir">Decodificar</button>
+<div id="log"></div>
+<script>
+const TAXA = 44100;
+const log = (t) => { const l = document.getElementById('log'); l.textContent += t + '\n'; l.scrollTop = 1e9; };
+
+function wav16(buf) {
+  const ch = Math.min(2, buf.numberOfChannels), n = buf.length;
+  const dados = new DataView(new ArrayBuffer(44 + n * ch * 2));
+  const txt = (o, s) => { for (let i = 0; i < s.length; i++) dados.setUint8(o + i, s.charCodeAt(i)); };
+  txt(0, 'RIFF'); dados.setUint32(4, 36 + n * ch * 2, true); txt(8, 'WAVE'); txt(12, 'fmt ');
+  dados.setUint32(16, 16, true); dados.setUint16(20, 1, true); dados.setUint16(22, ch, true);
+  dados.setUint32(24, buf.sampleRate, true); dados.setUint32(28, buf.sampleRate * ch * 2, true);
+  dados.setUint16(32, ch * 2, true); dados.setUint16(34, 16, true); txt(36, 'data'); dados.setUint32(40, n * ch * 2, true);
+  const c = []; for (let k = 0; k < ch; k++) c.push(buf.getChannelData(k));
+  let o = 44;
+  for (let i = 0; i < n; i++) for (let k = 0; k < ch; k++) {
+    const v = Math.max(-1, Math.min(1, c[k][i]));
+    dados.setInt16(o, v < 0 ? Math.round(v * 32768) : Math.round(v * 32767), true); o += 2;
+  }
+  return dados.buffer;
+}
+
+async function decodificarTudo(lista) {
+  let ok = 0, falhas = 0;
+  for (const item of lista) {
+    try {
+      const bytes = await (await fetch(encodeURI(item.origem))).arrayBuffer();
+      const ctx = new OfflineAudioContext(2, 1, TAXA);   // decodeAudioData troca a taxa para 44 100 Hz
+      const buf = await ctx.decodeAudioData(bytes);
+      const r = await fetch('/sons-api/gravar?caminho=' + encodeURIComponent(item.destino), { method: 'POST', body: wav16(buf) });
+      if (!r.ok) throw new Error(await r.text());
+      ok++;
+      log('ok  ' + item.destino + '  (' + buf.duration.toFixed(2) + ' s, ' + buf.numberOfChannels + ' canal/is)');
+    } catch (e) { falhas++; log('FALHA ' + item.origem + ': ' + e.message); }
+    document.getElementById('estado').textContent = `Feitos ${ok + falhas} de ${lista.length} (falhas: ${falhas})`;
+  }
+  document.getElementById('estado').textContent = `Pronto: ${ok} decodificados, ${falhas} falhas. Agora rode: python ferramentas/sons/sons.py catalogar`;
+  window.decodificacaoTerminou = { ok, falhas };
+}
+
+let lista = [];
+fetch('/sons-api/decodificar').then((r) => r.json()).then((l) => {
+  lista = l;
+  document.getElementById('estado').textContent = l.length ? `${l.length} arquivos para decodificar.` : 'Nada a decodificar: tudo pronto.';
+});
+document.getElementById('ir').onclick = () => decodificarTudo(lista);
+</script>
+</body>
+</html>

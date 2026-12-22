@@ -16,3 +16,11 @@ __pycache__/
 # em assets/falas/ (geradas por ferramentas/processar_historia.py). O LEIAME entra.
 /falas/*
 !/falas/LEIAME.md
+
+# Som profissional (v0.17.0): bibliotecas originais (Sonniss, Kenney, Pixabay) ficam FORA
+# do git — são grandes e a licença não deixa redistribuir os arquivos soltos. Também fora:
+# os WAV de trabalho e os candidatos MP3 (refeitos por ferramentas/sons/sons.py).
+# Entram no git: o índice (sons/indice-bibliotecas.*) e as escolhas (sons/escolhas-audio.json).
+sons/bibliotecas/
+sons/trabalho/
+sons/candidatos/
