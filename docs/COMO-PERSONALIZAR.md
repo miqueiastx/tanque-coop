@@ -1161,6 +1161,17 @@ nada. O "leve" hoje:
 
 Os valores padrão (qualidade alta) dos `graficos` ficam em `data/ajustes.js > graficos`.
 
+### Fila dos inimigos e áreas de acerto do chefe (v0.19.1)
+
+**Fila** (`data/ajustes.js`, bloco `fila`): `folga` = metros livres entre um inimigo e outro; `freio` = segundos de
+antecedência para frear; `colado` = fração da folga abaixo da qual o de trás dá ré; `alcance` = quanto mais longe atira
+quem está preso na fila (1 = normal); `surgir` = metros livres onde um inimigo aparece (vale também para os ajudantes
+que o chefe chama). Com `fila: null`, volta a ser como antes.
+
+**Áreas de acerto a mais** (`acertoExtra` na ficha do chefe, ex.: `data/chefes/mamute.js`): lista de retângulos
+`{ x, y, largura, altura }` em metros, a partir do centro do casco, com `x` para a FRENTE (o jogo espelha sozinho).
+Cada área precisa encostar no casco ou em outra área; se não encostar, o jogo avisa ao abrir.
+
 ### Abelha pintada (v0.19.0)
 
 Em `data/suportes/abelha.js`, bloco `aparencia`: `modo: 'pintado'` (padrão) ou `'codigo'` (o desenho antigo); a chave

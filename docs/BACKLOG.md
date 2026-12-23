@@ -7,7 +7,7 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.18.2 (ajustes pedidos jogando).
+Última conferência: v0.19.1 (fila dos inimigos e presas do Mamute).
 
 ---
 
@@ -150,9 +150,10 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 | Tanque empina e capota ao arrancar parado, com tudo, nas rampas mais íngremes dos mapas | **pendente** | Achado no teste das crateras (v0.10.1). Acontece também no chão liso (6 de 72 arrancadas); Y desvira e o tanque segue. Mantido de propósito na v0.11.0 (a Esteira Grudenta só dá aderência). |
 | Inimigos a mais de ~30 m fora da tela | **pendente** | Sem correção encontrada. |
 | Torres sem corpo físico (veículos atravessam) | **pendente** | `torre.js` ainda guarda `chassi = true` só como marcador, sem corpo no mundo físico. |
-| Presas do Mamute não levam tiro | **pendente** | Sem correção encontrada. |
+| Presas do Mamute não levam tiro | **feito** | v0.19.1: `acertoExtra` na ficha do chefe, medido sobre a imagem (95% das presas, dos dois lados). |
 | Torrinhas da Fortaleza saem para a direita | **pendente** | `data/chefes/partes/fortaleza.js` ainda tem `direcao: [1, 0]` nos dois nichos. |
-| "ONDA 5" pisca antes do aviso do chefe | **pendente** | Sem correção encontrada. |
+| "ONDA 5" pisca antes do aviso do chefe | **feito** | v0.19.1: na onda do chefão, quem avisa é a chegada dele. |
+| Inimigos subindo em cima uns dos outros | **feito** | v0.19.1: fila (`fila` em `data/ajustes.js`), lugar livre ao surgir e também para os ajudantes que o chefe chama. |
 | Inimigos aéreos na fase bônus | **pendente** | Pedido na v0.14.0; o jogo ainda não tem inimigo voador (só tanques e robôs), então o bônus usa os de chão. Precisa de ficha e desenho novos. |
 | Dificuldade única para dupla e solo (solo vence menos) | **pendente** | Existe o modo solo (`d78a461`), sem ajuste próprio de dificuldade. |
 | Pausa sozinha, observada uma vez em teste | **pendente** | Há pausa ao trocar de aba (`visibilitychange`); a causa da pausa observada não foi achada. |
@@ -174,6 +175,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.19.1: **Inimigos em fila** (guardam distância, não nascem nem caem um em cima do outro; quem fica atrás atira por cima), **presas do Mamute levam tiro** e "ONDA N" não pisca mais na chegada do chefão.
 - v0.19.0: **Abelha pintada** (peças recortadas da arte, arma que gira no suporte, olhos que piscam, mini-abelhas saindo pela portinha); **Base Esperança em cinco estágios**, com fumaça, foguinhos, barra de vida em cima e a ruína à vista antes do resultado; **7 sons novos** (37 escolhas) e efeitos a 32 kHz no Leve; critérios das estrelas com letra grande e igual.
 - v0.18.2: **Ajustes pedidos jogando**: botão "Fase extra" no resultado (com cadeado e o que falta) e "Próxima" depois do bônus; câmera da base solta e prende sem pulo (maior passo por quadro a 60 FPS: de 0,98 a 9,05 m para 0,10 a 0,45 m); tiro dos 3 drones sai da boca do cano, com clarão, faíscas e recuo (Abelha: verde com gotinhas, arma na frente do corpo); a ajuda de mira não prende mais num inimigo para onde o analógico não aponta (Coruja); Aurora explica cada melhoria e peça, com o número antes → depois e o ganho na barra; textos da garagem conferidos por `ferramentas/textos-garagem.html`; desvirar segurando Y por 0,2 s; "Automática" e explicações na aba Tela; dica e fala da Aurora nunca juntas. Testado só no PC.
 - v0.18.1: **Tela preta no Xbox, tentativa de correção**: tela "Carregando..." em HTML com a etapa e botão de modo seguro se parar; no perfil leve a abertura prepara uma coisa por vez, larga o que a tela não usa e decodifica a música a 32 kHz (menos 27% de memória), uma vez só (a do menu era decodificada duas vezes); a perda da imagem pausa a partida, avisa e refaz todos os desenhos, com no máximo uma recarga automática; `seguro.html`, `diagnostico.html` (5 últimas aberturas) e conferência de versão para não misturar arquivos em cache (`versao.json`). No PC, título com som, CPU 4x mais lenta: pico somado de 206 para 79 MB.

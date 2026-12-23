@@ -11,7 +11,7 @@ O jogo foi corrigido e testado no PC. **Só este teste diz se o Xbox ficou bom.*
 ## Passo a passo
 
 1. Feche o Edge por completo (botão Xbox > Edge > Menu > Sair) e abra o jogo.
-2. Deve aparecer **na hora** o fundo azul com "Steel Fauna", "Carregando..." e a etapa. No canto: **versão 0.19.0** (ou mais nova).
+2. Deve aparecer **na hora** o fundo azul com "Steel Fauna", "Carregando..." e a etapa. No canto: **versão 0.19.1** (ou mais nova).
    A primeira abertura desta versão demora mais, porque confere todos os arquivos.
 3. Ative o som, espere uns 20 segundos no título e **recarregue a página**. Repita **5 vezes**.
 4. Entre na fase 1, jogue um minuto, recarregue no meio da luta. Repita 2 vezes.
