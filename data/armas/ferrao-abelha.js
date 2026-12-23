@@ -21,5 +21,8 @@ export default {
 
   projetil: { forma: 'bala', raio: 0.09, cor: '#d9ffc4', corRastro: '#5fe36a' },
   explosao: { particulas: 2, cores: ['#d9ffc4', '#5fe36a'], tamanho: 0.12, tremor: 0, vibracao: 0 },
-  disparo: { particulas: 1, cor: '#9cff8a', vibracao: 0 }
+  // v0.18.2: clarao = luz na boca do cano (raio em m, tempo em s); faiscas e gotas saem dali
+  disparo: { particulas: 0, cor: '#9cff8a', vibracao: 0,
+    clarao: { cor: '#5fe36a', miolo: '#eaffdf', raio: 0.3, tempo: 0.05 }, faiscas: { quantidade: 1, cor: '#9cff8a' },
+    gotas: { quantidade: 2, cor: '#7df07a', tamanho: 0.08 } }
 };

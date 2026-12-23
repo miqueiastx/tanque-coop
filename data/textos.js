@@ -6,7 +6,7 @@ export default {
   // PALAVRAS DOS BOTÕES (1 ou 2 palavras: botão é objeto, não frase)
   botoes: {
     jogar: 'JOGAR', garagem: 'GARAGEM', opcoes: 'OPÇÕES', continuar: 'CONTINUAR', sair: 'SAIR',
-    proxima: 'PRÓXIMA', denovo: 'DE NOVO', menu: 'MENU', nao: 'NÃO', apagar: 'APAGAR',
+    proxima: 'PRÓXIMA', extra: 'FASE EXTRA', denovo: 'DE NOVO', menu: 'MENU', nao: 'NÃO', apagar: 'APAGAR',
     selecionar: 'USAR', emUso: 'EM USO', melhorar: 'MELHORAR', equipar: 'EQUIPAR', comprar: 'COMPRAR', faltam: 'FALTAM', voltar: 'VOLTAR', cancelar: 'CANCELAR'
   },
   // BARRA DE DICAS (rodapé): palavra ao lado de cada botão do controle
@@ -28,6 +28,7 @@ export default {
     menu: 'Aperte JOGAR e vamos libertar o mapa!',
     fases: 'Vença uma fase para abrir a próxima!',
     garagem: 'Aqui você melhora seu tanque com diamantes!',
+    garagemDrone: 'Aqui você melhora seu drone com diamantes!',   // na página de um drone (v0.18.2)
     equipar: 'Escolha um encaixe e coloque uma peça!',
     opcoes: 'Deixe o jogo do seu jeito!'
   },
@@ -61,6 +62,10 @@ export default {
   bonusLivre: 'Defenda a Base',
   bonusRecorde: 'recorde {n}',
   bonusNovoLiberado: 'DEFENDA A BASE LIBERADO!',
+  // Resultado (v0.18.2): botão "Fase extra" com cadeado = quantas estrelas faltam; novo = selo no botão
+  extraFaltam: 'Fase extra: faltam {n} estrelas',
+  extraFaltaUma: 'Fase extra: falta "{criterio}"',
+  extraNovo: 'NOVO!',
   bonusBaseSalva: 'A BASE AGUENTOU!',
   bonusBaseCaiu: 'A BASE CAIU!',
   bonusTanqueCaiu: 'O TANQUE CAIU!',
@@ -122,6 +127,8 @@ export default {
   garagemEncaixeComprado: 'Encaixe liberado!',
   garagemEquipado: '{nome} equipado!',
   garagemNovo: 'NOVO!',
+  garagemEncaixeVazio: 'Encaixe vazio! Aperte A e escolha uma peça.',   // Aurora, tela EQUIPAR
+  garagemLimite: 'Já está no limite com o módulo',   // melhoria que não soma mais por causa do teto (data/garagem.js)
   garagemNivelMaximo: 'Nível máximo',
   garagemMaximo: 'MÁX',
   garagemPoder: 'Poder {n}',
@@ -148,8 +155,18 @@ export default {
     qualidade: 'Qualidade', taxa: 'Quadros', desempenho: 'Medidor',
     sim: 'SIM', nao: 'NÃO',
     valores: {
-      qualidade: { auto: 'Auto', alta: 'Alta', leve: 'Leve' },
+      qualidade: { auto: 'Automática', alta: 'Alta', leve: 'Leve' },
       taxa: { 60: '60', 30: '30 estável' }
+    },
+    // v0.18.2: explicação curta embaixo da linha em foco (aba Tela), por opção escolhida
+    explica: {
+      qualidade: {
+        auto: 'O jogo escolhe a melhor para este aparelho.',
+        alta: 'Mais detalhes na tela. Pode ficar lenta em aparelhos fracos.',
+        leve: 'Menos efeitos, e o jogo roda mais liso.'
+      },
+      taxa: { 60: 'Movimento mais liso.', 30: 'Movimento mais calmo e estável, bom para aparelhos lentos.' },
+      desempenho: { true: 'Mostra números de velocidade na tela, para testes.', false: 'Os números de teste ficam escondidos.' }
     }
   },
   // Aba "Botões": o que cada botão do controle faz

@@ -166,7 +166,7 @@ class ArteCoruja extends ArteDrone {
     }
     ctx.restore();
     // canhão-luneta nas garras, girando para a mira (sem espelho)
-    desenharPeca(ctx, this.pecaArma, lado * t * 0.11, -t * 1.05, angLocal, null);
+    this.desenharArma(ctx, lado, angLocal);
     ctx.restore();
   }
 }
@@ -271,7 +271,6 @@ class ArteAbelha extends ArteDrone {
     ctx.rotate(this.inclina);
     if (escala !== 1) ctx.scale(escala, escala);
     const angLocal = d.angulo - this.inclina;
-    desenharPeca(ctx, this.pecaArma, lado * t * 0.15, -t * 0.82, angLocal, null);
     ctx.scale(lado, 1);
     desenharPeca(ctx, this.pecaCorpo, 0, 0, 0, null);
     for (let i = 0; i < HELICES_ABELHA.length; i++) {
@@ -284,6 +283,9 @@ class ArteAbelha extends ArteDrone {
       circulo(ctx, ex * t + ox, t * 0.18 + oy, r * t, a.corOlho, ESP * 0.4);
       circulo(ctx, ex * t + ox - t * 0.04, t * 0.22 + oy, r * t * 0.35, '#ffffff', 0);
     }
+    // v0.18.2: a arma por cima do corpo: mirando para cima, o cano aparece e o tiro não parece sair do rosto
+    ctx.scale(lado, 1);
+    this.desenharArma(ctx, lado, angLocal);
     ctx.restore();
   }
 }

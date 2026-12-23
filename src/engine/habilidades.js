@@ -270,7 +270,7 @@ Habilidades.prototype.atualizarPulo = function (v, dt, acoes, mover = 0) {
 };
 
 // Alguma roda (ou o casco) encostando em algo: chão, inimigo, objeto.
-function tocandoAlgo(v) {
+export function tocandoAlgo(v) {
   for (let i = 0; i < v.rodas.length; i++) for (let c = v.rodas[i].getContactList(); c; c = c.next) if (c.contact.isTouching()) return true;
   for (let c = v.chassi.getContactList(); c; c = c.next) if (c.contact.isTouching()) return true;
   return false;

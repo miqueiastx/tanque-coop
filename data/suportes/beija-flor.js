@@ -87,10 +87,16 @@ export default {
     // (Escudo e Conserto eram melhorias até a v0.10.3: agora são os níveis das peças.)
     melhorias: {
       energia: { nome: 'Bateria', icone: 'energia', atributo: 'energia', texto: '+{n}% de energia',
+        explica: 'Cabe mais energia! Dá para usar mais poderes seguidos.',
+        valor: { rotulo: 'Energia', campo: 'energia.maxima' },
         campos: ['energia.maxima'], niveis: [1.1, 1.2, 1.3, 1.4, 1.5] },
       regeneracao: { nome: 'Gerador', icone: 'raio', texto: '+{n}% de energia/segundo',
+        explica: 'A energia volta mais rápido!',
+        valor: { rotulo: 'Energia por segundo', campo: 'energia.regeneracao' },
         campos: ['energia.regeneracao'], niveis: [1.1, 1.2, 1.32, 1.45, 1.6] },
       dano: { nome: 'Mira', icone: 'dano', atributo: 'ataque', texto: '+{n}% de dano do drone',
+        explica: 'Os tiros do drone ficam mais fortes!',
+        valor: { rotulo: 'Dano do tiro', campo: 'multiplicadorDano', vezes: 'arma.dano' },
         campos: ['multiplicadorDano'], niveis: [1.08, 1.16, 1.25, 1.35, 1.45] }
     }
   },
@@ -108,6 +114,9 @@ export default {
   // giro, canhãozinho embaixo e esquis. Inclina na direção em que se move.
   aparencia: {
     tamanho: 0.7,          // raio do corpo (metros)
+    // v0.18.2: arma (x tamanho): pivo = ponto do corpo onde gira (x para a frente, y para cima); cano = do
+    // pivô até a boca, de onde sai o tiro; recuo = quanto o cano volta ao atirar, em tempoRecuo s (só visual)
+    arma: { pivo: [0, -0.86], cano: 0.85, recuo: 0.14, tempoRecuo: 0.09 },
     corCorpo: '#7fb3dd',   // azul-claro (traseira e tampa)
     corClaro: '#e8f0f6',   // branco (frente)
     corEscuro: '#4f86b5',  // sombra do azul

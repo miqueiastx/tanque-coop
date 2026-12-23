@@ -128,7 +128,8 @@ export default {
       menu:    { x: 1406, y: 175, lado: 'esquerda', retrato: false, altura: 300, larguraTexto: 400 },
       fases:   { x: 1700, y: 300, lado: 'esquerda' },
       garagem: { x: 1240, y: 222, lado: 'esquerda', altura: 130 },
-      equipar: { x: 1250, y: 118, lado: 'esquerda', altura: 124, larguraTexto: 380, tamanho: 32 },   // tela EQUIPAR da garagem
+      melhorias: { x: 1240, y: 222, lado: 'esquerda', altura: 130, larguraTexto: 440 },   // explica a melhoria em foco (v0.18.2)
+      equipar: { x: 1500, y: 106, lado: 'esquerda', altura: 124, larguraTexto: 380, tamanho: 32 },   // tela EQUIPAR da garagem
       opcoes:  { x: 1735, y: 112, lado: 'esquerda', altura: 124 }
     }
   },
@@ -151,14 +152,15 @@ export default {
   },
   opcoes: {
     painel: { x: 270, y: 260, w: 1380, h: 660 },
-    linha: { altura: 106, espaco: 12 }, aba: { w: 300, h: 92, y: 200 }
+    linha: { altura: 106, espaco: 12, explica: 62 }, aba: { w: 300, h: 92, y: 200 }
   },
   pausa: { painel: { w: 720, h: 640, y: 170 }, botao: { w: 560, h: 132, espaco: 26 }, escurecer: 0.6 },
   resultado: {
     painel: { w: 1120, h: 540, y: 210 },
     estrelas: { inicio: 0.35, cada: 0.38, raio: 92 },   // entram uma a uma, com som
     contar: { inicio: 0.5, duracao: 1.1, somCada: 0.09 }, // diamantes somando
-    botoes: { y: 866, w: 360, h: 118, espaco: 34 }
+    // com 5 botões (v0.18.2, "Fase extra") a largura e a letra diminuem até caber na margem da TV
+    botoes: { y: 866, w: 360, h: 118, espaco: 34, espacoApertado: 22, letra: 46, letraMinima: 34 }
   },
 
   // Durante o título e a ativação, as peças das outras telas são pintadas adiantado:

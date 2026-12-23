@@ -71,6 +71,11 @@ export default {
     // v0.12.1: o DRONE também fica inteiro na tela (vale para todos; o tamanho vem do desenho).
     // folga = metros a mais entre o drone e a borda; topo = fração da altura reservada ao HUD.
     droneNaTela: { folga: 0.3, topo: 0.12 },
+    // FASE BÔNUS (v0.18.2): perto da base, a câmera fica presa mostrando a base inteira; conforme o
+    // tanque se afasta, ela vai se soltando (e volta a prender) sem pulo. folga = m à esquerda da base;
+    // margem = m entre o tanque e a borda direita quando já está toda solta; faixa = m de caminho em
+    // que ela vai de presa a solta (maior = mais macio, solta mais cedo); suavidade = rapidez da troca.
+    base: { folga: 1.5, margem: 5, faixa: 12, suavidade: 3 },
     // Luta de chefe: a câmera afasta um pouco e enquadra o tanque e o chefe juntos.
     chefe: {
       zoom: 0.8,            // zoom da luta (multiplica pixelsPorMetro)

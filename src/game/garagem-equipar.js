@@ -91,7 +91,7 @@ export const metodosEquipar = {
     const enc = this.encaixeFoco(p);
     p.hud.telas.ui.apertar('enc-' + enc.id);
     if (this.travado(p, enc)) { this.pedirCompra(p, { tipo: 'extra', preco: enc.preco, nome: p.f.textos.garagemSegundoEncaixe, icone: 'cadeado' }); return; }
-    this.modo = 'pecas';
+    this.modo = 'pecas'; p.guia.atual = null;
     const l = this.pecasDe(p, enc), atual = this.escolha(p)[enc.id];
     this.pecaFoco = Math.max(0, l.indexOf(atual));
     s.interface('menuConfirmar');
@@ -207,13 +207,17 @@ export const metodosEquipar = {
       else ui.iconeContornado(g, 'mais', cx, cy, r * 0.5, '#fff', 3);
       const xt = cx + r + 18;
       if (!q) { ui.escrita(g, t.garagemVazio, xt, cy, 34, '#8a7556', null, 'left'); return; }
-      const tn = this.tamanhoNome(ui, q.nome, w - xt - 16, 32);
-      ui.escrita(g, q.nome, xt, cy - 22, tn, K, null, 'left');
+      this.escritaCaixa(p, ui, g, q.nome, xt, cy - 26, w - xt - 16, 32, K, null, 2, 'left');
       for (let k = 0; k < NIVEL_MAXIMO; k++) { caminhoRetanguloArredondado(g, xt + k * 34, cy + 10, 28, 18, 7); g.fillStyle = k < nivel ? '#6fd24a' : '#cbb994'; g.fill(); g.lineWidth = 3.5; g.stroke(); }
     });
   },
 
   tamanhoNome(ui, s, larg, tam) { const l = ui.largura(s, tam); return l > larg ? Math.floor(tam * larg / l) : tam; },
+  // Texto centrado em (x, y) que quebra ou diminui até caber na largura (nunca menor que layout.textoMinimo).
+  escritaCaixa(p, ui, g, s, x, y, larg, tam, cor, contorno, linhas = 2, alinhar = 'center') {
+    const q = ui.caber(s, tam, p.f.garagem.layout.textoMinimo, larg, linhas), lh = q.tam * 1.05;
+    q.linhas.forEach((l, i) => ui.escrita(g, l, x, y + (i - (q.linhas.length - 1) / 2) * lh, q.tam, cor, contorno, alinhar));
+  },
 
   // Prateleira de peças do encaixe escolhido + painel da peça em foco.
   desenharPecas(ctx, p, telas) {
@@ -241,7 +245,7 @@ export const metodosEquipar = {
       const r = h * 0.24, cx = w / 2, cy = h * 0.32;
       caminhoCirculo(g, cx, cy, r); g.fillStyle = possui ? p.f.ui.cores[enc.tipo === 'ativo' ? 'azul' : 'verde'].face : '#b9a684'; g.fill(); g.lineWidth = 5; g.stroke();
       ui.iconeContornado(g, q.icone, cx, cy, r * 0.6, '#fff', 3);
-      ui.escrita(g, q.nome, cx, h * 0.66, this.tamanhoNome(ui, q.nome, w - 24, 30), K, null, 'center');
+      this.escritaCaixa(p, ui, g, q.nome, cx, h * 0.69, w - 24, 30, K, null);
       const yb = h * 0.85;
       if (onde === enc.id) ui.iconeContornado(g, 'certo', cx, yb, 22, '#6fd24a', 4);
       else if (encOutro) {
@@ -268,16 +272,18 @@ export const metodosEquipar = {
     const acao = this.acaoPeca(p, enc, id), nivel = this.nivelPeca(p, id), cx = P.x + P.largura / 2, saldo = this.saldo(p);
     const antes = this.poderPagina(p), depois = acao === 'maximo' ? antes : this.poderDepois(p, enc, id, acao);
     const custo = acao === 'comprar' ? q.preco : acao === 'melhorar' ? this.custoPeca(p, id, nivel) : 0, falta = custo - saldo;
-    const hp = 640 + (falta > 0 ? 40 : 0);
+    const semAurora = !p.f.ui.aurora.guia, mais = semAurora ? 90 : 0;   // sem a Aurora, a explicação entra no painel
+    const hp = 640 + mais + (falta > 0 ? 40 : 0);
     ui.painel(ctx, P.x, P.y, P.largura, hp);
-    ui.colar(ctx, ui.peca('det|' + id + '|' + nivel + '|' + acao + '|' + antes + '|' + depois, P.largura, 400, 0, (g) => {
+    ui.colar(ctx, ui.peca('det|' + id + '|' + nivel + '|' + acao + '|' + antes + '|' + depois, P.largura, 400 + mais, 0, (g) => {
+      if (semAurora) this.escritaCaixa(p, ui, g, q.explica, P.largura / 2, 440, P.largura - 40, 30, K, null, 3);
       const w = P.largura;
-      ui.escrita(g, q.nome, w / 2, 52, this.tamanhoNome(ui, q.nome, w - 40, 44), '#fff', K, 'center');
+      this.escritaCaixa(p, ui, g, q.nome, w / 2, 52, w - 40, 44, '#fff', K, 1);
       const r = 70; caminhoCirculo(g, w / 2, 160, r); g.fillStyle = p.f.ui.cores[enc.tipo === 'ativo' ? 'azul' : 'verde'].face; g.fill(); g.lineWidth = 6; g.strokeStyle = K; g.stroke();
       ui.iconeContornado(g, q.icone, w / 2, 160, r * 0.6, '#fff', 4);
       // efeito agora (ou o da compra) e o do próximo nível
       const n0 = numeroPeca(q, nivel), nTxt = acao === 'melhorar' ? textoAntesDepois(q.mostrar.texto, n0, numeroPeca(q, nivel + 1)) : formatar(q.mostrar.texto, { n: n0 });
-      ui.escrita(g, nTxt, w / 2, 268, this.tamanhoNome(ui, nTxt, w - 40, 32), K, null, 'center');
+      this.escritaCaixa(p, ui, g, nTxt, w / 2, 264, w - 40, 32, K, null);
       for (let k = 0; k < NIVEL_MAXIMO; k++) { caminhoRetanguloArredondado(g, w / 2 - 85 + k * 34, 300, 28, 18, 7); g.fillStyle = k < nivel ? '#6fd24a' : '#cbb994'; g.fill(); g.lineWidth = 3.5; g.stroke(); }
       // Poder antes → depois
       const s = antes === depois ? formatar(t.garagemPoder, { n: antes }) : formatar(t.garagemPoder, { n: antes }) + ' → ' + depois;
@@ -290,7 +296,7 @@ export const metodosEquipar = {
     const cor = { comprar: 'azul', equipar: 'verde', melhorar: 'laranja', maximo: 'cinza' }[acao];
     const icone = { comprar: 'carrinho', equipar: 'certo', melhorar: 'mais', maximo: 'estrela' }[acao];
     const texto = acao === 'maximo' ? t.garagemMaximo : b[acao];
-    const yb = P.y + 500;
+    const yb = P.y + 500 + mais;
     ui.botao(ctx, 'peca-acao', cx, yb, P.largura - 56, L.alturaBotao, { texto, icone, cor, ativo: acao !== 'maximo' && falta <= 0, foco: this.modo === 'pecas', tam: 44,
       chave: custo ? custo : '', direita: null });
     if (custo && falta <= 0) {

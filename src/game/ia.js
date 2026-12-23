@@ -46,7 +46,8 @@ export function controlarDroneAutomatico(drone, tanque, inimigos, gravidade, par
   }
   if (melhor && melhorD <= ia.alcance) {
     const g = gravidade * drone.arma.gravidadeMult;
-    const a = anguloBalistico(melhor.x - drone.x, melhor.y - drone.y, drone.arma.velocidade, g);
+    drone.pivoArma(tmp);   // a mira parte de onde a arma gira (v0.18.2)
+    const a = anguloBalistico(melhor.x - tmp.x, melhor.y - tmp.y, drone.arma.velocidade, g);
     drone.mirarAngulo(a + grausParaRad(aleatorioEntre(-ia.imprecisao, ia.imprecisao)));
     if (drone.pronto()) partida.atirarDrone();
   }

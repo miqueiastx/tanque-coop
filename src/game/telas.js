@@ -26,7 +26,7 @@ const limita = (v) => Math.max(0, Math.min(1, v));
 const BOTOES = {
   jogar: ['jogar', 'verde'], garagem: ['garagem', 'laranja'], opcoes: ['engrenagem', 'cinza'],
   continuar: ['jogar', 'verde'], sair: ['sair', 'vermelho'],
-  proxima: ['proximo', 'verde'], denovo: ['repetir', 'amarelo'], menu: ['casa', 'cinza'],
+  proxima: ['proximo', 'verde'], extra: ['forte', 'laranja'], denovo: ['repetir', 'amarelo'], menu: ['casa', 'cinza'],
   nao: ['voltar', 'verde'], apagar: ['lixeira', 'vermelho']
 };
 const ICONES_OPCAO = { musica: 'musica', efeitos: 'som', vozes: 'voz', legendas: 'legenda',
@@ -150,7 +150,7 @@ export class Telas extends TelaMapa {
     for (const id in vit) esperar(vit[id].arquivo);
     const rt = p.f.historia.arquivos.retratos;
     for (const id in rt) esperar(rt[id].arquivo);
-    for (const tela in this.u.aurora.posicoes) l.push((c) => {
+    for (const tela in this.u.aurora.posicoes) if (this.t.guia[tela]) l.push((c) => {
       if (p.progresso && !p.progresso.dicaVista('guia-' + tela)) Object.assign(Object.create(p.guia), { atual: { tela, frase: this.t.guia[tela], t: 2, fim: 0 } }).desenhar(c, this.ui);
     });
     const paginas = G.paginas(p);
@@ -166,7 +166,7 @@ export class Telas extends TelaMapa {
     l.push((c) => this.pausa(c, p));
     for (const venceu of [true, false]) l.push((c) => this.resultado(c, falso([0, 1], { tResultado: 9 }, {
       fase: p.f.fases[p.f.ordemFases[0]], tempoFim: 99,
-      resultado: { venceu, estrelas: 3, diamantes: 0, pontos: 0, saldo: 0, recorde: venceu, novaLiberada: null, dicaGaragem: venceu ? null : {}, opcoes: ['proxima', 'denovo', 'garagem', 'menu'], indice: 0 }
+      resultado: { venceu, estrelas: 3, diamantes: 0, pontos: 0, saldo: 0, recorde: venceu, novaLiberada: null, dicaGaragem: venceu ? null : {}, extra: { livre: true }, opcoes: venceu ? ['proxima', 'extra', 'denovo', 'garagem', 'menu'] : ['denovo', 'garagem', 'menu'], indice: 0 }
     })));
     marcar(menu, 'depois'); marcar(partida, 'partida');
     return l;
@@ -224,7 +224,7 @@ export class Telas extends TelaMapa {
 
   botaoMenu(ctx, id, nome, r, foco, op = {}) {
     const [icone, cor] = BOTOES[nome];
-    return this.ui.botao(ctx, id, r.x, r.y, r.w, r.h, { icone, cor, foco, texto: op.soIcone ? '' : this.t.botoes[nome], redondo: op.redondo, tam: op.tam });
+    return this.ui.botao(ctx, id, r.x, r.y, r.w, r.h, { icone: op.icone || icone, ativo: op.ativo, cor, foco, texto: op.soIcone ? '' : this.t.botoes[nome], redondo: op.redondo, tam: op.tam });
   }
 
   pilulaSaldo(ctx, p) {
@@ -336,7 +336,9 @@ export class Telas extends TelaMapa {
     else { ui.botaoControle(ctx, 'LB', x0 - 52, ya + c.aba.h / 2, 28); ui.botaoControle(ctx, 'RB', x0 + n * (c.aba.w + esp) + 38, ya + c.aba.h / 2, 28); }
 
     const itens = itensOpcoes(m), L = c.linha, x = P.x + 56, w = P.w - 112, xd = x + w - 40;
-    const alt = itens.length * L.altura + (itens.length - 1) * L.espaco;
+    // v0.18.2: explicação da opção escolhida embaixo da linha em foco (aba Tela); o espaço é fixo
+    const exp = itens.some((i) => o.explica[i]) ? L.explica : 0;
+    const alt = itens.length * L.altura + (itens.length - 1) * L.espaco + exp;
     let y = P.y + (P.h - alt) / 2 - 4;
     for (let i = 0; i < itens.length; i++) {
       const it = itens[i], foco = i === m.linha;
@@ -356,6 +358,11 @@ export class Telas extends TelaMapa {
         ui.escolha(ctx, s, xd, yl, 420, foco);
       }
       y += L.altura + L.espaco;
+      if (foco && exp) {
+        const s = o.explica[it] && o.explica[it][p.opcaoHistoria(it)];
+        if (s) { const q = ui.caber(s, 34, 28, w - 40, 1); ui.texto(ctx, q.linhas[0], x + w / 2, y + exp / 2 - 8, q.tam, { cor: this.e.paleta.contorno, contorno: null }); }
+        y += exp;
+      }
     }
     if (ABAS_OPCOES[m.aba].id === 'controles') this.desenhoControles(ctx, p, P);
     const d = t.dicas, lista = [['LB', ''], ['RB', d.aba]];
@@ -468,15 +475,15 @@ export class Telas extends TelaMapa {
     this.ui.pilula(ctx, r.saldo - r.diamantes + n, W - this.u.margem.x, this.u.margem.y + this.u.pilula.altura / 2, { muda: u < 1 });
     // faixas: "Nova fase" e "Defenda a Base liberado" no mesmo lugar, uma depois da outra
     const bonusAgora = r.bonusLiberado && tr > (r.novaLiberada ? 3.6 : 1.9);
-    if (r.novaLiberada && tr > 1.6 && !bonusAgora) ui.faixa(ctx, this.h.texto('resLib', t.faseNovaLiberada, { nome: p.f.fases[r.novaLiberada].nome }, r.novaLiberada), W / 2, P.y + P.h - 8, 38, 'azul', 'estrela');
+    const calado = p.menus.avisoTempo > 0;   // aviso da "Fase extra" no mesmo lugar: a faixa espera
+    if (r.novaLiberada && tr > 1.6 && !bonusAgora && !calado) ui.faixa(ctx, this.h.texto('resLib', t.faseNovaLiberada, { nome: p.f.fases[r.novaLiberada].nome }, r.novaLiberada), W / 2, P.y + P.h - 8, 38, 'azul', 'estrela');
     // v0.14.0: a 3ª estrela desta fase liberou a fase bônus
-    if (bonusAgora) ui.faixa(ctx, t.bonusNovoLiberado, W / 2, P.y + P.h - 8, 38, 'laranja', 'forte');
+    if (bonusAgora && !calado) ui.faixa(ctx, t.bonusNovoLiberado, W / 2, P.y + P.h - 8, 38, 'laranja', 'forte');
     // derrota com Poder abaixo do recomendado: a Aurora dá a dica da garagem
     if (r.dicaGaragem && this.u.aurora.guia) ui.balao(ctx, p.guia.retrato('poder'), t.dicaGaragemPoder, x + 190, P.y + P.h - 100, this.u.aurora, 'direita', limita((tr - 0.9) / 0.25));
     ctx.globalAlpha = 1;
     if (p.menus.resultadoPronto(p)) {
-      const b = c.botoes, m = r.opcoes.length, x0 = W / 2 - (m * b.w + (m - 1) * b.espaco) / 2 + b.w / 2;
-      for (let i = 0; i < m; i++) this.botaoMenu(ctx, 'res-' + r.opcoes[i], r.opcoes[i], { x: x0 + i * (b.w + b.espaco), y: b.y, w: b.w, h: b.h }, i === r.indice, { tam: 46 });
+      this.botoesResultado(ctx, p, r);
       ui.dicas(ctx, [['A', t.dicas.confirmar], ['B', t.dicas.menu]], W);
     }
     this.h.avisoProgresso(ctx, p);
@@ -532,11 +539,27 @@ export class Telas extends TelaMapa {
     this.ui.pilula(ctx, r.saldo - r.diamantes + n, W - this.u.margem.x, this.u.margem.y + this.u.pilula.altura / 2, { muda: u < 1 });
     ctx.globalAlpha = 1;
     if (p.menus.resultadoPronto(p)) {
-      const b = c.botoes, m = r.opcoes.length, x0 = W / 2 - (m * b.w + (m - 1) * b.espaco) / 2 + b.w / 2;
-      for (let i = 0; i < m; i++) this.botaoMenu(ctx, 'res-' + r.opcoes[i], r.opcoes[i], { x: x0 + i * (b.w + b.espaco), y: b.y, w: b.w, h: b.h }, i === r.indice, { tam: 46 });
+      this.botoesResultado(ctx, p, r);
       ui.dicas(ctx, [['A', t.dicas.confirmar], ['B', t.dicas.menu]], W);
     }
     this.h.avisoProgresso(ctx, p);
+  }
+
+  // Botões do resultado: com 5, ficam mais estreitos e a letra diminui igual em todos (nunca
+  // menos que botoes.letraMinima). Recém-liberada: pula e ganha o selo "NOVO!"; o anel é só do foco. "Fase extra" sem as 3 estrelas = apagado, com cadeado.
+  botoesResultado(ctx, p, r) {
+    const ui = this.ui, b = this.u.resultado.botoes, m = r.opcoes.length, sobra = W - 2 * this.u.margem.x;
+    const vao = m > 4 ? b.espacoApertado : b.espaco, w = Math.min(b.w, Math.floor((sobra - (m - 1) * vao) / m));
+    const hf = b.h - this.u.botao.espessura, icone = hf * this.u.botao.icone * 2 + hf * 0.2;
+    let tam = b.letra;
+    for (const o of r.opcoes) tam = Math.min(tam, b.letra * (w - icone - 36) / ui.largura(this.t.botoes[o], b.letra));
+    tam = Math.max(b.letraMinima, Math.floor(tam));
+    const x0 = W / 2 - (m * w + (m - 1) * vao) / 2 + w / 2;
+    for (let i = 0; i < m; i++) {
+      const o = r.opcoes[i], x = x0 + i * (w + vao), preso = o === 'extra' && !r.extra.livre, novo = o === 'extra' && r.extra.novo;
+      this.botaoMenu(ctx, 'res-' + o, o, { x, y: b.y - (novo && i !== r.indice ? Math.abs(Math.sin(p.tempo * 4)) * 9 : 0), w, h: b.h }, i === r.indice, { tam, ativo: !preso, icone: preso ? 'cadeado' : undefined });
+      if (novo) ui.faixa(ctx, this.t.extraNovo, x, b.y + b.h / 2 + 24, 34, 'verde', 'estrela');
+    }
   }
 
   seloRecorde(g, s) {

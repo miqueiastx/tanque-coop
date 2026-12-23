@@ -17,7 +17,7 @@
 // ============================================================================
 import { resolucaoArte } from '../engine/arte-veiculo.js';
 import { Suporte } from '../engine/suporte.js';
-import { atributoComMelhorias, percentualMelhoria } from '../engine/melhorias.js';
+import { atributoComMelhorias, percentualMelhoria, lerCampo } from '../engine/melhorias.js';
 import { formatar } from '../engine/matematica.js';
 import { imagem } from '../engine/imagens.js';
 import { caminhoCirculo, caminhoRetanguloArredondado, forma, diamante } from '../engine/desenho.js';
@@ -92,6 +92,38 @@ export class Garagem {
   botoes(p) {
     const id = this.idPagina(p);
     return this.possui(p, id) ? ['selecionar', 'equipar', 'melhorar'] : ['comprar'];
+  }
+
+  // Lista de melhorias na tela (também atrás da confirmação).
+  naLista() { return this.modo === 'melhorias'; }
+  melhoriaFoco(p) { const l = this.linhas(p); return l[Math.min(this.focoLista, l.length - 1)]; }
+
+  // Número de verdade da melhoria em foco, com módulos e tetos: "Energia 105 → 116" (v0.18.2).
+  valorMelhoria(p, mid) {
+    const id = this.idPagina(p), m = this.fichaPagina(p, id).garagem.melhorias[mid], v = m.valor, t = p.f.textos;
+    const niv = this.niveis(p, id), nivel = niv[mid] || 0;
+    if (nivel >= m.niveis.length) return t.garagemNivelMaximo;
+    if (!v) return '';
+    const ler = (n) => {
+      const pr = p.progresso && n !== nivel ? Object.create(p.progresso, { niveis: { value: (q) => (q === id ? { ...niv, [mid]: n } : niv) } }) : p.progresso;
+      const f = montar(p.f, pr, id).ficha;
+      let x = lerCampo(f, v.campo);
+      if (v.vezes === 'arma.dano') x = (x || 1) * p.f.armas[f.canhao ? f.canhao.arma : f.arma].dano;
+      else if (v.vezes) x *= lerCampo(f, v.vezes);
+      return x;
+    };
+    const num = (x) => String(x >= 100 ? Math.round(x) : Math.round(x * 10) / 10).replace('.', ',');
+    const a = num(ler(nivel)), b = num(ler(nivel + 1)), un = v.unidade || '';
+    return a === b ? t.garagemLimite : v.rotulo + ' ' + a + ' → ' + b + un;
+  }
+
+  // O que a Aurora explica agora (melhoria, peça ou encaixe em foco); null = nada.
+  explicacao(p) {
+    if (this.modo === 'melhorias') return this.trocando(p) ? null : this.fichaPagina(p, this.idPagina(p)).garagem.melhorias[this.melhoriaFoco(p)].explica;
+    if (this.modo !== 'encaixes' && this.modo !== 'pecas') return null;
+    const enc = this.encaixeFoco(p), id = this.modo === 'pecas' ? this.pecasDe(p, enc)[this.pecaFoco] : this.escolha(p)[enc.id];
+    if (id) return p.f.equipamentos[id].explica;
+    return this.travado(p, enc) ? null : p.f.textos.garagemEncaixeVazio;
   }
 
   // Linhas da lista de melhorias.
@@ -190,7 +222,8 @@ export class Garagem {
         if (drone) this.conferirCura(p, id, true);
       } else s.interface('menuNavegar');
     } else if (b === 'melhorar') {
-      this.modo = 'melhorias'; this.focoLista = 0; s.interface('menuConfirmar');
+      this.modo = 'melhorias'; this.focoLista = 0; p.guia.atual = null;   // daqui em diante a Aurora explica a melhoria em foco
+      s.interface('menuConfirmar');
     } else if (b === 'equipar') {
       this.modo = 'encaixes'; this.encFoco = 0; s.interface('menuConfirmar');
     } else if (b === 'comprar') {
@@ -351,6 +384,14 @@ export class Garagem {
       const c = p.f.ui.aurora, q = c.posicoes[equipando ? 'equipar' : 'garagem'];
       if (!this.cfgAlerta || this.cfgAlerta.q !== q) this.cfgAlerta = { ...c, ...q, q };
       ui.balao(ctx, p.guia.retrato('semCura'), al.frase, q.x, q.y, this.cfgAlerta, q.lado, Math.min(1, (al.t - 0.35) / 0.22, (3.6 - al.t) / 0.2));
+    }
+    // Aurora explica o que está em foco (v0.18.2); o aviso de "sem cura" e o balão da 1ª visita passam na frente
+    const fala = p.f.ui.aurora.guia && !al && !p.guia.atual ? this.explicacao(p) : null;
+    if (fala !== this.falaAntes) { this.falaAntes = fala; this.tFala = p.tempo; }
+    if (fala) {
+      const c = p.f.ui.aurora, q = c.posicoes[equipando ? 'equipar' : 'melhorias'];
+      if (!this.cfgFala || this.cfgFala.q !== q) this.cfgFala = { ...c, ...q, q };
+      ui.balao(ctx, p.guia.retrato('melhorias'), fala, q.x, q.y, this.cfgFala, q.lado, Math.min(1, 0.4 + Math.abs(p.tempo - this.tFala) / 0.16));
     }
     let dicas;
     if (this.modo === 'confirmar') dicas = [['A', d.confirmar], ['B', d.cancelar]];
@@ -637,10 +678,12 @@ export class Garagem {
     const dono = f.id, fm = montar(p.f, p.progresso, dono).ficha;
     const habs = drone ? Object.keys(fm.habilidades) : ENCAIXES.filter((e) => fm.habilidades && fm.habilidades[e]);
     const niv = this.niveis(p, f.id), poder = this.poderPagina(p), esc = JSON.stringify(escolhaDe(p.f, p.progresso, dono));
+    // melhoria em foco na lista: a barra dela mostra, em outra cor, quanto vai crescer
+    const mf = this.naLista() ? this.melhoriaFoco(p) : null, mm = mf && gb.melhorias[mf], cresce = mm && mm.atributo && (niv[mf] || 0) < mm.niveis.length ? mm.atributo : null;
     const atrs = drone ? ATRIBUTOS_DRONE : ATRIBUTOS, icones = drone ? ICONE_ATRIBUTO_DRONE : ICONE_ATRIBUTO;
     const yb = 24 + L.nome * 1.1 + L.poder * 2, nb = gb.atributos ? atrs.length : 0, yh = yb + nb * L.linhaBarra + 10, h = yh + habs.length * L.linhaHabilidade + 34;
     ui.painel(ctx, P.x, P.y, P.largura, h);
-    ui.colar(ctx, ui.peca('ficha|' + f.id + '|' + poder + '|' + JSON.stringify(niv) + '|' + esc, P.largura, h, 0, (c) => {
+    ui.colar(ctx, ui.peca('ficha|' + f.id + '|' + poder + '|' + JSON.stringify(niv) + '|' + esc + '|' + cresce, P.largura, h, 0, (c) => {
       const w = P.largura, pad = 28;
       ui.escrita(c, gb.nome, pad, 26 + L.nome * 0.5, L.nome, '#fff', K, 'left');
       // Poder deste conjunto, com as melhorias compradas
@@ -652,7 +695,8 @@ export class Garagem {
       if (nb) atrs.forEach((k, i) => {
         const y = yb + (i + 0.5) * L.linhaBarra, v = atributoComMelhorias(f, k, niv), base = gb.atributos[k];
         ui.iconeContornado(c, icones[k], pad + 24, y, 21, CORES_ATRIBUTO[k], 4);
-        ui.barra(c, pad + 64, y - L.alturaBarra / 2, w - pad * 2 - 64, L.alturaBarra, v / g.escalaAtributos, CORES_ATRIBUTO[k], v > base + 0.01 ? base / g.escalaAtributos : undefined);
+        ui.barra(c, pad + 64, y - L.alturaBarra / 2, w - pad * 2 - 64, L.alturaBarra, v / g.escalaAtributos, CORES_ATRIBUTO[k], v > base + 0.01 ? base / g.escalaAtributos : undefined,
+          k === cresce ? { frac: atributoComMelhorias(f, k, { ...niv, [mf]: (niv[mf] || 0) + 1 }) / g.escalaAtributos, cor: g.corGanho } : undefined);
       });
       habs.forEach((nome, i) => {
         const y = yh + (i + 0.5) * L.linhaHabilidade, h2 = fm.habilidades[nome], r = L.raioIcone, b = p.f.controles.rotulos[nome];
@@ -701,7 +745,15 @@ export class Garagem {
   listaMelhorias(ctx, p, telas, ficha, id) {
     const ui = telas.ui, t = p.f.textos, L = p.f.garagem.layout, P = L.painelDireito, K = p.f.estilo.paleta.contorno, linhas = this.linhas(p);
     const mel = ficha.garagem.melhorias, niv = this.niveis(p, id), alt = L.linhaMelhoria, n = linhas.length, saldo = this.saldo(p), w = P.largura - 36, hl = alt - 12;
-    ui.painel(ctx, P.x, P.y, P.largura, 62 + n * alt + 74);
+    // embaixo da lista: número antes → depois, o efeito em % e, sem a Aurora, a explicação
+    const mid = this.melhoriaFoco(p), mf = mel[mid], nf = niv[mid] || 0, larg = P.largura - 44, falas = [];
+    const por = (s, tam, cor) => { if (s) falas.push({ ...ui.caber(s, tam, L.textoMinimo, larg, 2), cor }); };
+    por(this.valorMelhoria(p, mid), L.valorMelhoria, '#a3480f');
+    if (nf < mf.niveis.length) por(formatar(mf.texto, { n: percentualMelhoria(mf, nf + 1) }), L.efeitoMelhoria, K);
+    if (!p.f.ui.aurora.guia) falas.push({ ...ui.caber(mf.explica, L.efeitoMelhoria, L.textoMinimo, larg, 3), cor: K });
+    let hf = 0;
+    for (const q of falas) hf += q.linhas.length * q.tam * 1.22 + 10;
+    ui.painel(ctx, P.x, P.y, P.largura, 62 + n * alt + Math.max(74, hf + 26));
     ui.faixa(ctx, t.garagemMelhorias, P.x + P.largura / 2, P.y + 4, 36, 'laranja', 'mais');
     for (let i = 0; i < n; i++) {
       const m = mel[linhas[i]], nivel = niv[linhas[i]] || 0, max = m.niveis.length, cheio = nivel >= max, foco = i === this.focoLista && this.modo !== 'confirmar';
@@ -727,9 +779,11 @@ export class Garagem {
         }
       }), x, y);
     }
-    const m = mel[linhas[Math.min(this.focoLista, n - 1)]], nivel = niv[linhas[Math.min(this.focoLista, n - 1)]] || 0;
-    const ef = nivel >= m.niveis.length ? t.garagemNivelMaximo : formatar(m.texto, { n: percentualMelhoria(m, nivel + 1) });
-    ui.texto(ctx, ef, P.x + P.largura / 2, P.y + 54 + n * alt + 26, L.efeitoMelhoria, { cor: K, contorno: null });
+    let yf = P.y + 58 + n * alt;
+    for (const q of falas) {
+      for (const l of q.linhas) { ui.texto(ctx, l, P.x + P.largura / 2, yf + q.tam * 0.61, q.tam, { cor: q.cor, contorno: null }); yf += q.tam * 1.22; }
+      yf += 10;
+    }
   }
 
   confirmar(ctx, p, telas) {

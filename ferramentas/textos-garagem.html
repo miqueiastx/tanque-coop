@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Conferir textos da garagem — Steel Fauna</title>
+<style>
+  body { background: #222; color: #eee; font: 16px sans-serif; margin: 16px; }
+  iframe { width: 960px; height: 540px; border: 1px solid #555; }
+  li { margin: 4px 0; } .ok { color: #8be04f; } .ruim { color: #ff9d7a; }
+</style>
+</head>
+<body>
+<!-- Ferramenta (v0.18.2): abre o jogo, desenha TODAS as telas da garagem (páginas, melhorias,
+     encaixes, peças, níveis, com e sem a Aurora) e acusa o texto que sai da caixa ou fica pequeno
+     demais para a TV. Use depois de mexer nos textos. O progresso salvo não é tocado.
+     Abra com um servidor local: http://127.0.0.1:8123/ferramentas/textos-garagem.html -->
+<h2>Conferir textos da garagem</h2>
+<div id="estado">Abrindo o jogo…</div>
+<ul id="lista"></ul>
+<iframe id="jogo" src="../index.html"></iframe>
+<script type="module">
+  import { conferir } from './textos-garagem.js';
+  const estado = document.getElementById('estado'), lista = document.getElementById('lista'), j = document.getElementById('jogo').contentWindow;
+  const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+  while (!j.tanqueCoop || j.tanqueCoop.estado !== 'menu' && j.tanqueCoop.estado !== 'inicio') await espera(200);
+  await espera(1500);
+  estado.textContent = 'Medindo…';
+  const r = await conferir(j.tanqueCoop);
+  estado.className = r.problemas.length ? 'ruim' : 'ok';
+  estado.textContent = r.telas + ' telas e ' + r.textos + ' textos medidos: ' + (r.problemas.length ? r.problemas.length + ' problema(s)' : 'tudo cabe');
+  for (const q of r.problemas) { const li = document.createElement('li'); li.textContent = q; lista.appendChild(li); }
+</script>
+</body>
+</html>

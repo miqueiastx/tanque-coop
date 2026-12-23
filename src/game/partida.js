@@ -22,7 +22,7 @@ import { Veiculo } from '../engine/veiculo.js';
 import { Suporte } from '../engine/suporte.js';
 import { Chefe } from '../engine/chefe.js';
 import { AvisosSolo } from '../engine/avisos.js';
-import { Habilidades } from '../engine/habilidades.js';
+import { Habilidades, tocandoAlgo } from '../engine/habilidades.js';
 import { ApoioAereo } from '../engine/apoio.js';
 import { Minas } from '../engine/minas.js';
 import { Torre } from '../engine/torre.js';
@@ -834,7 +834,7 @@ export class Partida {
         if (j1.apertou.habilidadeLb) hab.usar('lb', t, this.acoesHab, op);
         if (j1.apertou.habilidadeRb) hab.usar('rb', t, this.acoesHab, op);
         // Y: capotado, só desvira (nunca dispara o especial).
-        if (j1.apertou.especial && !t.capotado && !t.precisaDesvirar) hab.usar('especial', t, this.acoesHab, op);
+        if (j1.apertou.especial && !this.soltarY && !t.capotado && !t.precisaDesvirar) hab.usar('especial', t, this.acoesHab, op);
       } else {
         t.acelerar(0);
       }
@@ -850,13 +850,16 @@ export class Partida {
       if (t.vida < this.vidaAntes - 0.5 && t.mods.length) faiscasProtecao(this, t);   // guarda-chuva segurando tiro
       this.vidaAntes = t.vida;
       if (this.sinaisModulos.subida) this.sinalSubida(t);
-      // Desvirar: segurar o botão enche a barra; soltar esvazia aos poucos.
-      if (t.precisaDesvirar) {
+      // Desvirar (v0.18.2): capotado e encostado no chão, segurar o botão já conta, sem esperar o
+      // aviso (vale também se ele já vinha apertado). No ar não conta; soltar esvazia aos poucos.
+      if (t.capotado || t.precisaDesvirar) {
         const k = dt / t.ficha.desvirar.tempoSegurar;
-        if (jogando && j1.seg.desvirar) t.progressoDesvirar = Math.min(1, t.progressoDesvirar + k);
+        t.semApoio = tocandoAlgo(t) ? 0 : (t.semApoio || 0) + dt;   // quicar um instante não zera
+        if (jogando && j1.seg.desvirar && t.semApoio < 0.1) t.progressoDesvirar = Math.min(1, t.progressoDesvirar + k);
         else t.progressoDesvirar = Math.max(0, t.progressoDesvirar - k * 2);
-      }
+      } else t.semApoio = 1;
       this.verificarDesvirar(t);
+      if (!j1.seg.desvirar) this.soltarY = false;
       this.focoX = t.x;
       this.focoY = t.y;
     }
@@ -972,13 +975,15 @@ export class Partida {
         zoom = Math.max(cb.zoomMinimo, Math.min(1, cam.W / (precisa * cam.ppmBase)));
       }
       if (!this.chefe) cam.definirZoom(zoom);
-      cam.seguir(this.focoX + this.deslocCombate, this.focoY, t.vivo ? t.vx : 0, dt, this.alturaChao, t.vivo ? t : null);
-      // fase bônus: com o tanque perto da base, a câmera mostra a base inteira (sem esconder o tanque)
-      const bs = this.base;
+      // fase bônus: com o tanque perto da base, a câmera mostra a base inteira (sem esconder o tanque).
+      // v0.18.2: a trava solta e volta aos poucos (ajustes.camera.base), sem pulo.
+      const bs = this.base, cbs = this.f.ajustes.camera.base;
       if (bs && bs.vivo) {
-        const limite = bs.x - bs.hw - 1.5 + cam.meiaLargura, minimo = t.x - cam.meiaLargura + 5;
-        if (limite >= minimo && cam.x > limite) cam.x = limite;
-      }
+        const limite = bs.x - bs.hw - cbs.folga + cam.meiaLargura, sobra = limite - (t.x - cam.meiaLargura + cbs.margem);
+        const u = limitar(sobra / cbs.faixa, 0, 1);
+        cam.segurarEm(limite, u * u * (3 - 2 * u), cbs.suavidade, dt);
+      } else cam.segurarEm(null);
+      cam.seguir(this.focoX + this.deslocCombate, this.focoY, t.vivo ? t.vx : 0, dt, this.alturaChao, t.vivo ? t : null);
     }
     // o drone nunca sai da tela (folgas em ajustes.camera.droneNaTela; o topo desconta o HUD)
     const dt2 = this.f.ajustes.camera.droneNaTela;
@@ -989,8 +994,8 @@ export class Partida {
 
   // Desvira quando a barra enche (jogador) ou quando ninguém agiu a tempo (automático).
   verificarDesvirar(v) {
-    if (!v.precisaDesvirar) return;
-    if (v.progressoDesvirar >= 1 || v.tempoEsperandoDesvirar >= v.ficha.desvirar.tempoAutomatico) {
+    if (v.progressoDesvirar >= 0.999 || (v.precisaDesvirar && v.tempoEsperandoDesvirar >= v.ficha.desvirar.tempoAutomatico)) {
+      if (v === this.tanque) this.soltarY = true;   // o mesmo Y não solta o especial: precisa soltar e apertar de novo
       v.desvirar(this.alturaMaxima(v.x, v.hw));
       this.sons.tocar(som(v.ficha, 'desvirar'), v.x);
       this.particulas.anel(v.x, v.y, v.hw + 1, '#ffffff');
@@ -1003,14 +1008,18 @@ export class Partida {
     const a = d.ficha.mira.assistencia;
     d.noAlvo = false;
     if (!a || (!a.forca && !a.freio)) return;
+    const piv = d.pivoArma(tmp);
     let melhor = Infinity, alvoAng = 0;
     for (let i = 0; i < this.alvos.length; i++) {
       const e = this.alvos[i];
       if (!e.vivo) continue;
-      const dx = e.x - d.x, dy = e.y - d.y;
+      const dx = e.x - piv.x, dy = e.y - piv.y;   // do pivô da arma: o tiro sai dali (v0.18.2)
       if (dx * dx + dy * dy > a.alcance * a.alcance) continue;
       const ang = anguloBalistico(dx, dy, d.arma.velocidade, this.mapa.gravidade * d.arma.gravidadeMult);
       const dif = Math.abs(normalizarAngulo(ang - d.anguloAlvo));
+      // v0.18.2: analógico apontando para fora do cone deste inimigo: a ajuda não segura a mira nele
+      // (a da Coruja é forte e prendia numa torre longe, no caminho da virada)
+      if (d.mexendo && Math.abs(normalizarAngulo(ang - d.destino)) > grausParaRad(a.cone)) continue;
       if (dif < melhor) { melhor = dif; alvoAng = ang; }
     }
     if (melhor < Infinity) d.assistir(alvoAng, dt);
@@ -1148,7 +1157,8 @@ export class Partida {
     this.projeteis.disparar(a, tmp.x, tmp.y, Math.cos(ang) * a.velocidade, Math.sin(ang) * a.velocidade, EQUIPE_JOGADOR,
       d.ficha.multiplicadorDano || 1, alvo, g ? grausParaRad(g.curvaMaxima) : 0);
     d.registrarTiro(a);
-    this.sons.tocar(som(a, 'tiro'), d.x);
+    this.sons.tocar(som(a, 'tiro'), tmp.x);
+    d.arte.marcarTiro(a);   // clarão na boca e recuo do cano (só visual)
     this.efeitoDisparo(tmp.x, tmp.y, ang, a);
     if (this.sinaisModulos.tiroDrone) this.sinalizar('tiroDrone', tmp.x, tmp.y, ang);
     if (a.disparo.vibracao) this.entrada.vibrar(1, a.disparo.vibracao, 60);
@@ -1262,6 +1272,18 @@ export class Partida {
       const v = 4 + Math.random() * 6;
       this.particulas.emitir(x, y, c * v + (Math.random() - 0.5) * 3, s * v + (Math.random() - 0.5) * 3,
         0.15 + Math.random() * 0.15, arma.projetil.raio * 1.5, arma.disparo.cor, 0);
+    }
+    // v0.18.2: faíscas finas e gotinhas que caem (disparo.faiscas / disparo.gotas na ficha da arma)
+    const fa = arma.disparo.faiscas, go = arma.disparo.gotas, f = this.particulas.densidade ?? 1;
+    if (fa) for (let k = 0; k < fa.quantidade; k++) {
+      if (Math.random() > f) continue;
+      const a2 = ang + (Math.random() - 0.5) * (fa.abertura || 0.9), v = 6 + Math.random() * 6;
+      this.particulas.emitir(x, y, Math.cos(a2) * v, Math.sin(a2) * v, 0.1 + Math.random() * 0.06, fa.tamanho || 0.07, fa.cor || arma.disparo.cor, 0, FAISCA);
+    }
+    if (go) for (let k = 0; k < go.quantidade; k++) {
+      if (Math.random() > f) continue;
+      this.particulas.emitir(x, y, c * (2 + Math.random() * 3) + (Math.random() - 0.5) * 2, s * 3 + 1 + Math.random() * 1.5,
+        0.25 + Math.random() * 0.12, go.tamanho || 0.08, go.cor || arma.disparo.cor, -9);
     }
   }
 
@@ -1716,11 +1738,14 @@ export class Partida {
     const pr = this.progresso;
     const reg = pr ? pr.registrarBonus({ faseId: b.fase, diamantes: this.diamantesPartida, salvou }) : { recorde: false };
     if (pr && this.falaBonus) pr.marcarDica('bonus-fala');
+    // v0.18.2: daqui dá para seguir para a fase normal seguinte (se houver e estiver aberta)
+    const seguinte = pr && pr.proximaFase(b.fase), proxima = seguinte && pr.liberada(seguinte) ? seguinte : null;
+    const opcoes = [...(proxima ? ['proxima'] : []), 'denovo', 'garagem', 'menu'];
     this.resultado = {
       bonusModo: true, venceu: salvou, salvou, motivo, abandonou: motivo === 'abandonou', nome: b.nome,
       derrotados: this.ondas.derrotados, premioBase, doJogo, diamantes: this.diamantesPartida, pontos: this.pontos,
-      bonus: premioBase, estrelas: 0, recorde: reg.recorde, novaLiberada: null, proxima: null, dicaGaragem: null,
-      saldo: pr ? pr.diamantes : this.diamantesPartida, opcoes: ['denovo', 'garagem', 'menu'], indice: 0, somLiberada: false
+      bonus: premioBase, estrelas: 0, recorde: reg.recorde, novaLiberada: null, proxima, dicaGaragem: null,
+      saldo: pr ? pr.diamantes : this.diamantesPartida, opcoes, indice: proxima && !salvou ? 1 : 0, somLiberada: false
     };
   }
 
@@ -1804,12 +1829,17 @@ export class Partida {
     const dicaGaragem = !venceu && !abandonou && fase && fase.poderRecomendado && this.poder() < fase.poderRecomendado
       ? { poder: this.poder(), recomendado: fase.poderRecomendado } : null;
     if (proxima && pr.liberada(proxima)) opcoes.push('proxima');
+    // v0.18.2: venceu uma fase que tem bônus: "Fase extra" (com cadeado enquanto faltarem estrelas)
+    const idBonus = venceu && fase ? this.f.bonusDaFase[fase.id] : null;
+    const extra = idBonus ? { id: idBonus, livre: !pr || pr.bonusLiberado(fase.id), novo: bonusLiberado } : null;
+    if (extra) opcoes.push('extra');
     if (dicaGaragem) opcoes.push('garagem', 'denovo', 'menu');
     else opcoes.push('denovo', 'garagem', 'menu');
     this.resultado = {
       venceu, abandonou: !!abandonou, pontos: this.pontos, diamantes: this.diamantesPartida, bonus, bonusRepetido, estrelas, metas, metasAntes, bonusLiberado,
       recorde: reg.recorde, novaLiberada: reg.novaLiberada, proxima, dicaGaragem,
-      saldo: pr ? pr.diamantes : this.diamantesPartida, opcoes, indice: 0, somLiberada: false
+      extra, saldo: pr ? pr.diamantes : this.diamantesPartida, opcoes,
+      indice: opcoes[0] === 'extra' && !extra.livre ? 1 : 0, somLiberada: false
     };
   }
 

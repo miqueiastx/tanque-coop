@@ -32,6 +32,7 @@ export default {
   escudo: {
     nome: 'Escudo', icone: 'escudo', preco: 0,
     descricao: 'Bolha que segura o dano do tanque.',
+    explica: 'Uma bolha protege o tanque dos tiros!',
     custos: [150, 300, 500, 800, 1200],
     mostrar: { texto: 'deixa passar {n}% do dano', valores: [25, 22.5, 20, 17.5, 15, 12.5] },
     poder: [0, 1.5, 3, 4.5, 6, 7.5],
@@ -49,6 +50,7 @@ export default {
   conserto: {
     nome: 'Conserto', icone: 'chave', preco: 0,
     descricao: 'Conserta a vida do tanque.',
+    explica: 'O drone conserta o tanque e a vida volta!',
     custos: [150, 300, 500, 800, 1200],
     mostrar: { texto: '{n} de vida por segundo', valores: [30, 33.6, 37.5, 42, 46.5, 51] },
     poder: [0, 1.2, 2.5, 4, 5.5, 7],
@@ -64,6 +66,7 @@ export default {
   turbo: {
     nome: 'Turbo', icone: 'raio', preco: 0,
     descricao: 'Canhão em rajada e drone com mísseis.',
+    explica: 'O canhão atira em rajada e o drone solta mísseis!',
     mostrar: { texto: '{n} s de turbo', valores: [5, 5.15, 5.3, 5.45, 5.6, 5.8] },
     poder: [0, 1, 2, 3, 4, 4.5],
     habilidade: {
@@ -79,6 +82,7 @@ export default {
   estalinhos: {
     nome: 'Chuva de Estalinhos', icone: 'estalinho', preco: 600,
     descricao: 'Estalinhos juninos caem nos inimigos perto do tanque.',
+    explica: 'Estalinhos caem nos inimigos perto do tanque!',
     mostrar: { texto: '{n} de dano', valores: [72, 74, 76, 78, 80, 82] },
     poder: [0, 1, 2, 3, 4, 5],
     habilidade: {
@@ -96,6 +100,7 @@ export default {
   bexiga: {
     nome: 'Bexiga de Tinta', icone: 'bexiga', preco: 700,
     descricao: 'Pinta um inimigo: ele leva mais dano de todos.',
+    explica: 'O inimigo pintado leva mais dano de todos!',
     mostrar: { texto: '+{n}% de dano no pintado', valores: [15, 16, 17, 18, 19, 20] },
     poder: [0, 1, 2, 3, 4, 5],
     habilidade: {
@@ -116,6 +121,7 @@ export default {
   olhar: {
     nome: 'Olhar de Coruja', icone: 'olho', preco: 800,
     descricao: 'Tiro carregado que atravessa os inimigos.',
+    explica: 'Um tiro forte que atravessa os inimigos!',
     mostrar: { texto: '{n} de dano em cada um', valores: [55, 57, 59, 61, 63, 65] },
     poder: [0, 1, 2, 3, 4, 5],
     habilidade: {
@@ -133,6 +139,7 @@ export default {
   enxame: {
     nome: 'Enxame', icone: 'abelha', preco: 900,
     descricao: 'Mini-abelhas curam o tanque aos poucos e picam inimigos perto.',
+    explica: 'Abelhinhas curam o tanque e picam inimigos!',
     mostrar: { texto: '{n} de vida por segundo', valores: [4, 4.3, 4.6, 4.9, 5.2, 5.5] },
     poder: [0, 1, 2, 3, 4, 5],
     habilidade: {

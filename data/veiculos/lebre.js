@@ -77,12 +77,20 @@ export default {
     poder: 102,            // Poder sem melhorias (data/garagem.js, bloco "poder")
     melhorias: {
       vida: { nome: 'Blindagem', icone: 'vida', atributo: 'vida', texto: '+{n}% de vida',
+        explica: 'O tanque ganha mais vida e aguenta mais pancada!',
+        valor: { rotulo: 'Vida', campo: 'vida' },
         campos: ['vida'], niveis: [1.1, 1.2, 1.3, 1.4, 1.5] },
       dano: { nome: 'Munição', icone: 'dano', atributo: 'ataque', texto: '+{n}% de dano',
+        explica: 'O tiro e os poderes de ataque ficam mais fortes!',
+        valor: { rotulo: 'Dano do tiro', campo: 'canhao.multiplicadorDano', vezes: 'arma.dano' },
         campos: ['canhao.multiplicadorDano'], niveis: [1.08, 1.16, 1.25, 1.35, 1.45] },
       velocidade: { nome: 'Motor', icone: 'velocidade', atributo: 'velocidade', texto: '+{n}% de velocidade',
+        explica: 'O tanque corre mais e arranca com mais força!',
+        valor: { rotulo: 'Velocidade', campo: 'motor.velocidade', vezes: 'rodas.raio' },
         campos: ['motor.velocidade', 'motor.torque'], niveis: [1.04, 1.08, 1.12, 1.17, 1.22] },
       recarga: { nome: 'Oficina', icone: 'recarga', texto: '-{n}% de recarga (LB RB Y)',
+        explica: 'LB e RB voltam mais cedo e o especial enche mais rápido!',
+        valor: { rotulo: 'Espera do LB', campo: 'habilidades.lb.recarga', unidade: ' s' },
         campos: ['habilidades.lb.recarga', 'habilidades.rb.recarga', 'habilidades.especial.carga'],
         niveis: [0.94, 0.88, 0.82, 0.76, 0.7] }
     }
@@ -93,7 +101,7 @@ export default {
   // Sem o campo, não há limite. Mais alto = voa mais longe com as explosões.
   empurraoMaximo: 5,
   // Desvirar (v0.14.0: aviso em 0,5 s, segurar Y 0,6 s, sozinho 2 s depois do aviso; campos explicados em tatu.js).
-  desvirar: { anguloLimite: 75, tempoConfirmar: 0.5, tempoSegurar: 0.6, tempoAutomatico: 2, penalidadeVida: 15, alturaReposicao: 2, anguloDePe: 45 },   // anguloDePe: v0.16.1, ver tatu.js
+  desvirar: { anguloLimite: 75, tempoConfirmar: 0.5, tempoSegurar: 0.2, tempoAutomatico: 2, penalidadeVida: 15, alturaReposicao: 2, anguloDePe: 45 },   // anguloDePe: v0.16.1, ver tatu.js
   explosaoMorte: { particulas: 36, cores: ['#ffd166', '#ff7b39', '#7a7a7a', '#3d3d3d'], tamanho: 0.38, tremor: 0.6 },
 
   visual: {

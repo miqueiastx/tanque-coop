@@ -13,11 +13,13 @@ export class Suporte {
     this.x = 0; this.y = 0;
     this.angulo = 0;
     this.anguloAlvo = 0;
+    this.destino = 0;     // para onde o analógico aponta (com "mexendo")
     this.energia = ficha.energia.maxima;
     this.recarga = 0;
     this.nomesHabilidades = Object.keys(ficha.habilidades);
     this.recargas = {};
     for (const n of this.nomesHabilidades) this.recargas[n] = 0;
+    this.balanco = 0;   // sobe-e-desce do desenho (m), para o tiro sair da boca desenhada
     this.usouAgora = 0; // animação ao usar habilidade
     this.aoPronta = null; // (nome) => ... quando uma habilidade acaba de recarregar
     this.arte = arteDrone(ficha); // desenho (aparencia.desenho: Beija-flor, Coruja ou Abelha)
@@ -62,7 +64,7 @@ export class Suporte {
     this.mexendo = inc >= m.limiarAnalogico;
     if (!this.mexendo) return;
     const k = Math.min(1, (inc - m.limiarAnalogico) / (1 - m.limiarAnalogico));
-    const destino = Math.atan2(vy, vx);
+    const destino = this.destino = Math.atan2(vy, vx);
     let vel = grausParaRad(m.velocidadeMaxima) * Math.pow(k, m.expoente);
     if (m.aproximacao) vel = Math.min(vel, Math.abs(normalizarAngulo(destino - this.anguloAlvo)) * m.aproximacao);
     const a = m.assistencia;
@@ -116,12 +118,23 @@ export class Suporte {
   pronto() { return this.recarga <= 0; }
   registrarTiro(arma) { this.recarga = (arma || this.arma).intervaloTiro; }
 
-  pontaArma(saida) {
-    const t = this.ficha.aparencia.tamanho;
-    saida.x = this.x + Math.cos(this.angulo) * t * 1.4;
-    saida.y = this.y + Math.sin(this.angulo) * t * 1.4;
+  // v0.18.2: a arma gira num ponto do corpo (aparencia.arma.pivo) e o tiro sai da boca do cano
+  // DESENHADO: conta o lado para onde o drone olha, a inclinação, o balanço e a escala do desenho.
+  pivoArma(saida) {
+    const a = this.arte.arma, c = Math.cos(this.arte.inclina), s = Math.sin(this.arte.inclina), k = this.pulso;
+    const px = this.arte.lado * a.x * k, py = a.y * k;
+    saida.x = this.x + px * c - py * s;
+    saida.y = this.y + this.balanco + px * s + py * c;
     return saida;
   }
+  pontaArma(saida) {
+    this.pivoArma(saida);
+    const l = this.arte.arma.cano * this.pulso;
+    saida.x += Math.cos(this.angulo) * l;
+    saida.y += Math.sin(this.angulo) * l;
+    return saida;
+  }
+  get pulso() { return this.usouAgora > 0 ? 1 + this.usouAgora * 0.6 : 1; }   // "enche" ao usar habilidade
 
   // Retícula (alvo) à frente do drone, na direção da mira.
   desenharReticula(ctx) {
@@ -143,8 +156,7 @@ export class Suporte {
 
   desenhar(ctx, tempo) {
     // Desenho em partes (src/engine/arte-aereos.js); balança de leve no ar.
-    const y = this.y + Math.sin(tempo * 2.2) * this.ficha.seguir.oscilacao;
-    const pulso = this.usouAgora > 0 ? 1 + this.usouAgora * 0.6 : 1;
-    this.arte.desenhar(ctx, this, this.x, y, tempo, pulso);
+    this.balanco = Math.sin(tempo * 2.2) * this.ficha.seguir.oscilacao;
+    this.arte.desenhar(ctx, this, this.x, this.y + this.balanco, tempo, this.pulso);
   }
 }

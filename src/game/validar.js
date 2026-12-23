@@ -80,6 +80,7 @@ export function validarFichas(f) {
     if (s.equipamentos) validarInicial(f, s, onde, 'drone', exigir);
     // v0.12.0: desenho, mini-abelhas, reforço das habilidades e barras da garagem
     const ap = s.aparencia || {};
+    exigir(ap.arma && Array.isArray(ap.arma.pivo) && ap.arma.pivo.length === 2 && ap.arma.cano > 0, `${onde}, aparencia.arma: precisa de pivo [x, y] e cano (de onde sai o tiro)`);
     if (ap.desenho !== undefined) exigir(DESENHOS_DRONE.includes(ap.desenho), `${onde}, aparencia.desenho: "${ap.desenho}" não existe (use ${DESENHOS_DRONE.join(', ')} ou apague a linha para o desenho do Beija-flor)`);
     if (s.danoChefe !== undefined) exigir(s.danoChefe > 0, `${onde}: danoChefe precisa ser maior que 0 (1 = sem bônus contra chefes)`);
     if (s.ajudantes) {
@@ -819,7 +820,7 @@ function validarEquipamentos(f, exigir, faltando) {
   const tanque = f.veiculos[f.partida.tanque], drone = f.suportes[f.partida.drone];
   for (const [id, p] of Object.entries(f.equipamentos)) {
     const o = `peça "${id}" (data/equipamentos/)`;
-    faltando(p, ['nome', 'icone', 'preco', 'descricao', 'mostrar'], o);
+    faltando(p, ['nome', 'icone', 'preco', 'descricao', 'explica', 'mostrar'], o);
     exigir(ICONES.includes(p.icone), `${o}: o ícone "${p.icone}" não existe (use ${ICONES.join(', ')})`);
     exigir(Number.isInteger(p.preco) && p.preco >= 0, `${o}: "preco" precisa ser um número inteiro (0 ou mais)`);
     if (p.custos !== undefined) exigir(Array.isArray(p.custos) && p.custos.length === NIVEL_MAXIMO && p.custos.every((c) => Number.isInteger(c) && c > 0),
@@ -876,6 +877,10 @@ function validarBlocoGaragem(ficha, o, tanque, g, exigir, faltando) {
   for (const [id, m] of Object.entries(b.melhorias || {})) {
     const om = `${o}, melhoria "${id}"`;
     faltando(m, ['nome', 'texto', 'campos', 'niveis', 'icone'], om);
+    // v0.18.2: a frase da Aurora e o número de verdade ("antes → depois")
+    exigir(typeof m.explica === 'string' && m.explica, `${om}: falta "explica" (o que a melhoria faz no jogo)`);
+    exigir(m.valor && m.valor.rotulo && typeof lerCampo(ficha, m.valor.campo) === 'number' && (!m.valor.vezes || m.valor.vezes === 'arma.dano' || typeof lerCampo(ficha, m.valor.vezes) === 'number'),
+      `${om}: "valor" precisa de rotulo e de um "campo" (e "vezes") que exista na ficha`);
     exigir(ICONES.includes(m.icone), `${om}: o ícone "${m.icone}" não existe (use ${ICONES.join(', ')})`);
     for (const c of m.campos || []) exigir(typeof lerCampo(ficha, c) === 'number', `${om}: o campo "${c}" não existe na ficha (ou não é um número)`);
     const n = Array.isArray(m.niveis) ? m.niveis.length : 0;

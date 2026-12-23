@@ -3,6 +3,7 @@
 // "apagar progresso", pausa e tela de resultado. Tudo pelo direcional + A (confirmar) e
 // B (voltar). O desenho fica em src/game/telas.js; a garagem tem controle próprio.
 // ============================================================================
+import { formatar } from '../engine/matematica.js';
 import { Garagem } from './garagem.js';
 
 export const ESTADOS_MENU = ['menu', 'fases', 'garagem', 'opcoes', 'apagar'];
@@ -244,8 +245,16 @@ export class Menus {
     if (ent.alguemApertou('sair')) { p.irParaMenu(); return; }
     if (!ent.alguemApertou('confirmar')) return;
     const op = r.opcoes[r.indice];
+    if (op === 'extra' && !r.extra.livre) {
+      // com cadeado: som de negado e o que falta (o nome da estrela, se for uma só)
+      const t = p.f.textos, falta = p.f.ajustes.progresso.estrelas.filter((c, i) => !r.metas[i] && !(r.metasAntes && r.metasAntes[i]));
+      p.hud.telas.ui.apertar('res-extra'); s.interface('negado');
+      this.avisar(falta.length === 1 ? formatar(t.extraFaltaUma, { criterio: falta[0].texto }) : formatar(t.extraFaltam, { n: falta.length }), 3);
+      return;
+    }
     this.acionar(p, 'res-' + op, () => {
       if (op === 'proxima') { this.fase = p.f.ordemFases.indexOf(r.proxima); p.jogar({ tipo: 'fase', id: r.proxima }); }
+      else if (op === 'extra') p.jogar({ tipo: 'bonus', id: r.extra.id });
       else if (op === 'denovo') p.jogar(p.selecao);
       else if (op === 'garagem') { p.irParaMenu(true); this.abrirGaragem(p); }
       else p.irParaMenu(true);

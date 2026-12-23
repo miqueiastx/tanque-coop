@@ -30,6 +30,8 @@ export class Guia {
     }
     const a = this.atual;
     if (!a) return;
+    // na garagem a frase acompanha a página: tanque ou drone (v0.18.2)
+    if (a.tela === 'garagem') a.frase = this.f.textos.guia[p.menus.garagem.ehDrone(p) ? 'garagemDrone' : 'garagem'];
     const antes = a.t;
     a.t += dt;
     if (antes < c.atraso && a.t >= c.atraso) p.progresso.marcarDica('guia-' + a.tela);   // só conta como vista se apareceu mesmo

@@ -162,14 +162,25 @@ export default {
     preco: 0,
     atributos: { vida: 4.5, ataque: 4.5, velocidade: 5 },
     poder: 100,            // Poder sem melhorias (data/garagem.js, bloco "poder")
+    // v0.18.2: explica = o que a melhoria faz no jogo (a Aurora fala; sem ela, aparece no painel).
+    // valor = número de verdade mostrado como "antes → depois": rotulo, campo da ficha, vezes
+    // (opcional: outro campo que multiplica; 'arma.dano' = dano da arma) e unidade.
     melhorias: {
       vida: { nome: 'Blindagem', icone: 'vida', atributo: 'vida', texto: '+{n}% de vida',
+        explica: 'O tanque ganha mais vida e aguenta mais pancada!',
+        valor: { rotulo: 'Vida', campo: 'vida' },
         campos: ['vida'], niveis: [1.1, 1.2, 1.3, 1.4, 1.5] },
       dano: { nome: 'Munição', icone: 'dano', atributo: 'ataque', texto: '+{n}% de dano',
+        explica: 'O tiro e os poderes de ataque ficam mais fortes!',
+        valor: { rotulo: 'Dano do tiro', campo: 'canhao.multiplicadorDano', vezes: 'arma.dano' },
         campos: ['canhao.multiplicadorDano'], niveis: [1.08, 1.16, 1.25, 1.35, 1.45] },
       velocidade: { nome: 'Motor', icone: 'velocidade', atributo: 'velocidade', texto: '+{n}% de velocidade',
+        explica: 'O tanque corre mais e arranca com mais força!',
+        valor: { rotulo: 'Velocidade', campo: 'motor.velocidade', vezes: 'rodas.raio' },
         campos: ['motor.velocidade', 'motor.torque'], niveis: [1.04, 1.08, 1.12, 1.17, 1.22] },
       recarga: { nome: 'Oficina', icone: 'recarga', texto: '-{n}% de recarga (LB RB Y)',
+        explica: 'LB e RB voltam mais cedo e o especial enche mais rápido!',
+        valor: { rotulo: 'Espera do LB', campo: 'habilidades.lb.recarga', unidade: ' s' },
         campos: ['habilidades.lb.recarga', 'habilidades.rb.recarga', 'habilidades.especial.carga'],
         niveis: [0.94, 0.88, 0.82, 0.76, 0.7] }
     }
@@ -185,7 +196,7 @@ export default {
     anguloLimite: 75,      // inclinação (graus) a partir da qual o tanque conta como capotado
     // v0.14.0: mais rápido (antes 1 / 1 / 5): o aviso aparece logo e ninguém fica esperando.
     tempoConfirmar: 0.5,   // segundos inclinado além do limite até aparecer o aviso "Segure Y"
-    tempoSegurar: 0.6,     // segundos segurando Y para desvirar (a barra enche)
+    tempoSegurar: 0.2,     // segundos segurando Y para desvirar; conta desde que capotou no chão, sem esperar o aviso (v0.18.2)
     tempoAutomatico: 2,    // se ninguém segurar Y, desvira sozinho estes segundos DEPOIS do aviso
                            // (0,5 + 2 = 2,5 s desde que capotou)
     penalidadeVida: 20,    // vida perdida ao desvirar

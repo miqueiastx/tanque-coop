@@ -23,6 +23,8 @@ export class Camera {
     this.antecipacao = 0;
     this.trauma = 0;
     this.dx = 0; this.dy = 0;
+    this.preso = null;      // limite à direita que a câmera respeita com força 0..1 (segurarEm)
+    this.forcaPreso = null;
     this.pulso = 0;         // zoom rápido que volta sozinho (ex.: arrancada do nitro)
   }
 
@@ -34,6 +36,17 @@ export class Camera {
   posicionar(x, y) {
     this.zoom = this.zoomAlvo = 1; this.pulso = 0;
     this.x = x; this.y = y + this.acimaDoAlvo; this.antecipacao = 0; this.trauma = 0;
+    this.preso = null; this.forcaPreso = null;
+  }
+
+  // v0.18.2: o ALVO da câmera não passa de "limite" (x), com "forca" de 0 (solta) a 1 (presa). A
+  // força muda aos poucos e age no alvo, não na posição: prende e solta sem pulo.
+  segurarEm(limite, forca, suavidade, dt) {
+    this.preso = limite;
+    if (limite === null) { this.forcaPreso = null; return; }
+    const primeira = this.forcaPreso === null;
+    this.forcaPreso = primeira ? forca : suavizar(this.forcaPreso, forca, suavidade, dt);
+    if (primeira && this.x > limite) this.x += (limite - this.x) * forca;   // começo da fase: já enquadrada
   }
 
   // Zoom desejado (multiplicador); a câmera chega nele devagar.
@@ -76,7 +89,9 @@ export class Camera {
     if (Math.abs(this.zoom - this.zoomAlvo) < 0.001) this.zoom = this.zoomAlvo;
     const alvoAnt = limitar(vx * c.antecipacao, -c.antecipacaoMaxima, c.antecipacaoMaxima);
     this.antecipacao = suavizar(this.antecipacao, alvoAnt, c.suavidadeAntecipacao, dt);
-    this.x = suavizar(this.x, x + this.antecipacao, c.suavidade, dt);
+    let xAlvo = x + this.antecipacao;
+    if (this.preso !== null && xAlvo > this.preso) xAlvo += (this.preso - xAlvo) * this.forcaPreso;
+    this.x = suavizar(this.x, xAlvo, c.suavidade, dt);
     let yAlvo = y + this.acimaDoAlvo;
     if (alturaEm && c.rampa) yAlvo = this.compensarRampa(this.x, yAlvo, y, alturaEm, c.rampa);
     this.y = suavizar(this.y, yAlvo, c.suavidade, dt);

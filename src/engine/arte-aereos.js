@@ -33,6 +33,23 @@ function rotor(ctx, x, y, raio, tempo, vel, cor) {
   ctx.stroke();
 }
 
+// Clarão do tiro do drone: gota de luz de pontas macias, pintada uma vez por cor e tamanho.
+function pecaClarao(d) {
+  const R = d.raio;
+  return peca('clarao-drone|' + d.cor + '|' + d.miolo + '|' + R, { x0: -R * 0.5, y0: -R * 0.8, x1: R * 1.7, y1: R * 0.8 }, (g) => {
+    for (const [k, cor] of [[1, d.cor], [0.55, d.miolo]]) {
+      g.fillStyle = cor;
+      g.beginPath();
+      g.moveTo(R * 1.55 * k, 0);
+      g.quadraticCurveTo(R * 0.55 * k, R * 0.2 * k, R * 0.45 * k, R * 0.7 * k);
+      g.quadraticCurveTo(R * 0.1 * k, R * 0.35 * k, -R * 0.3 * k, 0);
+      g.quadraticCurveTo(R * 0.1 * k, -R * 0.35 * k, R * 0.45 * k, -R * 0.7 * k);
+      g.quadraticCurveTo(R * 0.55 * k, -R * 0.2 * k, R * 1.55 * k, 0);
+      g.fill();
+    }
+  });
+}
+
 // ----------------------------------------------------------------- DRONE
 export class ArteDrone {
   constructor(ficha) {
@@ -42,6 +59,25 @@ export class ArteDrone {
     this.inclina = 0;
     this.xAnt = null;
     this.lado = 1;
+    // v0.18.2: onde a arma gira, comprimento do cano e recuo (ficha: aparencia.arma, em x tamanho)
+    const w = this.ap.arma, t = this.t;
+    this.arma = { x: w.pivo[0] * t, y: w.pivo[1] * t, cano: w.cano * t, recuo: (w.recuo || 0) * t, tempoRecuo: w.tempoRecuo || 0.1 };
+    this.recuo = 0; this.clarao = 0; this.defClarao = null;
+  }
+
+  // Um tiro saiu: cano para trás e clarão na boca (arma.disparo.clarao).
+  marcarTiro(arma) {
+    this.recuo = 1;
+    this.defClarao = arma.disparo.clarao || null;
+    this.clarao = this.defClarao ? this.defClarao.tempo : 0;
+  }
+
+  // Arma girando para a mira, com o recuo e o clarão (coordenadas do corpo, sem espelho).
+  desenharArma(ctx, lado, angLocal) {
+    const w = this.arma, r = w.recuo * this.recuo, c = Math.cos(angLocal), s = Math.sin(angLocal), x = lado * w.x, y = w.y;
+    desenharPeca(ctx, this.pecaArma, x - c * r, y - s * r, angLocal, null);
+    const d = this.defClarao;
+    if (d && this.clarao > 0) desenharPeca(ctx, pecaClarao(d), x + c * w.cano, y + s * w.cano, angLocal, null);
   }
 
   // Até onde o desenho vai, em metros, a partir do centro (v0.12.1): a partida usa isto para
@@ -118,6 +154,8 @@ export class ArteDrone {
     if (this.xAnt === null) this.xAnt = d.x;
     const vx = dt > 0 ? (d.x - this.xAnt) / dt : 0;
     this.xAnt = d.x;
+    if (this.recuo > 0) this.recuo = Math.max(0, this.recuo - dt / this.arma.tempoRecuo);
+    if (this.clarao > 0) this.clarao -= dt;
     const a = this.ap, max = (a.inclinacaoMaxima || 22) * Math.PI / 180;
     const alvo = Math.max(-max, Math.min(max, -vx * (a.inclinacaoPorVelocidade || 2.5) * Math.PI / 180));
     this.inclina += (alvo - this.inclina) * Math.min(1, dt * 6);
@@ -137,7 +175,7 @@ export class ArteDrone {
     ctx.scale(lado, 1);
     desenharPeca(ctx, this.pecaCorpo, 0, 0, 0, null);
     ctx.restore();
-    desenharPeca(ctx, this.pecaArma, 0, -t * 0.86, angLocal, null);
+    this.desenharArma(ctx, lado, angLocal);
     ctx.scale(lado, 1);
     // rotores
     rotor(ctx, -t * 0.82, t * 1.32, t * 0.75, tempo, 40, a.corHelice);

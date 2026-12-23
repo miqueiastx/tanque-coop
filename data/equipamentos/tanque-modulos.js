@@ -22,6 +22,7 @@ export default {
   motor: {
     nome: 'Motor Arretado', icone: 'velocidade', preco: 400,
     descricao: 'Anda e acelera mais rápido.',
+    explica: 'O tanque corre mais e arranca com mais força!',
     campos: ['motor.velocidade', 'motor.torque'],
     valores: [1.1, 1.12, 1.13, 1.14, 1.15, 1.16],
     mostrar: { texto: '+{n}% de velocidade' }, pesoPoder: 0.3,
@@ -30,6 +31,7 @@ export default {
   casca: {
     nome: 'Casca Grossa', icone: 'casca', preco: 500,
     descricao: 'Mais vida para aguentar.',
+    explica: 'O tanque ganha mais vida!',
     campos: ['vida'],
     valores: [1.12, 1.14, 1.15, 1.16, 1.17, 1.18],
     mostrar: { texto: '+{n}% de vida' }, pesoPoder: 0.4,
@@ -38,6 +40,7 @@ export default {
   polvora: {
     nome: 'Pólvora Apimentada', icone: 'polvora', preco: 600,
     descricao: 'Canhão, mísseis e minas batem mais forte.',
+    explica: 'O tiro e os poderes de ataque ficam mais fortes!',
     campos: ['canhao.multiplicadorDano'],
     valores: [1.1, 1.12, 1.13, 1.14, 1.15, 1.16],
     mostrar: { texto: '+{n}% de dano' }, pesoPoder: 0.4,
@@ -46,6 +49,7 @@ export default {
   dedo: {
     nome: 'Dedo Ligeiro', icone: 'recarga', preco: 600,
     descricao: 'LB e RB voltam mais cedo.',
+    explica: 'Os poderes LB e RB voltam mais cedo!',
     campos: ['habilidades.lb.recarga', 'habilidades.rb.recarga'],
     valores: [0.88, 0.86, 0.85, 0.84, 0.83, 0.82],
     mostrar: { texto: '-{n}% de recarga (LB RB)' }, pesoPoder: 0.4,
@@ -54,6 +58,7 @@ export default {
   kit: {
     nome: 'Kit Remendo', icone: 'cruz', preco: 500,
     descricao: 'Conserta o tanque no fim de cada onda.',
+    explica: 'O tanque ganha vida no fim de cada onda!',
     efeito: 'curaFimOnda',
     valores: [0.12, 0.14, 0.15, 0.16, 0.17, 0.18],
     mostrar: { texto: '+{n}% de vida no fim da onda' }, pesoPoder: 0.3,
@@ -62,6 +67,7 @@ export default {
   ima: {
     nome: 'Ímã Guloso', icone: 'ima', preco: 400,
     descricao: 'Mais diamantes de cada inimigo.',
+    explica: 'Cada inimigo dá mais diamantes!',
     efeito: 'bonusDiamantes',
     valores: [0.15, 0.17, 0.19, 0.21, 0.23, 0.25],
     mostrar: { texto: '+{n}% de diamantes' }, pesoPoder: 0,
@@ -72,6 +78,7 @@ export default {
   esteira: {
     nome: 'Esteira Grudenta', icone: 'esteira', preco: 400,
     descricao: 'Sobe rampas mais íngremes e segura no chão.',
+    explica: 'O tanque não escorrega e sobe ladeiras melhor!',
     campos: ['rodas.atrito'],
     valores: [1.2, 1.24, 1.28, 1.32, 1.36, 1.45],
     mostrar: { texto: '+{n}% de aderência' }, pesoPoder: 0.1,

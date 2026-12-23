@@ -78,7 +78,8 @@ export default {
     nome: 58, poder: 34, alturaBarra: 34, linhaBarra: 62,
     habilidade: 32, raioIcone: 24, linhaHabilidade: 62,
     alturaBotao: 126, linhaBotao: 156,
-    linhaMelhoria: 112, nomeMelhoria: 32, efeitoMelhoria: 30, precoMelhoria: 36,
+    linhaMelhoria: 112, nomeMelhoria: 32, efeitoMelhoria: 30, valorMelhoria: 36, textoMinimo: 24,   // textoMinimo: letra menor que a garagem pode usar (TV)
+    precoMelhoria: 36,
     pontos: 11, pontosY: 90, aviso: 190,
     setas: { x: [578, 1342], y: 560, tamanho: 38 },  // ◀ ▶ dos lados do veículo
     // tela EQUIPAR (v0.11.0): cartões dos encaixes (ativos à esquerda, módulos à direita),
@@ -92,7 +93,10 @@ export default {
   },
 
   // Barras de atributo (vida, ataque, velocidade): valores das fichas de 0 a "escala".
-  escalaAtributos: 10,
+  // corGanho = pedaço da barra que a melhoria em foco vai acrescentar (v0.18.2).
+  corGanho: '#fff6c9',
+  // v0.18.2: era 10 e as barras mais altas enchiam antes da última melhoria (o Titã chega a 13,5).
+  escalaAtributos: 14,
 
   // Preço padrão de cada nível das melhorias (1 → 5), em diamantes.
   // Uma melhoria pode ter "custos" próprios na ficha para trocar estes.

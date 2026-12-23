@@ -251,7 +251,7 @@ export class Veiculo {
     const contando = aviso ? this.chassi && Math.abs(normalizarAngulo(this.angulo)) > grausParaRad(dv.anguloDePe) : this.capotado;
     if (contando) this.tempoCapotado += dt;
     else this.tempoCapotado = Math.max(0, this.tempoCapotado - dt * 2);
-    if (!this.precisaDesvirar) this.progressoDesvirar = 0;
+    if (!this.precisaDesvirar && !this.capotado) this.progressoDesvirar = 0;
     this.estabilizar();
     atualizarModificadores(this, dt);
     if (this.chassi && configVisual()) this.arte.atualizar(this, dt);

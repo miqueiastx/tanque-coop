@@ -119,6 +119,7 @@ export class Projeteis {
     this.arma = new Array(limite).fill(null);
     this.alvo = new Array(limite).fill(null);
     this.curva = new Float32Array(limite);
+    this.idade = new Float32Array(limite);    // segundos desde o disparo: o rastro nunca passa da boca do cano (v0.18.2)
     this.fumaca = new Float32Array(limite);   // relógio do rastro de fumaça (mísseis)
     this.atingidos = new Array(limite).fill(null);   // quem um tiro que atravessa já acertou (v0.12.0)
     this.cursor = 0;
@@ -140,7 +141,7 @@ export class Projeteis {
       this.arma[i] = arma;
       this.alvo[i] = alvo || null;
       this.curva[i] = curva || 0;
-      this.fumaca[i] = 0;
+      this.fumaca[i] = 0; this.idade[i] = 0;
       if (arma.perfura) { const l = this.atingidos[i] || (this.atingidos[i] = []); l.length = 0; }
       return true;
     }
@@ -151,7 +152,7 @@ export class Projeteis {
     for (let i = 0; i < this.n; i++) {
       if (!this.ativo[i]) continue;
       const arma = this.arma[i];
-      this.vida[i] -= dt;
+      this.vida[i] -= dt; this.idade[i] += dt;
       if (this.vida[i] <= 0) { this.ativo[i] = 0; continue; }
       this.px[i] = this.x[i]; this.py[i] = this.y[i];
       this.vy[i] -= gravidade * arma.gravidadeMult * dt;
@@ -239,14 +240,15 @@ export class Projeteis {
       const vx = this.vx[i], vy = this.vy[i];
       if (p.forma === 'bala') {
         // traçante: brilho largo + miolo claro
+        const r1 = Math.min(0.03, this.idade[i]), r2 = Math.min(0.02, this.idade[i]);
         ctx.globalAlpha = 0.5;
         ctx.strokeStyle = p.corRastro;
         ctx.lineWidth = p.raio * 2.4;
-        ctx.beginPath(); ctx.moveTo(x - vx * 0.03, y - vy * 0.03); ctx.lineTo(x, y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x - vx * r1, y - vy * r1); ctx.lineTo(x, y); ctx.stroke();
         ctx.globalAlpha = 1;
         ctx.strokeStyle = p.cor;
         ctx.lineWidth = p.raio * 1.1;
-        ctx.beginPath(); ctx.moveTo(x - vx * 0.02, y - vy * 0.02); ctx.lineTo(x, y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x - vx * r2, y - vy * r2); ctx.lineTo(x, y); ctx.stroke();
         continue;
       }
       const ang = Math.atan2(vy, vx);
@@ -273,7 +275,8 @@ export class Projeteis {
       ctx.globalAlpha = 0.6;
       ctx.strokeStyle = p.corRastro;
       ctx.lineWidth = p.raio * 1.3;
-      ctx.beginPath(); ctx.moveTo(x - vx * 0.035, y - vy * 0.035); ctx.lineTo(x, y); ctx.stroke();
+      const r0 = Math.min(0.035, this.idade[i]);
+      ctx.beginPath(); ctx.moveTo(x - vx * r0, y - vy * r0); ctx.lineTo(x, y); ctx.stroke();
       ctx.globalAlpha = 1;
       desenharPeca(ctx, this.forma(arma), x, y, ang, null);
     }

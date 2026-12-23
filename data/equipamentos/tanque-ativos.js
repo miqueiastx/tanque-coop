@@ -5,6 +5,7 @@
 // de tanque: veja data/veiculos/tatu.js). A peça vale para QUALQUER tanque:
 // comprada uma vez, aparece na garagem de todos, com o mesmo nível.
 //   nome, icone (src/game/icones.js), descricao (curta)
+//   explica: o que a peça faz no jogo, em frase de criança (a Aurora fala na tela EQUIPAR; v0.18.2)
 //   preco: diamantes para comprar avulso (0 = vem com o tanque inicial).
 //          A peça também vem junto com o tanque que a usa (data/veiculos/*.js,
 //          bloco "equipamentos"); quem já comprou avulso paga menos pelo tanque.
@@ -23,6 +24,7 @@ export default {
   missil: {
     nome: 'Míssil', icone: 'foguete', preco: 0,
     descricao: 'Mísseis que perseguem o inimigo.',
+    explica: 'Mísseis que vão atrás do inimigo!',
     mostrar: { texto: '{n} de dano', valores: [105, 108, 111, 114, 118, 121] },
     poder: [0, 1, 2, 3, 4, 5],
     habilidade: { nome: 'Míssil', tipo: 'missil_teleguiado', recarga: 7, arma: 'missil-tatu',
@@ -35,6 +37,7 @@ export default {
   nitro: {
     nome: 'Nitro', icone: 'chama', preco: 0,
     descricao: 'Arrancada para o lado do analógico.',
+    explica: 'Uma arrancada bem rápida!',
     mostrar: { texto: '{n} s de nitro', valores: [0.9, 0.95, 1.0, 1.05, 1.1, 1.15] },
     poder: [0, 1, 2, 3, 4, 5],
     habilidade: { nome: 'Nitro', tipo: 'impulso', recarga: 8,
@@ -60,6 +63,7 @@ export default {
   mina: {
     nome: 'Mina', icone: 'mina', preco: 600,
     descricao: 'Mina que explode quando o inimigo passa.',
+    explica: 'Fica no chão e explode quando o inimigo passa!',
     mostrar: { texto: '{n} de dano', valores: [95, 98, 101, 104, 106, 109] },
     poder: [0, 1, 2, 3, 4, 5],
     habilidade: { nome: 'Mina', tipo: 'mina', recarga: 4, arma: 'mina-jabuti', piscarPronto: true,
@@ -73,6 +77,7 @@ export default {
   investida: {
     nome: 'Investida', icone: 'investida', preco: 700,
     descricao: 'Arrancada que atropela o inimigo.',
+    explica: 'O tanque corre e atropela o inimigo!',
     mostrar: { texto: '{n} de dano', valores: [60, 62, 64, 66, 68, 70] },
     poder: [0, 1, 2, 3, 4, 5],
     habilidade: { nome: 'Investida', tipo: 'investida', recarga: 7,
@@ -88,6 +93,7 @@ export default {
   foguetes: {
     nome: 'Foguetes', icone: 'leque', preco: 800,
     descricao: 'Leque de foguetes na frente do cano.',
+    explica: 'Vários foguetes de uma vez, na frente do cano!',
     mostrar: { texto: '{n} de dano', valores: [168, 173, 178, 183, 188, 193] },
     poder: [0, 1, 2, 3, 4, 5],
     habilidade: { nome: 'Foguetes', tipo: 'leque', icone: 'leque', recarga: 6, arma: 'foguete-lebre', piscarPronto: true,
@@ -104,6 +110,7 @@ export default {
   chiclete: {
     nome: 'Chicletão', icone: 'chiclete', preco: 500,
     descricao: 'Bola de chiclete: quem estiver perto fica grudado e lento.',
+    explica: 'O inimigo fica grudado e anda devagar!',
     mostrar: { texto: '{n}% mais lento', valores: [40, 41, 42, 43, 44, 45] },
     poder: [0, 1, 2, 3, 4, 5],
     habilidade: { nome: 'Chicletão', tipo: 'leque', recarga: 9, arma: 'chiclete',
@@ -125,6 +132,7 @@ export default {
   mola: {
     nome: 'Mola Maluca', icone: 'mola', preco: 700,
     descricao: 'Pula alto e cai esmagando quem estiver perto.',
+    explica: 'Pula bem alto e cai esmagando os inimigos!',
     mostrar: { texto: '{n} de dano na queda', valores: [30, 33, 36, 39, 42, 45] },
     poder: [0, 1, 2, 3, 4, 5],
     habilidade: { nome: 'Mola Maluca', tipo: 'mola', recarga: 7,
@@ -141,6 +149,7 @@ export default {
   guardachuva: {
     nome: 'Guarda-chuva de Aço', icone: 'guardachuva', preco: 900,
     descricao: 'Guarda-chuva de lata que segura parte do dano.',
+    explica: 'Um guarda-chuva de lata segura parte do dano!',
     mostrar: { texto: 'segura {n}% do dano', valores: [40, 41.5, 43, 44.5, 46, 47.5] },
     poder: [0, 1, 2, 3, 4, 5],
     habilidade: { nome: 'Guarda-chuva', tipo: 'protecao', recarga: 12, duracao: 2.5, som: 'guardachuva_abre',
@@ -161,6 +170,7 @@ export default {
   soco: {
     nome: 'Soco-Foguete', icone: 'soco', preco: 900,
     descricao: 'O punho voa, acerta forte e volta.',
+    explica: 'O punho voa, bate forte e volta!',
     mostrar: { texto: '{n} de dano', valores: [85, 89, 93, 97, 101, 105] },
     poder: [0, 1, 2, 3, 4, 5],
     habilidade: { nome: 'Soco-Foguete', tipo: 'soco', recarga: 6, piscarPronto: true,
@@ -181,6 +191,7 @@ export default {
   pulo: {
     nome: 'Pulo a Jato', icone: 'jato', preco: 800,
     descricao: 'Propulsores: salto alto, guiado no ar.',
+    explica: 'Um salto alto, e você guia no ar!',
     mostrar: { texto: '{n} m de altura', valores: [6, 6.3, 6.6, 6.9, 7.2, 7.5] },
     poder: [0, 1, 2, 3, 4, 5],
     habilidade: { nome: 'Pulo a Jato', tipo: 'pulo_jato', recarga: 7,

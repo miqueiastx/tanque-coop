@@ -50,10 +50,16 @@ export default {
     atributos: { ataque: 3, cura: 9, energia: 7 },
     melhorias: {
       energia: { nome: 'Bateria', icone: 'energia', atributo: 'energia', texto: '+{n}% de energia',
+        explica: 'Cabe mais energia! Dá para usar mais poderes seguidos.',
+        valor: { rotulo: 'Energia', campo: 'energia.maxima' },
         campos: ['energia.maxima'], niveis: [1.1, 1.2, 1.3, 1.4, 1.5] },
       regeneracao: { nome: 'Gerador', icone: 'raio', texto: '+{n}% de energia/segundo',
+        explica: 'A energia volta mais rápido!',
+        valor: { rotulo: 'Energia por segundo', campo: 'energia.regeneracao' },
         campos: ['energia.regeneracao'], niveis: [1.1, 1.2, 1.32, 1.45, 1.6] },
-      dano: { nome: 'Ferrão', icone: 'dano', atributo: 'ataque', texto: '+{n}% de dano do drone e das mini-abelhas',
+      dano: { nome: 'Ferrão', icone: 'dano', atributo: 'ataque', texto: '+{n}% de dano (tiros e abelhinhas)',
+        explica: 'Os tiros e as abelhinhas ficam mais fortes!',
+        valor: { rotulo: 'Dano do tiro', campo: 'multiplicadorDano', vezes: 'arma.dano' },
         campos: ['multiplicadorDano'], niveis: [1.08, 1.16, 1.25, 1.35, 1.45] }
     }
   },
@@ -66,6 +72,9 @@ export default {
   aparencia: {
     desenho: 'abelha',
     tamanho: 0.7,
+    // v0.18.2: arma (x tamanho): pivo = ponto do corpo onde gira (x para a frente, y para cima); cano = do
+    // pivô até a boca, de onde sai o tiro; recuo = quanto o cano volta ao atirar, em tempoRecuo s (só visual)
+    arma: { pivo: [0.15, -0.82], cano: 0.98, recuo: 0.14, tempoRecuo: 0.1 },
     corCorpo: '#f2b52a', corClaro: '#ffd45e', corEscuro: '#c78a12',
     corListra: '#34302c',
     corCreme: '#f3e6c8', corCremeEscuro: '#d6c49e',

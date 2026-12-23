@@ -29,5 +29,7 @@ export default {
     corRastro: '#e8f6ff', corChama: '#ffd166', rastro: 0.1 },
 
   explosao: { particulas: 6, cores: ['#fff3b0', '#ffb347', '#ff7b39'], tamanho: 0.16, tremor: 0, vibracao: 0 },
-  disparo: { particulas: 2, cor: '#bfe9ff', vibracao: 0 }
+  // v0.18.2: clarao = luz na boca do cano (raio em m, tempo em s); faiscas e gotas saem dali
+  disparo: { particulas: 2, cor: '#bfe9ff', vibracao: 0,
+    clarao: { cor: '#7fd3ff', miolo: '#ffffff', raio: 0.38, tempo: 0.07 }, faiscas: { quantidade: 3, cor: '#ffe066' } }
 };

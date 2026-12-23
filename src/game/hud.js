@@ -46,14 +46,14 @@ export class Hud {
       const m = this.filaMsg.shift();
       this.msg = m.txt; this.msgTempo = m.tempo;
     }
-    if (this.dicaTempo > 0) this.dicaTempo -= dt;
+    if (this.dicaTempo > 0 && !this.falando) this.dicaTempo -= dt;   // com alguém falando, a dica espera a vez (v0.18.2)
     if (this.pulsoDiamante > 0) this.pulsoDiamante -= dt;
   }
-  limpar() { this.msgTempo = 0; this.dicaTempo = 0; this.filaMsg.length = 0; }
+  limpar() { this.falando = false; this.msgTempo = 0; this.dicaTempo = 0; this.filaMsg.length = 0; }
 
   // Quadro da dica, embaixo do painel do Jogador 1 (aponta para a barra do especial).
   desenharDica(ctx) {
-    if (!(this.dicaTempo > 0) || !this.dicaLinhas) return;
+    if (!(this.dicaTempo > 0) || !this.dicaLinhas || this.falando) return;
     const L = this.cfg.topo;
     const linhas = this.dicaLinhas, x = L.margem, y = L.linhaDica + 34, w = 760, lh = 42, h = 30 + linhas.length * lh;
     ctx.globalAlpha = Math.min(1, this.dicaTempo * 2);
@@ -171,7 +171,15 @@ export class Hud {
 
   corVida(frac) { return frac > this.cfg.vidaBaixa ? this.cores.vida : this.cores.vidaBaixa; }
 
+  // Alguém está falando com balão na tela? (Aurora na fase bônus, apresentação do chefão)
+  temFala(p) {
+    if (p.estado === 'apresentacao') return true;
+    const o = p.ondas;
+    return !!(p.falaBonus && o && o.bonusModo && o.tempo < 7 && this.telas.u.aurora.guia && (!p.pintar || p.pintar.bonus !== false));
+  }
+
   desenhar(ctx, p) {
+    this.falando = this.temFala(p);
     // Menus, pausa e resultado: só a tela por cima (o HUD da partida sai, para não embolar).
     if (p.estado === 'fim' || p.estado === 'vitoria') this.diamantesVoando(ctx, p);
     if (p.estado === 'titulo' || p.estado === 'inicio' || p.estado === 'pausa' || p.estado === 'fim' || p.estado === 'vitoria' || ESTADOS_MENU.includes(p.estado)) {
@@ -207,7 +215,7 @@ export class Hud {
       if (x < -100 || x > W + 100) continue;
       this.barra(ctx, x - bi.largura / 2, cam.telaY(tr.topo) - bi.acima, bi.largura, bi.altura, tr.vida / tr.vidaMax, this.cores.vidaInimigo);
     }
-    if (t.vivo && t.precisaDesvirar) this.avisoDesvirar(ctx, p, t);
+    if (t.vivo && t.precisaDesvirar && !(t.progressoDesvirar > 0)) this.avisoDesvirar(ctx, p, t);
     if (p.falaBonus && (!p.pintar || p.pintar.bonus !== false)) this.falaBonus(ctx, p);
 
     // --- Topo (barras, botões, onda/chefe): camada própria, refeita só onde algo mudou ---
@@ -271,7 +279,7 @@ export class Hud {
     ctx.drawImage(c, 0, 0, c.width / k, c.height / k);
     // dica do especial (só nas primeiras partidas): embaixo da barra, por cima dos botões
     const L = this.cfg.topo, hab = p.habTanque;
-    if (hab.tem('especial') && !hab.especialPronto && p.dicaEspecialAtiva) this.escrever(ctx, this.t.especialCarregar, L.margem, L.linhaDica, L.textoBarra, 'left', this.cores.especial);
+    if (hab.tem('especial') && !hab.especialPronto && p.dicaEspecialAtiva && !this.falando) this.escrever(ctx, this.t.especialCarregar, L.margem, L.linhaDica, L.textoBarra, 'left', this.cores.especial);
   }
 
   // Pisca em degraus (passosPulso por ciclo de brilho): entre dois degraus a região não é refeita.

@@ -80,8 +80,7 @@ export class Interface {
     this.limite = performance.now() + ms;
     let pronto = true;
     try { fn(ctx); } catch (e) { if (e !== PARADA) throw e; pronto = false; }
-    this.limite = 0; ctx.restore();
-    this.idFoco = id; this.tFoco = t;
+    finally { this.limite = 0; ctx.restore(); this.idFoco = id; this.tFoco = t; }   // mesmo com erro, o relógio desliga
     return pronto;
   }
 
@@ -114,6 +113,15 @@ export class Interface {
     const w = pronta ? pronta.w : this.largura(s, tam), m = Math.ceil(tam * 0.16) + 4, h = tam * 1.3;
     const p = this.peca(chave, w, h, m, (g) => this.escrita(g, s, 0, h / 2, tam, cor, ct, 'left'));
     this.colar(ctx, p, al === 'center' ? x - w / 2 : al === 'right' ? x - w : x, y - h / 2, op.esc || 1);
+  }
+
+  // Cabe na caixa (v0.18.2): quebra em até "linhas" linhas e só depois diminui a letra, nunca abaixo
+  // de "min". cabe = false: nem assim coube (ferramentas/textos-garagem.html acusa).
+  caber(s, tam, min, larg, linhas = 2) {
+    for (let t = tam; ; t -= 1) {
+      const l = this.quebrar(s, t, larg), cabe = l.length <= linhas && l.every((x) => this.largura(x, t) <= larg);
+      if (cabe || t <= min) return { linhas: l, tam: t, cabe };
+    }
   }
 
   quebrar(s, tam, larg) {
@@ -305,12 +313,14 @@ export class Interface {
   }
 
   // ------------------------------------------------------------ BARRA GROSSA (atributos); marca = risco mostrando a base
-  barra(ctx, x, y, w, h, frac, cor, marca) {
+  // ganho (opcional) = { frac, cor }: até onde a barra vai crescer, em outra cor (v0.18.2)
+  barra(ctx, x, y, w, h, frac, cor, marca, ganho) {
     const f = Math.round(Math.max(0, Math.min(1, frac)) * 100) / 100, mk = marca === undefined ? -1 : Math.round(marca * 100) / 100;
-    const p = this.peca('r|' + w + '|' + h + '|' + f + '|' + cor + '|' + mk, w, h, 6, (g) => {
+    const p = this.peca('r|' + w + '|' + h + '|' + f + '|' + cor + '|' + mk + (ganho ? '|' + ganho.frac.toFixed(3) + ganho.cor : ''), w, h, 6, (g) => {
       const r = h / 2, K = this.e.paleta.contorno, lc = Math.max(h, w * f);
       ret(g, 0, 0, w, h, r); g.fillStyle = this.e.ui.fundoBarra; g.fill();
       g.save(); g.clip();
+      if (ganho) { ret(g, 0, 0, Math.max(lc, w * Math.min(1, ganho.frac)), h, r); g.fillStyle = ganho.cor; g.fill(); }
       if (f > 0) {
         ret(g, 0, 0, lc, h, r); g.fillStyle = cor; g.fill();
         ret(g, r * 0.6, h * 0.16, Math.max(0, lc - r * 1.2), h * 0.24, h * 0.12); g.fillStyle = 'rgba(255,255,255,0.42)'; g.fill();
