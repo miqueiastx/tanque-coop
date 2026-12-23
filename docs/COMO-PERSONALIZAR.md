@@ -1657,15 +1657,21 @@ tanque é destruído; em todos os casos o jogador **leva** os diamantes ganhos. 
 explica em uma fala curta (`bonusFala` em `data/textos.js`). A chave **"Fase bônus"** do laboratório liga e
 desliga o desenho da base e da fala.
 
-**Desenho da base (v0.14.2).** A Base Esperança é a ilustração `imagens/cenarios/base-esperanca.jpeg` (intacta e
-danificada), recortada por `python ferramentas/processar_cenario.py base` (veja `imagens/LEIAME.md`). Na ficha
-`data/bonus/base-esperanca.js`: `largura`/`altura` = a caixa que os tiros acertam; bloco `imagem` = `escala`
-(metros por pixel: o tamanho na tela), `ancora` de cada vista (o ponto da imagem que fica no chão; as duas vistas
-se alinham por ele), `trocaAbaixo` (fração da vida em que passa a danificada) e `transicao` (segundos da troca
-suave); `piscar` (cor, força e duração do piscar ao levar dano); `pedacinhos` (quantos, de quanto em quanto
-tempo e as cores; o perfil leve corta junto com as outras partículas); `queda` (explosão, tremor, quanto a base
-caída escurece); `neve` (linhas na beira de cima de cada telhado, em pixels da imagem). Sem a imagem, aparece o
-castelinho por código (bloco `cores`).
+**Desenho da base em estágios (v0.19.0).** Uma ilustração por estágio (`imagens/cenarios/base-1-inteira` a
+`base-5-ruina`), recortadas por `python ferramentas/processar_cenario.py base` (veja `imagens/LEIAME.md`). Na ficha
+`data/bonus/base-esperanca.js`:
+- `largura`/`altura` = a caixa que os tiros acertam; `imagem.escala` = metros por pixel (o tamanho na tela).
+- `imagem.estagios`: cada um tem `vista`, `acimaDe` (vale enquanto a vida está acima desta fração), `ancora` (o ponto
+  da imagem que fica no chão) e `saidas` (de onde sai fumaça, fogo ou poeira). O último é a base caída.
+- `imagem.tipos`: como é cada fumaça (intervalo, tamanho, cores...). `imagem.troca`: duração, tremor, som, poeira e
+  pedaços que caem quando muda de estágio.
+- `queda`: explosão, poeira extra e `verRuina` (segundos vendo a ruína antes do resultado).
+- `piscar` e `pedacinhos` = o que acontece a cada golpe; `neve` = montinhos nos telhados, por estágio.
+
+Sem as imagens, aparece o castelinho por código (bloco `cores`).
+
+**Barra em cima da base**: `barraBase` em `data/ajustes.js` (tamanho, cores por fração de vida, marcas, a partir de
+quanto pisca, tremor ao levar golpe, e por quanto tempo a barra do topo avisa quando a base está fora da tela).
 
 ## Diamantes
 

@@ -228,7 +228,7 @@ export class Menus {
   atualizarResultado(p, dt, esperar) {
     const r = p.resultado, s = p.sons, c = p.f.ui.resultado;
     if (!r) return;
-    if (p.tempoFim < 0.8 || esperar) { this.tResultado = 0; return; }
+    if (p.tempoFim < Math.max(0.8, p.esperaResultado || 0) || esperar) { this.tResultado = 0; return; }
     const antes = this.tResultado, t = this.tResultado = antes + dt;
     const passou = (x) => antes < x && t >= x;
     // sons: uma estrela de cada vez, tique do contador e fase nova

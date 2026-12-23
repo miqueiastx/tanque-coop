@@ -142,7 +142,7 @@ export class Partida {
     this.tita = new EfeitosTita();
     // v0.14.2: a ilustração da Base Esperança (fase bônus) começa a baixar já na abertura do jogo
     // (v0.18.1: no perfil leve, só ao entrar na fase bônus)
-    if (fichas.ajustes.abertura.chefes) for (const k in fichas.bases || {}) if (fichas.bases[k].imagem) imagem(fichas.bases[k].imagem.atlas.arquivo);
+    if (fichas.ajustes.abertura.chefes) for (const k in fichas.bases || {}) { const im = fichas.bases[k].imagem; if (im) for (const e of im.estagios) imagem(im.vistas[e.vista].arquivo); }
     this.pocas = [];             // poças de chiclete no chão (v0.11.2)
     configurarEfeitosAtivos(fichas.estilo);
     this.abelhas = new MiniAbelhas();   // mini-abelhas do drone Abelha e do Enxame (v0.12.0)
@@ -156,6 +156,12 @@ export class Partida {
     };
 
     // O que um objeto do cenário pode fazer ao ser destruído (src/engine/objetos-destrutiveis.js).
+    // v0.19.0: o que a base pede à partida quando troca de estágio
+    this.efeitosBase = {
+      tremer: (q) => this.camera.tremer(q),
+      som: (id, x) => this.sons.tocar(id, x),
+      destroco: (fig, x, y, ang, sx, vx, vy, giro, o) => this.destrocos.soltar(fig, x, y, ang, sx, vx, vy, giro, o)
+    };
     this.acoesObjetos = {
       lancar: (caco, cx, cy, cfg) => this.lancarPeca(caco, cx, cy, cfg, false, 0),
       som: (id, x) => { if (id) this.sons.tocar(id, x); },
@@ -229,6 +235,7 @@ export class Partida {
     const t = this.hud.telas, c = this.cenario, px = (x) => (x ? x.width * x.height : 0);
     let n = t.ui.pixels + px(this.tela.ctx.canvas) + px(t.mapaPronto) + px(t.caminhoPronto) + px(this.foto) + px(this.hud.camadaTopo);
     for (const l of [canvasAtlas(), t.fundos.values(), c.imagensObjetos.values(), c.camadas.map((q) => q.tela), [...c.blocos.values()].map((b) => b.canvas), c.livres]) for (const q of l) n += px(q);
+    if (this.base && this.base.arte) for (const q of this.base.arte.telas()) n += px(q);
     for (const id in this.f.chefes) { const a = this.artesChefes && this.artesChefes[id]; if (a && a.tingidos) { for (const q of a.tingidos.values()) n += px(q); n += px(a.aura && a.aura.canvas); } }
     return { canvas: n * 4, imagens: memoriaImagens() };
   }
@@ -517,7 +524,9 @@ export class Partida {
     this.tanque.dados.rajada = 0;
     this.tanque.dados.tempoRajada = 0;
     this.drone.posicionar(x - this.fichaDrone.seguir.distanciaAtras, this.tanque.y + this.fichaDrone.seguir.altura);
+    if (this.base) this.base.soltar();   // devolve a memória das ilustrações
     this.base = null;
+    this.esperaResultado = 0;
     if (this.bonus) {
       // a base fica à esquerda; o controle do bônus faz o papel das ondas
       const b = this.bonus;
@@ -600,6 +609,7 @@ export class Partida {
         break;
       case 'fim':
       case 'vitoria':
+        if (this.esperaResultado && this.tempoFim < this.esperaResultado && this.tempoFim + dt >= this.esperaResultado) this.sons.interface('fimDeJogo');
         this.tempoFim += dt;
         this.simular(dt, false);
         this.menus.atualizarResultado(this, dt, this.estado === 'vitoria' && this.cenaVitoriaPendente());
@@ -899,7 +909,7 @@ export class Partida {
     }
     // Torres: só acordam com o tanque no alcance (e só enquanto se joga).
     for (let i = 0; i < this.torres.length; i++) this.torres[i].atualizar(dt, jogando ? t : null, this.acoesChefe);
-    if (this.base) this.base.atualizar(dt, this.particulas);
+    if (this.base) this.base.atualizar(dt, this.particulas, this.efeitosBase);
     d.seguir(this.focoX, this.focoY, t.direcao, this.terreno, dt);
     const pd = d.ficha.aparencia;   // v0.19.0: o drone não tem vida: pisca junto quando o tanque leva dano
     if (pd.piscarComTanque && t.piscar > 0 && !this.tanquePiscava) d.piscar = pd.piscar.duracao;
@@ -982,16 +992,22 @@ export class Partida {
       // fase bônus: com o tanque perto da base, a câmera mostra a base inteira (sem esconder o tanque).
       // v0.18.2: a trava solta e volta aos poucos (ajustes.camera.base), sem pulo.
       const bs = this.base, cbs = this.f.ajustes.camera.base;
-      if (bs && bs.vivo) {
+      const verRuina = bs && bs.caida && this.esperaResultado;
+      if (verRuina) {
+        // a base caiu: a câmera vai até a ruína (o resultado espera)
+        cam.segurarEm(null);
+        cam.definirZoom(1);
+        cam.seguir(bs.x + cbs.verRuina, this.focoY + (this.alturaChao(bs.x) - this.focoY) * 0.5, 0, dt, this.alturaChao, null);
+      } else if (bs && bs.vivo) {
         const limite = bs.x - bs.hw - cbs.folga + cam.meiaLargura, sobra = limite - (t.x - cam.meiaLargura + cbs.margem);
         const u = limitar(sobra / cbs.faixa, 0, 1);
         cam.segurarEm(limite, u * u * (3 - 2 * u), cbs.suavidade, dt);
       } else cam.segurarEm(null);
-      cam.seguir(this.focoX + this.deslocCombate, this.focoY, t.vivo ? t.vx : 0, dt, this.alturaChao, t.vivo ? t : null);
+      if (!verRuina) cam.seguir(this.focoX + this.deslocCombate, this.focoY, t.vivo ? t.vx : 0, dt, this.alturaChao, t.vivo ? t : null);
     }
     // o drone nunca sai da tela (folgas em ajustes.camera.droneNaTela; o topo desconta o HUD)
     const dt2 = this.f.ajustes.camera.droneNaTela;
-    if (dt2) d.manterNaTela(cam.x - cam.meiaLargura, cam.x + cam.meiaLargura, cam.y - cam.meiaAltura, cam.y + cam.meiaAltura,
+    if (dt2 && !(this.base && this.base.caida)) d.manterNaTela(cam.x - cam.meiaLargura, cam.x + cam.meiaLargura, cam.y - cam.meiaAltura, cam.y + cam.meiaAltura,
       dt2.folga, dt2.folga + dt2.topo * 2 * cam.meiaAltura);
     this.hud.atualizar(dt);
   }
@@ -1426,10 +1442,11 @@ export class Partida {
     }
     // fase bônus: a base caiu = fim (o jogador leva os diamantes)
     if (this.base && !this.base.vivo && this.base.chassi && this.estado === 'jogando') {
-      const q = this.base.ficha.queda || { explosao: { cores: ['#ffd166', '#ff7b39', '#7a7a7a', '#3d3d3d'], particulas: 40, tamanho: 0.6 }, raio: 4, tremor: 0.8 };
+      const q = this.base.ficha.queda;
       this.particulas.explosao(this.base.x, this.base.y, q.explosao, q.raio);
       this.camera.tremer(q.tremor);
       this.base.destruir();
+      this.esperaResultado = q.verRuina;
       this.terminarBonus('base');
       return;
     }
@@ -1731,7 +1748,7 @@ export class Partida {
     this.estado = motivo === 'tempo' ? 'vitoria' : 'fim';
     this.tempoFim = 0;
     this.cenaVitoriaTocou = true;
-    this.sons.interface(motivo === 'tempo' ? 'vitoria' : 'fimDeJogo');
+    if (!this.esperaResultado) this.sons.interface(motivo === 'tempo' ? 'vitoria' : 'fimDeJogo');   // base caída: junto com o resultado
     this.finalizarBonus(motivo);
   }
   finalizarBonus(motivo) {

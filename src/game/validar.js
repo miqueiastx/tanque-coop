@@ -936,14 +936,26 @@ function validarBonus(f, exigir) {
     const bs = f.bases[id], o = `data/bonus/${id}.js`, im = bs.imagem;
     exigir(bs.vida > 0 && bs.largura > 0 && bs.altura > 0, `${o}: "vida", "largura" e "altura" precisam ser maiores que 0`);
     if (im) {
-      exigir(im.atlas && im.atlas.vistas && im.atlas.vistas.intacta && im.atlas.vistas.danificada, `${o}: imagem.atlas sem as vistas intacta e danificada (rode python ferramentas/processar_cenario.py base)`);
+      // v0.19.0: estágios de dano
+      const l = Array.isArray(im.estagios) ? im.estagios : [];
+      exigir(im.vistas && l.length >= 2, `${o}: imagem precisa de "vistas" (rode python ferramentas/processar_cenario.py base) e de "estagios" (2 ou mais; o último é a base caída)`);
       exigir(im.escala > 0, `${o}: imagem.escala (metros por pixel) precisa ser maior que 0`);
-      for (const v of ['intacta', 'danificada']) exigir(im[v] && Array.isArray(im[v].ancora) && im[v].ancora.length === 2, `${o}: imagem.${v}.ancora precisa ser [x, y] (pixels)`);
-      exigir(im.trocaAbaixo > 0 && im.trocaAbaixo < 1 && im.transicao >= 0, `${o}: imagem.trocaAbaixo (entre 0 e 1) e imagem.transicao (segundos)`);
+      l.forEach((e, i) => {
+        const oe = `${o}, estágio ${i + 1}`, ultimo = i === l.length - 1;
+        exigir(im.vistas && im.vistas[e.vista], `${oe}: a vista "${e.vista}" não existe em data/bonus/base-imagens.js`);
+        exigir(Array.isArray(e.ancora) && e.ancora.length === 2, `${oe}: "ancora" precisa ser [x, y] (pixels)`);
+        if (!ultimo) exigir(e.acimaDe >= 0 && e.acimaDe < (i ? l[i - 1].acimaDe : 1), `${oe}: "acimaDe" (fração da vida) precisa diminuir de um estágio para o outro`);
+        for (const q of e.saidas || []) exigir(im.tipos && im.tipos[q.tipo] && q.x >= 0 && q.y >= 0, `${oe}: saída com tipo "${q.tipo}" que não existe em imagem.tipos, ou sem x e y`);
+      });
+      if (l.length > 1) exigir(l[l.length - 2].acimaDe === 0, `${o}: o penúltimo estágio precisa de acimaDe: 0 (vale até a base cair)`);
+      for (const k in im.tipos || {}) exigir(im.tipos[k].intervalo > 0 && im.tipos[k].vida > 0 && im.tipos[k].tamanho > 0 && Array.isArray(im.tipos[k].cores), `${o}: imagem.tipos.${k} precisa de intervalo, vida, tamanho e cores`);
+      exigir(im.troca && im.troca.duracao > 0 && im.troca.balanco >= 0, `${o}: imagem.troca precisa de duracao e balanco`);
+      if (im.troca && im.troca.som) exigir(f.audio.efeitos[im.troca.som], `${o}: imagem.troca.som "${im.troca.som}" não existe em data/audio/efeitos.js`);
     }
+    for (const d of bs.pedacos || []) exigir(Array.isArray(d.pontos) && d.pontos.length >= 6 && d.cor && d.clara && d.escura, `${o}: cada item de "pedacos" precisa de pontos (3 ou mais), cor, clara e escura`);
     if (bs.piscar) exigir(typeof bs.piscar.cor === 'string' && bs.piscar.alfa > 0 && bs.piscar.duracao > 0, `${o}: piscar precisa de cor, alfa e duracao`);
     if (bs.pedacinhos) exigir(bs.pedacinhos.quantidade >= 1 && bs.pedacinhos.intervalo > 0 && Array.isArray(bs.pedacinhos.cores) && bs.pedacinhos.cores.length, `${o}: pedacinhos precisa de quantidade, intervalo e cores`);
-    if (bs.queda) exigir(bs.queda.explosao && bs.queda.escurecer >= 0 && bs.queda.escurecer <= 1, `${o}: queda precisa de explosao e escurecer (0 a 1)`);
-    if (bs.neve) for (const v of ['intacta', 'danificada']) exigir(Array.isArray(bs.neve[v]) && bs.neve[v].every((l) => l.length === 4), `${o}: neve.${v} precisa ser uma lista de linhas [x0, y0, x1, y1]`);
+    exigir(bs.queda && bs.queda.explosao && bs.queda.raio > 0 && bs.queda.transicao > 0 && bs.queda.verRuina >= 0, `${o}: queda precisa de explosao, raio, transicao e verRuina`);
+    if (bs.neve) for (const v in bs.neve.linhas) exigir(bs.neve.linhas[v].every((l) => l.length === 4), `${o}: neve.linhas.${v} precisa ser uma lista de linhas [x0, y0, x1, y1]`);
   }
 }

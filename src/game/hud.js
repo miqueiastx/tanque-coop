@@ -182,6 +182,8 @@ export class Hud {
     this.falando = this.temFala(p);
     // Menus, pausa e resultado: só a tela por cima (o HUD da partida sai, para não embolar).
     if (p.estado === 'fim' || p.estado === 'vitoria') this.diamantesVoando(ctx, p);
+    // a base acabou de cair: só a cena, sem véu nem painel, até o resultado (ficha da base: queda.verRuina)
+    if (p.estado === 'fim' && p.tempoFim < p.esperaResultado) { this.avisoSom(ctx, p); return; }
     if (p.estado === 'titulo' || p.estado === 'inicio' || p.estado === 'pausa' || p.estado === 'fim' || p.estado === 'vitoria' || ESTADOS_MENU.includes(p.estado)) {
       this.telas.desenhar(ctx, p); this.avisoSom(ctx, p);
       return;
@@ -194,6 +196,7 @@ export class Hud {
     if (p.pintar.vinheta && t.vivo && t.vida / t.vidaMax < cfg.vidaBaixa) this.vinheta(ctx, p.tempo);
 
     // --- Barras flutuantes (sobre cada veículo) ---
+    if (p.base && (!p.pintar || p.pintar.bonus !== false)) this.barraDaBase(ctx, p);
     if (t.vivo) {
       const b = cfg.barraTanque;
       const x = cam.telaX(t.x), y = cam.telaY(t.y) - b.acima;
@@ -349,7 +352,7 @@ export class Hud {
       this.chefeTopo = c; this.ondaTopo = o.numero; this.pontosTopo = p.pontos; this.versaoTopo = (this.versaoTopo || 0) + 1;
     }
     const corpo = c ? Math.round(c.vida / c.vidaMax * b.largura) * 2 + (c.estagio > 0 ? 1 : 0)
-      : (o.bonusModo ? Math.ceil(o.falta) * 1000 + Math.round((p.base ? p.base.vida / p.base.vidaMax : 0) * 400) : o.derrotados * 200 + o.restantes);
+      : (o.bonusModo ? Math.ceil(o.falta) * 1000 + Math.round((p.base ? p.base.vida / p.base.vidaMax : 0) * 400) + (this.piscaBase(p) ? 500 : 0) : o.derrotados * 200 + o.restantes);
     return ((this.versaoTopo % 100000) * 10 + pulso) * 1e9 + (p.diamantesPartida % 10000) * 1e5 + corpo % 1e5;
   }
 
@@ -422,11 +425,44 @@ export class Hud {
     const relogio = mm + ':' + (ss < 10 ? '0' : '') + ss;
     this.escrever(ctx, this.texto('bonusT', this.t.bonusNome + '  ' + relogio, null, s), W / 2, C.linha1, C.titulo, 'center');
     const bw = C.larguraBarra, bx = W / 2 - bw / 2, b = p.base;
-    const frac = b ? b.vida / b.vidaMax : 0;
-    this.barra(ctx, bx, C.linha2 - C.alturaBarra / 2, bw, C.alturaBarra, frac, frac < 0.3 ? this.cores.vidaBaixa : this.cores.vida);
+    const frac = b ? b.vida / b.vidaMax : 0, by = C.linha2 - C.alturaBarra / 2, claro = this.piscaBase(p);
+    this.barra(ctx, bx, by, bw, C.alturaBarra, frac, this.corBase(frac, claro));
+    this.marcasBase(ctx, bx, by, bw, C.alturaBarra, 3);
+    if (claro) { caminhoRetanguloArredondado(ctx, bx - 5, by - 5, bw + 10, C.alturaBarra + 10, 12); ctx.lineWidth = 5; ctx.strokeStyle = this.cores.vidaBaixa; ctx.stroke(); }
     this.escrever(ctx, this.t.bonusBase, W / 2, C.linha2 + 1, C.textoBarra, 'center');
     this.escrever(ctx, this.texto('pontos', this.t.pontos, { n: p.pontos }, p.pontos), W / 2 - 16, C.linha3, C.texto, 'right', this.cores.destaque);
     this.contadorDiamantes(ctx, p.diamantesPartida, W / 2 + 16, C.linha3, C.texto);
+  }
+  // ---- barra da base (v0.19.0; números e cores: ajustes.hud.barraBase) ----
+  corBase(frac, claro) {
+    const B = this.cfg.barraBase;
+    if (claro) return B.corPisca;
+    for (const c of B.cores) if (frac > c.acimaDe) return c.cor;
+    return B.cores[B.cores.length - 1].cor;
+  }
+  baseNaTela(p) { const x = p.camera.telaX(p.base.x + p.base.hw * 0.4); return x > 0 && p.camera.telaX(p.base.x - p.base.hw) < W; }
+  // Agora é a vez "clara" do pisca? Vida muito baixa, ou levou um golpe fora da tela (só a barra do topo usa).
+  piscaBase(p) {
+    const b = p.base, B = this.cfg.barraBase;
+    if (!b || !b.vivo) return false;
+    const critica = b.vida / b.vidaMax <= B.piscaAbaixo, longe = b.desdeGolpe < B.avisoTopo && !this.baseNaTela(p);
+    return (critica || longe) && (p.tempo * B.piscaVezes * (longe ? 2 : 1)) % 1 < 0.4;
+  }
+  marcasBase(ctx, x, y, w, h, lado) {
+    ctx.fillStyle = this.estilo.paleta.contorno;
+    for (const m of this.cfg.barraBase.marcas) ctx.fillRect(x + w * m - lado / 2, y, lado, h);
+  }
+  // A barra grande em cima do prédio.
+  barraDaBase(ctx, p) {
+    const b = p.base, B = this.cfg.barraBase, cam = p.camera;
+    if (!b.vivo || this.falando || !this.baseNaTela(p)) return;
+    const frac = b.vida / b.vidaMax, g = B.golpe, k = Math.max(0, 1 - b.desdeGolpe / g.duracao);
+    const x = Math.max(B.margem, cam.telaX(b.x) - B.largura / 2) + Math.sin(b.desdeGolpe * 70) * g.tremor * k;
+    const y = Math.max(B.topoMinimo, cam.telaY(b.base + B.alturaBase + B.acima) - B.altura) + Math.cos(b.desdeGolpe * 55) * g.tremor * 0.4 * k;
+    const claro = frac <= B.piscaAbaixo && (p.tempo * B.piscaVezes) % 1 < 0.4;
+    this.barra(ctx, x, y, B.largura, B.altura, frac, this.corBase(frac, claro));
+    this.marcasBase(ctx, x, y, B.largura, B.altura, 5);
+    this.escrever(ctx, this.t.bonusBase, x + B.largura / 2, y + B.altura / 2 + 1, B.texto, 'center');
   }
   // Fase bônus, primeira vez: a Aurora explica em uma fala curta (some sozinha em ~7 s).
   falaBonus(ctx, p) {

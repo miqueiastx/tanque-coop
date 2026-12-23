@@ -100,10 +100,13 @@ export function* passosPreaquecer(p, equipeInimiga) {
   for (const nome of p.cenario.destrutiveis.regras.keys()) { p.cenario.destrutiveis.prepararTudo(null, nome); yield; }
   ctx.save(); ctx.setTransform(0.0005, 0, 0, -0.0005, 1, 1); p.cenario.destrutiveis.prepararTudo(ctx); ctx.restore();
   yield;
-  // v0.14.2: Base Esperança (fase bônus): as vistas da ilustração, a escurecida e as versões piscando
+  // v0.14.2: Base Esperança (fase bônus)
   if (p.base) {
-    const b = p.base, nome = 'base|' + b.ficha.id + (b.neve ? '|neve' : '');
-    if (fazer(nome, () => { const d0 = b.dano; b.peca(); for (const d of [0, 1]) { b.dano = d; desenharDuasVezes(ctx, b, 0, corDano); } b.dano = d0; }) && !b.imagemPronta()) prontos.delete(nome);
+    // v0.19.0: o estágio atual e o próximo (os outros são preparados durante a partida, um pedaço por quadro)
+    const b = p.base;
+    b.peca(); yield;
+    for (let k = 0; k < 40 && !b.preparar(); k++) yield;
+    if (b.arte) { ctx.save(); ctx.setTransform(0.0005, 0, 0, -0.0005, 1, 1); for (const i of b.arte.quero) for (const q of [false, true]) b.arte.desenhar(ctx, i, 0, 0, 1, q); ctx.restore(); }
     yield;
   }
   if (fazer(p.fichaTanque, () => { try { desenharDuasVezes(ctx, quebrar(p.tanque), 0, p.hud.cores.danoJogador); } finally { delete p.tanque.destrocos; }
@@ -178,7 +181,7 @@ export function* passosImagens(p, espera) {
   for (const fi of [p.fichaTanque, ...[...veiculos].map((id) => f.veiculos[id])]) { const v = fi.visual; if (v && v.modo === 'pintado' && v.pintado) l.push(() => imagem(v.pintado.arquivo)); }
   if (p.drone && p.drone.artes.pintado) l.push(() => p.drone.artes.pintado.img);
   if (temAbelhas(p)) l.push(() => ({ pronta: !p.abelhas.esperando() }));
-  if (p.base && p.base.img) l.push(() => p.base.img);
+  if (p.base) l.push(() => ({ pronta: p.base.preparar() }));
   const t0 = performance.now();
   while (l.map((q) => q()).some((r) => !r.pronta && !r.erro) && performance.now() - t0 < espera * 1000) yield;
 }

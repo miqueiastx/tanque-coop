@@ -75,7 +75,8 @@ export default {
     // tanque se afasta, ela vai se soltando (e volta a prender) sem pulo. folga = m à esquerda da base;
     // margem = m entre o tanque e a borda direita quando já está toda solta; faixa = m de caminho em
     // que ela vai de presa a solta (maior = mais macio, solta mais cedo); suavidade = rapidez da troca.
-    base: { folga: 1.5, margem: 5, faixa: 12, suavidade: 3 },
+    // verRuina = quando a base cai, a câmera vai até ela e para com o centro estes metros à direita.
+    base: { folga: 1.5, margem: 5, faixa: 12, suavidade: 3, verRuina: 3 },
     // Luta de chefe: a câmera afasta um pouco e enquadra o tanque e o chefe juntos.
     chefe: {
       zoom: 0.8,            // zoom da luta (multiplica pixelsPorMetro)
@@ -179,6 +180,17 @@ export default {
       cor: 'rgba(255, 20, 20, 0.9)', // cor da borda vermelha
       intensidade: 0.7,     // 0 = desliga, 1 = forte
       pulsosPorSegundo: 1.2
+    },
+    // BARRA EM CIMA DA BASE (fase bônus, v0.19.0). acima = m acima do topo da ilustração (fica livre do rosto
+    // da cúpula); topoMinimo = nunca sobe mais que isto na tela (o topo é do HUD). Cores por fração de vida,
+    // da maior para a menor; marcas = pinos; abaixo de "piscaAbaixo" ela pisca (piscaVezes por segundo).
+    // golpe: ao levar dano, treme "tremor" px por "duracao" s. Com a base fora da tela, um golpe faz a barra
+    // do TOPO piscar por "avisoTopo" s. Some enquanto alguém fala com balão.
+    barraBase: {
+      largura: 440, altura: 40, alturaBase: 8.1, acima: 0.25, topoMinimo: 215, margem: 24, texto: 30,
+      cores: [{ acimaDe: 0.5, cor: '#6fd24a' }, { acimaDe: 0.25, cor: '#ffd23f' }, { acimaDe: 0, cor: '#ff5a3c' }],
+      marcas: [0.75, 0.5, 0.25], piscaAbaixo: 0.25, piscaVezes: 2, corPisca: '#ffd9cf',
+      golpe: { duracao: 0.3, tremor: 8 }, avisoTopo: 1.2
     },
     barraTanque: { largura: 170, altura: 18, acima: 165 }, // barra flutuando sobre o tanque (acima do piloto)
     barraInimigo: { largura: 110, altura: 12, acima: 120 },// só aparece depois do inimigo levar dano

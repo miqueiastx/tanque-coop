@@ -23,8 +23,8 @@ imagens/
       objetos-folha.jpg            cabana (inteira e destruída), pinheiro grande, pinheiro pequeno,
                                    boneco de neve, cristal de gelo, pedra nevada grande e pequena,
                                    trenó, cerca — fundo magenta
-    base-esperanca.jpeg            BASE ESPERANÇA da fase bônus (v0.14.2), fundo magenta: ESQUERDA =
-                                   intacta, DIREITA = muito danificada → assets/bonus/base-esperanca.webp
+    base-1-inteira ... base-5-ruina  BASE ESPERANÇA da fase bônus (v0.19.0), fundo magenta, um prédio por
+                                   imagem → assets/bonus/base-esperanca-<estágio>.webp
   garagem/                         tela da GARAGEM (menu principal > Garagem)
     hangar.jpg (ou .jpeg)          interior de hangar com a plataforma giratória vazia no centro
                                    → só convertido para WebP, sem recorte
@@ -151,15 +151,17 @@ câmera de cada quadro (zoom e deslizamento) fica na ficha da cena em
 `data/historia/` — confira se o enquadramento ainda faz sentido com a imagem nova.
 Para um quadro NOVO (outro nome), acrescente-o também na lista `quadros` da ficha da cena.
 
-## Base Esperança (fase bônus, v0.14.2)
-`python ferramentas/processar_cenario.py base` (script `ferramentas/processar_base.py`) recorta o fundo
-magenta de `imagens/cenarios/base-esperanca.jpeg` (limpeza de franja, como os chefões), separa as duas
-vistas pelas colunas vazias entre elas (esquerda = `intacta`, direita = `danificada`) e gera
-`assets/bonus/base-esperanca.webp` (atlas) + `data/bonus/base-imagens.js` (GERADO). Provas sobre fundo
-escuro e claro: `capturas/processamento/base/`. **Para trocar a imagem**: mesmo nome, as duas vistas lado a
-lado com magenta entre elas, rode o script e confira na ficha `data/bonus/base-esperanca.js` (bloco
-`imagem`) a `ancora` de cada vista (o pé do prédio embaixo da cúpula, em pixels da imagem) e a `escala`;
-se os telhados mudarem de lugar, as linhas do bloco `neve` também.
+## Base Esperança em cinco estágios (fase bônus, v0.19.0)
+`python ferramentas/processar_cenario.py base` (script `ferramentas/processar_base.py`) recorta o fundo magenta de
+`imagens/cenarios/base-1-inteira`, `base-2-dano-leve`, `base-3-danificada`, `base-4-critica` e `base-5-ruina` e gera um
+arquivo por estágio, `assets/bonus/base-esperanca-<estágio>.webp`, mais `data/bonus/base-imagens.js` (GERADO). São
+arquivos separados para o jogo manter na memória só o estágio atual e o próximo. Provas: `capturas/processamento/base/`.
+
+A ficha do recorte é `data/bonus/partes/base-esperanca.js`: a imagem de cada estágio e a limpeza. A mancha de terra das
+imagens 4 e 5 é tirada usando a silhueta da 3 como molde (`limparChao`), com os tijolos e a laje na lista `manter`; o
+buraco na garagem da 5 é preenchido por `sombra`. **Para trocar uma imagem**: mesmo nome, mesmo tamanho e o prédio no
+mesmo lugar, SEM terra no chão (aí `limparChao` nem é preciso). Rode o script e confira na ficha
+`data/bonus/base-esperanca.js` a `ancora`, os pontos de fumaça (`saidas`) e as linhas de `neve`.
 
 ## Titã: design novo (v0.14.4)
 Desde a v0.14.4 o Titã por código é um desenho novo, feito a partir da vitrine

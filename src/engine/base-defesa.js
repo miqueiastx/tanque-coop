@@ -4,15 +4,16 @@
 // físico: os veículos passam por ela; os projéteis inimigos a acertam (contem) e
 // as explosões a danificam (receberDano). Não atira.
 // Medidas, vida e desenho: ficha de data/bonus/ (ex.: base-esperanca.js).
-// v0.14.2: desenho pela ILUSTRAÇÃO da ficha (bloco "imagem": vistas intacta e danificada
-// de um atlas), cada vista pré-pintada UMA vez por resolução (e a escurecida da queda).
-// Por quadro: no máximo duas cópias da peça (durante a troca suave) e a versão piscando
-// (também pré-pintada). Pedacinhos/poeira do dano saem do estoque comum de partículas.
+// v0.19.0: ilustração em ESTÁGIOS (ficha, bloco "imagem.estagios"): cada um vale enquanto a vida
+// está acima do limite dele; o último é a ruína (base caída). A troca é curta, coberta por poeira,
+// pedaços caindo, um tremor leve e o som (tudo na ficha). Fumaça e foguinhos saem dos pontos de
+// cada estágio. Quem guarda e pinta as imagens: src/engine/estagios-base.js (só o atual e o próximo).
 // Enquanto a imagem não chega, vale o castelinho por código (bloco "cores").
 // ============================================================================
-import { peca, desenharPeca, sombreado, retArred, poligono, contorno } from './arte-veiculo.js';
-import { imagem } from './imagens.js';
-import { BRASA, FUMACA } from './particulas.js';
+import { peca, desenharPeca, resolucao, sombreado, retArred, poligono, contorno } from './arte-veiculo.js';
+import { EstagiosBase } from './estagios-base.js';
+import { figuraDaPeca } from './destrocos.js';
+import { BRASA, FUMACA, FOGO } from './particulas.js';
 
 export class BaseDefesa {
   // neve = montinhos de neve nos telhados (fase bônus da neve)
@@ -20,9 +21,13 @@ export class BaseDefesa {
     this.ficha = ficha;
     this.neve = !!(neve && ficha.neve);
     const im = ficha.imagem;
-    this.img = im ? imagem(im.atlas.arquivo) : null;   // começa a baixar já
-    this.dano = 0;              // 0 = intacta, 1 = danificada (vai suave até o alvo)
-    this.queda = 0;             // 0..1: escurecendo depois de cair
+    this.estagio = 0;           // qual aparece agora (índice em imagem.estagios)
+    this.anterior = -1;         // o que está saindo, durante a troca
+    this.tTroca = 0;
+    this.saidas = null;         // relógios dos pontos de fumaça e fogo do estágio
+    this.desdeGolpe = 99;       // segundos desde o último golpe (as barras de vida usam)
+    this.arte = im ? new EstagiosBase(ficha, this.neve) : null;
+    if (this.arte) { this.arte.querer([0, 1]); this.arte.passo(); }   // começa a baixar já
     this.tPedacinhos = 0;       // espera até a próxima leva de pedacinhos
     this.golpes = 0;            // golpes recebidos desde o último quadro
     this.baseDefesa = true;
@@ -60,22 +65,90 @@ export class BaseDefesa {
 
   aplicarImpulso() { /* presa no chão */ }
   empurrar() { /* presa no chão */ }
-  // A base caída continua desenhada (danificada e escurecida), mas sai do jogo.
+  // A base caída continua desenhada (a ruína), mas sai do jogo.
   destruir() { this.chassi = null; this.vivo = false; this.caida = true; }
   assentar() { /* a base não afunda em crateras */ }
+  // Saiu da partida: devolve a memória das imagens.
+  soltar() { if (this.arte) this.arte.soltar(); }
 
-  // particulas: estoque comum (pedacinhos e poeira ao levar dano)
-  atualizar(dt, particulas) {
+  // Estágio que combina com a vida de agora (o último = caída).
+  estagioDaVida() {
+    const l = this.ficha.imagem.estagios, f = this.vida / this.vidaMax;
+    if (!this.vivo) return l.length - 1;
+    for (let i = 0; i < l.length - 1; i++) if (f > l[i].acimaDe) return i;
+    return l.length - 2;
+  }
+
+  // particulas: estoque comum. ef: { tremer(q), som(nome, x), destroco(...) } (da partida).
+  atualizar(dt, particulas, ef) {
     this.piscar -= dt;
-    const f = this.ficha, im = f.imagem;
-    if (im) {
-      const alvo = this.vida / this.vidaMax < im.trocaAbaixo || !this.vivo ? 1 : 0, v = dt / Math.max(0.01, im.transicao);
-      this.dano = alvo > this.dano ? Math.min(alvo, this.dano + v) : Math.max(alvo, this.dano - v);
-    }
-    if (this.caida && f.queda) this.queda = Math.min(1, this.queda + dt / Math.max(0.01, f.queda.transicao));
+    if (this.golpes) this.desdeGolpe = 0; else this.desdeGolpe += dt;
+    if (this.arte) this.atualizarEstagio(dt, particulas, ef);
     this.tPedacinhos -= dt;
-    if (this.golpes && particulas && f.pedacinhos && this.tPedacinhos <= 0) this.soltarPedacinhos(particulas);
+    if (this.golpes && particulas && this.ficha.pedacinhos && this.tPedacinhos <= 0) this.soltarPedacinhos(particulas);
     this.golpes = 0;
+  }
+
+  atualizarEstagio(dt, pt, ef) {
+    const im = this.ficha.imagem, a = this.arte, alvo = this.estagioDaVida();
+    if (this.anterior >= 0) {
+      this.tTroca += dt;
+      if (this.tTroca >= this.duracaoTroca()) this.anterior = -1;
+    } else if (alvo > this.estagio) {
+      a.querer([this.estagio, alvo]);
+      if (a.temTela(alvo) || a.falhou(alvo)) {   // só troca com o próximo já pintado
+        this.anterior = this.estagio; this.estagio = alvo; this.tTroca = 0; this.saidas = null;
+        this.efeitosDaTroca(im.troca, pt, ef);
+        if (!this.vivo && this.ficha.queda.extra) this.efeitosDaTroca(this.ficha.queda.extra, pt, ef);
+      }
+    } else if (a.quero[0] !== this.estagio) a.querer([this.estagio, this.estagio + 1]);
+    a.passo();
+    if (pt) this.soltarFumaca(dt, pt);
+  }
+
+  duracaoTroca() { return Math.max(0.01, this.estagio === this.ficha.imagem.estagios.length - 1 ? this.ficha.queda.transicao : this.ficha.imagem.troca.duracao); }
+
+  // Poeira ao longo do prédio, pedaços caindo, tremor e som.
+  efeitosDaTroca(t, pt, ef) {
+    if (pt && t.poeira) {
+      const P = t.poeira, n = Math.max(3, Math.round(P.quantidade * pt.densidade));
+      for (let k = 0; k < n; k++) {
+        const u = (k + Math.random()) / n;
+        pt.emitir(this.x + (u * 2 - 1) * this.hw, this.base + Math.random() * P.altura, (u - 0.5) * 3, 0.6 + Math.random() * 1.6, P.vida * (0.7 + Math.random() * 0.6),
+          P.tamanho * (0.7 + Math.random() * 0.6), P.cores[k % P.cores.length], 0.4, FUMACA);
+      }
+    }
+    if (!ef) return;
+    if (t.tremor) ef.tremer(t.tremor);
+    if (t.som) ef.som(t.som, this.x);
+    const D = t.pedacos, figs = D && this.figurasPedacos();
+    if (!figs || !figs.length) return;
+    const n = Math.max(2, Math.round(D.quantidade * (pt ? pt.densidade : 1)));
+    for (let k = 0; k < n; k++) ef.destroco(figs[k % figs.length], this.x + (Math.random() * 1.7 - 0.85) * this.hw, this.base + D.altura[0] + Math.random() * (D.altura[1] - D.altura[0]),
+      Math.random() * 6, 1, (Math.random() - 0.4) * D.espalhar, 1 + Math.random() * 2, (Math.random() - 0.5) * 8, D.fisica);
+  }
+
+  // Tijolo, laje, tábua... desenhados uma vez (ficha: "pedacos").
+  figurasPedacos() {
+    const l = this.ficha.pedacos || [];
+    return l.map((d, i) => figuraDaPeca(peca('basePedaco|' + this.ficha.id + i, { x0: -0.7, y0: -0.4, x1: 0.7, y1: 0.4 }, (g) =>
+      sombreado(g, (gg) => poligono(gg, d.pontos), d.cor, d.clara, d.escura, -0.2, 0.2, 0.06)), resolucao())).filter(Boolean);
+  }
+
+  // Fumaça, foguinho e poeira nos pontos do estágio atual (pixels da imagem).
+  soltarFumaca(dt, pt) {
+    const im = this.ficha.imagem, s = im.estagios[this.estagio], l = s.saidas;
+    if (!l || !this.arte.temTela(this.estagio)) return;
+    if (!this.saidas) this.saidas = l.map((q, i) => i * 0.13);
+    for (let i = 0; i < l.length; i++) {
+      this.saidas[i] -= dt;
+      if (this.saidas[i] > 0) continue;
+      const q = l[i], t = im.tipos[q.tipo], r = Math.random;
+      this.saidas[i] = t.intervalo * (0.8 + r() * 0.4) / Math.max(0.2, pt.densidade);
+      pt.emitir(this.x + (q.x - s.ancora[0]) * im.escala + (r() - 0.5) * t.largura, this.base + this.ficha.enterrar + (s.ancora[1] - q.y) * im.escala,
+        (r() - 0.5) * 0.4 + (t.vento || 0), t.sobe * (0.8 + r() * 0.4), t.vida * (0.8 + r() * 0.4), t.tamanho * (q.forca || 1) * (0.75 + r() * 0.5),
+        t.cores[(r() * t.cores.length) | 0], t.empuxo || 0, t.fogo ? FOGO : FUMACA);
+    }
   }
 
   // Pedacinhos e poeira num ponto qualquer da frente da base (o dano não diz onde acertou).
@@ -90,40 +163,15 @@ export class BaseDefesa {
     this.tPedacinhos = pd.intervalo;
   }
 
-  // Peça de uma vista da ilustração (origem = âncora da vista, no chão). escuro = 0..1 (queda).
-  pecaImagem(vista, escuro = 0) {
-    const f = this.ficha, im = f.imagem, a = im.atlas.vistas[vista], [ax, ay] = im[vista].ancora, e = im.escala;
-    const x0 = (a.origem[0] - ax) * e, x1 = (a.origem[0] + a.atlas[2] - ax) * e;
-    const y1 = (ay - a.origem[1]) * e, y0 = (ay - a.origem[1] - a.atlas[3]) * e;
-    const neve = this.neve ? f.neve : null;
-    return peca('baseImg|' + f.id + '|' + vista + '|' + escuro + (neve ? '|neve' : ''), { x0, y0, x1, y1 }, (g) => {
-      g.save(); g.scale(e, -e); g.translate(-ax, -ay);
-      if (escuro) g.filter = 'brightness(' + (1 - escuro) + ')';
-      g.drawImage(this.img.img, a.atlas[0], a.atlas[1], a.atlas[2], a.atlas[3], a.origem[0], a.origem[1], a.atlas[2], a.atlas[3]);
-      g.filter = 'none';
-      if (neve) {
-        // montinhos: um traço grosso arredondado (sombra embaixo, neve em cima)
-        g.lineCap = 'round'; g.lineJoin = 'round';
-        const E = neve.espessura;
-        for (const [cor, dy, esp] of [[neve.contorno || neve.sombra, 0, E + 5], [neve.sombra, 0, E], [neve.cor, -2.5, E * 0.62]]) {
-          g.strokeStyle = escuro ? '#5b636b' : cor; g.lineWidth = esp;
-          for (const [xa, ya, xb, yb] of neve[vista]) { g.beginPath(); g.moveTo(xa, ya + dy); g.lineTo(xb, yb + dy); g.stroke(); }
-        }
-      }
-      g.restore();
-    });
+  // Um pedaço do preparo das imagens; true = o estágio atual e o próximo estão prontos.
+  preparar() {
+    if (!this.arte) return true;
+    if (!this.arte.pronto()) this.arte.passo();
+    return this.arte.pronto();
   }
 
-  imagemPronta() { return !!(this.img && this.img.pronta); }
-
-  // Peça pronta (uma vez por resolução): origem no meio do pé. Com a ilustração pronta, prepara as vistas.
-  peca() {
-    if (this.imagemPronta()) {
-      this.pecaImagem('intacta'); this.pecaImagem('danificada');
-      if (this.ficha.queda) this.pecaImagem('danificada', this.ficha.queda.escurecer);
-    }
-    return this.pecaCodigo();
-  }
+  // Desenhos por código prontos antes do primeiro quadro (o castelinho reserva só se precisar dele).
+  peca() { this.figurasPedacos(); return this.arte && !this.arte.falhou(0) ? null : this.pecaCodigo(); }
 
   pecaCodigo() {
     const f = this.ficha, w = f.largura, h = f.altura, c = f.cores;
@@ -159,24 +207,16 @@ export class BaseDefesa {
   }
 
   desenhar(ctx, tempo, corDano) {
-    const f = this.ficha, pisca = this.piscar > 0 && this.vivo ? (f.piscar || corDano) : null;
-    if (!this.imagemPronta()) {
-      if (this.chassi) desenharPeca(ctx, this.pecaCodigo(), this.x, this.base, 0, pisca);
+    const f = this.ficha, pisca = this.piscar > 0 && this.vivo, a = this.arte;
+    if (!a || !a.temTela(this.estagio)) {
+      if (this.chassi && (!a || a.falhou(0))) desenharPeca(ctx, this.pecaCodigo(), this.x, this.base, 0, pisca ? f.piscar || corDano : null);
       return;
     }
-    const y = this.base + f.enterrar, d = this.dano;
-    if (this.queda > 0) {
-      desenharPeca(ctx, this.pecaImagem('danificada'), this.x, y, 0, null);
-      ctx.save(); ctx.globalAlpha = this.queda;
-      desenharPeca(ctx, this.pecaImagem('danificada', f.queda.escurecer), this.x, y, 0, null);
-      ctx.restore();
-      return;
-    }
-    if (d < 1) desenharPeca(ctx, this.pecaImagem('intacta'), this.x, y, 0, pisca);
-    if (d > 0) {
-      if (d < 1) { ctx.save(); ctx.globalAlpha = d; }
-      desenharPeca(ctx, this.pecaImagem('danificada'), this.x, y, 0, pisca);
-      if (d < 1) ctx.restore();
-    }
+    const y = this.base + f.enterrar;
+    if (this.anterior < 0) { a.desenhar(ctx, this.estagio, this.x, y, 1, pisca); return; }
+    // troca: o novo aparece por cima na primeira metade; o velho some na segunda. O prédio balança um pouco.
+    const u = Math.min(1, this.tTroca / this.duracaoTroca()), x = this.x + Math.sin(this.tTroca * 55) * f.imagem.troca.balanco * (1 - u);
+    a.desenhar(ctx, this.anterior, x, y, 2 - 2 * u, pisca);
+    a.desenhar(ctx, this.estagio, x, y, 2 * u, pisca);
   }
 }
