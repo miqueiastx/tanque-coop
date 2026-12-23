@@ -6,6 +6,8 @@
 // Campos iguais aos do Beija-flor (data/suportes/beija-flor.js); aqui só o que muda
 // tem comentário. Distâncias em metros, tempos em segundos.
 // ============================================================================
+import pecasPintadas from './pecas-pintadas-abelha.js';   // GERADO pelo script (atlas e medidas da arte)
+
 export default {
   id: 'abelha',
   nome: 'Abelha',
@@ -66,10 +68,28 @@ export default {
 
   iaAutomatica: { alcance: 24, imprecisao: 5, danoParaEscudo: 40, janelaDano: 2 },
 
-  // Desenho em partes (src/engine/arte-drones.js, "abelha"): corpo-ovo amarelo com listras
+  // DESENHO (v0.19.0). modo: 'pintado' = peças recortadas da arte (padrão; src/engine/arte-drone-pintado.js);
+  // 'codigo' = o desenho antigo por formas, que também aparece enquanto a imagem não chega.
+  //   pintado: gerado por "python ferramentas/processar_cenario.py pintado-drone abelha" (tamanho, arma, olhos,
+  //     hélices e portinha: data/suportes/partes/abelha-pintado.js). Do bloco "arma" ele usa só recuo e tempoRecuo.
+  //   piscarOlhos: a cada "intervalo" s, os olhos fecham por "duracao" s.
+  //   brilhoCura: luz na lente enquanto um poder que cura está ligado (raio em m).
+  //   piscar: cor e força (alfa) do pisca de dano. O drone não tem vida: com piscarComTanque ele pisca
+  //     junto quando o TANQUE leva dano, por "duracao" s.
+  //   portinha: de onde saem as mini-abelhas do Enxame (x tamanho; vale para o desenho por código).
+  // Por código (src/engine/arte-drones.js, "abelha"): corpo-ovo amarelo com listras
   // pretas, rosto creme com olhos cianos e sorriso, antenas, cauda com ferrão e aletas,
   // 3 hélices girando em cima, portinha das mini-abelhas e o bico de cura verde embaixo.
   aparencia: {
+    modo: 'pintado',
+    pintado: pecasPintadas,
+    piscarOlhos: { intervalo: 3.6, duracao: 0.24 },
+    brilhoCura: { cor: '#6dff7a', raio: 0.42 },
+    piscar: { cor: '#ffffff', alfa: 0.6, duracao: 0.12 }, piscarComTanque: true,
+    portinha: [0.04, -0.17],
+    // mini-abelhas: largura (m); no Enxame saem pela portinha, uma a cada "intervalo" s, e levam "tempo" s até a roda
+    miniAbelha: { largura: 0.72, saida: { tempo: 0.8, intervalo: 0.22 } },
+
     desenho: 'abelha',
     tamanho: 0.7,
     // v0.18.2: arma (x tamanho): pivo = ponto do corpo onde gira (x para a frente, y para cima); cano = do

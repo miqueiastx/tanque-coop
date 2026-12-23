@@ -219,6 +219,41 @@ nomes, confira as juntas (pixels) na ficha e rode o script. O Titã pintado é o
 (`visual.modo: 'pintado'` em `data/veiculos/tita.js`); o desenho por código fica de reserva (`'codigo'`
 na ficha ou a chave "Titã por código" do laboratório, `?lab=1`).
 
+## Pintar um drone: passo a passo (v0.19.0; Abelha pintada)
+O drone é montado por DIFERENÇA entre versões da MESMA arte: cada imagem tem uma coisa a menos, no mesmo
+tamanho e no mesmo lugar (1344x756, fundo magenta #FF00FF). O que está numa e não está na outra vira peça.
+
+| Arquivo da Abelha | O que é | De lá sai |
+|---|---|---|
+| `garagem/vitrine-abelha.jpeg` | a arte original, com 2 mini-abelhas voando | mini-abelha (original menos limpa) |
+| `pecas/abelha-limpa.jpeg` | sem as mini-abelhas e sem o brilho verde | arma, suporte (limpa menos sem-arma) |
+| `pecas/abelha-sem-arma.jpeg` | a anterior, sem arma, suporte e mangueira | pás das hélices (sem-arma menos sem-hélices) |
+| `pecas/abelha-sem-helices.jpeg` | a anterior, sem pás e sem borrão; motores mantidos | corpo |
+
+Imagens para os próximos (edite sempre a imagem ANTERIOR, uma coisa por vez, pedindo "mantenha todo o resto
+exatamente igual, mesmo tamanho e posição"):
+- **Beija-flor**: `beija-flor-limpa` (sem efeitos), `beija-flor-sem-arma`, `beija-flor-sem-helices`.
+- **Coruja**: `coruja-limpa` (sem as chamas dos jatinhos), `coruja-sem-arma` (sem a luneta), `coruja-sem-asas`.
+
+Passo a passo (exemplo: `beija-flor`):
+1. Salve as imagens em `imagens/pecas/`. O script recusa se o corpo não coincidir.
+2. Copie `data/suportes/partes/abelha-pintado.js` para `beija-flor-pintado.js`, troque `imagens` e meça em pixels:
+   polígono folgado de cada peça (a diferença faz o recorte fino), pivô e boca da arma, olhos, discos das
+   hélices. O ângulo em que a arma aponta na arte é MEDIDO pelo script e descontado no jogo.
+3. Rode `python ferramentas/processar_cenario.py pintado-drone beija-flor` e confira as provas em
+   `capturas/processamento/drone-beija-flor/` (`medidas.png` e as peças sobre fundo claro e escuro).
+4. Na ficha do drone: `import pecasPintadas from './pecas-pintadas-beija-flor.js'` e, em `aparencia`,
+   `modo: 'pintado'`, `pintado: pecasPintadas`, `piscarOlhos`, `brilhoCura` e `piscar` (veja a Abelha).
+5. Para voltar ao desenho por código: `modo: 'codigo'` ou a chave "Drones por código" do laboratório.
+
+O que a Abelha ensinou:
+- O disco rosado do giro NÃO é recortado (`fundo: 'disco'` tira o rosado das pás); o jogo desenha o disco.
+- O suporte fica parado por cima da arma e esconde o encaixe. O pedaço da arma atrás dele é completado (`estender`).
+- A mangueira é desenhada pelo jogo, porque precisa esticar quando a arma gira.
+- Peças obrigatórias no motor: `corpo`, `arma` e `suporte`; hélices, olhos, mangueira e portinha são opcionais.
+  **Asas batendo e chamas (Coruja) ainda não existem no motor pintado** (`src/engine/arte-drone-pintado.js`): o script
+  já recorta essas peças, mas falta desenhá-las.
+
 ## Pintar um tanque: passo a passo (v0.16.0; Tatu pintado)
 O tanque é montado com peças recortadas de TRÊS imagens da mesma vista lateral (mesmo tamanho, mesma
 escala e posição nas três; fundo magenta #FF00FF), em `imagens/pecas/` (fora do git):

@@ -69,6 +69,9 @@ function desenharDuasVezes(ctx, e, tempo, corDano) {
   if (e.estagio === 0) { e.estagio = 1; e.desenhar(ctx, tempo, corDano); e.estagio = 0; }
 }
 
+// Esta partida pode ter mini-abelhas? (as do drone ou o Enxame equipado)
+function temAbelhas(p) { return p.abelhas.lista.length > 0 || Object.values(p.fichaDrone.habilidades || {}).some((h) => h && h.acao && h.acao.tipo === 'enxame'); }
+
 // equipeInimiga: número da equipe dos inimigos (da partida).
 // Gerador: cada "yield" é um pedaço pequeno de trabalho, para quem chama espalhar em vários
 // quadros (Partida.jogar) ou rodar tudo de uma vez (preaquecer, abaixo). O que já ficou pronto
@@ -111,9 +114,16 @@ export function* passosPreaquecer(p, equipeInimiga) {
     if (a.vis && a.vis.modo === 'pintado' && a.outra && !a.outra()) prontos.delete(p.fichaTanque);
     yield;
   }
-  if (fazer(p.fichaDrone, () => { if (p.drone) p.drone.desenhar(ctx, 0); })) yield;
+  // v0.19.0: drone pintado ainda baixando -> tenta de novo (e as versões piscando, pálpebras e brilho)
+  if (fazer(p.fichaDrone, () => { const d = p.drone; if (!d) return; d.desenhar(ctx, 0); d.piscar = 1; d.desenhar(ctx, 0); d.piscar = 0; if (d.arte.preaquecer) d.arte.preaquecer(ctx); })) {
+    if (p.drone && p.drone.artes.esperando()) prontos.delete(p.fichaDrone);
+    yield;
+  }
   // mini-abelhas (v0.12.0): as duas figurinhas (asas em cima e embaixo)
-  if (fazer('abelhas|' + p.fichaDrone.id, () => p.abelhas.preaquecer(ctx))) yield;
+  if (temAbelhas(p) && fazer('abelhas|' + p.fichaDrone.id, () => p.abelhas.preaquecer(ctx))) {
+    if (p.abelhas.esperando()) prontos.delete('abelhas|' + p.fichaDrone.id);
+    yield;
+  }
   for (const id of veiculos) {
     const fi = f.veiculos[id];
     if (uma('veiculo|' + id, () => new Veiculo(mundo, fi, f.armas[fi.canhao.arma], 0, 0, -1, equipeInimiga), true)) yield;
@@ -166,6 +176,8 @@ export function* passosImagens(p, espera) {
   if (cen) for (const u of urlsCenario(cen)) l.push(() => imagem(u));
   for (const id of chefes) { const a = arteDe(f.chefes[id]); if (a.pedirImagem) l.push(() => a.pedirImagem()); }
   for (const fi of [p.fichaTanque, ...[...veiculos].map((id) => f.veiculos[id])]) { const v = fi.visual; if (v && v.modo === 'pintado' && v.pintado) l.push(() => imagem(v.pintado.arquivo)); }
+  if (p.drone && p.drone.artes.pintado) l.push(() => p.drone.artes.pintado.img);
+  if (temAbelhas(p)) l.push(() => ({ pronta: !p.abelhas.esperando() }));
   if (p.base && p.base.img) l.push(() => p.base.img);
   const t0 = performance.now();
   while (l.map((q) => q()).some((r) => !r.pronta && !r.erro) && performance.now() - t0 < espera * 1000) yield;

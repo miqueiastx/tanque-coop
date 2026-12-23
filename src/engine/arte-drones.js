@@ -11,6 +11,7 @@
 // ============================================================================
 import { guardarPecas, peca, desenharPeca, sombreado, retArred, circulo, contorno } from './arte-veiculo.js';
 import { ArteDrone } from './arte-aereos.js';
+import { ArteDronePintado } from './arte-drone-pintado.js';
 
 const ESP = 0.06;   // espessura do contorno (metros)
 
@@ -295,8 +296,29 @@ guardarPecas(ArteAbelha);
 
 const DESENHOS = { coruja: ArteCoruja, abelha: ArteAbelha };
 // Desenho do drone pela ficha (aparencia.desenho); sem ele, o do Beija-flor.
-export function arteDrone(ficha) {
+function arteDrone(ficha) {
   const C = DESENHOS[ficha.aparencia && ficha.aparencia.desenho] || ArteDrone;
   return new C(ficha);
+}
+
+// v0.19.0: DRONE PINTADO (aparencia.modo 'pintado' + aparencia.pintado, gerado pelo script). O desenho
+// por código fica de reserva: enquanto a imagem não chega, com aparencia.modo 'codigo' ou com a chave
+// "Drones por código" do laboratório.
+let DRONES_CODIGO = false;
+export function dronesPorCodigo(sim) { DRONES_CODIGO = !!sim; }
+export class ArtesDrone {
+  constructor(ficha) {
+    const ap = ficha.aparencia;
+    this.codigo = arteDrone(ficha);
+    this.pintado = ap.modo === 'pintado' && ap.pintado ? new ArteDronePintado(ficha) : null;
+    this.atual = this.codigo;
+  }
+  // o desenho em uso agora
+  get uso() {
+    const a = this.pintado && !DRONES_CODIGO && this.pintado.pronta() ? this.pintado : this.codigo;
+    if (a !== this.atual) { a.continuar(this.atual); this.atual = a; }
+    return a;
+  }
+  esperando() { return !!this.pintado && !this.pintado.pronta() && !this.pintado.img.erro; }
 }
 export const DESENHOS_DRONE = Object.keys(DESENHOS);

@@ -82,6 +82,15 @@ export function validarFichas(f) {
     const ap = s.aparencia || {};
     exigir(ap.arma && Array.isArray(ap.arma.pivo) && ap.arma.pivo.length === 2 && ap.arma.cano > 0, `${onde}, aparencia.arma: precisa de pivo [x, y] e cano (de onde sai o tiro)`);
     if (ap.desenho !== undefined) exigir(DESENHOS_DRONE.includes(ap.desenho), `${onde}, aparencia.desenho: "${ap.desenho}" não existe (use ${DESENHOS_DRONE.join(', ')} ou apague a linha para o desenho do Beija-flor)`);
+    // v0.19.0: drone pintado (data/suportes/pecas-pintadas-<id>.js, gerado pelo script)
+    exigir(!ap.modo || ['codigo', 'pintado'].includes(ap.modo), `${onde}, aparencia.modo: precisa ser 'codigo' ou 'pintado'`);
+    if (ap.modo === 'pintado') {
+      const pt = ap.pintado, refaz = `(rode python ferramentas/processar_cenario.py pintado-drone ${id})`;
+      exigir(pt && typeof pt.arquivo === 'string' && pt.escala > 0 && pt.pecas && pt.arma && Array.isArray(pt.arma.pivo) && Array.isArray(pt.arma.boca), `${onde}, aparencia.pintado incompleto ${refaz}`);
+      for (const n of ['corpo', 'arma', 'suporte', ...((pt && pt.helices) || []).map((h) => h.peca)]) exigir(pt && pt.pecas && pt.pecas[n], `${onde}, aparencia.pintado sem a peça "${n}" ${refaz}`);
+      exigir(!ap.piscarOlhos || (pt && pt.olhos && pt.palpebra), `${onde}, aparencia.piscarOlhos precisa de "olhos" e "palpebra" em data/suportes/partes/${id}-pintado.js`);
+      exigir(!ap.piscarComTanque || (ap.piscar && ap.piscar.duracao > 0), `${onde}, aparencia.piscarComTanque precisa do bloco "piscar" (cor, alfa, duracao)`);
+    }
     if (s.danoChefe !== undefined) exigir(s.danoChefe > 0, `${onde}: danoChefe precisa ser maior que 0 (1 = sem bônus contra chefes)`);
     if (s.ajudantes) {
       faltando(s.ajudantes, ['quantidade', 'arma', 'alcance', 'intervalo'], `${onde} (bloco ajudantes)`);

@@ -914,6 +914,14 @@ def main():
             sys.exit('Use: python ferramentas/processar_cenario.py pintado-tanque <id> (ex.: tatu)')
         processar_tanque_pintado(args[1])
         return
+    if args and args[0] == 'pintado-drone':
+        # v0.19.0: drone pintado por diferença entre versões da arte (ferramentas/processar_drone_pintado.py)
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from processar_drone_pintado import processar_drone_pintado
+        if len(args) < 2:
+            sys.exit('Use: python ferramentas/processar_cenario.py pintado-drone <id> (ex.: abelha)')
+        processar_drone_pintado(args[1])
+        return
     if args and args[0] in ('exportar-pecas', 'repintura'):
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         veiculo = args[1] if len(args) > 1 else 'tita'

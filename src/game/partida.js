@@ -8,6 +8,7 @@ import { criarMundo, criarChao, planck } from '../engine/fisica.js';
 import { gerarTerreno } from '../engine/terreno.js';
 import { Camera } from '../engine/camera.js';
 import { arteDe, configurarArte, tanquesPorCodigo } from '../engine/arte-veiculo.js';
+import { dronesPorCodigo } from '../engine/arte-drones.js';
 import { titaComPecas, titaPorCodigo } from '../engine/arte-tita.js';
 import { preaquecer, passosPreaquecer, passosAquecerCena, passosImagens, idsDaPartida } from './preaquecer.js';
 import { limparGraficos } from '../engine/graficos.js';
@@ -145,7 +146,7 @@ export class Partida {
     this.pocas = [];             // poças de chiclete no chão (v0.11.2)
     configurarEfeitosAtivos(fichas.estilo);
     this.abelhas = new MiniAbelhas();   // mini-abelhas do drone Abelha e do Enxame (v0.12.0)
-    configurarMiniAbelhas(fichas.estilo);
+    configurarMiniAbelhas(fichas.estilo, Object.values(fichas.suportes).find((s) => s.aparencia.miniAbelha));
     // Minas do jogador no chão (habilidade 'mina').
     this.minas = new Minas();
     this.acoesMinas = {
@@ -900,6 +901,9 @@ export class Partida {
     for (let i = 0; i < this.torres.length; i++) this.torres[i].atualizar(dt, jogando ? t : null, this.acoesChefe);
     if (this.base) this.base.atualizar(dt, this.particulas);
     d.seguir(this.focoX, this.focoY, t.direcao, this.terreno, dt);
+    const pd = d.ficha.aparencia;   // v0.19.0: o drone não tem vida: pisca junto quando o tanque leva dano
+    if (pd.piscarComTanque && t.piscar > 0 && !this.tanquePiscava) d.piscar = pd.piscar.duracao;
+    this.tanquePiscava = t.piscar > 0;
     d.atualizar(dt);
     if (d.carga) atualizarCarga(this, dt, EQUIPE_JOGADOR, this.pintar.dronesNovos);
     if (this.abelhas.lista.length) this.abelhas.atualizar(this, dt, jogando);
@@ -1849,6 +1853,7 @@ export class Partida {
     const cam = this.camera;
     titaComPecas(this.pintar.titaPecas);   // v0.14.1: chave "Titã com peças IA" do laboratório
     titaPorCodigo(this.pintar.titaCodigo);   // v0.15.1: chave "Titã por código" (o pintado é o padrão)
+    dronesPorCodigo(this.abelhas.porCodigo = this.pintar.dronesCodigo);     // v0.19.0: chave "Drones por código" (o pintado é o padrão)
     tanquesPorCodigo(this.pintar.tanquesCodigo);   // v0.16.0: chave "Tanques por código" (o pintado é o padrão)
     // Menus: tela própria (ilustração), sem o mundo do jogo atrás.
     if (this.hud.telas.telaPropria(this)) { this.tela.modoTela(); this.hud.desenhar(ctx, this); return; }

@@ -63,6 +63,13 @@ export class ArteDrone {
     const w = this.ap.arma, t = this.t;
     this.arma = { x: w.pivo[0] * t, y: w.pivo[1] * t, cano: w.cano * t, recuo: (w.recuo || 0) * t, tempoRecuo: w.tempoRecuo || 0.1 };
     this.recuo = 0; this.clarao = 0; this.defClarao = null;
+    this.portinha = this.ap.portinha ? { x: this.ap.portinha[0] * t, y: this.ap.portinha[1] * t } : null;   // de onde saem as mini-abelhas
+  }
+
+  // v0.19.0: continua do ponto em que o outro desenho do mesmo drone estava (pintado x código).
+  continuar(o) {
+    this.inclina = o.inclina; this.lado = o.lado; this.xAnt = o.xAnt;
+    this.recuo = o.recuo; this.clarao = o.clarao; this.defClarao = o.defClarao;
   }
 
   // Um tiro saiu: cano para trás e clarão na boca (arma.disparo.clarao).
@@ -76,8 +83,11 @@ export class ArteDrone {
   desenharArma(ctx, lado, angLocal) {
     const w = this.arma, r = w.recuo * this.recuo, c = Math.cos(angLocal), s = Math.sin(angLocal), x = lado * w.x, y = w.y;
     desenharPeca(ctx, this.pecaArma, x - c * r, y - s * r, angLocal, null);
+    this.desenharClarao(ctx, x + c * w.cano, y + s * w.cano, angLocal);
+  }
+  desenharClarao(ctx, x, y, ang) {
     const d = this.defClarao;
-    if (d && this.clarao > 0) desenharPeca(ctx, pecaClarao(d), x + c * w.cano, y + s * w.cano, angLocal, null);
+    if (d && this.clarao > 0) desenharPeca(ctx, pecaClarao(d), x, y, ang, null);
   }
 
   // Até onde o desenho vai, em metros, a partir do centro (v0.12.1): a partida usa isto para

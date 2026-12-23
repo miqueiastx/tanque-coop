@@ -4,7 +4,9 @@
 // Tudo vem da ficha (data/suportes/).
 // ============================================================================
 import { grausParaRad, girarPara, suavizar, normalizarAngulo } from './matematica.js';
-import { arteDrone } from './arte-drones.js';
+import { ArtesDrone } from './arte-drones.js';
+
+const ZERO = { x: 0, y: 0 };
 
 export class Suporte {
   constructor(ficha, arma) {
@@ -22,8 +24,11 @@ export class Suporte {
     this.balanco = 0;   // sobe-e-desce do desenho (m), para o tiro sair da boca desenhada
     this.usouAgora = 0; // animação ao usar habilidade
     this.aoPronta = null; // (nome) => ... quando uma habilidade acaba de recarregar
-    this.arte = arteDrone(ficha); // desenho (aparencia.desenho: Beija-flor, Coruja ou Abelha)
+    this.curando = 0;   // s de brilho na arma depois de uma habilidade que cura
+    this.piscar = 0;    // s piscando (aparencia.piscarComTanque)
+    this.artes = new ArtesDrone(ficha); // desenhos (aparencia.desenho e aparencia.modo)
   }
+  get arte() { return this.artes.uso; }
 
   posicionar(x, y) { this.x = x; this.y = y; }
 
@@ -97,6 +102,8 @@ export class Suporte {
       if (this.recargas[n] <= 0 && this.aoPronta) this.aoPronta(n);   // sinal de módulo (v0.11.0)
     }
     if (this.usouAgora > 0) this.usouAgora -= dt;
+    if (this.curando > 0) this.curando -= dt;
+    if (this.piscar > 0) this.piscar -= dt;
     this.arte.atualizar(this, dt);
   }
 
@@ -112,6 +119,7 @@ export class Suporte {
     this.energia -= h.custo;
     this.recargas[nome] = h.recarga;
     this.usouAgora = 0.3;
+    if (h.efeito && h.efeito.curaPorSegundo) this.curando = h.duracao;
     return h;
   }
 
@@ -120,13 +128,17 @@ export class Suporte {
 
   // v0.18.2: a arma gira num ponto do corpo (aparencia.arma.pivo) e o tiro sai da boca do cano
   // DESENHADO: conta o lado para onde o drone olha, a inclinação, o balanço e a escala do desenho.
-  pivoArma(saida) {
-    const a = this.arte.arma, c = Math.cos(this.arte.inclina), s = Math.sin(this.arte.inclina), k = this.pulso;
+  pivoArma(saida) { return this.pontoDoCorpo(this.arte.arma, saida); }
+  // Ponto do desenho (m, a partir do centro, olhando para a direita) no mundo.
+  pontoDoCorpo(a, saida) {
+    const c = Math.cos(this.arte.inclina), s = Math.sin(this.arte.inclina), k = this.pulso;
     const px = this.arte.lado * a.x * k, py = a.y * k;
     saida.x = this.x + px * c - py * s;
     saida.y = this.y + this.balanco + px * s + py * c;
     return saida;
   }
+  // De onde saem as mini-abelhas (centro do drone se o desenho não tiver portinha).
+  portinha(saida) { return this.pontoDoCorpo(this.arte.portinha || ZERO, saida); }
   pontaArma(saida) {
     this.pivoArma(saida);
     const l = this.arte.arma.cano * this.pulso;

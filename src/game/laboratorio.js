@@ -16,7 +16,7 @@ export const GRUPOS = ['ceu', 'meio', 'objetos', 'terreno', 'deformacao', 'marca
 const DIRECIONAL = [12, 13, 14, 15];
 
 // v0.14.1: ESCOLHAS = chaves de comparação que começam DESLIGADAS (não são grupos de pintura).
-export const ESCOLHAS = ['titaPecas', 'titaCodigo', 'tanquesCodigo', 'sonsAntigos'];   // v0.16.0: tanques pintados x código; v0.18.0: sons novos x sintetizados
+export const ESCOLHAS = ['titaPecas', 'titaCodigo', 'tanquesCodigo', 'dronesCodigo', 'sonsAntigos'];   // v0.16.0: tanques pintados x código; v0.18.0: sons novos x sintetizados
 
 export function tudoLigado() { const o = {}; for (const g of GRUPOS) o[g] = true; for (const g of ESCOLHAS) o[g] = false; return o; }
 
