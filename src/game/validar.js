@@ -559,6 +559,7 @@ function validarAudio(f, exigir, faltando) {
       exigir(ef[id], `${omi}, ajusteArquivo: o som "${id}" não existe em data/audio/efeitos.js`);
       exigir(typeof v === 'number' && v >= -40 && v <= 12, `${omi}, ajusteArquivo.${id}: um número de dB entre -40 e 12`);
     }
+    exigir(mi.taxaEfeitos >= 22050 && mi.taxaEfeitos <= 48000, 'data/audio/mistura.js: "taxaEfeitos" precisa estar entre 22050 e 48000');
     exigir(mi.limitador.teto <= 0 && mi.limitador.razao >= 1, `${omi}: limitador.teto (dBFS, 0 ou menos) e razao (1 ou mais)`);
     for (const n of ['calmo', 'combate', 'tenso', 'chefe', 'pausa', 'fim']) exigir(mi.musica.niveis[n], `${omi}: musica.niveis.${n} faltando`);
   }

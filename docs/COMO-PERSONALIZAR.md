@@ -1161,6 +1161,13 @@ nada. O "leve" hoje:
 
 Os valores padrão (qualidade alta) dos `graficos` ficam em `data/ajustes.js > graficos`.
 
+### Abelha pintada (v0.19.0)
+
+Em `data/suportes/abelha.js`, bloco `aparencia`: `modo: 'pintado'` (padrão) ou `'codigo'` (o desenho antigo); a chave
+**"Drones por código"** do laboratório troca na hora. `piscarOlhos`, `brilhoCura`, `piscar` (piscada branca; o drone não
+tem vida, então pisca quando o TANQUE leva dano: `piscarComTanque: false` desliga), `portinha` e `miniAbelha` são os
+números da animação. O recorte fica em `data/suportes/partes/abelha-pintado.js`; passo a passo em `imagens/LEIAME.md`.
+
 ### Ajustes pedidos jogando (v0.18.2)
 
 | O que | Onde | Campos |
@@ -1908,7 +1915,7 @@ o que não tem escolha continua com o som sintetizado.
    quantos sons entraram, o tamanho e os avisos.
 4. Abra o jogo (recarregue com Ctrl+F5) e ouça. Se ficou alto ou baixo, mude `ajusteArquivo` do som em
    `data/audio/mistura.js` (em dB: −3 = um pouco mais baixo, +3 = um pouco mais alto).
-5. Para voltar ao som sintetizado de um evento: na página, escreva na nota **"mantenha o de hoje"** (ou aperte
+5. Para voltar ao som sintetizado de um evento: na página, escreva na nota **"mantenha o de hoje"** ou "mantém o original" (ou aperte
    **Nenhum serve**), salve e rode `aplicar` de novo.
 
 **Regras do `aplicar`:**

@@ -300,7 +300,7 @@ export class TelaMapa {
     const metas = pr ? pr.metas(id) : [false, false, false], crit = p.f.ajustes.progresso.estrelas;
     const temBonus = !!p.f.bonusDaFase[id], bonusLivre = temBonus && (!pr || pr.bonusLiberado(id));
     const recBonus = temBonus && pr ? pr.recordeBonus(id).melhor : 0;
-    const w = 1240, hh = liberada ? (temBonus ? 262 : 208) : 128, x = W / 2 - w / 2, y = 952 - hh;
+    const w = 1240, hh = liberada ? (temBonus ? 268 : 212) : 128, x = W / 2 - w / 2, y = 952 - hh;
     ui.painel(ctx, x, y, w, hh, liberada ? 'creme' : 'vermelho');
     ui.colar(ctx, ui.peca('info|' + id + '|' + liberada + '|' + pontos + '|' + rep + '|' + faixa + '|' + metas.join() + '|' + bonusLivre + '|' + recBonus, w, hh, 0, (g) => {
       const esc = (s, a, b, tam, al) => ui.escrita(g, s, a, b, tam, K, null, al);
@@ -326,12 +326,12 @@ export class TelaMapa {
       }
       // critérios das estrelas: estrela cheia + ícone colorido = já conseguido
       const cw = (w - 88) / crit.length, corFalta = ui.u.resultado.criterios.corFalta;
-      const { linhas, tam } = ui.emDuasLinhas(crit.map((c) => c.texto), cw - 96, 34);
+      const { linhas, tam } = ui.emDuasLinhas(crit.map((c) => c.texto), cw - 100, 34);
       crit.forEach((c, k) => {
         const cx = 44 + k * cw, ok = !!metas[k];
         estrela(g, e, cx + 22, 156, 22, ok);
         ui.iconeContornado(g, c.icone, cx + 66, 156, 19, ok ? '#ffffff' : '#d8cfc2', 3);
-        linhas[k].forEach((s, n, l) => ui.escrita(g, s, cx + 94, 158 + (n - (l.length - 1) / 2) * 35, tam, ok ? K : corFalta, null, 'left'));
+        linhas[k].forEach((s, n, l) => ui.escrita(g, s, cx + 98, 158 + (n - (l.length - 1) / 2) * 35, tam, ok ? K : corFalta, null, 'left'));
       });
       if (temBonus) {
         g.globalAlpha = 0.25; g.fillStyle = K; g.fillRect(40, 204, w - 80, 3); g.globalAlpha = 1;

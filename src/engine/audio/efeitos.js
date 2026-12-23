@@ -171,7 +171,7 @@ export function criarEfeitos(mixer, fichas, cfg, arquivos, opcoes = {}) {
   }
 
   // Carrega os arquivos dos efeitos (assíncrono; até terminar, cada um toca o sintetizado).
-  // Decodifica em 44 100 Hz mono (menos memória que na taxa do console).
+  // Decodifica na taxa da mistura (taxaEfeitos), menos memória que na taxa do console.
   function carregarArquivos() {
     if (carregando) return carregando;
     const ids = Object.keys(arq).filter((id) => fichas[id] && !bufArq[id]);
@@ -179,7 +179,7 @@ export function criarEfeitos(mixer, fichas, cfg, arquivos, opcoes = {}) {
     const ini = performance.now();
     const base = opcoes.base || (typeof document !== 'undefined' ? document.baseURI : '');
     // (perfil leve: um arquivo por vez, sem disputar com os desenhos — engine/vez.js)
-    carregando = Promise.all(ids.map((id) => ocuparVez(() => decodificarArquivo(new URL(arquivos.pasta + arq[id].arquivo, base).href, arq[id].canais || 1))
+    carregando = Promise.all(ids.map((id) => ocuparVez(() => decodificarArquivo(new URL(arquivos.pasta + arq[id].arquivo, base).href, arq[id].canais || 1, null, mistura && mistura.taxaEfeitos))
       .then((r) => { bufArq[id] = r.buf; bytesArquivos += r.bytes; },
         (e) => { falhas[id] = String((e && e.message) || e); if (opcoes.aoFalhar) opcoes.aoFalhar(id, falhas[id]); })))
       .then(() => { tempoArquivos = performance.now() - ini; return Object.keys(bufArq).length; });

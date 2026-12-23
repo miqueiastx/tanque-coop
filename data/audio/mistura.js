@@ -22,6 +22,9 @@ export default {
   // Sons novos ligados? false = só os sintetizados (como até a v0.17).
   // O laboratório tem a chave "Sons antigos (sintetizados)" para comparar jogando.
   sonsNovos: true,
+  // Amostras por segundo dos efeitos em arquivo, depois de abertos (v0.19.0). 32000 = 27% menos memória,
+  // sem diferença na TV; o perfil leve usa 32000 (data/qualidade.js).
+  taxaEfeitos: 44100,
 
   // ---------------------------------------------------------------- canais
   // Volume de cada grupo (1 = como veio; 0.5 = metade; até 1.5).

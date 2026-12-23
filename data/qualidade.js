@@ -122,7 +122,7 @@ export default {
       // Música decodificada em 32 000 Hz (27% menos memória; os MP3 já não têm quase nada acima de
       // 16 kHz) e a faixa velha sai da memória ANTES de a nova ser decodificada.
       // mono: true corta mais metade, mas perde o estéreo.
-      mistura: { prepararDepois: true, musica: { memoria: { taxa: 32000, mono: false, ponte: 6 } } },
+      mistura: { prepararDepois: true, taxaEfeitos: 32000, musica: { memoria: { taxa: 32000, mono: false, ponte: 6 } } },
       audio: { maxVozes: 14, maxVozesMusica: 12 },
       // menos peças por veículo destruído, e por menos tempo
       destruicao: {
