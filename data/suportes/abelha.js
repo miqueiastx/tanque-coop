@@ -85,7 +85,7 @@ export default {
     pintado: pecasPintadas,
     piscarOlhos: { intervalo: 3.6, duracao: 0.24 },
     brilhoCura: { cor: '#6dff7a', raio: 0.42 },
-    piscar: { cor: '#ffffff', alfa: 0.6, duracao: 0.12 }, piscarComTanque: true,
+    piscar: { cor: '#ffffff', alfa: 0.6, duracao: 0.12 }, piscarComTanque: false,
     portinha: [0.04, -0.17],
     // mini-abelhas: largura (m); no Enxame saem pela portinha, uma a cada "intervalo" s, e levam "tempo" s até a roda
     miniAbelha: { largura: 0.72, saida: { tempo: 0.8, intervalo: 0.22 } },

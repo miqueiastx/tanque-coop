@@ -1176,7 +1176,7 @@ Cada área precisa encostar no casco ou em outra área; se não encostar, o jogo
 
 Em `data/suportes/abelha.js`, bloco `aparencia`: `modo: 'pintado'` (padrão) ou `'codigo'` (o desenho antigo); a chave
 **"Drones por código"** do laboratório troca na hora. `piscarOlhos`, `brilhoCura`, `piscar` (piscada branca; o drone não
-tem vida, então pisca quando o TANQUE leva dano: `piscarComTanque: false` desliga), `portinha` e `miniAbelha` são os
+tem vida; com `piscarComTanque: true` ele pisca junto quando o TANQUE leva dano; desligado desde a v0.19.1), `portinha` e `miniAbelha` são os
 números da animação. O recorte fica em `data/suportes/partes/abelha-pintado.js`; passo a passo em `imagens/LEIAME.md`.
 
 ### Ajustes pedidos jogando (v0.18.2)
