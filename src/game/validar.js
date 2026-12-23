@@ -87,8 +87,23 @@ export function validarFichas(f) {
     if (ap.modo === 'pintado') {
       const pt = ap.pintado, refaz = `(rode python ferramentas/processar_cenario.py pintado-drone ${id})`;
       exigir(pt && typeof pt.arquivo === 'string' && pt.escala > 0 && pt.pecas && pt.arma && Array.isArray(pt.arma.pivo) && Array.isArray(pt.arma.boca), `${onde}, aparencia.pintado incompleto ${refaz}`);
-      for (const n of ['corpo', 'arma', 'suporte', ...((pt && pt.helices) || []).map((h) => h.peca)]) exigir(pt && pt.pecas && pt.pecas[n], `${onde}, aparencia.pintado sem a peça "${n}" ${refaz}`);
+      for (const n of ['corpo', 'arma', ...((pt && pt.helices) || []).map((h) => h.peca), ...((pt && pt.asas) || []).map((w) => w.peca)]) exigir(pt && pt.pecas && pt.pecas[n], `${onde}, aparencia.pintado sem a peça "${n}" ${refaz}`);
       exigir(!ap.piscarOlhos || (pt && pt.olhos && pt.palpebra), `${onde}, aparencia.piscarOlhos precisa de "olhos" e "palpebra" em data/suportes/partes/${id}-pintado.js`);
+      // v0.21.0: asas batendo, chama dos jatinhos e olho que acompanha a mira (opcionais)
+      const par = (q) => Array.isArray(q) && q.length === 2 && q.every((n) => typeof n === 'number');
+      for (const w of (pt && pt.asas) || []) {
+        const oa = `${onde}, asa "${w.peca}" (data/suportes/partes/${id}-pintado.js)`;
+        exigir(par(w.eixo), `${oa}: precisa de eixo [x, y] (o ombro, onde ela gira)`);
+        exigir(w.lado === 1 || w.lado === -1, `${oa}: lado precisa ser 1 (asa da direita da arte) ou -1 (da esquerda)`);
+        if (w.chama) {
+          exigir(par(w.chama.boca) && typeof w.chama.graus === 'number' && w.chama.largura > 0 && w.chama.comprimento > 0, `${oa}, chama: precisa de boca [x, y], graus, largura e comprimento`);
+          const ch = ap.chama || {};
+          exigir(Array.isArray(ch.cores) && ch.cores.length === 3 && ch.cores.every((c) => /^#[0-9a-f]{6}$/i.test(c)), `${onde}, aparencia.chama: precisa de cores com três cores #rrggbb (fora, meio e dentro)`);
+          exigir(ch.treme >= 0 && ch.treme < 1 && ch.correndo >= 0 && ch.velocidadeCheia > 0, `${onde}, aparencia.chama: precisa de treme (0 a 1), correndo (0 ou mais) e velocidadeCheia (m/s)`);
+        }
+      }
+      if (pt && pt.asas) exigir(ap.batidaAsas > 0 && ap.amplitudeAsas > 0 && ap.amplitudeAsas <= 30, `${onde}, aparencia: drone com asas precisa de batidaAsas (batidas por segundo) e amplitudeAsas (graus, até 30)`);
+      if (pt && pt.olhoMira) exigir(par(pt.olhoMira.centro) && pt.olhoMira.raio > 0 && pt.olhoMira.anda >= 0 && /^#[0-9a-f]{6}$/i.test(pt.olhoMira.cor), `${onde}, olhoMira: precisa de centro [x, y], raio, anda e cor #rrggbb`);
       exigir(!ap.piscarComTanque || (ap.piscar && ap.piscar.duracao > 0), `${onde}, aparencia.piscarComTanque precisa do bloco "piscar" (cor, alfa, duracao)`);
     }
     if (s.danoChefe !== undefined) exigir(s.danoChefe > 0, `${onde}: danoChefe precisa ser maior que 0 (1 = sem bônus contra chefes)`);

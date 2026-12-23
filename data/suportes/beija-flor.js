@@ -4,6 +4,8 @@
 // O drone segue o tanque sozinho; o jogador só mira, atira e usa habilidades.
 // Distâncias em metros, tempos em segundos.
 // ============================================================================
+import pecasPintadas from './pecas-pintadas-beija-flor.js';   // GERADO pelo script (atlas e medidas da arte)
+
 export default {
   id: 'beija-flor',
   nome: 'Beija-flor',
@@ -112,7 +114,13 @@ export default {
   // Desenho em partes (src/engine/arte-aereos.js): corpo arredondado azul-claro
   // e branco, olho-câmera ciano que segue a mira, dois rotores com marcas de
   // giro, canhãozinho embaixo e esquis. Inclina na direção em que se move.
+  // v0.21.0: 'pintado' = peças recortadas da arte (padrão; src/engine/arte-drone-pintado.js; campos explicados em
+  // data/suportes/abelha.js e medidas em data/suportes/partes/beija-flor-pintado.js); 'codigo' = o desenho acima,
+  // que também aparece enquanto a imagem não chega.
   aparencia: {
+    modo: 'pintado',
+    pintado: pecasPintadas,
+    piscar: { cor: '#ffffff', alfa: 0.6, duracao: 0.12 }, piscarComTanque: false,
     tamanho: 0.7,          // raio do corpo (metros)
     // v0.18.2: arma (x tamanho): pivo = ponto do corpo onde gira (x para a frente, y para cima); cano = do
     // pivô até a boca, de onde sai o tiro; recuo = quanto o cano volta ao atirar, em tempoRecuo s (só visual)

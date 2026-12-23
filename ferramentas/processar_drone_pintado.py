@@ -56,12 +56,13 @@ def recortar_disco(img):
 
 
 def estender(peca, e, queda):
-    """Apaga o polígono e completa repetindo a coluna "de" ao longo do eixo da arma (que desce "queda" por pixel)."""
+    """Apaga o polígono e completa repetindo a coluna "de" até a "ate" (para a direita ou para a esquerda) ao
+    longo do eixo da arma (que desce "queda" por pixel)."""
     m = mascara_forma(peca.size, [e['poligono']])
     x0 = e['de']
     esticada = Image.new('RGBA', peca.size, (0, 0, 0, 0))
     pe, col = esticada.load(), [peca.getpixel((x0, y)) for y in range(peca.height)]
-    for x in range(x0, e['ate'] + 1):
+    for x in range(min(x0, e['ate']), max(x0, e['ate']) + 1):
         for y in range(peca.height):
             v = y - (x - x0) * queda
             i = int(math.floor(v))
@@ -72,6 +73,49 @@ def estender(peca, e, queda):
     limpa.putalpha(ImageChops.multiply(peca.getchannel('A'), ImageChops.invert(m)))
     esticada.putalpha(ImageChops.multiply(esticada.getchannel('A'), m.filter(ImageFilter.MaxFilter(3))))
     return Image.alpha_composite(esticada, limpa)
+
+
+def emendar(peca, e):
+    """v0.21.0: continua a peça por trás do corpo (asa que gira): em cada linha entre as alturas y0 e y1, repete
+    a cor de "recuo" px para dentro da borda por mais "px" pixels, para o lado (-1 = esquerda, 1 = direita)."""
+    p, lado, (y0, y1) = peca.load(), e['lado'], e['y']
+    faixa = range(peca.width) if lado < 0 else range(peca.width - 1, -1, -1)
+    for y in range(y0, y1 + 1):
+        x = next((x for x in faixa if p[x, y][3] > 200), None)
+        if x is None:
+            continue
+        dentro = p[x - lado * e.get('recuo', 3), y]
+        for i in range(-e.get('recuo', 3), e['px'] + 1):
+            p[x + lado * i, y] = dentro[:3] + (255,)
+    return peca
+
+
+def retocar(peca, l):
+    """v0.21.0: pinta por cima da peça: { poligono, cor } (área lisa) ou { linha, largura } (contorno)."""
+    k = 4
+    for r in l:
+        m = Image.new('L', (peca.width * k, peca.height * k), 0)
+        d, q = ImageDraw.Draw(m), r.get('poligono') or r['linha']
+        pts = [(q[i] * k, q[i + 1] * k) for i in range(0, len(q), 2)]
+        if r.get('poligono'):
+            d.polygon(pts, fill=255)
+        else:
+            w = r['largura'] * k
+            d.line(pts, fill=255, width=int(w), joint='curve')
+            for x, y in pts:
+                d.ellipse((x - w / 2, y - w / 2, x + w / 2, y + w / 2), fill=255)
+        tinta = Image.new('RGBA', peca.size, tuple(r['cor']) + (255,))
+        tinta.putalpha(m.resize(peca.size, Image.LANCZOS))
+        peca = Image.alpha_composite(peca, tinta)
+    return peca
+
+
+def linha_em_volta(a, w):
+    """Faixa de "w" px na borda de dentro da peça inteira (peças completadas não têm contorno no corte)."""
+    n = int(round(w)) * 2 + 1
+    dentro = a.point(lambda v: 255 if v > 128 else 0)
+    faixa = ImageChops.subtract(dentro, dentro.filter(ImageFilter.MinFilter(n)))
+    return ImageChops.multiply(faixa.filter(ImageFilter.GaussianBlur(0.7)), a)
 
 
 def eixo_da_arma(mascara, borda, meio):
@@ -95,18 +139,28 @@ def recortar(nome, p, brutas, f, queda):
     a = chave
     if p.get('poligono'):
         a = ImageChops.multiply(a, mascara_forma(tam, [p['poligono']] + p.get('mais', [])))
-    if p.get('tirando'):
+    if p.get('furos'):
+        a = ImageChops.multiply(a, ImageChops.invert(mascara_forma(tam, p['furos'])))
+    if p.get('tirando') and not p.get('semDiferenca'):
         a = ImageChops.multiply(a, diferenca(bruta, brutas[p['tirando']], f['limiar']))
     peca = fonte.copy()
     peca.putalpha(a)
     for e in p.get('estender', []):
         peca = estender(peca, e, queda)
+    if p.get('emendar'):
+        peca = emendar(peca, p['emendar'])
     a = peca.getchannel('A')
     c = f.get('contorno')
     if c and p.get('poligono') and not p.get('semContorno') and not p.get('estender') and p.get('fundo') != 'disco':
         tinta = Image.new('RGBA', tam, tuple(c['cor']) + (255,))
         tinta.putalpha(contorno_de_corte(a, chave, c))
         peca = Image.alpha_composite(peca, tinta)
+    if c and p.get('contornar'):
+        tinta = Image.new('RGBA', tam, tuple(c['cor']) + (255,))
+        tinta.putalpha(linha_em_volta(a, c['largura']))
+        peca = Image.alpha_composite(peca, tinta)
+    if p.get('retoques'):
+        peca = retocar(peca, [dict({'cor': c['cor']}, **r) for r in p['retoques']])
     # franja arroxeada (magenta misturado na borda do JPEG) vira a cor da linha
     cor, lim = tuple((c or {}).get('cor', [46, 32, 26])), p.get('franja', 12)
     ps = peca.load()
@@ -120,7 +174,11 @@ def recortar(nome, p, brutas, f, queda):
         for x in range(bx[0], bx[2]):
             r, g, b, al = ps[x, y]
             if al and not miolo[x, y] and min(r, b) - g > lim:
-                ps[x, y] = cor + (al,)
+                if f.get('franjaSuave'):       # v0.21.0: só tira o magenta que sobrou (não serrilha cinzas claros)
+                    m = min(r, b) - g - 4
+                    ps[x, y] = (r - m, g, b - m, al)
+                else:
+                    ps[x, y] = cor + (al,)
                 trocados += 1
     cx = peca.getchannel('A').point(lambda v: 255 if v > 3 else 0).getbbox()
     # caixa em número par de pixels, para a redução cair certinho
@@ -151,6 +209,12 @@ def provas(f, brutas, lista, pivo, boca, pasta):
             d.text(q[0], nome, fill=(255, 255, 255))
     for (x, y, rx, ry, _) in f.get('olhos', []) + [h['disco'] for h in f.get('helices', [])]:
         d.ellipse(pt(x - rx, y - ry) + pt(x + rx, y + ry), outline=(0, 255, 120), width=2)
+    for w in f.get('asas', []):
+        x, y = w['eixo']
+        d.ellipse(pt(x - 5, y - 5) + pt(x + 5, y + 5), outline=(255, 40, 40), width=3)
+        if w.get('chama'):
+            x, y = w['chama']['boca']
+            d.ellipse(pt(x - 4, y - 4) + pt(x + 4, y + 4), outline=(255, 200, 0), width=3)
     if pivo:
         d.line([pt(*pivo), pt(*boca)], fill=(255, 40, 40), width=3)
     img.convert('RGB').save(os.path.join(pasta, 'medidas.png'))
@@ -178,7 +242,12 @@ def processar_drone_pintado(ident):
     queda, pivo, boca, A = 0.0, None, None, f.get('arma')
     if A:
         p = f['pecas']['arma']
-        queda, y0 = eixo_da_arma(diferenca(brutas[p['fonte']], brutas[p['tirando']], f['limiar']), A['medirEixo'], A['meioDoCano'])
+        if A.get('eixo'):           # v0.21.0: dois pontos no meio do cano (arma em perspectiva: a borda não é paralela ao eixo)
+            (xa, ya), (xb, yb) = A['eixo']
+            queda = (yb - ya) / float(xb - xa)
+            y0 = ya - queda * xa
+        else:
+            queda, y0 = eixo_da_arma(diferenca(brutas[p['fonte']], brutas[p['tirando']], f['limiar']), A['medirEixo'], A['meioDoCano'])
         pivo = [A['pivoX'], round(y0 + queda * A['pivoX'], 1)]
         boca = [A['bocaX'], round(y0 + queda * A['bocaX'], 1)]
         print('  a arma aponta %.1f graus para baixo na arte; pivô %s, boca %s' % (math.degrees(math.atan(queda)), pivo, boca))
@@ -199,7 +268,9 @@ def processar_drone_pintado(ident):
              'pecas': {n: dict(info[n], atlas=lugares[n]) for n, _ in lista}}
     if A:
         saida['arma'] = {'pivo': pivo, 'boca': boca, 'grausNaArte': round(math.degrees(math.atan(queda)), 2)}
-    for c in ('lente', 'mangueira', 'olhos', 'palpebra', 'helices', 'portinha', 'mini'):
+        if A.get('aumento'):
+            saida['arma']['aumento'] = A['aumento']
+    for c in ('lente', 'mangueira', 'olhos', 'palpebra', 'helices', 'asas', 'olhoMira', 'portinha', 'mini'):
         if f.get(c):
             saida[c] = f[c]
     caminho = os.path.join(RAIZ, 'data', 'suportes', 'pecas-pintadas-%s.js' % ident)

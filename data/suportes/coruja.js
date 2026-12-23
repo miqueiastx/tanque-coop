@@ -8,6 +8,8 @@
 // Campos iguais aos do Beija-flor (data/suportes/beija-flor.js); aqui só o que muda
 // tem comentário. Distâncias em metros, tempos em segundos.
 // ============================================================================
+import pecasPintadas from './pecas-pintadas-coruja.js';   // GERADO pelo script (atlas e medidas da arte)
+
 export default {
   id: 'coruja',
   nome: 'Coruja',
@@ -76,7 +78,19 @@ export default {
   // Desenho em partes (src/engine/arte-drones.js, "coruja"): corpo de lata marrom com peito
   // creme, rosto creme com olhos âmbar grandes e bico, orelhas, asas de penas que batem,
   // jatinhos nos ombros e o canhão-luneta embaixo (latão, cano escuro, lente âmbar).
+  // v0.21.0: 'pintado' = peças recortadas da arte (padrão; src/engine/arte-drone-pintado.js; campos explicados em
+  // data/suportes/abelha.js e medidas em data/suportes/partes/coruja-pintado.js); 'codigo' = o desenho acima,
+  // que também aparece enquanto a imagem não chega.
+  //   amplitudeAsas: graus que a asa sobe e desce no ombro (batidaAsas, mais abaixo, é a velocidade).
+  //   chama (jatinhos): cores de fora, meio e dentro; treme = quanto o tamanho oscila (0 a 1); correndo = quanto
+  //     cresce com o drone correndo (0.6 = 60% a mais) a partir de velocidadeCheia (m/s).
   aparencia: {
+    modo: 'pintado',
+    pintado: pecasPintadas,
+    piscarOlhos: { intervalo: 4.2, duracao: 0.26 },
+    piscar: { cor: '#ffffff', alfa: 0.6, duracao: 0.12 }, piscarComTanque: false,
+    amplitudeAsas: 8,
+    chama: { cores: ['#ff8a3c', '#ffc95c', '#fff6d8'], treme: 0.16, correndo: 0.6, velocidadeCheia: 7 },
     desenho: 'coruja',
     tamanho: 0.72,
     // v0.18.2: arma (x tamanho): pivo = ponto do corpo onde gira (x para a frente, y para cima); cano = do
@@ -90,7 +104,7 @@ export default {
     corCano: '#3d3f44', corLente: '#ffb437',
     corPena: '#d9c7a3', corPenaPonta: '#a8713f',
     corJato: '#ffcf6b',
-    batidaAsas: 7,          // batidas por segundo (asas)
+    batidaAsas: 2.2,        // batidas por segundo (asas). v0.21.0: 7 -> 2.2 (a 7 a arte pintada ficava nervosa)
     inclinacaoMaxima: 18,
     inclinacaoPorVelocidade: 2.2
   }
