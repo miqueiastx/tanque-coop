@@ -221,7 +221,7 @@ nomes, confira as juntas (pixels) na ficha e rode o script. O Titã pintado é o
 (`visual.modo: 'pintado'` em `data/veiculos/tita.js`); o desenho por código fica de reserva (`'codigo'`
 na ficha ou a chave "Titã por código" do laboratório, `?lab=1`).
 
-## Pintar um drone: passo a passo (v0.19.0; Abelha pintada)
+## Pintar um drone: passo a passo (v0.19.0; Abelha, Beija-flor e Coruja pintados)
 O drone é montado por DIFERENÇA entre versões da MESMA arte: cada imagem tem uma coisa a menos, no mesmo
 tamanho e no mesmo lugar (1344x756, fundo magenta #FF00FF). O que está numa e não está na outra vira peça.
 
@@ -232,8 +232,8 @@ tamanho e no mesmo lugar (1344x756, fundo magenta #FF00FF). O que está numa e n
 | `pecas/abelha-sem-arma.jpeg` | a anterior, sem arma, suporte e mangueira | pás das hélices (sem-arma menos sem-hélices) |
 | `pecas/abelha-sem-helices.jpeg` | a anterior, sem pás e sem borrão; motores mantidos | corpo |
 
-Imagens para os próximos (edite sempre a imagem ANTERIOR, uma coisa por vez, pedindo "mantenha todo o resto
-exatamente igual, mesmo tamanho e posição"):
+Imagens dos outros dois (a original em .jpeg, as demais em .png; os dois formatos servem). Edite sempre a imagem
+ANTERIOR, uma coisa por vez, pedindo "mantenha todo o resto exatamente igual, mesmo tamanho e posição":
 - **Beija-flor**: `beija-flor-limpa` (sem efeitos), `beija-flor-sem-arma`, `beija-flor-sem-helices`.
 - **Coruja**: `coruja-limpa` (sem as chamas dos jatinhos), `coruja-sem-arma` (sem a luneta), `coruja-sem-asas`.
 
@@ -252,9 +252,20 @@ O que a Abelha ensinou:
 - O disco rosado do giro NÃO é recortado (`fundo: 'disco'` tira o rosado das pás); o jogo desenha o disco.
 - O suporte fica parado por cima da arma e esconde o encaixe. O pedaço da arma atrás dele é completado (`estender`).
 - A mangueira é desenhada pelo jogo, porque precisa esticar quando a arma gira.
-- Peças obrigatórias no motor: `corpo`, `arma` e `suporte`; hélices, olhos, mangueira e portinha são opcionais.
-  **Asas batendo e chamas (Coruja) ainda não existem no motor pintado** (`src/engine/arte-drone-pintado.js`): o script
-  já recorta essas peças, mas falta desenhá-las.
+- Peças obrigatórias no motor: `corpo` e `arma`; suporte, hélices, asas, olhos, mangueira e portinha são opcionais.
+
+O que o Beija-flor e a Coruja ensinaram (v0.21.0; campos opcionais do arquivo de partes, quem não usa não muda):
+- **Arma da mesma cor do que está atrás** (cinza sobre cinza): a diferença abre buracos. `semDiferenca: true` usa só o
+  polígono, traçado rente à linha escura; `contornar: true` faz a linha em volta da parte completada.
+- **Arma atrás de uma perna e na frente da outra**: a perna da frente vira a peça `suporte` (desenhada por cima); a
+  de trás fica no corpo. O pedaço da arma escondido é completado com `estender` (agora também para a esquerda).
+- **Entalhe no cubo do motor** quando as pás saem: `retoques: [{ poligono, cor }, { linha, largura }]` tapa.
+- **Arma em perspectiva**: `arma.eixo: [[x, y], [x, y]]` (dois pontos no meio do cano) no lugar da medida automática.
+  `arma.aumento` desenha a arma maior que na arte (Beija-flor: 1.2, para ler na TV).
+- **Asas** (`asas: [{ peca, eixo, lado, frente, chama }]`): `eixo` é o ombro; a asa de trás precisa de `emendar`, que a
+  continua por baixo do corpo para não abrir vão ao bater. A chama do jatinho é desenhada pelo jogo.
+- **Olho-câmera** (`olhoMira`): um reflexo do jogo anda dentro do vidro para onde a mira aponta; o vidro é da arte.
+- `franjaSuave: true` tira só o tom magenta da borda, sem trocar a cor (não serrilha cinzas claros).
 
 ## Pintar um tanque: passo a passo (v0.16.0; Tatu pintado)
 O tanque é montado com peças recortadas de TRÊS imagens da mesma vista lateral (mesmo tamanho, mesma
@@ -321,6 +332,8 @@ O que a Lebre ensinou (v0.16.3):
   meio de UM elo limpo (entre duas rodas, sem roda por cima) e `repetirElo`. Passo inteiro (Lebre: 24).
 - **Piloto e torre**: a torre é desenhada DEPOIS do piloto; um `preencher` embaixo do piloto vira uma faixa
   por cima dele. Termine o polígono do piloto na borda da torre (só as mãos passam).
+- **Fio roxo no contorno de um cenário** (v0.21.0): o pixel transparente continuava magenta por baixo e o WebP espalhava
+  essa cor para a borda. O script agora dá aos pixels invisíveis a cor da vizinhança (`sem_borda_roxa`).
 - **Franja roxa** (magenta misturado na borda do JPEG): o script troca pela cor do contorno sozinho.
 
 O que o Rinoceronte e o Besouro ensinaram (v0.20.0; inimigos, mesmo script e mesmo motor):

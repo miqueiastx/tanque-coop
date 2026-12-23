@@ -1180,6 +1180,23 @@ que o chefe chama). Com `fila: null`, volta a ser como antes.
 `{ x, y, largura, altura }` em metros, a partir do centro do casco, com `x` para a FRENTE (o jogo espelha sozinho).
 Cada área precisa encostar no casco ou em outra área; se não encostar, o jogo avisa ao abrir.
 
+### Beija-flor e Coruja pintados (v0.21.0)
+
+Mesmos campos da Abelha (abaixo), em `data/suportes/beija-flor.js` e `coruja.js`. `modo: 'codigo'` ou a chave **"Drones por
+código"** trazem o desenho antigo. Só da Coruja, no bloco `aparencia`:
+
+| Campo | O que muda |
+|---|---|
+| `batidaAsas` | batidas por segundo (2.2; com 7, o valor do desenho por código, a arte ficava nervosa) |
+| `amplitudeAsas` | graus que a asa sobe e desce no ombro (8; até 30) |
+| `chama.cores` | cores do jatinho: fora, meio e dentro |
+| `chama.treme` | quanto o tamanho da chama oscila (0 a 1) |
+| `chama.correndo`, `chama.velocidadeCheia` | quanto a chama cresce com o drone correndo (0.6 = 60%) e a velocidade (m/s) em que chega lá |
+
+Onde fica o ombro, a boca do jatinho e o olho que segue a mira: `data/suportes/partes/coruja-pintado.js` e
+`beija-flor-pintado.js`. Mudou ali? Rode `python ferramentas/processar_cenario.py pintado-drone <drone>`. Uma asa sem
+`batidaAsas`, uma chama sem três cores ou um ombro sem posição mostram o erro na tela ao abrir.
+
 ### Abelha pintada (v0.19.0)
 
 Em `data/suportes/abelha.js`, bloco `aparencia`: `modo: 'pintado'` (padrão) ou `'codigo'` (o desenho antigo); a chave
