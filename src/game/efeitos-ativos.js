@@ -13,6 +13,7 @@
 // ============================================================================
 import { preRenderizar } from '../engine/desenho.js';
 import { guardar } from '../engine/atlas.js';
+import { aoLimparGraficos } from '../engine/graficos.js';
 import { aplicarModificador, multiplicador } from '../engine/modificadores.js';
 import { BRASA, FAISCA } from '../engine/particulas.js';
 
@@ -22,6 +23,7 @@ let contorno = '#4e3020';
 export function configurarEfeitosAtivos(estilo) { contorno = estilo.paleta.contorno; }
 // O atlas foi refeito (resolução nova): as figuras também precisam ser.
 export function limparFigurasAtivos() { figuras.clear(); }
+aoLimparGraficos(limparFigurasAtivos);
 
 // Figurinha desenhada uma vez, de cabeça para baixo (o mundo do jogo tem y para cima).
 // desenhar(g, w, h) desenha como numa imagem comum (y para baixo).

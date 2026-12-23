@@ -76,13 +76,16 @@ export class TelaMapa {
     // começo de cada região (a primeira começa em 0)
     const inicio = regioes.map((r, i) => (i ? regioes[i - 1].ate : 0));
 
-    this.mapaPronto = preRenderizar(L, H, (g) => {
+    const k = this.ui.k;   // v0.18.1: na resolução da tela (antes sempre 1920x1080: 2,25x mais memória no leve)
+    this.mapaPronto = preRenderizar(L * k, H * k, (g) => {
+      g.scale(k, k);
       g.imageSmoothingQuality = 'high';
       // 1) céu + camadas de imagem de cada região, cada uma por cima da anterior,
       //    aparecendo aos poucos ao longo de "transicao" px em volta da divisa.
       regioes.forEach((r, i) => {
         const cen = cens[r.cenario];
-        const reg = preRenderizar(L, H, (c) => {
+        const reg = preRenderizar(L * k, H * k, (c) => {
+          c.scale(k, k);
           c.imageSmoothingQuality = 'high';
           c.fillStyle = r.ceu;
           c.fillRect(0, 0, L, H);
@@ -108,7 +111,7 @@ export class TelaMapa {
             c.clearRect(0, 0, a, H);
           }
         });
-        g.drawImage(reg, 0, 0);
+        g.drawImage(reg, 0, 0, L, H);
       });
       // 2) morros por código, com contorno marrom; a cor muda de região para região
       mf.morros.forEach((m, i) => {
@@ -151,14 +154,16 @@ export class TelaMapa {
   // Ilustração + caminho tracejado (refeito só quando uma fase é liberada). O trecho até uma
   // fase bloqueada fica apagado.
   mapaComCaminho(p) {
-    const ilu = this.ilustracaoMapa(p);
-    if (!ilu) return null;
     const mf = p.f.mapaFases, ordem = p.f.ordemFases, pr = p.progresso, e = this.e;
     const chave = ordem.map((id) => (!pr || pr.liberada(id) ? 1 : 0)).join('');
     if (this.caminhoPronto && this.chaveCaminho === chave) return this.caminhoPronto;
+    const ilu = this.ilustracaoMapa(p);
+    if (!ilu) return null;
     this.chaveCaminho = chave;
-    return (this.caminhoPronto = preRenderizar(mf.largura, H, (g) => {
-      g.drawImage(ilu, 0, 0);
+    const k = this.ui.k;
+    return (this.caminhoPronto = preRenderizar(mf.largura * k, H * k, (g) => {
+      g.scale(k, k);
+      g.drawImage(ilu, 0, 0, mf.largura, H);
       const cm = mf.caminho;
       g.lineCap = 'round';
       g.setLineDash([cm.traco, cm.espaco]);
@@ -183,7 +188,7 @@ export class TelaMapa {
     const ox = -Math.round(this.rolagem);
 
     const ilu = this.mapaComCaminho(p);
-    if (ilu) ctx.drawImage(ilu, ox, 0);
+    if (ilu) ctx.drawImage(ilu, ox, 0, mf.largura, H);
     else { ctx.fillStyle = e.paleta.ceuTopo; ctx.fillRect(0, 0, W, H); }
 
     for (let i = 0; i < ordem.length; i++) {

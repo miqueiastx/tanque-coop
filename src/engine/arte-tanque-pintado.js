@@ -21,6 +21,7 @@
 // ============================================================================
 import { ArteVeiculo, guardarPecas, peca, desenharPeca, registrarTanquePintado, resolucao, soltaDe, configVisual } from './arte-veiculo.js';
 import { imagem } from './imagens.js';
+import { guardaGraficos } from './graficos.js';
 import { figuraDaPeca, quebrar, REDONDO, ROBO } from './destrocos.js';
 
 const DOIS_PI = Math.PI * 2;
@@ -41,6 +42,7 @@ export class ArteTanquePintado extends ArteVeiculo {
     const P = this.P = this.vis.pintado;
     this.design = 'pintado';
     this.chave = 'tp|' + this.id + '|';
+    guardaGraficos(this);
     this.img = imagem(P.arquivo);
     this.k = P.escala;
     const R = P.rodas, rodas = Object.keys(R).map((n) => ({ nome: n, ...R[n] }));
@@ -167,6 +169,7 @@ export class ArteTanquePintado extends ArteVeiculo {
     for (let i = 0; i < n; i++) g.drawImage(this.img.img, E[0], E[1], w, this.hElos, i * w, 0, w, this.hElos);
     return (this.tira = c);
   }
+  esquecerGraficos() { this.tira = null; }
 
   // Parte de cima da esteira na fase f (0..fases-1): peça pré-desenhada (atlas do jogo).
   pecaCima(f) {

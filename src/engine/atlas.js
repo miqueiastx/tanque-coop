@@ -16,6 +16,7 @@ let folhas = [];         // { canvas, g, prateleiras: [{ y, h, x }], fim }
 
 export function limparAtlas() { folhas = []; }
 export function folhasAtlas() { return folhas.length; }
+export function canvasAtlas() { return folhas.map((f) => f.canvas); }
 
 function novaFolha() {
   const canvas = document.createElement('canvas');

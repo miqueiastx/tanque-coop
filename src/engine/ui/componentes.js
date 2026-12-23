@@ -30,6 +30,8 @@ export class Interface {
   }
 
   mudarEscala(k) { this.k = k; this.pecas.clear(); this.logos.clear(); this.pixels = 0; }
+  // Joga fora tudo o que está pintado (volta a ser pintado quando aparecer).
+  soltar() { this.mudarEscala(this.k); this.ctxVazio = null; this.medidor = document.createElement('canvas').getContext('2d'); }
 
   // Chamado uma vez por quadro, antes de desenhar a tela.
   quadro(t) { this.t = t; this.quadroN++; }
@@ -54,7 +56,7 @@ export class Interface {
     this.pecas.set(chave, p);
     this.pixels += c.width * c.height;
     // passou da memória combinada: descarta as peças que não apareceram nos últimos quadros
-    if (this.pixels > this.u.memoria * 1e6) {
+    if (this.pixels > (this.memoria || this.u.memoria) * 1e6) {
       for (const [ch, v] of this.pecas) if (v.q < this.quadroN - 2) { this.pecas.delete(ch); this.pixels -= v.c.width * v.c.height; }
     }
     if (this.limite) { this.assentar(c); if (performance.now() > this.limite) throw PARADA; }
@@ -63,7 +65,12 @@ export class Interface {
 
   // O navegador só pinta um canvas de verdade quando ele aparece na tela pela primeira vez. Aqui
   // ele aparece num pontinho (que o fundo cobre em seguida), para o engasgo não ficar para depois.
-  assentar(c) { if (this.ctxTela) this.ctxTela.drawImage(c, 0, 0, 2, 2); }
+  assentar(c) {
+    const g = this.ctxTela;
+    if (!g) return;
+    const a = g.globalAlpha;
+    g.globalAlpha = 0.01; g.drawImage(c, 0, 0, 2, 2); g.globalAlpha = a;
+  }
 
   // Pinta ADIANTADO as peças que fn(ctx) usaria, gastando até "ms" neste quadro. Devolve true
   // quando já está tudo pronto (chame de novo no próximo quadro enquanto der false).

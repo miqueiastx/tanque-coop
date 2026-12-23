@@ -1,5 +1,5 @@
 // Ponto de entrada: confere as fichas, cria tela, entrada e partida, e liga o laço.
-import { escolherPerfil, aplicarQualidade, lerSinais, criarVigiaQuadros } from './game/qualidade.js';
+import { escolherPerfil, aplicarQualidade, aplicarSeguro, lerSinais, lerPlaca, criarVigiaQuadros } from './game/qualidade.js';
 import { criarDesempenho } from './game/desempenho.js';
 import { arteDe } from './engine/arte-veiculo.js';
 import './engine/arte-tita-novo.js';   // v0.13.0: registra o desenho 'tita' (robô com pernas; v0.14.4: design novo ou antigo)
@@ -17,7 +17,16 @@ import { criarProgressoJogo } from './game/progresso-jogo.js';
 import { opcoesEquipamentos } from './game/equipar.js';
 import { preCarregarCenario, imagem } from './engine/imagens.js';
 import { ESTADOS_MENU, ESCOLHAS_OPCOES } from './game/menus.js';
+import { criarVigiaDesenho } from './engine/vigia-desenho.js';
+import { vezLivre, usouVez } from './engine/vez.js';
 
+// O carregador da página (index.html): etapa na tela, registro da abertura e modo seguro.
+// Páginas de ferramentas que importam este arquivo não têm um: valem estes vazios.
+const abertura = window.Abertura || { seguro: false, etapa() {}, dados() {}, quadro() { return true; }, perda() {}, voltou() {}, oferecerRecarregar() {}, recarregarSozinho() { return false; }, sinal() {}, versaoCerta() { return true; }, deProposito() {}, menu() {} };
+// Arquivos de versões diferentes misturados (cache do navegador): atualiza tudo e abre de novo.
+if (!abertura.versaoCerta(fichas.versao)) await new Promise(() => {});
+
+abertura.etapa('Letras do jogo');
 // Espera a fonte do jogo (data/estilo.js) carregar, no máximo alguns segundos:
 // o canvas não troca a fonte sozinho depois. Se falhar, usa a fonte reserva.
 try {
@@ -30,33 +39,43 @@ try {
 // A ilustração do título vem primeiro (é a primeira tela), depois a Aurora e as vitrines.
 imagem(fichas.historia.arquivos.quadros.titulo.arquivo);
 for (const l of fichas.ui.logo.imagens || []) imagem(l.arquivo);
-// Imagens dos cenários começam a baixar já (são pequenas; o jogo não espera).
-for (const id in fichas.cenarios) preCarregarCenario(fichas.cenarios[id]);
-// Retratos da história (pequenos): usados nas cenas e na apresentação dos chefões.
-for (const id in fichas.historia.arquivos.retratos) imagem(fichas.historia.arquivos.retratos[id].arquivo);
-for (const id in fichas.garagem.vitrine.imagens) imagem(fichas.garagem.vitrine.imagens[id].arquivo);
-// Chefões desenhados por imagem: o atlas baixa já e é pré-renderizado (fúria, aura) ao chegar,
-// bem antes da luta. É só adiantamento: se falhar, avisa e o jogo abre assim mesmo.
-for (const id in fichas.chefes) {
-  try { if (fichas.chefes[id].visual && fichas.chefes[id].visual.imagem) arteDe(fichas.chefes[id]).preparar(); }
-  catch (e) { if (window.mostrarErro) window.mostrarErro('Chefe ' + id + ': ' + (e.stack || e)); }
-}
 
+abertura.etapa('Progresso salvo e qualidade');
 // Qualidade (data/qualidade.js): escolhida ANTES de montar a tela, o áudio e a partida.
 // "auto" = leve no Xbox. A opção fica no progresso salvo (fases, diamantes, dicas, volumes e
 // opções), já migrado e conferido aqui. Sem localStorage, o jogo segue sem salvar.
 const progresso = criarProgressoJogo(fichas.ordemFases || [], { tanqueInicial: fichas.partida.tanque, droneInicial: fichas.partida.drone, escolhas: ESCOLHAS_OPCOES,
   equipamentos: opcoesEquipamentos(fichas) });
-const sinais = lerSinais();
+const sinais = lerSinais(fichas.qualidade.auto);
 const qualidade = escolherPerfil(fichas.qualidade, progresso.opcao('qualidade', fichas.qualidade.padroes.qualidade), sinais, progresso.aparelho);
-aplicarQualidade(fichas, qualidade.perfil);
+if (abertura.seguro) { qualidade.perfil = fichas.qualidade.seguro.perfil; qualidade.motivo = 'seguro'; aplicarSeguro(fichas); }
+else aplicarQualidade(fichas, qualidade.perfil);
 window.tanqueCoopQualidade = qualidade;
+abertura.dados({ perfil: qualidade.perfil, motivo: qualidade.motivo, placa: sinais.placa });
+abertura.etapa('Montando a tela');
+// Primeiro a tela inicial. O perfil alto adianta o resto das imagens logo depois do primeiro
+// quadro; o leve pede cada uma só quando precisa dela (src/game/telas.js, aquecer).
+function adiantarImagens(partida) {
+  if (!fichas.ajustes.abertura.chefes) return;
+  for (const id in fichas.cenarios) preCarregarCenario(fichas.cenarios[id]);
+  // Retratos da história (pequenos): usados nas cenas e na apresentação dos chefões.
+  for (const id in fichas.historia.arquivos.retratos) imagem(fichas.historia.arquivos.retratos[id].arquivo);
+  for (const id in fichas.garagem.vitrine.imagens) imagem(fichas.garagem.vitrine.imagens[id].arquivo);
+  // Chefões desenhados por imagem: o atlas baixa já e é pré-renderizado (fúria, aura) ao chegar,
+  // bem antes da luta. É só adiantamento: se falhar, avisa e o jogo abre assim mesmo.
+  partida.artesChefes = {};
+  for (const id in fichas.chefes) {
+    try { if (fichas.chefes[id].visual && fichas.chefes[id].visual.imagem) (partida.artesChefes[id] = arteDe(fichas.chefes[id])).preparar(); }
+    catch (e) { if (window.mostrarErro) window.mostrarErro('Chefe ' + id + ': ' + (e.stack || e)); }
+  }
+}
 
 const canvas = document.getElementById('jogo');
 const tela = criarTela(canvas, fichas.ajustes);
 const erros = validarFichas(fichas);
 
 if (erros.length) {
+  abertura.quadro(true, tela.ctx);
   console.error('Erros nas fichas:\n' + erros.join('\n'));
   const ctx = tela.ctx;
   tela.modoTela();
@@ -71,11 +90,12 @@ if (erros.length) {
 } else {
   const entrada = criarEntrada({ ...fichas.controles, vibracaoAtiva: fichas.ajustes.vibracao });
   // Fala que não tocou em nenhum formato: aparece na faixa de erros (index.html) para dar para fotografar.
-  const sons = criarSons(fichas.audio, { volumes: progresso.volumes, saida: progresso.opcao('saidaSom', fichas.audio.volumes.saidas[0]), aoErro: (m) => { console.error(m); if (window.mostrarErro) window.mostrarErro(m); } });
+  const sons = criarSons(fichas.audio, { semArquivos: abertura.seguro && fichas.qualidade.seguro.semArquivos, volumes: progresso.volumes, saida: progresso.opcao('saidaSom', fichas.audio.volumes.saidas[0]), aoErro: (m) => { console.error(m); if (window.mostrarErro) window.mostrarErro(m); } });
+  abertura.etapa('Montando a partida');
   const partida = new Partida(fichas, tela, entrada, sons, progresso);
   partida.qualidade = qualidade;
   partida.sinais = sinais;
-  partida.reabrir = () => location.reload();
+  partida.reabrir = () => { abertura.deProposito(); location.reload(); };
   const botao = document.getElementById('telaCheia');
   botao.textContent = fichas.textos.telaCheia;
   botao.addEventListener('click', () => { tela.alternarTelaCheia(); botao.blur(); });
@@ -88,6 +108,7 @@ if (erros.length) {
       (window.innerWidth >= screen.width - 2 && window.innerHeight >= screen.height - 2);
     const ver = !cheia && (partida.estado === 'titulo' || partida.estado === 'inicio' || ESTADOS_MENU.includes(partida.estado));
     if (ver !== botaoVisivel) { botaoVisivel = ver; botao.style.display = ver ? '' : 'none'; }
+    abertura.menu(partida.estado === 'titulo' || partida.estado === 'inicio' || ESTADOS_MENU.includes(partida.estado));
   };
   document.addEventListener('visibilitychange', () => { if (document.hidden) partida.pausar(); });
   const ativacao = criarAtivacao(fichas.textos, entrada, partida, sons, tela);
@@ -107,13 +128,43 @@ if (erros.length) {
     partida.mudarPerfil();
   });
   const f = fichas.ajustes.fisica;
+
+  // PERDA DO DESENHO (v0.18.1): a placa de vídeo caiu. O jogo para, um aviso aparece fora do canvas
+  // e, quando a imagem volta, tudo o que estava guardado é pintado de novo, aos poucos.
+  const cfgPerda = fichas.ajustes.abertura.perda;
+  let refazendo = null, desdePerda = 0;
+  const vigia = criarVigiaDesenho({
+    canvas, ctx: tela.ctx, cfg: cfgPerda, outros: () => partida.canvasGuardados(),
+    aoPerder: (oque) => {
+      desdePerda = performance.now(); refazendo = null;
+      partida.pausar();
+      abertura.perda(oque);
+      const n = desdePerda;
+      setTimeout(() => { if (vigia.perdido && desdePerda === n) abertura.recarregarSozinho(); }, cfgPerda.recarregar * 1000);
+    },
+    aoVoltar: () => { refazendo = partida.refazerDesenho(); abertura.voltou(false); },
+    aoDesistir: () => abertura.oferecerRecarregar()
+  });
+  window.tanqueCoopVigia = vigia;
+  // Refaz um lote por quadro; true enquanto falta.
+  function refazer() {
+    const ini = performance.now(), lote = fichas.ajustes.preparo.lote;
+    let fim = false;
+    while (!fim && performance.now() - ini < lote) fim = refazendo.next().done;
+    if (fim) { refazendo = null; abertura.voltou(true); }
+    return !fim;
+  }
+  let adiantou = false, pronto = false, ultimoSinal = 0;
+  const nasceu = performance.now(), titulo = imagem(fichas.historia.arquivos.quadros.titulo.arquivo);
+  abertura.etapa('Primeira imagem');
   let trabalho = 0;   // ms de JS em "atualização" desde o último quadro
   iniciarLoop({
     passo: f.passo,
     maxPassos: () => f.maxPassosPorQuadro,
     taxa: () => (partida.opcaoHistoria('taxa') === 30 ? 30 : 0),
-    atualizar: (dt) => { const t0 = performance.now(); partida.atualizar(dt); trabalho += performance.now() - t0; },
+    atualizar: (dt) => { if (vigia.perdido || refazendo) return; const t0 = performance.now(); partida.atualizar(dt); trabalho += performance.now() - t0; },
     desenhar: () => {
+      if (vigia.perdido || (refazendo && refazer())) return;
       const t0 = performance.now();
       ativacao.atualizar();
       if (ativacao.visivel) ativacao.desenhar(); else partida.desenhar();
@@ -124,6 +175,15 @@ if (erros.length) {
       trabalho = 0;
       tela.modoTela();
       desempenho.desenhar(tela.ctx, agora, tela.escala);
+      // a tela de carregamento só sai depois de quadros de verdade (com a ilustração do título)
+      if (!pronto) pronto = abertura.quadro(titulo.pronta || titulo.erro || agora - nasceu > fichas.ajustes.abertura.esperaTitulo * 1000, tela.ctx);
+      else if (!adiantou) { adiantou = true; adiantarImagens(partida); }
+      else if (!sinais.placa && !abertura.seguro && partida.estado === 'menu' && partida.hud.telas.aquecido && vezLivre()) { usouVez(); lerPlaca(sinais); sinais.placa = sinais.placa || '?'; abertura.dados({ placa: sinais.placa }); }
+      if (agora - ultimoSinal > 5000) {
+        ultimoSinal = agora;
+        const m = partida.memoriaGraficos(), mu = sons.musica, ef = sons.efeitos;
+        abertura.sinal(partida.estado, { canvas: m.canvas, imagens: m.imagens, audio: ((mu && mu.memoria) || 0) + ((ef && ef.memoriaArquivos) || 0) });
+      }
     }
   });
 }

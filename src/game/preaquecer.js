@@ -20,11 +20,12 @@ import { Veiculo } from '../engine/veiculo.js';
 import { Chefe } from '../engine/chefe.js';
 import { Torre } from '../engine/torre.js';
 import { ApoioAereo } from '../engine/apoio.js';
-import { imagem } from '../engine/imagens.js';
+import { imagem, urlsCenario } from '../engine/imagens.js';
+import { arteDe } from '../engine/arte-veiculo.js';
 import { prepararFigurasAtivos } from './efeitos-ativos.js';
 
 // Ids de veículos, chefes e torres que podem aparecer nesta partida.
-function idsDaPartida(p) {
+export function idsDaPartida(p) {
   const f = p.f, veiculos = new Set(), chefes = new Set(), torres = new Set();
   const qualquer = (id) => {
     if (f.torres && f.torres[id]) torres.add(id);
@@ -156,6 +157,18 @@ export function* passosPreaquecer(p, equipeInimiga) {
     for (const c of l) prontos.add('cor|' + c);
     yield;
   }
+}
+
+// v0.18.1: espera (até "espera" segundos) as imagens que esta partida usa: cenário, chefões,
+// veículos pintados e a base da fase bônus. No perfil leve elas só são pedidas aqui.
+export function* passosImagens(p, espera) {
+  const f = p.f, l = [], { veiculos, chefes } = idsDaPartida(p), cen = p.mapa.paisagem && f.cenarios[p.mapa.paisagem.cenario];
+  if (cen) for (const u of urlsCenario(cen)) l.push(() => imagem(u));
+  for (const id of chefes) { const a = arteDe(f.chefes[id]); if (a.pedirImagem) l.push(() => a.pedirImagem()); }
+  for (const fi of [p.fichaTanque, ...[...veiculos].map((id) => f.veiculos[id])]) { const v = fi.visual; if (v && v.modo === 'pintado' && v.pintado) l.push(() => imagem(v.pintado.arquivo)); }
+  if (p.base && p.base.img) l.push(() => p.base.img);
+  const t0 = performance.now();
+  while (l.map((q) => q()).some((r) => !r.pronta && !r.erro) && performance.now() - t0 < espera * 1000) yield;
 }
 
 // v0.11.1: imagens de uma cena da história (quadros e retratos) baixadas, decodificadas e

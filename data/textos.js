@@ -186,7 +186,7 @@ export default {
   medidorAtualizacao: 'atualização', medidorDesenho: 'comandos de desenho', medidorResto: 'fora do JS (pintura, navegador, espera):',
   medidorQualidade: 'qualidade', medidorAparelho: 'aparelho', medidorPlaca: 'placa de vídeo',
   // por que o "auto" escolheu o perfil (src/game/qualidade.js)
-  medidorMotivos: { manual: 'escolha nas Opções', navegador: 'navegador do Xbox', placa: 'placa de vídeo do Xbox', quadros: 'quadros lentos', padrao: 'Xbox não detectado' },
+  medidorMotivos: { manual: 'escolha nas Opções', navegador: 'navegador do Xbox', placa: 'placa de vídeo do Xbox', quadros: 'quadros lentos', padrao: 'Xbox não detectado', seguro: 'modo seguro' },
   medidorRegistro: 'Pior do último minuto:', medidorHa: 'há',
   medidorParticulas: 'partículas', medidorProjeteis: 'projéteis', medidorVeiculos: 'veículos', medidorPecas: 'destroços', medidorCrateras: 'crateras', medidorChao: 'chão', medidorBlocos: 'blocos', medidorRefeitos: 'refeitos/s',
   medidorVozes: 'vozes de áudio', medidorAudio: 'áudio', medidorVolumes: 'volumes', medidorGeral: 'geral', medidorMusica: 'música', medidorEfeitos: 'efeitos', medidorFalas: 'falas', medidorPico: 'pico',

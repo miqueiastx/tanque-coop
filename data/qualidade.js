@@ -83,6 +83,14 @@ export default {
     segundos: 6,          // ...durante estes segundos de partida -> perfil leve
     ignorar: 400          // ms: quadro maior que isto é pausa do navegador, não conta
   },
+  // MODO SEGURO (v0.18.1): abre com seguro.html, pelo botão da tela de carregamento, ou sozinho
+  // depois de 2 aberturas que não ficaram estáveis. É o perfil leve com isto por cima.
+  seguro: {
+    perfil: 'leve',
+    semArquivos: true,    // sons sintetizados: nenhum MP3 é decodificado
+    ajustes: { abertura: { aquecer: false, memoriaUi: 7 }, preparo: { estados: [] }, limites: { particulas: 80, pecas: 20 } },
+    destruicao: { chao: { blocosGuardados: 6 } }
+  },
   perfis: {
     // PC: exatamente como o jogo já era (nada sobreposto).
     alta: { ajustes: {}, audio: {} },
@@ -106,8 +114,15 @@ export default {
           hudPulso: 4,                // pisca-pisca do topo com poucos degraus de brilho
           particulaMaxima: 1.1,       // fumaça e fogo: raio máximo na tela (m); menos pixels sobrepostos
           limiteBonus: 'leve'         // fase bônus: usa o maxSimultaneos.leve da ficha (menos inimigos ao mesmo tempo)
-        }
+        },
+        // Abertura e memória (v0.18.1): uma coisa por vez, e só o que a tela atual usa.
+        abertura: { respiro: 0.12, chefes: false, soltar: true, garagemEm: 'menu', memoriaUi: 14 },
+        preparo: { estados: ['menu', 'fases', 'garagem', 'opcoes', 'apagar'] }
       },
+      // Música decodificada em 32 000 Hz (27% menos memória; os MP3 já não têm quase nada acima de
+      // 16 kHz) e a faixa velha sai da memória ANTES de a nova ser decodificada.
+      // mono: true corta mais metade, mas perde o estéreo.
+      mistura: { prepararDepois: true, musica: { memoria: { taxa: 32000, mono: false, ponte: 6 } } },
       audio: { maxVozes: 14, maxVozesMusica: 12 },
       // menos peças por veículo destruído, e por menos tempo
       destruicao: {

@@ -1,5 +1,6 @@
 import { preRenderizar } from './desenho.js';
 import { guardar } from './atlas.js';
+import { aoLimparGraficos } from './graficos.js';
 
 // Partículas e ondas de choque com memória pré-alocada (nada é criado por quadro).
 // Tipos de partícula (último parâmetro de emitir):
@@ -42,6 +43,7 @@ function risco(cor) {
 }
 // O atlas foi refeito (resolução nova): as figuras das partículas também precisam ser.
 export function limparFigurasParticulas() { bolas.clear(); riscos.clear(); }
+aoLimparGraficos(limparFigurasParticulas);
 
 // Separa as cores da ficha em quentes (fogo) e acinzentadas (fumaça). Cache por lista.
 const separadas = new WeakMap();

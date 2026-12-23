@@ -9,23 +9,38 @@
 // Números (volumes, níveis, cruzamento, esperas): data/audio/mistura.js.
 // ============================================================================
 
+import { ocuparVez } from '../vez.js';
+
 const TAXA = 44100;
 
 // Baixa (ou usa os bytes já baixados) e decodifica. Devolve { buf, bytes }.
-export function decodificarArquivo(url, canais, bytesProntos) {
+// taxa: amostras por segundo (menos = menos memória; os pontos do laço são em segundos e não mudam).
+// mono: junta os dois canais num só.
+export function decodificarArquivo(url, canais, bytesProntos, taxa = TAXA, mono = false) {
   const C = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-  const pegar = bytesProntos ? Promise.resolve(bytesProntos) : fetch(url).then((r) => {
-    if (!r.ok) throw new Error('HTTP ' + r.status + ' em ' + url);
-    return r.arrayBuffer();
-  });
-  return pegar.then((ab) => {
+  return (bytesProntos ? Promise.resolve(bytesProntos) : baixarBytes(url)).then((ab) => {
     const n = ab.byteLength;
-    const ctx = new C(Math.max(1, canais || 1), 1, TAXA);
+    let ctx;
+    try { ctx = new C(Math.max(1, canais || 1), 1, taxa); } catch (e) { ctx = new C(Math.max(1, canais || 1), 1, TAXA); }   // taxa recusada
     return new Promise((ok, erro) => {
-      const p = ctx.decodeAudioData(ab, (b) => ok({ buf: b, bytes: n }), (e) => erro(e || new Error('não decodificou ' + url)));
+      const p = ctx.decodeAudioData(ab, (b) => ok({ buf: mono ? juntarCanais(ctx, b) : b, bytes: n }), (e) => erro(e || new Error('não decodificou ' + url)));
       if (p && p.catch) p.catch(erro);
     });
   });
+}
+
+function baixarBytes(url) {
+  return fetch(url).then((r) => {
+    if (!r.ok) throw new Error('HTTP ' + r.status + ' em ' + url);
+    return r.arrayBuffer();
+  });
+}
+
+function juntarCanais(ctx, b) {
+  if (b.numberOfChannels < 2) return b;
+  const r = ctx.createBuffer(1, b.length, b.sampleRate), s = r.getChannelData(0), e = b.getChannelData(0), d = b.getChannelData(1);
+  for (let i = 0; i < s.length; i++) s[i] = (e[i] + d[i]) * 0.5;
+  return r;
 }
 
 // Som contínuo de arquivo: o laço inteiro repete; a intensidade (0..1) muda a
@@ -71,7 +86,7 @@ export function criarContinuoArquivo(mixer, def, buf, laco) {
 // tocar(id, idReserva): toca o arquivo da faixa "id"; sem arquivo (ou falhou, ou
 // sons novos desligados), toca a faixa sintetizada idReserva (ou id).
 export function criarTocadorArquivos(mixer, arquivos, mistura, reserva, opcoes = {}) {
-  const M = mistura.musica;
+  const M = mistura.musica, MEM = M.memoria || {};
   const musicas = (arquivos && arquivos.musica) || {};
   const atraso = (arquivos && arquivos.atrasoMp3) || 0;
   const base = opcoes.base || (typeof document !== 'undefined' ? document.baseURI : '');
@@ -82,6 +97,7 @@ export function criarTocadorArquivos(mixer, arquivos, mistura, reserva, opcoes =
   const bytes = Object.create(null);    // id -> Promise<ArrayBuffer> (adiantado)
   const falhou = Object.create(null);   // id -> motivo
   const registro = [];
+  let primeira = null;                  // promessa da primeira faixa decodificada
   let nivelG = null, filtro = null, ctxDe = null, ultimoDecodificar = 0;
   const anotar = (o) => { registro.push({ t: +mixer.agora().toFixed(2), ...o }); if (registro.length > 60) registro.shift(); };
   const url = (id) => new URL(arquivos.pasta + musicas[id].arquivo, base).href;
@@ -142,20 +158,54 @@ export function criarTocadorArquivos(mixer, arquivos, mistura, reserva, opcoes =
     ganho.gain.linearRampToValueAtTime(nivelArq(), t0 + (ent.subir || M.troca));
     fonte.start(t0, atraso);
     soltar(atual, ent.esperar ? Math.min(M.troca, ent.esperar) : M.troca);
-    atual = { id, fonte, ganho, buf };
+    atual = { id, fonte, ganho, buf, t0 };
     anotar({ faixa: id, arquivo: true, nivel });
+  }
+
+  // PONTE (v0.18.1): copia só os próximos segundos da faixa que está tocando, continua por eles e
+  // solta a faixa inteira. Assim a nova é decodificada sem as duas na memória, e sem silêncio.
+  function fazerPonte() {
+    const f = atual, ctx = mixer.ctx;
+    if (!f || !f.buf || f.ponte || !MEM.ponte || !ctx) return;
+    const b = f.buf, sr = b.sampleRate, L0 = f.fonte.loopStart, L1 = f.fonte.loopEnd, t = ctx.currentTime + 0.06;
+    let pos = atraso + Math.max(0, t - f.t0);
+    if (pos > L1) pos = L0 + (pos - L0) % (L1 - L0);
+    const n = Math.floor(MEM.ponte * sr), r = ctx.createBuffer(b.numberOfChannels, n, sr);
+    for (let c = 0; c < b.numberOfChannels; c++) {
+      const de = b.getChannelData(c), para = r.getChannelData(c), fim = Math.floor(L1 * sr), volta = Math.floor((L1 - L0) * sr);
+      for (let i = 0, p = Math.floor(pos * sr); i < n; i++, p++) { if (p >= fim) p -= volta; para[i] = de[p]; }
+    }
+    const fonte = ctx.createBufferSource(), ganho = ctx.createGain(), v = nivelArq();
+    fonte.buffer = r;
+    fonte.connect(ganho); ganho.connect(nivelG);
+    // o volume segue de onde está; nos últimos 2/3 da ponte a faixa vai sumindo devagar
+    ganho.gain.setValueAtTime(0, ctx.currentTime);
+    ganho.gain.setValueAtTime(Math.min(v, f.ganho.gain.value || v), t);
+    ganho.gain.linearRampToValueAtTime(v, t + MEM.ponte / 3);
+    ganho.gain.linearRampToValueAtTime(0, t + MEM.ponte);
+    fonte.start(t);
+    f.ganho.gain.cancelScheduledValues(ctx.currentTime);
+    f.ganho.gain.setValueAtTime(f.ganho.gain.value, ctx.currentTime);
+    f.ganho.gain.setValueAtTime(0, t);
+    try { f.fonte.stop(t + 0.02); } catch (e) { /* já parou */ }
+    f.fonte.onended = () => { try { f.fonte.disconnect(); f.ganho.disconnect(); f.fonte.buffer = null; } catch (e) { /* já solto */ } };
+    f.buf = null; f.fonte = null;
+    atual = { id: f.id, fonte, ganho, buf: r, t0: t, ponte: true };
+    anotar({ faixa: f.id, ponte: true, nivel });
   }
 
   function carregar(id) {
     const ini = performance.now();
     const pronto = bytes[id];
     delete bytes[id];
-    return (pronto || Promise.resolve(null)).then((b) => decodificarArquivo(url(id), 2, b))
+    // primeiro os bytes (a rede pode demorar), só depois a vez e a ponte
+    return (pronto || Promise.resolve(null)).then((b) => b || baixarBytes(url(id))).then((b) => ocuparVez(() => { fazerPonte(); return decodificarArquivo(url(id), 2, b, MEM.taxa, MEM.mono); }, true))
       .then((r) => { ultimoDecodificar = performance.now() - ini; return r.buf; });
   }
 
   const api = {
     tocar(id, idReserva) {
+      idReserva = idReserva || null;   // v0.18.1: undefined e null valiam como pedidos diferentes, e a música do menu era decodificada duas vezes ao liberar o som
       if (id === pedido && idReserva === pedidoReserva) return;
       pedido = id; pedidoReserva = idReserva;
       const g = ++geracao;
@@ -165,9 +215,11 @@ export function criarTocadorArquivos(mixer, arquivos, mistura, reserva, opcoes =
         anotar({ faixa: idReserva || id, arquivo: false, nivel });
         return;
       }
-      if (atual && atual.id === id) { reserva.silenciar(M.troca); return; }
+      if (atual && atual.id === id && !atual.ponte) { reserva.silenciar(M.troca); return; }
       if (!mixer.ctx) return;
-      carregar(id).then((buf) => {
+      const vindo = carregar(id);
+      if (!primeira) primeira = vindo.catch(() => null);
+      vindo.then((buf) => {
         if (g !== geracao) return;                 // pediram outra faixa enquanto decodificava
         reserva.silenciar(M.troca);
         iniciar(id, buf);
@@ -207,6 +259,8 @@ export function criarTocadorArquivos(mixer, arquivos, mistura, reserva, opcoes =
       pedido = null; ctxDe = null; nivelG = null; filtro = null;
       reserva.parar();
     },
+    // Termina quando a primeira faixa pedida estiver decodificada (ou falhar).
+    get primeira() { return primeira || Promise.resolve(); },
     tique() { reserva.tique(); },
     agendarAte(t) { reserva.agendarAte(t); },
     get faixa() { return atual ? atual.id : reserva.faixa; },

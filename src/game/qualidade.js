@@ -10,8 +10,18 @@
 // ============================================================================
 
 // Sinais do navegador, lidos uma vez: { userAgent, plataforma, placa }.
-export function lerSinais() {
+// v0.18.1: o nome da placa vem de um WebGL aberto só para isso, que pesa no console. Ele fica
+// lembrado neste aparelho, e quem já se identificou como Xbox não precisa dele para abrir o jogo
+// (lerPlaca roda depois, na fila da abertura).
+const CHAVE_PLACA = 'tanqueCoop.placa';
+export function lerSinais(cfg) {
   const s = { userAgent: navigator.userAgent || '', plataforma: (navigator.userAgentData && navigator.userAgentData.platform) || '', placa: '' };
+  try { s.placa = localStorage.getItem(CHAVE_PLACA) || ''; } catch (e) { /* sem armazenamento */ }
+  if (!s.placa && !contem(s.userAgent, cfg.navegador) && !contem(s.plataforma, cfg.navegador)) lerPlaca(s);
+  return s;
+}
+export function lerPlaca(s) {
+  if (s.placa) return s;
   try {
     const gl = document.createElement('canvas').getContext('webgl');
     if (gl) {
@@ -20,6 +30,7 @@ export function lerSinais() {
       const fim = gl.getExtension('WEBGL_lose_context');
       if (fim) fim.loseContext();       // só queríamos o nome: devolve a memória
     }
+    if (s.placa) localStorage.setItem(CHAVE_PLACA, s.placa);
   } catch (e) { /* sem WebGL: fica sem este sinal */ }
   return s;
 }
@@ -50,9 +61,19 @@ function sobrepor(para, de) {
 export function aplicarQualidade(fichas, nome) {
   const pf = fichas.qualidade.perfis[nome];
   if (!pf) return;
+  sobreporTudo(fichas, pf);
+}
+function sobreporTudo(fichas, pf) {
   sobrepor(fichas.ajustes, pf.ajustes || {});
   sobrepor(fichas.audio.volumes, pf.audio || {});
+  sobrepor(fichas.audio.mistura || {}, pf.mistura || {});
   sobrepor(fichas.destruicao, pf.destruicao || {});
+}
+
+// Modo seguro (v0.18.1): o perfil leve com o bloco "seguro" da ficha por cima.
+export function aplicarSeguro(fichas) {
+  aplicarQualidade(fichas, fichas.qualidade.seguro.perfil);
+  sobreporTudo(fichas, fichas.qualidade.seguro);
 }
 
 // Vigia os quadros durante a partida, só no "auto" com o perfil alta: média acima de

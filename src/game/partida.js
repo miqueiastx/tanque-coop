@@ -3,16 +3,19 @@
 // fim/vitória), fase ou modo sem fim em jogo, controle dos dois jogadores,
 // tiros, explosões, pontos, diamantes, ondas e torres.
 // ============================================================================
-import { configurarArteImagem, limparFigurasChefe } from '../engine/arte-imagem.js';
+import { configurarArteImagem } from '../engine/arte-imagem.js';
 import { criarMundo, criarChao, planck } from '../engine/fisica.js';
 import { gerarTerreno } from '../engine/terreno.js';
 import { Camera } from '../engine/camera.js';
-import { configurarArte, tanquesPorCodigo } from '../engine/arte-veiculo.js';
+import { arteDe, configurarArte, tanquesPorCodigo } from '../engine/arte-veiculo.js';
 import { titaComPecas, titaPorCodigo } from '../engine/arte-tita.js';
-import { preaquecer, passosPreaquecer, passosAquecerCena } from './preaquecer.js';
+import { preaquecer, passosPreaquecer, passosAquecerCena, passosImagens, idsDaPartida } from './preaquecer.js';
+import { limparGraficos } from '../engine/graficos.js';
+import { canvasAtlas } from '../engine/atlas.js';
+import { vezLivre, usouVez, configurarVez } from '../engine/vez.js';
 import { tudoLigado } from './laboratorio.js';
 import { Cenario } from '../engine/cenario.js';
-import { Particulas, limparFigurasParticulas, FUMACA, FOGO, FAISCA } from '../engine/particulas.js';
+import { Particulas, FUMACA, FOGO, FAISCA } from '../engine/particulas.js';
 import { Projeteis } from '../engine/projeteis.js';
 import { Destrocos, ROBO } from '../engine/destrocos.js';
 import { Veiculo } from '../engine/veiculo.js';
@@ -30,7 +33,7 @@ import { grausParaRad, aleatorioEntre, normalizarAngulo, formatar, limitar } fro
 import { ControleOndas } from './ondas.js';
 import { ControleBonus } from './bonus.js';
 import { BaseDefesa } from '../engine/base-defesa.js';
-import { imagem } from '../engine/imagens.js';
+import { imagem, soltarImagens, memoriaImagens } from '../engine/imagens.js';
 import { controlarInimigo, controlarDroneAutomatico, anguloBalistico } from './ia.js';
 import { Hud } from './hud.js';
 import { Guia } from './guia.js';
@@ -39,10 +42,10 @@ import { sonsMudos } from './sons.js';
 import { TECLADO } from '../engine/entrada.js';
 import { ReprodutorCena } from '../engine/cenas.js';
 import { ApresentacaoChefe } from '../engine/apresentacao.js';
-import { configurarEfeitosAtivos, limparFigurasAtivos, marcarAlvo, respingo, atualizarPocas, protecao, faiscasProtecao,
+import { configurarEfeitosAtivos, marcarAlvo, respingo, atualizarPocas, protecao, faiscasProtecao,
   quedaMola, acaoDrone, atualizarCarga, desenharMarcasVeiculo, desenharMola, desenharPocas } from './efeitos-ativos.js';
 import { EfeitosTita } from './efeitos-tita.js';
-import { MiniAbelhas, configurarMiniAbelhas, limparFigurasAbelhas } from './mini-abelhas.js';
+import { MiniAbelhas, configurarMiniAbelhas } from './mini-abelhas.js';
 
 export const EQUIPE_JOGADOR = 0;
 export const EQUIPE_INIMIGA = 1;
@@ -81,6 +84,7 @@ export class Partida {
     this.hud = new Hud(fichas.textos, fichas.controles, fichas.ajustes.hud, fichas.estilo, fichas);
     this.guia = new Guia(fichas);          // balões da Aurora (data/ui.js, aurora)
     this.hud.mudarEscala(tela.escala);
+    configurarVez(fichas.ajustes.abertura.respiro);
     this.pintar = tudoLigado();   // grupos de pintura (o modo laboratório desliga um a um)
     this.qualidade = { perfil: 'alta', opcao: 'auto', motivo: 'padrao' };   // main.js troca pelo escolhido
     this.sinais = { userAgent: '', plataforma: '', placa: '' };
@@ -136,7 +140,8 @@ export class Partida {
     };
     this.tita = new EfeitosTita();
     // v0.14.2: a ilustração da Base Esperança (fase bônus) começa a baixar já na abertura do jogo
-    for (const k in fichas.bases || {}) if (fichas.bases[k].imagem) imagem(fichas.bases[k].imagem.atlas.arquivo);
+    // (v0.18.1: no perfil leve, só ao entrar na fase bônus)
+    if (fichas.ajustes.abertura.chefes) for (const k in fichas.bases || {}) if (fichas.bases[k].imagem) imagem(fichas.bases[k].imagem.atlas.arquivo);
     this.pocas = [];             // poças de chiclete no chão (v0.11.2)
     configurarEfeitosAtivos(fichas.estilo);
     this.abelhas = new MiniAbelhas();   // mini-abelhas do drone Abelha e do Enxame (v0.12.0)
@@ -184,17 +189,47 @@ export class Partida {
     if (Math.abs(escala - this.tela.escala) < 1e-6) return;
     this.tela.definirEscala(escala);
     this.configurarPecas();
-    limparFigurasParticulas();
-    limparFigurasChefe();
-    limparFigurasAtivos();
-    limparFigurasAbelhas();
+    this.esquecerDesenhos();
+    preaquecer(this, EQUIPE_INIMIGA);
+  }
+
+  // Joga fora TODO desenho guardado (resolução nova, ou a placa de vídeo perdeu tudo): cada um
+  // é pintado de novo quando for usado. Quem guarda canvas num módulo avisa em engine/graficos.js.
+  esquecerDesenhos() {
+    limparGraficos();
     this.projeteis.pecas.clear();
-    this.hud.mudarEscala(escala);
+    this.destrocos.limpar();          // peças no ar apontam para os desenhos antigos
+    this.hud.mudarEscala(this.tela.escala);
+    this.hud.telas.soltarTudo();
+    this.menus.garagem.canvasLuz = null;
+    if (this.cena) this.cena.pecasRetrato = null;
+    this.foto = null; this.fotoPronta = false;
     const antes = this.cenario;
     this.novoCenario();
     this.cenario.destrutiveis.herdar(antes.destrutiveis);
     this.aquecidos.clear();
-    preaquecer(this, EQUIPE_INIMIGA);
+    this.passosAdiantados = null; this.adiantado = false;
+  }
+
+  // v0.18.1: a placa de vídeo voltou depois de perder o desenho. Devolve um gerador que refaz
+  // aos poucos o que a partida usa (main.js roda um pedaço por quadro, com o jogo parado).
+  refazerDesenho() {
+    this.esquecerDesenhos();
+    const naFase = this.estado !== 'preparando' && !this.hud.telas.telaPropria(this);
+    if (this.preparo) this.preparo.passos = this.passosJogar();
+    return naFase ? this.passosPreparo() : [][Symbol.iterator]();
+  }
+
+  // Alguns canvases guardados, para o vigia perceber se só eles se perderam.
+  canvasGuardados() { const t = this.hud.telas; return [...canvasAtlas(), ...t.fundos.values(), t.caminhoPronto]; }
+
+  // Memória dos desenhos guardados e das imagens abertas (bytes, estimativa para o diagnóstico).
+  memoriaGraficos() {
+    const t = this.hud.telas, c = this.cenario, px = (x) => (x ? x.width * x.height : 0);
+    let n = t.ui.pixels + px(this.tela.ctx.canvas) + px(t.mapaPronto) + px(t.caminhoPronto) + px(this.foto) + px(this.hud.camadaTopo);
+    for (const l of [canvasAtlas(), t.fundos.values(), c.imagensObjetos.values(), c.camadas.map((q) => q.tela), [...c.blocos.values()].map((b) => b.canvas), c.livres]) for (const q of l) n += px(q);
+    for (const id in this.f.chefes) { const a = this.artesChefes && this.artesChefes[id]; if (a && a.tingidos) { for (const q of a.tingidos.values()) n += px(q); n += px(a.aura && a.aura.canvas); } }
+    return { canvas: n * 4, imagens: memoriaImagens() };
   }
 
   // Valores do perfil que podem mudar com o jogo rodando (data/qualidade.js -> ajustes.graficos).
@@ -206,6 +241,7 @@ export class Partida {
     this.arteComEfeitos = { tinta: gr.furiaTinta !== false, aura: true };
     this.hud.topoCada = gr.hudTopoCada || 1;
     this.hud.passosPulso = gr.hudPulso || 12;
+    this.hud.telas.ui.memoria = this.f.ajustes.abertura.memoriaUi;
   }
 
   // O "auto" desceu de perfil no meio da partida (src/main.js): resolução e efeitos na hora;
@@ -262,9 +298,24 @@ export class Partida {
     this.copiarTela();
     this.configurar(sel, true);
     this.estado = 'preparando';
-    this.preparo = { passos: this.passosPreparo(), t: 0, ultimo: 0 };
+    this.preparo = { passos: this.passosJogar(), t: 0, ultimo: 0 };
+  }
+  // v0.18.1 (perfil leve): antes de preparar a fase, solta o que ela não usa.
+  *passosJogar() {
+    if (this.f.ajustes.abertura.soltar) {
+      const t = this.hud.telas, vit = this.f.garagem.vitrine.imagens, { chefes } = idsDaPartida(this);
+      t.soltarTudo();
+      soltarImagens(Object.keys(vit).map((id) => vit[id].arquivo));
+      t.soltarMapaCru(this);
+      for (const id in this.artesChefes || {}) if (!chefes.has(id)) { this.artesChefes[id].esquecerGraficos(true); this.aquecidos.delete('chefe|' + id); }
+      yield;
+      yield* t.passosDaPartida(this.tela.ctx, this);
+    }
+    yield* this.passosPreparo();
   }
   *passosPreparo() {
+    yield* passosImagens(this, this.f.ajustes.preparo.esperaImagens);
+    for (const id of idsDaPartida(this).chefes) { const a = arteDe(this.f.chefes[id]); if (a.esquecerGraficos) (this.artesChefes || (this.artesChefes = {}))[id] = a; }
     yield* passosPreaquecer(this, EQUIPE_INIMIGA);
     yield* this.cenario.passosPreparar(this.camera);
     if (this.fase && this.fase.cenaAntes) yield* passosAquecerCena(this, this.fase.cenaAntes, this.f.ajustes.preparo.esperaCena);
@@ -280,9 +331,13 @@ export class Partida {
   // Nos menus, com as telas já prontas, adianta a primeira fase (ou a última jogada) um
   // pedaço por vez: quando o jogador apertar Jogar, quase tudo já está pronto.
   adiantarNosMenus() {
-    if (this.adiantado || !this.hud.telas.aquecido || this.tempo - (this.adiantouEm || 0) < this.f.ajustes.preparo.nosMenus) return;
-    if (this.estado !== 'titulo' && this.estado !== 'inicio' && !ESTADOS_MENU.includes(this.estado)) return;
+    const c = this.f.ajustes.preparo;
+    if (this.adiantado || this.tempo - (this.adiantouEm || 0) < c.nosMenus) return;
+    if (!c.estados.includes(this.estado) || !vezLivre()) return;
+    // os menus vêm antes; no mapa de fases, a fase vem antes do resto dos menus
+    if (!this.hud.telas.aquecido && this.estado !== 'fases') return;
     this.adiantouEm = this.tempo;
+    usouVez();
     const g = this.passosAdiantados || (this.passosAdiantados = this.passosPreparo());
     this.adiantado = g.next().done;
   }

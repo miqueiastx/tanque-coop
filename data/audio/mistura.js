@@ -146,6 +146,8 @@ export default {
     soltura: 0.08      // segundos
   },
 
+  prepararDepois: false,   // true = os efeitos sintetizados de reserva esperam os arquivos (perfil leve)
+
   // ---------------------------------------------------------------- música em arquivo
   musica: {
     troca: 1.6,        // segundos de cruzamento entre duas faixas (a velha desce, a nova sobe)
@@ -171,6 +173,13 @@ export default {
     faixaVitoria: 'vitoria',
     // Carregar o arquivo da faixa do chefão já no começo da fase (só os bytes, ~2 MB;
     // decodificar fica para a hora): a troca não espera a rede.
-    adiantarChefe: true
+    adiantarChefe: true,
+    // Memória da faixa decodificada (v0.18.1; o perfil leve troca em data/qualidade.js).
+    memoria: {
+      taxa: 44100,       // amostras por segundo (32000 = 27% menos memória)
+      mono: false,       // true = um canal só (metade da memória, sem estéreo)
+      ponte: 0           // s: ao trocar de faixa, guarda só este finalzinho tocando, solta a faixa
+                         // velha e aí decodifica a nova (0 = as duas inteiras juntas por um instante)
+    }
   }
 };

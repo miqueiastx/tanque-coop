@@ -99,8 +99,8 @@ function porId(lista) {
   return mapa;
 }
 
-// Versão do jogo (aparece na tabela do teste de desempenho do laboratório).
-export const versao = '0.18.0';
+// Versão do jogo. Ao publicar, mude também em versao.json e no começo do carregador (index.html).
+export const versao = '0.18.1';
 
 export const veiculos = porId([tatu, jabuti, lebre, tita, besouro, rinoceronte]);
 export const chefes = porId([colosso, fortaleza, mamute]);

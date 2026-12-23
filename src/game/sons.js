@@ -62,14 +62,17 @@ export function criarSons(audio, opcoes = {}) {
     if (!efeitos) {
       efeitos = criarEfeitos(mixer, audio.efeitos, cfg, opcoes.semArquivos ? null : audio.arquivos, { aoFalhar, base: opcoes.base, cache: cacheArquivos });
       efeitos.usarArquivos(novos);
-      if (!opcoes.semPreGerar) efeitos.preparar();
-      if (!opcoes.semArquivos) efeitos.carregarArquivos();
       const sint = criarTocador(mixer, audio.musica, { semRelogio: opcoes.semRelogio });
       musica = mistura && !opcoes.semArquivos ? criarTocadorArquivos(mixer, audio.arquivos, mistura, sint, { aoFalhar, base: opcoes.base }) : sint;
       if (musica.usarArquivos) musica.usarArquivos(novos);
       aplicarVolumes();
       musica.definirNivel(nivelPedido);
       musica.tocar(faixaPedida, reservaPedida);
+      // v0.18.1: a música primeiro; depois os efeitos. Com "prepararDepois" (perfil leve), os
+      // sintetizados de reserva só são gerados quando os arquivos terminam.
+      const ef = efeitos, primeira = mistura && mistura.prepararDepois && musica.primeira;
+      const arqs = opcoes.semArquivos ? Promise.resolve() : primeira ? primeira.then(() => ef.carregarArquivos()) : ef.carregarArquivos();
+      if (!opcoes.semPreGerar) { if (mistura && mistura.prepararDepois) arqs.then(() => ef.preparar()); else ef.preparar(); }
     }
   });
 

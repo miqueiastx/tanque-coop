@@ -31,30 +31,270 @@
     background: rgba(120,0,0,0.9); color: #fff; font: 22px "Segoe UI", Arial, sans-serif;
     padding: 12px 20px; white-space: pre-wrap; max-height: 40vh; overflow: auto;
   }
+  /* CARREGANDO (v0.18.1): HTML puro, aparece antes de qualquer arquivo do jogo. */
+  #abertura, #perda {
+    position: fixed; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; background: #2a5d8f; color: #fff; font: 600 max(18px, 3.4vh) Fredoka, "Segoe UI", Arial, sans-serif; padding: 4vh 6vw; box-sizing: border-box;
+  }
+  #perda { display: none; background: rgba(24,34,52,0.94); }
+  #abertura h1, #perda h1 { margin: 0 0 2vh; font-size: max(34px, 9vh); color: #ffd91f; -webkit-text-stroke: 8px #4e3020; paint-order: stroke fill; }
+  #abertura p, #perda p { margin: 0.6vh 0; }
+  #abertura .roda { width: 9vh; height: 9vh; margin: 2vh; border: 1.4vh solid rgba(255,255,255,0.3); border-top-color: #ffd91f; border-radius: 50%; animation: girar 1s linear infinite; }
+  @keyframes girar { to { transform: rotate(360deg); } }
+  #abertura .etapa { opacity: 0.9; }
+  #abertura .versao { position: absolute; bottom: 2vh; right: 2vw; font-size: max(14px, 2.2vh); opacity: 0.8; }
+  .botoes { display: none; gap: 3vw; margin-top: 4vh; flex-wrap: wrap; justify-content: center; }
+  .botoes button {
+    font: 700 max(20px, 4vh) Fredoka, "Segoe UI", Arial, sans-serif; padding: 2.4vh 4vh; color: #fff; background: #3fa34d; cursor: pointer;
+    border: 5px solid #4e3020; border-radius: 3vh; -webkit-text-stroke: 4px #4e3020; paint-order: stroke fill;
+  }
+  .botoes button.outro { background: #a9b4bd; }
+  .botoes button:hover, .botoes button:focus { outline: 6px solid #ffd91f; }
+  #seguro {
+    position: fixed; left: 1.2vw; bottom: 1.6vh; z-index: 2; display: none; align-items: center; gap: 1.2vh; pointer-events: none;
+    font: 600 max(12px, 1.9vh) Fredoka, "Segoe UI", Arial, sans-serif; color: #fff; background: rgba(30,20,14,0.62); border-radius: 99px; padding: 0.6vh 1.6vh;
+  }
+  #seguro button { pointer-events: auto; font: inherit; color: #fff; background: #3fa34d; border: 3px solid #4e3020; border-radius: 99px; padding: 0.4vh 1.4vh; cursor: pointer; }
+  #seguro button:hover, #seguro button:focus { outline: 4px solid #ffd91f; }
 </style>
 </head>
 <body>
+<div id="abertura">
+  <h1>Steel Fauna</h1>
+  <div class="roda"></div>
+  <p class="titulo">Carregando...</p>
+  <p class="etapa">Começando</p>
+  <div class="botoes"><button type="button" class="seguro">Abrir no modo seguro</button><button type="button" class="outro">Tentar de novo</button></div>
+  <p class="versao"></p>
+</div>
+<div id="perda">
+  <h1>Um instante!</h1>
+  <p class="texto"></p>
+  <div class="botoes"><button type="button" class="recarregar">Recarregar o jogo</button></div>
+</div>
 <canvas id="jogo"></canvas>
 <button id="telaCheia" type="button">Tela cheia</button>
 <div id="ativacao">
   <button type="button" class="som"></button>
   <button type="button" class="teclado"></button>
 </div>
+<div id="seguro"><span>Modo seguro</span><button type="button">Voltar ao normal</button></div>
 <div id="erros"></div>
 <noscript><p style="color:#fff;font:32px sans-serif">Este jogo precisa de JavaScript.</p></noscript>
 <script>
-  // Mostra erros na própria tela (no Xbox não há console para ver).
-  (function () {
-    var caixa = document.getElementById('erros');
-    function mostrar(msg) { caixa.style.display = 'block'; caixa.textContent += msg + '\n'; }
-    window.mostrarErro = mostrar;
-    window.addEventListener('error', function (e) { mostrar('Erro: ' + e.message + (e.filename ? ' (' + e.filename + ':' + e.lineno + ')' : '')); });
-    window.addEventListener('unhandledrejection', function (e) { mostrar('Erro: ' + (e.reason && e.reason.message || e.reason)); });
-  })();
+// ============================================================================
+// CARREGADOR (v0.18.1). Tudo aqui dentro, sem depender de nenhum outro arquivo: tem de
+// funcionar mesmo que o jogo não abra. Cuida de: tela "Carregando...", faixa de erros,
+// registro das últimas aberturas (diagnostico.html), modo seguro e arquivos de versões
+// misturadas no cache do navegador.
+// ============================================================================
+(function () {
+  var VERSAO = '0.18.1';          // igual a data/index.js e versao.json
+  var CFG = {
+    travou: 15,                   // s sem avançar de etapa: mostra onde parou e o modo seguro
+    estavel: 8,                   // s de jogo desenhando sem perder a imagem = abriu bem
+    falhas: 2,                    // aberturas seguidas que não ficaram estáveis -> modo seguro
+    guardar: 5,                   // aberturas guardadas para o diagnóstico
+    quadros: 3,                   // quadros de verdade antes de tirar o "Carregando..."
+    esperaVersao: 4               // s: limite da conferência de versão (rede lenta: abre assim mesmo)
+  };
+  var K = { lista: 'tanqueCoop.aberturas', estado: 'tanqueCoop.abertura', versao: 'tanqueCoop.versaoCache' };
+  var $ = function (q) { return document.querySelector(q); };
+  function ler(k, padrao) { try { var v = JSON.parse(localStorage.getItem(k)); return v === null || v === undefined ? padrao : v; } catch (e) { return padrao; } }
+  function gravar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sem armazenamento */ } }
+  function sessao(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
+  var t0 = performance.now(), agora = function () { return Math.round(performance.now()); };
+
+  // ---- a abertura anterior foi boa? (estado: { falhas, seguro })
+  var lista = ler(K.lista, []), est = ler(K.estado, {});
+  if (!Array.isArray(lista)) lista = [];
+  var antes = lista[0];
+  if (antes && !antes.contada) {
+    antes.contada = true;
+    if (antes.estavel) est.falhas = 0;
+    else if (!antes.deProposito) est.falhas = (est.falhas || 0) + 1;
+  }
+  if ((est.falhas || 0) >= CFG.falhas) { est.seguro = true; est.falhas = 0; }
+  gravar(K.estado, est);
+  var pedido = /[?&]seguro\b/.test(location.search);
+  var reg = {
+    inicio: Date.now(), versao: VERSAO, modo: pedido || est.seguro ? 'seguro' : 'normal', porque: pedido ? 'pedido' : est.seguro ? 'aberturas anteriores falharam' : '',
+    perfil: '', motivo: '', placa: '', aparelho: navigator.userAgent, etapas: [], primeiroQuadro: 0, estavel: 0, memoria: null, pico: 0, perdas: [], erros: [], sinal: 0, estado: '', deProposito: false, fim: ''
+  };
+  lista.unshift(reg); lista.length = Math.min(lista.length, CFG.guardar);
+  function salvar() { reg.sinal = agora(); gravar(K.lista, lista); }
+
+  // ---- erros na própria tela (no Xbox não há console para ver)
+  var caixa = $('#erros');
+  function mostrar(msg) {
+    caixa.style.display = 'block'; caixa.textContent += msg + '\n';
+    if (reg.erros.length < 6) { reg.erros.push(String(msg).slice(0, 300)); salvar(); }
+  }
+  window.mostrarErro = mostrar;
+  window.addEventListener('error', function (e) { mostrar('Erro: ' + e.message + (e.filename ? ' (' + e.filename + ':' + e.lineno + ')' : '')); });
+  window.addEventListener('unhandledrejection', function (e) { mostrar('Erro: ' + (e.reason && e.reason.message || e.reason)); });
+
+  // ---- tela "Carregando..."
+  var tela = $('#abertura'), aberta = true, ultimaEtapa = performance.now(), nomeEtapa = 'Começando', travada = false, chegaram = 0;
+  $('#abertura .versao').textContent = 'versão ' + VERSAO + (reg.modo === 'seguro' ? ' (modo seguro)' : '');
+  function mostrarEtapa(nome) { $('#abertura .etapa').textContent = nome; }
+  function etapa(nome) {
+    nomeEtapa = nome; ultimaEtapa = performance.now();
+    reg.etapas.push([nome, agora()]); salvar();
+    destravar(); mostrarEtapa(nome);
+  }
+  function andou(texto) { ultimaEtapa = performance.now(); destravar(); mostrarEtapa(nomeEtapa + (texto ? ': ' + texto : '')); }
+  function destravar() {
+    if (!travada) return;
+    travada = false; $('#abertura .botoes').style.display = 'none'; $('#abertura .roda').style.display = ''; $('#abertura .titulo').textContent = 'Carregando...';
+  }
+  function travar(motivo) {
+    if (aberta && travada && motivo) $('#abertura .titulo').textContent = motivo;
+    if (!aberta || travada) return;
+    travada = true; reg.travou = nomeEtapa; salvar();
+    $('#abertura .titulo').textContent = motivo || 'O jogo está demorando para abrir';
+    mostrarEtapa('Parou em: ' + nomeEtapa);
+    $('#abertura .roda').style.display = 'none';
+    $('#abertura .botoes').style.display = 'flex';
+    if (reg.modo === 'seguro') $('#abertura .seguro').style.display = 'none';
+    var b = $(reg.modo === 'seguro' ? '#abertura .outro' : '#abertura .seguro'); if (b) b.focus();
+  }
+  var relogio = setInterval(function () {
+    if (!aberta) { clearInterval(relogio); return; }
+    if (performance.now() - ultimaEtapa > CFG.travou * 1000) travar();
+  }, 500);
+  // arquivos chegando também contam como andamento (rede lenta não é travamento)
+  try {
+    new PerformanceObserver(function (l) { chegaram += l.getEntries().length; if (aberta) andou(chegaram + ' arquivos'); }).observe({ type: 'resource', buffered: true });
+  } catch (e) { /* navegador sem isto: só as etapas contam */ }
+
+  // ---- sair, recarregar, trocar de modo
+  function ir(url) { reg.deProposito = true; reg.fim = 'pelo botão'; salvar(); location.href = url; }
+  function recarregar() { reg.deProposito = true; reg.fim = 'recarregou'; salvar(); location.reload(); }
+  $('#abertura .seguro').onclick = function () { ir('./?seguro'); };
+  $('#abertura .outro').onclick = recarregar;
+  $('#perda .recarregar').onclick = recarregar;
+  $('#seguro button').onclick = function () { gravar(K.estado, { falhas: 0, seguro: false }); ir('./'); };
+  // Fechou ou recarregou por vontade própria: não é falha, a não ser que a imagem nunca tenha
+  // aparecido depois de muita espera, ou que estivesse perdida naquele momento.
+  var perdida = false;
+  window.addEventListener('pagehide', function () {
+    if (!reg.fim) reg.fim = 'fechou ou recarregou';
+    if (!perdida && !reg.erros.length && (reg.primeiroQuadro || performance.now() - t0 < CFG.travou * 1000)) reg.deProposito = true;
+    salvar();
+  });
+  // O console pode encerrar a página escondida sem avisar: também não é falha.
+  document.addEventListener('visibilitychange', function () {
+    if (reg.fim) return;
+    reg.deProposito = document.hidden && !perdida && !!reg.primeiroQuadro; salvar();
+  });
+
+  // ---- o que o jogo (src/main.js) usa
+  var quadros = 0, amostra = null;
+  // A tela tem mesmo alguma coisa desenhada? (cópia minúscula: barato, e só na abertura)
+  function temImagem(ctx) {
+    try {
+      if (ctx.isContextLost && ctx.isContextLost()) return false;
+      if (!amostra) { var c = document.createElement('canvas'); c.width = 16; c.height = 9; amostra = c.getContext('2d', { willReadFrequently: true }); }
+      amostra.drawImage(ctx.canvas, 0, 0, 16, 9);
+      var d = amostra.getImageData(0, 0, 16, 9).data;
+      for (var i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 60) return true;
+      return false;
+    } catch (e) { return true; }
+  }
+  function avisoPerda(texto, botao) {
+    $('#perda').style.display = texto ? 'flex' : 'none';
+    if (texto) $('#perda .texto').textContent = texto;
+    $('#perda .botoes').style.display = botao ? 'flex' : 'none';
+    if (botao) $('#perda .recarregar').focus();
+  }
+  function contarEstavel() {
+    setTimeout(function () {
+      if (perdida || reg.estavel) return;
+      reg.estavel = agora(); est = ler(K.estado, {}); est.falhas = 0; gravar(K.estado, est); salvar();
+    }, CFG.estavel * 1000);
+  }
+  window.Abertura = {
+    versao: VERSAO, seguro: reg.modo === 'seguro', etapa: etapa,
+    dados: function (o) { for (var k in o) reg[k] = o[k]; salvar(); },
+    // Um quadro do jogo foi desenhado. serve = já é a tela completa. Devolve true quando a abertura terminou.
+    quadro: function (serve, ctx) {
+      if (!aberta) return true;
+      if (!serve) return false;
+      if (++quadros < CFG.quadros) return false;
+      if (!temImagem(ctx)) { nomeEtapa = 'A imagem do jogo não apareceu'; return false; }
+      aberta = false; tela.style.display = 'none';
+      reg.primeiroQuadro = agora(); reg.etapas.push(['Jogo na tela', reg.primeiroQuadro]); salvar();
+      contarEstavel();
+      return true;
+    },
+    perda: function (oque) { perdida = true; reg.deProposito = false; reg.perdas.push([agora(), oque]); if (reg.perdas.length > 8) reg.perdas.shift(); salvar(); avisoPerda('A imagem parou. O jogo está pausado e tentando voltar...'); },
+    voltou: function (pronto) {
+      if (!pronto) { reg.perdas.push([agora(), 'voltou']); avisoPerda('A imagem voltou. Arrumando os desenhos...'); return; }
+      perdida = false; avisoPerda(''); salvar(); if (!reg.estavel) contarEstavel();
+    },
+    oferecerRecarregar: function () { avisoPerda('A imagem não voltou sozinha. O seu progresso está salvo.', true); },
+    // Uma vez só por sessão do navegador, para nunca entrar num vaivém de recargas.
+    recarregarSozinho: function () {
+      if (sessao('tanqueCoop.recarregou')) return false;
+      sessao('tanqueCoop.recarregou', '1');
+      if (sessao('tanqueCoop.recarregou') !== '1') return false;
+      reg.fim = 'recarregou sozinho (imagem perdida)'; salvar(); location.reload(); return true;
+    },
+    sinal: function (estado, m) {
+      var mb = function (n) { return Math.round(n / 1e5) / 10; }, soma = m.canvas + m.imagens + m.audio;
+      reg.estado = estado; reg.memoria = { canvas: mb(m.canvas), imagens: mb(m.imagens), audio: mb(m.audio) }; reg.pico = Math.max(reg.pico, mb(soma)); salvar();
+    },
+    versaoCerta: function (v) { if (v === VERSAO || sessao('tanqueCoop.misturado') === v + '|' + VERSAO) return true; sessao('tanqueCoop.misturado', v + '|' + VERSAO); renovar(v).then(recarregar, recarregar); return false; },
+    deProposito: function () { reg.deProposito = true; reg.fim = 'o jogo reabriu'; salvar(); },
+    menu: (function () { var antes = null; return function (sim) { if (sim === antes) return; antes = sim; $('#seguro button').style.display = sim ? '' : 'none'; }; })()
+  };
+  if (reg.modo === 'seguro') $('#seguro').style.display = 'flex';
+
+  // ---- VERSÕES MISTURADAS: o GitHub Pages deixa o navegador guardar cada arquivo por 10 minutos,
+  // e os módulos não têm a versão no endereço. Logo depois de uma publicação o navegador podia
+  // juntar arquivos velhos e novos. Na primeira abertura de cada versão, todos os módulos são
+  // conferidos com o servidor (o que não mudou volta como "304", sem baixar de novo).
+  function renovar(versao) {
+    etapa('Atualizando para a versão ' + versao);
+    var vistos = {}, raiz = new URL('./', location.href).href, certo = false;
+    function um(url) {
+      if (vistos[url] || url.indexOf(raiz) !== 0) return null;
+      vistos[url] = 1;
+      return fetch(url, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status + ' em ' + url); return r.text(); }).then(function (txt) {
+        andou(Object.keys(vistos).length + ' arquivos');
+        if (/data\/index\.js$/.test(url)) certo = txt.indexOf("versao = '" + versao + "'") >= 0;
+        var re = /(?:from|import)\s*\(?\s*['"](\.{1,2}\/[^'"]+\.js)['"]/g, m, l = [];
+        while ((m = re.exec(txt))) l.push(um(new URL(m[1], url).href));
+        return Promise.all(l);
+      });
+    }
+    return um(raiz + 'src/main.js').then(function () { if (certo) gravar(K.versao, versao); });
+  }
+  function conferirVersao() {
+    etapa('Conferindo a versão');
+    var limite = new Promise(function (ok) { setTimeout(function () { ok(null); }, CFG.esperaVersao * 1000); });
+    var pedir = fetch('versao.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    return Promise.race([pedir, limite]).then(function (j) {
+      if (!j || !j.versao) return;
+      if (j.versao !== VERSAO && sessao('tanqueCoop.pagina') !== j.versao) {   // esta própria página é velha
+        sessao('tanqueCoop.pagina', j.versao);
+        return fetch(location.href, { cache: 'reload' }).then(recarregar, recarregar).then(function () { return new Promise(function () {}); });
+      }
+      if (ler(K.versao, '') !== j.versao) return renovar(j.versao).catch(function () { /* sem rede: tenta com o que tem */ });
+    });
+  }
+  window.abrirJogo = function (importar) {
+    conferirVersao().then(function () { etapa('Baixando o jogo'); return importar(); }).catch(function (e) {
+      mostrar('O jogo não abriu: ' + (e && e.stack || e));
+      travar('O jogo não abriu');
+    });
+  };
+})();
 </script>
 <script type="module">
   // Falha ao abrir (arquivo que não chegou, erro no começo) aparece na tela em vez de ficar tudo preto.
-  import('./src/main.js').catch(function (e) { window.mostrarErro('O jogo não abriu: ' + (e && e.stack || e)); });
+  window.abrirJogo(() => import('./src/main.js'));
 </script>
 </body>
 </html>

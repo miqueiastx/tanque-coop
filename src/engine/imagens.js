@@ -37,3 +37,19 @@ export function esperarCenario(cenario, limiteMs) {
     ver();
   });
 }
+
+// Solta imagens que ninguém vai usar agora (memória). Quem pedir de novo com imagem(url)
+// recebe outra, que vem do cache do navegador.
+export function soltarImagens(urls) { for (const u of urls) cache.delete(u); }
+
+// Endereços de um cenário (camadas e objetos).
+export function urlsCenario(cenario) {
+  return [...Object.values(cenario.camadas), ...Object.values(cenario.objetos)].map((o) => o.arquivo);
+}
+
+// Memória das imagens abertas agora, em bytes (largura x altura x 4).
+export function memoriaImagens() {
+  let m = 0;
+  for (const r of cache.values()) if (r.pronta) m += r.img.naturalWidth * r.img.naturalHeight * 4;
+  return m;
+}

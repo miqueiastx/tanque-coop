@@ -20,6 +20,7 @@
 import { criarArteImagem } from './arte-imagem.js';
 import { preRenderizar } from './desenho.js';
 import { guardar, limparAtlas } from './atlas.js';
+import { aoLimparGraficos } from './graficos.js';
 import { figuraDaPeca, quebrar, REDONDO, ROBO } from './destrocos.js';
 
 // ----------------------------------------------------------------- configuração
@@ -31,6 +32,7 @@ let VOLUME = null;            // data/visuais.js → volume (luz, meio-tom, bril
 const pecas = new Map();      // chave@resolução -> { canvas, x, y, w, h (lugar no atlas), ox, oy, flash, corFlash }
 let VERSAO = 0;               // muda quando as peças são jogadas fora (resolução nova)
 const artes = new Map();      // id da ficha -> ArteVeiculo
+aoLimparGraficos(() => { pecas.clear(); limparAtlas(); VERSAO++; });
 
 // Chamado uma vez pelo jogo. ppm = pixels por metro da câmera (zoom normal).
 export function configurarArte(op) {

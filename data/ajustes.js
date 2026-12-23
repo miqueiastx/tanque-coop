@@ -15,7 +15,28 @@ export default {
     descanso: 6,   // ms entre um lote e o próximo
     aviso: 0.5,    // segundos até aparecer "Carregando…"
     nosMenus: 0.15, // nos menus: um pedaço adiantado a cada tantos segundos
-    esperaCena: 5   // s: espera das imagens da cena de antes da fase (abertura) para já subi-las à GPU
+    esperaCena: 5,  // s: espera das imagens da cena de antes da fase (abertura) para já subi-las à GPU
+    esperaImagens: 12, // s: espera das imagens do cenário e do chefão da fase, se ainda não chegaram
+    estados: ['titulo', 'inicio', 'menu', 'fases', 'garagem', 'opcoes', 'apagar']   // telas em que a fase é adiantada
+  },
+
+  // ABERTURA DO JOGO (v0.18.1): primeiro a tela inicial aparece; o resto vem depois, em fila.
+  // O perfil leve troca vários destes números (data/qualidade.js).
+  abertura: {
+    respiro: 0,           // s entre um trabalho pesado e o próximo (0 = sem pausa). Com respiro,
+                          // música e desenhos também não são preparados ao mesmo tempo
+    esperaTitulo: 4,      // s: espera a ilustração do título antes de mostrar o jogo
+    chefes: true,         // true = desenhos dos chefões prontos já nos menus; false = só ao entrar na fase
+    soltar: false,        // true = ao entrar numa fase, solta o que ela não usa (menus, mapa, outros chefões)
+    aquecer: true,        // false = nada é adiantado nos menus (modo seguro)
+    garagemEm: 'titulo',  // a partir de que tela as páginas da garagem são adiantadas: 'titulo' ou 'menu'
+    memoriaUi: 0,         // milhões de pixels das peças de interface (0 = o valor de data/ui.js)
+    // Se a placa de vídeo cair e o desenho se perder:
+    perda: {
+      conferir: 0.5,      // s entre uma conferida e outra
+      desistir: 5,        // s sem a imagem voltar: oferece recarregar
+      recarregar: 9       // s sem a imagem voltar: recarrega sozinho, no máximo UMA vez
+    }
   },
 
   fisica: {

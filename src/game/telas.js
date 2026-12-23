@@ -13,10 +13,13 @@ import { idDrone } from './equipar.js';
 import { Interface, prepararFundo } from '../engine/ui/componentes.js';
 import { pontosControle } from '../engine/ui/icones.js';
 import { TECLADO } from '../engine/entrada.js';
-import { imagem } from '../engine/imagens.js';
+import { imagem, soltarImagens, urlsCenario } from '../engine/imagens.js';
+import { vezLivre, usouVez } from '../engine/vez.js';
 import { estrela as estrelaDesenho } from '../engine/desenho.js';
 
 const W = 1920, H = 1080, PI = Math.PI;
+// Perfil leve: além do título, onde os menus continuam sendo preparados (com respiro).
+const AQUECE_EM = ['inicio', 'menu', 'fases', 'garagem', 'opcoes', 'fim', 'vitoria'];
 const limita = (v) => Math.max(0, Math.min(1, v));
 
 // Ícone e cor de cada botão (as palavras vêm de data/textos.js, bloco "botoes").
@@ -77,10 +80,25 @@ export class Telas extends TelaMapa {
   // uma coisa por quadro, para as telas abrirem sem engasgo.
   aquecer(ctx, p) {
     if (this.aquecido) return;
+    // v0.18.1: o perfil leve faz uma coisa por vez, com respiro (data/ajustes.js, "abertura")
+    const ab = p.f.ajustes.abertura;
+    if (!ab.aquecer || !vezLivre(this.listaAquecer ? 0.35 : 1)) return;
+    usouVez();
     this.ui.ctxTela = ctx;
-    for (const nome in this.u.fundos) if (!this.fundos.has(nome) && this.fonteFundo(this.u.fundos[nome]).pronta) { this.ui.assentar(this.prepararFundoNome(nome)); return; }
-    if (this.fundos.size < Object.keys(this.u.fundos).length) return;
-    if (!this.caminhoPronto) { const m = this.mapaComCaminho(p); if (m) this.ui.assentar(m); return; }
+    for (const nome in this.u.fundos) {
+      if (this.fundos.has(nome)) continue;
+      const im = this.fonteFundo(this.u.fundos[nome]);
+      if (im.erro) continue;
+      if (im.pronta) this.ui.assentar(this.prepararFundoNome(nome));
+      return;
+    }
+    if (!this.caminhoPronto) {
+      const m = this.mapaComCaminho(p);
+      if (!m) return;
+      this.ui.assentar(m);
+      if (ab.soltar) this.soltarMapaCru(p);
+      return;
+    }
     for (const tela of ['titulo', 'menu']) {
       const lw = this.u[tela].logo.largura;
       if (!this.ui.logos.has(lw)) { this.ui.logo(this.ui.medidor, 0, 0, lw, 9); return; }
@@ -88,17 +106,50 @@ export class Telas extends TelaMapa {
     // agora as peças de cada tela (botões, painéis, veículos, textos), uma tela por vez
     const lista = this.listaAquecer || (this.listaAquecer = this.telasParaAquecer(p));
     if (!lista.length) { this.aquecido = true; return; }
+    // garagem, opções e resultado (a maior parte da memória) podem esperar o jogador chegar ao menu
+    if (lista[0].depois && ab.garagemEm === 'menu' && (p.estado === 'titulo' || p.estado === 'inicio')) return;
+    if (lista[0].url) { const im = imagem(lista[0].url); if (im.pronta || im.erro) lista.shift(); return; }
     if (this.ui.adiantar(this.u.adiantar, lista[0])) lista.shift();
   }
 
+  // O mapa já está pintado: solta a ilustração sem o caminho e as imagens dos cenários que
+  // não estão em uso (uma fase nova espera as dela em passosImagens).
+  soltarMapaCru(p) {
+    this.mapaPronto = null;
+    const uso = p.mapa && p.mapa.paisagem && p.mapa.paisagem.cenario, hangar = this.f.garagem.fundo.cenario;
+    for (const id in p.f.cenarios) if (id !== uso && id !== hangar) soltarImagens(urlsCenario(p.f.cenarios[id]));
+  }
+
+  // Tudo o que é de menu sai da memória (entrada numa fase, ou desenho perdido).
+  soltarTudo() {
+    this.ui.soltar();
+    this.fundos.clear();
+    this.mapaPronto = this.caminhoPronto = null;
+    this.aquecido = false; this.listaAquecer = null;
+  }
+
+  // Pausa e resultado: as telas que aparecem no meio da ação, prontas antes de ela começar.
+  *passosDaPartida(ctx, p) {
+    this.ui.ctxTela = ctx;
+    for (const fn of this.telasParaAquecer(p).filter((f) => f.partida)) while (!this.ui.adiantar(this.u.adiantar, fn)) yield;
+  }
+
   // Cada item desenha uma tela "de mentira" (numa tela vazia) só para deixar as peças prontas.
+  // .depois = pode esperar o menu; .partida = usada no meio da partida; .url = só esperar a imagem
   telasParaAquecer(p) {
-    const G = p.menus.garagem, l = [];
+    const G = p.menus.garagem, l = [], vit = p.f.garagem.vitrine.imagens;
+    const marcar = (de, campo) => { for (let i = de; i < l.length; i++) l[i][campo] = true; };
+    const esperar = (url) => l.push(Object.assign(() => {}, { url }));
+    for (const id of [p.tanqueEscolhido(), idDrone(p.f, p.progresso)]) if (vit[id]) esperar(vit[id].arquivo);
     const falso = (vagas, menus = {}, extra = {}) => Object.assign(Object.create(p), {
       entrada: Object.assign(Object.create(p.entrada), { vaga: (j) => vagas[j] }), menus: Object.assign(Object.create(p.menus), menus)
     }, extra);
     l.push((c) => this.telaEntrada(c, falso([0, null])), (c) => this.telaEntrada(c, falso([0, 1])), (c) => this.menuPrincipal(c, falso([0, null]), 9), (c) => this.menuPrincipal(c, falso([0, 1]), 9));
     p.f.ordemFases.forEach((id, fase) => l.push((c) => { const r = this.rolagem; this.mapaFases(c, falso([0, 1], { fase })); this.rolagem = r; }));
+    const menu = l.length;
+    for (const id in vit) esperar(vit[id].arquivo);
+    const rt = p.f.historia.arquivos.retratos;
+    for (const id in rt) esperar(rt[id].arquivo);
     for (const tela in this.u.aurora.posicoes) l.push((c) => {
       if (p.progresso && !p.progresso.dicaVista('guia-' + tela)) Object.assign(Object.create(p.guia), { atual: { tela, frase: this.t.guia[tela], t: 2, fim: 0 } }).desenhar(c, this.ui);
     });
@@ -111,11 +162,13 @@ export class Telas extends TelaMapa {
       }
     });
     for (let aba = 0; aba < ABAS_OPCOES.length; aba++) l.push((c) => this.opcoes(c, falso([0, 1], { aba, linha: 0, opcoesDe: 'menu' })));
+    const partida = l.length;
     l.push((c) => this.pausa(c, p));
     for (const venceu of [true, false]) l.push((c) => this.resultado(c, falso([0, 1], { tResultado: 9 }, {
       fase: p.f.fases[p.f.ordemFases[0]], tempoFim: 99,
       resultado: { venceu, estrelas: 3, diamantes: 0, pontos: 0, saldo: 0, recorde: venceu, novaLiberada: null, dicaGaragem: venceu ? null : {}, opcoes: ['proxima', 'denovo', 'garagem', 'menu'], indice: 0 }
     })));
+    marcar(menu, 'depois'); marcar(partida, 'partida');
     return l;
   }
 
@@ -144,6 +197,7 @@ export class Telas extends TelaMapa {
 
   desenhar(ctx, p) {
     const t = this.comecar(p, p.estado === 'fim' ? 'vitoria' : p.estado);
+    if (p.f.ajustes.abertura.soltar && AQUECE_EM.includes(p.estado)) this.aquecer(ctx, p);
     switch (p.estado) {
       case 'titulo': this.telaTitulo(ctx, p, t); break;
       case 'inicio': this.telaEntrada(ctx, p, t); break;

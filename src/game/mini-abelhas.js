@@ -14,6 +14,7 @@
 // ============================================================================
 import { preRenderizar } from '../engine/desenho.js';
 import { guardar } from '../engine/atlas.js';
+import { aoLimparGraficos } from '../engine/graficos.js';
 
 const EQUIPE_JOGADOR = 0;
 const TEMPO_ATAQUE = 0.5;     // s de ida e volta até o inimigo (picada na metade)
@@ -22,6 +23,7 @@ let contorno = '#4e3020';
 
 export function configurarMiniAbelhas(estilo) { contorno = estilo.paleta.contorno; }
 export function limparFigurasAbelhas() { figuras.clear(); }
+aoLimparGraficos(limparFigurasAbelhas);
 
 // Abelhinha de lado (olhando para a direita), y para cima; quadro 0/1 = asas em cima/embaixo.
 function figura(cores, quadro) {

@@ -19,7 +19,8 @@
 // cima), translate + scale(-e, -e) leva para "pixels da imagem" — dá para
 // desenhar o atlas direto, com os mesmos números da ficha de partes.
 // ============================================================================
-import { imagem } from './imagens.js';
+import { imagem, soltarImagens } from './imagens.js';
+import { aoLimparGraficos, guardaGraficos } from './graficos.js';
 import { guardar } from './atlas.js';
 import { preRenderizar } from './desenho.js';
 import { figura, quebrar, REDONDO } from './destrocos.js';
@@ -98,6 +99,21 @@ class ArteImagem {
     if (!this.img.pronta) this.img.img.addEventListener('load', () => this.preparar(), { once: true });
     this.tingidos = new Map();   // cor|alfa -> canvas do atlas tingido
     this.aura = null;
+    guardaGraficos(this);
+  }
+
+  // Joga fora o que foi pré-renderizado (o desenho se perdeu, ou a luta é de outro chefe).
+  // Volta sozinho em preparar(). soltarImagem: solta também o atlas (baixa de novo quando precisar).
+  esquecerGraficos(soltarImagem) {
+    this.tingidos.clear(); this.aura = null; this.figuras = null; this.pronto = false;
+    if (!soltarImagem) return;
+    soltarImagens([this.url]);
+    this.solta = true;
+  }
+  // O atlas de volta (se tinha sido solto): começa a baixar já.
+  pedirImagem() {
+    if (this.solta || !this.img) { this.solta = false; this.img = imagem(this.url); }
+    return this.img;
   }
 
   // Ponto da imagem original (pixels) -> sistema do casco (metros).
@@ -108,9 +124,9 @@ class ArteImagem {
   // Pré-renderiza o que é pesado (atlas tingido da fúria e aura). Chame antes da luta;
   // se a imagem ainda não chegou, faz quando chegar (no primeiro desenho).
   preparar() {
-    if (this.pronto || !this.img.pronta) return this.pronto;
+    if (this.pronto || !this.pedirImagem().pronta) return this.pronto;
     const f = this.an.furia;
-    this.tingido(f.cor, 1);
+    if (TINTA) this.tingido(f.cor, 1);   // sem a tinta da fúria (perfil leve), nem prepara
     this.aura = this.criarAura(f.cor, f.raioAura);
     this.pronto = true;
     return true;
@@ -522,6 +538,7 @@ function clarao(ctx, x, y, ang, r, alfa) {
 
 // O atlas foi refeito (resolução nova): brilhos e clarão também precisam ser.
 export function limparFigurasChefe() { brilhos.clear(); figuraClarao = null; }
+aoLimparGraficos(() => limparFigurasChefe());
 
 // Brilho redondo pré-desenhado por cor (olhos: miolo claro; luzes: cor lisa).
 const brilhos = new Map();
