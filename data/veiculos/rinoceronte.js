@@ -2,6 +2,8 @@
 // FICHA DE VEÍCULO — "Rinoceronte" (inimigo pesado)
 // Campos iguais aos de data/veiculos/besouro.js.
 // ============================================================================
+import pecasPintadas from './pecas-pintadas-rinoceronte.js';   // GERADO: rinoceronte pintado (v0.20.0)
+
 export default {
   id: 'rinoceronte',
   nome: 'Rinoceronte',
@@ -40,7 +42,14 @@ export default {
   explosaoMorte: { particulas: 50, cores: ['#ffd166', '#ff7b39', '#7a7a7a', '#3d3d3d'], tamanho: 0.5, tremor: 0.8 },
 
   // Desenho em partes: molde 'brutal' carregado (pesado, mais espinhos e placas).
+  // v0.20.0: 'pintado' (PADRÃO) = montado com peças recortadas da arte (como os tanques do jogador).
+  //   'codigo' = o desenho por código abaixo (reserva; também pela chave "Tanques por código" do
+  //   laboratório). Física e números não mudam. pintado: GERADO por
+  //   python ferramentas/processar_cenario.py pintado-tanque rinoceronte
+  //   a partir de data/veiculos/partes/rinoceronte-pintado.js.
   visual: {
+    modo: 'pintado',
+    pintado: pecasPintadas,
     estilo: 'brutal',
     detalhes: { espinhos: 6, ferrugem: 7, paineis: 2, rachaduras: 3 }
   },

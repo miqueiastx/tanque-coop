@@ -807,6 +807,8 @@ class ArteVeiculo {
   // Boca do cano no mundo quando o desenho tem a dele (pintado); senão null (veiculo.js usa a ficha).
   bocaArte(v, saida) { const o = this.outra(); return o ? o.bocaArte(v, saida) : null; }
   preaquecer() { const o = this.outra(); return o && o.preaquecer ? o.preaquecer() : []; }
+  // v0.20.0: de onde sai a próxima fumacinha (com dois escapamentos, um de cada vez)
+  escapeFumaca() { const o = this.outra(); return o && o.proximoEscape ? o.proximoEscape() : this.escapeAtual(); }
   // v0.16.3: escapamento (fumaça e chamas do Nitro): o da arte pintada, se ela tem; senão o do código.
   escapeAtual() { const o = this.outra(); return (o && o.escapeP) || this.escape; }
 

@@ -85,6 +85,13 @@ def recortar(nome, p, fontes, difs, areas, contorno):
         m = ImageChops.subtract(m, areas[menos] if isinstance(menos, str) else mascara_forma(tam, (), [menos]))
     if p.get('diferenca'):
         m = ImageChops.multiply(m, difs[p['fonte']])
+    # v0.20.0: pedaços presos de OUTRA imagem por cima desta peça (ex.: cubos da suspensão, que só
+    # existem na vista sem torre, em cima do casco puro)
+    for sb in p.get('sobrepor', []):
+        ms = area(sb, tam)
+        por = fontes[sb['fonte']].copy()
+        por.putalpha(ImageChops.multiply(por.getchannel('A'), ms))
+        fonte = Image.alpha_composite(fonte, por)
     a = ImageChops.multiply(fonte.getchannel('A'), m)
     peca = fonte.copy()
     peca.putalpha(a)
@@ -166,6 +173,35 @@ def roda_coberta(nome, centro, raio, fonte, coberta, contorno, simetria=45):
         tinta.putalpha(linha)
         b = Image.alpha_composite(grande, tinta).crop(caixa)
     return b, [caixa[0], caixa[1]]
+
+
+def dentes(img, org, centro, D):
+    """v0.20.0: roda dentada com os dentes à mostra. Na arte a esteira esconde parte deles: do raio
+    "de" para fora, copia em volta da roda o setor limpo "angulo" (graus, sentido horário a partir
+    da direita; de meio dente a meio dente, sobre o fundo magenta)."""
+    a0, a1 = D['angulo']
+    n = int(round(360.0 / (a1 - a0)))
+    passo = 360.0 / n
+    cx, cy = centro[0] - org[0], centro[1] - org[1]
+    k = 4                                                     # máscaras em 4x: borda lisa
+    def fatia(r0, r1, g0, g1):
+        m = Image.new('L', (img.width * k, img.height * k), 0)
+        d = ImageDraw.Draw(m)
+        arco = [(k * (cx + r1 * math.cos(math.radians(g0 + (g1 - g0) * i / 40.0))), k * (cy + r1 * math.sin(math.radians(g0 + (g1 - g0) * i / 40.0)))) for i in range(41)]
+        d.polygon([(k * cx, k * cy)] + arco, fill=255)
+        d.ellipse([k * (cx - r0), k * (cy - r0), k * (cx + r0), k * (cy + r0)], fill=0)
+        return m.resize(img.size, Image.LANCZOS)
+    setor = img.copy()
+    setor.putalpha(ImageChops.multiply(img.getchannel('A'), fatia(D['de'], D['ate'], a0 - 1, a0 + passo + 1)))
+    miolo = Image.new('L', (img.width * k, img.height * k), 0)
+    ImageDraw.Draw(miolo).ellipse([k * (cx - D['de'] - 0.5), k * (cy - D['de'] - 0.5), k * (cx + D['de'] + 0.5), k * (cy + D['de'] + 0.5)], fill=255)
+    centro_img = img.copy()
+    centro_img.putalpha(ImageChops.multiply(img.getchannel('A'), miolo.resize(img.size, Image.LANCZOS)))
+    saida = Image.new('RGBA', img.size, (0, 0, 0, 0))
+    for i in range(n):
+        saida = Image.alpha_composite(saida, setor.rotate(-i * passo, center=(cx, cy), resample=Image.BICUBIC))
+    print('  roda dentada: %d dentes copiados do setor %g a %g graus' % (n, a0, a1))
+    return Image.alpha_composite(saida, centro_img)
 
 
 def fonte_dos_elos(f, bruta):
@@ -369,7 +405,13 @@ def processar_tanque_pintado(ident):
     loc = lambda q: [round((q[0] - ox) * esc, 4), round(-(q[1] - oy) * esc, 4)]
     rodas = {}
     coberta = areas.get('saia')     # v0.16.2: saia por cima das rodas -> completar o que ela esconde
-    def nova_roda(nome, r, centro, raio, esteira, tipo, simetria=45):
+    def nova_roda(nome, r, centro, raio, esteira, tipo, simetria=45, dente=None):
+        if dente:
+            img, org = roda(nome, centro, dente['ate'], fontes['semTorre'], None)
+            lista.append((nome, dentes(img, org, centro, dente)))
+            info[nome] = {'origem': org}
+            rodas[nome] = {'tipo': tipo, 'centro': loc(centro), 'raio': round(r * esc, 4), 'esteira': round(esteira * esc, 4), 'px': centro}
+            return
         if coberta is not None:
             img, org = roda_coberta(nome, centro, raio, fontes['semTorre'], coberta, f.get('contorno'), simetria)
         else:
@@ -377,8 +419,8 @@ def processar_tanque_pintado(ident):
         lista.append((nome, img))
         info[nome] = {'origem': org}
         rodas[nome] = {'tipo': tipo, 'centro': loc(centro), 'raio': round(r * esc, 4), 'esteira': round(esteira * esc, 4), 'px': centro}
-    nova_roda('guia', R['guia']['raio'], R['guia']['centro'], R['guia']['raio'], R['guia']['esteira'], 'guia', R['guia'].get('simetria', 45))
-    nova_roda('motriz', R['motriz']['raio'], R['motriz']['centro'], R['motriz']['raio'], R['motriz']['esteira'], 'motriz', R['motriz'].get('simetria', 45))
+    nova_roda('guia', R['guia']['raio'], R['guia']['centro'], R['guia']['raio'], R['guia']['esteira'], 'guia', R['guia'].get('simetria', 45), R['guia'].get('dentes'))
+    nova_roda('motriz', R['motriz']['raio'], R['motriz']['centro'], R['motriz']['raio'], R['motriz']['esteira'], 'motriz', R['motriz'].get('simetria', 45), R['motriz'].get('dentes'))
     for i, r in enumerate(R['roletes']):
         nova_roda('rolete%d' % i, r['raio'], r['centro'], r['raio'], r['esteira'], 'rolete')
     for i, c in enumerate(R['apoio']['centros']):

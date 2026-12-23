@@ -37,7 +37,9 @@ export function idsDaPartida(p) {
     if (o.chefe) chefes.add(o.chefe);
   }
   for (const t of (p.fase && p.fase.torres) || []) torres.add(t.tipo);
-  for (const id of chefes) for (const a of f.chefes[id].ataques || []) if (a.inimigo) qualquer(a.inimigo);
+  // v0.20.0: fase bônus: os inimigos vêm das "etapas" (antes ficavam de fora e as peças eram feitas no meio da luta)
+  for (const e of (p.bonus && p.bonus.etapas) || []) for (const id of e.inimigos || []) qualquer(id);
+  for (const id of chefes) for (const e of [f.chefes[id], ...(f.chefes[id].estagios || [])]) for (const a of e.ataques || []) if (a.inimigo) qualquer(a.inimigo);
   return { veiculos, chefes, torres };
 }
 
@@ -129,7 +131,13 @@ export function* passosPreaquecer(p, equipeInimiga) {
   }
   for (const id of veiculos) {
     const fi = f.veiculos[id];
-    if (uma('veiculo|' + id, () => new Veiculo(mundo, fi, f.armas[fi.canhao.arma], 0, 0, -1, equipeInimiga), true)) yield;
+    // v0.20.0: inimigo pintado: também as peças que mudam andando (fases da esteira); imagem ainda baixando -> tenta de novo
+    let arte = null;
+    if (uma('veiculo|' + id, () => { const v = new Veiculo(mundo, fi, f.armas[fi.canhao.arma], 0, 0, -1, equipeInimiga); arte = v.arte; return v; }, true)) {
+      if (arte && arte.preaquecer) arte.preaquecer();
+      if (arte && arte.vis.modo === 'pintado' && arte.outra && !arte.outra()) prontos.delete('veiculo|' + id);
+      yield;
+    }
   }
   for (const id of chefes) if (uma('chefe|' + id, () => new Chefe(mundo, f.chefes[id], f.armas, 0, 0, -1, equipeInimiga), true)) yield;
   for (const id of torres) if (uma('torre|' + id, () => new Torre(f.torres[id], f.armas[f.torres[id].arma], 0, 0, equipeInimiga))) yield;

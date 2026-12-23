@@ -1115,7 +1115,7 @@ export class Partida {
         an.fumaca -= dt * (1 + Math.min(2, Math.abs(v.vx) * 0.4)) * maisFumaca;
         if (an.fumaca <= 0) {
           an.fumaca = fe.intervalo / this.fracaoFumaca;
-          arte.pontoNoMundo(v, arte.escapeAtual(), tmp);
+          arte.pontoNoMundo(v, arte.escapeFumaca ? arte.escapeFumaca() : arte.escapeAtual(), tmp);
           pt.emitir(tmp.x, tmp.y, -v.direcao * 0.4 + v.vx * 0.5, 0.9, fe.vida, fe.tamanho * (0.8 + Math.random() * 0.4), fe.cor, 0.6, FUMACA);
         }
         // Motor Arretado: fumaça clara a mais do escapamento quando anda rápido

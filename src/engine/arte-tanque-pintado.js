@@ -66,10 +66,13 @@ export class ArteTanquePintado extends ArteVeiculo {
     // v0.16.3: escapamento da arte (fumaça, chamas do Nitro) e as bocas do cano duplo (clarão)
     const Jm = P.juntas;
     this.escapeP = Jm.escape ? { x: Jm.escape[0], y: Jm.escape[1] } : null;
+    this.escapesP = Jm.escapes ? Jm.escapes.map(([x, y]) => ({ x, y })) : null;   // v0.20.0: dois escapamentos (a fumaça alterna)
+    this.vezEscape = 0;
     this.bocasP = Jm.bocas ? Jm.bocas.map(([bx, by]) => [bx - Jm.boca[0], by - Jm.boca[1]]) : null;
     this.montarEsteira();
   }
   outra() { return null; }
+  proximoEscape() { const l = this.escapesP; return l ? l[this.vezEscape = (this.vezEscape + 1) % l.length] : this.escapeP || this.escape; }
   pronta() { return this.img.pronta; }
 
   // ---------------------------------------------------------- esteira (geometria, em metros)

@@ -3,6 +3,8 @@
 // Mesmos campos do tanque do jogador (veja data/veiculos/tatu.js) + o bloco
 // "ia", usado quando este veículo é um inimigo.
 // ============================================================================
+import pecasPintadas from './pecas-pintadas-besouro.js';   // GERADO: besouro pintado (v0.20.0)
+
 export default {
   id: 'besouro',
   nome: 'Besouro',
@@ -42,7 +44,14 @@ export default {
   explosaoMorte: { particulas: 28, cores: ['#ffd166', '#ff7b39', '#6b6b6b'], tamanho: 0.32, tremor: 0.4 },
 
   // Desenho em partes: molde 'brutal' mais enxuto (pequeno e ágil).
+  // v0.20.0: 'pintado' (PADRÃO) = montado com peças recortadas da arte (como os tanques do jogador).
+  //   'codigo' = o desenho por código abaixo (reserva; também pela chave "Tanques por código" do
+  //   laboratório). Física e números não mudam. pintado: GERADO por
+  //   python ferramentas/processar_cenario.py pintado-tanque besouro
+  //   a partir de data/veiculos/partes/besouro-pintado.js.
   visual: {
+    modo: 'pintado',
+    pintado: pecasPintadas,
     estilo: 'brutal',
     detalhes: { espinhos: 3, ferrugem: 4, paineis: 1, caixas: false }
   },
