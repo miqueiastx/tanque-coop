@@ -125,6 +125,14 @@ export default {
   // a formação de vários aviões é somada sozinha). O percurso acompanha a câmera.
   apoioAereo: { margem: 6 },
 
+  // FILA DOS INIMIGOS (tanques de chão): ninguém sobe em cima do outro.
+  //   folga  = metros livres que cada um guarda do vizinho
+  //   freio  = segundos de antecedência para frear (maior = freia mais cedo)
+  //   colado = fração da folga abaixo da qual quem está atrás dá ré para abrir espaço
+  //   alcance = quem está preso na fila atira de mais longe, por cima dos outros (1 = alcance normal)
+  //   surgir = metros livres exigidos no lugar onde um inimigo novo aparece
+  fila: { folga: 1.4, freio: 0.35, colado: 0.5, alcance: 1.1, surgir: 1.2 },
+
   // Efeitos que o perfil "leve" (data/qualidade.js) reduz. Aqui: qualidade alta (PC).
   graficos: {
     densidadeParticulas: 1,   // fração das partículas de cada explosão (1 = todas)

@@ -4,6 +4,26 @@ export { anguloBalistico };
 
 const tmp = { x: 0, y: 0 };
 
+// FILA: cada inimigo de chão enxerga os vizinhos e guarda distância (data/ajustes.js, "fila").
+// mover = o que ele queria fazer (-1, 0, 1). Devolve o que ele pode fazer sem encostar em ninguém.
+//   - não anda para cima do vizinho que está no caminho (freia antes, conforme a velocidade);
+//   - se já estão colados, quem está mais longe do alvo abre espaço.
+function respeitarFila(e, alvo, mover, partida) {
+  const cfg = partida.f.ajustes.fila;
+  if (!cfg) return mover;
+  const L = partida.inimigos, longe = Math.abs(alvo.x - e.x);
+  let abrir = 0, apertado = Infinity;
+  for (let i = 0; i < L.length; i++) {
+    const o = L[i];
+    if (o === e || !o.vivo || !o.chassi || o.chefe) continue;
+    const dx = o.x - e.x, lado = dx === 0 ? (e.x > alvo.x ? -1 : 1) : Math.sign(dx);
+    const vao = Math.abs(dx) - e.hw - o.hw;
+    if (vao > cfg.folga * 4) continue;
+    if (mover === lado && vao < cfg.folga + Math.max(0, (e.vx - o.vx) * lado) * cfg.freio) mover = 0;
+    if (vao < cfg.folga * cfg.colado && vao < apertado && longe >= Math.abs(alvo.x - o.x)) { apertado = vao; abrir = -lado; }
+  }
+  return abrir || mover;
+}
 
 export function controlarInimigo(e, alvo, dt, gravidade, partida) {
   const ia = e.ficha.ia;
@@ -15,7 +35,9 @@ export function controlarInimigo(e, alvo, dt, gravidade, partida) {
   let mover = 0;
   if (dist > ia.distanciaPreferida) mover = Math.sign(dx);
   else if (dist < ia.distanciaMinima) mover = -Math.sign(dx);
-  e.acelerar(mover);
+  const pode = respeitarFila(e, alvo, mover, partida);
+  const naFila = mover !== 0 && pode !== mover;   // queria chegar perto, mas tem alguém na frente
+  e.acelerar(pode);
 
   d.tempoMira -= dt;
   if (d.tempoMira <= 0) {
@@ -27,7 +49,9 @@ export function controlarInimigo(e, alvo, dt, gravidade, partida) {
   }
 
   d.atrasoTiro -= dt;
-  if (dist <= ia.alcance && d.atrasoTiro <= 0 && e.pronto()) {
+  // Preso na fila: atira de mais longe, em arco, por cima de quem está na frente.
+  const alcance = naFila ? ia.alcance * partida.f.ajustes.fila.alcance : ia.alcance;
+  if (dist <= alcance && d.atrasoTiro <= 0 && e.pronto()) {
     partida.atirarVeiculo(e);
     d.atrasoTiro = Math.random() * ia.pausaExtraTiro;
   }

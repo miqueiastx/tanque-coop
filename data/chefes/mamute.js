@@ -38,6 +38,12 @@ export default {
     estabilidade: { anguloMaximo: 28, giroVolta: 25 }
   },
   torre: { x: -0.5, y: 2.6, raio: 1.6 },   // círculo de acerto da torre (v0.8.1: ajustado à torre da imagem)
+  // Presas: levam tiro também. x, y = centro (metros; x para a FRENTE do casco), largura e altura.
+  // (v0.19.1: medido sobre a imagem; duas áreas cobrem 95% das presas sem pegar o ar entre elas e a cabeça)
+  acertoExtra: [
+    { x: 6.2, y: -0.45, largura: 1.8, altura: 1.1 },   // curva de baixo
+    { x: 6.85, y: 0.65, largura: 1.1, altura: 1.9 }    // pontas
+  ],
   rodas: {
     raio: 0.95, posicoesX: [-4.4, -2.6, -0.9, 0.9, 2.6, 4.4], alturaY: -1.7,
     densidade: 1.5, atrito: 1.0, suspensaoHz: 3, amortecimento: 0.85

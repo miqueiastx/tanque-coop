@@ -180,6 +180,8 @@ export function validarFichas(f) {
   for (const [id, v] of Object.entries(f.veiculos)) validarPiscarDano(v, `veículo "${id}"`, exigir);
   for (const [id, v] of Object.entries(f.chefes || {})) validarPiscarDano(v, `chefe "${id}"`, exigir);
   for (const [id, c] of Object.entries(f.chefes || {})) diamantes(c.diamantes, `chefe "${id}"`);
+  validarFila(f, exigir);
+  for (const [id, c] of Object.entries(f.chefes || {})) validarAcertoExtra(c, `chefe "${id}" (data/chefes)`, exigir);
 
   if (f.audio) validarAudio(f, exigir, faltando);
 
@@ -192,6 +194,35 @@ export function validarFichas(f) {
 }
 
 // Lista de ondas (de um modo ou de uma fase).
+// v0.19.1: fila dos inimigos (data/ajustes.js, bloco "fila"; sem o bloco, eles não guardam distância).
+function validarFila(f, exigir) {
+  const c = f.ajustes.fila, o = 'data/ajustes.js, bloco fila';
+  if (c === undefined || c === null) return;
+  const num = (v) => typeof v === 'number' && Number.isFinite(v);
+  exigir(num(c.folga) && c.folga > 0, `${o}: "folga" (metros livres entre um inimigo e outro) precisa ser maior que 0`);
+  exigir(num(c.freio) && c.freio >= 0, `${o}: "freio" (segundos de antecedência para frear) precisa ser 0 ou mais`);
+  exigir(num(c.colado) && c.colado >= 0 && c.colado < 1, `${o}: "colado" (fração da folga) precisa ser de 0 até menos de 1`);
+  exigir(num(c.alcance) && c.alcance >= 1, `${o}: "alcance" precisa ser 1 (normal) ou mais`);
+  exigir(num(c.surgir) && c.surgir >= 0, `${o}: "surgir" (metros livres onde um inimigo aparece) precisa ser 0 ou mais`);
+}
+
+// v0.19.1: áreas de acerto a mais de um chefe (ex.: presas do Mamute).
+function validarAcertoExtra(c, onde, exigir) {
+  if (c.acertoExtra === undefined) return;
+  exigir(Array.isArray(c.acertoExtra), `${onde}: "acertoExtra" precisa ser uma lista de { x, y, largura, altura }`);
+  if (!Array.isArray(c.acertoExtra)) return;
+  const num = (v) => typeof v === 'number' && Number.isFinite(v);
+  c.acertoExtra.forEach((r, i) => {
+    const o = `${onde}, acertoExtra ${i + 1}`;
+    if (!r || !num(r.x) || !num(r.y) || !num(r.largura) || !num(r.altura)) { exigir(false, `${o}: faltam números em x, y, largura ou altura (metros)`); return; }
+    exigir(r.largura > 0 && r.altura > 0, `${o}: "largura" e "altura" precisam ser maiores que 0`);
+    // precisa encostar no casco ou em outra área da lista
+    const toca = (b) => b && Math.abs(r.x - b.x) <= (r.largura + b.largura) / 2 && Math.abs(r.y - b.y) <= (r.altura + b.altura) / 2;
+    if (c.chassi) exigir(toca({ x: 0, y: 0, largura: c.chassi.largura, altura: c.chassi.altura }) || c.acertoExtra.some((b, j) => j !== i && toca(b)),
+      `${o}: a área está solta, longe do casco (confira x e y: são a partir do centro do casco)`);
+  });
+}
+
 function validarOndas(f, ondas, onde, exigir) {
   exigir(Array.isArray(ondas) && ondas.length > 0, `${onde}: a lista "ondas" está vazia`);
   (ondas || []).forEach((onda, i) => {

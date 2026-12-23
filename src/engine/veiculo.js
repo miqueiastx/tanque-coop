@@ -301,6 +301,12 @@ export class Veiculo {
     const t = this.ficha.torre;
     const tx = t.x * this.direcao - lx, ty = t.y - ly, tr = t.raio + m;
     if (tx * tx + ty * ty < tr * tr) return true;
+    // Áreas de acerto a mais da ficha (ex.: presas do Mamute): retângulos à frente do casco.
+    const ex2 = this.ficha.acertoExtra;
+    if (ex2) for (let i = 0; i < ex2.length; i++) {
+      const r = ex2[i], fx = lx * this.direcao;
+      if (Math.abs(fx - r.x) < r.largura / 2 + m && Math.abs(ly - r.y) < r.altura / 2 + m) return true;
+    }
     const rr = this.ficha.rodas.raio + m;
     for (let i = 0; i < this.rodas.length; i++) {
       const p = this.rodas[i].getPosition();

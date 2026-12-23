@@ -67,7 +67,8 @@ export class ControleOndas {
     this.derrotados = 0;
     this.estado = 'ativa';
     this.timer = 0.5;
-    partida.mensagem(formatar(this.textos.onda, { n: this.numero }));
+    // onda de chefão: quem avisa é a chegada dele (antes "ONDA 5" piscava por cima)
+    if (!def.chefe) partida.mensagem(formatar(this.textos.onda, { n: this.numero }));
   }
 
   atualizar(dt, partida) {

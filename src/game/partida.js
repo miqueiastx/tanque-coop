@@ -1613,6 +1613,12 @@ export class Partida {
     const ficha = this.f.veiculos[tipo];
     const borda = this.mapa.terreno.paredeBorda + ficha.chassi.largura + 2;
     x = Math.max(borda, Math.min(x, this.terreno.comprimento - borda));
+    // v0.19.1: um ajudante não cai em cima do outro; procura lugar do chefe para o lado do jogador, sem chegar no tanque
+    const c = this.chefe, t = this.tanque, hw = ficha.chassi.largura / 2;
+    if (c && t.chassi) {
+      const lado = x < c.x ? -1 : 1, limite = t.x - lado * (t.hw + hw + 2);
+      if ((limite - x) * lado > 0) x = Math.max(borda, Math.min(this.lugarLivre(x, hw, limite, lado), this.terreno.comprimento - borda));
+    }
     const e = new Veiculo(this.mundo, ficha, this.f.armas[ficha.canhao.arma], x,
       this.alturaMaxima(x, ficha.chassi.largura / 2) + 2.5, -1, EQUIPE_INIMIGA);
     e.vidaMax = e.vida = ficha.vida * this.ondas.multVida;
@@ -1698,6 +1704,24 @@ export class Partida {
     }
   }
 
+  // Primeiro lugar livre a partir de "x" (ajustes.fila.surgir): inimigo não nasce em cima de outro.
+  // lado = para onde procurar (1 = direita, -1 = esquerda); limite = até onde pode ir nesse lado.
+  lugarLivre(x, hw, limite, lado = 1) {
+    const f = this.f.ajustes.fila;
+    if ((x - limite) * lado > 0) x = limite;
+    if (!f) return x;
+    for (let n = 0; n < this.inimigos.length + 1; n++) {
+      let livre = true;
+      for (let i = 0; i < this.inimigos.length; i++) {
+        const o = this.inimigos[i];
+        if (!o.vivo || !o.chassi || Math.abs(o.x - x) >= o.hw + hw + f.surgir) continue;
+        x = o.x + (o.hw + hw + f.surgir + 0.01) * lado; livre = false;
+      }
+      if (livre || (x - limite) * lado >= 0) break;
+    }
+    return (x - limite) * lado > 0 ? limite : x;
+  }
+
   surgirInimigo(tipo, multVida, multDano, extra = 0) {
     const ficha = this.f.veiculos[tipo];
     const m = this.modo;
@@ -1706,7 +1730,7 @@ export class Partida {
     // livre antes da parede (mais perto do jogador, mas nunca atrás dele).
     // fase bônus: surgem a "distanciaDaBase" da base (já quase no alcance dela), nunca em cima do tanque
     const origem = this.base ? Math.max(this.base.x + this.bonus.distanciaDaBase, this.focoX + 10) : this.focoX + m.distanciaSurgimento;
-    const x = Math.min(origem + extra + Math.random() * m.variacaoSurgimento,
+    const x = this.lugarLivre(origem + extra + Math.random() * m.variacaoSurgimento, ficha.chassi.largura / 2,
       this.terreno.comprimento - borda);
     // Se sobrou pouco espaço, cai do alto para não nascer em cima do tanque.
     const perto = x - this.focoX < ficha.chassi.largura + this.fichaTanque.chassi.largura;
