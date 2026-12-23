@@ -82,7 +82,7 @@ export default {
     velocidadeGiro: 40, expoenteGiro: 1.5, comprimento: 1.5, espessura: 0.3,
     multiplicadorDano: 1.3
   },
-  desvirar: { anguloLimite: 75, tempoConfirmar: 0.5, tempoSegurar: 0.6, tempoAutomatico: 2,
+  desvirar: { anguloLimite: 75, tempoConfirmar: 0.5, tempoSegurar: 0.2, tempoAutomatico: 2,
               penalidadeVida: 0, alturaReposicao: 2 },
 
   ia: {
@@ -147,7 +147,9 @@ Pronto. Salve e aperte F5.
   - `anguloLimite`: inclinação (graus) a partir da qual está capotado (75 = quase de lado);
   - `tempoConfirmar`: segundos seguidos capotado até aparecer "Segure Y para desvirar" (evita avisos em
     sacudidas rápidas);
-  - `tempoSegurar`: segundos segurando Y para desvirar (a barra de progresso enche nesse tempo);
+  - `tempoSegurar`: segundos segurando Y para desvirar (a barra de progresso enche nesse tempo). Desde a
+    v0.18.2 conta assim que o veículo está capotado e encostado no chão, sem esperar o aviso, e vale também se o
+    Y já vinha apertado; no ar não conta. O mesmo aperto não solta o especial: é preciso soltar e apertar de novo;
   - `tempoAutomatico`: segundos depois do aviso até desvirar sozinho (v0.14.0, veículos do jogador:
     aviso em 0,5 s, segurar Y 0,6 s, sozinho 2 s depois do aviso = 2,5 s desde que capotou);
   - `penalidadeVida`: vida perdida ao desvirar; `alturaReposicao`: altura (m) em que ele é recolocado;
@@ -1158,6 +1160,23 @@ nada. O "leve" hoje:
 - `audio.maxVozes: 14`, `maxVozesMusica: 12` — menos sons ao mesmo tempo.
 
 Os valores padrão (qualidade alta) dos `graficos` ficam em `data/ajustes.js > graficos`.
+
+### Ajustes pedidos jogando (v0.18.2)
+
+| O que | Onde | Campos |
+|---|---|---|
+| Frase da Aurora para cada melhoria | bloco `garagem.melhorias` do tanque ou drone | `explica` (o que faz no jogo) e `valor: { rotulo, campo, vezes, unidade }` = número de verdade "antes → depois". `vezes: 'arma.dano'` multiplica pelo dano da arma; ou outro campo da ficha |
+| Frase da Aurora para cada peça | `data/equipamentos/*.js` | `explica` (até 2 linhas no balão) |
+| De onde sai o tiro do drone | `aparencia.arma` em `data/suportes/*.js` | `pivo: [x, y]`, `cano`, `recuo` (em vezes o `tamanho`), `tempoRecuo` (s) |
+| Clarão, faíscas e gotas do tiro | `disparo` da arma do drone em `data/armas/` | `clarao: { cor, miolo, raio, tempo }`, `faiscas` e `gotas: { quantidade, cor, tamanho }` |
+| Câmera perto da base | `data/ajustes.js`, `camera.base` | `folga`, `margem`, `faixa`, `suavidade` |
+| Menor letra da garagem | `data/garagem.js`, `layout.textoMinimo` | o texto quebra linha e só depois diminui até aqui |
+| Botões do resultado | `data/ui.js`, `resultado.botoes` | `espacoApertado` e `letraMinima` valem com 5 botões |
+
+Com `aurora.guia: false` em `data/ui.js`, as explicações aparecem dentro do painel.
+
+**Mudou algum texto da garagem?** Com o servidor local ligado, abra `ferramentas/textos-garagem.html`: a página desenha
+todas as telas da garagem (com e sem a Aurora) e lista o texto que sai da caixa. Não mexe no progresso salvo.
 
 ### Abertura leve, modo seguro e perda da imagem (v0.18.1)
 

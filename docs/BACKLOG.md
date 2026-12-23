@@ -7,7 +7,7 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.18.1 (abertura leve, perda da imagem, modo seguro e diagnóstico).
+Última conferência: v0.18.2 (ajustes pedidos jogando).
 
 ---
 
@@ -88,6 +88,7 @@ as correções de desempenho vêm depois, com esses números.
 | Desenho dos ativos **guardados** no tanque/drone (pote de chiclete, guarda-chuva fechado, cestinha de estalinhos, bexiga pendurada) | **pendente** | v0.11.0 | A v0.11.2 mostra cada ativo só quando é usado (como os da v0.11.0). |
 | Conserto quase obrigatório na fase 3 (bots sem Conserto perdem mesmo no máximo) | **pendente** | v0.11.2 | Visto nos bots da v0.11.2 (drone com A e B vazios: 0/6). Decidir se é para ser assim. |
 | Drones compráveis **Coruja** (atiradora de longe) e **Abelha** (curandeira), com melhorias próprias | **feito** | — | v0.12.0: fichas em `data/suportes/`, desenho por partes em `src/engine/arte-drones.js`, mini-abelhas em `src/game/mini-abelhas.js`, garagem com uma página por drone, save v7. Bots e números em `docs/PROPOSTA-EQUIPAMENTOS.md` (seção 0c). Falta ver no Xbox real. |
+| Versão **pintada** do corpo da Abelha | **pendente** | v0.18.2 | Na v0.18.2 só a arma mudou de camada; o corpo não foi redesenhado, a pedido. |
 | Coruja e Abelha **mais lentas** contra o chefe que o Beija-flor com Turbo (bots no máximo: 51 e 64,5 s × 39 s no Tatu) | **feito** (Coruja) | v0.12.0 | v0.12.1: a Coruja é a especialista em chefes (`danoChefe` ×1,4): 39,5 s no Tatu. A Abelha continua mais lenta (64,5 s), de propósito: o papel dela é segurar o tanque vivo. |
 | Desenho por código dos drones na garagem (só aparece se faltar a ilustração) é grande e simples | **pendente** | v0.12.0 | Visto no exemplo "Vagalume" do COMO-PERSONALIZAR. Os 3 drones do jogo têm ilustração. |
 | **Robô Titã**: mísseis (~60% de acerto), soco-foguete, salto com jato, chuva de mísseis, ~4000 diamantes | **feito** | — | v0.13.0: ficha `data/veiculos/tita.js`, desenho por partes `src/engine/arte-tita.js` (pernas andam, jatos, punho voa), efeitos `src/game/efeitos-tita.js`, Soco-Foguete e Pulo a Jato como peças de qualquer tanque, vitrine processada, save v8. Bots na PROPOSTA-EQUIPAMENTOS (0d). Falta ver no Xbox real. |
@@ -125,6 +126,7 @@ as correções de desempenho vêm depois, com esses números.
 | Salvamento: o progresso sobrevive a fechar o Edge? | **pendente** | A página `teste-controle.html` (seção Salvamento) já existe; o resultado no Xbox não foi registrado. |
 | Menus da v0.9.0 na TV: leitura a 2-3 m, margem da tela, ativação do controle, engasgo ao trocar de tela | **pendente** | Medido só no PC, com a CPU 4x mais lenta. |
 | Luta contra o Colosso com muitas crateras | **pendente** | Testada na v0.10.1: 12 FPS com 60 crateras, em 1920x1080 (o Xbox não foi reconhecido). A v0.10.2 desce para Leve sozinha e barateia o chão; falta repetir. |
+| Ajustes da v0.18.2 na TV: câmera da base, clarão dos drones, letra dos 5 botões do resultado, desvirar em 0,2 s | **pendente** | Medido só no PC. |
 | Abertura da v0.18.1: 5 recargas seguidas sem tela preta, foto do `diagnostico.html` | **pendente** | Testada só no PC (navegador se passando por Xbox, CPU mais lenta, queda real da placa de vídeo). |
 | Som profissional (v0.18.0) na TV: volume de cada grupo, música do chefão entrando sem atraso, memória do Edge com a faixa de 52 MB | **pendente** | Medido só no PC. |
 | Som no Xbox | **feito** | Funciona (v0.11.0). Estava mudo por cabo desconectado, não era defeito do jogo. |
@@ -170,6 +172,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.18.2: **Ajustes pedidos jogando**: botão "Fase extra" no resultado (com cadeado e o que falta) e "Próxima" depois do bônus; câmera da base solta e prende sem pulo (maior passo por quadro a 60 FPS: de 0,98 a 9,05 m para 0,10 a 0,45 m); tiro dos 3 drones sai da boca do cano, com clarão, faíscas e recuo (Abelha: verde com gotinhas, arma na frente do corpo); a ajuda de mira não prende mais num inimigo para onde o analógico não aponta (Coruja); Aurora explica cada melhoria e peça, com o número antes → depois e o ganho na barra; textos da garagem conferidos por `ferramentas/textos-garagem.html`; desvirar segurando Y por 0,2 s; "Automática" e explicações na aba Tela; dica e fala da Aurora nunca juntas. Testado só no PC.
 - v0.18.1: **Tela preta no Xbox, tentativa de correção**: tela "Carregando..." em HTML com a etapa e botão de modo seguro se parar; no perfil leve a abertura prepara uma coisa por vez, larga o que a tela não usa e decodifica a música a 32 kHz (menos 27% de memória), uma vez só (a do menu era decodificada duas vezes); a perda da imagem pausa a partida, avisa e refaz todos os desenhos, com no máximo uma recarga automática; `seguro.html`, `diagnostico.html` (5 últimas aberturas) e conferência de versão para não misturar arquivos em cache (`versao.json`). No PC, título com som, CPU 4x mais lenta: pico somado de 206 para 79 MB.
 
 - v0.18.0: **Som profissional no jogo**: os 30 sons escolhidos tocam (24 efeitos e 6 músicas: menu, as 3 fases, chefão e vitória); os outros 70 eventos (68 sem escolha e 2 com "mantenha o de hoje") seguem sintetizados. `python ferramentas/sons/sons.py aplicar` põe as escolhas no jogo. Mistura comentada em `data/audio/mistura.js` (grupos, ajuste em dB por arquivo, variação, vozes com prioridade, música abaixa na explosão gigante e na entrada do chefão, limitador). A música do chefão entra quando ele aparece e fica até o resultado; a de vitória entra 2,6 s depois da vinheta. Arquivo que falha toca o sintetizado. Chave "Sons antigos (sintetizados)" no laboratório. Testado no PC: 3 fases solo e dupla até o chefão, bônus, garagem, pausa, Testar som e mudo, sem erros; ninguém ouviu ainda.
