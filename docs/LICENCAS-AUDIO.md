@@ -24,7 +24,7 @@ Observações:
 
 
 <!-- no-jogo:inicio -->
-## No jogo (assets/sons/) — 30 arquivos
+## No jogo (assets/sons/) — 37 arquivos
 
 Os únicos sons das bibliotecas que vão junto com o jogo publicado. Refeita por `sons.py aplicar`.
 
@@ -36,6 +36,7 @@ Os únicos sons das bibliotecas que vão junto com o jogo publicado. Refeita por
 | `assets/sons/canhao_jabuti.mp3` | canhao_jabuti (#2) | `sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Federico Soler - Effective Trailer Booms Vol. 2/EffectiveTrailer_Booms_Vol2_214.wav` | Sonniss GDC Game Audio Bundle — royalty-free |
 | `assets/sons/canhao_pesado.mp3` | canhao_pesado (#3) | `sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Federico Soler - Effective Trailer Booms Vol. 2/EffectiveTrailer_Booms_Vol2_214.wav` | Sonniss GDC Game Audio Bundle — royalty-free |
 | `assets/sons/chefe_rajada.mp3` | chefe_rajada (#4) | `sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle5of5/The Noisery - Moaning Metal/DSGNImpt_Metal Hit Thud Thump Low Ring Geofon 1_The Noisery_Moaning Metal.wav` | Sonniss GDC Game Audio Bundle — royalty-free |
+| `assets/sons/chuva_misseis.mp3` | chuva_misseis (#4) | `sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle1of5/344 Audio - Air Designed/AEROJet_Blast Off Clean_344 Audio_Air Designed.wav` | Sonniss GDC Game Audio Bundle — royalty-free |
 | `assets/sons/entrou_lobby.mp3` | entrou_lobby (#1) | `kenney/kenney_interface-sounds/Audio/select_006.ogg` | CC0 1.0 (domínio público) |
 | `assets/sons/explosao.mp3` | explosao (#4) | `sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Federico Soler - Effective Trailer Booms Vol. 2/EffectiveTrailer_Booms_Vol2_214.wav` | Sonniss GDC Game Audio Bundle — royalty-free |
 | `assets/sons/explosao_gigante.mp3` | explosao_gigante (#5) | `sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle3of5/Jake Fielding - Interior Wind Rain and Storms/THUN_Interior Thunder Rumble_JF_INT Storm_01.wav` | Sonniss GDC Game Audio Bundle — royalty-free |
@@ -53,6 +54,12 @@ Os únicos sons das bibliotecas que vão junto com o jogo publicado. Refeita por
 | `assets/sons/metralhadora_dupla.mp3` | metralhadora_dupla (#2) | `kenney/kenney_sci-fi-sounds/Audio/laserRetro_000.ogg` | CC0 1.0 (domínio público) |
 | `assets/sons/metralhadora_leve.mp3` | metralhadora_leve (#4) | `kenney/kenney_impact-sounds/Audio/impactGeneric_light_000.ogg` | CC0 1.0 (domínio público) |
 | `assets/sons/mina_explosao.mp3` | mina_explosao (#1) | `kenney/kenney_sci-fi-sounds/Audio/lowFrequency_explosion_001.ogg` | CC0 1.0 (domínio público) |
+| `assets/sons/missil_drone.mp3` | missil_drone (#3) | `kenney/kenney_sci-fi-sounds/Audio/laserSmall_004.ogg` | CC0 1.0 (domínio público) |
+| `assets/sons/missil_helicoptero.mp3` | missil_helicoptero (#3) | `sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle1of5/344 Audio - Barbershop Vol. 1/OBJMisc_Spray Bottle, Spray 1_344 Audio_Barbershop Vol 1.wav` | Sonniss GDC Game Audio Bundle — royalty-free |
+| `assets/sons/missil_lancamento.mp3` | missil_lancamento (#3) | `sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle1of5/344 Audio - Elemental Palette Designed Vol. 1/WINDDsgn_Wind, Rush, Whoosh, Long x5 01_344 Audio_Elemental Palette Designed Vol 1.wav` | Sonniss GDC Game Audio Bundle — royalty-free |
+| `assets/sons/missil_voo.mp3` | missil_voo (#1) | `kenney/kenney_sci-fi-sounds/Audio/thrusterFire_001.ogg` | CC0 1.0 (domínio público) |
+| `assets/sons/mola_queda.mp3` | mola_queda (#2) | `sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle3of5/InMotionAudio - Instrument Case/OBJLug_CaseDown_Concrete12_InMotionAudio_InstrumentCase.wav` | Sonniss GDC Game Audio Bundle — royalty-free |
+| `assets/sons/soco_impacto.mp3` | soco_impacto (#6) | `sonniss-2026/Sonniss.com-GDC2026-GameAudioBundle2of5/Epic Stock Media - Anime Game/FGHTImpt_Combat Punch Impact Light Hit Delay Crunchy Vintage Quick Smack 05_ESM_AG.wav` | Sonniss GDC Game Audio Bundle — royalty-free |
 | `assets/sons/tiro_jato.mp3` | tiro_jato (#1) | `kenney/kenney_sci-fi-sounds/Audio/laserSmall_002.ogg` | CC0 1.0 (domínio público) |
 | `assets/sons/musica-campos.mp3` | musica_campos (#2) | `musica/campos/nastelbom-kids-kids-happy-music-490163.mp3` | Pixabay Content License |
 | `assets/sons/musica-canion.mp3` | musica_canion (#1) | `musica/canion/atlasaudio-action-adventure-648363.mp3` | Pixabay Content License |

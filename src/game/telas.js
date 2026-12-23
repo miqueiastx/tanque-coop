@@ -460,7 +460,7 @@ export class Telas extends TelaMapa {
       y += p.fase ? 10 : 40;
     }
     // v0.14.0: os 3 critérios das estrelas, marcados os já conseguidos (nesta partida ou antes)
-    if (p.fase && r.metas) { this.criteriosEstrelas(ctx, p, r, x + 40, y, P.w - 80, tr); y += 84; }
+    if (p.fase && r.metas) { y += 16; this.criteriosEstrelas(ctx, p, r, x + 40, y, P.w - 80); y += 92; }
     // diamantes somando
     const C = c.contar, u = limita((tr - C.inicio) / C.duracao), n = Math.round(r.diamantes * (1 - (1 - u) * (1 - u)));
     const s = '+' + n, lt = ui.largura('+' + r.diamantes, 92);
@@ -489,19 +489,20 @@ export class Telas extends TelaMapa {
     this.h.avisoProgresso(ctx, p);
   }
   // Linha com os 3 critérios: estrela + ícone + frase. Conseguido = estrela cheia e texto escuro.
-  criteriosEstrelas(ctx, p, r, x, y, w, tr) {
+  // v0.19.0: letra grande e do MESMO tamanho nos três, em duas linhas; estrela em cima do ícone.
+  criteriosEstrelas(ctx, p, r, x, y, w) {
     const ui = this.ui, K = this.e.paleta.contorno, crit = p.f.ajustes.progresso.estrelas;
     const chave = 'crit|' + r.metas.join() + '|' + (r.metasAntes || []).join() + '|' + p.fase.id;
-    ui.colar(ctx, ui.peca(chave, w, 70, 0, (g) => {
-      const cw = w / crit.length;
+    const C = this.u.resultado.criterios, h = C.altura, cw = w / crit.length;
+    ui.colar(ctx, ui.peca(chave, w, h, 0, (g) => {
+      const { linhas, tam } = ui.emDuasLinhas(crit.map((c) => c.texto), cw - 78, C.letra);
       crit.forEach((c, k) => {
         const ok = !!(r.metas[k] || (r.metasAntes && r.metasAntes[k]));
-        const tam = Math.min(28, 28 * (cw - 100) / Math.max(1, ui.largura(c.texto, 28)));
-        estrelaDesenho(g, this.e, k * cw + 24, 35, 20, ok);
-        ui.iconeContornado(g, c.icone, k * cw + 66, 35, 16, ok ? '#ffffff' : '#d8cfc2', 3);
-        ui.escrita(g, c.texto, k * cw + 92, 37, tam, ok ? K : '#9a8b7a', null, 'left');
+        estrelaDesenho(g, this.e, k * cw + 32, h * 0.27, 23, ok);
+        ui.iconeContornado(g, c.icone, k * cw + 32, h * 0.76, 18, ok ? '#ffffff' : '#d8cfc2', 3);
+        linhas[k].forEach((s, i, l) => ui.escrita(g, s, k * cw + 68, h / 2 + 2 + (i - (l.length - 1) / 2) * tam * 1.08, tam, ok ? K : C.corFalta, null, 'left'));
       });
-    }), x, y - 35);
+    }), x, y - h / 2);
   }
 
   // Tela de resultado da fase bônus "Defenda a Base": a base aguentou (ou caiu), quantos inimigos,

@@ -4,13 +4,14 @@
 # Lê sons/escolhas-audio.json e sons/candidatos/manifesto.json, copia SÓ os MP3
 # escolhidos para assets/sons/ e escreve data/audio/arquivos.js (a ficha que o
 # jogo lê). Evento sem escolha, com "nenhum serve" ou com nota "mantenha o de
-# hoje" continua com o som sintetizado. Arquivo velho que não é mais usado sai
+# hoje" / "mantém o original" continua com o som sintetizado. Arquivo velho que não é mais usado sai
 # de assets/sons/. Também refaz a seção "No jogo" de docs/LICENCAS-AUDIO.md.
 # ============================================================================
 import json
 import os
 import shutil
 import time
+import unicodedata
 
 from sons import RAIZ, SONS, ESCOLHAS, rel
 
@@ -21,11 +22,12 @@ FICHA = os.path.join(RAIZ, 'data', 'audio', 'arquivos.js')
 # Evento de música -> faixa do jogo (data/audio/musica.js e data/audio/mistura.js).
 FAIXAS = {'musica_menu': 'menu', 'musica_campos': 'campos', 'musica_canion': 'canion', 'musica_neve': 'picos',
           'musica_chefe': 'chefe', 'musica_vitoria': 'vitoria'}
-MANTER = ('mantenha', 'manter', 'deixe o de hoje', 'o de hoje')
+# Nota que pede o som sintetizado (sem ligar para acentos): "mantenha o de hoje", "mantém o original", "deixe o de hoje"...
+MANTER = ('mantem', 'mantenha', 'manter', 'deixe o de hoje', 'o de hoje', 'deixe o original')
 
 
 def manter_hoje(nota):
-    n = (nota or '').lower()
+    n = ''.join(c for c in unicodedata.normalize('NFD', (nota or '').lower()) if not unicodedata.combining(c))
     return any(m in n for m in MANTER)
 
 

@@ -156,9 +156,12 @@ export default {
   },
   pausa: { painel: { w: 720, h: 640, y: 170 }, botao: { w: 560, h: 132, espaco: 26 }, escurecer: 0.6 },
   resultado: {
-    painel: { w: 1120, h: 540, y: 210 },
+    painel: { w: 1120, h: 572, y: 210 },
     estrelas: { inicio: 0.35, cada: 0.38, raio: 92 },   // entram uma a uma, com som
     contar: { inicio: 0.5, duracao: 1.1, somCada: 0.09 }, // diamantes somando
+    // os 3 critérios das estrelas (v0.19.0): sempre em até duas linhas e com a mesma letra (diminui para os
+    // três juntos, se um texto não couber); corFalta = cor do que ainda não foi conseguido
+    criterios: { altura: 98, letra: 38, corFalta: '#7d6d5c' },
     // com 5 botões (v0.18.2, "Fase extra") a largura e a letra diminuem até caber na margem da TV
     botoes: { y: 866, w: 360, h: 118, espaco: 34, espacoApertado: 22, letra: 46, letraMinima: 34 }
   },

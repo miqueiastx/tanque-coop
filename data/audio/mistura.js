@@ -50,6 +50,7 @@ export default {
   // Ponto de partida medido na v0.18.0: a energia de cada arquivo foi comparada com a do
   // som sintetizado do mesmo evento, para o jogo manter o equilíbrio que já tinha
   // (ex.: impacto de bala acontece o tempo todo e era bem baixinho: -17.5 dB).
+  // v0.19.0: mais 7 (mísseis, chuva, soco e queda da mola), pela mesma conta.
   // Som novo de "aplicar" que não estiver aqui toca em 0 dB. Mude à vontade, de ouvido.
   ajusteArquivo: {
     abelha_tiro: -12.5,
@@ -58,6 +59,7 @@ export default {
     canhao_jabuti: -1,
     canhao_pesado: -0.5,
     chefe_rajada: -4,
+    chuva_misseis: -12,
     entrou_lobby: -6.5,
     explosao: -2.5,
     explosao_gigante: 2.5,
@@ -75,6 +77,12 @@ export default {
     metralhadora_dupla: -8.5,
     metralhadora_leve: -6.5,
     mina_explosao: 0.5,
+    missil_drone: -22,
+    missil_helicoptero: 1.5,
+    missil_lancamento: 1,
+    missil_voo: -14.5,
+    mola_queda: 3,          // a conta dava +7, mas o pico passaria do teto e o limitador amassaria o som
+    soco_impacto: 6,
     tiro_jato: -6,
   },
 

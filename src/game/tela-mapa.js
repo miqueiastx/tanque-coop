@@ -300,7 +300,7 @@ export class TelaMapa {
     const metas = pr ? pr.metas(id) : [false, false, false], crit = p.f.ajustes.progresso.estrelas;
     const temBonus = !!p.f.bonusDaFase[id], bonusLivre = temBonus && (!pr || pr.bonusLiberado(id));
     const recBonus = temBonus && pr ? pr.recordeBonus(id).melhor : 0;
-    const w = 1240, hh = liberada ? (temBonus ? 226 : 172) : 128, x = W / 2 - w / 2, y = 952 - hh;
+    const w = 1240, hh = liberada ? (temBonus ? 262 : 208) : 128, x = W / 2 - w / 2, y = 952 - hh;
     ui.painel(ctx, x, y, w, hh, liberada ? 'creme' : 'vermelho');
     ui.colar(ctx, ui.peca('info|' + id + '|' + liberada + '|' + pontos + '|' + rep + '|' + faixa + '|' + metas.join() + '|' + bonusLivre + '|' + recBonus, w, hh, 0, (g) => {
       const esc = (s, a, b, tam, al) => ui.escrita(g, s, a, b, tam, K, null, al);
@@ -325,28 +325,28 @@ export class TelaMapa {
         desenharDiamante(g, e, w - 48 - lw - 30, 88, 36);
       }
       // critérios das estrelas: estrela cheia + ícone colorido = já conseguido
-      const cw = (w - 88) / crit.length;
+      const cw = (w - 88) / crit.length, corFalta = ui.u.resultado.criterios.corFalta;
+      const { linhas, tam } = ui.emDuasLinhas(crit.map((c) => c.texto), cw - 96, 34);
       crit.forEach((c, k) => {
         const cx = 44 + k * cw, ok = !!metas[k];
-        const tam = Math.min(28, Math.floor(28 * (cw - 104) / Math.max(1, ui.largura(c.texto, 28))));
-        estrela(g, e, cx + 22, 138, 20, ok);
-        ui.iconeContornado(g, c.icone, cx + 64, 138, 17, ok ? '#ffffff' : '#d8cfc2', 3);
-        ui.escrita(g, c.texto, cx + 90, 140, tam, ok ? K : '#9a8b7a', null, 'left');
+        estrela(g, e, cx + 22, 156, 22, ok);
+        ui.iconeContornado(g, c.icone, cx + 66, 156, 19, ok ? '#ffffff' : '#d8cfc2', 3);
+        linhas[k].forEach((s, n, l) => ui.escrita(g, s, cx + 94, 158 + (n - (l.length - 1) / 2) * 35, tam, ok ? K : corFalta, null, 'left'));
       });
       if (temBonus) {
-        g.globalAlpha = 0.25; g.fillStyle = K; g.fillRect(40, 168, w - 80, 3); g.globalAlpha = 1;
-        this.seloBonus(g, 70, 198, 22, bonusLivre);
+        g.globalAlpha = 0.25; g.fillStyle = K; g.fillRect(40, 204, w - 80, 3); g.globalAlpha = 1;
+        this.seloBonus(g, 70, 234, 22, bonusLivre);
         if (bonusLivre) {
-          ui.escrita(g, t.bonusLivre, 106, 200, 32, K, null, 'left');
+          ui.escrita(g, t.bonusLivre, 106, 236, 32, K, null, 'left');
           const bw = ui.largura(t.bonusLivre, 32);
-          desenharBotaoControle(g, 'Y', 106 + bw + 34, 198, 20, ui.u.botoesControle, K, (c, l, a, b2, tt) => ui.escrita(c, l, a, b2, tt, '#fff', null));
+          desenharBotaoControle(g, 'Y', 106 + bw + 34, 234, 20, ui.u.botoesControle, K, (c, l, a, b2, tt) => ui.escrita(c, l, a, b2, tt, '#fff', null));
           if (recBonus) {
             const s = '+' + recBonus, lw = ui.largura(s, 30);
-            ui.escrita(g, h.texto('recB' + i, t.bonusRecorde, { n: '' }, 0), w - 92 - lw, 200, 28, '#7a6a58', null, 'right');
-            ui.escrita(g, s, w - 48, 200, 30, K, null, 'right');
-            desenharDiamante(g, e, w - 48 - lw - 22, 198, 28);
+            ui.escrita(g, h.texto('recB' + i, t.bonusRecorde, { n: '' }, 0), w - 92 - lw, 236, 28, '#7a6a58', null, 'right');
+            ui.escrita(g, s, w - 48, 236, 30, K, null, 'right');
+            desenharDiamante(g, e, w - 48 - lw - 22, 234, 28);
           }
-        } else ui.escrita(g, t.bonusBloqueado, 106, 200, 30, '#7a6a58', null, 'left');
+        } else ui.escrita(g, t.bonusBloqueado, 106, 236, 30, '#7a6a58', null, 'left');
       }
     }), x, y);
   }

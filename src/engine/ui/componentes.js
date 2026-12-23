@@ -98,6 +98,23 @@ export class Interface {
   // ------------------------------------------------------------ texto
   largura(s, tam) { this.medidor.font = fonteCss(this.e, tam, true); return this.medidor.measureText(s).width; }
 
+  // Quebra cada texto em até duas linhas (as mais parelhas possíveis) e acha UMA letra que serve para
+  // todos: a pedida ou, se a linha mais comprida não couber em "larg", a maior que couber.
+  emDuasLinhas(textos, larg, tam) {
+    let maior = 0;
+    const linhas = textos.map((s) => {
+      const p = s.split(' ');
+      let melhor = [s], menor = this.largura(s, tam);
+      for (let i = 1; i < p.length; i++) {
+        const l = [p.slice(0, i).join(' '), p.slice(i).join(' ')], w = Math.max(this.largura(l[0], tam), this.largura(l[1], tam));
+        if (w < menor) { menor = w; melhor = l; }
+      }
+      maior = Math.max(maior, menor);
+      return melhor;
+    });
+    return { linhas, tam: maior > larg ? Math.floor(tam * larg / maior) : tam };
+  }
+
   escrita(g, s, x, y, tam, cor, contorno, alinhar = 'center', grossura) {
     g.font = fonteCss(this.e, tam, true); g.textAlign = alinhar; g.textBaseline = 'middle'; g.lineJoin = 'round';
     if (contorno) { g.strokeStyle = contorno; g.lineWidth = grossura || Math.max(5, tam * 0.2); g.strokeText(s, x, y); }
