@@ -1161,6 +1161,14 @@ nada. O "leve" hoje:
 
 Os valores padrão (qualidade alta) dos `graficos` ficam em `data/ajustes.js > graficos`.
 
+### Inimigos pintados: Rinoceronte e Besouro (v0.20.0)
+
+Em `data/veiculos/rinoceronte.js` e `besouro.js`, bloco `visual`: `modo: 'pintado'` (padrão) ou `'codigo'` (o desenho
+antigo); a chave **"Tanques por código"** do laboratório troca todos os tanques na hora. O recorte e o tamanho
+(`escala`) ficam em `data/veiculos/partes/<id>-pintado.js`; depois de mexer, rode
+`python ferramentas/processar_cenario.py pintado-tanque <id>` (passo a passo em `imagens/LEIAME.md`). Vida, dano,
+velocidade e caixa física não dependem do desenho. Todos os inimigos do mesmo tipo usam as mesmas peças prontas.
+
 ### Fila dos inimigos e áreas de acerto do chefe (v0.19.1)
 
 **Fila** (`data/ajustes.js`, bloco `fila`): `folga` = metros livres entre um inimigo e outro; `freio` = segundos de

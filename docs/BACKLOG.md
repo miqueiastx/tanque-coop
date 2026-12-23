@@ -7,7 +7,7 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.19.1 (fila dos inimigos e presas do Mamute).
+Última conferência: v0.20.0 (inimigos pintados).
 
 ---
 
@@ -89,6 +89,7 @@ as correções de desempenho vêm depois, com esses números.
 | Conserto quase obrigatório na fase 3 (bots sem Conserto perdem mesmo no máximo) | **pendente** | v0.11.2 | Visto nos bots da v0.11.2 (drone com A e B vazios: 0/6). Decidir se é para ser assim. |
 | Drones compráveis **Coruja** (atiradora de longe) e **Abelha** (curandeira), com melhorias próprias | **feito** | — | v0.12.0: fichas em `data/suportes/`, desenho por partes em `src/engine/arte-drones.js`, mini-abelhas em `src/game/mini-abelhas.js`, garagem com uma página por drone, save v7. Bots e números em `docs/PROPOSTA-EQUIPAMENTOS.md` (seção 0c). Falta ver no Xbox real. |
 | Versão **pintada** da Abelha (corpo, arma, hélices, mini-abelhas) | **feito** | v0.19.0 | `pintado-drone abelha`; o desenho por código fica de reserva (ficha ou chave "Drones por código"). |
+| **Rinoceronte e Besouro pintados** (inimigos) | **feito** | v0.20.0 | `pintado-tanque rinoceronte` e `besouro`; o desenho por código fica de reserva (ficha ou chave "Tanques por código"). |
 | **Beija-flor e Coruja pintados** | **pendente** | v0.19.0 | Faltam as imagens (lista em `imagens/LEIAME.md`, "Pintar um drone"). Asas batendo e chamas da Coruja ainda precisam entrar no motor. |
 | Tiro da mira manual que bate na lombada (Abelha a 22 m: 0 de 38, igual na v0.18.2) | **não é defeito** | v0.19.0 | O tiro acerta o chão antes do alvo; explica o "0 acertos" sem causa anotado na v0.18.2. |
 | Coruja e Abelha **mais lentas** contra o chefe que o Beija-flor com Turbo (bots no máximo: 51 e 64,5 s × 39 s no Tatu) | **feito** (Coruja) | v0.12.0 | v0.12.1: a Coruja é a especialista em chefes (`danoChefe` ×1,4): 39,5 s no Tatu. A Abelha continua mais lenta (64,5 s), de propósito: o papel dela é segurar o tanque vivo. |
@@ -114,6 +115,7 @@ as correções de desempenho vêm depois, com esses números.
 
 | Item | Status | Conferido |
 |---|---|---|
+| Rinoceronte e Besouro pintados (v0.20.0) na TV: leitura do Besouro (pequeno), piscada vermelha sobre o casco vermelho, FPS da Defenda a Base com 5 inimigos no perfil Leve | **pendente** | Medido só no PC. |
 | Titã design novo (v0.14.4) na TV: leitura das peças pequenas (pistões, joelheira, saia) no perfil Leve e FPS com o Titã | **pendente** | No PC o custo por quadro ficou igual ao do design antigo; não visto no Xbox. |
 | Lebre pintada e nova ordem de tamanho (v0.16.3) na TV: cano duplo, asa, chamas do Nitro; o Jabuti lido como o maior; FPS em dupla no perfil Leve | **pendente** | No PC o custo por quadro ficou igual ao do desenho por código; não visto no Xbox. |
 | Jabuti pintado (v0.16.2) na TV: saia sobre as rodas, esteira correndo, os dois olhos, FPS em dupla no perfil Leve | **pendente** | No PC o custo por quadro ficou igual ao do desenho por código; não visto no Xbox. |
@@ -153,6 +155,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 | Presas do Mamute não levam tiro | **feito** | v0.19.1: `acertoExtra` na ficha do chefe, medido sobre a imagem (95% das presas, dos dois lados). |
 | Torrinhas da Fortaleza saem para a direita | **pendente** | `data/chefes/partes/fortaleza.js` ainda tem `direcao: [1, 0]` nos dois nichos. |
 | "ONDA 5" pisca antes do aviso do chefe | **feito** | v0.19.1: na onda do chefão, quem avisa é a chegada dele. |
+| Tranco ao aparecer e ao destruir o primeiro inimigo de cada tipo na Defenda a Base | **feito** | v0.20.0: o preparo da partida não incluía os inimigos do bônus; as peças eram feitas no meio da luta (~0,45 s no PC). |
 | Inimigos subindo em cima uns dos outros | **feito** | v0.19.1: fila (`fila` em `data/ajustes.js`), lugar livre ao surgir e também para os ajudantes que o chefe chama. |
 | Inimigos aéreos na fase bônus | **pendente** | Pedido na v0.14.0; o jogo ainda não tem inimigo voador (só tanques e robôs), então o bônus usa os de chão. Precisa de ficha e desenho novos. |
 | Dificuldade única para dupla e solo (solo vence menos) | **pendente** | Existe o modo solo (`d78a461`), sem ajuste próprio de dificuldade. |
@@ -175,6 +178,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.20.0: **Rinoceronte e Besouro pintados** (mesmo script e motor dos tanques do jogador; dentes da roda dentada, dois escapamentos com fumaça alternada); inimigos da Defenda a Base preparados antes da partida, sem tranco.
 - v0.19.1: **Inimigos em fila** (guardam distância, não nascem nem caem um em cima do outro; quem fica atrás atira por cima), **presas do Mamute levam tiro** e "ONDA N" não pisca mais na chegada do chefão.
 - v0.19.0: **Abelha pintada** (peças recortadas da arte, arma que gira no suporte, olhos que piscam, mini-abelhas saindo pela portinha); **Base Esperança em cinco estágios**, com fumaça, foguinhos, barra de vida em cima e a ruína à vista antes do resultado; **7 sons novos** (37 escolhas) e efeitos a 32 kHz no Leve; critérios das estrelas com letra grande e igual.
 - v0.18.2: **Ajustes pedidos jogando**: botão "Fase extra" no resultado (com cadeado e o que falta) e "Próxima" depois do bônus; câmera da base solta e prende sem pulo (maior passo por quadro a 60 FPS: de 0,98 a 9,05 m para 0,10 a 0,45 m); tiro dos 3 drones sai da boca do cano, com clarão, faíscas e recuo (Abelha: verde com gotinhas, arma na frente do corpo); a ajuda de mira não prende mais num inimigo para onde o analógico não aponta (Coruja); Aurora explica cada melhoria e peça, com o número antes → depois e o ganho na barra; textos da garagem conferidos por `ferramentas/textos-garagem.html`; desvirar segurando Y por 0,2 s; "Automática" e explicações na aba Tela; dica e fala da Aurora nunca juntas. Testado só no PC.

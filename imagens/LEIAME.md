@@ -323,11 +323,25 @@ O que a Lebre ensinou (v0.16.3):
   por cima dele. Termine o polígono do piloto na borda da torre (só as mãos passam).
 - **Franja roxa** (magenta misturado na borda do JPEG): o script troca pela cor do contorno sozinho.
 
+O que o Rinoceronte e o Besouro ensinaram (v0.20.0; inimigos, mesmo script e mesmo motor):
+- **Imagens**: `.jpeg`, `.jpg` ou `.png`, com os nomes `rinoceronte-turnaround`, `-sem-torre`, `-casco-puro` (e o
+  mesmo para `besouro`). A arte olha para a DIREITA; o jogo espelha sozinho quando o inimigo anda para a esquerda.
+- **Roda dentada com os dentes à mostra**: `guia.dentes: { de, ate, angulo: [a, b] }`. A esteira esconde metade dos
+  dentes na arte; o script copia em volta da roda o setor limpo entre os ângulos `a` e `b` (graus, sentido horário a
+  partir da direita, de meio dente a meio dente, sobre o fundo magenta).
+- **Cubos da suspensão** que só existem na vista sem torre: `casco.sobrepor` (círculos e polígonos de outra imagem
+  colados no casco).
+- **Dois escapamentos**: junta `escapes: [[x, y], [x, y]]` (a fumacinha alterna), além de `escape`.
+- **Roletes**: o raio `esteira` precisa deixar o alto do rolete um fio ACIMA da reta entre a roda da esquerda e a da
+  direita; se ficar abaixo, a linha vermelha da prova dá uma volta inteira no rolete.
+- **Colar do mantelete**: no `cano`, inclua o colar que sai da torre; ele gira junto e não abre buraco com a mira alta.
+
 **Ordem de tamanho dos tanques** (decisão de v0.16.3; a criança tem de ver quem é leve e quem é pesado):
 Tatu (inicial) < Lebre (leve: mais comprida que o Tatu) < Jabuti (pesado: claramente maior) < Titã.
+Inimigos (v0.20.0): Besouro claramente menor que o Tatu; Rinoceronte um pouco maior que o Tatu e menor que o Jabuti.
 A caixa física e os números NÃO mudam; muda só `escala` na ficha de partes. A arte pode passar um pouco
 da caixa física (Jabuti: ~0,35 m de cada lado). Escalas atuais (m por pixel): Tatu 0,0072, Lebre 0,0072,
-Jabuti 0,0092. Ao fazer um tanque novo, compare na captura de escala (Tatu, Lebre, Jabuti, Titã, Colosso).
+Jabuti 0,0092, Rinoceronte 0,0084, Besouro 0,0059. Ao fazer um tanque novo, compare na captura de escala (Tatu, Lebre, Jabuti, Titã, Colosso).
 
 Prompts de referência no Nano Banana (os do coordenador não estão gravados no projeto: troque por eles
 quando quiser; o que importa é o resultado descrito):
