@@ -53,7 +53,7 @@ Só usa Pillow (sem numpy), para não exigir mais instalações.
 """
 import os
 import sys
-from PIL import Image, ImageFilter
+from PIL import ImageChops, Image, ImageFilter
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENTRADA = os.path.join(RAIZ, 'imagens', 'cenarios', 'campos')
@@ -374,6 +374,31 @@ def melhor_juncao(antes, depois, folga_fim_antes, folga_ini_depois, o=None):
     return melhor[1], melhor[2]
 
 
+def sem_borda_roxa(img, quente=1):
+    """v0.21.0: tira o fio roxo do contorno sem mexer na transparência nem nas cores de dentro.
+    O pixel transparente continua magenta por baixo, e o WebP (que guarda a cor em resolução menor) espalha esse
+    magenta para o contorno. 1) pixels a até 3 px da borda perdem o que sobrou de magenta; 2) os pixels
+    invisíveis passam a ter a cor da vizinhança, então não há mais magenta para vazar.
+    quente < 1 (Cânion): na borda o azul fica abaixo do verde (azul <= verde x quente), como nas rochas laranja;
+    sem isso sobra um rosado claro onde a rocha não tem linha escura."""
+    img = img.convert('RGBA')
+    alfa = img.getchannel('A')
+    r, g, b, _ = img.split()
+    # excesso = min(R, B) - G, só na faixa da borda
+    perto = alfa.point(lambda v: 255 if v < 250 else 0).filter(ImageFilter.MaxFilter(7))
+    excesso = ImageChops.multiply(ImageChops.subtract(ImageChops.darker(r, b), g.point(lambda v: int(v * quente))), perto)
+    limpa = Image.merge('RGBA', (ImageChops.subtract(r, excesso), g, ImageChops.subtract(b, excesso), alfa))
+    pre, base = limpa.convert('RGBa'), None
+    for raio in (24, 8, 3, 1):
+        borrada = pre.filter(ImageFilter.BoxBlur(raio)).convert('RGBA')
+        cor = borrada.convert('RGB')
+        tem = borrada.getchannel('A').point(lambda v: 255 if v >= 8 else 0)
+        base = cor if base is None else Image.composite(cor, base, tem)
+    cor = Image.composite(limpa.convert('RGB'), base, alfa.point(lambda v: 255 if v else 0))
+    cor.putalpha(alfa)
+    return cor
+
+
 def salvar_webp(img, caminho):
     os.makedirs(os.path.dirname(caminho), exist_ok=True)
     img.save(caminho, 'WEBP', quality=QUALIDADE_WEBP, method=6)
@@ -424,7 +449,7 @@ def main_campos():
     sem = recortar_magenta(Image.open(os.path.join(ENTRADA, MEIO_SEM)))
     sem = sem.crop((0, sem.height - meio.height, sem.width, sem.height))
     tira = emendavel(meio)
-    t = salvar_webp(tira, os.path.join(SAIDA, 'meio-campos.webp'))
+    t = salvar_webp(sem_borda_roxa(tira), os.path.join(SAIDA, 'meio-campos.webp'))
     manifesto['camadas']['campos'] = {'arquivo': 'assets/cenarios/campos/meio-campos.webp',
                                       'largura': tira.width, 'altura': tira.height}
     relatorio.append(('meio-campos.webp', tira.size, t))
@@ -436,7 +461,7 @@ def main_campos():
     prova_borda(tira, (760, 0, 900, 80), 'borda-campos-moinho.png')
 
     tira_sem = emendavel(sem)
-    t = salvar_webp(tira_sem, os.path.join(SAIDA, 'meio-campos-sem-moinho.webp'))
+    t = salvar_webp(sem_borda_roxa(tira_sem), os.path.join(SAIDA, 'meio-campos-sem-moinho.webp'))
     manifesto['camadas']['campos-sem-moinho'] = {'arquivo': 'assets/cenarios/campos/meio-campos-sem-moinho.webp',
                                                  'largura': tira_sem.width, 'altura': tira_sem.height}
     relatorio.append(('meio-campos-sem-moinho.webp', tira_sem.size, t))
@@ -461,7 +486,7 @@ def main_campos():
             obj = obj.crop(caixa_alfa(obj))
             pex, pey = pe_do_objeto(obj)
             recortes[nome] = obj
-            t = salvar_webp(obj, os.path.join(SAIDA, 'objetos', nome + '.webp'))
+            t = salvar_webp(sem_borda_roxa(obj), os.path.join(SAIDA, 'objetos', nome + '.webp'))
             manifesto['objetos'][nome] = {'arquivo': 'assets/cenarios/campos/objetos/%s.webp' % nome,
                                           'largura': obj.width, 'altura': obj.height, 'peX': pex, 'peY': pey}
             relatorio.append(('objetos/%s.webp' % nome, obj.size, t))
@@ -484,7 +509,7 @@ def main_campos():
     alt = Image.new('RGBA', (com_apos_sem.width + sem_apos_com.width, meio.height))
     alt.paste(com_apos_sem, (0, 0))
     alt.paste(sem_apos_com, (com_apos_sem.width, 0))
-    t = salvar_webp(alt, os.path.join(SAIDA, 'meio-campos-alternado.webp'))
+    t = salvar_webp(sem_borda_roxa(alt), os.path.join(SAIDA, 'meio-campos-alternado.webp'))
     manifesto['camadas']['campos-alternado'] = {'arquivo': 'assets/cenarios/campos/meio-campos-alternado.webp',
                                                 'largura': alt.width, 'altura': alt.height}
     relatorio.append(('meio-campos-alternado.webp', alt.size, t))
@@ -559,6 +584,7 @@ def imprimir_relatorio(ident, relatorio):
 #                 cor magenta e fica transparente na proporção (excesso / força).
 CENARIOS = {
     'canion': {
+        'bordaQuente': 0.8,   # rochas laranja: ver sem_borda_roxa
         'fundo': 'fundo.jpg', 'meio': 'meio.jpg', 'folha': 'objetos-folha.jpg',
         'sobreposicao': {'fundo': 200, 'meio': 240},
         'carimbos': [
@@ -665,7 +691,7 @@ def processar_padrao(ident, cfg):
     cx = caixa_alfa(meio)
     meio = meio.crop((0, cx[1], meio.width, meio.height))
     tira = emendavel(meio, sob['meio'])
-    t = salvar_webp(tira, os.path.join(saida, 'meio.webp'))
+    t = salvar_webp(sem_borda_roxa(tira, cfg.get('bordaQuente', 1)), os.path.join(saida, 'meio.webp'))
     manifesto['camadas']['meio'] = {'arquivo': url + 'meio.webp', 'largura': tira.width, 'altura': tira.height}
     relatorio.append(('meio.webp', tira.size, t))
     prova_emenda(tira, 0, os.path.join(provas, 'emenda-meio.png'), (90, 160, 230, 255))
@@ -694,7 +720,7 @@ def processar_padrao(ident, cfg):
                 obj = limpar_magenta_interno(obj, cfg['limpar'][nome])
             pex, pey = pe_do_objeto(obj)
             recortes[nome] = obj
-            t = salvar_webp(obj, os.path.join(saida, 'objetos', nome + '.webp'))
+            t = salvar_webp(sem_borda_roxa(obj), os.path.join(saida, 'objetos', nome + '.webp'))
             manifesto['objetos'][nome] = {'arquivo': url + 'objetos/%s.webp' % nome,
                                           'largura': obj.width, 'altura': obj.height, 'peX': pex, 'peY': pey}
             relatorio.append(('objetos/%s.webp' % nome, obj.size, t))
@@ -731,7 +757,7 @@ def processar_padrao(ident, cfg):
         alt = Image.new('RGBA', (com_apos_sem.width + sem_apos_com.width, meio.height))
         alt.paste(com_apos_sem, (0, 0))
         alt.paste(sem_apos_com, (com_apos_sem.width, 0))
-        t = salvar_webp(alt, os.path.join(saida, 'meio-alternado.webp'))
+        t = salvar_webp(sem_borda_roxa(alt, cfg.get('bordaQuente', 1)), os.path.join(saida, 'meio-alternado.webp'))
         manifesto['camadas']['meio-alternado'] = {'arquivo': url + 'meio-alternado.webp',
                                                   'largura': alt.width, 'altura': alt.height}
         relatorio.append(('meio-alternado.webp', alt.size, t))
