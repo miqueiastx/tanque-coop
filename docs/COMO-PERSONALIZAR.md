@@ -1159,6 +1159,22 @@ nada. O "leve" hoje:
 
 Os valores padrão (qualidade alta) dos `graficos` ficam em `data/ajustes.js > graficos`.
 
+### Abertura leve, modo seguro e perda da imagem (v0.18.1)
+
+- **Abertura**: `data/ajustes.js > abertura` (valores da qualidade alta) e `data/qualidade.js` (o que o perfil
+  leve muda): `respiro` (s de folga entre um preparo e outro; 0 = tudo de uma vez), `chefes` (preparar os chefões já no
+  título), `soltar` (largar o que a tela atual não usa), `garagemEm` (a partir de que tela preparar a garagem),
+  `memoriaUi` (MB guardados de peças de menu; 0 = sem limite próprio).
+- **Imagem perdida** (a placa de vídeo reiniciou): `abertura.perda`: `conferir` (de quanto em quanto tempo olhar),
+  `desistir` (s até oferecer recarregar), `recarregar` (s até recarregar sozinho, no máximo **uma** vez).
+- **Música**: `data/audio/mistura.js > musica.memoria`: `taxa` (Hz da faixa decodificada), `mono`, `ponte` (s da faixa atual
+  guardados durante a troca, para não ter as duas inteiras na memória). O leve usa 32000 Hz, estéreo, ponte de 6 s.
+- **Modo seguro**: bloco `seguro` em `data/qualidade.js`; endereço `seguro.html`.
+- **Tela de carregamento**: o começo do script de `index.html` (`CFG`): `travou` (s sem avançar até avisar), `estavel`
+  (s até a abertura contar como boa), `falhas` (aberturas ruins seguidas até o modo seguro), `guardar` (registros).
+- **Ao publicar uma versão**, troque o número em **três** lugares: `data/index.js`, `versao.json` e `VERSAO` no `index.html`.
+  É isso que faz o navegador conferir todos os arquivos e não misturar versões.
+
 ### Chefe desenhado por IMAGEM (v0.8.1)
 
 Os três chefões são desenhados a partir das imagens em `imagens/chefes/` (perfil virado para a

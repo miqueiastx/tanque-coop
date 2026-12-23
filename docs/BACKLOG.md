@@ -7,11 +7,14 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.18.0 (os 30 sons escolhidos tocam no jogo; o resto segue sintetizado).
+Última conferência: v0.18.1 (abertura leve, perda da imagem, modo seguro e diagnóstico).
 
 ---
 
 ## Em andamento
+
+**Tela preta ao recarregar no Xbox (relato na v0.18.0)**: a v0.18.1 alivia a abertura e trata a perda da imagem, mas a
+causa **não foi reproduzida** no PC. **Falta testar no Xbox** (roteiro no topo de `docs/TESTE-XBOX.md`, com foto do diagnóstico).
 
 **Desempenho no Xbox (luta do Colosso: 17 FPS, ~54 ms fora do JS na v0.11.0)**: a v0.11.1 trouxe o teste
 automático no modo laboratório. **Falta rodar no Xbox e mandar a foto da tabela** (roteiro: `docs/TESTE-XBOX.md`);
@@ -65,6 +68,7 @@ as correções de desempenho vêm depois, com esses números.
 | 3 a 5 candidatos por evento, tratados (corte, fade, laço, loudness por categoria, MP3) | **feito** | v0.17.0 | `ferramentas/sons/candidatos.py` + `sons.py preparar` -> `sons/candidatos/` (fora do git, refeito pelo script). |
 | Página de escuta com controle, "em contexto" e escolhas em JSON | **feito** | v0.17.0 | `ferramentas/escuta.html` (atalho `ferramentas/escuta.bat`). Testada no PC; ninguém ouviu ainda. |
 | Licença de cada arquivo candidato | **feito** | v0.17.0 | `docs/LICENCAS-AUDIO.md` (Sonniss proíbe usar para treinar IA; nada foi feito disso). |
+| Pôr no jogo as escolhas novas (7 a mais, salvas em 22/12/2026 às 21:58: 37 no total) | **pendente** | v0.18.1 | O arquivo do usuário não foi alterado nem publicado; falta rodar `sons.py aplicar` quando ele pedir. |
 | **Escolher de ouvido** e salvar `sons/escolhas-audio.json` | **em andamento** | v0.17.0 | 30 escolhidos + 2 notas "mantenha o de hoje" (garagem_compra, sair_lobby); 68 eventos sem escolha seguem sintetizados. Só o usuário pode (o Claude não ouve). |
 | **Parte 2: pôr os sons escolhidos no jogo** (pular o atraso de 12 ms do MP3, laços pelos pontos do manifesto, orçamento < ~15 MB) | **feito** | v0.17.0 | v0.18.0: `sons.py aplicar` -> `assets/sons/` (24 efeitos + 6 músicas, 9,45 MB; com as falas, 10,1 MB de áudio) e `data/audio/arquivos.js`. Laço conferido (chefão: 78,612 a 146,692 s no buffer = manifesto + 0,012 s). |
 | Mistura em ficha (`data/audio/mistura.js`): grupos, variação, vozes com prioridade, música abaixa, limitador | **feito** | v0.18.0 | Medido no PC: pico na saída −3,2 dBFS (chefão Fase 3, dupla, 11 inimigos, tempo real, 15 vozes de efeito); −1,8 dBFS com todos os volumes no máximo em tempo acelerado (24 vozes, o limite). Prioridade: enchendo de tiros, 0 avisos e 0 interface cortados. |
@@ -121,6 +125,7 @@ as correções de desempenho vêm depois, com esses números.
 | Salvamento: o progresso sobrevive a fechar o Edge? | **pendente** | A página `teste-controle.html` (seção Salvamento) já existe; o resultado no Xbox não foi registrado. |
 | Menus da v0.9.0 na TV: leitura a 2-3 m, margem da tela, ativação do controle, engasgo ao trocar de tela | **pendente** | Medido só no PC, com a CPU 4x mais lenta. |
 | Luta contra o Colosso com muitas crateras | **pendente** | Testada na v0.10.1: 12 FPS com 60 crateras, em 1920x1080 (o Xbox não foi reconhecido). A v0.10.2 desce para Leve sozinha e barateia o chão; falta repetir. |
+| Abertura da v0.18.1: 5 recargas seguidas sem tela preta, foto do `diagnostico.html` | **pendente** | Testada só no PC (navegador se passando por Xbox, CPU mais lenta, queda real da placa de vídeo). |
 | Som profissional (v0.18.0) na TV: volume de cada grupo, música do chefão entrando sem atraso, memória do Edge com a faixa de 52 MB | **pendente** | Medido só no PC. |
 | Som no Xbox | **feito** | Funciona (v0.11.0). Estava mudo por cabo desconectado, não era defeito do jogo. |
 | Como o Edge do Xbox se identifica | **pendente** | A linha "aparelho" do medidor mostra. Com ela, completar `auto.navegador` em `data/qualidade.js`. |
@@ -164,6 +169,8 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 ---
 
 ## Feito recentemente (para não se perder)
+
+- v0.18.1: **Tela preta no Xbox, tentativa de correção**: tela "Carregando..." em HTML com a etapa e botão de modo seguro se parar; no perfil leve a abertura prepara uma coisa por vez, larga o que a tela não usa e decodifica a música a 32 kHz (menos 27% de memória), uma vez só (a do menu era decodificada duas vezes); a perda da imagem pausa a partida, avisa e refaz todos os desenhos, com no máximo uma recarga automática; `seguro.html`, `diagnostico.html` (5 últimas aberturas) e conferência de versão para não misturar arquivos em cache (`versao.json`). No PC, título com som, CPU 4x mais lenta: pico somado de 206 para 79 MB.
 
 - v0.18.0: **Som profissional no jogo**: os 30 sons escolhidos tocam (24 efeitos e 6 músicas: menu, as 3 fases, chefão e vitória); os outros 70 eventos (68 sem escolha e 2 com "mantenha o de hoje") seguem sintetizados. `python ferramentas/sons/sons.py aplicar` põe as escolhas no jogo. Mistura comentada em `data/audio/mistura.js` (grupos, ajuste em dB por arquivo, variação, vozes com prioridade, música abaixa na explosão gigante e na entrada do chefão, limitador). A música do chefão entra quando ele aparece e fica até o resultado; a de vitória entra 2,6 s depois da vinheta. Arquivo que falha toca o sintetizado. Chave "Sons antigos (sintetizados)" no laboratório. Testado no PC: 3 fases solo e dupla até o chefão, bônus, garagem, pausa, Testar som e mudo, sem erros; ninguém ouviu ainda.
 - v0.17.1: **Sonniss quase completa** (344 de 347; os 84 que faltavam estavam nos ZIPs das partes 2 e 5 e não tinham sido extraídos — nomes longos demais para o Windows) e **56 candidatos novos** no fim das listas (mola, bomba, passos do Titã, esteira, motor, hélices, diamante, estrelas, chiclete, bexiga, estalinhos, vinhetas; 3 explosões de outras gravações). Página: selo NOVO, filtro "Só eventos sem escolha", lê as escolhas salvas no projeto ao abrir. As 30 escolhas do usuário seguem iguais.

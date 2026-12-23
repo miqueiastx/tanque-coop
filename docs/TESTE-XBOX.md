@@ -1,4 +1,38 @@
-# Teste no Xbox (v0.11.1): teste automático de desempenho
+# Teste no Xbox (v0.18.1): a tela preta ao abrir
+
+O jogo foi corrigido e testado no PC. **Só este teste diz se o Xbox ficou bom.** Uns 10 minutos.
+
+## Endereços
+
+- Jogo: `https://miqueiastx.github.io/tanque-coop/`
+- Modo seguro: `https://miqueiastx.github.io/tanque-coop/seguro.html`
+- Diagnóstico (letras grandes, não carrega o jogo): `https://miqueiastx.github.io/tanque-coop/diagnostico.html`
+
+## Passo a passo
+
+1. Feche o Edge por completo (botão Xbox > Edge > Menu > Sair) e abra o jogo.
+2. Deve aparecer **na hora** o fundo azul com "Steel Fauna", "Carregando..." e a etapa. No canto: **versão 0.18.1**.
+   A primeira abertura desta versão demora mais, porque confere todos os arquivos.
+3. Ative o som, espere uns 20 segundos no título e **recarregue a página**. Repita **5 vezes**.
+4. Entre na fase 1, jogue um minuto, recarregue no meio da luta. Repita 2 vezes.
+5. Abra a **garagem**, passe por todos os veículos e recarregue.
+6. Abra o **diagnóstico** e **tire uma foto da TV**. Ele guarda as 5 últimas aberturas: se alguma falhar, abra
+   o diagnóstico logo em seguida, antes de abrir o jogo mais vezes.
+
+## Se der problema
+
+| O que aparece | O que fazer |
+|---|---|
+| "O jogo está demorando para abrir", com a etapa | Foto da tela. Depois, com o cursor, clique em **Abrir no modo seguro**. |
+| Aviso de que a imagem se perdeu | Espere: o jogo pausa e tenta voltar sozinho. Se não voltar, clique em recarregar. Depois, foto do diagnóstico. |
+| Tela preta sem nenhum texto | Conte os segundos até mudar, recarregue e tire a foto do diagnóstico. |
+| Abriu sozinho com "Modo seguro" embaixo | Duas aberturas seguidas não firmaram. Foto do diagnóstico; **Voltar ao normal** sai do modo. |
+
+O modo seguro usa o perfil leve e os sons feitos por código. O progresso é o mesmo.
+
+---
+
+# Teste anterior (v0.11.1): teste automático de desempenho
 
 **Uma foto da TV** e uns 5 minutos. O jogo monta sozinho a luta do Colosso em fúria e mede, item por item,
 o que pesa na pintura. Não precisa jogar.

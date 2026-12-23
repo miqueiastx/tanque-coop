@@ -131,6 +131,12 @@ mísseis pequenos que procuram o alvo.
 Capotado, o tanque mostra "Segure Y para desvirar"; se ninguém segurar, ele desvira sozinho depois de
 alguns segundos.
 
+### Se o jogo não abrir
+
+Abra `seguro.html` (modo seguro: perfil leve e sons por código, com o mesmo progresso). `diagnostico.html` mostra as
+últimas 5 aberturas em letras grandes. Depois de duas aberturas ruins seguidas o jogo entra no modo seguro sozinho;
+o botão "Voltar ao normal" sai dele.
+
 ### No Xbox: ative o som e os controles do jogo
 
 O Edge do Xbox começa no modo "controles de navegação" (o analógico vira uma setinha e o jogo não recebe
