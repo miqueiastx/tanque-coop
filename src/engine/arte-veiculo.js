@@ -145,9 +145,9 @@ function comFlash(p, f) {
 // Desenha a peça com a âncora em (x, y) e ângulo "ang" (coordenadas do ctx).
 function desenharPeca(ctx, p, x, y, ang, flash) {
   ctx.save();
-  ctx.translate(x, y);
-  if (ang) ctx.rotate(ang);
-  ctx.scale(1 / RES, -1 / RES);
+  // v0.20.0: posição, giro e escala numa chamada só (um inimigo pintado tem mais de 20 peças)
+  const c = ang ? Math.cos(ang) / RES : 1 / RES, s = ang ? Math.sin(ang) / RES : 0;
+  ctx.transform(c, s, s, -c, x, y);
   const f = flash ? comFlash(p, flash) : p;
   ctx.drawImage(f.canvas, f.x, f.y, f.w, f.h, -p.ox, -p.oy, f.w, f.h);
   ctx.restore();

@@ -145,9 +145,8 @@ export class ArteTanquePintado extends ArteVeiculo {
     let falta = l / kx + 3, x = -1.5;                       // 1,5 px a mais de cada lado: sem frestas nas dobras
     ux = ((ux - 1.5) % w + w) % w;
     g.save();
-    g.translate(x0, y0);
-    g.rotate(Math.atan2(y1 - y0, x1 - x0));
-    g.scale(kx, -this.k);
+    const c = (x1 - x0) / l, s = (y1 - y0) / l;             // l = comprimento do trecho
+    g.transform(c * kx, s * kx, s * this.k, -c * this.k, x0, y0);
     // v0.16.2: uma tira longa (o trecho repetido) e UM desenho por trecho reto: antes cada volta da
     // tira era um desenho, e as bordas suavizadas de dois pedaços vizinhos deixavam um risco claro.
     const tira = this.tiraLonga(ux + falta);
