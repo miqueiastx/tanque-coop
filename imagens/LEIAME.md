@@ -455,6 +455,19 @@ laboratório (`?lab=1`). **O que pedir numa imagem nova**: peças de PERFIL (vis
 punho separado do antebraço, mochila vista de lado, o lançador de lado com a boca para a
 direita (o jogo aceita qualquer número de pontas; esta tem 9), a coxa e a canela finas (encaixam no joelho) e o pé de lado com o calcanhar à esquerda.
 
+## Efeitos: explosão, gomos e clarão (v0.25.0)
+
+Desenhados **por código nosso**, sem imagem de fora. Dois passos:
+
+1. `python ferramentas/gerar_efeitos.py imagens/pecas` desenha três PNG com transparência (precisa de `numpy` e `opencv-python`):
+   - `efeitos-explosao.png` (2560x512): 2 variações (linhas) x 10 quadros de 256 px; centro da explosão em (0,50; 0,54) do quadro;
+   - `efeitos-gomos.png` (512x384): 4 variações de 128 px; linhas: fogo, fumaça escura, fumaça clara;
+   - `efeitos-clarao.png` (512x256): 2 clarões em estrela, centro no meio.
+2. `python ferramentas/preparar_efeitos.py` corta as sobras, junta tudo em `assets/efeitos/efeitos.webp` e escreve
+   `data/efeitos-figuras.js` (precisa só do Pillow).
+
+As outras cores (poeira de cada mapa, tinta, gelo) são tingidas pelo jogo a partir da fumaça clara, antes da partida.
+
 ## Referências
 São imagens de inspiração (geradas por IA, em três-quartos). Os veículos do
 jogo são desenhados POR CÓDIGO, em perfil, a partir das fichas em
