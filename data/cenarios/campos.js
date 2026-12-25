@@ -9,7 +9,7 @@ export default {
   camadas: {
     montanhas: {
       arquivo: 'assets/cenarios/campos/fundo-montanhas.webp',
-      largura: 904,
+      largura: 1344,
       altura: 756
     },
     campos: {

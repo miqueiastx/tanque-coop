@@ -39,7 +39,7 @@ export default {
     },
     {
       cenario: 'canion', ate: 1260, ceu: '#f5b472',
-      fundo: { imagem: 'fundo', escala: 0.8, topo: -170, deslocamento: 150 },
+      fundo: { imagem: 'fundo', escala: 0.8, topo: -170, deslocamento: 210 },
       meio: { imagem: 'meio', escala: 0.8, topo: 235, deslocamento: -330 },
       morros: ['#efc07a', '#e2aa65', '#d49453', '#c48046']
     },

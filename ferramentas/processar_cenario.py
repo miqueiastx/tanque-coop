@@ -419,16 +419,27 @@ def prova_borda(img, caixa, nome, ampliar=4, pasta=None):
     prova.save(os.path.join(pasta, nome))
 
 
+FUNDO_CONTINUO = 'fundo-continuo.png'
+
+
+def fundo_continuo(entrada):
+    """v0.21.1: fundo distante que já repete de ponta a ponta (a última coluna encosta na primeira). Se existir,
+    vai direto para o jogo, sem emenda (que cortava nuvens e picos) e sem carimbos. None = não há essa imagem."""
+    caminho = os.path.join(entrada, FUNDO_CONTINUO)
+    return Image.open(caminho).convert('RGB') if os.path.exists(caminho) else None
+
+
 def main_campos():
-    for f in (FUNDO, MEIO_COM, MEIO_SEM, FOLHA):
+    tira = fundo_continuo(ENTRADA)
+    for f in (() if tira else (FUNDO,)) + (MEIO_COM, MEIO_SEM, FOLHA):
         if not os.path.exists(os.path.join(ENTRADA, f)):
             sys.exit('Falta a imagem ' + os.path.join(ENTRADA, f))
     relatorio = []
     manifesto = {'camadas': {}, 'objetos': {}}
 
     # ---- camada distante: céu + montanhas (sem recorte)
-    fundo = Image.open(os.path.join(ENTRADA, FUNDO)).convert('RGB')
-    tira = emendavel(fundo).convert('RGB')
+    if tira is None:
+        tira = emendavel(Image.open(os.path.join(ENTRADA, FUNDO)).convert('RGB')).convert('RGB')
     t = salvar_webp(tira, os.path.join(SAIDA, 'fundo-montanhas.webp'))
     manifesto['camadas']['montanhas'] = {'arquivo': 'assets/cenarios/campos/fundo-montanhas.webp',
                                          'largura': tira.width, 'altura': tira.height}
@@ -575,6 +586,7 @@ def imprimir_relatorio(ident, relatorio):
 #                 (alto = horizonte, baixo = chão)
 #   nomes:        objetos da folha, linha por linha, da esquerda para a direita
 #   reservados:   versões destruídas, usadas por data/destruicao.js
+#   (com fundo-continuo.png na pasta, 'fundo' não é emendado nem carimbado: ver fundo_continuo)
 #   carimbos:     trechos da IMAGEM DE FUNDO cobertos por outro trecho dela mesma,
 #                 antes de emendar (ex.: os arcos pequenos ao longe viram paredão,
 #                 para o arco grande do meio ser o único da tela):
@@ -662,7 +674,8 @@ def processar_padrao(ident, cfg):
     saida = os.path.join(RAIZ, 'assets', 'cenarios', ident)
     provas = os.path.join(CAPTURAS, ident)
     os.makedirs(provas, exist_ok=True)
-    for k in ('fundo', 'meio', 'folha'):
+    tira = fundo_continuo(entrada)
+    for k in (() if tira else ('fundo',)) + ('meio', 'folha'):
         if not os.path.exists(os.path.join(entrada, cfg[k])):
             sys.exit('Falta a imagem ' + os.path.join(entrada, cfg[k]))
     url = 'assets/cenarios/%s/' % ident
@@ -671,16 +684,17 @@ def processar_padrao(ident, cfg):
     sob = cfg['sobreposicao']
 
     # ---- camada distante (sem recorte)
-    fundo = Image.open(os.path.join(entrada, cfg['fundo'])).convert('RGB')
-    if cfg.get('carimbos'):
-        antes = fundo.crop((0, 330, 700, 520))
-        for origem, destino, suave in cfg['carimbos']:
-            clonar(fundo, origem, destino, suave)
-        prova = Image.new('RGB', (700, 390), (255, 255, 255))
-        prova.paste(antes, (0, 0))
-        prova.paste(fundo.crop((0, 330, 700, 520)), (0, 200))
-        prova.save(os.path.join(provas, 'fundo-carimbos-antes-depois.png'))
-    tira = emendavel(fundo, sob['fundo']).convert('RGB')
+    if tira is None:
+        fundo = Image.open(os.path.join(entrada, cfg['fundo'])).convert('RGB')
+        if cfg.get('carimbos'):
+            antes = fundo.crop((0, 330, 700, 520))
+            for origem, destino, suave in cfg['carimbos']:
+                clonar(fundo, origem, destino, suave)
+            prova = Image.new('RGB', (700, 390), (255, 255, 255))
+            prova.paste(antes, (0, 0))
+            prova.paste(fundo.crop((0, 330, 700, 520)), (0, 200))
+            prova.save(os.path.join(provas, 'fundo-carimbos-antes-depois.png'))
+        tira = emendavel(fundo, sob['fundo']).convert('RGB')
     t = salvar_webp(tira, os.path.join(saida, 'fundo.webp'))
     manifesto['camadas']['fundo'] = {'arquivo': url + 'fundo.webp', 'largura': tira.width, 'altura': tira.height}
     relatorio.append(('fundo.webp', tira.size, t))

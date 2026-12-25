@@ -10,7 +10,7 @@ export default {
   camadas: {
     fundo: {
       arquivo: 'assets/cenarios/neve/fundo.webp',
-      largura: 1144,
+      largura: 1344,
       altura: 756
     },
     meio: {
