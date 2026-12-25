@@ -2,6 +2,8 @@
 // FICHA DE TORRE — "Torre Canhão" (pesada)
 // Campos explicados em data/torres/torre-metralhadora.js.
 // ============================================================================
+import pecasPintadas from './pecas-pintadas-torre-canhao.js';   // GERADO: torre pintada (v0.23.0)
+
 export default {
   id: 'torre-canhao',
   nome: 'Torre Canhão',
@@ -29,7 +31,9 @@ export default {
   // Desenho em partes (src/engine/arte-torre.js): casamata de concreto (corConcreto)
   // com sacos de areia (corSacos), colar blindado (corCorpo, corFaixa), cúpula
   // giratória (corCabeca). corMetal = espinhos; corLuz = lâmpada de alerta.
+  // modo, pintado e virar: ver data/torres/torre-metralhadora.js.
   aparencia: {
+    modo: 'pintado', pintado: pecasPintadas, virar: { margem: 8, tempo: 0.24, aperto: 0.24 },
     corBase: '#8d8780', corConcreto: '#8f8a82', corSacos: '#b8a27a', corCorpo: '#9c3a2c', corCabeca: '#47403f', corCano: '#3a3436',
     corMetal: '#6d6567', corFaixa: '#f2c230', corLuz: '#ff3b30'
   }

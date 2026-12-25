@@ -13,6 +13,7 @@
 // ============================================================================
 import { grausParaRad } from './matematica.js';
 import { ArteHelicoptero, arteAviao } from './arte-aereos.js';
+import { apoioEmUso } from './arte-aereo-pintado.js';
 
 export class ApoioAereo {
   // xEntrada/xSaida: pontos fora da tela; yBase: altura de referência (do tanque).
@@ -134,13 +135,14 @@ export class ApoioAereo {
   // Desenho em partes (src/engine/arte-aereos.js), peças em cache por ficha.
   desenhar(ctx, tempo) {
     const d = this.def;
-    if (!this.arte) this.arte = d.aeronave && d.aeronave !== 'helicoptero' ? arteAviao(d, d.nome) : new ArteHelicoptero(d, d.nome);
-    if (this.formacao.length === 1) { this.arte.desenhar(ctx, this, tempo); return; }
+    // v0.23.0: pintado (src/engine/arte-aereo-pintado.js); o desenho por código só é montado se for preciso
+    const arte = apoioEmUso(d) || this.codigo || (this.codigo = d.aeronave && d.aeronave !== 'helicoptero' ? arteAviao(d, d.nome) : new ArteHelicoptero(d, d.nome));
+    if (this.formacao.length === 1) { arte.desenhar(ctx, this, tempo); return; }
     const p = this.pos || (this.pos = { x: 0, y: 0, direcao: 1 });
     for (let i = this.formacao.length - 1; i >= 0; i--) {
       this.posicao(i, p);
       p.direcao = this.direcao;
-      this.arte.desenhar(ctx, p, tempo + i * 0.37);
+      arte.desenhar(ctx, p, tempo + i * 0.37);
     }
   }
 }

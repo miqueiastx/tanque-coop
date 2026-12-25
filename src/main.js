@@ -95,6 +95,8 @@ if (erros.length) {
   const partida = new Partida(fichas, tela, entrada, sons, progresso);
   partida.qualidade = qualidade;
   partida.sinais = sinais;
+  // o que a Automática escolheria neste aparelho agora (v0.23.0: o texto das Opções mostra isto, não o perfil em uso)
+  partida.perfilAutomatico = () => escolherPerfil(fichas.qualidade, 'auto', sinais, progresso.aparelho).perfil;
   partida.pareceXbox = () => pareceXbox(fichas.qualidade.auto, sinais);
   partida.reabrir = () => { abertura.deProposito(); location.reload(); };
   const botao = document.getElementById('telaCheia');

@@ -11,7 +11,7 @@
 // ============================================================================
 import { grausParaRad, aleatorioEntre, anguloBalistico, girarPara, limitar } from './matematica.js';
 import { multiplicador, atualizarModificadores } from './modificadores.js';
-import { arteTorre } from './arte-torre.js';
+import { torreEmUso } from './arte-torre-pintada.js';
 import { configVisual } from './arte-veiculo.js';
 
 export class Torre {
@@ -128,8 +128,8 @@ export class Torre {
     }
   }
 
-  get arte() { return arteTorre(this.ficha); }
-  // Desenho em partes (src/engine/arte-torre.js), peças em cache por ficha.
+  get arte() { return torreEmUso(this.ficha); }
+  // Desenho pintado (src/engine/arte-torre-pintada.js) ou por código (arte-torre.js), peças em cache por ficha.
   desenhar(ctx, tempo, corDano) {
     this.arte.desenhar(ctx, this, tempo, corDano);
   }

@@ -67,6 +67,9 @@ export default {
       particulas: 100, intervaloExplosao: 0.35, arma: 'bomba-colosso', raioExplosao: 1.4,
       explosoes: [7, 12, 9, 15, 5, 11],                 // metros à frente do tanque, em rodízio
       destrocos: 10, intervaloPecas: 0.5, pecasX: 4,
+      // etapa "Com torres e apoio aéreo" (v0.23.0): x = lugar na tela (-1 = borda esquerda, 1 = direita); a
+      // aeronave do tanque escolhido fica no meio, com um disparo a cada intervaloTiro s
+      apoio: { torres: [{ tipo: 'torre-canhao', x: -0.72 }, { tipo: 'torre-metralhadora', x: -0.1 }, { tipo: 'torre-canhao', x: 0.45 }], intervaloTiro: 0.4 },
       tabela: {
         margem: 54, titulo: 40, perfil: 42, texto: 29, cabecalho: 26, pequeno: 25, linha: 41, rodape: 24, ganhoForte: 3,
         // fim de cada coluna, contado do começo do quadro: mediana, FPS, JS, drawImage, ganho

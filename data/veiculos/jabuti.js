@@ -7,6 +7,8 @@
 // ============================================================================
 import pecasPintadas from './pecas-pintadas-jabuti.js';   // GERADO: Jabuti pintado (v0.16.2)
 
+import apoioPintado from '../apoio/pecas-pintadas-bombardeiro.js';   // GERADO: bombardeiro pintado (v0.23.0)
+
 export default {
   id: 'jabuti',
   nome: 'Jabuti Pesado',
@@ -58,7 +60,9 @@ export default {
       som: 'bombardeiro_chegada',
       // v0.8.2: desenho em partes (src/engine/arte-aereos.js, ArteBombardeiro), da referência
       // imagens/referencias/bombardeiro.jpeg. baia = de onde as bombas saem (metros, antes de "tamanho").
-      aparencia: { tamanho: 1.25, opacidade: 1, corCorpo: '#7d8a4a', corAreia: '#c9b57a', corClaro: '#b9c48a', corEscuro: '#55602f',
+      // v0.23.0: modo 'pintado' (src/engine/arte-aereo-pintado.js) ou 'codigo' (reserva); inclinacao = graus do nariz
+      aparencia: { modo: 'pintado', pintado: apoioPintado, inclinacao: 0,
+        tamanho: 1.25, opacidade: 1, corCorpo: '#7d8a4a', corAreia: '#c9b57a', corClaro: '#b9c48a', corEscuro: '#55602f',
         corVidro: '#9fe8f0', corFaixa: '#d9a441', corMetal: '#9aa4ad', corMetalEscuro: '#5f6a75', corHelice: '#dfe8ef',
         corBomba: '#4f5a2e', corRobo: '#f29a3a', corOlhos: '#5ff3ff', baia: { x: -0.5, y: -0.62 } }
     }

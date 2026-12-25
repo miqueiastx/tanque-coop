@@ -20,6 +20,8 @@ import { Veiculo } from '../engine/veiculo.js';
 import { Chefe } from '../engine/chefe.js';
 import { Torre } from '../engine/torre.js';
 import { ApoioAereo } from '../engine/apoio.js';
+import { torrePintada } from '../engine/arte-torre-pintada.js';
+import { apoioPintado, soltarApoios } from '../engine/arte-aereo-pintado.js';
 import { imagem, urlsCenario } from '../engine/imagens.js';
 import { arteDe } from '../engine/arte-veiculo.js';
 import { prepararFigurasAtivos } from './efeitos-ativos.js';
@@ -42,6 +44,9 @@ export function idsDaPartida(p) {
   for (const id of chefes) for (const e of [f.chefes[id], ...(f.chefes[id].estagios || [])]) for (const a of e.ataques || []) if (a.inimigo) qualquer(a.inimigo);
   return { veiculos, chefes, torres };
 }
+
+// Especiais do tanque escolhido que chamam aeronaves.
+const apoiosDe = (p) => Object.values(p.fichaTanque.habilidades || {}).filter((d) => d && d.tipo === 'apoio_aereo');
 
 // Cores (campos cor*, cores, rastro*) dentro de um objeto de ficha: explosões, rastros, faíscas...
 function coletarCores(obj, saida, visto = new Set()) {
@@ -93,6 +98,10 @@ export function* passosPreaquecer(p, equipeInimiga) {
     try { trabalho(temp); } finally { ctx.restore(); for (const v of temp) v.destruir(); }
     return true;
   };
+  const prepararPintado = (a, nome) => {
+    if (!a.pronta()) { if (!a.img.erro) prontos.delete(nome); return; }
+    ctx.save(); ctx.setTransform(0.0005, 0, 0, -0.0005, 1, 1); ctx.globalAlpha = 0.01; a.preaquecer(ctx); ctx.restore();
+  };
   // peças da destruição: quebradas agora, para a primeira explosão não engasgar
   const quebrar = (e) => { e.destrocos = p.pecasDe(e); return e; };
   const mundo = criarMundo(p.mapa.gravidade);   // mundo descartável (sem chão: nada chega a cair)
@@ -140,11 +149,20 @@ export function* passosPreaquecer(p, equipeInimiga) {
     }
   }
   for (const id of chefes) if (uma('chefe|' + id, () => new Chefe(mundo, f.chefes[id], f.armas, 0, 0, -1, equipeInimiga), true)) yield;
-  for (const id of torres) if (uma('torre|' + id, () => new Torre(f.torres[id], f.armas[f.torres[id].arma], 0, 0, equipeInimiga))) yield;
+  for (const id of torres) {
+    if (!uma('torre|' + id, () => new Torre(f.torres[id], f.armas[f.torres[id].arma], 0, 0, equipeInimiga))) continue;
+    // v0.23.0: torre pintada: lâmpada acesa e brilhos também; imagem ainda baixando -> tenta de novo
+    const a = torrePintada(f.torres[id]);
+    if (a) prepararPintado(a, 'torre|' + id);
+    yield;
+  }
   // Apoio aéreo das habilidades do tanque (helicóptero, bombardeiro, caças).
-  for (const k in p.fichaTanque.habilidades || {}) {
-    const d = p.fichaTanque.habilidades[k];
-    if (d && d.tipo === 'apoio_aereo' && fazer('apoio|' + p.fichaTanque.id + '|' + k, () => new ApoioAereo(d, 0, 1, 0).desenhar(ctx, 0))) yield;
+  for (const d of apoiosDe(p)) {
+    const nome = 'apoio|' + p.fichaTanque.id;
+    if (!fazer(nome, () => new ApoioAereo(d, 0, 1, 0).desenhar(ctx, 0))) continue;
+    const a = apoioPintado(d);
+    if (a) prepararPintado(a, nome);
+    yield;
   }
   // Formas de todos os projéteis.
   if (fazer('projeteis', () => {
@@ -183,11 +201,15 @@ export function* passosPreaquecer(p, equipeInimiga) {
 // v0.18.1: espera (até "espera" segundos) as imagens que esta partida usa: cenário, chefões,
 // veículos pintados e a base da fase bônus. No perfil leve elas só são pedidas aqui.
 export function* passosImagens(p, espera) {
-  const f = p.f, l = [], { veiculos, chefes } = idsDaPartida(p), cen = p.mapa.paisagem && f.cenarios[p.mapa.paisagem.cenario];
+  const f = p.f, l = [], { veiculos, chefes, torres } = idsDaPartida(p), cen = p.mapa.paisagem && f.cenarios[p.mapa.paisagem.cenario];
   if (cen) for (const u of urlsCenario(cen)) l.push(() => imagem(u));
   for (const id of chefes) { const a = arteDe(f.chefes[id]); if (a.pedirImagem) l.push(() => a.pedirImagem()); }
   for (const fi of [p.fichaTanque, ...[...veiculos].map((id) => f.veiculos[id])]) { const v = fi.visual; if (v && v.modo === 'pintado' && v.pintado) l.push(() => imagem(v.pintado.arquivo)); }
   if (p.drone && p.drone.artes.pintado) l.push(() => p.drone.artes.pintado.img);
+  // v0.23.0: torres desta partida e só a aeronave do tanque escolhido (as outras saem da memória)
+  for (const id of torres) { const a = torrePintada(f.torres[id]); if (a) l.push(() => a.img); }
+  soltarApoios(apoiosDe(p));
+  for (const d of apoiosDe(p)) { const a = apoioPintado(d); if (a) l.push(() => a.img); }
   if (temAbelhas(p)) l.push(() => ({ pronta: !p.abelhas.esperando() }));
   if (p.base) l.push(() => ({ pronta: p.base.preparar() }));
   const t0 = performance.now();

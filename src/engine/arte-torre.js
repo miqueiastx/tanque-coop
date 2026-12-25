@@ -8,6 +8,7 @@
 import { guardarPecas, peca, desenharPeca, sombreado, sombraContato, retArred, poligono, circulo, rebite, espinho, desgaste, contorno, configVisual, soltaDe, resolucao } from './arte-veiculo.js';
 import { figuraDaPeca, quebrar } from './destrocos.js';
 
+// Desenho por código (v0.23.0: a reserva; quem escolhe entre ele e o pintado é arte-torre-pintada.js).
 const artes = new Map();
 export function arteTorre(ficha) {
   let a = artes.get(ficha);
@@ -22,7 +23,7 @@ function tom(cor, f) {
   return '#' + ((1 << 24) | (c(n >> 16) << 16) | (c((n >> 8) & 255) << 8) | c(n & 255)).toString(16).slice(1);
 }
 
-class ArteTorre {
+export class ArteTorre {
   constructor(ficha) {
     this.f = ficha;
     this.c = ficha.corpo;

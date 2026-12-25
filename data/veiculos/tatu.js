@@ -8,6 +8,8 @@
 // ============================================================================
 import pecasPintadas from './pecas-pintadas-tatu.js';   // GERADO: Tatu pintado (v0.16.0)
 
+import apoioPintado from '../apoio/pecas-pintadas-helicoptero.js';   // GERADO: helicoptero pintado (v0.23.0)
+
 export default {
   // Identificador único (minúsculas, sem espaços). Outras fichas usam este nome.
   id: 'tatu',
@@ -135,7 +137,9 @@ export default {
       // metralhadora no queixo e patins. Até a v0.7.0 era azul-claro, no estilo do drone.
       //   tamanho: escala do desenho; casulo: boca do casulo (metros, x para a frente) —
       //   é de lá que os mísseis saem; velocidadeRotor: giro das pás (rad/s); raioRotor (m).
-      aparencia: { tamanho: 1.1, opacidade: 1, velocidadeRotor: 22, raioRotor: 2.9,
+      // v0.23.0: modo 'pintado' (src/engine/arte-aereo-pintado.js) ou 'codigo' (reserva); inclinacao = graus do nariz
+      aparencia: { modo: 'pintado', pintado: apoioPintado, inclinacao: -4.6,
+        tamanho: 1.1, opacidade: 1, velocidadeRotor: 22, raioRotor: 2.9,
         corCorpo: '#6f7d3c', corAreia: '#c9b47c', corClaro: '#93a257', corEscuro: '#4c5828',
         corVidro: '#bfe9f5', corMetal: '#8a9198', corMetalEscuro: '#5b6168', corRotor: '#5f666c',
         corPontaPa: '#c9b47c', corRobo: '#eef2f5', corOlhos: '#3ff0ff', corFuro: '#c0392b',

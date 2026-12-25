@@ -7,6 +7,8 @@
 // ============================================================================
 import pecasPintadas from './pecas-pintadas-lebre.js';
 
+import apoioPintado from '../apoio/pecas-pintadas-jato.js';   // GERADO: jato pintado (v0.23.0)
+
 export default {
   id: 'lebre',
   nome: 'Lebre Veloz',
@@ -52,7 +54,9 @@ export default {
       som: 'jatos_passagem',
       // v0.8.2: desenho em partes (src/engine/arte-aereos.js, ArteJato), da referência
       // imagens/referencias/jatos.jpeg.
-      aparencia: { tamanho: 1.0, opacidade: 1, corCorpo: '#2f7be0', corClaro: '#e8f0f6', corEscuro: '#1f56a8',
+      // v0.23.0: modo 'pintado' (src/engine/arte-aereo-pintado.js) ou 'codigo' (reserva); inclinacao = graus do nariz
+      aparencia: { modo: 'pintado', pintado: apoioPintado, inclinacao: -2.3,
+        tamanho: 1.0, opacidade: 1, corCorpo: '#2f7be0', corClaro: '#e8f0f6', corEscuro: '#1f56a8',
         corVidro: '#9fe8f0', corFaixa: '#ffffff', corDourado: '#e3b341', corMetal: '#9aa4ad', corMetalEscuro: '#5f6a75',
         corMissil: '#e8ecef', corRobo: '#e9eef2', corOlhos: '#5ff3ff' }
     }

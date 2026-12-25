@@ -6,7 +6,8 @@
 // destroços periódicos, vinheta de vida baixa). Primeiro AQUECE: joga fora os quadros até o
 // tempo de quadro parar de mudar. Depois mede etapas de alguns segundos: tudo ligado (no começo,
 // no meio e no fim: a referência é a mediana das três); UM grupo de pintura desligado por vez; o
-// chefe desenhado direto da <img> e a suavização "alta" ligada, como antes da v0.22; três resoluções; tudo desligado; e muitas
+// chefe desenhado direto da <img> e a suavização "alta" ligada, como antes da v0.22; três resoluções; torres e
+// aeronave na tela (v0.23.0); tudo desligado; e muitas
 // crateras. No fim mostra uma tabela grande (para uma foto da TV) e guarda o resultado no
 // localStorage. As etapas encolhem se for preciso, para caber no limite de tempo da ficha.
 // Números (fase, tempos, quantidades) em data/qualidade.js → laboratorio.teste;
@@ -51,6 +52,7 @@ export function criarTesteDesempenho(fichas, partida, entrada, info) {
   let etapas = [], ie = 0, tEtapa = 0, ivs = [], jss = [], cont = null, nCont = 0;
   let tInicio = 0, tEspera = 0, guardado = null, tMontar = 0, tExplosao = 0, iExplosao = 0, tPecas = 0, tabela = null, aviso = null;
   let duraEtapa = cfg.etapa, tFora = 0, janela = [], tJanela = 0, tAquece = 0, antesJanela = 0, repouso = null, estavel = false, desenhos = 0;
+  let extras = [], aeronave = null, tTiro = 0;   // etapa "com torres e apoio aéreo"
   const p = partida, f = fichas;
 
   // Conta os drawImage (de qualquer canvas) só enquanto o teste roda.
@@ -70,6 +72,7 @@ export function criarTesteDesempenho(fichas, partida, entrada, info) {
       { id: 'tudo', fora: [] }, ...itens.slice(0, metade),
       { id: 'tudo2', fora: [] }, { id: 'chefeImagem', fora: [], com: ['chefeImagem'] },   // lado a lado: novo e antigo
       { id: 'suaveAlta', fora: [], com: ['suaveAlta'] },   // como a v0.21 ficava depois da cena de abertura
+      { id: 'comApoio', fora: [], apoio: true },           // v0.23.0: torres na tela e a aeronave do tanque atirando
       ...itens.slice(metade), { id: 'nada', fora: GRUPOS },
       // a resolução do perfil fica por último: ela e a etapa seguinte não precisam refazer nada
       ...cfg.resolucoes.map((escala) => ({ id: 'res' + Math.round(escala * 100), fora: [], escala })).sort((a, b) => doPerfil(a) - doPerfil(b)),
@@ -134,6 +137,35 @@ export function criarTesteDesempenho(fichas, partida, entrada, info) {
     repouso = trocou ? { t: 0, tj: 0, antes: 0, janela: [] } : null;
     tFora = Math.min(cfg.aquecer, duraEtapa * 0.35) * 1000;
     if (e.crateras) cavarAte(e.crateras);
+    tirarApoio();
+    if (e.apoio) porApoio();
+  }
+
+  // Etapa "Com torres e apoio aéreo": torres nos lugares da ficha (metros a partir do tanque) e o especial do
+  // tanque escolhido, parado no meio da tela e atirando sempre no mesmo ritmo.
+  function porApoio() {
+    const cam = p.camera, ap = cfg.apoio;
+    extras = ap.torres.filter((q) => f.torres[q.tipo]).map((q) => {
+      const tr = p.criarTorre(q.tipo, cam.x + q.x * cam.meiaLargura, false);
+      tr.dados.semPontos = true;
+      return tr;
+    });
+    const h = p.tanque && Object.values(p.fichaTanque.habilidades || {}).find((d) => d && d.tipo === 'apoio_aereo');
+    aeronave = h ? p.chamarApoio(h, p.tanque) : null;
+    if (aeronave) aeronave.t = aeronave.def.duracao * 0.5;
+    tTiro = ap.intervaloTiro;
+  }
+  function tirarApoio() {
+    for (const tr of extras) for (const l of [p.torres, p.veiculos]) { const i = l.indexOf(tr); if (i >= 0) l.splice(i, 1); }
+    if (aeronave) { const i = p.apoios.indexOf(aeronave); if (i >= 0) p.apoios.splice(i, 1); }
+    extras = []; aeronave = null;
+  }
+  function manterApoio(dt) {
+    for (const tr of extras) { tr.vida = tr.vidaMax; tr.vivo = true; }
+    if (!aeronave) return;
+    aeronave.t = Math.min(aeronave.t, aeronave.def.duracao * 0.5);       // fica no meio do voo
+    tTiro -= dt;
+    if (tTiro <= 0) { tTiro = cfg.apoio.intervaloTiro; if (aeronave.disparados) aeronave.disparados--; }
   }
 
   function proximaEtapa() {
@@ -160,6 +192,7 @@ export function criarTesteDesempenho(fichas, partida, entrada, info) {
   // Desfaz tudo o que o teste mexeu (a partida continua; o laboratório segue ligado).
   function restaurar() {
     contarDesenhos(false);
+    tirarApoio();
     if (!guardado) return;
     p.mudarResolucao(guardado.escala);
     Math.random = guardado.random;
@@ -227,6 +260,7 @@ export function criarTesteDesempenho(fichas, partida, entrada, info) {
     // medindo: cena viva, mas sempre igual
     const tq = p.tanque;
     if (tq && tq.vivo) { tq.vida = tq.vidaMax * cfg.vidaTanque; tq.vidaMinima = tq.vida; }
+    if (extras.length || aeronave) manterApoio(dt);
     tExplosao -= dt;
     if (tExplosao <= 0) {
       tExplosao = cfg.intervaloExplosao;
@@ -344,7 +378,7 @@ export function criarTesteDesempenho(fichas, partida, entrada, info) {
     };
     const de = (...ids) => ids.map((id) => r.etapas.find((e) => e.id === id)).filter(Boolean);
     quadroDe(M, t.quadroItens, [r.etapas.filter((e) => e.id in ITENS).sort((a, b) => b.ganho - a.ganho)]);
-    quadroDe(meio + T.vao / 2, t.quadroComparar, [[...de('tudo', 'tudo2', 'tudo3'), ref], [...de('chefeImagem'), de('suaveAlta')[0]].filter(Boolean), r.etapas.filter((e) => e.escala).sort((a, b) => b.escala - a.escala), de('nada', 'crateras')]);
+    quadroDe(meio + T.vao / 2, t.quadroComparar, [[...de('tudo', 'tudo2', 'tudo3'), ref], de('comApoio', 'chefeImagem', 'suaveAlta'), r.etapas.filter((e) => e.escala).sort((a, b) => b.escala - a.escala), de('nada', 'crateras')]);
     escrever(t.rodape, M, H - M * 0.75, T.rodape, T.corTitulo, false, larg);
     tabela.escala = escala;
   }

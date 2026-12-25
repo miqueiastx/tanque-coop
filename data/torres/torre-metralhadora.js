@@ -7,6 +7,8 @@
 // é obrigatório destruir), mas ela continua atirando enquanto ele estiver perto.
 // Distâncias em metros, tempos em segundos, ângulos em graus.
 // ============================================================================
+import pecasPintadas from './pecas-pintadas-torre-metralhadora.js';   // GERADO: torre pintada (v0.23.0)
+
 export default {
   id: 'torre-metralhadora',
   nome: 'Torre Metralhadora',
@@ -38,7 +40,12 @@ export default {
   // Desenho em partes (src/engine/arte-torre.js): casamata de concreto (corConcreto)
   // com sacos de areia (corSacos), colar blindado (corCorpo, corFaixa), cúpula
   // giratória (corCabeca). corMetal = espinhos; corLuz = lâmpada de alerta.
+  // modo (v0.23.0): 'pintado' = arte recortada (src/engine/arte-torre-pintada.js, reserva automática
+  // enquanto a imagem não chega) | 'codigo' = o desenho em partes abaixo.
+  // virar: a cúpula vira de lado quando a mira passa "margem" graus da vertical; tempo (s) e aperto
+  // (quanto a cúpula se estreita no meio do giro, 0 a 1).
   aparencia: {
+    modo: 'pintado', pintado: pecasPintadas, virar: { margem: 8, tempo: 0.24, aperto: 0.24 },
     corBase: '#8d8780', corConcreto: '#8f8a82', corSacos: '#b8a27a', corCorpo: '#7a3328', corCabeca: '#5a5254', corCano: '#3a3436',
     corMetal: '#6d6567', corFaixa: '#f2c230', corLuz: '#ff3b30'
   }

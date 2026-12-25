@@ -10,6 +10,8 @@ import { Camera } from '../engine/camera.js';
 import { arteDe, configurarArte, tanquesPorCodigo } from '../engine/arte-veiculo.js';
 import { configurarRodagem } from '../engine/rodagem.js';
 import { dronesPorCodigo } from '../engine/arte-drones.js';
+import { torresPorCodigo } from '../engine/arte-torre-pintada.js';
+import { apoioPorCodigo } from '../engine/arte-aereo-pintado.js';
 import { titaComPecas, titaPorCodigo } from '../engine/arte-tita.js';
 import { preaquecer, passosPreaquecer, passosAquecerCena, passosImagens, idsDaPartida } from './preaquecer.js';
 import { limparGraficos } from '../engine/graficos.js';
@@ -1227,6 +1229,7 @@ export class Partida {
     a.seguirCamera(c.x - c.meiaLargura, c.x + c.meiaLargura, c.y + c.meiaAltura, this.f.ajustes.apoioAereo.margem);
     a.x = a.x0;
     this.apoios.push(a);
+    return a;
   }
 
   // Mina: cai atrás do tanque (distanciaAtras metros depois da traseira), no chão.
@@ -1908,6 +1911,7 @@ export class Partida {
     titaPorCodigo(this.pintar.titaCodigo);   // v0.15.1: chave "Titã por código" (o pintado é o padrão)
     dronesPorCodigo(this.abelhas.porCodigo = this.pintar.dronesCodigo);     // v0.19.0: chave "Drones por código" (o pintado é o padrão)
     tanquesPorCodigo(this.pintar.tanquesCodigo);   // v0.16.0: chave "Tanques por código" (o pintado é o padrão)
+    torresPorCodigo(this.pintar.torresCodigo); apoioPorCodigo(this.pintar.apoioCodigo);   // v0.23.0
     // Menus: tela própria (ilustração), sem o mundo do jogo atrás.
     if (this.hud.telas.telaPropria(this)) { this.tela.modoTela(); this.hud.desenhar(ctx, this); return; }
     if (this.estado === 'preparando') {

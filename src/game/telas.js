@@ -354,7 +354,7 @@ export class Telas extends TelaMapa {
       else {
         const v = p.opcaoHistoria(it);
         let s = o.valores[it][v];
-        if (it === 'qualidade' && v === 'auto') s += ' (' + o.valores.qualidade[p.qualidade.perfil].toLowerCase() + ')';
+        if (it === 'qualidade' && v === 'auto') s += ' (' + o.valores.qualidade[p.perfilAutomatico ? p.perfilAutomatico() : p.qualidade.perfil].toLowerCase() + ')';
         ui.escolha(ctx, s, xd, yl, 420, foco);
       }
       y += L.altura + L.espaco;

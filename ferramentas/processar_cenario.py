@@ -962,6 +962,14 @@ def main():
             sys.exit('Use: python ferramentas/processar_cenario.py pintado-drone <id> (ex.: abelha)')
         processar_drone_pintado(args[1])
         return
+    if args and args[0] in ('pintado-torre', 'pintado-aereo'):
+        # v0.23.0: torres e apoio aéreo pintados (ferramentas/processar_torre_aereo.py)
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from processar_torre_aereo import processar
+        if len(args) < 2:
+            sys.exit('Use: python ferramentas/processar_cenario.py pintado-torre torre-canhao | pintado-aereo helicoptero')
+        processar(args[0][8:], args[1])
+        return
     if args and args[0] in ('exportar-pecas', 'repintura'):
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         veiculo = args[1] if len(args) > 1 else 'tita'

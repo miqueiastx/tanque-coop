@@ -163,6 +163,7 @@ export function validarFichas(f) {
     const te = lab && lab.teste, aq = te && te.aquecimento;
     exigir(te && te.maximo > 0 && te.maximo <= 240 && te.etapaMinima > 0 && te.etapa >= te.etapaMinima && te.aquecer > 0 && te.aquecerResolucao > 0 && te.variacaoMaxima > 0, 'data/qualidade.js: laboratorio.teste precisa de maximo (até 240 s), etapa (não menor que etapaMinima), aquecer, aquecerResolucao e variacaoMaxima maiores que zero');
     exigir(aq && aq.janela > 0 && aq.tolerancia > 0 && aq.maximo >= aq.minimo, 'data/qualidade.js: laboratorio.teste.aquecimento precisa de janela, tolerancia, minimo e maximo (maximo não menor que minimo)');
+    exigir(te && te.apoio && te.apoio.intervaloTiro > 0 && Array.isArray(te.apoio.torres) && te.apoio.torres.every((q) => f.torres[q.tipo] && Math.abs(q.x) <= 1), 'data/qualidade.js: laboratorio.teste.apoio precisa de intervaloTiro (s) e torres com "tipo" (data/torres) e "x" entre -1 e 1');
     exigir(te && Array.isArray(te.resolucoes) && te.resolucoes.every((r) => r >= 0.3 && r <= 1), 'data/qualidade.js: laboratorio.teste.resolucoes precisa ser uma lista de números entre 0.3 e 1');
     exigir(q.auto && q.auto.tempoAviso > 0, 'data/qualidade.js: auto.tempoAviso deve ser maior que zero');
     exigir(['auto', 'alta', 'leve'].includes(q.padroes && q.padroes.qualidade), 'data/qualidade.js: padroes.qualidade deve ser "auto", "alta" ou "leve"');
@@ -280,6 +281,19 @@ function validarTorres(f, exigir, faltando) {
     if (t.mira) exigir(t.mira.anguloMin < t.mira.anguloMax, `${onde} (bloco mira): "anguloMin" precisa ser menor que "anguloMax"`);
     if (t.rajada) exigir(t.rajada.tiros >= 1 && t.rajada.pausa >= 0, `${onde} (bloco rajada): precisa de "tiros" (1 ou mais) e "pausa" (0 ou mais)`);
     if (t.corpo) faltando(t.corpo, ['largura', 'altura', 'raioCabeca', 'comprimentoCano', 'espessuraCano', 'enterrar'], `${onde} (bloco corpo)`);
+    // v0.23.0: torre pintada (data/torres/pecas-pintadas-<id>.js, gerado pelo script)
+    const ap = t.aparencia || {}, refaz = `(rode python ferramentas/processar_cenario.py pintado-torre ${id})`;
+    exigir(!ap.modo || ['codigo', 'pintado'].includes(ap.modo), `${onde}, aparencia.modo: precisa ser 'codigo' ou 'pintado'`);
+    if (ap.modo === 'pintado') {
+      const pt = ap.pintado || {};
+      exigir(typeof pt.arquivo === 'string' && pt.escala > 0 && pt.escalaBaseY > 0 && pt.meia > 0 && ['pivo', 'boca', 'lampada', 'seteira'].every((k) => Array.isArray(pt[k])), `${onde}, aparencia.pintado incompleto ${refaz}`);
+      for (const n of ['base', 'cupula', 'lampada', 'cano']) exigir(pt.pecas && pt.pecas[n], `${onde}, aparencia.pintado sem a peça "${n}" ${refaz}`);
+      if (pt.pivo && pt.boca && t.corpo) {
+        const k = (pt.boca[0] - pt.pivo[0]) * pt.escala / t.corpo.comprimentoCano;
+        exigir(k > 0.93 && k < 1.07, `${onde}: o cano pintado tem ${(k * t.corpo.comprimentoCano).toFixed(2)} m e a ficha diz ${t.corpo.comprimentoCano} m (corpo.comprimentoCano): ajuste "montar" em data/torres/partes/${id}-pintado.js e rode o script`);
+      }
+      if (ap.virar) exigir(ap.virar.margem >= 0 && ap.virar.margem < 45 && ap.virar.tempo > 0 && ap.virar.aperto >= 0 && ap.virar.aperto <= 0.5, `${onde}, aparencia.virar: "margem" (graus) de 0 a 45, "tempo" (s) maior que 0 e "aperto" de 0 a 0.5`);
+    }
     for (const k of ['pontos', 'diamantes']) if (t[k] !== undefined) exigir(Number.isInteger(t[k]) && t[k] >= 0, `${onde}: "${k}" precisa ser um número inteiro (0 ou mais)`);
     if (t.sons && ef) for (const [k, v] of Object.entries(t.sons)) if (v) exigir(ef[v] && !ef[v].continuo, `${onde}, sons.${k}: o som "${v}" não existe em data/audio/efeitos.js (ou é contínuo)`);
   }
@@ -447,6 +461,16 @@ function validarHabilidades(f, habs, onde, exigir, faltando) {
     if (h.tipo === 'apoio_aereo') {
       if (h.aeronave !== undefined) exigir(AERONAVES.includes(h.aeronave), `${o}: "aeronave" precisa ser ${AERONAVES.join(', ')}`);
       if (h.disparo !== undefined) exigir(DISPAROS_APOIO.includes(h.disparo), `${o}: "disparo" precisa ser ${DISPAROS_APOIO.join(', ')}`);
+      // v0.23.0: aeronave pintada (data/apoio/pecas-pintadas-<id>.js, gerado pelo script)
+      const ap = h.aparencia || {}, refaz = '(rode python ferramentas/processar_cenario.py pintado-aereo <id>)';
+      exigir(!ap.modo || ['codigo', 'pintado'].includes(ap.modo), `${o}, aparencia.modo: precisa ser 'codigo' ou 'pintado'`);
+      if (ap.modo === 'pintado') {
+        const pt = ap.pintado || {};
+        exigir(typeof pt.arquivo === 'string' && pt.escala > 0 && Array.isArray(pt.saida) && Array.isArray(pt.olhos) && pt.visor && ap.tamanho > 0, `${o}, aparencia.pintado incompleto ${refaz}`);
+        for (const n of ['corpo', ...(pt.rotor ? ['pa'] : []), ...(pt.cauda ? ['cauda'] : []), ...(pt.porta ? ['bandeja', 'tampa'] : []), ...(pt.helices || []).flatMap((q) => [q.peca, q.cone])])
+          exigir(pt.pecas && pt.pecas[n], `${o}, aparencia.pintado sem a peça "${n}" ${refaz}`);
+        exigir(ap.inclinacao === undefined || Math.abs(ap.inclinacao) <= 20, `${o}, aparencia.inclinacao: graus entre -20 e 20`);
+      }
       if (h.formacao !== undefined) exigir(Array.isArray(h.formacao) && h.formacao.every((q) => typeof q.x === 'number' && typeof q.y === 'number'),
         `${o}: "formacao" precisa ser uma lista de { x, y } (metros)`);
     }
