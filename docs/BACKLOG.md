@@ -7,7 +7,7 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.22.0 (desempenho no Xbox, parte 1).
+Última conferência: v0.23.0 (torres e apoio aéreo pintados).
 
 ---
 
@@ -17,8 +17,24 @@ A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico d
 causa **não foi reproduzida** no PC. No Xbox real, em 25/12/2026 (v0.21.0), foram 5 recargas seguidas **sem tela preta**.
 Fica aberto até completar algumas semanas de uso sem voltar.
 
-**Desempenho no Xbox, parte 1 (v0.22.0)**: feita com a tabela abaixo. **Falta a foto nova** (roteiro no topo de
-`docs/TESTE-XBOX.md`): nada foi medido no Xbox depois das mudanças, e só ela diz quanto melhorou.
+**Torres e apoio aéreo pintados (v0.23.0)**: prontos e testados no PC. **Falta ver na TV** (roteiro no topo de
+`docs/TESTE-XBOX.md`): nada desta versão foi medido no Xbox. No PC, cena com 3 torres e uma aeronave (Leve / Alta), ms de desenho por
+quadro: Tatu 3,1 contra 3,7 por código / 4,4 contra 5,4; Jabuti 2,4 contra 2,6 / 4,1 contra 4,5; Lebre 2,6 contra 2,9 / 3,7
+contra 4,1. São 5 a 13 `drawImage` a mais e, na fase 1 com o Tatu, 1,5 MB (Leve) ou 6,6 MB (Alta) a mais de memória.
+
+**Desempenho no Xbox (v0.22.0): resolvido.** Resultado do Xbox real em **25/12/2026**, v0.22.0, Automática → Leve, 1280x720. O
+jogador confirmou: "ficou liso".
+
+| Etapa | ms | Etapa | ms |
+|---|---|---|---|
+| **Referência** (variação 1%) | **16,8** (60 FPS) | 1920x1080 | 16,8 |
+| Suavização alta (antes) | 34,0 (29 FPS) | Sem cache do chão | 36,0 |
+| Chefe por `<img>` (antes) | 16,6 | JS | 4 a 6 |
+
+A causa era a **suavização alta** que ficava ligada depois da cena de abertura e da garagem. A hipótese da `<img>` foi
+**descartada**. Fica a regra: preparar peça em suavização alta só fora da tela, e nunca desenhar `<img>` na partida.
+
+<details><summary>Histórico: a medida de antes da correção (v0.21.0)</summary>
 
 Resultado do Xbox real em **25/12/2026** (v0.21.0; perfil **Alta escolhido à mão**, 1920x1080; placa
 `SraKmd Direct3D11 vs_4_1 ps_4_1`; Edg/150). Mediana em ms por quadro, luta do Colosso em fúria:
@@ -36,16 +52,11 @@ Resultado do Xbox real em **25/12/2026** (v0.21.0; perfil **Alta escolhido à m�
 | Sem projéteis | 89,8 | Sem cache do chão | 164,0 |
 | Sem fundos | 96,4 | | |
 
-O JS leva de 8 a 11 ms; o resto é fora dele. A 1ª etapa saiu inflada (a referência é ~99 ms, 10 FPS). Não parece ser
-quantidade de pixels. **Hipótese principal, não confirmada:** o atlas do chefe (1184x918) era desenhado direto da `<img>`
-13 vezes por quadro. **No PC ela não se confirmou** (o caminho antigo e o novo dão o mesmo tempo). O que o PC mostrou
-foi outra causa: a cena de abertura e a garagem ligavam a suavização "alta" de imagem na tela e não desligavam; daí em
-diante a mesma cena ia de 16,7 para 47 a 83 ms por quadro na Alta (22 a 34 no Leve). O teste do Xbox abre a fase 1 pela
-cena, então rodou nesse estado. Corrigido na v0.22.0. As linhas "Suavização alta (antes)" e "Chefe como antes" do teste novo
-medem as duas hipóteses no próprio Xbox.
+O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a referência era ~99 ms, 10 FPS).
 
-**Próximo pacote:** desempenho no Xbox, parte 2, decidida pela foto nova. Fora por enquanto: WebGL, versão instalável,
-personagens novos.
+</details>
+
+**Próximo pacote:** Chefões Colosso e Mamute de lado. Fora por enquanto: WebGL (não fez falta), versão instalável, personagens novos.
 
 ---
 
@@ -149,11 +160,12 @@ personagens novos.
 | Titã pintado (padrão desde a v0.15.1) na TV: nitidez das peças, contorno das bordas e caminhada no perfil Leve, FPS | **pendente** | No PC o custo por quadro ficou igual ou menor que o do desenho por código; não visto no Xbox. |
 | Retratos sem moldura e Titã com peças IA (v0.14.1) na TV: leitura do retrato, nitidez das peças no perfil Leve | **pendente** | Vistos no PC; não no Xbox. |
 | Fase bônus "Defenda a Base" (v0.14.0) no perfil Leve: até 5 inimigos ao mesmo tempo; FPS e leitura da barra da base na TV; desde a v0.14.2 também a base ilustrada (tamanho na TV, piscar, pedacinhos) | **pendente** | Testada no PC (bots e controle simulado), não no Xbox. |
-| **Tabela nova do teste de desempenho (v0.22.0)**: Opções > Tela > Testar desempenho, uma foto na Automática e outra na Alta | **pendente** | Testado só no PC. |
+| Tabela nova do teste de desempenho (v0.22.0) na Automática | **feito** | 25/12/2026: 16,8 ms (60 FPS), variação 1%. Tabela em "Em andamento". Na Alta escolhida à mão não houve foto. |
+| **Torres e aeronaves pintadas (v0.23.0) na TV**: etapa "Com torres e apoio aéreo", distinguir as duas torres de longe, aeronave sem tapar a luta | **pendente** | Testado só no PC. |
 | Chefes, rodas e partículas da v0.22.0 na TV: nitidez na aproximação da câmera, emendas, fumaça no perfil Leve | **pendente** | Comparados só no PC. |
 | Teste automático de desempenho (v0.11.1): rodar na luta do Colosso e fotografar a tabela | **feito** | 25/12/2026, na v0.21.0: tabela em "Em andamento". |
 | Pico de ~490 ms ao abrir a cena de abertura | **pendente** | v0.11.1 decodifica e sobe as imagens antes (no preparo da fase). O PC não reproduz o pico: só o Xbox confirma. |
-| Luta do Colosso lenta no Xbox (17 FPS na v0.11.0, perfil Leve 1280x720) | **em andamento** | Gargalo fora do JS, confirmado pela tabela de 25/12/2026 (10 FPS na Alta, v0.21.0). Primeira correção na v0.22.0; falta a foto nova. |
+| Luta do Colosso lenta no Xbox (17 FPS na v0.11.0, perfil Leve 1280x720) | **feito** | v0.22.0, no Xbox real em 25/12/2026: 60 FPS. Causa: suavização alta que ficava ligada. |
 | Garagem EQUIPAR (v0.11.0) só com controle: comprar, equipar, trocar, melhorar, 2º encaixe; leitura dos selos e dos cartões na TV | **pendente** | Testada no PC com controle simulado e 2 controles virtuais; não no Xbox. |
 | Salvamento: o progresso sobrevive a fechar o Edge? | **pendente** | A página `teste-controle.html` (seção Salvamento) já existe; o resultado no Xbox não foi registrado. |
 | Menus da v0.9.0 na TV: leitura a 2-3 m, margem da tela, ativação do controle, engasgo ao trocar de tela | **pendente** | Medido só no PC, com a CPU 4x mais lenta. |
@@ -179,6 +191,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 | Capotagem ao inverter a direção em velocidade máxima | **pendente** | A física voltou aos valores da v0.1 por capotar demais (`8edf175`), mas esse caso não foi tratado. |
 | Tanque empina e capota ao arrancar parado, com tudo, nas rampas mais íngremes dos mapas | **pendente** | Achado no teste das crateras (v0.10.1). Acontece também no chão liso (6 de 72 arrancadas); Y desvira e o tanque segue. Mantido de propósito na v0.11.0 (a Esteira Grudenta só dá aderência). |
 | Inimigos a mais de ~30 m fora da tela | **pendente** | Sem correção encontrada. |
+| A dica do especial fala em "chamar o helicóptero" também com o Jabuti (bombardeiro) e a Lebre (jatos) | **pendente** | Visto na v0.23.0; o texto é um só, em `data/textos.js`. |
 | Torres sem corpo físico (veículos atravessam) | **pendente** | `torre.js` ainda guarda `chassi = true` só como marcador, sem corpo no mundo físico. |
 | Presas do Mamute não levam tiro | **feito** | v0.19.1: `acertoExtra` na ficha do chefe, medido sobre a imagem (95% das presas, dos dois lados). |
 | Torrinhas da Fortaleza saem para a direita | **pendente** | `data/chefes/partes/fortaleza.js` ainda tem `direcao: [1, 0]` nos dois nichos. |
@@ -209,7 +222,8 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
-- v0.22.0: **Desempenho no Xbox, parte 1** (medido só no PC). Achado: a suavização "alta" vazava da cena de abertura e da garagem para a partida. Chefes copiados para uma folha própria antes da luta (nenhum desenho direto de `<img>`), rodas e esteira numa camada por veículo, partículas com folha própria e em duas camadas no Leve. Teste automático refeito (aquecimento, três referências, resoluções, FPS e `drawImage`, botão em Opções > Tela); aviso quando a Alta escolhida à mão fica lenta. As marcas do chão já eram parte dos blocos (0 desenhos por quadro).
+- v0.23.0: **Duas torres e apoio aéreo pintados** (padrão; reserva `modo: 'codigo'` e chaves "Torres por código" e "Apoio aéreo por código"). Torres: base, cúpula, cano e lâmpada; o cano gira atrás da cúpula de 5° a 175°, e a cúpula vira de lado 8° depois da vertical, sem ficar trocando. Metralhadora menor e com gola alaranjada. Helicóptero com rotor e cauda girando, bombardeiro com hélices e porta de bombas que abre e fecha, dois jatos com a mesma peça e chama do jogo. Só a aeronave do tanque escolhido é carregada. Vida, dano, alcance e saída dos tiros não mudaram. Opções > Qualidade: "Automática" mostra o que ela vai escolher, não o perfil em uso. Teste automático com a etapa "Com torres e apoio aéreo".
+- v0.22.0: **Desempenho no Xbox, parte 1** (confirmado no Xbox em 25/12/2026). Achado: a suavização "alta" vazava da cena de abertura e da garagem para a partida. Chefes copiados para uma folha própria antes da luta (nenhum desenho direto de `<img>`), rodas e esteira numa camada por veículo, partículas com folha própria e em duas camadas no Leve. Teste automático refeito (aquecimento, três referências, resoluções, FPS e `drawImage`, botão em Opções > Tela); aviso quando a Alta escolhida à mão fica lenta. As marcas do chão já eram parte dos blocos (0 desenhos por quadro).
 - v0.21.1: **Fundos distantes sem corte** nos três mapas (imagem contínua de 1344 px, sem emenda); meio e objetos idênticos. Custo: 1,3 MB a mais por imagem nos Campos e 0,6 MB no Cânion e na Neve, mais a cópia no tamanho da tela.
 - v0.21.0: **Beija-flor e Coruja pintados** (os três drones agora são da arte): arma do Beija-flor entre os dois esquis e 20% maior que na arte, reflexo no vidro que acompanha a mira; Coruja com asas batendo no ombro (2,2 por segundo), chamas nos jatinhos que crescem ao correr, olhos que piscam e tiro saindo da lente da luneta. Contorno dos três cenários sem fio roxo.
 - v0.20.0: **Rinoceronte e Besouro pintados** (mesmo script e motor dos tanques do jogador; dentes da roda dentada, dois escapamentos com fumaça alternada); inimigos da Defenda a Base preparados antes da partida, sem tranco. Cada peça desenhada com uma chamada de posição/giro/escala em vez de quatro (vale para todos os veículos; imagem idêntica).

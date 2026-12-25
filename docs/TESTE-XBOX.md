@@ -1,26 +1,24 @@
-# Teste no Xbox (v0.22.0): uma foto da tabela
+# Teste no Xbox (v0.23.0): torres e aeronaves pintadas
 
-O desenho dos chefes, das rodas e das partículas mudou. **Só esta foto diz se melhorou no Xbox.** Uns 5 minutos
-por foto, sem jogar.
+As duas torres, o helicóptero, o bombardeiro e os jatos têm desenho novo. **Nada disto foi visto no Xbox ainda.** Uns 10 minutos.
 
-1. Abra `https://miqueiastx.github.io/tanque-coop/` no Edge e confira **versão 0.22.0** no canto (se não for, recarregue).
-2. **Opções > Tela** (RB troca de aba). Em **Qualidade**, deixe **Automática**.
-3. Desça até **Testar desempenho** e aperte **A**. O jogo abre a fase sozinho. **Solte o controle**; leva até 4 minutos.
-   B cancela.
-4. Na tabela, **tire uma foto da TV inteira**. A faixa amarela do alto diz o perfil e a resolução.
-   Se aparecer **ATENÇÃO** em vermelho, repita o teste.
-5. **B** fecha e volta ao menu.
-6. Se puder, uma segunda foto: em **Qualidade**, escolha **Alta**, desça até **Testar desempenho** e aperte **A** (o jogo
-   reabre; ative o som e entre no menu, e o teste começa sozinho). Essa é a que se compara com a foto de 25/12/2026.
-   Depois volte para **Automática**.
+1. Abra `https://miqueiastx.github.io/tanque-coop/` no Edge e confira **versão 0.23.0** no canto (se não for, recarregue).
+2. **Opções > Tela** (RB troca de aba). Em **Qualidade**, deixe **Automática**: o texto deve dizer **Automática (leve)**.
+3. Desça até **Testar desempenho** e aperte **A**. **Solte o controle**; leva até 4 minutos. **Fotografe a TV inteira.**
+   A linha nova é **Com torres e apoio aéreo**: compare com a **REFERÊNCIA** (na v0.22.0 ela deu 16,8 ms, 60 FPS).
+   Se aparecer **ATENÇÃO** em vermelho, repita. B fecha.
+4. Jogue a fase 1 e passe perto de uma torre: dá para saber de longe qual é a de canhão e qual é a metralhadora? O cano
+   acompanha você dos dois lados sem mostrar buraco na cúpula?
+5. Use o **especial** (Y) com cada tanque, indo para a direita e para a esquerda: a aeronave tapa a luta? Trava ao aparecer?
 
-Na tabela, compare a linha **Suavização alta (antes)** com a **REFERÊNCIA**: é o defeito achado no PC e corrigido
-nesta versão. Se a dela for bem maior, era ele que pesava no Xbox também.
+Se algo travar, abra o jogo com `?lab=1`, ligue **Torres por código** ou **Apoio aéreo por código** e conte se melhorou.
 
-O que olhar na luta normal: o Colosso está igual ao que era? Alguma peça borrada ou com emenda?
+---
 
-Se a tela apagar ou o jogo fechar: conte em que etapa estava e tire uma foto do diagnóstico
-(`https://miqueiastx.github.io/tanque-coop/diagnostico.html`).
+# Teste anterior (v0.22.0): a luta do Colosso
+
+**Resolvido** em 25/12/2026: Automática em Leve, 1280x720, referência 16,8 ms (60 FPS), variação de 1%. A tabela está em
+`docs/BACKLOG.md`.
 
 ---
 

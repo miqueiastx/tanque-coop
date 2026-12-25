@@ -276,6 +276,32 @@ O que o Beija-flor e a Coruja ensinaram (v0.21.0; campos opcionais do arquivo de
 - **Olho-câmera** (`olhoMira`): um reflexo do jogo anda dentro do vidro para onde a mira aponta; o vidro é da arte.
 - `franjaSuave: true` tira só o tom magenta da borda, sem trocar a cor (não serrilha cinzas claros).
 
+## Pintar uma torre ou uma aeronave (v0.23.0)
+Como nos drones: versões da MESMA arte (1344x756, fundo #FF00FF, virada para a direita), cada uma com uma coisa a menos.
+
+| Imagens em `pecas/` | O que sai delas |
+|---|---|
+| `torre-canhao`, `torre-canhao-cupula-lisa` | cano (da primeira); base, cúpula e lâmpada (da lisa) |
+| `torre-metralhadora`, `torre-metralhadora-cupula-lisa` | o mesmo; os dois canos são uma peça só |
+| `helicoptero-limpo`, `helicoptero-sem-helices` | pá do rotor, rotor de cauda; corpo com as hastes |
+| `bombardeiro-limpo`, `bombardeiro-sem-helices` | pás das duas hélices; corpo, cones, bandeja e tampa da baia |
+| `jato-limpo` | corpo (os dois jatos da formação usam a mesma imagem) |
+
+1. Salve as imagens. Os pares precisam coincidir pixel a pixel; o script confere.
+2. As medidas ficam em `data/torres/partes/<torre>-pintado.js` e `data/apoio/partes/<aeronave>-pintado.js`, em pixels e
+   comentadas: polígonos, eixo do cano, boca, lâmpada, seteira, rotor, hélices, saída do tiro, turbina e olhos.
+3. Rode `python ferramentas/processar_cenario.py pintado-torre torre-canhao` ou `pintado-aereo helicoptero` e olhe as provas em
+   `capturas/processamento/` (peças sobre fundo claro e escuro).
+4. Na ficha: `modo: 'pintado'` e `pintado: <import>`. Para voltar: `modo: 'codigo'` ou as chaves "Torres por código" e
+   "Apoio aéreo por código" do laboratório.
+
+O que esta leva ensinou:
+- **Cano**: o encaixe curvo da arte só serve num ângulo. `montar` descarta o encaixe e estica o tubo até o eixo, atrás da cúpula.
+- **Lâmpada**: o clarão vermelho pintado é apagado (`apagar`, `tingir`); aceso, apagado e piscando são do jogo.
+- **Boca do cano**: tem de cair em `corpo.comprimentoCano` da ficha. O jogo avisa ao abrir se fugir mais de 7%.
+- **Torres parecidas**: a gola da metralhadora foi puxada para o laranja (`trocar`) para não se confundir com o canhão.
+- **Porta de bombas**: `tampa` pinta a barriga fechada; a bandeja aberta é a da arte.
+
 ## Pintar um tanque: passo a passo (v0.16.0; Tatu pintado)
 O tanque é montado com peças recortadas de TRÊS imagens da mesma vista lateral (mesmo tamanho, mesma
 escala e posição nas três; fundo magenta #FF00FF), em `imagens/pecas/` (fora do git):

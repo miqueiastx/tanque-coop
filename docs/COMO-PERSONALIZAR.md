@@ -405,6 +405,7 @@ Se o estilo tiver um nome que não existe, a tela de erros avisa qual ficha est�
   `opacidade`, `corCorpo` (oliva), `corAreia` (camuflagem), `corClaro`, `corEscuro`, `corVidro`, `corMetal`,
   `corMetalEscuro`, `corRotor`, `corPontaPa`, `corRobo` e `corOlhos` (piloto), `corFuro` e `corMissil`
   (casulo), `velocidadeRotor`, `raioRotor` e `casulo: { x, y }` — a boca do casulo, de onde saem os mísseis.
+- Desde a v0.23.0 torres e aeronaves são **pintadas**; as cores dos dois itens (helicóptero e torres) valem para `modo: 'codigo'`.
 - **Torres** (`data/torres/`, bloco `aparencia`): `corBase` (concreto), `corCorpo`, `corCabeca`, `corCano`,
   `corMetal` (espinhos), `corFaixa` (faixa de perigo) e `corLuz` (visor). O tamanho vem do bloco `corpo`.
 - **Projéteis** (`data/armas/`, bloco `projetil`): `forma` escolhe o desenho. Sem `forma`, é uma granada;
@@ -1204,6 +1205,22 @@ que o chefe chama). Com `fila: null`, volta a ser como antes.
 **Áreas de acerto a mais** (`acertoExtra` na ficha do chefe, ex.: `data/chefes/mamute.js`): lista de retângulos
 `{ x, y, largura, altura }` em metros, a partir do centro do casco, com `x` para a FRENTE (o jogo espelha sozinho).
 Cada área precisa encostar no casco ou em outra área; se não encostar, o jogo avisa ao abrir.
+
+### Torres e apoio aéreo pintados (v0.23.0)
+
+O desenho mudou; vida, dano, alcance, tamanho físico e ponto de saída dos tiros são os mesmos. `modo: 'codigo'` na ficha ou as
+chaves **"Torres por código"** e **"Apoio aéreo por código"** do laboratório trazem o desenho antigo.
+
+| Onde | Campo | O que muda |
+|---|---|---|
+| `data/torres/<torre>.js`, `aparencia` | `virar.margem` | graus depois da vertical para a cúpula virar de lado (8); maior = vira menos vezes |
+| | `virar.tempo`, `virar.aperto` | segundos do giro (0.24) e quanto a cúpula se estreita no meio dele (0 a 0.5) |
+| `data/veiculos/<tanque>.js`, `habilidades.especial.aparencia` | `inclinacao` | graus do nariz (negativo = para baixo) |
+| | `tamanho` | tamanho da aeronave; a saída dos tiros acompanha |
+| `data/qualidade.js`, `laboratorio.teste.apoio` | `torres`, `intervaloTiro` | o que a etapa "Com torres e apoio aéreo" do teste automático põe na tela |
+
+Eixo do cano, rotor, hélices, porta de bombas e turbina: `data/torres/partes/` e `data/apoio/partes/`. Mudou ali? Rode o script
+(veja "Pintar uma torre ou uma aeronave" em `imagens/LEIAME.md`). Só a aeronave do tanque escolhido é carregada.
 
 ### Beija-flor e Coruja pintados (v0.21.0)
 
