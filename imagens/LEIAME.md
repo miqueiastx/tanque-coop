@@ -78,7 +78,13 @@ Camadas geradas: campos → `montanhas`, `campos`, `campos-sem-moinho`,
 `campos-alternado`; canion e neve → `fundo`, `meio`, `meio-alternado`.
 O "alternado" junta a imagem do meio inteira com um trecho dela SEM o elemento
 marcante (moinho, arco de pedra, lago), para ele não aparecer duas vezes na
-mesma tela. No fundo do cânion, os dois arcos pequenos ao longe são cobertos
+mesma tela.
+
+**Fundo contínuo (v0.21.1):** se existir `fundo-continuo.png` na pasta do cenário, ela vai direto para a camada
+distante, sem emenda e sem carimbos. Precisa repetir de ponta a ponta: a última coluna encosta na primeira, sem
+degrau (1344x756, fundo opaco). Hoje os três cenários usam uma. Apague ou renomeie para voltar ao modo antigo,
+descrito a seguir: as pontas de `fundo.jpg` são sobrepostas (o que pode cortar nuvens e picos) e, no
+fundo do cânion, os dois arcos pequenos ao longe são cobertos
 por um trecho de paredão da própria imagem ("carimbos" no script), para o arco
 grande do meio ser o único. Se trocar uma imagem, confira essas posições
 (em px da imagem original) na receita `CENARIOS` do script.

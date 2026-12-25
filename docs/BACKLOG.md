@@ -7,7 +7,7 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.21.0 (Beija-flor e Coruja pintados).
+Última conferência: v0.21.1 (fundos distantes sem corte).
 
 ---
 
@@ -163,7 +163,8 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 | Pausa sozinha, observada uma vez em teste | **pendente** | Há pausa ao trocar de aba (`visibilitychange`); a causa da pausa observada não foi achada. |
 | Fio roxo no contorno das rochas do Cânion (e, igual, nos morros dos Campos, nos pinheiros da Neve e nos objetos) | **feito** | v0.21.0: 8 a 14% dos pixels da borda eram arroxeados, agora 0%. O pixel transparente continuava magenta por baixo e o WebP o espalhava; o recorte não mudou. |
 | Quadros isolados de até 95 ms no PC (vistos na v0.20.0) | **explicado** | v0.21.0, com o gravador e o perfilador do navegador. Só aparecem no teste que empilha quadros sem pausa: o jogo fica esperando a placa de vídeo do navegador esvaziar a fila (`WaitForToken`, até 673 ms). No ritmo normal de 60 por segundo, 25 s de Defenda a Base: maior intervalo de 28 ms no Leve e 35 ms na Alta. **Descartados:** imagem decodificada ou peça grande criada no meio da partida (só textos do painel e peças pequenas) e som. O que resta é a coleta de lixo do navegador (7 a 25 ms, algumas vezes em 25 s) e interrupções do próprio PC. Nada foi mudado; no Xbox não foi medido. |
-| Emenda suave no fundo do cânion | **pendente** | Só há prova de emenda em `capturas/`; sem correção. |
+| Borrão no fundo distante do Cânion; nuvem e pico cortados nos Campos | **feito** | v0.21.1: no Cânion a causa **não era a emenda**: eram os "carimbos" que cobriam os arcos pequenos. Nos Campos (e, menos, na Neve) era a sobreposição da emenda (440 e 200 px), que cortava nuvens e o pico. Agora os três usam `fundo-continuo.png`, que repete de ponta a ponta, sem emenda nem carimbo. |
+| Borradinho de uns 20 px na base de uma rocha, na borda esquerda do fundo do Cânion | **pendente** | Visto na v0.21.1, ampliando. Está na própria `imagens/cenarios/canion/fundo-continuo.png` (x 0 a 22, y perto de 565); a camada do meio costuma cobrir. Retocar a imagem e rodar o script. |
 | Pedacinhos de pingente no recorte do Mamute | **pendente** | Sem correção encontrada. |
 
 ---
@@ -181,6 +182,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.21.1: **Fundos distantes sem corte** nos três mapas (imagem contínua de 1344 px, sem emenda); meio e objetos idênticos. Custo: 1,3 MB a mais por imagem nos Campos e 0,6 MB no Cânion e na Neve, mais a cópia no tamanho da tela.
 - v0.21.0: **Beija-flor e Coruja pintados** (os três drones agora são da arte): arma do Beija-flor entre os dois esquis e 20% maior que na arte, reflexo no vidro que acompanha a mira; Coruja com asas batendo no ombro (2,2 por segundo), chamas nos jatinhos que crescem ao correr, olhos que piscam e tiro saindo da lente da luneta. Contorno dos três cenários sem fio roxo.
 - v0.20.0: **Rinoceronte e Besouro pintados** (mesmo script e motor dos tanques do jogador; dentes da roda dentada, dois escapamentos com fumaça alternada); inimigos da Defenda a Base preparados antes da partida, sem tranco. Cada peça desenhada com uma chamada de posição/giro/escala em vez de quatro (vale para todos os veículos; imagem idêntica).
 - v0.19.1: **Inimigos em fila** (guardam distância, não nascem nem caem um em cima do outro; quem fica atrás atira por cima), **presas do Mamute levam tiro** e "ONDA N" não pisca mais na chegada do chefão.
