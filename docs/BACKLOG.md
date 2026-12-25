@@ -7,11 +7,33 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.24.0 (Colosso novo, de lado).
+Última conferência: v0.25.0 (explosões, fogo, fumaça e poeira desenhados).
 
 ---
 
 ## Em andamento
+
+**Explosões, fogo, fumaça e poeira desenhados (v0.25.0)**: pronto e testado no PC. **Falta ver no Xbox** (só depois do teste de 1080p).
+Contra a 0.24.0, no PC, mesma cena com explosões em sequência, chefes em fúria (dois ensaios de cada):
+
+| | ms por quadro | `drawImage` por quadro | Telas dos efeitos |
+|---|---|---|---|
+| Leve 720p, Colosso | 3,9 e 4,0 → 3,5 e 3,5 | 112 e 105 → 116 e 91 | 12,2 → 3,2 MB |
+| Leve 720p, Fortaleza | 3,6 e 3,8 → 2,9 e 3,0 | 105 e 111 → 96 e 97 | 12,2 → 3,2 MB |
+| Leve 720p, Mamute | 3,5 e 3,4 → 3,1 e 3,4 | 113 e 107 → 119 e 122 | 12,2 → 5,0 MB |
+| Leve 720p, Defenda a Base | 2,8 e 2,7 → 2,6 e 2,6 | 92 e 86 → 92 e 96 | 12,2 → 3,2 MB |
+| Leve 1080p, Colosso | 5,8 e 6,2 → 5,5 e 5,3 | 139 e 139 → 114 e 126 | 21,5 → 6,0 MB |
+| Leve 1080p, Fortaleza | 5,6 e 5,2 → 4,9 e 4,5 | 96 e 105 → 88 e 93 | 21,5 → 6,0 MB |
+| Leve 1080p, Mamute | 5,2 e 5,2 → 4,5 e 4,9 | 102 e 112 → 93 e 119 | 21,5 → 9,3 MB |
+| Leve 1080p, Defenda a Base | 4,4 e 4,5 → 3,7 e 3,8 | 93 e 94 → 94 e 91 | 21,5 → 6,0 MB |
+| Alta 1080p, Colosso | 6,3 e 6,1 → 6,2 e 6,0 | 244 e 242 → 184 e 188 | 4,9 → 6,0 MB |
+| Alta 1080p, Fortaleza | 6,1 e 5,1 → 4,7 e 5,0 | 248 e 243 → 119 e 119 | 4,9 → 6,0 MB |
+| Alta 1080p, Mamute | 5,4 e 5,5 → 5,3 e 5,7 | 290 e 259 → 174 e 160 | 4,9 → 9,3 MB |
+| Alta 1080p, Defenda a Base | 3,8 e 3,9 → 3,9 e 3,7 | 169 e 173 → 127 e 117 | 4,9 → 6,0 MB |
+
+Piora: na Leve 720p com o Mamute são uns 10 desenhos a mais por quadro, e na Alta a memória sobe 1,1 MB (4,4 com o Mamute, pela
+explosão azul). **As duas camadas de bolinhas da Leve saíram**: com menos figuras, desenhar direto custou 0,2 a 0,6 ms contra 1,0 a 1,3 ms
+das camadas em 1080p, e elas ocupavam 7,4 MB (720p) ou 16,6 MB (1080p). Só existem ainda na chave "Efeitos antigos".
 
 **Colosso novo, de lado (v0.24.0)**: pronto e testado no PC. **Falta ver no Xbox** (só depois do teste de 1080p da v0.23.1).
 Antigo contra novo, no PC, na luta em fúria (dois ensaios; a diferença de tempo ficou dentro da variação entre ensaios):
@@ -22,10 +44,8 @@ Antigo contra novo, no PC, na luta em fúria (dois ensaios; a diferença de temp
 | Leve 1080p | 5,3 e 5,6 → 5,5 e 5,6 | 12 → 18 | 10 → 16 | 6,4 → 8,6 MB |
 | Alta 1080p | 5,7 e 5,9 → 6,1 e 5,7 | 18 → 26 | 8 → 16 | 8,6 → 11,5 MB |
 
-**Proposta, não aplicada (caixa de acerto do Colosso)**: ela cobre 83% do desenho novo (84% no antigo). Sem acerto: canos,
-ponta do morteiro, escotilha e o vão entre as rodas. Acerto sem desenho: em volta da cabeça do piloto, acima do canhão de baixo,
-atrás do morteiro e nas duas pontas de baixo. Ideia: descer o círculo da torre para (-0,45; 1,5), mesmo raio, e
-chanfro 1,5 no casco: acerto sem desenho cai de 13% para 10%, e desenho sem acerto vai de 17% para 18%.
+**Caixa de acerto do Colosso: proposta RECUSADA** (25/12/2026). Era descer o círculo da torre para (-0,45; 1,5) e pôr chanfro 1,5 no
+casco. O ganho é pequeno (acerto sem desenho de 13% para 10%) e mexe na física. Fica como está.
 
 **Tela preta ao recarregar no Xbox (relato na v0.18.0)**: a v0.18.1 alivia a abertura e trata a perda da imagem, mas a
 causa **não foi reproduzida** no PC. No Xbox real, em 25/12/2026 (v0.21.0), foram 5 recargas seguidas **sem tela preta**.
@@ -192,6 +212,7 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 | **Leve em 1080p (v0.23.1) no Xbox**: tabela do teste, 5 recargas, garagem e chefão | **pendente** | Testado só no PC. |
 | **Torres e aeronaves pintadas (v0.23.0) na TV**: etapa "Com torres e apoio aéreo", distinguir as duas torres de longe, aeronave sem tapar a luta | **pendente** | Testado só no PC. |
 | **Colosso novo (v0.24.0) na TV**: rodas e esteira legíveis no perfil Leve, contorno das bordas, FPS na luta em dupla | **pendente** | Testado só no PC. |
+| **Explosões, fogo, fumaça e poeira desenhados (v0.25.0) na TV**: leitura do tanque, dos inimigos e dos avisos no meio das explosões, poeira visível nos três mapas, FPS na luta em dupla | **pendente** | Testado só no PC. |
 | Chefes, rodas e partículas da v0.22.0 na TV: nitidez na aproximação da câmera, emendas, fumaça no perfil Leve | **pendente** | Comparados só no PC. |
 | Teste automático de desempenho (v0.11.1): rodar na luta do Colosso e fotografar a tabela | **feito** | 25/12/2026, na v0.21.0: tabela em "Em andamento". |
 | Pico de ~490 ms ao abrir a cena de abertura | **pendente** | v0.11.1 decodifica e sobe as imagens antes (no preparo da fase). O PC não reproduz o pico: só o Xbox confirma. |
@@ -252,6 +273,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.25.0: **explosões, fogo, fumaça e poeira desenhados** (reserva: chave "Efeitos antigos" do laboratório). Uma explosão é uma figura animada de 10 quadros, com estrela e explosões extras nas grandes; gomos no lugar das bolinhas; poeira das rodas e dos pousos na cor do chão de cada mapa; faíscas mais finas na ponta. Figuras por código nosso (`ferramentas/gerar_efeitos.py`), números em `data/efeitos.js`. As bolinhas em duas camadas do perfil Leve só existem na chave "Efeitos antigos". O aviso "CHEFÃO: NOME" não fica mais atrás da caixa de dica.
 - v0.24.0: **Colosso novo, visto exatamente de lado** (reserva: chave "Colosso antigo" do laboratório). Oito rodas de apoio, rodas das pontas inteiras girando atrás da saia, esteira correndo em volta toda, canos entrando atrás do mantelete, morteiro entre os dois suportes. Curvas da esteira prontas na folha, em 8 posições. Vida, dano, ataques, tempos, tamanho físico e pontos de acerto não mudaram; os tiros saem das bocas novas. Fortaleza e Mamute idênticos, conferidos pixel a pixel.
 - v0.23.1: **Opção de resolução** (Automática, 720p, 1080p) em Opções > Tela, com volta sozinha para 720p se a Leve em 1080p não firmar ou perder a imagem; resolução no medidor, na tabela do teste e no diagnóstico; dica do especial com o apoio de cada tanque.
 - v0.23.0: **Duas torres e apoio aéreo pintados** (padrão; reserva `modo: 'codigo'` e chaves "Torres por código" e "Apoio aéreo por código"). Torres: base, cúpula, cano e lâmpada; o cano gira atrás da cúpula de 5° a 175°, e a cúpula vira de lado 8° depois da vertical, sem ficar trocando. Metralhadora menor e com gola alaranjada. Helicóptero com rotor e cauda girando, bombardeiro com hélices e porta de bombas que abre e fecha, dois jatos com a mesma peça e chama do jogo. Só a aeronave do tanque escolhido é carregada. Vida, dano, alcance e saída dos tiros não mudaram. Opções > Qualidade: "Automática" mostra o que ela vai escolher, não o perfil em uso. Teste automático com a etapa "Com torres e apoio aéreo".

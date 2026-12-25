@@ -1700,6 +1700,28 @@ Salve, recarregue a página e jogue a fase 2: o barril quebra com qualquer tiro 
 dá 5 diamantes; cada tiro do Tatu no chão deixa um buraco bem maior. Se errar um nome (por exemplo
 `acao: 'quebra'`), o jogo avisa na tela qual arquivo e qual objeto corrigir.
 
+## Como ajustar explosões, fogo, fumaça e poeira (v0.25.0)
+
+Tudo em `data/efeitos.js`, com comentários. Nada ali muda dano, raio de dano, tremor, vibração ou som.
+
+| Quero... | Mudo |
+|---|---|
+| Explosões maiores ou menores | `explosao.tamanho` (1 = o raio do dano) e `explosao.maximo` |
+| Explosões mais curtas | `explosao.duracao`: [da menor, da maior], em segundos |
+| Ver mais através da fumaça | os últimos números de `explosao.opacidade` |
+| Mais ou menos faíscas e gomos soltos | `faiscas`, `fogo`, `fumaca`: `porMetro` e `maximo` |
+| Bombas e chefes com mais explosões em volta | `explosao.extras`: `quantidade`, `chefe` |
+| Poeira das rodas e do pouso | `poeira.rodas`, `poeira.pouso` |
+| Cor da poeira de um mapa | `chao.poeira` na ficha do mapa |
+| Explosão de outra cor numa arma ou chefe | `corFigura: '#a5d6f0'` dentro de `explosao` ou `explosaoMorte` (é o gelo do Mamute) |
+| Clarão em estrela na boca de um canhão | `estrela: 0.9` (metros) dentro de `disparo` |
+
+`explosao.particulas` só vale para balas pequenas (quantidade de faíscas) e `explosao.cores` para a cor da labareda delas.
+Chiclete e tinta (`estilo: 'respingo'`) seguem sem fogo nem fumaça.
+
+Para mudar as **figuras**: ajuste `ferramentas/gerar_efeitos.py` e siga `imagens/LEIAME.md`, seção "Efeitos".
+Para comparar com as bolinhas de antes: modo laboratório, chave **Efeitos antigos**.
+
 ## Como mudar a aparência dos menus (v0.9.0)
 
 Tudo em **`data/ui.js`**; o motor (`src/engine/ui/`) só desenha os componentes.
