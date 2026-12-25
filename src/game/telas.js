@@ -30,7 +30,7 @@ const BOTOES = {
   nao: ['voltar', 'verde'], apagar: ['lixeira', 'vermelho']
 };
 const ICONES_OPCAO = { musica: 'musica', efeitos: 'som', vozes: 'voz', legendas: 'legenda',
-  apagar: 'lixeira', qualidade: 'estrela', taxa: 'quadros', desempenho: 'medidor', medir: 'medidor', testar: 'som', religar: 'som' };
+  apagar: 'lixeira', qualidade: 'estrela', resolucao: 'tela', taxa: 'quadros', desempenho: 'medidor', medir: 'medidor', testar: 'som', religar: 'som' };
 const ICONES_ABA = { som: 'som', jogo: 'jogar', tela: 'tela', controles: 'controle' };
 
 export class Telas extends TelaMapa {
@@ -338,11 +338,13 @@ export class Telas extends TelaMapa {
     const itens = itensOpcoes(m), L = c.linha, x = P.x + 56, w = P.w - 112, xd = x + w - 40;
     // v0.18.2: explicação da opção escolhida embaixo da linha em foco (aba Tela); o espaço é fixo
     const exp = itens.some((i) => o.explica[i]) ? L.explica : 0;
-    const alt = itens.length * L.altura + (itens.length - 1) * L.espaco + exp;
+    // muitas linhas (aba Tela): a linha fica um pouco mais baixa para caber no painel
+    const altura = Math.min(L.altura, Math.floor((P.h - 76 - exp - (itens.length - 1) * L.espaco) / itens.length));
+    const alt = itens.length * altura + (itens.length - 1) * L.espaco + exp;
     let y = P.y + (P.h - alt) / 2 - 4;
     for (let i = 0; i < itens.length; i++) {
       const it = itens[i], foco = i === m.linha;
-      const yl = ui.linha(ctx, 'op-' + it, o[it], ICONES_OPCAO[it], x, y, w, L.altura, foco, it === 'apagar' ? 'vermelho' : 'laranja') + L.altura / 2;
+      const yl = ui.linha(ctx, 'op-' + it, o[it], ICONES_OPCAO[it], x, y, w, altura, foco, it === 'apagar' ? 'vermelho' : 'laranja') + altura / 2;
       if (it === 'musica' || it === 'efeitos' || it === 'vozes') {
         const v = p.sons.volume(it);
         ui.deslizante(ctx, v, 10, xd - 620, yl, 500);
@@ -355,9 +357,10 @@ export class Telas extends TelaMapa {
         const v = p.opcaoHistoria(it);
         let s = o.valores[it][v];
         if (it === 'qualidade' && v === 'auto') s += ' (' + o.valores.qualidade[p.perfilAutomatico ? p.perfilAutomatico() : p.qualidade.perfil].toLowerCase() + ')';
+        if (it === 'resolucao' && v === 'auto' && p.resolucaoAutomatica) s += ' (' + p.resolucaoAutomatica() + ')';
         ui.escolha(ctx, s, xd, yl, 420, foco);
       }
-      y += L.altura + L.espaco;
+      y += altura + L.espaco;
       if (foco && exp) {
         const e = o.explica[it], v = p.opcaoHistoria(it);
         const s = e && (it === 'medir' ? e[m.opcoesDe === 'pausa' ? 'pausa' : 'menu'] : it === 'qualidade' && v === 'alta' && p.pareceXbox && p.pareceXbox() ? e.altaXbox : e[v]);

@@ -43,8 +43,10 @@ export default {
   dicaEspecial: [
     'DICA: barra dourada = ESPECIAL (Y)',
     'Ela enche com o dano que tanque e drone causam.',
-    'Cheia: aperte Y para chamar o helicóptero.'
+    'Cheia: aperte Y para {apoio}.'
   ],
+  // {apoio} da dica, por tanque (v0.23.1). Tanque novo sem linha aqui usa "padrao".
+  dicaApoio: { tatu: 'chamar o helicóptero', jabuti: 'chamar o bombardeiro', lebre: 'chamar os jatos', tita: 'soltar a chuva de mísseis', padrao: 'usar o especial' },
   // Progresso salvo
   progressoNaoSalvo: 'Progresso não será salvo',
   pausado: 'PAUSA',
@@ -152,10 +154,11 @@ export default {
     musica: 'Música', efeitos: 'Efeitos', vozes: 'Vozes',
     testar: 'Testar som', religar: 'Religar som', saidas: { direta: 'Saída 1', folgada: 'Saída 2', elemento: 'Saída 3' },
     legendas: 'Legendas', apagar: 'Apagar progresso',
-    qualidade: 'Qualidade', taxa: 'Quadros', desempenho: 'Medidor', medir: 'Testar desempenho',
+    qualidade: 'Qualidade', resolucao: 'Resolução', taxa: 'Quadros', desempenho: 'Medidor', medir: 'Testar desempenho',
     sim: 'SIM', nao: 'NÃO',
     valores: {
       qualidade: { auto: 'Automática', alta: 'Alta', leve: 'Leve' },
+      resolucao: { auto: 'Automática', '720p': '720p', '1080p': '1080p' },
       taxa: { 60: '60', 30: '30 estável' }
     },
     // v0.18.2: explicação curta embaixo da linha em foco (aba Tela), por opção escolhida
@@ -166,6 +169,11 @@ export default {
         leve: 'Menos efeitos, e o jogo roda mais liso.',
         altaXbox: 'Mais detalhes, mas fica lenta neste aparelho. Prefira Automática.'
       },
+      resolucao: {
+        auto: 'Usa a resolução da qualidade escolhida.',
+        '720p': 'Imagem mais leve, para o jogo rodar liso.',
+        '1080p': 'Imagem mais nítida. Usa mais memória do aparelho.'
+      },
       taxa: { 60: 'Movimento mais liso.', 30: 'Movimento mais calmo e estável, bom para aparelhos lentos.' },
       desempenho: { true: 'Mostra números de velocidade na tela, para testes.', false: 'Os números de teste ficam escondidos.' },
       medir: { menu: 'Mede sozinho por uns 4 minutos e mostra uma tabela para fotografar.', pausa: 'Encerra esta partida e mede sozinho por uns 4 minutos.' }
@@ -173,6 +181,9 @@ export default {
   },
   // Qualidade Alta escolhida à mão e a partida ficou lenta (v0.22.0): uma vez por partida
   avisoLento: ['O jogo está lento neste aparelho', 'Em Opções > Tela, escolha a qualidade Automática.'],
+  // Resolução 1080p com a qualidade Leve (v0.23.1): partida lenta (uma vez por partida) e volta sozinha para 720p
+  avisoLento1080: ['O jogo está lento em 1080p', 'Em Opções > Tela, a resolução 720p deixa mais liso.'],
+  avisoVolta720: { aberturas: 'O jogo não abriu bem em 1080p. Voltou para 720p.', imagem: 'A imagem parou em 1080p. Voltou para 720p.' },
   // Aba "Botões": o que cada botão do controle faz
   controles: { andar: 'Andar', mirar: 'Mirar', atirar: 'Atirar', lb: 'Poder 1', rb: 'Poder 2', especial: 'Especial', drone: 'Drone', pausa: 'Pausa', tela: 'Tela cheia' },
 
@@ -211,7 +222,7 @@ export default {
   },
   medidorQuadro: 'quadro', medidorPior: 'pior', medidorTrabalho: 'JS',
   medidorAtualizacao: 'atualização', medidorDesenho: 'comandos de desenho', medidorResto: 'fora do JS (pintura, navegador, espera):',
-  medidorQualidade: 'qualidade', medidorAparelho: 'aparelho', medidorPlaca: 'placa de vídeo',
+  medidorQualidade: 'qualidade', medidorEscolhida: 'escolhida', medidorAparelho: 'aparelho', medidorPlaca: 'placa de vídeo',
   // por que o "auto" escolheu o perfil (src/game/qualidade.js)
   medidorMotivos: { manual: 'escolha nas Opções', navegador: 'navegador do Xbox', placa: 'placa de vídeo do Xbox', quadros: 'quadros lentos', padrao: 'Xbox não detectado', seguro: 'modo seguro' },
   medidorRegistro: 'Pior do último minuto:', medidorHa: 'há',

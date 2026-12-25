@@ -98,6 +98,11 @@ export default {
     // Alta escolhida à mão não é trocada sozinha: a mesma regra só mostra um aviso (textos: avisoLento)
     tempoAviso: 8         // s do aviso na tela, uma vez por partida
   },
+  // RESOLUÇÃO (v0.23.1). Opções > Tela > "Resolução": Automática (a do perfil: escalaRender abaixo), 720p ou
+  // 1080p, com qualquer perfil. Fração de 1920x1080. Só muda ao reabrir o jogo. Com o perfil Leve em 1080p há
+  // uma rede de segurança: 2 aberturas seguidas que não firmam, ou a imagem perdida, voltam para "volta".
+  resolucoes: { '720p': 2 / 3, '1080p': 1 },
+  resolucaoSegura: { volta: '720p', tempoAviso: 9 },   // tempoAviso: s do aviso no menu
   // MODO SEGURO (v0.18.1): abre com seguro.html, pelo botão da tela de carregamento, ou sozinho
   // depois de 2 aberturas que não ficaram estáveis. É o perfil leve com isto por cima.
   seguro: {
@@ -155,6 +160,7 @@ export default {
   padroes: {
     desempenho: false,    // medidor desligado
     qualidade: 'auto',    // 'auto' | 'alta' | 'leve'
+    resolucao: 'auto',    // 'auto' | '720p' | '1080p'
     taxa: 60              // 60 ou 30 ("30 estável": último recurso se o jogo engasgar em 60)
   }
 };

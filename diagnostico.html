@@ -40,6 +40,7 @@
     d.appendChild(t); alvo.appendChild(d);
     linha(d, 'Primeira imagem', r.primeiroQuadro ? s(r.primeiroQuadro) : 'nunca');
     linha(d, 'Perfil', r.perfil ? r.perfil + ' (' + r.motivo + ')' : 'não chegou a escolher');
+    linha(d, 'Resolução', r.resolucao);
     linha(d, 'Etapas', r.etapas.map(function (e) { return e[0] + ' ' + s(e[1]); }).join(' | '));
     linha(d, 'Travou em', r.travou, 'erro');
     if (r.memoria) linha(d, 'Memória estimada', 'desenhos ' + r.memoria.canvas + ' MB, imagens ' + r.memoria.imagens + ' MB, sons ' + r.memoria.audio + ' MB; maior soma ' + r.pico + ' MB');

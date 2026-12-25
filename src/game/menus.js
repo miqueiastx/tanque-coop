@@ -13,7 +13,7 @@ export const ITENS_PAUSA = ['continuar', 'opcoes', 'sair'];
 export const ABAS_OPCOES = [
   { id: 'som', itens: ['musica', 'efeitos', 'vozes', 'testar', 'religar'] },
   { id: 'jogo', itens: ['legendas', 'apagar'] },
-  { id: 'tela', itens: ['qualidade', 'taxa', 'desempenho', 'medir'] },
+  { id: 'tela', itens: ['qualidade', 'resolucao', 'taxa', 'desempenho', 'medir'] },
   { id: 'controles', itens: [] }
 ];
 // No meio de uma partida não dá para apagar o progresso.
@@ -23,7 +23,7 @@ export function itensOpcoes(m) {
   return a.id === 'jogo' && m.opcoesDe === 'pausa' ? JOGO_NA_PAUSA : a.itens;
 }
 // Opções de escolha (não volume): valores possíveis, na ordem em que ◀ ▶ alternam.
-export const ESCOLHAS_OPCOES = { legendas: [true, false], desempenho: [false, true], qualidade: ['auto', 'alta', 'leve'], taxa: [60, 30] };
+export const ESCOLHAS_OPCOES = { legendas: [true, false], desempenho: [false, true], qualidade: ['auto', 'alta', 'leve'], resolucao: ['auto', '720p', '1080p'], taxa: [60, 30] };
 
 const CHAVE_MEDIR = 'tanqueCoop.medirAoAbrir';   // teste pedido junto com troca de qualidade
 const ENTRADAS = ['confirmar', 'sair', 'menuCima', 'menuBaixo', 'menuEsquerda', 'menuDireita', 'pausa'];
@@ -137,6 +137,7 @@ export class Menus {
   abrirOpcoes(p, de) {
     this.opcoesDe = de; this.aba = 0; this.linha = 0;
     this.qualidadeAoAbrir = p.opcaoHistoria('qualidade');
+    this.resolucaoAoAbrir = p.opcaoHistoria('resolucao');
     p.estado = 'opcoes';
   }
 
@@ -166,13 +167,15 @@ export class Menus {
     else if (s.mudarVolume(item, d)) s.interface('menuNavegar');
   }
 
-  // "Testar desempenho": o teste abre a fase sozinho. Se a qualidade acabou de mudar, o jogo reabre
+  // Qualidade ou resolução diferentes das de quando as Opções abriram: o jogo precisa reabrir.
+  mudouTela(p) { return p.opcaoHistoria('qualidade') !== this.qualidadeAoAbrir || p.opcaoHistoria('resolucao') !== this.resolucaoAoAbrir; }
+  // "Testar desempenho": o teste abre a fase sozinho. Se a qualidade ou a resolução acabou de mudar, o jogo reabre
   // antes (senão mediria a antiga) e o teste começa ao chegar no menu.
   testarDesempenho(p) {
     if (this.opcoesDe === 'pausa') { p.estado = 'pausa'; p.abandonar(); }
-    if (p.opcaoHistoria('qualidade') !== this.qualidadeAoAbrir && p.reabrir) {
+    if (this.mudouTela(p) && p.reabrir) {
       try { sessionStorage.setItem(CHAVE_MEDIR, '1'); } catch (_) { /* sem armazenamento: é só pedir de novo */ }
-      if (p.progresso) p.progresso.lembrarAparelho(null);
+      if (p.progresso && p.opcaoHistoria('qualidade') !== this.qualidadeAoAbrir) p.progresso.lembrarAparelho(null);
       p.reabrir();
       return;
     }
@@ -184,13 +187,13 @@ export class Menus {
     if (pedido && p.desempenho) p.desempenho.lab.testarSozinho();
   }
 
-  // Saindo das Opções: se a qualidade mudou, o jogo reabre (a resolução interna só muda ao
+  // Saindo das Opções: se a qualidade ou a resolução mudou, o jogo reabre (a resolução interna só muda ao
   // abrir). No meio de uma partida, isso fica para quando ela voltar ao menu.
   sairOpcoes(p) {
     p.estado = this.opcoesDe;
     p.sons.interface('menuVoltar');
-    if (p.opcaoHistoria('qualidade') === this.qualidadeAoAbrir) return;
-    if (p.progresso) p.progresso.lembrarAparelho(null);   // escolheu de novo: o "auto" volta a decidir do zero
+    if (!this.mudouTela(p)) return;
+    if (p.progresso && p.opcaoHistoria('qualidade') !== this.qualidadeAoAbrir) p.progresso.lembrarAparelho(null);   // escolheu de novo: o "auto" volta a decidir do zero
     if (this.opcoesDe === 'pausa') this.reabrirNoMenu = true;
     else if (p.reabrir) p.reabrir();
   }

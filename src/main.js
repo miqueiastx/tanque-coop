@@ -1,5 +1,5 @@
 // Ponto de entrada: confere as fichas, cria tela, entrada e partida, e liga o laço.
-import { escolherPerfil, aplicarQualidade, aplicarSeguro, lerSinais, lerPlaca, pareceXbox, criarVigiaQuadros } from './game/qualidade.js';
+import { escolherPerfil, aplicarQualidade, aplicarSeguro, lerSinais, lerPlaca, pareceXbox, criarVigiaQuadros, escalaDoPerfil, escalaEscolhida } from './game/qualidade.js';
 import { criarDesempenho } from './game/desempenho.js';
 import { arteDe } from './engine/arte-veiculo.js';
 import './engine/arte-tita-novo.js';   // v0.13.0: registra o desenho 'tita' (robô com pernas; v0.14.4: design novo ou antigo)
@@ -22,7 +22,7 @@ import { vezLivre, usouVez } from './engine/vez.js';
 
 // O carregador da página (index.html): etapa na tela, registro da abertura e modo seguro.
 // Páginas de ferramentas que importam este arquivo não têm um: valem estes vazios.
-const abertura = window.Abertura || { seguro: false, etapa() {}, dados() {}, quadro() { return true; }, perda() {}, voltou() {}, oferecerRecarregar() {}, recarregarSozinho() { return false; }, sinal() {}, versaoCerta() { return true; }, deProposito() {}, menu() {} };
+const abertura = window.Abertura || { seguro: false, etapa() {}, dados() {}, quadro() { return true; }, perda() {}, voltou() {}, oferecerRecarregar() {}, recarregarSozinho() { return false; }, sinal() {}, versaoCerta() { return true; }, deProposito() {}, menu() {}, arriscada() {}, volta720: '', voltar720() {}, avisou720() {} };
 // Arquivos de versões diferentes misturados (cache do navegador): atualiza tudo e abre de novo.
 if (!abertura.versaoCerta(fichas.versao)) await new Promise(() => {});
 
@@ -48,8 +48,21 @@ const progresso = criarProgressoJogo(fichas.ordemFases || [], { tanqueInicial: f
   equipamentos: opcoesEquipamentos(fichas) });
 const sinais = lerSinais(fichas.qualidade.auto);
 const qualidade = escolherPerfil(fichas.qualidade, progresso.opcao('qualidade', fichas.qualidade.padroes.qualidade), sinais, progresso.aparelho);
+// Resolução (v0.23.1): a opção vale por cima do perfil. "acima" = perfil Leve numa resolução maior que a dele:
+// se o carregador viu 2 aberturas ruins seguidas nela, a opção já volta para 720p aqui, antes de montar a tela.
+const cfgQ = fichas.qualidade, escalaBase = fichas.ajustes.escalaRender;
+if (abertura.volta720 && progresso.opcao('resolucao', cfgQ.padroes.resolucao) === '1080p') progresso.definirOpcao('resolucao', cfgQ.resolucaoSegura.volta);
+const acima = () => qualidade.perfil === 'leve' && fichas.ajustes.escalaRender > escalaDoPerfil(cfgQ, 'leve', escalaBase) + 1e-6;
+function aplicarResolucao() {
+  qualidade.resolucao = abertura.seguro ? 'auto' : progresso.opcao('resolucao', cfgQ.padroes.resolucao);
+  fichas.ajustes.escalaRender = escalaEscolhida(cfgQ, qualidade.resolucao, qualidade.perfil, escalaBase);
+  const r = fichas.ajustes.resolucao, e = fichas.ajustes.escalaRender;
+  abertura.dados({ resolucao: Math.round(r.largura * e) + 'x' + Math.round(r.altura * e) + (qualidade.resolucao === 'auto' ? ' (do perfil)' : ' (escolhida nas Opções)') });
+  abertura.arriscada(acima());
+}
 if (abertura.seguro) { qualidade.perfil = fichas.qualidade.seguro.perfil; qualidade.motivo = 'seguro'; aplicarSeguro(fichas); }
 else aplicarQualidade(fichas, qualidade.perfil);
+aplicarResolucao();
 window.tanqueCoopQualidade = qualidade;
 abertura.dados({ perfil: qualidade.perfil, motivo: qualidade.motivo, placa: sinais.placa });
 abertura.etapa('Montando a tela');
@@ -97,6 +110,11 @@ if (erros.length) {
   partida.sinais = sinais;
   // o que a Automática escolheria neste aparelho agora (v0.23.0: o texto das Opções mostra isto, não o perfil em uso)
   partida.perfilAutomatico = () => escolherPerfil(fichas.qualidade, 'auto', sinais, progresso.aparelho).perfil;
+  // resolução que a "Automática" vai usar com a qualidade escolhida agora nas Opções
+  partida.resolucaoAutomatica = () => {
+    const op = progresso.opcao('qualidade', cfgQ.padroes.qualidade);
+    return Math.round(fichas.ajustes.resolucao.altura * escalaDoPerfil(cfgQ, op === 'auto' ? partida.perfilAutomatico() : op, escalaBase)) + 'p';
+  };
   partida.pareceXbox = () => pareceXbox(fichas.qualidade.auto, sinais);
   partida.reabrir = () => { abertura.deProposito(); location.reload(); };
   const botao = document.getElementById('telaCheia');
@@ -128,26 +146,34 @@ if (erros.length) {
     progresso.lembrarAparelho({ leve: true, motivo: 'quadros' });
     qualidade.perfil = 'leve'; qualidade.motivo = 'quadros';
     aplicarQualidade(fichas, 'leve');
+    aplicarResolucao();   // resolução escolhida à mão não muda no meio da partida
     partida.mudarPerfil();
   });
   // Alta escolhida à mão e a partida lenta: só avisa, uma vez por partida; a escolha é do jogador.
   const avisarLento = criarVigiaQuadros(fichas.qualidade.auto, () => partida.hud.dica(fichas.textos.avisoLento, fichas.qualidade.auto.tempoAviso));
+  // Leve em 1080p e lenta: também só avisa (uma vez por partida) que dá para usar 720p.
+  const avisar1080 = criarVigiaQuadros(fichas.qualidade.auto, () => partida.hud.dica(fichas.textos.avisoLento1080, fichas.qualidade.auto.tempoAviso));
   const f = fichas.ajustes.fisica;
 
   // PERDA DO DESENHO (v0.18.1): a placa de vídeo caiu. O jogo para, um aviso aparece fora do canvas
   // e, quando a imagem volta, tudo o que estava guardado é pintado de novo, aos poucos.
   const cfgPerda = fichas.ajustes.abertura.perda;
-  let refazendo = null, desdePerda = 0;
+  let refazendo = null, desdePerda = 0, baixar = false;
   const vigia = criarVigiaDesenho({
     canvas, ctx: tela.ctx, cfg: cfgPerda, outros: () => partida.canvasGuardados(),
     aoPerder: (oque) => {
       desdePerda = performance.now(); refazendo = null;
       partida.pausar();
       abertura.perda(oque);
+      // v0.23.1: a imagem caiu com a Leve em 1080p: 720p já nesta volta (e nas próximas aberturas), com aviso no menu
+      if (acima()) {
+        progresso.definirOpcao('resolucao', cfgQ.resolucaoSegura.volta);
+        aplicarResolucao(); abertura.voltar720('imagem'); baixar = true;
+      }
       const n = desdePerda;
       setTimeout(() => { if (vigia.perdido && desdePerda === n) abertura.recarregarSozinho(); }, cfgPerda.recarregar * 1000);
     },
-    aoVoltar: () => { refazendo = partida.refazerDesenho(); abertura.voltou(false); },
+    aoVoltar: () => { if (baixar) { baixar = false; partida.trocarEscala(fichas.ajustes.escalaRender); } refazendo = partida.refazerDesenho(); abertura.voltou(false); },
     aoDesistir: () => abertura.oferecerRecarregar()
   });
   window.tanqueCoopVigia = vigia;
@@ -176,9 +202,11 @@ if (erros.length) {
       atualizarBotao();
       const agora = performance.now();
       const iv = desempenho.quadro(agora, trabalho, agora - t0);
-      const naAlta = qualidade.perfil === 'alta' && partida.estado === 'jogando' && !desempenho.lab.ligado && partida.opcaoHistoria('taxa') !== 30;
+      const medindo = partida.estado === 'jogando' && !desempenho.lab.ligado && partida.opcaoHistoria('taxa') !== 30, naAlta = medindo && qualidade.perfil === 'alta';
       vigiar(iv, naAlta && qualidade.opcao === 'auto');
       avisarLento(iv, naAlta && qualidade.opcao === 'alta', partida.numeroPartida);
+      avisar1080(iv, medindo && acima(), partida.numeroPartida);
+      if (abertura.volta720 && partida.estado === 'menu' && !vigia.perdido) { partida.menus.avisar(fichas.textos.avisoVolta720[abertura.volta720], cfgQ.resolucaoSegura.tempoAviso); abertura.avisou720(); }
       trabalho = 0;
       tela.modoTela();
       desempenho.desenhar(tela.ctx, agora, tela.escala);

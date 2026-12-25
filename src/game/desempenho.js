@@ -77,6 +77,8 @@ export function criarDesempenho(fichas, partida, entrada) {
     const q = partida.qualidade, perfil = nomes[q.perfil] || q.perfil;
     return (q.opcao === 'auto' ? nomes.auto + ' → ' : '') + perfil + ' (' + (t.medidorMotivos[q.motivo] || q.motivo) + ')';
   }
+  // "1920x1080 (escolhida)": sem o parêntese, é a resolução do perfil
+  const nomeResolucao = () => { const c = partida.tela.ctx.canvas; return c.width + 'x' + c.height + (partida.qualidade.resolucao && partida.qualidade.resolucao !== 'auto' ? ' (' + t.medidorEscolhida + ')' : ''); };
   // Como o navegador se identifica: sistema (entre parênteses no userAgent) e versão do Edge; e a placa de vídeo.
   const si = partida.sinais, ua = si.userAgent;
   const curto = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
@@ -108,12 +110,12 @@ export function criarDesempenho(fichas, partida, entrada) {
   // Teste automático (modo laboratório): cabeçalho da tabela e contagens.
   teste = criarTesteDesempenho(fichas, partida, entrada, {
     contagens,
-    cabecalho: () => ({ perfil: nomePerfil(), resolucao: partida.tela.ctx.canvas.width + 'x' + partida.tela.ctx.canvas.height + (partida.opcaoHistoria('taxa') === 30 ? ' (' + t.opcoes.valores.taxa[30] + ')' : ''), placa, aparelho })
+    cabecalho: () => ({ perfil: nomePerfil(), resolucao: nomeResolucao() + (partida.opcaoHistoria('taxa') === 30 ? ' (' + t.opcoes.valores.taxa[30] + ')' : ''), placa, aparelho })
   });
   const extras = () => {
-    const c = contagens(), tl = partida.tela;
+    const c = contagens();
     return [
-      [t.medidorQualidade, nomePerfil() + '   ' + tl.ctx.canvas.width + 'x' + tl.ctx.canvas.height + (partida.opcaoHistoria('taxa') === 30 ? '   ' + t.opcoes.valores.taxa[30] : '')],
+      [t.medidorQualidade, nomePerfil() + '   ' + nomeResolucao() + (partida.opcaoHistoria('taxa') === 30 ? '   ' + t.opcoes.valores.taxa[30] : '')],
       [t.medidorAparelho, aparelho],
       [t.medidorPlaca, placa],
       [t.medidorParticulas, c.part + '   ' + t.medidorProjeteis + ': ' + c.proj],

@@ -89,7 +89,7 @@
 // misturadas no cache do navegador.
 // ============================================================================
 (function () {
-  var VERSAO = '0.23.0';          // igual a data/index.js e versao.json
+  var VERSAO = '0.23.1';          // igual a data/index.js e versao.json
   var CFG = {
     travou: 15,                   // s sem avançar de etapa: mostra onde parou e o modo seguro
     estavel: 8,                   // s de jogo desenhando sem perder a imagem = abriu bem
@@ -114,12 +114,15 @@
     if (antes.estavel) est.falhas = 0;
     else if (!antes.deProposito) est.falhas = (est.falhas || 0) + 1;
   }
+  // v0.23.1: as aberturas ruins foram com a qualidade Leve em 1080p: primeiro volta para 720p (src/main.js troca a
+  // opção e o menu avisa). Se nem assim firmar, aí sim o modo seguro.
+  if ((est.falhas || 0) >= CFG.falhas && est.arriscada) { est.volta720 = 'aberturas'; est.arriscada = false; est.falhas = 0; }
   if ((est.falhas || 0) >= CFG.falhas) { est.seguro = true; est.falhas = 0; }
   gravar(K.estado, est);
   var pedido = /[?&]seguro\b/.test(location.search);
   var reg = {
     inicio: Date.now(), versao: VERSAO, modo: pedido || est.seguro ? 'seguro' : 'normal', porque: pedido ? 'pedido' : est.seguro ? 'aberturas anteriores falharam' : '',
-    perfil: '', motivo: '', placa: '', aparelho: navigator.userAgent, etapas: [], primeiroQuadro: 0, estavel: 0, memoria: null, pico: 0, perdas: [], erros: [], sinal: 0, estado: '', deProposito: false, fim: ''
+    perfil: '', motivo: '', resolucao: '', placa: '', aparelho: navigator.userAgent, etapas: [], primeiroQuadro: 0, estavel: 0, memoria: null, pico: 0, perdas: [], erros: [], sinal: 0, estado: '', deProposito: false, fim: ''
   };
   lista.unshift(reg); lista.length = Math.min(lista.length, CFG.guardar);
   function salvar() { reg.sinal = agora(); gravar(K.lista, lista); }
@@ -216,6 +219,11 @@
   }
   window.Abertura = {
     versao: VERSAO, seguro: reg.modo === 'seguro', etapa: etapa,
+    // Resolução (v0.23.1): "arriscada" = Leve em 1080p; volta720 = por que voltou para 720p, até o menu avisar
+    volta720: est.volta720 || '',
+    arriscada: function (sim) { est = ler(K.estado, est); est.arriscada = !!sim; gravar(K.estado, est); },
+    voltar720: function (porque) { this.volta720 = porque; est = ler(K.estado, est); est.volta720 = porque; gravar(K.estado, est); },
+    avisou720: function () { this.volta720 = ''; est = ler(K.estado, est); delete est.volta720; gravar(K.estado, est); },
     dados: function (o) { for (var k in o) reg[k] = o[k]; salvar(); },
     // Um quadro do jogo foi desenhado. serve = já é a tela completa. Devolve true quando a abertura terminou.
     quadro: function (serve, ctx) {

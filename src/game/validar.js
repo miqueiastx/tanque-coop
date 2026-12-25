@@ -166,6 +166,9 @@ export function validarFichas(f) {
     exigir(te && te.apoio && te.apoio.intervaloTiro > 0 && Array.isArray(te.apoio.torres) && te.apoio.torres.every((q) => f.torres[q.tipo] && Math.abs(q.x) <= 1), 'data/qualidade.js: laboratorio.teste.apoio precisa de intervaloTiro (s) e torres com "tipo" (data/torres) e "x" entre -1 e 1');
     exigir(te && Array.isArray(te.resolucoes) && te.resolucoes.every((r) => r >= 0.3 && r <= 1), 'data/qualidade.js: laboratorio.teste.resolucoes precisa ser uma lista de números entre 0.3 e 1');
     exigir(q.auto && q.auto.tempoAviso > 0, 'data/qualidade.js: auto.tempoAviso deve ser maior que zero');
+    exigir(q.resolucoes && ['720p', '1080p'].every((r) => q.resolucoes[r] >= 0.3 && q.resolucoes[r] <= 1), 'data/qualidade.js: resolucoes precisa de "720p" e "1080p" com números entre 0.3 e 1');
+    exigir(q.resolucaoSegura && q.resolucoes && q.resolucoes[q.resolucaoSegura.volta] && q.resolucaoSegura.tempoAviso > 0, 'data/qualidade.js: resolucaoSegura precisa de "volta" (uma das resolucoes) e "tempoAviso" (s)');
+    exigir(q.padroes && (q.padroes.resolucao === 'auto' || (q.resolucoes && q.resolucoes[q.padroes.resolucao])), 'data/qualidade.js: padroes.resolucao deve ser "auto", "720p" ou "1080p"');
     exigir(['auto', 'alta', 'leve'].includes(q.padroes && q.padroes.qualidade), 'data/qualidade.js: padroes.qualidade deve ser "auto", "alta" ou "leve"');
     for (const nome in (q.perfis || {})) {
       const e = q.perfis[nome].ajustes && q.perfis[nome].ajustes.escalaRender;

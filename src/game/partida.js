@@ -203,6 +203,9 @@ export class Partida {
     preaquecer(this, EQUIPE_INIMIGA);
   }
 
+  // Volta de resolução depois de perder a imagem (main.js): só troca o tamanho; refazerDesenho() repinta tudo.
+  trocarEscala(escala) { this.tela.definirEscala(escala); this.configurarPecas(); }
+
   // Joga fora TODO desenho guardado (resolução nova, ou a placa de vídeo perdeu tudo): cada um
   // é pintado de novo quando for usado. Quem guarda canvas num módulo avisa em engine/graficos.js.
   esquecerDesenhos() {
@@ -728,6 +731,12 @@ export class Partida {
     if (continua && ent.vaga(0) !== null) this.irParaMenu();
   }
 
+  // A última linha diz o que o especial DESTE tanque chama (data/textos.js, dicaApoio).
+  textosDicaEspecial() {
+    const t = this.f.textos, apoio = t.dicaApoio[this.tanqueEscolhido()] || t.dicaApoio.padrao;
+    return t.dicaEspecial.map((s) => s.replace('{apoio}', apoio));
+  }
+
   comecar() {
     this.estado = 'jogando';
     this.sons.interface('comecar');
@@ -738,7 +747,7 @@ export class Partida {
     const testando = this.desempenho && this.desempenho.lab.testando;   // o teste de desempenho não gasta a dica
     if (pr && !testando && !pr.dicaVista('especial') && this.habTanque.tem('especial') &&
         pr.vezesDica('especial') < this.f.ajustes.hud.partidasDicaEspecial) {
-      if (pr.vezesDica('especial') === 0) this.hud.dica(this.f.textos.dicaEspecial, this.f.ajustes.hud.tempoDica);
+      if (pr.vezesDica('especial') === 0) this.hud.dica(this.textosDicaEspecial(), this.f.ajustes.hud.tempoDica);
       pr.contarDica('especial');
       this.dicaEspecialAtiva = true;
     }

@@ -73,6 +73,11 @@ function sobreporTudo(fichas, pf) {
   sobrepor(fichas.destruicao, pf.destruicao || {});
 }
 
+// RESOLUÇÃO (v0.23.1): 'auto' = a do perfil; '720p' | '1080p' (cfg.resolucoes) valem com qualquer perfil.
+// base = ajustes.escalaRender da ficha, lida antes de aplicar qualquer perfil.
+export function escalaDoPerfil(cfg, perfil, base) { const a = cfg.perfis[perfil].ajustes; return (a && a.escalaRender) || base; }
+export function escalaEscolhida(cfg, opcao, perfil, base) { return cfg.resolucoes[opcao] || escalaDoPerfil(cfg, perfil, base); }
+
 // Modo seguro (v0.18.1): o perfil leve com o bloco "seguro" da ficha por cima.
 export function aplicarSeguro(fichas) {
   aplicarQualidade(fichas, fichas.qualidade.seguro.perfil);
