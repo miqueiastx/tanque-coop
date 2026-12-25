@@ -125,12 +125,12 @@ export default {
           maxPassosPorQuadro: 2,
           iteracoesVelocidade: 6, iteracoesPosicao: 2
         },
-        limites: { particulas: 120, aneis: 8, pecas: 36 },
+        limites: { particulas: 120, explosoes: 14, aneis: 8, pecas: 36 },
         graficos: {
           densidadeParticulas: 0.5,   // fração das partículas de cada explosão
           fumaca: 0.5,                // fração da fumaça dos escapamentos
           rodagem: 0.045,             // rodas e esteiras: remontadas a cada 3 quadros (a 60 por segundo), e só andando
-          camadasParticulas: 2,       // partículas em 2 camadas: cada quadro redesenha uma e copia a outra
+          camadasParticulas: 2,       // só com "Efeitos antigos" (laboratório): bolinhas em 2 camadas do tamanho da tela
           furiaTinta: false,          // fúria do chefe só com a aura (sem a 2ª passada vermelha)
           hudTopoCada: 3,             // topo do HUD: confere se algo mudou a cada 3 quadros
           hudPulso: 4,                // pisca-pisca do topo com poucos degraus de brilho

@@ -57,7 +57,7 @@ export default {
     multiplicadorDano: 1
   },
   desvirar: { anguloLimite: 75, tempoConfirmar: 1, tempoSegurar: 1, tempoAutomatico: 2, penalidadeVida: 0, alturaReposicao: 2 },
-  explosaoMorte: { particulas: 90, cores: ['#ffffff', '#cfeeff', '#8fd3ff', '#4f6b8a'], tamanho: 0.7, tremor: 1 },
+  explosaoMorte: { corFigura: '#a5d6f0', particulas: 90, cores: ['#ffffff', '#cfeeff', '#8fd3ff', '#4f6b8a'], tamanho: 0.7, tremor: 1 },
 
   // Desenho a partir da imagem do usuário (v0.8.1): imagens/chefes/mamute.jpeg recortada em
   // partes pelo script (data/chefes/partes/mamute.js -> data/chefes/imagens.js). Anima: rodas

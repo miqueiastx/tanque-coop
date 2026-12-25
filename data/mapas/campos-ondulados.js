@@ -41,6 +41,7 @@ export default {
   // Chão jogável estilizado (desenhado por código no estilo de docs/GUIA-DE-ESTILO.md).
   // Medidas em metros. As camadas de terra vão da de cima até a mais funda.
   chao: {
+    poeira: '#cdb285',     // poeira das rodas, quedas e pousos (data/efeitos.js)
     profundidade: 4.2,     // até onde vão as faixas desenhadas (abaixo disso: cor da última camada)
     grama: { cor: '#88ab3d', corClara: '#a9cf52', corEscura: '#5f8030', espessura: 0.55, brilho: 0.16, gomo: 0.9, gomoFundo: 0.16 },
     camadas: [

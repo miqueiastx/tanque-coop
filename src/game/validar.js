@@ -131,6 +131,7 @@ export function validarFichas(f) {
 
   validarChefes(f, exigir, faltando);
   validarDestruicao(f, exigir, faltando);
+  validarEfeitos(f, exigir, faltando);
   validarVisuais(f, exigir);
   validarGaragem(f, exigir, faltando);
   validarEquipamentos(f, exigir, faltando);
@@ -782,6 +783,38 @@ function validarVisuais(f, exigir) {
   };
   for (const [id, v] of Object.entries(f.veiculos)) conferir(v, `veículo "${id}"`);
   for (const [id, c] of Object.entries(f.chefes)) conferir(c, `chefe "${id}"`);
+}
+
+// ---------------------------------------------------------------- efeitos (v0.25.0)
+// data/efeitos.js, data/efeitos-figuras.js e os campos corFigura, disparo.estrela e chao.poeira.
+function validarEfeitos(f, exigir, faltando) {
+  const e = f.efeitos, g = f.efeitosFiguras, o = 'data/efeitos.js', cor = (c) => /^#[0-9a-f]{6}$/i.test(c || '');
+  const par = (l) => Array.isArray(l) && l.length === 2 && l[0] > 0 && l[1] >= l[0];
+  faltando(e, ['explosao', 'fumaca', 'fogo', 'poeira', 'chefeFuria', 'estrelaTiro', 'nitidez', 'folha'], o);
+  if (!e || !e.explosao || !e.poeira || !e.folha) { exigir(false, `${o}: arquivo ausente ou sem explosao, poeira ou folha`); return; }
+  const x = e.explosao;
+  faltando(x, ['pequena', 'labareda', 'tamanho', 'maximo', 'maximoChefe', 'duracao', 'raios', 'quadros', 'opacidade', 'giro', 'sobe', 'grande', 'estrela', 'extras', 'faiscas', 'fogo', 'fumaca', 'anel'], `${o}, explosao`);
+  exigir(par(x.duracao) && x.duracao[1] <= 2, `${o}, explosao.duracao: [da menor, da maior] em segundos, até 2 (mais que isso esconde a luta)`);
+  exigir(par(x.raios) && x.raios[1] > x.raios[0], `${o}, explosao.raios: [raio menor, raio maior] em metros`);
+  for (const n of ['quadros', 'opacidade']) exigir(Array.isArray(x[n]) && x[n].length === 10 && x[n].every((v) => v > 0), `${o}, explosao.${n}: precisa de 10 números maiores que 0, um por quadro`);
+  exigir((x.opacidade || []).every((v) => v <= 1), `${o}, explosao.opacidade: de 0 a 1`);
+  exigir(x.pequena < x.grande && x.maximo > 0 && x.maximoChefe >= x.maximo, `${o}, explosao: "pequena" menor que "grande" e "maximoChefe" a partir de "maximo"`);
+  if (x.extras) exigir(x.extras.quantidade >= 0 && x.extras.chefe >= 0 && x.extras.chefe <= 6 && par(x.extras.tamanho) && par(x.extras.atraso), `${o}, explosao.extras: quantidade, chefe (até 6), tamanho e atraso [mínimo, máximo]`);
+  for (const n of ['faiscas', 'fogo', 'fumaca']) exigir(x[n] && x[n].porMetro >= 0 && x[n].maximo >= 1, `${o}, explosao.${n}: precisa de porMetro e maximo (a partir de 1)`);
+  for (const n of ['rodas', 'pouso', 'cratera', 'impacto']) exigir(e.poeira[n] && e.poeira[n].tamanho > 0 && e.poeira[n].vida > 0, `${o}, poeira.${n}: precisa de tamanho e vida`);
+  exigir(e.poeira.rodas && e.poeira.rodas.intervalo >= 0.03, `${o}, poeira.rodas.intervalo: a partir de 0,03 s`);
+  exigir(e.nitidez && e.nitidez.fator > 0 && e.nitidez.minima > 0 && e.nitidez.minima <= 1, `${o}, nitidez: fator maior que 0 e minima entre 0 e 1`);
+  exigir(e.fumaca && e.fumaca.ritmo > 0 && e.fumaca.ritmo <= 2 && e.fumaca.tamanho > 0, `${o}, fumaca: ritmo (maior que 0, até 2) e tamanho`);
+  const conta = { explosao: [2, 10], fogo: [1, 4], escura: [1, 4], clara: [1, 4], estrela: [1, 2] };
+  for (const n in conta) {
+    exigir(e.folha.raio && e.folha.raio[n] > 0, `${o}, folha.raio: falta "${n}"`);
+    exigir(g && g[n] && g[n].length === conta[n][0] && g[n].every((s) => s.length === conta[n][1] && s.every((q) => q.length === 7)), `data/efeitos-figuras.js: "${n}" incompleto (rode python ferramentas/preparar_efeitos.py)`);
+  }
+  for (const [tipo, lista, campo] of [['arma', f.armas, 'explosao'], ['veículo', f.veiculos, 'explosaoMorte'], ['chefe', f.chefes, 'explosaoMorte'], ['torre', f.torres, 'explosaoMorte']]) for (const [id, v] of Object.entries(lista || {})) {
+    if (v[campo] && v[campo].corFigura !== undefined) exigir(cor(v[campo].corFigura), `${tipo} "${id}": ${campo}.corFigura precisa ser uma cor '#rrggbb'`);
+    if (v.disparo && v.disparo.estrela !== undefined) exigir(v.disparo.estrela > 0 && v.disparo.estrela <= 2, `${tipo} "${id}": disparo.estrela em metros, até 2`);
+  }
+  for (const [id, m] of Object.entries(f.mapas)) exigir(m.chao && cor(m.chao.poeira), `mapa "${id}": chao.poeira precisa ser uma cor '#rrggbb'`);
 }
 
 // ---------------------------------------------------------------- destruição

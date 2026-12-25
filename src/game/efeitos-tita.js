@@ -99,7 +99,8 @@ export class EfeitosTita {
   }
 
   poeira(p, x, y, n) {
-    const pt = p.particulas, cores = p.mapa.chao.cratera.respingo, q = Math.ceil(n * pt.densidade);
+    const pt = p.particulas, cores = p.mapa.chao.cratera.respingo, q = Math.ceil(n * pt.densidade), P = p.f.efeitos.poeira.impacto;
+    pt.poeira(x, y - 0.3, P.quantidade, P, p.mapa.chao.poeira, 0.6);
     for (let i = 0; i < q; i++) {
       const a = Math.random() * Math.PI * 2, s = 2 + Math.random() * 5;
       pt.emitir(x, y, Math.cos(a) * s, Math.sin(a) * s + 2, 0.4 + Math.random() * 0.3, 0.1 + Math.random() * 0.1, cores[i % cores.length], -12, BRASA);

@@ -51,6 +51,14 @@ export class Hud {
   }
   limpar() { this.falando = false; this.msgTempo = 0; this.dicaTempo = 0; this.filaMsg.length = 0; }
 
+  // v0.25.0: com o quadro da dica aberto, a mensagem anda para a direita o bastante para não ficar atrás dele.
+  centroMensagem(ctx, centro, y, tam) {
+    const L = this.cfg.topo, topo = L.linhaDica + 34;
+    if (!(this.dicaTempo > 0) || !this.dicaLinhas || this.falando || y + tam / 2 < topo || y - tam / 2 > topo + 30 + this.dicaLinhas.length * 42) return centro;
+    if (this.msgMedida !== this.msg + tam) { this.msgMedida = this.msg + tam; ctx.save(); ctx.font = fonteCss(this.estilo, tam, tam >= this.estilo.fonte.tamanhos.subtitulo); this.msgLargura = ctx.measureText(this.msg).width; ctx.restore(); }
+    return Math.max(centro, L.margem + 760 + 40 + this.msgLargura / 2);
+  }
+
   // Quadro da dica, embaixo do painel do Jogador 1 (aponta para a barra do especial).
   desenharDica(ctx) {
     if (!(this.dicaTempo > 0) || !this.dicaLinhas || this.falando) return;
@@ -239,7 +247,8 @@ export class Hud {
       const entre = p.estado === 'jogando' && p.ondas.estado === 'pausa';
       const linha = entre ? (p.ondas.proximaEChefe ? M.linhaEntreOndasChefe : M.linhaEntreOndas) : M.linha;
       ctx.globalAlpha = Math.min(1, this.msgTempo * 2);
-      this.escrever(ctx, this.msg, W / 2, H * linha, entre ? M.tamanhoEntreOndas : M.tamanho, 'center', this.cores.destaque);
+      const tam = entre ? M.tamanhoEntreOndas : M.tamanho;
+      this.escrever(ctx, this.msg, this.centroMensagem(ctx, W / 2, H * linha, tam), H * linha, tam, 'center', this.cores.destaque);
       ctx.globalAlpha = 1;
     }
     this.desenharDica(ctx);

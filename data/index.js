@@ -100,7 +100,7 @@ function porId(lista) {
 }
 
 // Versão do jogo. Ao publicar, mude também em versao.json e no começo do carregador (index.html).
-export const versao = '0.24.0';
+export const versao = '0.25.0';
 
 export const veiculos = porId([tatu, jabuti, lebre, tita, besouro, rinoceronte]);
 export const chefes = porId([colosso, fortaleza, mamute]);
@@ -154,6 +154,9 @@ export const cenarios = porId([cenarioCampos, cenarioCanion, cenarioNeve, cenari
 export { default as garagem } from './garagem.js';
 // Medidor de desempenho e perfis de qualidade (v0.8.2)
 export { default as qualidade } from './qualidade.js';
+// Explosões, fogo, fumaça e poeira (v0.25.0)
+export { default as efeitos } from './efeitos.js';
+export { default as efeitosFiguras } from './efeitos-figuras.js';
 // Destruição: peças que voam (v0.10.0)
 export { default as destruicao } from './destruicao.js';
 // Tela "Escolha a fase": posições dos marcadores e ilustração

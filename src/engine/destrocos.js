@@ -17,7 +17,7 @@
 import { preRenderizar } from './desenho.js';
 import { guardar } from './atlas.js';
 import { criarAleatorio } from './matematica.js';
-import { FUMACA } from './particulas.js';
+import { ESCURA } from './particulas.js';
 
 const LER = 24;       // lado da cópia pequena onde os pixels são lidos
 let leitor = null;
@@ -195,7 +195,7 @@ export class Destrocos {
         if (this.fumaca[i] <= 0) {
           this.fumaca[i] = this.fumacaCada[i];
           particulas.emitir(this.x[i], this.y[i], this.vx[i] * 0.15, 0.8 + Math.random() * 0.8, 0.9 + Math.random() * 0.4,
-            0.16 + Math.min(0.35, this.hb[i] * 0.5), this.corFumaca, 0.8, FUMACA);
+            0.16 + Math.min(0.35, this.hb[i] * 0.5), this.corFumaca, 0.8, ESCURA);
         }
       }
       let x = this.x[i], chao = terreno.alturaEm(x);

@@ -230,6 +230,8 @@ export function quedaMola(p, v, d, queda, equipeJogador) {
     const lado = i % 2 ? 1 : -1, s = 3 + Math.random() * 6;
     pt.emitir(x + lado * v.hw * (0.6 + Math.random() * 0.5), yc, lado * s, 1 + Math.random() * 3, 0.5 + Math.random() * 0.4, 0.12 + Math.random() * 0.1, cores[i % cores.length], -12, BRASA);
   }
+  const P = p.f.efeitos.poeira.impacto;
+  pt.poeira(x, yc, P.quantidade * 2, P, p.mapa.chao.poeira, v.hw * 1.2, 5);
   pt.anel(x, yc, raio, d.visual ? d.visual.corAnel || '#fff3b0' : '#fff3b0');
   p.camera.tremer(d.tremor ?? 0.5);
   p.sons.tocar(d.somQueda, x);

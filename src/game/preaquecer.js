@@ -24,6 +24,7 @@ import { torrePintada } from '../engine/arte-torre-pintada.js';
 import { apoioPintado, soltarApoios } from '../engine/arte-aereo-pintado.js';
 import { imagem, urlsCenario } from '../engine/imagens.js';
 import { arteDe } from '../engine/arte-veiculo.js';
+import { corViva, pedirEfeitos, soltarExplosoes } from '../engine/figuras-efeitos.js';
 import { prepararFigurasAtivos } from './efeitos-ativos.js';
 
 // Ids de veículos, chefes e torres que podem aparecer nesta partida.
@@ -177,18 +178,39 @@ export function* passosPreaquecer(p, equipeInimiga) {
   const habs = [...Object.values(p.fichaTanque.habilidades || {}), ...Object.values(p.fichaDrone.habilidades || {})];
   if (fazer('ativos|' + (p.fichaTanque.equipado || []).join() + '|' + (p.fichaDrone.equipado || []).join(), () => prepararFigurasAtivos(ctx, habs))) yield;
   // Bolinhas das partículas de todas as cores das fichas em jogo.
-  const cores = new Set();
-  coletarCores(f.armas, cores);
-  coletarCores(f.destruicao, cores);   // fumaça das peças que voam
-  coletarCores(p.mapa.chao, cores);    // terra que espirra das crateras
+  // v0.25.0: só as cores que viram grão ou faísca nesta partida; uma que falte é feita quando aparecer.
+  const cores = new Set(), novos = !p.particulas.antigos;
+  if (!novos) coletarCores(f.armas, cores);
+  coletarCores(novos ? { a: f.destruicao.objetos[p.mapa.paisagem && p.mapa.paisagem.cenario], b: f.destruicao.objetos.padrao } : f.destruicao, cores);   // folhas, lascas; fumaça das peças que voam
+  coletarCores(novos ? p.mapa.chao.cratera.respingo.map((cor) => ({ cor })) : p.mapa.chao, cores);    // terra que espirra das crateras
   cores.add(p.f.visuais.fumacaVidaBaixa.cor);
-  coletarCores(p.fichaTanque, cores);
-  coletarCores(p.fichaDrone, cores);
+  coletarCores(novos ? p.fichaTanque.habilidades : p.fichaTanque, cores);
+  coletarCores(novos ? p.fichaDrone.habilidades : p.fichaDrone, cores);
   if (p.base) coletarCores(p.base.ficha, cores);   // pedacinhos e queda da base (fase bônus)
   for (const k in p.sinaisModulos || {}) for (const s of p.sinaisModulos[k]) if (s.def.cor) cores.add(s.def.cor);   // sinais dos módulos
-  for (const id of veiculos) coletarCores(f.veiculos[id], cores);
-  for (const id of chefes) coletarCores(f.chefes[id], cores);
-  for (const id of torres) coletarCores(f.torres[id], cores);
+  if (!novos) for (const [l, t] of [[veiculos, f.veiculos], [chefes, f.chefes], [torres, f.torres]]) for (const id of l) coletarCores(t[id], cores);
+  // Cores que também precisam da figura grande (v0.25.0): fumaça, fogo de outra cor, poeira do chão e explosão de outra cor.
+  const grandes = { fumaca: new Set(['#8a8488']), fogo: new Set(), poeira: new Set([p.mapa.chao.poeira]), explosao: new Set() };
+  const juntar = (o) => coletarCores(o, grandes.fumaca);
+  juntar((f.destruicao.objetos[p.mapa.paisagem && p.mapa.paisagem.cenario]) || {}); juntar(f.destruicao.objetos.padrao);
+  if (p.base) juntar(p.base.ficha);
+  for (const k in p.sinaisModulos || {}) for (const s of p.sinaisModulos[k]) if (s.def.fumaca) grandes.fumaca.add(s.def.cor);
+  const chamas = (o) => { for (const k in o) if (k === 'coresChama') for (const c of o[k]) grandes.fogo.add(c); else if (o[k] && typeof o[k] === 'object') chamas(o[k]); };
+  chamas(p.fichaTanque.habilidades || {});
+  const armasDe = new Set();
+  const colherArmas = (o, visto = new Set()) => { if (!o || typeof o !== 'object' || visto.has(o)) return; visto.add(o); for (const k in o) { if (typeof o[k] === 'string') { if (f.armas[o[k]]) armasDe.add(o[k]); } else colherArmas(o[k], visto); } };
+  for (const o of [p.fichaTanque, p.fichaDrone, ...[...veiculos].map((id) => f.veiculos[id]), ...[...chefes].map((id) => f.chefes[id]), ...[...torres].map((id) => f.torres[id])]) colherArmas(o);
+  for (const id of armasDe) {
+    const a = f.armas[id], ex = a.explosao || {};
+    if (a.projetil && a.projetil.corRastro) grandes.fumaca.add(a.projetil.corRastro);
+    if (ex.corFigura) { grandes.explosao.add(ex.corFigura); grandes.fumaca.add(ex.corFigura); grandes.fogo.add(ex.corFigura); }
+    else if (ex.cores && ex.estilo !== 'respingo') grandes.fogo.add(corViva(ex.cores));
+    if (a.disparo && a.disparo.cor) { grandes.fogo.add(a.disparo.cor); coletarCores(a.disparo, cores); }
+    coletarCores(a.efeitoAlvo, cores);
+  }
+  for (const id of chefes) { const c = (f.chefes[id].explosaoMorte || {}).corFigura; if (c) for (const k of ['explosao', 'fumaca', 'fogo']) grandes[k].add(c); }
+  if (soltarExplosoes(grandes.explosao)) for (const k of prontos) if (typeof k === 'string' && k.startsWith('grandes|')) prontos.delete(k);   // a próxima vez prepara de novo
+  if (fazer('grandes|' + p.mapa.id + '|' + [...chefes, ...armasDe].join(), () => p.particulas.preparar(ctx, [], grandes))) yield;
   const novas = [...cores].filter((c) => !prontos.has('cor|' + c));
   for (let i = 0; i < novas.length; i += 8) {
     const l = novas.slice(i, i + 8);
@@ -211,6 +233,7 @@ export function* passosImagens(p, espera) {
   soltarApoios(apoiosDe(p));
   for (const d of apoiosDe(p)) { const a = apoioPintado(d); if (a) l.push(() => a.img); }
   if (temAbelhas(p)) l.push(() => ({ pronta: !p.abelhas.esperando() }));
+  l.push(pedirEfeitos);                                    // v0.25.0: explosões, fogo e fumaça
   if (p.base) l.push(() => ({ pronta: p.base.preparar() }));
   const t0 = performance.now();
   while (l.map((q) => q()).some((r) => !r.pronta && !r.erro) && performance.now() - t0 < espera * 1000) yield;

@@ -35,10 +35,11 @@ export default {
 
   // Chão estilizado: neve fofa por cima, gelo e pedra embaixo (sem tufos de grama).
   chao: {
+    poeira: '#dde9f6',     // poeira das rodas, quedas e pousos (data/efeitos.js)
     profundidade: 4.2,
     // faixa de neve branca com contorno azul bem marcado; embaixo, gelo e pedra
     // em azul-ardósia escuro (contraste com o branco e com os veículos)
-    grama: { cor: '#eef4fb', corClara: '#ffffff', corEscura: '#6f8db3', espessura: 0.6, brilho: 0.14, gomo: 1.2, gomoFundo: 0.2 },
+    grama: { cor: '#dde9f6', corClara: '#ffffff', corEscura: '#6f8db3', espessura: 0.6, brilho: 0.14, gomo: 1.2, gomoFundo: 0.2 },
     camadas: [
       { profundidade: 0, cor: '#7f97b6' },
       { profundidade: 1.6, cor: '#687f9f' },

@@ -19,7 +19,8 @@ import { canvasAtlas } from '../engine/atlas.js';
 import { vezLivre, usouVez, configurarVez } from '../engine/vez.js';
 import { tudoLigado } from './laboratorio.js';
 import { Cenario } from '../engine/cenario.js';
-import { Particulas, FUMACA, FOGO, FAISCA } from '../engine/particulas.js';
+import { Particulas, FUMACA, FOGO, FAISCA, BRASA, ESCURA } from '../engine/particulas.js';
+import { configurarEfeitos, corNeutra } from '../engine/figuras-efeitos.js';
 import { Projeteis } from '../engine/projeteis.js';
 import { Destrocos, ROBO } from '../engine/destrocos.js';
 import { Veiculo } from '../engine/veiculo.js';
@@ -79,7 +80,7 @@ export class Partida {
     // Desenho em partes dos veículos: peças pré-renderizadas no zoom normal da câmera.
     this.configurarPecas();
     const lim = fichas.ajustes.limites;
-    this.particulas = new Particulas(lim.particulas, lim.aneis);
+    this.particulas = new Particulas(lim.particulas, lim.aneis, fichas.efeitos, lim.explosoes);
     this.projeteis = new Projeteis(lim.projeteis);
     this.destrocos = new Destrocos(lim.pecas);     // peças que voam (data/destruicao.js)
     this.destrocos.corFumaca = fichas.destruicao.corFumaca;
@@ -271,6 +272,7 @@ export class Partida {
   }
 
   configurarPecas() {
+    configurarEfeitos(this.f.efeitos, this.f.efeitosFiguras, this.tela.escala);
     configurarArte({ visuais: this.f.visuais, estilo: this.f.estilo, equipeJogador: EQUIPE_JOGADOR, ppm: this.camera.ppmBase, escala: this.tela.escala });
   }
 
@@ -428,7 +430,7 @@ export class Partida {
       const esc = c.arte.escape || { x: 0, y: 2 * c.hh };
       if (pose > 0.05 && esc && Math.random() < pose * pa.pose.fumaca * dt * 60) {
         this.particulas.emitir(c.x + esc.x * c.direcao, c.y + esc.y, aleatorioEntre(-1, 1), aleatorioEntre(3, 6),
-          1.2 + Math.random(), 0.35 + Math.random() * 0.4, '#8a8488', -0.5, FUMACA);
+          1.2 + Math.random(), 0.35 + Math.random() * 0.4, '#8a8488', -0.5, ESCURA);
       }
     }
     this.simular(dt, false);
@@ -1125,6 +1127,7 @@ export class Partida {
   // Intervalos e cores em data/visuais.js.
   fumacasVeiculos(dt) {
     const fv = this.f.visuais.fumacaVidaBaixa, pt = this.particulas, tmp = this.tmpFumaca || (this.tmpFumaca = { x: 0, y: 0 });
+    const FU = this.f.efeitos.fumaca, novos = !pt.antigos, ritmo = novos ? FU.ritmo : 1, maior = novos ? FU.tamanho : 1, fracao = novos ? this.fracaoFumaca : 1;
     for (let i = 0; i < this.veiculos.length; i++) {
       const v = this.veiculos[i];
       if (!v.vivo || !v.anim || !v.chassi) continue;   // (torres também estão na lista)
@@ -1134,20 +1137,21 @@ export class Partida {
         const maisFumaca = v.estagio > 0 && arte.vis.furia ? arte.vis.furia.fumaca : 1;
         an.fumaca -= dt * (1 + Math.min(2, Math.abs(v.vx) * 0.4)) * maisFumaca;
         if (an.fumaca <= 0) {
-          an.fumaca = fe.intervalo / this.fracaoFumaca;
+          an.fumaca = fe.intervalo / this.fracaoFumaca / ritmo;
           arte.pontoNoMundo(v, arte.escapeFumaca ? arte.escapeFumaca() : arte.escapeAtual(), tmp);
-          pt.emitir(tmp.x, tmp.y, -v.direcao * 0.4 + v.vx * 0.5, 0.9, fe.vida, fe.tamanho * (0.8 + Math.random() * 0.4), fe.cor, 0.6, FUMACA);
+          pt.emitir(tmp.x, tmp.y, -v.direcao * 0.4 + v.vx * 0.5, 0.9, fe.vida, fe.tamanho * maior * (0.8 + Math.random() * 0.4), fe.cor, 0.6, ESCURA);
         }
         // Motor Arretado: fumaça clara a mais do escapamento quando anda rápido
         if (v === this.tanque && this.sinaisModulos.andar && Math.abs(v.vx) > 2.5) { arte.pontoNoMundo(v, arte.escapeAtual(), tmp); this.sinalizar('andar', tmp.x, tmp.y); }
       }
+      this.poeiraDoVeiculo(v, an, dt);
       if (v.vida < v.vidaMax * fv.abaixoDe) {
         an.fumacaPreta -= dt;
         if (an.fumacaPreta <= 0) {
-          an.fumacaPreta = fv.intervalo;
+          an.fumacaPreta = fv.intervalo / ritmo / fracao;
           arte.pontoNoMundo(v, arte.motor, tmp);
           pt.emitir(tmp.x + (Math.random() - 0.5) * 0.4, tmp.y, v.vx * 0.3 + (Math.random() - 0.5) * 0.4, 1.4 + Math.random(), 1.4,
-            fv.tamanho * (0.7 + Math.random() * 0.6) * Math.max(1, arte.hw / 2.5), fv.cor, 0.8, FUMACA);
+            fv.tamanho * maior * (0.7 + Math.random() * 0.6) * Math.max(1, arte.hw / 2.5), fv.cor, 0.8, ESCURA);
         }
       }
     }
@@ -1156,10 +1160,27 @@ export class Partida {
       if (!t.vivo || t.vida >= t.vidaMax * fv.abaixoDe) continue;
       t.fumacaPreta = (t.fumacaPreta || 0) - dt;
       if (t.fumacaPreta > 0) continue;
-      t.fumacaPreta = fv.intervalo * 1.5;
+      t.fumacaPreta = fv.intervalo * 1.5 / ritmo / fracao;
       pt.emitir(t.x + (Math.random() - 0.5) * t.hw, t.topo, (Math.random() - 0.5) * 0.4, 1.4 + Math.random(), 1.4,
-        fv.tamanho * (0.7 + Math.random() * 0.6), fv.cor, 0.8, FUMACA);
+        fv.tamanho * maior * (0.7 + Math.random() * 0.6), fv.cor, 0.8, ESCURA);
     }
+  }
+
+  // v0.25.0: poeira das rodas (andando rápido no chão) e do pouso, na cor do chão do mapa.
+  poeiraDoVeiculo(v, an, dt) {
+    const P = this.f.efeitos.poeira, pt = this.particulas, cor = this.mapa.chao.poeira;
+    const r = v.ficha.rodas, noChao = v.y + r.alturaY - r.raio - this.terreno.alturaEm(v.x) < 0.45, cai = an.cai || 0;
+    if (noChao && an.noAr && cai > P.pouso.velocidade) {
+      const k = Math.min(1.6, cai / P.pouso.velocidade);
+      pt.poeira(v.x, this.terreno.alturaEm(v.x), P.pouso.quantidade * k, P.pouso, cor, v.hw * 1.1, 2 + k);
+    }
+    an.noAr = !noChao; an.cai = noChao ? 0 : -v.chassi.getLinearVelocity().y;
+    if (!noChao || Math.abs(v.vx) < P.rodas.velocidade) return;
+    an.poeira = (an.poeira || 0) - dt;
+    if (an.poeira > 0) return;
+    an.poeira = P.rodas.intervalo / this.fracaoFumaca;
+    const x = v.x - Math.sign(v.vx) * v.hw * 0.85;
+    pt.poeira(x, this.terreno.alturaEm(x), 1, P.rodas, cor, 0.3, 1);
   }
 
   dispararCanhao(v, k) {
@@ -1308,11 +1329,12 @@ export class Partida {
   }
 
   efeitoDisparo(x, y, ang, arma) {
-    const c = Math.cos(ang), s = Math.sin(ang);
+    const c = Math.cos(ang), s = Math.sin(ang), chama = this.particulas.antigos || corNeutra(arma.disparo.cor) ? BRASA : FOGO;
+    if (arma.disparo.estrela) this.particulas.estrela(x + c * arma.disparo.estrela * 0.3, y + s * arma.disparo.estrela * 0.3, arma.disparo.estrela);
     for (let k = 0; k < arma.disparo.particulas; k++) {
       const v = 4 + Math.random() * 6;
       this.particulas.emitir(x, y, c * v + (Math.random() - 0.5) * 3, s * v + (Math.random() - 0.5) * 3,
-        0.15 + Math.random() * 0.15, arma.projetil.raio * 1.5, arma.disparo.cor, 0);
+        0.15 + Math.random() * 0.15, arma.projetil.raio * 1.5, arma.disparo.cor, 0, chama);
     }
     // v0.18.2: faíscas finas e gotinhas que caem (disparo.faiscas / disparo.gotas na ficha da arma)
     const fa = arma.disparo.faiscas, go = arma.disparo.gotas, f = this.particulas.densidade ?? 1;
@@ -1485,7 +1507,7 @@ export class Partida {
 
   removerVeiculo(v) {
     const ex = v.ficha.explosaoMorte;
-    this.particulas.explosao(v.x, v.y, ex, v.hw * 2);
+    this.particulas.explosao(v.x, v.y, ex, v.hw * 2, v.chefe);
     this.camera.tremer(ex.tremor);
     this.sons.tocar(som(v.ficha, 'destruido'), v.x);
     this.soltarPecas(v);
@@ -1522,6 +1544,8 @@ export class Partida {
       const tr = this.torres[i];
       if (tr.x + tr.hw > f.de && tr.x - tr.hw < f.ate) tr.assentar(this.alturaMinima(tr.x, tr.hw));
     }
+    const PC = this.f.efeitos.poeira.cratera;
+    this.particulas.poeira(x, t.alturaEm(x), Math.min(PC.maximo, PC.porMetro * def.raio), PC, this.mapa.chao.poeira, def.raio * 0.8, 2.5);
     // terra, pedrinhas e neve espirrando
     const cores = this.mapa.chao.cratera.respingo, n = Math.ceil(cfg.respingo * def.raio * this.particulas.densidade), yc = t.alturaEm(x);
     for (let i = 0; i < n; i++) {
@@ -1536,7 +1560,7 @@ export class Partida {
     const dx = p.x - cx, dy = p.y - cy, n = Math.hypot(dx, dy) || 1, f = cfg.forca * aleatorioEntre(0.55, 1.2);
     const robo = p.modo === ROBO, op = this.opPeca || (this.opPeca = {});
     op.vida = cfg.vida * aleatorioEntre(0.8, 1.15); op.sumir = cfg.sumir;
-    op.quique = cfg.quique; op.atrito = cfg.atrito; op.modo = p.modo; op.fumacaCada = grande ? cfg.fumacaCada / this.fracaoFumaca : 0; op.escala = p.escala || 1;
+    op.quique = cfg.quique; op.atrito = cfg.atrito; op.modo = p.modo; op.fumacaCada = grande ? cfg.fumacaCada / this.fracaoFumaca / (this.particulas.antigos ? 1 : this.f.efeitos.fumaca.ritmo) : 0; op.escala = p.escala || 1;
     const lado = Math.abs(dx) < 0.2 ? aleatorioEntre(-0.6, 0.6) : dx / n;
     this.destrocos.soltar(p.fig, p.x, p.y, p.ang, p.sx, lado * f + (vx || 0) * 0.5, dy / n * f * 0.6 + cfg.subir * aleatorioEntre(0.7, robo ? 1.5 : 1.25),
       grausParaRad(cfg.giro) * aleatorioEntre(-1, 1), op);
@@ -1658,9 +1682,10 @@ export class Partida {
     const cor = def.brilho || '#ff3b30';
     this.particulas.anel(c.x, c.y, c.hw + 2, cor);
     this.particulas.anel(c.x, c.y, c.hw + 4, cor);
-    for (let k = 0; k < 40; k++) {
+    const n = this.particulas.antigos ? 40 : this.f.efeitos.chefeFuria.baforadas;
+    for (let k = 0; k < n; k++) {
       this.particulas.emitir(c.x + aleatorioEntre(-c.hw, c.hw), c.y + aleatorioEntre(0, c.hh * 2),
-        aleatorioEntre(-2, 2), aleatorioEntre(2, 6), 1 + Math.random(), 0.5 + Math.random() * 0.5, this.f.destruicao.corFumaca, 2);
+        aleatorioEntre(-2, 2), aleatorioEntre(2, 6), 1 + Math.random(), 0.5 + Math.random() * 0.5, this.f.destruicao.corFumaca, 2, this.particulas.antigos ? BRASA : ESCURA);
     }
   }
 
@@ -1687,9 +1712,9 @@ export class Partida {
     const c = this.chefe;
     if (!c) return;
     // Fumaça saindo do chefe nos estágios mais bravos.
-    if (c.vivo && c.estagio > 0 && Math.random() < dt * 12) {
+    if (c.vivo && c.estagio > 0 && Math.random() < dt * 12 * (this.particulas.antigos ? 1 : this.f.efeitos.fumaca.ritmo * this.fracaoFumaca)) {
       this.particulas.emitir(c.x + aleatorioEntre(-c.hw, c.hw) * 0.8, c.y + c.hh + 0.5,
-        aleatorioEntre(-0.5, 0.5), aleatorioEntre(1.5, 3), 1.2, 0.5 + Math.random() * 0.4, this.f.destruicao.corFumaca, 1.5);
+        aleatorioEntre(-0.5, 0.5), aleatorioEntre(1.5, 3), 1.2, 0.5 + Math.random() * 0.4, this.f.destruicao.corFumaca, 1.5, this.particulas.antigos ? BRASA : ESCURA);
     }
     if (this.chefeMorrendo <= 0) return;
     this.chefeMorrendo -= dt;
@@ -1956,6 +1981,9 @@ export class Partida {
     if (pin.veiculos || pin.chefe) this.desenharVeiculos(ctx, cam, pin);
     if (pin.objetos) this.cenario.desenharObjetos(ctx, cam, 'frente');
     cam.aplicar(ctx, this.tela.escala);
+    // v0.25.0: explosões e fumaça ficam por baixo dos avisos de bomba, do drone e dos tiros (antes, por cima de tudo)
+    const antigos = this.particulas.antigos = pin.efeitosAntigos;
+    if (pin.particulas && !antigos) this.particulas.desenhar(ctx, cam, this.tela.escala);
     if (pin.projeteis) this.avisos.desenhar(ctx, this.tempo);
     if (pin.veiculos) {
       this.drone.desenhar(ctx, this.tempo);
@@ -1965,7 +1993,7 @@ export class Partida {
       if (this.estado !== 'inicio' && this.tanque.vivo) this.drone.desenharReticula(ctx);
     }
     if (pin.projeteis) this.projeteis.desenhar(ctx);
-    if (pin.particulas) this.particulas.desenhar(ctx, cam, this.tela.escala);
+    if (pin.particulas && antigos) this.particulas.desenhar(ctx, cam, this.tela.escala);
     this.tela.modoTela();
     if (pin.clima) this.cenario.desenharClima(ctx, cam, this.tempo);
     if (pausado) this.fotografar(ctx);

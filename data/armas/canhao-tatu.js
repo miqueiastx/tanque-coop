@@ -40,5 +40,5 @@ export default {
   turbo: { rajada: 3, intervalo: 0.12, multiplicadorDano: 0.7 },
 
   // Clarão na boca do cano ao atirar.
-  disparo: { particulas: 6, cor: '#ffd27a', vibracao: 0.35 }
+  disparo: { particulas: 6, estrela: 0.7, cor: '#ffd27a', vibracao: 0.35 }
 };

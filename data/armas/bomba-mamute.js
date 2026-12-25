@@ -20,6 +20,6 @@ export default {
 
   projetil: { forma: 'bomba', raio: 0.55, cor: '#20344a', corRastro: '#8fd3ff' },
 
-  explosao: { particulas: 70, cores: ['#ffffff', '#cfeeff', '#8fd3ff', '#4f6b8a'], tamanho: 0.6, tremor: 1, vibracao: 1 },
-  disparo: { particulas: 14, cor: '#cfeeff', vibracao: 0 }
+  explosao: { corFigura: '#a5d6f0', particulas: 70, cores: ['#ffffff', '#cfeeff', '#8fd3ff', '#4f6b8a'], tamanho: 0.6, tremor: 1, vibracao: 1 },
+  disparo: { particulas: 14, estrela: 1.2, cor: '#cfeeff', vibracao: 0 }
 };

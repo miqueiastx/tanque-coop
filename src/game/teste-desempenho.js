@@ -72,6 +72,7 @@ export function criarTesteDesempenho(fichas, partida, entrada, info) {
       { id: 'tudo', fora: [] }, ...itens.slice(0, metade),
       { id: 'tudo2', fora: [] }, { id: 'chefeImagem', fora: [], com: ['chefeImagem'] },   // lado a lado: novo e antigo
       { id: 'suaveAlta', fora: [], com: ['suaveAlta'] },   // como a v0.21 ficava depois da cena de abertura
+      { id: 'efeitosAntigos', fora: [], com: ['efeitosAntigos'] },   // v0.25.0: explosões e fumaça de bolinhas
       { id: 'comApoio', fora: [], apoio: true },           // v0.23.0: torres na tela e a aeronave do tanque atirando
       ...itens.slice(metade), { id: 'nada', fora: GRUPOS },
       // a resolução do perfil fica por último: ela e a etapa seguinte não precisam refazer nada
@@ -378,7 +379,7 @@ export function criarTesteDesempenho(fichas, partida, entrada, info) {
     };
     const de = (...ids) => ids.map((id) => r.etapas.find((e) => e.id === id)).filter(Boolean);
     quadroDe(M, t.quadroItens, [r.etapas.filter((e) => e.id in ITENS).sort((a, b) => b.ganho - a.ganho)]);
-    quadroDe(meio + T.vao / 2, t.quadroComparar, [[...de('tudo', 'tudo2', 'tudo3'), ref], de('comApoio', 'chefeImagem', 'suaveAlta'), r.etapas.filter((e) => e.escala).sort((a, b) => b.escala - a.escala), de('nada', 'crateras')]);
+    quadroDe(meio + T.vao / 2, t.quadroComparar, [[...de('tudo', 'tudo2', 'tudo3'), ref], de('efeitosAntigos', 'comApoio', 'chefeImagem', 'suaveAlta'), r.etapas.filter((e) => e.escala).sort((a, b) => b.escala - a.escala), de('nada', 'crateras')]);
     escrever(t.rodape, M, H - M * 0.75, T.rodape, T.corTitulo, false, larg);
     tabela.escala = escala;
   }

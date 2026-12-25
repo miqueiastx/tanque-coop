@@ -23,5 +23,5 @@ export default {
   explosao: { particulas: 30, cores: ['#ffe066', '#ff9f43', '#ff5e3a', '#6b6b6b'], tamanho: 0.38, tremor: 0.45, vibracao: 0.6 },
   // Turbo do drone: 2 tiros por aperto (o canhão já é lento).
   turbo: { rajada: 2, intervalo: 0.16, multiplicadorDano: 0.75 },
-  disparo: { particulas: 9, cor: '#ffd27a', vibracao: 0.5 }
+  disparo: { particulas: 9, estrela: 0.85, cor: '#ffd27a', vibracao: 0.5 }
 };

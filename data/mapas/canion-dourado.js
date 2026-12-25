@@ -36,6 +36,7 @@ export default {
 
   // Chão estilizado (campos explicados em data/mapas/campos-ondulados.js): areia por cima, rocha embaixo.
   chao: {
+    poeira: '#cf955f',     // poeira das rodas, quedas e pousos (data/efeitos.js)
     profundidade: 4.2,
     // cores tiradas das imagens do cenário: areia clara por cima, terra alaranjada e rocha embaixo
     grama: { cor: '#ebb56f', corClara: '#f7cf8f', corEscura: '#b97a45', espessura: 0.45, brilho: 0.14, gomo: 1.1, gomoFundo: 0.12 },

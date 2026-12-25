@@ -20,6 +20,6 @@ export default {
 
   projetil: { raio: 0.26, cor: '#1c2a3a', corRastro: '#8fd3ff' },
 
-  explosao: { particulas: 18, cores: ['#e8f6ff', '#8fd3ff', '#4f6b8a'], tamanho: 0.3, tremor: 0.3, vibracao: 0.5 },
-  disparo: { particulas: 8, cor: '#bfe8ff', vibracao: 0 }
+  explosao: { corFigura: '#a5d6f0', particulas: 18, cores: ['#e8f6ff', '#8fd3ff', '#4f6b8a'], tamanho: 0.3, tremor: 0.3, vibracao: 0.5 },
+  disparo: { particulas: 8, estrela: 0.9, cor: '#bfe8ff', vibracao: 0 }
 };
