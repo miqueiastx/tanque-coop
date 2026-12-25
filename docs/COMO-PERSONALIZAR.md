@@ -1302,7 +1302,7 @@ todas as telas da garagem (com e sem a Aurora) e lista o texto que sai da caixa.
 ### Chefe desenhado por IMAGEM (v0.8.1)
 
 Os três chefões são desenhados a partir das imagens em `imagens/chefes/` (perfil virado para a
-ESQUERDA, fundo magenta `#FF00FF`). O script recorta o fundo e separa as partes que o jogo anima:
+ESQUERDA, fundo magenta `#FF00FF`); o Colosso novo vem de `imagens/pecas/` (`pasta: 'pecas'` na ficha de partes). O script recorta o fundo e separa as partes que o jogo anima:
 
 ```
 python ferramentas/processar_cenario.py chefes
@@ -1329,6 +1329,22 @@ python ferramentas/processar_cenario.py chefes
 - **Trocar a imagem de um chefe**: salve a nova com o mesmo nome em `imagens/chefes/`, confira/ajuste os
   pontos em `data/chefes/partes/<id>.js` olhando a prova `<id>-partes.png`, rode o script e faça commit de
   `assets/chefes/` e `data/chefes/imagens.js`. Nenhum código muda.
+
+#### Chefe visto exatamente de lado (v0.24.0): bloco `rodagem`
+
+O Colosso (`data/chefes/partes/colosso.js`) usa duas imagens na mesma posição: a completa e a **sem canos nem tubo**.
+
+- `dilatar: 0` = corta exatamente no polígono. `completar` = pedaços do casco que vêm da outra imagem.
+- Em cada canhão: `fundo` = ponta redonda do mantelete, atrás do cano; `mantelete` = borda da boca dele, de cima para
+  baixo (a tinta da fúria para ali). Quando o cano voa na destruição, a raiz dele continua tampando a boca.
+- No `morteiro`: `frente` = suporte desenhado por cima do tubo; `eixo` = direção do tubo, para completar o que o suporte
+  escondia; `culatra` = contorno do fim do tubo.
+- `rodagem`: `fora` (o que sai do casco), `sombras`, `pneus` (parados), `disco` (roda de apoio que gira), `pontas` (rodas das
+  pontas, completadas a partir de um pedaço limpo), `elo` (um elo limpo), `passo` (px entre elos), `baixo` e `cima` (trechos
+  retos: x do 1º pino, y, quantos elos), `direita` e `esquerda` (caminho das curvas) e `fases` (posições prontas das curvas:
+  mais = mais suave e mais memória).
+- **Colosso antigo**: `data/chefes/partes/colosso-antigo.js`. A chave **"Colosso antigo"** do laboratório troca na hora; a
+  imagem só é baixada ao ligar. Na ficha do chefe é o campo `visual.imagemAntiga`.
 
 ### Desenho do chefe por código: peças extras (v0.8.0)
 

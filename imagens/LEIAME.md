@@ -105,6 +105,11 @@ lê `imagens/chefes/<id>.jpeg` (perfil virado para a ESQUERDA, fundo magenta #FF
 No jogo (v0.22.0), o atlas é copiado uma vez para uma tela no tamanho certo antes da luta; o arquivo
 não muda e não é preciso gerar nada de novo.
 
+**Colosso de lado (v0.24.0)**: vem de `imagens/pecas/` (fora do git), PNG 1344x756, fundo #FF00FF, olhando para a ESQUERDA,
+as duas na mesma posição: `colosso-perfil` (completo) e `colosso-sem-canos` (sem os dois canhões e o tubo do morteiro).
+A segunda só completa o que os canos escondiam; o furo redondo das bases não vai para o jogo. A imagem antiga
+(`imagens/chefes/colosso.jpeg`) continua usada pela reserva `colosso-antigo`.
+
 Para trocar um chefe: mesma imagem/nome, ajuste os pontos da ficha de partes, rode o
 script. Detalhes em `docs/COMO-PERSONALIZAR.md` ("Chefe desenhado por IMAGEM").
 

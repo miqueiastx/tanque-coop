@@ -7,11 +7,25 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.23.1 (opção de resolução).
+Última conferência: v0.24.0 (Colosso novo, de lado).
 
 ---
 
 ## Em andamento
+
+**Colosso novo, de lado (v0.24.0)**: pronto e testado no PC. **Falta ver no Xbox** (só depois do teste de 1080p da v0.23.1).
+Antigo contra novo, no PC, na luta em fúria (dois ensaios; a diferença de tempo ficou dentro da variação entre ensaios):
+
+| | ms por quadro | `drawImage` do chefe por quadro | `drawImage` ao refazer a rodagem | Telas do chefe |
+|---|---|---|---|---|
+| Leve 720p | 3,6 e 3,6 → 3,5 e 4,1 | 12 → 18 | 10 → 16 | 3,0 → 3,9 MB |
+| Leve 1080p | 5,3 e 5,6 → 5,5 e 5,6 | 12 → 18 | 10 → 16 | 6,4 → 8,6 MB |
+| Alta 1080p | 5,7 e 5,9 → 6,1 e 5,7 | 18 → 26 | 8 → 16 | 8,6 → 11,5 MB |
+
+**Proposta, não aplicada (caixa de acerto do Colosso)**: ela cobre 83% do desenho novo (84% no antigo). Sem acerto: canos,
+ponta do morteiro, escotilha e o vão entre as rodas. Acerto sem desenho: em volta da cabeça do piloto, acima do canhão de baixo,
+atrás do morteiro e nas duas pontas de baixo. Ideia: descer o círculo da torre para (-0,45; 1,5), mesmo raio, e
+chanfro 1,5 no casco: acerto sem desenho cai de 13% para 10%, e desenho sem acerto vai de 17% para 18%.
 
 **Tela preta ao recarregar no Xbox (relato na v0.18.0)**: a v0.18.1 alivia a abertura e trata a perda da imagem, mas a
 causa **não foi reproduzida** no PC. No Xbox real, em 25/12/2026 (v0.21.0), foram 5 recargas seguidas **sem tela preta**.
@@ -70,7 +84,7 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 
 </details>
 
-**Próximo pacote:** Chefões Colosso e Mamute de lado. Fora por enquanto: WebGL (não fez falta), versão instalável, personagens novos.
+**Próximo pacote:** Mamute de lado (a imagem nova ainda não existe). Fora por enquanto: WebGL (não fez falta), versão instalável, personagens novos.
 
 ---
 
@@ -177,6 +191,7 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 | Tabela nova do teste de desempenho (v0.22.0) na Automática | **feito** | 25/12/2026: 16,8 ms (60 FPS), variação 1%. Tabela em "Em andamento". Na Alta escolhida à mão não houve foto. |
 | **Leve em 1080p (v0.23.1) no Xbox**: tabela do teste, 5 recargas, garagem e chefão | **pendente** | Testado só no PC. |
 | **Torres e aeronaves pintadas (v0.23.0) na TV**: etapa "Com torres e apoio aéreo", distinguir as duas torres de longe, aeronave sem tapar a luta | **pendente** | Testado só no PC. |
+| **Colosso novo (v0.24.0) na TV**: rodas e esteira legíveis no perfil Leve, contorno das bordas, FPS na luta em dupla | **pendente** | Testado só no PC. |
 | Chefes, rodas e partículas da v0.22.0 na TV: nitidez na aproximação da câmera, emendas, fumaça no perfil Leve | **pendente** | Comparados só no PC. |
 | Teste automático de desempenho (v0.11.1): rodar na luta do Colosso e fotografar a tabela | **feito** | 25/12/2026, na v0.21.0: tabela em "Em andamento". |
 | Pico de ~490 ms ao abrir a cena de abertura | **pendente** | v0.11.1 decodifica e sobe as imagens antes (no preparo da fase). O PC não reproduz o pico: só o Xbox confirma. |
@@ -237,6 +252,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.24.0: **Colosso novo, visto exatamente de lado** (reserva: chave "Colosso antigo" do laboratório). Oito rodas de apoio, rodas das pontas inteiras girando atrás da saia, esteira correndo em volta toda, canos entrando atrás do mantelete, morteiro entre os dois suportes. Curvas da esteira prontas na folha, em 8 posições. Vida, dano, ataques, tempos, tamanho físico e pontos de acerto não mudaram; os tiros saem das bocas novas. Fortaleza e Mamute idênticos, conferidos pixel a pixel.
 - v0.23.1: **Opção de resolução** (Automática, 720p, 1080p) em Opções > Tela, com volta sozinha para 720p se a Leve em 1080p não firmar ou perder a imagem; resolução no medidor, na tabela do teste e no diagnóstico; dica do especial com o apoio de cada tanque.
 - v0.23.0: **Duas torres e apoio aéreo pintados** (padrão; reserva `modo: 'codigo'` e chaves "Torres por código" e "Apoio aéreo por código"). Torres: base, cúpula, cano e lâmpada; o cano gira atrás da cúpula de 5° a 175°, e a cúpula vira de lado 8° depois da vertical, sem ficar trocando. Metralhadora menor e com gola alaranjada. Helicóptero com rotor e cauda girando, bombardeiro com hélices e porta de bombas que abre e fecha, dois jatos com a mesma peça e chama do jogo. Só a aeronave do tanque escolhido é carregada. Vida, dano, alcance e saída dos tiros não mudaram. Opções > Qualidade: "Automática" mostra o que ela vai escolher, não o perfil em uso. Teste automático com a etapa "Com torres e apoio aéreo".
 - v0.22.0: **Desempenho no Xbox, parte 1** (confirmado no Xbox em 25/12/2026). Achado: a suavização "alta" vazava da cena de abertura e da garagem para a partida. Chefes copiados para uma folha própria antes da luta (nenhum desenho direto de `<img>`), rodas e esteira numa camada por veículo, partículas com folha própria e em duas camadas no Leve. Teste automático refeito (aquecimento, três referências, resoluções, FPS e `drawImage`, botão em Opções > Tela); aviso quando a Alta escolhida à mão fica lenta. As marcas do chão já eram parte dos blocos (0 desenhos por quadro).
