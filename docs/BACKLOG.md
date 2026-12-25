@@ -7,7 +7,7 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.23.0 (torres e apoio aéreo pintados).
+Última conferência: v0.23.1 (opção de resolução).
 
 ---
 
@@ -16,6 +16,20 @@ A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico d
 **Tela preta ao recarregar no Xbox (relato na v0.18.0)**: a v0.18.1 alivia a abertura e trata a perda da imagem, mas a
 causa **não foi reproduzida** no PC. No Xbox real, em 25/12/2026 (v0.21.0), foram 5 recargas seguidas **sem tela preta**.
 Fica aberto até completar algumas semanas de uso sem voltar.
+
+**Opção de resolução (v0.23.1)**: pronta e testada no PC. **Falta ver no Xbox** (roteiro no topo de `docs/TESTE-XBOX.md`).
+Leve em 720p contra 1080p, no PC, em MB (telas guardadas + imagens):
+
+| Cena | 720p | 1080p | Cena | 720p | 1080p |
+|---|---|---|---|---|---|
+| Menu | 74 + 45 | 60 + 45 | Chefe da fase 1 | 54 + 31 | 107 + 31 |
+| Garagem (todas as páginas) | 80 + 45 | 102 + 45 | Chefe da fase 2 | 54 + 29 | 109 + 29 |
+| Defenda a Base | 50 + 25 | 103 + 25 | Chefe da fase 3 | 57 + 31 | 115 + 31 |
+
+Abertura com o processador 4x mais lento, mediana de 7: 5,0 s contra 5,1 s até a primeira imagem; pico de telas + imagens
+118 MB contra 124 MB. Desenho por quadro nos chefes: 5,9 / 4,6 / 6,2 ms contra 6,8 / 8,3 / 9,5 ms.
+O limite das peças de menu (`memoriaUi`, 14 milhões de pixels) foi mantido em 1080p: por isso o menu gasta menos, mas repinta
+peças ao trocar de tela (tranco de uns 20 ms no PC, contra 3 em 720p). Tirar o tranco custaria uns 90 MB.
 
 **Torres e apoio aéreo pintados (v0.23.0)**: prontos e testados no PC. **Falta ver na TV** (roteiro no topo de
 `docs/TESTE-XBOX.md`): nada desta versão foi medido no Xbox. No PC, cena com 3 torres e uma aeronave (Leve / Alta), ms de desenho por
@@ -161,6 +175,7 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 | Retratos sem moldura e Titã com peças IA (v0.14.1) na TV: leitura do retrato, nitidez das peças no perfil Leve | **pendente** | Vistos no PC; não no Xbox. |
 | Fase bônus "Defenda a Base" (v0.14.0) no perfil Leve: até 5 inimigos ao mesmo tempo; FPS e leitura da barra da base na TV; desde a v0.14.2 também a base ilustrada (tamanho na TV, piscar, pedacinhos) | **pendente** | Testada no PC (bots e controle simulado), não no Xbox. |
 | Tabela nova do teste de desempenho (v0.22.0) na Automática | **feito** | 25/12/2026: 16,8 ms (60 FPS), variação 1%. Tabela em "Em andamento". Na Alta escolhida à mão não houve foto. |
+| **Leve em 1080p (v0.23.1) no Xbox**: tabela do teste, 5 recargas, garagem e chefão | **pendente** | Testado só no PC. |
 | **Torres e aeronaves pintadas (v0.23.0) na TV**: etapa "Com torres e apoio aéreo", distinguir as duas torres de longe, aeronave sem tapar a luta | **pendente** | Testado só no PC. |
 | Chefes, rodas e partículas da v0.22.0 na TV: nitidez na aproximação da câmera, emendas, fumaça no perfil Leve | **pendente** | Comparados só no PC. |
 | Teste automático de desempenho (v0.11.1): rodar na luta do Colosso e fotografar a tabela | **feito** | 25/12/2026, na v0.21.0: tabela em "Em andamento". |
@@ -191,7 +206,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 | Capotagem ao inverter a direção em velocidade máxima | **pendente** | A física voltou aos valores da v0.1 por capotar demais (`8edf175`), mas esse caso não foi tratado. |
 | Tanque empina e capota ao arrancar parado, com tudo, nas rampas mais íngremes dos mapas | **pendente** | Achado no teste das crateras (v0.10.1). Acontece também no chão liso (6 de 72 arrancadas); Y desvira e o tanque segue. Mantido de propósito na v0.11.0 (a Esteira Grudenta só dá aderência). |
 | Inimigos a mais de ~30 m fora da tela | **pendente** | Sem correção encontrada. |
-| A dica do especial fala em "chamar o helicóptero" também com o Jabuti (bombardeiro) e a Lebre (jatos) | **pendente** | Visto na v0.23.0; o texto é um só, em `data/textos.js`. |
+| A dica do especial fala em "chamar o helicóptero" também com o Jabuti (bombardeiro) e a Lebre (jatos) | **feito** | v0.23.1: `dicaApoio`, em `data/textos.js`, tem um texto por tanque. |
 | Torres sem corpo físico (veículos atravessam) | **pendente** | `torre.js` ainda guarda `chassi = true` só como marcador, sem corpo no mundo físico. |
 | Presas do Mamute não levam tiro | **feito** | v0.19.1: `acertoExtra` na ficha do chefe, medido sobre a imagem (95% das presas, dos dois lados). |
 | Torrinhas da Fortaleza saem para a direita | **pendente** | `data/chefes/partes/fortaleza.js` ainda tem `direcao: [1, 0]` nos dois nichos. |
@@ -222,6 +237,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.23.1: **Opção de resolução** (Automática, 720p, 1080p) em Opções > Tela, com volta sozinha para 720p se a Leve em 1080p não firmar ou perder a imagem; resolução no medidor, na tabela do teste e no diagnóstico; dica do especial com o apoio de cada tanque.
 - v0.23.0: **Duas torres e apoio aéreo pintados** (padrão; reserva `modo: 'codigo'` e chaves "Torres por código" e "Apoio aéreo por código"). Torres: base, cúpula, cano e lâmpada; o cano gira atrás da cúpula de 5° a 175°, e a cúpula vira de lado 8° depois da vertical, sem ficar trocando. Metralhadora menor e com gola alaranjada. Helicóptero com rotor e cauda girando, bombardeiro com hélices e porta de bombas que abre e fecha, dois jatos com a mesma peça e chama do jogo. Só a aeronave do tanque escolhido é carregada. Vida, dano, alcance e saída dos tiros não mudaram. Opções > Qualidade: "Automática" mostra o que ela vai escolher, não o perfil em uso. Teste automático com a etapa "Com torres e apoio aéreo".
 - v0.22.0: **Desempenho no Xbox, parte 1** (confirmado no Xbox em 25/12/2026). Achado: a suavização "alta" vazava da cena de abertura e da garagem para a partida. Chefes copiados para uma folha própria antes da luta (nenhum desenho direto de `<img>`), rodas e esteira numa camada por veículo, partículas com folha própria e em duas camadas no Leve. Teste automático refeito (aquecimento, três referências, resoluções, FPS e `drawImage`, botão em Opções > Tela); aviso quando a Alta escolhida à mão fica lenta. As marcas do chão já eram parte dos blocos (0 desenhos por quadro).
 - v0.21.1: **Fundos distantes sem corte** nos três mapas (imagem contínua de 1344 px, sem emenda); meio e objetos idênticos. Custo: 1,3 MB a mais por imagem nos Campos e 0,6 MB no Cânion e na Neve, mais a cópia no tamanho da tela.

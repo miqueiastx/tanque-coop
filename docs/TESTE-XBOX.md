@@ -1,4 +1,25 @@
-# Teste no Xbox (v0.23.0): torres e aeronaves pintadas
+# Teste no Xbox (v0.23.1): 1080p com a qualidade Leve
+
+A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testado.** Uns 10 minutos.
+
+1. Abra `https://miqueiastx.github.io/tanque-coop/` no Edge e confira **versão 0.23.1** no canto (se não for, recarregue).
+2. **Opções > Tela** (RB troca de aba). **Qualidade** em **Automática (leve)**. Em **Resolução**, escolha **1080p** e aperte **B**.
+   O jogo reabre sozinho.
+3. Volte em **Opções > Tela**, desça até **Testar desempenho** e aperte **A**. Solte o controle por até 4 minutos.
+   **Fotografe a TV inteira.** No alto deve estar **1920x1080 (escolhida)**.
+4. Jogue uma fase até o chefão e passe pela garagem. O tanque e os textos ficaram mais nítidos? Alguma tela trava ao abrir?
+5. **Recarregue a página 5 vezes**, esperando uns 15 segundos no menu em cada uma.
+6. Abra `https://miqueiastx.github.io/tanque-coop/diagnostico.html` e **fotografe**: cada abertura mostra a resolução.
+
+| O que aparece | O que fazer |
+|---|---|
+| "O jogo não abriu bem em 1080p" ou "A imagem parou em 1080p" | O jogo já voltou para 720p. Foto do diagnóstico e fique em 720p. |
+| "O jogo está lento em 1080p" | Anote em que momento. Em Opções > Tela, volte para **Automática**. |
+| Tela preta | Recarregue. Na segunda vez que não abrir, ele volta sozinho para 720p. |
+
+---
+
+# Teste anterior (v0.23.0): torres e aeronaves pintadas
 
 As duas torres, o helicóptero, o bombardeiro e os jatos têm desenho novo. **Nada disto foi visto no Xbox ainda.** Uns 10 minutos.
 

@@ -1164,7 +1164,7 @@ um não, sempre com 2 passos de física por quadro: é o último recurso para um
 
 ### Qualidade: perfis "alta" e "leve" (v0.8.2)
 
-Opções > Tela > **Qualidade**: *Auto*, *Alta* ou *Leve*. O *Auto* usa o perfil leve em três casos (bloco `auto`): o nome do
+Opções > Tela > **Qualidade**: *Automática*, *Alta* ou *Leve*. A *Automática* usa o perfil leve em três casos (bloco `auto`): o nome do
 navegador contém uma das palavras de `navegador`; o nome da placa de vídeo contém uma das de `placas`; ou a
 partida passou `segundos` (6) com o quadro médio acima de `quadroLento` (24 ms) — aí ele troca durante a luta e
 lembra da escolha naquele aparelho. Nos outros casos, `padrao`. O medidor mostra o motivo. Ao sair das Opções com a qualidade trocada, o jogo reabre (a resolução interna
@@ -1186,6 +1186,26 @@ nada. O "leve" hoje:
 - `audio.maxVozes: 14`, `maxVozesMusica: 12` — menos sons ao mesmo tempo.
 
 Os valores padrão (qualidade alta) dos `graficos` ficam em `data/ajustes.js > graficos`.
+
+### Resolução: Automática, 720p ou 1080p (v0.23.1)
+
+Opções > Tela > **Resolução**. *Automática* (padrão) usa a do perfil (Leve 720p, Alta 1080p) e mostra qual será. *720p* e
+*1080p* valem com qualquer perfil: a Leve em 1080p mantém todos os efeitos reduzidos. Trocou, o jogo reabre.
+Em `data/qualidade.js`:
+
+| Campo | O que é |
+|---|---|
+| `resolucoes` | fração de 1920x1080 de cada opção (`2 / 3` = 1280x720) |
+| `padroes.resolucao` | valor de quem nunca escolheu (`'auto'`) |
+| `resolucaoSegura.volta` | para onde volta se a Leve em 1080p falhar (`'720p'`) |
+| `resolucaoSegura.tempoAviso` | segundos do aviso no menu |
+
+**Rede de segurança (só Leve em 1080p):** duas aberturas seguidas que não firmam, ou a imagem perdida, voltam a opção para
+720p e o menu avisa (`avisoVolta720` em `data/textos.js`). Partida lenta (mesma regra do bloco `auto`) só mostra
+`avisoLento1080`, uma vez por partida. O modo seguro ignora a opção e abre em 720p.
+
+**Dica do especial:** o fim da última linha vem de `dicaApoio`, em `data/textos.js`, um texto por tanque. Tanque novo sem
+linha ali usa `padrao`.
 
 ### Inimigos pintados: Rinoceronte e Besouro (v0.20.0)
 
