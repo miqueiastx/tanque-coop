@@ -20,6 +20,11 @@
 // mudar, esquecerGraficos() limpa e preparar() refaz a partir da imagem.
 // Números da animação: ficha do chefe, visual.animacao.
 //
+// v0.24.0 (chefe visto exatamente de lado, ficha com "volta"): a esteira dá a volta inteira. Trechos retos =
+// uma fita de elos que corre; curvas das pontas = elos soltos pelo caminho da ficha. Rodas de apoio e das
+// pontas giram em discos inteiros, atrás da saia, presos ao chassi. O morteiro com "frente" fica entre os
+// dois suportes: casco, tubo, suporte da frente.
+//
 // Sistema de coordenadas: os pontos das partes são pixels da imagem original
 // (virada para a esquerda). Com ctx no sistema do casco (x para a frente, y para
 // cima), translate + scale(-e, -e) leva para "pixels da imagem" — dá para
@@ -67,6 +72,39 @@ export function configurarArteImagem(op) { TINTA = op.tinta !== false; AURA = op
 // Fábrica (com cache por ficha), usada por arteDe em arte-veiculo.js.
 export function criarArteImagem(ficha) { return new ArteImagem(ficha); }
 
+// Chave "Colosso antigo" do laboratório: usa visual.imagemAntiga (carregada só quando ligada).
+let ANTIGA = false;
+export function chefesAntigos(sim) { ANTIGA = !!sim; }
+
+// Curva suave pelos pontos [x, y, x, y...], medida em passos de 1 px: ponto(s) devolve a posição a s px do
+// começo; antes do começo e depois do fim segue reto (dx0 e dx1 = para onde o trecho reto vai, em x).
+class Caminho {
+  constructor(pts, dx0, dx1) {
+    const n = pts.length / 2, P = (i) => (i < 0 ? [pts[0] - dx0 * 30, pts[1]] : i >= n ? [pts[2 * n - 2] + dx1 * 30, pts[2 * n - 1]] : [pts[2 * i], pts[2 * i + 1]]);
+    const xs = [pts[0]], ys = [pts[1]];
+    let falta = 1, ax = pts[0], ay = pts[1];
+    for (let i = 0; i < n - 1; i++) {
+      const a = P(i - 1), b = P(i), c = P(i + 1), d = P(i + 2);
+      for (let k = 1; k <= 60; k++) {
+        const t = k / 60, t2 = t * t, t3 = t2 * t, f = (u) => 0.5 * (2 * b[u] + (c[u] - a[u]) * t + (2 * a[u] - 5 * b[u] + 4 * c[u] - d[u]) * t2 + (3 * b[u] - a[u] - 3 * c[u] + d[u]) * t3);
+        const x = f(0), y = f(1);
+        let l = Math.hypot(x - ax, y - ay);
+        while (l >= falta) { ax += (x - ax) * falta / l; ay += (y - ay) * falta / l; l -= falta; falta = 1; xs.push(ax); ys.push(ay); }
+        falta -= l; ax = x; ay = y;
+      }
+    }
+    this.xs = Float32Array.from(xs); this.ys = Float32Array.from(ys); this.dx0 = dx0; this.dx1 = dx1;
+    this.comp = xs.length - 1;
+  }
+  ponto(s, o) {
+    const m = this.comp, i = s < 0 ? 0 : s >= m ? m : Math.floor(s);
+    if (s <= 0) { o.x = this.xs[0] + this.dx0 * s; o.y = this.ys[0]; }
+    else if (s >= m) { o.x = this.xs[m] + this.dx1 * (s - m); o.y = this.ys[m]; }
+    else { const f = s - i; o.x = this.xs[i] + (this.xs[i + 1] - this.xs[i]) * f; o.y = this.ys[i] + (this.ys[i + 1] - this.ys[i]) * f; }
+    return o;
+  }
+}
+
 const VAO = 2;        // px vazios entre as peças da folha (o filtro da placa lê o vizinho)
 
 // Uma peça pronta (ver ArteImagem.montarFolha), deslocada (dx, dy) em pixels da imagem.
@@ -74,6 +112,14 @@ const VAO = 2;        // px vazios entre as peças da folha (o filtro da placa l
 function parte(ctx, arte, folha, q, dx, dy) {
   if (folha) ctx.drawImage(folha, q.x, q.y, q.w, q.h, q.ox + dx, q.oy + dy, q.dw, q.dh);
   else { const a = q.p.atlas; ctx.drawImage(arte.img.img, a[0], a[1], a[2], a[3], q.ox + dx, q.oy + dy, a[2], a[3]); }
+}
+
+const TINGE = { cor: '', alfa: 0 };   // piscada de dano deste quadro
+const PA = { x: 0, y: 0 }, PB = { x: 0, y: 0 };
+function poligono(g, f) {
+  g.beginPath(); g.moveTo(f[0], f[1]);
+  for (let i = 2; i < f.length; i += 2) g.lineTo(f[i], f[i + 1]);
+  g.closePath();
 }
 
 class ArteImagem {
@@ -105,6 +151,11 @@ class ArteImagem {
       const p = this.local(m.pivo[0], m.pivo[1]), b = this.local(m.boca[0], m.boca[1]);
       this.morteiro = { ...m, pl: p, bl: b, a: Math.atan2(b.y - p.y, b.x - p.x) };
     }
+    const vt = d.volta;
+    if (vt) {   // curvas da esteira: elos em número inteiro (o passo estica um pouco para fechar)
+      this.curvas = [new Caminho(vt.direita, 1, -1), new Caminho(vt.esquerda, -1, 1)];
+      for (const c of this.curvas) { c.n = Math.round(c.comp / vt.passo); c.passo = c.comp / c.n; }
+    }
     this.url = d.arquivo;
     this.img = imagem(this.url);
     this.pronto = false;
@@ -122,8 +173,16 @@ class ArteImagem {
     this.piscando.clear(); this.folha = null; this.aura = null; this.q = null; this.figuras = null; this.pronto = false;
     this.rodagem.esquecer();
     if (!soltarImagem) return;
+    if (this.velha) this.velha.esquecerGraficos(true);
     soltarImagens([this.url]);
     this.solta = true;
+  }
+  // A arte de reserva (visual.imagemAntiga), quando a chave do laboratório está ligada e ela já chegou.
+  emUso() {
+    const v = this.ficha.visual;
+    if (!ANTIGA || !v.imagemAntiga) return this;
+    if (!this.velha) this.velha = new ArteImagem({ ...this.ficha, visual: { ...v, imagem: v.imagemAntiga, imagemAntiga: null } });
+    return this.velha.preparar() ? this.velha : this;
   }
   // O atlas de volta (se tinha sido solto): começa a baixar já.
   pedirImagem() {
@@ -137,7 +196,7 @@ class ArteImagem {
   }
 
   // Canvases guardados (conta de memória).
-  telas() { return [this.folha, ...this.piscando.values(), this.rodagem.canvas].filter(Boolean); }
+  telas() { return [this.folha, ...this.piscando.values(), this.rodagem.canvas, ...(this.velha ? this.velha.telas() : VAZIA)].filter(Boolean); }
 
   // Copia o atlas para a folha e prepara a fúria. Chame antes da luta; se a imagem ainda não
   // chegou, faz quando chegar (no primeiro desenho).
@@ -158,19 +217,44 @@ class ArteImagem {
     };
     const q = this.q = {
       baixo: d.baixo ? nova(d.baixo, d.baixo.em) : null, cima: nova(d.cima, d.cima.em),
-      canos: this.canhoes.map((c) => nova(c, c.em)), morteiro: d.morteiro ? nova(d.morteiro, d.morteiro.em) : null,
+      canos: this.canhoes.map((c) => nova(c, c.em)), fundos: this.canhoes.map((c) => (c.fundo ? nova(c.fundo, c.fundo.em) : null)), morteiro: d.morteiro ? nova(d.morteiro, d.morteiro.em) : null,
       nichos: (d.nichos || VAZIA).map((n) => nova(n, n.em)),
-      rodas: (d.rodas || VAZIA).map((r) => nova(r, [-r.atlas[2] / 2, -r.atlas[3] / 2])),
+      rodas: [], dentes: null, elo: null, fita: null, suporte: d.morteiro && d.morteiro.frente ? nova(d.morteiro.frente, d.morteiro.frente.em) : null,
       // esteira com um passo repetido no fim: correr a textura vira UM desenho
       esteiras: (d.esteiras || VAZIA).map((t) => { const n = nova(t, t.em); n.passo = t.passo; n.sobra = Math.ceil(t.passo * k); n.w += n.sobra; return n; })
     };
-    const normais = [q.baixo, q.cima, ...q.canos, q.morteiro, ...q.nichos, ...q.rodas, ...q.esteiras].filter(Boolean);
+    // rodas com o mesmo pedaço do atlas usam a mesma peça
+    const iguais = new Map(), centrada = (r) => { const c = r.atlas.join(); if (!iguais.has(c)) iguais.set(c, nova(r, [-r.atlas[2] / 2, -r.atlas[3] / 2])); return iguais.get(c); };
+    for (const r of d.rodas || VAZIA) { q.rodas.push(centrada(r)); if (r.dentes) q.dentes = centrada(r.dentes); }
+    const vt = d.volta;
+    if (vt) { q.elo = nova(vt.elo, [-vt.pino[0] - vt.elo.sobra, -vt.pino[1]]); q.fita = nova(vt.fita, [-vt.pino[0], -vt.pino[1]]); }
+    // caixa da parte de baixo, em pixels da imagem (a camada da rodagem)
+    const b = [Infinity, Infinity, -Infinity, -Infinity], junta = (x0, y0, x1, y1) => { b[0] = Math.min(b[0], x0); b[1] = Math.min(b[1], y0); b[2] = Math.max(b[2], x1); b[3] = Math.max(b[3], y1); };
+    if (q.baixo) junta(q.baixo.ox, q.baixo.oy, q.baixo.ox + q.baixo.sw, q.baixo.oy + q.baixo.sh);
+    for (const o of q.esteiras) junta(o.ox, o.oy, o.ox + o.sw, o.oy + o.sh);
+    if (vt) for (const c of this.curvas) for (let i = 0; i <= c.comp; i += 8) junta(c.xs[i] - 15, c.ys[i] - 15, c.xs[i] + 15, c.ys[i] + 15);
+    else for (const r of d.rodas || VAZIA) { const m = Math.hypot(r.atlas[2], r.atlas[3]) / 2; junta(r.x - m, r.y - m, r.x + m, r.y + m); }
+    this.caixaBaixo = b[0] < b[2] ? b : null;
+    // curvas da esteira prontas, em cada posição (fase): refazer a rodagem copia 2 desenhos, não uns 20 elos
+    q.curvas = [];
+    if (vt) for (const c of this.curvas) {
+      const m = 17, x = Math.min(...c.xs) - m, y = Math.min(...c.ys) - m, sw = Math.max(...c.xs) + m - x, sh = Math.max(...c.ys) + m - y, l = [];
+      for (let i = 0; i < vt.fases; i++) l.push({ pintar: (g) => this.pintarCurva(g, c, i / vt.fases), ox: x, oy: y, sw, sh, w: Math.ceil(sw * k), h: Math.ceil(sh * k) });
+      q.curvas.push(l);
+    }
+    const casco = [q.cima, ...q.canos, ...q.fundos, q.morteiro, q.suporte, ...q.nichos], roda = [q.baixo, ...iguais.values(), ...q.esteiras, q.fita, ...q.curvas.flat()].filter(Boolean);
+    // na piscada de dano, a rodagem em volta inteira é tingida já montada: fica fora da folha tingida
+    const normais = (vt ? casco : [q.baixo, ...casco, ...roda.slice(q.baixo ? 1 : 0)]).filter(Boolean), soltas = vt ? roda : VAZIA;
     // silhuetas da tinta: a de baixo sem a sobra que repete a parte de cima; os canos sem o trecho dentro do casco
     let tintas = [];
     q.tinta = null;
     if (TINTA && an.furia.tinta > 0) {
-      const c = q.canos.map((o, i) => { const n = nova(this.canhoes[i], this.canhoes[i].em); n.fora = this.canhoes[i].estender; return n; });
+      const c = q.canos.map((o, i) => { const n = nova(this.canhoes[i], this.canhoes[i].em); n.fora = this.canhoes[i].mantelete ? null : this.canhoes[i].estender; return n; });
       q.tinta = { baixo: d.baixo ? nova(d.baixo, d.baixo.em, Math.max(0, d.corte - d.baixo.em[1])) : null, cima: nova(d.cima, d.cima.em), canos: c, morteiro: d.morteiro ? nova(d.morteiro, d.morteiro.em) : null };
+      if (vt) {   // a rodagem parada inteira, sem o que o casco cobre
+        q.tinta.baixo = { pintar: (g) => this.pintarRodagem(g, { distancia: 0 }, null), ox: b[0], oy: b[1], sw: b[2] - b[0], sh: b[3] - b[1], w: Math.ceil((b[2] - b[0]) * k), h: Math.ceil((b[3] - b[1]) * k), semCasco: true };
+        if (q.tinta.morteiro) q.tinta.morteiro.semCasco = true;
+      }
       tintas = [q.tinta.baixo, q.tinta.cima, ...c, q.tinta.morteiro].filter(Boolean);
     }
     const aura = this.criarAura(an.furia.cor, an.furia.raioAura, k / an.auraReducao);
@@ -188,13 +272,24 @@ class ArteImagem {
     };
     arrumar(normais);
     this.altNormais = y;
-    arrumar([...tintas, qa]);
+    arrumar([...soltas, ...tintas, qa]);
     const c = this.folha = document.createElement('canvas');
     c.width = L; c.height = y;
     const g = c.getContext('2d');
     g.imageSmoothingQuality = 'high';
-    const copiar = (o) => g.drawImage(im, o.sx, o.sy, o.sw, o.sh, o.x, o.y, o.sw * k, o.sh * k);
-    for (const o of [...normais, ...tintas]) { copiar(o); o.dw = o.w / k; o.dh = o.h / k; }
+    const dentro = (o, fn) => {   // desenha em pixels da imagem, dentro do lugar da peça na folha
+      g.save();
+      g.beginPath(); g.rect(o.x, o.y, o.w, o.h); g.clip();
+      g.translate(o.x, o.y); g.scale(k, k); g.translate(-o.ox, -o.oy);
+      fn();
+      g.restore();
+    };
+    const copiar = (o) => {
+      if (o.pintar) dentro(o, () => o.pintar(g));
+      else g.drawImage(im, o.sx, o.sy, o.sw, o.sh, o.x, o.y, o.sw * k, o.sh * k);
+      if (o.semCasco) dentro(o, () => { g.globalCompositeOperation = 'destination-out'; g.drawImage(im, ...d.cima.atlas, d.cima.em[0], d.cima.em[1], d.cima.atlas[2], d.cima.atlas[3]); });
+    };
+    for (const o of [...normais, ...soltas, ...tintas]) { copiar(o); o.dw = o.w / k; o.dh = o.h / k; }
     for (const o of q.esteiras) {   // o fim da textura de novo, um passo adiante
       const n = o.sobra / k;
       g.drawImage(im, o.sx + o.sw - n, o.sy, n, o.sh, o.x + o.sw * k, o.y, o.sobra, o.sh * k);
@@ -202,14 +297,10 @@ class ArteImagem {
     if (tintas.length) {
       for (const o of tintas) if (o.fora && o.fora.length) {
         const f = o.fora;
-        g.save();
-        g.beginPath(); g.rect(o.x, o.y, o.w, o.h); g.clip();
-        g.translate(o.x, o.y); g.scale(k, k); g.translate(-o.ox, -o.oy);
-        g.beginPath(); g.moveTo(f[0], f[1]);
-        for (let i = 2; i < f.length; i += 2) g.lineTo(f[i], f[i + 1]);
-        g.closePath();
-        g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; g.fill();
-        g.restore();
+        dentro(o, () => {
+          poligono(g, f);
+          g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; g.fill();
+        });
       }
       g.globalCompositeOperation = 'source-atop'; g.fillStyle = an.furia.cor;
       for (const o of tintas) g.fillRect(o.x, o.y, o.w, o.h);
@@ -217,12 +308,6 @@ class ArteImagem {
     }
     g.drawImage(aura.canvas, qa.x, qa.y);
     this.aura = { ...qa, ox: aura.x, oy: aura.y, dw: qa.w / aura.k, dh: qa.h / aura.k };
-    // caixa da parte de baixo, em pixels da imagem (a camada da rodagem)
-    const b = [Infinity, Infinity, -Infinity, -Infinity], junta = (x0, y0, x1, y1) => { b[0] = Math.min(b[0], x0); b[1] = Math.min(b[1], y0); b[2] = Math.max(b[2], x1); b[3] = Math.max(b[3], y1); };
-    if (q.baixo) junta(q.baixo.ox, q.baixo.oy, q.baixo.ox + q.baixo.dw, q.baixo.oy + q.baixo.dh);
-    for (const o of q.esteiras) junta(o.ox, o.oy, o.ox + o.sw, o.oy + o.dh);
-    for (const r of d.rodas || VAZIA) { const m = Math.hypot(r.atlas[2], r.atlas[3]) / 2; junta(r.x - m, r.y - m, r.x + m, r.y + m); }
-    this.caixaBaixo = b[0] < b[2] ? b : null;
   }
 
   // A folha com as peças tingidas (piscada de dano), uma por cor.
@@ -249,6 +334,7 @@ class ArteImagem {
     // só o que não gira (canos e morteiro se movem: o buraco da aura apareceria como sombra)
     const partes = [d.cima, d.baixo, ...(d.nichos || []), ...(d.esteiras || []),
       ...(d.rodas || []).map((r) => ({ atlas: r.atlas, em: [r.x - r.atlas[2] / 2, r.y - r.atlas[3] / 2] }))].filter(Boolean);
+    if (d.volta) { [x0, y0, x1, y1] = this.caixaBaixo; partes.length = 1; }   // rodagem de perfil: desenhada inteira, parada
     for (const p of partes) {
       x0 = Math.min(x0, p.em[0]); y0 = Math.min(y0, p.em[1]);
       x1 = Math.max(x1, p.em[0] + p.atlas[2]); y1 = Math.max(y1, p.em[1] + p.atlas[3]);
@@ -259,6 +345,7 @@ class ArteImagem {
     const g = sil.getContext('2d');
     g.imageSmoothingQuality = 'high';
     g.save(); g.scale(k, k);
+    if (d.volta) { g.save(); g.translate(pad - x0, pad - y0); this.pintarRodagem(g, { distancia: 0 }, null); g.restore(); }
     for (const p of partes) g.drawImage(im, p.atlas[0], p.atlas[1], p.atlas[2], p.atlas[3], p.em[0] - x0 + pad, p.em[1] - y0 + pad, p.atlas[2], p.atlas[3]);
     g.restore();
     g.globalCompositeOperation = 'source-in';
@@ -402,7 +489,7 @@ class ArteImagem {
     const d = this.d, s = v.anim, an = this.an, e = this.e;
     if (s.recuos === undefined) this.atualizar(v, 0);
     const pd = v.ficha.piscarDano, pisca = v.piscar > 0 && corDano;
-    const folha = pisca ? this.tingida(corDano, pd ? pd.intensidade : 0.45) : DIRETO ? null : this.folha;
+    const alfaDano = pd ? pd.intensidade : 0.45, folha = pisca ? this.tingida(corDano, alfaDano) : DIRETO ? null : this.folha;
     const pulso = furia ? 0.5 + 0.5 * Math.sin(tempo * furia.pulso * Math.PI * 2 / 2) : 0;
 
     ctx.save();
@@ -423,7 +510,8 @@ class ArteImagem {
     const vel = Math.min(1, Math.abs(v.vx) / 3);
     const bal = ((an.balanco * vel) * Math.sin(tempo * an.frequencia + this.hw) + an.balancoParado * Math.sin(tempo * 41)) / e;
 
-    this.camadas(ctx, v, folha, tempo, bal, pisca);
+    if (pisca) { TINGE.cor = corDano; TINGE.alfa = alfaDano; }
+    this.camadas(ctx, v, folha, tempo, bal, pisca ? TINGE : null);
     if (furia && furia.tinta > 0 && TINTA) {
       // tinta da fúria: silhueta vermelha lisa por cima, sem repetir o que se sobrepõe
       ctx.globalAlpha = furia.tinta * (0.4 + 0.6 * pulso);
@@ -446,8 +534,33 @@ class ArteImagem {
     const q = this.q.tinta, fora = v.anim.fora || NENHUMA;
     if (q.baixo) parte(ctx, this, this.folha, q.baixo, 0, 0);
     if (q.morteiro && !fora.m) parte(ctx, this, this.folha, q.morteiro, 0, bal);
-    for (let i = 0; i < this.canhoes.length; i++) if (!fora['c' + i]) this.cano(ctx, v, this.canhoes[i], this.folha, q.canos[i], bal);
+    for (let i = 0; i < this.canhoes.length; i++) {
+      const c = this.canhoes[i], m = c.mantelete;
+      if (fora['c' + i]) continue;
+      if (m) {   // cano que entra atrás do mantelete: a tinta para na borda dele
+        const n = m.length - 1, x = c.boca[0] - 60;
+        ctx.save(); ctx.beginPath(); ctx.moveTo(x, m[1] - 130 + bal); ctx.lineTo(m[0], m[1] - 130 + bal);
+        for (let j = 0; j < n; j += 2) ctx.lineTo(m[j], m[j + 1] + bal);
+        ctx.lineTo(m[n - 1], m[n] + 130 + bal); ctx.lineTo(x, m[n] + 130 + bal); ctx.clip();
+      }
+      this.cano(ctx, v, c, this.folha, q.canos[i], bal);
+      if (m) ctx.restore();
+    }
     parte(ctx, this, this.folha, q.cima, 0, bal);
+  }
+
+  // Elos de uma ponta da esteira, um a um, pelo caminho da ficha (fase de 0 a 1 = quanto andou de um elo).
+  pintarCurva(ctx, c, fase) {
+    const A = PA, B = PB;
+    for (let i = -1; i <= c.n; i++) {
+      const s = (i + fase) * c.passo;
+      c.ponto(s, A); c.ponto(s + c.passo, B);
+      ctx.save();
+      ctx.translate(A.x, A.y);
+      ctx.rotate(Math.atan2(B.y - A.y, B.x - A.x));
+      parte(ctx, this, null, this.q.elo, 0, 0);
+      ctx.restore();
+    }
   }
 
   // Parte de baixo, presa ao chassi: chapa, faixa da esteira correndo para trás (está parada em
@@ -455,6 +568,7 @@ class ArteImagem {
   // Com ctx em pixels da imagem.
   pintarRodagem(ctx, s, folha) {
     const d = this.d, q = this.q, distPx = s.distancia / this.e, fora = s.fora || NENHUMA, k = this.k, im = this.img.img;
+    if (d.volta) this.pintarVolta(ctx, distPx, folha);
     if (q.baixo) parte(ctx, this, folha, q.baixo, 0, 0);
     for (let i = 0; i < q.esteiras.length; i++) {
       const t = q.esteiras[i], p = t.passo, anda = ((distPx % p) + p) % p, ini = anda ? p - anda : 0;
@@ -467,14 +581,43 @@ class ArteImagem {
     }
     const rodas = d.rodas || VAZIA;
     for (let i = 0; i < rodas.length; i++) {
-      if (s.fora && fora['r' + i]) continue;
-      const r = rodas[i], o = q.rodas[i];
-      ctx.save();
-      ctx.translate(r.x, r.y);
-      ctx.rotate(-distPx / r.r);
-      parte(ctx, this, folha, o, 0, 0);
-      ctx.restore();
+      if (rodas[i].ponta || (s.fora && fora['r' + i])) continue;
+      this.girar(ctx, rodas[i], q.rodas[i], -distPx / rodas[i].r, folha);
     }
+  }
+
+  girar(ctx, r, o, ang, folha) {
+    ctx.save();
+    ctx.translate(r.x, r.y);
+    ctx.rotate(ang);
+    parte(ctx, this, folha, o, 0, 0);
+    ctx.restore();
+  }
+
+  // Esteira em volta inteira (d.volta), as sombras de trás e as rodas das pontas. Ordem: sombra, dentes da
+  // roda motriz, elos, discos das pontas (tampam os dentes dos elos por dentro) e a fita de baixo.
+  pintarVolta(ctx, distPx, folha) {
+    const d = this.d, q = this.q, vt = d.volta, p = vt.passo, solta = ((distPx % p) + p) % p, fase = Math.floor(solta / p * vt.fases), anda = folha ? fase / vt.fases * p : solta;
+    ctx.fillStyle = vt.corSombra;
+    for (const s of vt.sombras) { poligono(ctx, s); ctx.fill(); }
+    const reta = (t, ang) => {   // t = [x do primeiro pino, y, elos]
+      const f = q.fita, a = f.p.atlas, ini = anda ? p - anda : 0, w = t[2] * p;
+      ctx.save();
+      ctx.translate(t[0], t[1]);
+      if (ang) ctx.rotate(ang);
+      if (folha) ctx.drawImage(folha, f.x + ini * this.k, f.y, w * this.k, f.h, f.ox, f.oy, w, f.dh);
+      else ctx.drawImage(this.img.img, a[0] + ini, a[1], w, a[3], f.ox, f.oy, w, a[3]);
+      ctx.restore();
+    };
+    reta(vt.cima, Math.PI);
+    const pontas = d.rodas;
+    for (let i = 0; i < pontas.length; i++) if (pontas[i].dentes) this.girar(ctx, pontas[i], q.dentes, -distPx / (pontas[i].r + 7), folha);
+    for (let i = 0; i < this.curvas.length; i++) {
+      if (folha) parte(ctx, this, folha, q.curvas[i][fase], 0, 0);
+      else this.pintarCurva(ctx, this.curvas[i], anda / p);
+    }
+    for (let i = 0; i < pontas.length; i++) if (pontas[i].ponta) this.girar(ctx, pontas[i], q.rodas[i], -distPx / (pontas[i].r + 7), folha);
+    reta(vt.baixo, 0);
   }
 
   // Todas as partes (uma passada). bal = balanço do casco em px; folha = normal, piscando ou null (<img>).
@@ -487,20 +630,28 @@ class ArteImagem {
       if (r.precisa((pisca ? 'p' : 'n') + soltas, tempo, s.distancia, 0)) {
         const g = r.abrir(Math.ceil((b[2] - b[0]) * k) + 2, Math.ceil((b[3] - b[1]) * k) + 2);
         g.setTransform(k, 0, 0, k, 1 - b[0] * k, 1 - b[1] * k);
-        this.pintarRodagem(g, s, folha);
+        const tingir = pisca && d.volta;
+        this.pintarRodagem(g, s, tingir ? this.folha : folha);
+        if (tingir) {
+          g.setTransform(1, 0, 0, 1, 0, 0);
+          g.globalCompositeOperation = 'source-atop'; g.globalAlpha = pisca.alfa; g.fillStyle = pisca.cor;
+          g.fillRect(0, 0, r.canvas.width, r.canvas.height);
+          g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+        }
       }
       const c = r.canvas;
       ctx.drawImage(c, b[0] - 1 / k, b[1] - 1 / k, c.width / k, c.height / k);
     }
     // canhões e morteiro atrás do casco (o mantelete e o suporte escondem a emenda); tudo balança com o casco
-    for (let i = 0; i < this.canhoes.length; i++) if (!s.fora || !fora['c' + i]) this.cano(ctx, v, this.canhoes[i], folha, q.canos[i], bal);
-    const m = d.morteiro;
+    for (let i = 0; i < this.canhoes.length; i++) if (s.fora && fora['c' + i]) this.toco(ctx, this.canhoes[i], folha, q.canos[i], q.fundos[i], bal); else { if (q.fundos[i]) parte(ctx, this, folha, q.fundos[i], 0, bal); this.cano(ctx, v, this.canhoes[i], folha, q.canos[i], bal); }
+    const m = d.morteiro, meio = m && m.frente;   // frente: o tubo fica entre os dois suportes
+    if (meio) parte(ctx, this, folha, q.cima, 0, bal);
     if (m && !fora.m) {
       const k = s.morteiro || 0, coice = Math.sin(Math.min(1, k) * Math.PI) * this.an.coiceMorteiro / this.e;
       const ux = m.pivo[0] - m.boca[0], uy = m.pivo[1] - m.boca[1], L = Math.hypot(ux, uy) || 1;
       parte(ctx, this, folha, q.morteiro, ux / L * coice, uy / L * coice + bal);
     }
-    parte(ctx, this, folha, q.cima, 0, bal);
+    parte(ctx, this, folha, meio ? q.suporte : q.cima, 0, bal);
     // torrinhas dos nichos: saem e voltam ao invocar
     const nichos = d.nichos || VAZIA, kn = s.invocar > 0 ? Math.sin(Math.PI * (1 - s.invocar)) : 0;
     for (let i = 0; i < nichos.length; i++) {
@@ -520,6 +671,15 @@ class ArteImagem {
     ctx.rotate(a);           // pixels da imagem: + gira a boca (à esquerda) para cima
     parte(ctx, this, folha, o, -c.pivo[0] + ux / L * rec, -c.pivo[1] + uy / L * rec);
     ctx.restore();
+  }
+
+  // Cano que já voou (destruição): a raiz dele continua tampando a boca do mantelete.
+  toco(ctx, c, folha, o, fundo, bal) {
+    if (!c.mantelete) return;
+    if (fundo) parte(ctx, this, folha, fundo, 0, bal);
+    const x = c.mantelete[0] - 6, corta = x - o.ox, l = o.sw - corta;
+    if (folha) ctx.drawImage(folha, o.x + corta * this.k, o.y, l * this.k, o.h, x, o.oy + bal, l, o.dh);
+    else ctx.drawImage(this.img.img, o.p.atlas[0] + corta, o.p.atlas[1], l, o.sh, x, o.oy + bal, l, o.sh);
   }
 
   desenharOlhos(ctx, v, tempo, furia) {

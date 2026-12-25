@@ -3,7 +3,7 @@
 // fim/vitória), fase ou modo sem fim em jogo, controle dos dois jogadores,
 // tiros, explosões, pontos, diamantes, ondas e torres.
 // ============================================================================
-import { configurarArteImagem } from '../engine/arte-imagem.js';
+import { configurarArteImagem, chefesAntigos } from '../engine/arte-imagem.js';
 import { criarMundo, criarChao, planck } from '../engine/fisica.js';
 import { gerarTerreno } from '../engine/terreno.js';
 import { Camera } from '../engine/camera.js';
@@ -1919,6 +1919,7 @@ export class Partida {
     titaComPecas(this.pintar.titaPecas);   // v0.14.1: chave "Titã com peças IA" do laboratório
     titaPorCodigo(this.pintar.titaCodigo);   // v0.15.1: chave "Titã por código" (o pintado é o padrão)
     dronesPorCodigo(this.abelhas.porCodigo = this.pintar.dronesCodigo);     // v0.19.0: chave "Drones por código" (o pintado é o padrão)
+    chefesAntigos(this.pintar.colossoAntigo);   // v0.24.0
     tanquesPorCodigo(this.pintar.tanquesCodigo);   // v0.16.0: chave "Tanques por código" (o pintado é o padrão)
     torresPorCodigo(this.pintar.torresCodigo); apoioPorCodigo(this.pintar.apoioCodigo);   // v0.23.0
     // Menus: tela própria (ilustração), sem o mundo do jogo atrás.

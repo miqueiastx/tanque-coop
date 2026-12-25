@@ -710,6 +710,9 @@ function validarVisuais(f, exigir) {
       // chefe por imagem: data/chefes/imagens.js (gerado pelo script)
       const im = v.imagem;
       exigir(im.arquivo && im.escala > 0 && im.cima && im.cima.atlas, `${onde}: visual.imagem incompleto (rode python ferramentas/processar_cenario.py chefes)`);
+      const vt = im.volta;   // v0.24.0: esteira em volta inteira (chefe visto de lado)
+      if (vt) exigir(vt.passo > 0 && Number.isInteger(vt.fases) && vt.fases > 0 && vt.elo && vt.elo.atlas && vt.fita && vt.fita.atlas && vt.baixo && vt.cima
+        && [vt.direita, vt.esquerda].every((t) => Array.isArray(t) && t.length >= 4 && t.length % 2 === 0), `${onde}: visual.imagem.volta incompleta (confira "rodagem" em data/chefes/partes e rode o script)`);
       return;
     }
     // v0.13.0: desenho especial (ex.: 'tita' = robô com pernas, src/engine/arte-tita.js)

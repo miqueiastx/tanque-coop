@@ -422,7 +422,7 @@ export function arteDe(ficha, equipe) {
       : dz && DESENHOS[dz] ? DESENHOS[dz](ficha, estilo) : new ArteVeiculo(ficha, estilo);
     artes.set(ficha, a);
   }
-  return a;
+  return a.emUso ? a.emUso() : a;   // chefe: chave "Colosso antigo" do laboratório
 }
 
 class ArteVeiculo {

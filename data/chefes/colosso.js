@@ -57,12 +57,13 @@ export default {
   desvirar: { anguloLimite: 75, tempoConfirmar: 1, tempoSegurar: 1, tempoAutomatico: 2, penalidadeVida: 0, alturaReposicao: 2 },
   explosaoMorte: { particulas: 90, cores: ['#fff1a8', '#ffb347', '#ff5e3a', '#5a5a5a'], tamanho: 0.7, tremor: 1 },
 
-  // Desenho a partir da imagem do usuário (v0.8.1): imagens/chefes/colosso.jpeg recortada em
+  // Desenho pintado, visto de lado (v0.24.0): imagens/pecas/colosso-perfil.png, recortada em
   // partes pelo script (data/chefes/partes/colosso.js -> data/chefes/imagens.js). Anima:
   // rodas e esteira, balanço do casco, os dois canhões (giro leve, coice e clarão, tiros
   // alternados), morteiro (coice), olhos do robô, luzes da torre, fúria e piscada de dano.
   visual: {
     imagem: imagens.colosso,
+    imagemAntiga: imagens['colosso-antigo'],   // chave "Colosso antigo" do laboratório (só carrega se ligar)
     animacao: {
       balanco: 0.05, balancoParado: 0.012, giroCanhao: 6, coice: 0.35, coiceMorteiro: 0.3,
       furia: { cor: '#ff2a1a', tinta: 0.35, aura: 0.95, raioAura: 22, fumaca: 2.5 }
