@@ -445,6 +445,7 @@ export class Garagem {
     if (im.pronta) {
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(im.img, 0, 0, W, H);
+      ctx.imageSmoothingQuality = 'low';   // só o fundo: ligada para o resto, pesa muito
     } else {
       ctx.fillStyle = g.fundo.corReserva;
       ctx.fillRect(0, 0, W, H);

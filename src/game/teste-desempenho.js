@@ -1,18 +1,21 @@
 // ============================================================================
-// TESTE AUTOMÁTICO DE DESEMPENHO (jogo, v0.11.1) — só dentro do modo laboratório.
+// TESTE AUTOMÁTICO DE DESEMPENHO (jogo, v0.11.1; refeito na v0.22.0) — começa por Opções > Tela
+// ("Testar desempenho") ou pela primeira linha do modo laboratório.
 // Monta sempre a mesma cena com o código real do jogo (fase 1, Colosso em fúria,
 // tanque e drone parados e protegidos, crateras no trecho visível, explosões e
-// destroços periódicos, vinheta de vida baixa) e mede etapas de alguns segundos:
-// tudo ligado; desligando UM grupo de pintura por vez; tudo desligado; e tudo ligado
-// com muitas crateras. No fim mostra uma tabela grande (para uma foto da TV),
-// ordenada pelo ganho de cada item, e guarda o resultado no localStorage.
+// destroços periódicos, vinheta de vida baixa). Primeiro AQUECE: joga fora os quadros até o
+// tempo de quadro parar de mudar. Depois mede etapas de alguns segundos: tudo ligado (no começo,
+// no meio e no fim: a referência é a mediana das três); UM grupo de pintura desligado por vez; o
+// chefe desenhado direto da <img> e a suavização "alta" ligada, como antes da v0.22; três resoluções; tudo desligado; e muitas
+// crateras. No fim mostra uma tabela grande (para uma foto da TV) e guarda o resultado no
+// localStorage. As etapas encolhem se for preciso, para caber no limite de tempo da ficha.
 // Números (fase, tempos, quantidades) em data/qualidade.js → laboratorio.teste;
 // textos em data/textos.js → labTeste. B (ou Backspace) cancela / fecha a tabela.
 // ============================================================================
 import { criarCaixa } from '../engine/medidor.js';
 import { tudoLigado, GRUPOS } from './laboratorio.js';
 
-const CHAVE = 'tanqueCoop.testeDesempenho';
+const CHAVE = 'tanqueCoop.testeDesempenho2';   // 2 = formato da v0.22.0
 const BOTAO_B = 1;
 
 // Itens que o teste desliga um por vez, na ordem em que roda (nomes em textos.labTeste.itens).
@@ -37,31 +40,48 @@ function sorteio(semente) {
 
 const ordenado = (a) => Float64Array.from(a).sort();
 const quantil = (s, q) => (s.length ? s[Math.min(s.length - 1, Math.floor(s.length * q))] : 0);
+const mediana = (a) => quantil(ordenado(a), 0.5);
 const media = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
 
 // info() (src/game/desempenho.js) = { perfil, resolucao, placa, aparelho, contagens() }
 export function criarTesteDesempenho(fichas, partida, entrada, info) {
   const lab = fichas.qualidade.laboratorio, cfg = lab.teste, t = fichas.textos.labTeste;
   const caixa = criarCaixa({ ...lab, renovar: 0.5 });
-  let estado = 'parado';        // parado | montando | assentando | medindo | tabela
+  let estado = 'parado';        // parado | montando | assentando | aquecendo | medindo | tabela
   let etapas = [], ie = 0, tEtapa = 0, ivs = [], jss = [], cont = null, nCont = 0;
   let tInicio = 0, tEspera = 0, guardado = null, tMontar = 0, tExplosao = 0, iExplosao = 0, tPecas = 0, tabela = null, aviso = null;
+  let duraEtapa = cfg.etapa, tFora = 0, janela = [], tJanela = 0, tAquece = 0, antesJanela = 0, repouso = null, estavel = false, desenhos = 0;
   const p = partida, f = fichas;
 
+  // Conta os drawImage (de qualquer canvas) só enquanto o teste roda.
+  const proto = CanvasRenderingContext2D.prototype;
+  let original = null;
+  function contarDesenhos(sim) {
+    if (sim && !original) { const o = original = proto.drawImage; desenhos = 0; proto.drawImage = function (...a) { desenhos++; return o.apply(this, a); }; }
+    else if (!sim && original) { proto.drawImage = original; original = null; }
+  }
+
   // ------------------------------------------------------------ montagem da cena
+  const doPerfil = (e) => (Math.abs(e.escala - (guardado ? guardado.escala : p.tela.escala)) < 0.01 ? 1 : 0);
   function listaEtapas() {
-    const l = [{ id: 'tudo', fora: [] }];
-    for (const id in ITENS) if (id !== 'clima' || p.mapa.clima) l.push({ id, fora: ITENS[id] });
-    l.push({ id: 'nada', fora: GRUPOS });
-    l.push({ id: 'tudo2', fora: [] });       // referência de novo: confere se a cena mudou durante o teste
-    l.push({ id: 'crateras', fora: [], crateras: cfg.craterasMuitas });
-    return l;
+    const itens = Object.keys(ITENS).filter((id) => id !== 'clima' || p.mapa.clima).map((id) => ({ id, fora: ITENS[id] }));
+    const metade = Math.ceil(itens.length / 2);
+    return [
+      { id: 'tudo', fora: [] }, ...itens.slice(0, metade),
+      { id: 'tudo2', fora: [] }, { id: 'chefeImagem', fora: [], com: ['chefeImagem'] },   // lado a lado: novo e antigo
+      { id: 'suaveAlta', fora: [], com: ['suaveAlta'] },   // como a v0.21 ficava depois da cena de abertura
+      ...itens.slice(metade), { id: 'nada', fora: GRUPOS },
+      // a resolução do perfil fica por último: ela e a etapa seguinte não precisam refazer nada
+      ...cfg.resolucoes.map((escala) => ({ id: 'res' + Math.round(escala * 100), fora: [], escala })).sort((a, b) => doPerfil(a) - doPerfil(b)),
+      { id: 'tudo3', fora: [] },
+      { id: 'crateras', fora: [], crateras: cfg.craterasMuitas }    // por último: as crateras não saem mais
+    ];
   }
 
   function iniciar() {
     if (estado !== 'parado' && estado !== 'tabela') return;
     const cr = f.destruicao.crateras;
-    guardado = { random: Math.random, ligada: cr.ligada, marcas: cr.marcas };
+    guardado = { random: Math.random, ligada: cr.ligada, marcas: cr.marcas, escala: p.tela.escala };
     Math.random = sorteio(cfg.semente);
     estado = 'montando'; tMontar = 0; tabela = null; aviso = null; tInicio = performance.now();
     entrada.reservarBotoes([12, 13, 14, 15, BOTAO_B]);
@@ -104,18 +124,26 @@ export function criarTesteDesempenho(fichas, partida, entrada, info) {
     estado = 'assentando'; tMontar = 0;      // o chefe cai e para, o chão termina de ser repintado
   }
 
+  const trocasRestantes = () => etapas.slice(ie).filter((e) => e.escala && !doPerfil(e)).length + 1;
   function aplicarEtapa(e) {
     Object.assign(p.pintar, tudoLigado());
     for (const g of e.fora) p.pintar[g] = false;
+    for (const g of e.com || []) p.pintar[g] = true;
+    const escala = e.escala || guardado.escala, trocou = Math.abs(escala - p.tela.escala) > 1e-6;
+    if (trocou) p.mudarResolucao(escala);       // os desenhos são refeitos: esta etapa espera mais antes de medir
+    repouso = trocou ? { t: 0, tj: 0, antes: 0, janela: [] } : null;
+    tFora = Math.min(cfg.aquecer, duraEtapa * 0.35) * 1000;
     if (e.crateras) cavarAte(e.crateras);
   }
 
   function proximaEtapa() {
     if (ie >= 0) fecharEtapa();
     ie++;
-    tEtapa = 0; tEspera = 0; ivs = []; jss = []; cont = { part: 0, pecas: 0, crateras: 0 }; nCont = 0;
+    tEtapa = 0; tEspera = 0; ivs = []; jss = []; cont = { part: 0, pecas: 0, crateras: 0, desenhos: 0 }; nCont = 0;
     if (ie >= etapas.length) { terminar(); return; }
     estado = 'medindo';
+    // o que resta do limite, dividido pelas etapas que faltam
+    duraEtapa = Math.max(cfg.etapaMinima, Math.min(cfg.etapa, (cfg.maximo - (performance.now() - tInicio) / 1000 - trocasRestantes() * cfg.aquecerResolucao) / (etapas.length - ie)));
     aplicarEtapa(etapas[ie]);
     caixa.renovarJa();
   }
@@ -125,12 +153,15 @@ export function criarTesteDesempenho(fichas, partida, entrada, info) {
     e.quadros = ivs.length;
     e.mediana = quantil(s, 0.5); e.p95 = quantil(s, 0.95);
     e.js = media(jss); e.fora = media(fora);
+    e.desenhos = nCont ? cont.desenhos / nCont : 0;
     e.part = nCont ? cont.part / nCont : 0; e.pecas = nCont ? cont.pecas / nCont : 0; e.crateras = nCont ? cont.crateras / nCont : 0;
   }
 
   // Desfaz tudo o que o teste mexeu (a partida continua; o laboratório segue ligado).
   function restaurar() {
+    contarDesenhos(false);
     if (!guardado) return;
+    p.mudarResolucao(guardado.escala);
     Math.random = guardado.random;
     const cr = f.destruicao.crateras;
     cr.ligada = guardado.ligada; cr.marcas = guardado.marcas;
@@ -142,12 +173,15 @@ export function criarTesteDesempenho(fichas, partida, entrada, info) {
 
   function terminar() {
     restaurar();
-    const ref = etapas[0];
+    // referência = a etapa do meio (mediana) entre as três de "tudo ligado"
+    const tres = etapas.filter((e) => /^tudo/.test(e.id)).sort((a, b) => a.mediana - b.mediana), ref = tres[1];
+    const arruma = (e) => ({ id: e.id, escala: e.escala, quadros: e.quadros, mediana: +e.mediana.toFixed(1), fps: e.mediana ? Math.round(1000 / e.mediana) : 0, p95: +e.p95.toFixed(1), js: +e.js.toFixed(1), fora: +e.fora.toFixed(1),
+      desenhos: Math.round(e.desenhos), ganho: +(ref.mediana - e.mediana).toFixed(1), part: Math.round(e.part), pecas: Math.round(e.pecas), crateras: Math.round(e.crateras) });
     const r = {
+      variacao: ref.mediana ? (tres[2].mediana - tres[0].mediana) / ref.mediana : 0, aquecimento: Math.round(tAquece / 1000), estavel, ref: { ...arruma(ref), id: 'ref' },
       versao: f.versao, data: new Date().toLocaleString('pt-BR'), ...info.cabecalho(),
       tanque: p.tanque && p.tanque.ficha.nome, segundos: Math.round((performance.now() - tInicio) / 1000),
-      etapas: etapas.map((e) => ({ id: e.id, quadros: e.quadros, mediana: +e.mediana.toFixed(1), p95: +e.p95.toFixed(1), js: +e.js.toFixed(1), fora: +e.fora.toFixed(1),
-        ganho: +(ref.mediana - e.mediana).toFixed(1), part: Math.round(e.part), pecas: Math.round(e.pecas), crateras: Math.round(e.crateras) }))
+      etapas: etapas.map(arruma)
     };
     try { localStorage.setItem(CHAVE, JSON.stringify(r)); } catch (_) { /* sem espaço: só mostra */ }
     mostrar(r);
@@ -189,6 +223,7 @@ export function criarTesteDesempenho(fichas, partida, entrada, info) {
       if (!p.chefe) montarCena();
       return;
     }
+    if (p.estado === 'pausa') p.estado = 'jogando';   // a aba saiu da frente: segue de onde parou
     // medindo: cena viva, mas sempre igual
     const tq = p.tanque;
     if (tq && tq.vivo) { tq.vida = tq.vidaMax * cfg.vidaTanque; tq.vidaMinima = tq.vida; }
@@ -213,75 +248,104 @@ export function criarTesteDesempenho(fichas, partida, entrada, info) {
   // ------------------------------------------------------------ a cada quadro desenhado
   function quadro(iv, js) {
     if (estado === 'montando') { tMontar += iv; return; }
-    if (estado === 'assentando') { tMontar += iv; if (tMontar >= cfg.assentar * 1000) proximaEtapa(); return; }
-    if (estado !== 'medindo' || !iv) return;
+    if (estado === 'assentando') { tMontar += iv; if (tMontar >= cfg.assentar * 1000) { estado = 'aquecendo'; janela = []; tJanela = tAquece = antesJanela = 0; estavel = false; contarDesenhos(true); caixa.renovarJa(); } return; }
+    const nDes = desenhos; desenhos = 0;
+    if (!iv || iv > cfg.ignorar) return;         // aba parada: não conta
+    if (estado === 'aquecendo') { aquecer(iv); return; }
+    if (estado !== 'medindo') return;
     // Chão ainda sendo repintado (crateras novas): o relógio da etapa espera (até "esperaChao" s).
     const sujos = p.cenario && p.cenario.sujos ? p.cenario.sujos.length : 0;
+    if (repouso) {                    // resolução nova: espera o quadro assentar (até "aquecerResolucao" s)
+      const q = repouso;
+      q.t += iv; q.tj += iv; q.janela.push(iv);
+      if (q.tj < 800 && q.t < cfg.aquecerResolucao * 1000) return;
+      const m = mediana(q.janela), firme = !sujos && q.antes && Math.abs(m - q.antes) <= 0.12 * q.antes;
+      q.antes = m; q.tj = 0; q.janela = [];
+      if (firme || q.t >= cfg.aquecerResolucao * 1000) repouso = null;
+      return;
+    }
     if (sujos && tEspera < cfg.esperaChao * 1000) { tEspera += iv; return; }
     tEtapa += iv;
-    if (tEtapa < cfg.aquecer * 1000) return;
+    if (tEtapa < tFora) return;
     ivs.push(iv); jss.push(js);
     const c = info.contagens();
-    cont.part += c.part; cont.pecas += c.pecas; cont.crateras += c.crateras; nCont++;
-    if (tEtapa >= cfg.etapa * 1000) proximaEtapa();
+    cont.part += c.part; cont.pecas += c.pecas; cont.crateras += c.crateras; cont.desenhos += nDes; nCont++;
+    if (tEtapa >= duraEtapa * 1000) proximaEtapa();
+  }
+
+  // Aquecimento: compara a mediana de cada janela com a da anterior. Quando param de mudar (ou no
+  // limite de tempo), a medição começa. Nada daqui entra na tabela, só quanto tempo levou.
+  function aquecer(iv) {
+    const a = cfg.aquecimento;
+    tAquece += iv; tJanela += iv; janela.push(iv);
+    if (tJanela < a.janela * 1000) return;
+    const m = mediana(janela);
+    estavel = antesJanela > 0 && tAquece >= a.minimo * 1000 && Math.abs(m - antesJanela) <= a.tolerancia * antesJanela;
+    antesJanela = m; janela = []; tJanela = 0;
+    if (estavel || tAquece >= a.maximo * 1000) proximaEtapa();
   }
 
   // ------------------------------------------------------------ desenho
-  const nomeEtapa = (id) => (id === 'tudo' ? t.tudo : id === 'tudo2' ? t.tudo2 : id === 'nada' ? t.nada : id === 'crateras' ? t.crateras.replace('{n}', cfg.craterasMuitas) : t.sem + ' ' + t.itens[id]);
+  const nomeEtapa = (e) => (e.escala ? t.resolucao.replace('{p}', Math.round(e.escala * 100)).replace('{r}', Math.round(p.tela.W * e.escala) + 'x' + Math.round(p.tela.H * e.escala))
+    : e.id === 'crateras' ? t.crateras.replace('{n}', cfg.craterasMuitas) : t.itens[e.id] ? t.sem + ' ' + t.itens[e.id] : t[e.id]);
 
   function desenharProgresso(ctx, agora, escala) {
     caixa.desenhar(ctx, agora, escala, () => {
-      if (estado === 'montando' || estado === 'assentando') return [[t.titulo, lab.corTitulo], [t.montando, lab.cor], [t.cancelar, lab.cor]];
-      const falta = (etapas.length - ie - 1) * cfg.etapa + Math.max(0, cfg.etapa - tEtapa / 1000);
-      const m = Math.floor(falta / 60), s = Math.round(falta % 60);
-      return [[t.titulo, lab.corTitulo], [t.etapa.replace('{i}', ie + 1).replace('{n}', etapas.length) + ': ' + nomeEtapa(etapas[ie].id), lab.cor],
+      if (estado !== 'medindo') return [[t.titulo, lab.corTitulo], [estado === 'aquecendo' ? t.aquecendo : t.montando, lab.cor], [t.cancelar, lab.cor]];
+      const falta = (etapas.length - ie - 1) * duraEtapa + Math.max(0, duraEtapa - tEtapa / 1000);
+      const m = Math.floor(falta / 60), s = Math.floor(falta % 60);
+      return [[t.titulo, lab.corTitulo], [t.etapa.replace('{i}', ie + 1).replace('{n}', etapas.length) + ': ' + nomeEtapa(etapas[ie]), lab.cor],
         [t.falta + ' ' + m + ':' + String(s).padStart(2, '0'), lab.cor], [t.cancelar, lab.cor]];
     });
   }
 
-  // Tabela em tela cheia, desenhada uma vez numa camada própria.
+  // Tabela em tela cheia, desenhada uma vez numa camada própria. Dois quadros lado a lado, para a
+  // letra ficar grande na foto: à esquerda cada item desligado; à direita a referência e as comparações.
   function pintarTabela(escala) {
-    const T = cfg.tabela, W = p.tela.W, H = p.tela.H, r = tabela.dados;
+    const T = cfg.tabela, W = p.tela.W, H = p.tela.H, r = tabela.dados, M = T.margem, larg = W - 2 * M;
     const c = tabela.canvas || (tabela.canvas = document.createElement('canvas'));
     c.width = Math.round(W * escala); c.height = Math.round(H * escala);
     const g = c.getContext('2d');
     g.setTransform(escala, 0, 0, escala, 0, 0);
     g.fillStyle = T.fundo; g.fillRect(0, 0, W, H);
     const fonte = (tam, b) => (b ? 'bold ' : '') + tam + 'px "Segoe UI", Arial, sans-serif';
-    g.textBaseline = 'top';
-    let y = T.margem;
-    g.fillStyle = T.corTitulo; g.font = fonte(T.titulo, true);
-    g.fillText(t.tabelaTitulo + '  ·  Steel Fauna v' + r.versao, T.margem, y); y += T.titulo * 1.25;
-    g.font = fonte(T.texto, false); g.fillStyle = T.cor;
-    g.fillText(t.perfil + ' ' + r.perfil + '   ·   ' + r.resolucao + '   ·   ' + (r.tanque || ''), T.margem, y); y += T.texto * 1.3;
-    g.fillText(t.placa + ' ' + r.placa, T.margem, y); y += T.texto * 1.3;
-    g.fillText(r.aparelho + '   ·   ' + r.data + (r.segundos ? '   ·   ' + r.segundos + ' s' : ''), T.margem, y); y += T.texto * 1.3;
-    const ref = r.etapas[0];
-    g.fillText(t.cena + ' ' + ref.part + ' ' + t.part + ', ' + ref.pecas + ' ' + t.pecas + ', ' + ref.crateras + ' ' + t.crat, T.margem, y); y += T.texto * 1.5;
-    const especiais = ['tudo', 'tudo2', 'nada', 'crateras'];
-    const itens = r.etapas.filter((e) => !especiais.includes(e.id)).sort((a, b) => b.ganho - a.ganho);
-    const extras = r.etapas.filter((e) => e.id !== 'tudo' && especiais.includes(e.id));
-    const cols = T.colunas, lh = T.linha;
-    const cab = [t.colItem, t.colMediana, t.colP95, t.colJs, t.colFora, t.colGanho];
-    g.font = fonte(T.texto, true); g.fillStyle = T.corTitulo;
-    cab.forEach((s, i) => g.fillText(s, cols[i], y));
-    y += lh;
-    const linha = (e, nome, destaque) => {
-      if (destaque) { g.fillStyle = T.corDestaque; g.fillRect(T.margem - 10, y - 4, W - T.margem * 2 + 20, lh); }
-      const pct = ref.mediana ? Math.round(100 * e.ganho / ref.mediana) : 0;
-      const ganho = e === ref ? '—' : (e.ganho > 0 ? '+' : '') + e.ganho.toFixed(1) + ' ms (' + (pct > 0 ? '+' : '') + pct + '%)';
-      const vals = [nome, e.mediana.toFixed(1), e.p95.toFixed(1), e.js.toFixed(1), e.fora.toFixed(1), ganho];
-      g.font = fonte(T.texto, e === ref);
-      vals.forEach((s, i) => { g.fillStyle = i === 5 && e !== ref ? (e.ganho >= T.ganhoForte ? T.corBom : e.ganho < 0 ? T.corRuim : T.cor) : T.cor; g.fillText(String(s), cols[i], y); });
-      y += lh;
+    const escrever = (s, x, y, tam, cor, b, max, lado) => { g.font = fonte(tam, b); g.fillStyle = cor; g.textAlign = lado || 'left'; g.fillText(String(s), x, y, max); };
+    g.textBaseline = 'middle';
+    let y = M + T.titulo / 2;
+    escrever(t.tabelaTitulo + '  ·  Steel Fauna v' + r.versao, M, y, T.titulo, T.corTitulo, true, larg); y += T.titulo * 1.3;
+    // perfil e resolução em destaque
+    g.fillStyle = T.corDestaque; g.fillRect(M - 12, y - T.perfil * 0.72, larg + 24, T.perfil * 1.44);
+    escrever(t.perfil + ' ' + r.perfil + '   ·   ' + r.resolucao, M, y, T.perfil, T.corPerfil, true, larg); y += T.perfil * 1.3;
+    escrever(t.placa + ' ' + r.placa + '   ·   ' + r.aparelho, M, y, T.pequeno, T.cor, false, larg); y += T.pequeno * 1.35;
+    const ref = r.ref;
+    escrever(r.data + '   ·   ' + r.segundos + ' s   ·   ' + (r.estavel ? t.aqueceu : t.naoAqueceu).replace('{s}', r.aquecimento) + '   ·   ' + (r.tanque || '') + '   ·   ' +
+      ref.part + ' ' + t.part + ', ' + ref.pecas + ' ' + t.pecas + ', ' + ref.crateras + ' ' + t.crat, M, y, T.pequeno, T.cor, false, larg); y += T.pequeno * 1.45;
+    const varia = r.variacao > cfg.variacaoMaxima;
+    escrever((varia ? t.variou : t.firme).replace('{p}', Math.round(r.variacao * 100)), M, y, T.pequeno, varia ? T.corRuim : T.corBom, varia, larg); y += T.pequeno * 1.6;
+
+    const topo = y, lh = T.linha, meio = W / 2, wCol = meio - M - T.vao / 2;
+    const quadroDe = (x0, titulo, blocos) => {
+      let yy = topo;
+      const col = T.colunas.map((k) => x0 + k), wNome = T.colunas[0] - T.larguraMediana;
+      escrever(titulo, x0, yy, T.cabecalho, T.corTitulo, true, wNome);
+      [t.colMediana, t.colFps, t.colJs, t.colDesenhos, t.colGanho].forEach((s, i) => escrever(s, col[i], yy, T.cabecalho, T.corTitulo, true, undefined, 'right'));
+      yy += lh;
+      blocos.forEach((b, k) => {
+        if (k) { g.fillStyle = T.corLinha; g.fillRect(x0, yy - lh / 2 + T.vaoBloco / 2 - 1, wCol, 2); yy += T.vaoBloco; }
+        for (const e of b) {
+          const eRef = e === ref, pct = ref.mediana ? Math.round(100 * e.ganho / ref.mediana) : 0;
+          if (eRef) { g.fillStyle = T.corDestaque; g.fillRect(x0 - 12, yy - lh / 2, wCol + 24, lh); }
+          escrever(eRef ? t.referencia : nomeEtapa(e), x0, yy, T.texto, T.cor, eRef, wNome);
+          const vals = [e.mediana.toFixed(1), e.fps, e.js.toFixed(1), e.desenhos, eRef ? '—' : (e.ganho > 0 ? '+' : '') + e.ganho.toFixed(1) + ' (' + (pct > 0 ? '+' : '') + pct + '%)'];
+          vals.forEach((s, i) => escrever(s, col[i], yy, T.texto, i === 4 && !eRef ? (e.ganho >= T.ganhoForte ? T.corBom : e.ganho <= -T.ganhoForte ? T.corRuim : T.cor) : T.cor, eRef || i === 0, i === 4 ? T.larguraGanho : undefined, 'right'));
+          yy += lh;
+        }
+      });
     };
-    linha(ref, nomeEtapa('tudo'), true);
-    for (const e of itens) linha(e, nomeEtapa(e.id), false);
-    y += lh * 0.3;
-    for (const e of extras) linha(e, nomeEtapa(e.id), false);
-    g.font = fonte(T.texto, false); g.fillStyle = T.corTitulo;
-    g.font = fonte(T.rodape, false);
-    g.fillText(t.rodape, T.margem, Math.max(y + 6, H - T.margem * 0.6 - T.rodape));
+    const de = (...ids) => ids.map((id) => r.etapas.find((e) => e.id === id)).filter(Boolean);
+    quadroDe(M, t.quadroItens, [r.etapas.filter((e) => e.id in ITENS).sort((a, b) => b.ganho - a.ganho)]);
+    quadroDe(meio + T.vao / 2, t.quadroComparar, [[...de('tudo', 'tudo2', 'tudo3'), ref], [...de('chefeImagem'), de('suaveAlta')[0]].filter(Boolean), r.etapas.filter((e) => e.escala).sort((a, b) => b.escala - a.escala), de('nada', 'crateras')]);
+    escrever(t.rodape, M, H - M * 0.75, T.rodape, T.corTitulo, false, larg);
     tabela.escala = escala;
   }
 
@@ -291,16 +355,17 @@ export function criarTesteDesempenho(fichas, partida, entrada, info) {
       ctx.drawImage(tabela.canvas, 0, 0, p.tela.W, p.tela.H);
       return;
     }
-    if (estado === 'montando' || estado === 'assentando' || estado === 'medindo') { desenharProgresso(ctx, agora, escala); return; }
+    if (rodando()) { const n = desenhos; desenharProgresso(ctx, agora, escala); desenhos = n; return; }   // a caixa do teste não entra na conta
     if (aviso && agora < aviso.ate) caixa.desenhar(ctx, agora, escala, () => [[aviso.texto, lab.corDesligado]]);
   }
 
+  const rodando = () => estado !== 'parado' && estado !== 'tabela';
   return {
-    get rodando() { return estado === 'montando' || estado === 'assentando' || estado === 'medindo'; },
+    get rodando() { return rodando(); },
     get ocupado() { return estado !== 'parado'; },
     temUltimo: () => !!ultimo(),
     iniciar, cancelar, passo, quadro, desenhar,
     mostrarUltimo() { const r = ultimo(); if (r) mostrar(r); },
-    duracao: () => String(Math.round((listaEtapas().length * cfg.etapa + cfg.assentar) / 6) / 10).replace('.', ',')   // minutos (aprox.)
+    duracao: () => String(Math.round(Math.min(cfg.maximo, listaEtapas().length * cfg.etapa + cfg.assentar + cfg.aquecimento.minimo) / 6) / 10).replace('.', ',')   // minutos (aprox.)
   };
 }

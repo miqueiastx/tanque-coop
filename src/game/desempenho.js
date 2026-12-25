@@ -108,7 +108,7 @@ export function criarDesempenho(fichas, partida, entrada) {
   // Teste automático (modo laboratório): cabeçalho da tabela e contagens.
   teste = criarTesteDesempenho(fichas, partida, entrada, {
     contagens,
-    cabecalho: () => ({ perfil: nomePerfil(), resolucao: partida.tela.ctx.canvas.width + 'x' + partida.tela.ctx.canvas.height, placa, aparelho })
+    cabecalho: () => ({ perfil: nomePerfil(), resolucao: partida.tela.ctx.canvas.width + 'x' + partida.tela.ctx.canvas.height + (partida.opcaoHistoria('taxa') === 30 ? ' (' + t.opcoes.valores.taxa[30] + ')' : ''), placa, aparelho })
   });
   const extras = () => {
     const c = contagens(), tl = partida.tela;

@@ -8,6 +8,7 @@ import { criarMundo, criarChao, planck } from '../engine/fisica.js';
 import { gerarTerreno } from '../engine/terreno.js';
 import { Camera } from '../engine/camera.js';
 import { arteDe, configurarArte, tanquesPorCodigo } from '../engine/arte-veiculo.js';
+import { configurarRodagem } from '../engine/rodagem.js';
 import { dronesPorCodigo } from '../engine/arte-drones.js';
 import { titaComPecas, titaPorCodigo } from '../engine/arte-tita.js';
 import { preaquecer, passosPreaquecer, passosAquecerCena, passosImagens, idsDaPartida } from './preaquecer.js';
@@ -236,7 +237,9 @@ export class Partida {
     let n = t.ui.pixels + px(this.tela.ctx.canvas) + px(t.mapaPronto) + px(t.caminhoPronto) + px(this.foto) + px(this.hud.camadaTopo);
     for (const l of [canvasAtlas(), t.fundos.values(), c.imagensObjetos.values(), c.camadas.map((q) => q.tela), [...c.blocos.values()].map((b) => b.canvas), c.livres]) for (const q of l) n += px(q);
     if (this.base && this.base.arte) for (const q of this.base.arte.telas()) n += px(q);
-    for (const id in this.f.chefes) { const a = this.artesChefes && this.artesChefes[id]; if (a && a.tingidos) { for (const q of a.tingidos.values()) n += px(q); n += px(a.aura && a.aura.canvas); } }
+    for (const id in this.f.chefes) { const a = this.artesChefes && this.artesChefes[id]; if (a && a.telas) for (const q of a.telas()) n += px(q); }
+    for (const v of this.veiculos || []) n += px(v.anim && v.anim.rodagem && v.anim.rodagem.canvas);
+    for (const q of this.particulas.telas()) n += px(q);
     return { canvas: n * 4, imagens: memoriaImagens() };
   }
 
@@ -246,7 +249,10 @@ export class Partida {
     this.particulas.densidade = gr.densidadeParticulas ?? 1;
     this.particulas.maximo = gr.particulaMaxima || 0;
     this.fracaoFumaca = gr.fumaca ?? 1;
+    this.particulas.usarCamadas(gr.camadasParticulas || 1);
+    configurarRodagem(gr.rodagem ?? 0.03);
     this.arteComEfeitos = { tinta: gr.furiaTinta !== false, aura: true };
+    configurarArteImagem(this.arteComEfeitos);   // antes de preparar os chefes: sem a tinta, ela nem entra na folha
     this.hud.topoCada = gr.hudTopoCada || 1;
     this.hud.passosPulso = gr.hudPulso || 12;
     this.hud.telas.ui.memoria = this.f.ajustes.abertura.memoriaUi;
@@ -477,6 +483,7 @@ export class Partida {
 
   // (Re)cria o mundo físico e as entidades para uma partida nova.
   montar() {
+    this.numeroPartida = (this.numeroPartida || 0) + 1;
     this.escolherFichas();
     this.cenario.restaurar(this.terreno.restaurar());   // chão sem crateras, objetos inteiros
     this.mundo = criarMundo(this.mapa.gravidade);
@@ -662,6 +669,7 @@ export class Partida {
     this.limparPartida();
     this.estado = 'menu';
     this.menus.abrir();
+    this.menus.medirAoAbrir(this);
     if (!calado) this.sons.interface('menuConfirmar');
   }
 
@@ -725,7 +733,8 @@ export class Partida {
     // e encerrada de vez quando o especial enche pela primeira vez.
     const pr = this.progresso;
     this.dicaEspecialAtiva = false;
-    if (pr && !pr.dicaVista('especial') && this.habTanque.tem('especial') &&
+    const testando = this.desempenho && this.desempenho.lab.testando;   // o teste de desempenho não gasta a dica
+    if (pr && !testando && !pr.dicaVista('especial') && this.habTanque.tem('especial') &&
         pr.vezesDica('especial') < this.f.ajustes.hud.partidasDicaEspecial) {
       if (pr.vezesDica('especial') === 0) this.hud.dica(this.f.textos.dicaEspecial, this.f.ajustes.hud.tempoDica);
       pr.contarDica('especial');
@@ -1892,6 +1901,9 @@ export class Partida {
   desenhar() {
     const ctx = this.tela.ctx;
     const cam = this.camera;
+    // v0.22.0: na tela do jogo a suavização "alta" custa caro em cada desenho; nenhuma tela pode deixá-la
+    // ligada para a seguinte. (Chave "suaveAlta" do laboratório: religa, para comparar.)
+    ctx.imageSmoothingQuality = this.pintar.suaveAlta ? 'high' : 'low';
     titaComPecas(this.pintar.titaPecas);   // v0.14.1: chave "Titã com peças IA" do laboratório
     titaPorCodigo(this.pintar.titaCodigo);   // v0.15.1: chave "Titã por código" (o pintado é o padrão)
     dronesPorCodigo(this.abelhas.porCodigo = this.pintar.dronesCodigo);     // v0.19.0: chave "Drones por código" (o pintado é o padrão)
@@ -1939,7 +1951,7 @@ export class Partida {
       if (this.estado !== 'inicio' && this.tanque.vivo) this.drone.desenharReticula(ctx);
     }
     if (pin.projeteis) this.projeteis.desenhar(ctx);
-    if (pin.particulas) this.particulas.desenhar(ctx);
+    if (pin.particulas) this.particulas.desenhar(ctx, cam, this.tela.escala);
     this.tela.modoTela();
     if (pin.clima) this.cenario.desenharClima(ctx, cam, this.tempo);
     if (pausado) this.fotografar(ctx);
@@ -1969,7 +1981,7 @@ export class Partida {
     const limite = cam.meiaLargura + 6, efeitos = pin.furia;
     const op = this.opArte || (this.opArte = {});
     Object.assign(op, efeitos ? this.arteComEfeitos : ARTE_SEM_EFEITOS);
-    op.brilhos = pin.brilhos;
+    op.brilhos = pin.brilhos; op.direto = pin.chefeImagem;
     configurarArteImagem(op);
     const novas = pin.habilidadesNovas;      // desenhos dos ativos da v0.11.2 (modo laboratório desliga)
     if (novas && this.pocas.length) desenharPocas(ctx, this);

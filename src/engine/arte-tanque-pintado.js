@@ -14,12 +14,15 @@
 //     (polia, roletes, roda dentada) é pré-desenhada UMA vez em "fases" deslocamentos por elo (o
 //     quadro só escolhe a fase); a parte de baixo, que segue as rodas de apoio, são poucos trechos
 //     retos copiados do mesmo trecho de elos;
+//   - v0.22.0: rodas e esteira ficam montadas numa camada pequena do próprio veículo (rodagem.js),
+//     refeita só quando ele anda ou a suspensão mexe: parado, é uma cópia só;
 //   - cano gira com a mira no pivô do mantelete (recua no tiro); tiro e clarão saem da boca;
 //   - piloto se abaixa ao levar dano e pisca (pálpebra por código); antena balança.
 // A física, a caixa de colisão e os números do tanque não mudam. O desenho por código fica de
 // reserva (src/engine/arte-veiculo.js: chave "Tanques por código" ou visual.modo 'codigo').
 // ============================================================================
-import { ArteVeiculo, guardarPecas, peca, desenharPeca, registrarTanquePintado, resolucao, soltaDe, configVisual } from './arte-veiculo.js';
+import { ArteVeiculo, guardarPecas, peca, desenharPeca, registrarTanquePintado, resolucao, versaoArte, soltaDe, configVisual } from './arte-veiculo.js';
+import { Rodagem } from './rodagem.js';
 import { imagem } from './imagens.js';
 import { guardaGraficos } from './graficos.js';
 import { figuraDaPeca, quebrar, REDONDO, ROBO } from './destrocos.js';
@@ -251,14 +254,18 @@ export class ArteTanquePintado extends ArteVeiculo {
     desenharPeca(ctx, this.pecaCascoP, 0, bal, 0, flash);
 
     // roletes, polia e roda dentada (presos no casco), esteira, rodas de apoio
-    const roda = (r, cy) => desenharPeca(ctx, this.pecaRodaP(r.nome), r.centro[0], cy, -anda / r.esteira, null);
-    for (const r of this.roletes) roda(r, r.centro[1]);
-    roda(this.guia, this.guia.centro[1]);
-    roda(this.motriz, this.motriz.centro[1]);
-    const fase = Math.floor(((anda / this.passo) % 1 + 1) % 1 * this.fases) % this.fases;
-    desenharPeca(ctx, this.pecaCima(fase), 0, 0, 0, null);
-    this.baixo(ctx, -fase / this.fases * this.passo);
-    for (let j = 0; j < this.apoio.length; j++) roda(this.apoio[j], this.yApoio[j]);
+    const rg = s.rodagem || (s.rodagem = new Rodagem()), cr = this.caixaRodagem(), R = resolucao();
+    let altura = 0;
+    for (let j = 0; j < this.apoio.length; j++) altura += this.yApoio[j] * (1 + 0.4 * j);
+    if (rg.precisa(versaoArte(), tempo, anda, altura)) {
+      const g = rg.abrir(Math.ceil((cr.x1 - cr.x0) * R), Math.ceil((cr.y1 - cr.y0) * R));
+      g.setTransform(R, 0, 0, -R, -cr.x0 * R, cr.y1 * R);
+      this.pintarRodagem(g, anda);
+    }
+    const c = rg.canvas;
+    ctx.save(); ctx.scale(1, -1);
+    ctx.drawImage(c, cr.x0, -cr.y1, c.width / R, c.height / R);
+    ctx.restore();
     const saia = this.pecaSaiaP;
     if (saia) desenharPeca(ctx, saia, 0, bal, 0, flash);
     // aerofólio: vibração curta e rápida em alta velocidade (Nitro: mais forte); parado, quieto
@@ -317,6 +324,30 @@ export class ArteTanquePintado extends ArteVeiculo {
     ctx.restore();
   }
   anim0() { return configVisual().animacao; }
+
+  // Roletes, polia, roda dentada, esteira e rodas de apoio (alturas em this.yApoio), em metros do casco.
+  pintarRodagem(g, anda) {
+    const roda = (r, cy) => desenharPeca(g, this.pecaRodaP(r.nome), r.centro[0], cy, -anda / r.esteira, null);
+    for (const r of this.roletes) roda(r, r.centro[1]);
+    roda(this.guia, this.guia.centro[1]);
+    roda(this.motriz, this.motriz.centro[1]);
+    const fase = Math.floor(((anda / this.passo) % 1 + 1) % 1 * this.fases) % this.fases;
+    desenharPeca(g, this.pecaCima(fase), 0, 0, 0, null);
+    this.baixo(g, -fase / this.fases * this.passo);
+    for (let j = 0; j < this.apoio.length; j++) roda(this.apoio[j], this.yApoio[j]);
+  }
+  // Até onde a rodagem chega, com a suspensão no curso máximo.
+  caixaRodagem() {
+    if (this.cxR) return this.cxR;
+    const m = this.hElos * this.k, c = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity }, P = this.P;
+    const por = (x, y, r) => { c.x0 = Math.min(c.x0, x - r); c.x1 = Math.max(c.x1, x + r); c.y0 = Math.min(c.y0, y - r); c.y1 = Math.max(c.y1, y + r); };
+    for (let i = 0; i < this.cima.length; i += 2) por(this.cima[i], this.cima[i + 1], m);
+    for (const n in P.rodas) {
+      const r = P.rodas[n], raio = Math.max(Math.hypot(r.atlas[2], r.atlas[3]) / 2 * this.k, r.esteira + m), folga = r.tipo === 'apoio' ? P.curso : 0;
+      por(r.centro[0], r.centro[1] - folga, raio); por(r.centro[0], r.centro[1] + folga, raio);
+    }
+    return (this.cxR = c);
+  }
 
   // Pálpebra por cima do olho pintado (o piloto pisca).
   // v0.16.2: um ou mais olhos (juntas olho, olho2...).

@@ -30,7 +30,7 @@ const BOTOES = {
   nao: ['voltar', 'verde'], apagar: ['lixeira', 'vermelho']
 };
 const ICONES_OPCAO = { musica: 'musica', efeitos: 'som', vozes: 'voz', legendas: 'legenda',
-  apagar: 'lixeira', qualidade: 'estrela', taxa: 'quadros', desempenho: 'medidor', testar: 'som', religar: 'som' };
+  apagar: 'lixeira', qualidade: 'estrela', taxa: 'quadros', desempenho: 'medidor', medir: 'medidor', testar: 'som', religar: 'som' };
 const ICONES_ABA = { som: 'som', jogo: 'jogar', tela: 'tela', controles: 'controle' };
 
 export class Telas extends TelaMapa {
@@ -350,7 +350,7 @@ export class Telas extends TelaMapa {
       } else if (it === 'legendas' || it === 'desempenho') ui.chave(ctx, !!p.opcaoHistoria(it), o.sim, o.nao, xd, yl);
       else if (it === 'testar') { if (p.sons.estadoTeste === 'bloqueado') ui.texto(ctx, t.ativacao.somBloqueado, xd, yl + 2, 32, { alinhar: 'right' }); else ui.icone(ctx, 'proximo', xd - 30, yl, 22); }
       else if (it === 'religar') ui.texto(ctx, o.saidas[p.sons.mixer ? p.sons.mixer.saida : 'direta'], xd - 110, yl + 2, 40);
-      else if (it === 'apagar') ui.icone(ctx, 'proximo', xd - 30, yl, 22);
+      else if (it === 'apagar' || it === 'medir') ui.icone(ctx, 'proximo', xd - 30, yl, 22);
       else {
         const v = p.opcaoHistoria(it);
         let s = o.valores[it][v];
@@ -359,7 +359,8 @@ export class Telas extends TelaMapa {
       }
       y += L.altura + L.espaco;
       if (foco && exp) {
-        const s = o.explica[it] && o.explica[it][p.opcaoHistoria(it)];
+        const e = o.explica[it], v = p.opcaoHistoria(it);
+        const s = e && (it === 'medir' ? e[m.opcoesDe === 'pausa' ? 'pausa' : 'menu'] : it === 'qualidade' && v === 'alta' && p.pareceXbox && p.pareceXbox() ? e.altaXbox : e[v]);
         if (s) { const q = ui.caber(s, 34, 28, w - 40, 1); ui.texto(ctx, q.linhas[0], x + w / 2, y + exp / 2 - 8, q.tam, { cor: this.e.paleta.contorno, contorno: null }); }
         y += exp;
       }

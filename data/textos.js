@@ -152,7 +152,7 @@ export default {
     musica: 'Música', efeitos: 'Efeitos', vozes: 'Vozes',
     testar: 'Testar som', religar: 'Religar som', saidas: { direta: 'Saída 1', folgada: 'Saída 2', elemento: 'Saída 3' },
     legendas: 'Legendas', apagar: 'Apagar progresso',
-    qualidade: 'Qualidade', taxa: 'Quadros', desempenho: 'Medidor',
+    qualidade: 'Qualidade', taxa: 'Quadros', desempenho: 'Medidor', medir: 'Testar desempenho',
     sim: 'SIM', nao: 'NÃO',
     valores: {
       qualidade: { auto: 'Automática', alta: 'Alta', leve: 'Leve' },
@@ -163,12 +163,16 @@ export default {
       qualidade: {
         auto: 'O jogo escolhe a melhor para este aparelho.',
         alta: 'Mais detalhes na tela. Pode ficar lenta em aparelhos fracos.',
-        leve: 'Menos efeitos, e o jogo roda mais liso.'
+        leve: 'Menos efeitos, e o jogo roda mais liso.',
+        altaXbox: 'Mais detalhes, mas fica lenta neste aparelho. Prefira Automática.'
       },
       taxa: { 60: 'Movimento mais liso.', 30: 'Movimento mais calmo e estável, bom para aparelhos lentos.' },
-      desempenho: { true: 'Mostra números de velocidade na tela, para testes.', false: 'Os números de teste ficam escondidos.' }
+      desempenho: { true: 'Mostra números de velocidade na tela, para testes.', false: 'Os números de teste ficam escondidos.' },
+      medir: { menu: 'Mede sozinho por uns 4 minutos e mostra uma tabela para fotografar.', pausa: 'Encerra esta partida e mede sozinho por uns 4 minutos.' }
     }
   },
+  // Qualidade Alta escolhida à mão e a partida ficou lenta (v0.22.0): uma vez por partida
+  avisoLento: ['O jogo está lento neste aparelho', 'Em Opções > Tela, escolha a qualidade Automática.'],
   // Aba "Botões": o que cada botão do controle faz
   controles: { andar: 'Andar', mirar: 'Mirar', atirar: 'Atirar', lb: 'Poder 1', rb: 'Poder 2', especial: 'Especial', drone: 'Drone', pausa: 'Pausa', tela: 'Tela cheia' },
 
@@ -183,21 +187,27 @@ export default {
   labAgora: 'Agora:', labMedindo: 'Agora: medindo...', labHistorico: 'Combinações já medidas:',
   labGrupos: { ceu: 'Céu/fundo', meio: 'Camada do meio', objetos: 'Objetos do cenário', terreno: 'Terreno', deformacao: 'Crateras no contorno', marcas: 'Marcas e rachaduras', cacheChao: 'Chão em cache',
     veiculos: 'Veículos', chefe: 'Chefe', furia: 'Fúria (tinta e aura)', brilhos: 'Brilhos (olhos, luzes, clarões)', pecas: 'Destroços', particulas: 'Partículas',
-    fumaca: 'Fumaça', projeteis: 'Projéteis', habilidadesNovas: 'Habilidades novas (chiclete, mola, guarda-chuva, tinta)', dronesNovos: 'Drones novos (mini-abelhas, carga do Olhar)', tita: 'Titã (chama do soco, propulsores)', bonus: 'Fase bônus (base e fala da Aurora)', titaPecas: 'Titã com peças IA (teste)', titaCodigo: 'Titã por código (reserva)', tanquesCodigo: 'Tanques por código (reserva)', dronesCodigo: 'Drones por código (reserva)', sonsAntigos: 'Sons antigos (sintetizados)', hud: 'HUD', vinheta: 'Vinheta de vida baixa', clima: 'Clima (neve, poeira)', tremor: 'Tremor da câmera' },
+    fumaca: 'Fumaça', projeteis: 'Projéteis', habilidadesNovas: 'Habilidades novas (chiclete, mola, guarda-chuva, tinta)', dronesNovos: 'Drones novos (mini-abelhas, carga do Olhar)', tita: 'Titã (chama do soco, propulsores)', bonus: 'Fase bônus (base e fala da Aurora)', titaPecas: 'Titã com peças IA (teste)', titaCodigo: 'Titã por código (reserva)', tanquesCodigo: 'Tanques por código (reserva)', dronesCodigo: 'Drones por código (reserva)', sonsAntigos: 'Sons antigos (sintetizados)', chefeImagem: 'Chefe direto da imagem (como antes da v0.22)', suaveAlta: 'Suavização alta na tela (como antes da v0.22)', hud: 'HUD', vinheta: 'Vinheta de vida baixa', clima: 'Clima (neve, poeira)', tremor: 'Tremor da câmera' },
   // Teste automático de desempenho (v0.11.1, modo laboratório)
   labTeste: {
     linha: 'TESTE AUTOMÁTICO ▶ começar (~{m} min)', linhaUltimo: 'Último resultado ▶ ver', semUltimo: 'Último resultado: nenhum ainda',
-    titulo: 'TESTE AUTOMÁTICO DE DESEMPENHO', montando: 'Montando a cena (fase 1, Colosso em fúria)...',
+    titulo: 'TESTE AUTOMÁTICO DE DESEMPENHO', montando: 'Montando a cena (fase 1, Colosso em fúria)...', aquecendo: 'Aquecendo, até a velocidade parar de mudar...',
     etapa: 'Etapa {i} de {n}', falta: 'Falta:', cancelar: 'B cancela (não mexa no controle)', cancelado: 'Teste cancelado.',
-    tudo: 'Tudo ligado (referência)', tudo2: 'Tudo ligado de novo (conferência)', nada: 'Tudo desligado', crateras: 'Tudo ligado + {n} crateras', sem: 'Sem',
-    itens: { vinheta: 'vinheta de vida baixa (tela cheia)', furia: 'fúria do chefe (tinta e aura)', brilhos: 'brilhos somados (olhos, luzes, clarões)',
+    tudo: 'Tudo ligado, no começo', tudo2: 'Tudo ligado, no meio', tudo3: 'Tudo ligado, no fim', referencia: 'REFERÊNCIA (mediana)',
+    chefeImagem: 'Chefe como antes (<img>)', suaveAlta: 'Suavização alta (antes)', resolucao: '{p}% ({r})',
+    nada: 'Tudo desligado', crateras: 'Tudo + {n} crateras', sem: 'Sem',
+    itens: { vinheta: 'vinheta de vida baixa', furia: 'fúria (tinta e aura)', brilhos: 'brilhos (olhos, luzes)',
       particulas: 'partículas', fumaca: 'fumaça', pecas: 'destroços', deformacao: 'crateras no contorno', marcas: 'marcas e rachaduras',
-      cacheChao: 'cache do chão (redesenha todo quadro)', chefe: 'chefe (imagem)', hud: 'HUD', fundos: 'fundos (céu e paralaxe)',
+      cacheChao: 'cache do chão', chefe: 'chefe', hud: 'HUD', fundos: 'fundos (céu e longe)',
       objetos: 'objetos do cenário', clima: 'clima', tremor: 'tremor da câmera', projeteis: 'projéteis' },
     tabelaTitulo: 'TESTE DE DESEMPENHO', perfil: 'Perfil:', placa: 'Placa de vídeo:',
-    colItem: 'Etapa (ordem: maior ganho primeiro)', colMediana: 'Mediana', colP95: 'p95', colJs: 'JS', colFora: 'Fora JS', colGanho: 'Ganho',
-    cena: 'Cena (média, tudo ligado):', part: 'partículas', pecas: 'destroços', crat: 'crateras',
-    rodape: 'Tempos em ms por quadro. Ganho = quanto a mediana cai ao desligar o item.  B fecha.'
+    quadroItens: 'UM ITEM DESLIGADO', quadroComparar: 'COMPARAÇÕES',
+    colMediana: 'ms', colFps: 'FPS', colJs: 'JS', colDesenhos: 'desenhos', colGanho: 'ganho ms',
+    aqueceu: 'aqueceu em {s} s', naoAqueceu: 'NÃO estabilizou em {s} s',
+    firme: 'Tudo ligado variou {p}% entre o começo, o meio e o fim: medida firme.',
+    variou: 'ATENÇÃO: tudo ligado variou {p}% entre o começo, o meio e o fim. Repita o teste.',
+    part: 'partículas', pecas: 'destroços', crat: 'crateras',
+    rodape: 'ms = tempo de cada quadro (mediana). Desenhos = drawImage por quadro. Ganho = quanto o tempo cai em relação à referência.   B fecha.'
   },
   medidorQuadro: 'quadro', medidorPior: 'pior', medidorTrabalho: 'JS',
   medidorAtualizacao: 'atualização', medidorDesenho: 'comandos de desenho', medidorResto: 'fora do JS (pintura, navegador, espera):',

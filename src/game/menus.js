@@ -13,7 +13,7 @@ export const ITENS_PAUSA = ['continuar', 'opcoes', 'sair'];
 export const ABAS_OPCOES = [
   { id: 'som', itens: ['musica', 'efeitos', 'vozes', 'testar', 'religar'] },
   { id: 'jogo', itens: ['legendas', 'apagar'] },
-  { id: 'tela', itens: ['qualidade', 'taxa', 'desempenho'] },
+  { id: 'tela', itens: ['qualidade', 'taxa', 'desempenho', 'medir'] },
   { id: 'controles', itens: [] }
 ];
 // No meio de uma partida não dá para apagar o progresso.
@@ -25,6 +25,7 @@ export function itensOpcoes(m) {
 // Opções de escolha (não volume): valores possíveis, na ordem em que ◀ ▶ alternam.
 export const ESCOLHAS_OPCOES = { legendas: [true, false], desempenho: [false, true], qualidade: ['auto', 'alta', 'leve'], taxa: [60, 30] };
 
+const CHAVE_MEDIR = 'tanqueCoop.medirAoAbrir';   // teste pedido junto com troca de qualidade
 const ENTRADAS = ['confirmar', 'sair', 'menuCima', 'menuBaixo', 'menuEsquerda', 'menuDireita', 'pausa'];
 
 export class Menus {
@@ -154,6 +155,7 @@ export class Menus {
       return;
     }
     if (item === 'testar') { if (a) { p.hud.telas.ui.apertar('op-testar'); p.testarSom('controle'); } return; }
+    if (item === 'medir') { if (a) this.acionar(p, 'op-medir', () => this.testarDesempenho(p)); return; }
     if (item === 'religar') { if (a) p.lembrarSaida(s.religar('controle', true)); return; }
     const escolhas = ESCOLHAS_OPCOES[item];
     if (escolhas) {
@@ -162,6 +164,24 @@ export class Menus {
       s.interface(a ? 'menuConfirmar' : 'menuNavegar');
     } else if (a) { s.alternarMudo(item); s.interface('menuConfirmar'); }   // A no volume: liga/desliga
     else if (s.mudarVolume(item, d)) s.interface('menuNavegar');
+  }
+
+  // "Testar desempenho": o teste abre a fase sozinho. Se a qualidade acabou de mudar, o jogo reabre
+  // antes (senão mediria a antiga) e o teste começa ao chegar no menu.
+  testarDesempenho(p) {
+    if (this.opcoesDe === 'pausa') { p.estado = 'pausa'; p.abandonar(); }
+    if (p.opcaoHistoria('qualidade') !== this.qualidadeAoAbrir && p.reabrir) {
+      try { sessionStorage.setItem(CHAVE_MEDIR, '1'); } catch (_) { /* sem armazenamento: é só pedir de novo */ }
+      if (p.progresso) p.progresso.lembrarAparelho(null);
+      p.reabrir();
+      return;
+    }
+    if (p.desempenho) p.desempenho.lab.testarSozinho();
+  }
+  medirAoAbrir(p) {
+    let pedido = false;
+    try { pedido = sessionStorage.getItem(CHAVE_MEDIR) === '1'; sessionStorage.removeItem(CHAVE_MEDIR); } catch (_) { /* nada */ }
+    if (pedido && p.desempenho) p.desempenho.lab.testarSozinho();
   }
 
   // Saindo das Opções: se a qualidade mudou, o jogo reabre (a resolução interna só muda ao

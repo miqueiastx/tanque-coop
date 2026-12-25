@@ -137,6 +137,8 @@ export default {
   graficos: {
     densidadeParticulas: 1,   // fração das partículas de cada explosão (1 = todas)
     fumaca: 1,                // fração da fumaça dos escapamentos
+    rodagem: 0.03,            // s: rodas e esteira de cada veículo são remontadas no máximo a cada tanto (parado: nunca)
+    camadasParticulas: 1,     // 1 = todas em todo quadro; 2 = metade por quadro, em camadas alternadas (metade dos desenhos)
     furiaTinta: true,         // chefe por imagem furioso: tinta vermelha pulsando por cima
     hudTopoCada: 1,           // topo do HUD: confere se algo mudou a cada N quadros (1 = todo quadro)
     hudPulso: 12,             // degraus de brilho do pisca-pisca do topo (menos = redesenha menos)

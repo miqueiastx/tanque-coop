@@ -1,5 +1,5 @@
 // Ponto de entrada: confere as fichas, cria tela, entrada e partida, e liga o laço.
-import { escolherPerfil, aplicarQualidade, aplicarSeguro, lerSinais, lerPlaca, criarVigiaQuadros } from './game/qualidade.js';
+import { escolherPerfil, aplicarQualidade, aplicarSeguro, lerSinais, lerPlaca, pareceXbox, criarVigiaQuadros } from './game/qualidade.js';
 import { criarDesempenho } from './game/desempenho.js';
 import { arteDe } from './engine/arte-veiculo.js';
 import './engine/arte-tita-novo.js';   // v0.13.0: registra o desenho 'tita' (robô com pernas; v0.14.4: design novo ou antigo)
@@ -95,6 +95,7 @@ if (erros.length) {
   const partida = new Partida(fichas, tela, entrada, sons, progresso);
   partida.qualidade = qualidade;
   partida.sinais = sinais;
+  partida.pareceXbox = () => pareceXbox(fichas.qualidade.auto, sinais);
   partida.reabrir = () => { abertura.deProposito(); location.reload(); };
   const botao = document.getElementById('telaCheia');
   botao.textContent = fichas.textos.telaCheia;
@@ -127,6 +128,8 @@ if (erros.length) {
     aplicarQualidade(fichas, 'leve');
     partida.mudarPerfil();
   });
+  // Alta escolhida à mão e a partida lenta: só avisa, uma vez por partida; a escolha é do jogador.
+  const avisarLento = criarVigiaQuadros(fichas.qualidade.auto, () => partida.hud.dica(fichas.textos.avisoLento, fichas.qualidade.auto.tempoAviso));
   const f = fichas.ajustes.fisica;
 
   // PERDA DO DESENHO (v0.18.1): a placa de vídeo caiu. O jogo para, um aviso aparece fora do canvas
@@ -171,7 +174,9 @@ if (erros.length) {
       atualizarBotao();
       const agora = performance.now();
       const iv = desempenho.quadro(agora, trabalho, agora - t0);
-      vigiar(iv, qualidade.opcao === 'auto' && qualidade.perfil === 'alta' && partida.estado === 'jogando' && !desempenho.lab.ligado && partida.opcaoHistoria('taxa') !== 30);
+      const naAlta = qualidade.perfil === 'alta' && partida.estado === 'jogando' && !desempenho.lab.ligado && partida.opcaoHistoria('taxa') !== 30;
+      vigiar(iv, naAlta && qualidade.opcao === 'auto');
+      avisarLento(iv, naAlta && qualidade.opcao === 'alta', partida.numeroPartida);
       trabalho = 0;
       tela.modoTela();
       desempenho.desenhar(tela.ctx, agora, tela.escala);

@@ -37,6 +37,9 @@ export function lerPlaca(s) {
 
 const contem = (texto, lista) => { const t = (texto || '').toLowerCase(); return lista.some((x) => t.includes(x.toLowerCase())); };
 
+// O aparelho se identifica como Xbox (pelo navegador ou pela placa de vídeo)?
+export const pareceXbox = (cfg, s) => contem(s.userAgent, cfg.navegador) || contem(s.plataforma, cfg.navegador) || contem(s.placa, cfg.placas);
+
 // Opção salva ('auto' | 'alta' | 'leve') + sinais + lembrança -> { perfil, opcao, motivo }.
 // motivo (textos em data/textos.js, medidorMotivos): manual, navegador, placa, quadros, padrao.
 export function escolherPerfil(cfg, opcao, sinais, lembrado) {
@@ -76,11 +79,13 @@ export function aplicarSeguro(fichas) {
   sobreporTudo(fichas, fichas.qualidade.seguro);
 }
 
-// Vigia os quadros durante a partida, só no "auto" com o perfil alta: média acima de
-// cfg.quadroLento ms por cfg.segundos de jogo seguidos chama aoLento() uma vez.
+// Vigia os quadros durante a partida: média acima de cfg.quadroLento ms por cfg.segundos de jogo
+// seguidos chama aoLento() uma vez. No "auto" com o perfil alta, desce para o leve; na Alta escolhida
+// à mão (v0.22.0), só avisa. "partida" = número da partida: quando muda, pode chamar de novo.
 export function criarVigiaQuadros(cfg, aoLento) {
-  let soma = 0, n = 0, feito = false;
-  return (ms, vale) => {
+  let soma = 0, n = 0, feito = false, qual;
+  return (ms, vale, partida) => {
+    if (partida !== qual) { qual = partida; feito = false; soma = 0; n = 0; }
     if (feito) return;
     if (!vale) { soma = 0; n = 0; return; }
     if (!ms || ms > cfg.ignorar) return;      // aba parada ou engasgo isolado

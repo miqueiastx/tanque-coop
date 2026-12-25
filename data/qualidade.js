@@ -45,11 +45,19 @@ export default {
     // para a luta durar até o fim das medições.
     vidaMinimaTanque: 0.5, vidaMinimaChefe: 0.65,
     // TESTE AUTOMÁTICO (v0.11.1; src/game/teste-desempenho.js): primeira linha da lista do
-    // laboratório, ▶ começa, B cancela. Cena sempre igual (semente), etapas de "etapa" s,
-    // das quais os primeiros "aquecer" s não contam. ~20 etapas x 7,5 s + montagem = ~2,8 min (limite: 3 min).
+    // laboratório, ou Opções > Tela > "Testar desempenho"; B cancela. Cena sempre igual (semente).
+    // v0.22.0: antes de medir, aquece até o tempo de quadro parar de mudar; depois, etapas de "etapa" s,
+    // das quais os primeiros "aquecer" s não contam. Nunca passa de "maximo" s: se o aparelho for
+    // lento para montar a cena, as etapas encolhem (até "etapaMinima").
     teste: {
       fase: 'fase-1', chefe: 'colosso', semente: 20261220,
-      etapa: 7.5, aquecer: 2,
+      maximo: 225, etapa: 7, etapaMinima: 3.5, aquecer: 1.8,
+      aquecerResolucao: 9,      // até quantos s a etapa espera depois de trocar a resolução (os desenhos são refeitos)
+      // aquecimento: medianas de "janela" s; pronto quando duas seguidas diferem até "tolerancia"
+      aquecimento: { janela: 2.5, tolerancia: 0.06, minimo: 7.5, maximo: 25 },
+      variacaoMaxima: 0.15,     // "tudo ligado" no começo, meio e fim variou mais que isto: aviso na tabela
+      resolucoes: [1, 2 / 3, 0.5],   // etapas de resolução (1 = 1920x1080)
+      ignorar: 2000,            // ms: quadro maior que isto é pausa do navegador
       assentar: 4,              // s antes da 1ª etapa (o chefe cai e para; o chão com crateras é repintado)
       esperaChao: 5,            // s: até quanto a etapa espera o chão terminar de ser repintado
       fracaoFuria: 0.95,        // vida do chefe = 95% do limite do último estágio (fúria até o fim)
@@ -60,8 +68,10 @@ export default {
       explosoes: [7, 12, 9, 15, 5, 11],                 // metros à frente do tanque, em rodízio
       destrocos: 10, intervaloPecas: 0.5, pecasX: 4,
       tabela: {
-        margem: 50, titulo: 42, texto: 28, linha: 37, rodape: 24, ganhoForte: 3,
-        colunas: [60, 980, 1160, 1320, 1460, 1650],
+        margem: 54, titulo: 40, perfil: 42, texto: 29, cabecalho: 26, pequeno: 25, linha: 41, rodape: 24, ganhoForte: 3,
+        // fim de cada coluna, contado do começo do quadro: mediana, FPS, JS, drawImage, ganho
+        colunas: [436, 504, 568, 692, 890], larguraMediana: 84, larguraGanho: 194, vao: 32, vaoBloco: 14,
+        corPerfil: '#ffe066', corLinha: 'rgba(255,255,255,0.25)',
         fundo: '#0d1016', cor: '#ffffff', corTitulo: '#8fd3ff', corDestaque: 'rgba(90,160,255,0.28)', corBom: '#7dff8a', corRuim: '#ff9d7a'
       }
     }
@@ -81,7 +91,9 @@ export default {
     placas: ['Xbox', 'SraKmd', 'Scarlett'],     // no nome da placa de vídeo
     quadroLento: 24,      // ms: média acima disto (menos de ~42 FPS)...
     segundos: 6,          // ...durante estes segundos de partida -> perfil leve
-    ignorar: 400          // ms: quadro maior que isto é pausa do navegador, não conta
+    ignorar: 400,         // ms: quadro maior que isto é pausa do navegador, não conta
+    // Alta escolhida à mão não é trocada sozinha: a mesma regra só mostra um aviso (textos: avisoLento)
+    tempoAviso: 8         // s do aviso na tela, uma vez por partida
   },
   // MODO SEGURO (v0.18.1): abre com seguro.html, pelo botão da tela de carregamento, ou sozinho
   // depois de 2 aberturas que não ficaram estáveis. É o perfil leve com isto por cima.
@@ -109,6 +121,8 @@ export default {
         graficos: {
           densidadeParticulas: 0.5,   // fração das partículas de cada explosão
           fumaca: 0.5,                // fração da fumaça dos escapamentos
+          rodagem: 0.045,             // rodas e esteiras: remontadas a cada 3 quadros (a 60 por segundo), e só andando
+          camadasParticulas: 2,       // partículas em 2 camadas: cada quadro redesenha uma e copia a outra
           furiaTinta: false,          // fúria do chefe só com a aura (sem a 2ª passada vermelha)
           hudTopoCada: 3,             // topo do HUD: confere se algo mudou a cada 3 quadros
           hudPulso: 4,                // pisca-pisca do topo com poucos degraus de brilho

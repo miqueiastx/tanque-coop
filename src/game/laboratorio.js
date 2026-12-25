@@ -16,7 +16,7 @@ export const GRUPOS = ['ceu', 'meio', 'objetos', 'terreno', 'deformacao', 'marca
 const DIRECIONAL = [12, 13, 14, 15];
 
 // v0.14.1: ESCOLHAS = chaves de comparação que começam DESLIGADAS (não são grupos de pintura).
-export const ESCOLHAS = ['titaPecas', 'titaCodigo', 'tanquesCodigo', 'dronesCodigo', 'sonsAntigos'];   // v0.16.0: tanques pintados x código; v0.18.0: sons novos x sintetizados
+export const ESCOLHAS = ['titaPecas', 'titaCodigo', 'tanquesCodigo', 'dronesCodigo', 'sonsAntigos', 'chefeImagem', 'suaveAlta'];   // v0.16.0: tanques pintados x código; v0.18.0: sons novos x sintetizados; v0.22.0: chefe direto da <img> e suavização "alta" na tela
 
 export function tudoLigado() { const o = {}; for (const g of GRUPOS) o[g] = true; for (const g of ESCOLHAS) o[g] = false; return o; }
 
@@ -25,6 +25,7 @@ export function criarLaboratorio(fichas, partida, entrada, medidor, teste) {
   const cfg = fichas.qualidade.laboratorio, t = fichas.textos;
   const caixa = criarCaixa(cfg);
   const linhas = ['teste', 'ultimo', ...GRUPOS, ...ESCOLHAS, 'resolucao'];
+  let sozinho = false;      // teste pedido em Opções > Tela: no fim, volta para o menu
   let ligado = false, indice = 0, escalaInicial = 1;
   let n = 0, somaMs = 0, somaJs = 0, desde = 0;    // média desta combinação
   const historico = [];
@@ -56,7 +57,7 @@ export function criarLaboratorio(fichas, partida, entrada, medidor, teste) {
 
   function alternar() {
     if (!ligado) {
-      if (partida.estado !== 'jogando') return;
+      if (partida.estado !== 'jogando' && !sozinho) return;
       ligado = true; indice = 0; escalaInicial = partida.tela.escala; historico.length = 0;
       entrada.reservarBotoes(DIRECIONAL);
     } else {
@@ -87,10 +88,23 @@ export function criarLaboratorio(fichas, partida, entrada, medidor, teste) {
   return {
     get ligado() { return ligado; },
     alternar,
+    // Opções > Tela > "Testar desempenho": liga o laboratório e já começa (o teste abre a fase sozinho).
+    testarSozinho() {
+      if (teste.ocupado) return;
+      sozinho = true;
+      if (!ligado) alternar();
+      teste.iniciar();
+    },
     // A cada passo do jogo (os "acabou de apertar" valem só no passo).
     passo(dt) {
       if (!ligado) return;
       if (teste.ocupado) { teste.passo(dt); return; }   // o teste cuida de tudo (e do B)
+      if (sozinho) {
+        sozinho = false; alternar();
+        partida.resultado = partida.resultado || {};    // partida de teste: não entra no progresso
+        partida.irParaMenu(true);
+        return;
+      }
       if (partida.estado === 'pausa') { entrada.reservarBotoes(null); return; }       // o menu de pausa usa o direcional
       if (partida.estado !== 'jogando') { alternar(); return; }                        // a partida acabou: desfaz
       entrada.reservarBotoes(DIRECIONAL);

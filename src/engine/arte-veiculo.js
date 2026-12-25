@@ -83,6 +83,9 @@ export function resolucaoArte(res) {
   return antes;
 }
 
+// Muda quando as peças são refeitas (resolução nova ou desenho perdido): quem monta camadas com elas confere.
+export function versaoArte() { return VERSAO + '@' + RES; }
+
 // Estilo final de uma ficha: molde de data/visuais.js + o bloco "visual" da ficha.
 export function visualDe(ficha, estiloPadrao) {
   const v = ficha.visual || {};

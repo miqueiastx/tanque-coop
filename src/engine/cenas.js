@@ -201,6 +201,7 @@ export class ReprodutorCena {
     ctx.globalAlpha = alfa;
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(img, cx - vw / 2, cy - vh / 2, vw, vh, 0, 0, W, H);
+    ctx.imageSmoothingQuality = 'low';   // v0.22.0: ficava ligada e deixava a partida inteira de 3 a 5 vezes mais lenta
     ctx.globalAlpha = 1;
   }
 

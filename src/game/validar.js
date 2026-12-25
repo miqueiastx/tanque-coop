@@ -144,6 +144,13 @@ export function validarFichas(f) {
   // Qualidade (data/qualidade.js): perfis "alta" e "leve", padrão válido.
   const pa = f.ajustes.preparo;
   exigir(pa && pa.lote > 0 && pa.descanso >= 0 && pa.aviso >= 0 && pa.nosMenus >= 0, 'data/ajustes.js: preparo precisa de lote (maior que 0), descanso, aviso e nosMenus');
+  // Pintura agrupada (v0.22.0): rodas remontadas de vez em quando e partículas em camadas; vale também para cada perfil.
+  const graficosOk = (g, onde) => {
+    exigir(!g || g.rodagem === undefined || (g.rodagem >= 0 && g.rodagem <= 0.2), onde + ': graficos.rodagem (segundos) deve ficar entre 0 e 0.2');
+    exigir(!g || g.camadasParticulas === undefined || [1, 2, 3].includes(g.camadasParticulas), onde + ': graficos.camadasParticulas deve ser 1, 2 ou 3');
+  };
+  graficosOk(f.ajustes.graficos, 'data/ajustes.js');
+  for (const nome in ((f.qualidade || {}).perfis || {})) graficosOk((f.qualidade.perfis[nome].ajustes || {}).graficos, 'data/qualidade.js: perfis.' + nome);
   if (f.qualidade) {
     const q = f.qualidade;
     exigir(q.perfis && q.perfis.alta && q.perfis.leve, 'data/qualidade.js: perfis precisa ter "alta" e "leve"');
@@ -153,6 +160,11 @@ export function validarFichas(f) {
     const lab = q.laboratorio;
     exigir(lab && Array.isArray(lab.resolucoes) && lab.resolucoes.length && lab.resolucoes.every((r) => r >= 0.3 && r <= 1), 'data/qualidade.js: laboratorio.resolucoes precisa ser uma lista de números entre 0.3 e 1');
     exigir(lab && lab.atalho && Array.isArray(lab.atalho.botoes) && lab.teclas, 'data/qualidade.js: laboratorio precisa de "atalho" e "teclas"');
+    const te = lab && lab.teste, aq = te && te.aquecimento;
+    exigir(te && te.maximo > 0 && te.maximo <= 240 && te.etapaMinima > 0 && te.etapa >= te.etapaMinima && te.aquecer > 0 && te.aquecerResolucao > 0 && te.variacaoMaxima > 0, 'data/qualidade.js: laboratorio.teste precisa de maximo (até 240 s), etapa (não menor que etapaMinima), aquecer, aquecerResolucao e variacaoMaxima maiores que zero');
+    exigir(aq && aq.janela > 0 && aq.tolerancia > 0 && aq.maximo >= aq.minimo, 'data/qualidade.js: laboratorio.teste.aquecimento precisa de janela, tolerancia, minimo e maximo (maximo não menor que minimo)');
+    exigir(te && Array.isArray(te.resolucoes) && te.resolucoes.every((r) => r >= 0.3 && r <= 1), 'data/qualidade.js: laboratorio.teste.resolucoes precisa ser uma lista de números entre 0.3 e 1');
+    exigir(q.auto && q.auto.tempoAviso > 0, 'data/qualidade.js: auto.tempoAviso deve ser maior que zero');
     exigir(['auto', 'alta', 'leve'].includes(q.padroes && q.padroes.qualidade), 'data/qualidade.js: padroes.qualidade deve ser "auto", "alta" ou "leve"');
     for (const nome in (q.perfis || {})) {
       const e = q.perfis[nome].ajustes && q.perfis[nome].ajustes.escalaRender;
