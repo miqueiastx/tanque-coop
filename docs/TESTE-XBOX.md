@@ -1,4 +1,32 @@
-# Teste no Xbox (v0.18.1): a tela preta ao abrir
+# Teste no Xbox (v0.22.0): uma foto da tabela
+
+O desenho dos chefes, das rodas e das partículas mudou. **Só esta foto diz se melhorou no Xbox.** Uns 5 minutos
+por foto, sem jogar.
+
+1. Abra `https://miqueiastx.github.io/tanque-coop/` no Edge e confira **versão 0.22.0** no canto (se não for, recarregue).
+2. **Opções > Tela** (RB troca de aba). Em **Qualidade**, deixe **Automática**.
+3. Desça até **Testar desempenho** e aperte **A**. O jogo abre a fase sozinho. **Solte o controle**; leva até 4 minutos.
+   B cancela.
+4. Na tabela, **tire uma foto da TV inteira**. A faixa amarela do alto diz o perfil e a resolução.
+   Se aparecer **ATENÇÃO** em vermelho, repita o teste.
+5. **B** fecha e volta ao menu.
+6. Se puder, uma segunda foto: em **Qualidade**, escolha **Alta**, desça até **Testar desempenho** e aperte **A** (o jogo
+   reabre; ative o som e entre no menu, e o teste começa sozinho). Essa é a que se compara com a foto de 25/12/2026.
+   Depois volte para **Automática**.
+
+Na tabela, compare a linha **Suavização alta (antes)** com a **REFERÊNCIA**: é o defeito achado no PC e corrigido
+nesta versão. Se a dela for bem maior, era ele que pesava no Xbox também.
+
+O que olhar na luta normal: o Colosso está igual ao que era? Alguma peça borrada ou com emenda?
+
+Se a tela apagar ou o jogo fechar: conte em que etapa estava e tire uma foto do diagnóstico
+(`https://miqueiastx.github.io/tanque-coop/diagnostico.html`).
+
+---
+
+# Teste anterior (v0.18.1): a tela preta ao abrir
+
+Em 25/12/2026 o jogo foi recarregado 5 vezes no Xbox, sem tela preta. Este roteiro fica para se ela voltar.
 
 O jogo foi corrigido e testado no PC. **Só este teste diz se o Xbox ficou bom.** Uns 10 minutos.
 
@@ -11,7 +39,7 @@ O jogo foi corrigido e testado no PC. **Só este teste diz se o Xbox ficou bom.*
 ## Passo a passo
 
 1. Feche o Edge por completo (botão Xbox > Edge > Menu > Sair) e abra o jogo.
-2. Deve aparecer **na hora** o fundo azul com "Steel Fauna", "Carregando..." e a etapa. No canto: **versão 0.21.1** (ou mais nova).
+2. Deve aparecer **na hora** o fundo azul com "Steel Fauna", "Carregando..." e a etapa. No canto: **versão 0.22.0** (ou mais nova).
    A primeira abertura desta versão demora mais, porque confere todos os arquivos.
 3. Ative o som, espere uns 20 segundos no título e **recarregue a página**. Repita **5 vezes**.
 4. Entre na fase 1, jogue um minuto, recarregue no meio da luta. Repita 2 vezes.
@@ -33,6 +61,8 @@ O modo seguro usa o perfil leve e os sons feitos por código. O progresso é o m
 ---
 
 # Teste anterior (v0.11.1): teste automático de desempenho
+
+**Trocado pelo roteiro do topo desde a v0.22.0** (etapas, colunas e tabela mudaram). Fica como registro.
 
 **Uma foto da TV** e uns 5 minutos. O jogo monta sozinho a luta do Colosso em fúria e mede, item por item,
 o que pesa na pintura. Não precisa jogar.

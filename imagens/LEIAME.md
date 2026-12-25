@@ -102,6 +102,9 @@ lê `imagens/chefes/<id>.jpeg` (perfil virado para a ESQUERDA, fundo magenta #FF
 - provas em `capturas/processamento/chefes/`: recorte sobre fundo escuro e claro, partes
   marcadas e o atlas.
 
+No jogo (v0.22.0), o atlas é copiado uma vez para uma tela no tamanho certo antes da luta; o arquivo
+não muda e não é preciso gerar nada de novo.
+
 Para trocar um chefe: mesma imagem/nome, ajuste os pontos da ficha de partes, rode o
 script. Detalhes em `docs/COMO-PERSONALIZAR.md` ("Chefe desenhado por IMAGEM").
 

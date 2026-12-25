@@ -1107,12 +1107,23 @@ médio da combinação atual e guarda as últimas medidas. Sair da partida desfa
 `minimoHistorico`, `historico` e os pisos de vida `vidaMinimaTanque`/`vidaMinimaChefe` (a luta não acaba
 no meio da medição). Roteiro de fotos: `docs/TESTE-XBOX.md`.
 
-**Teste automático (v0.11.1):** a primeira linha da lista começa o teste (direcional para a direita; B
-cancela). Ele recomeça a fase 1, chama o Colosso em fúria, deixa tanque e drone parados e protegidos, cava
-crateras, mantém explosões e destroços e mede ~20 etapas (cada item desligado por vez), mostrando uma tabela
-para foto e guardando no localStorage (`tanqueCoop.testeDesempenho`; a segunda linha mostra de novo).
-Código: `src/game/teste-desempenho.js`. Números em `data/qualidade.js > laboratorio.teste` (fase, chefe,
-semente, `etapa`/`aquecer`/`assentar` em s, crateras, partículas, destroços, tamanhos da tabela). Para medir
+**Teste automático (refeito na v0.22.0):** Opções > Tela > **Testar desempenho** abre a fase sozinho, mede e, ao
+fechar a tabela, volta ao menu (nada entra no progresso). A primeira linha da lista do laboratório também começa
+(direcional para a direita). B cancela. Ele chama o Colosso em fúria, deixa tanque e drone parados e protegidos,
+cava crateras, mantém explosões e destroços, no perfil e na resolução em uso, e segue esta ordem:
+
+1. **Aquecimento**, jogado fora: compara a mediana de janelas de `aquecimento.janela` s e só segue quando duas
+   seguidas diferem até `tolerancia` (ou no `maximo`).
+2. **Tudo ligado** no começo, no meio e no fim. A referência do ganho é a mediana das três; se variarem mais que
+   `variacaoMaxima` (0,15 = 15%), a tabela avisa.
+3. Cada item desligado por vez; o chefe **desenhado direto da imagem** e a **suavização alta** (os dois como antes
+   da v0.22), para comparar com a referência; as `resolucoes`; tudo desligado; e muitas crateras.
+
+A tabela mostra ms por quadro (mediana), FPS, JS, quantos `drawImage` por quadro e o ganho; fica guardada no
+localStorage (`tanqueCoop.testeDesempenho2`; a segunda linha do laboratório mostra de novo).
+Código: `src/game/teste-desempenho.js`. Números em `data/qualidade.js > laboratorio.teste` (`maximo` = limite do
+teste em s, no máximo 240: as etapas encolhem até `etapaMinima` para caber; fase, chefe, semente, `etapa`/`aquecer`/
+`assentar`, crateras, partículas, destroços, tamanhos da tabela). Para medir
 um grupo novo: crie o grupo em `GRUPOS` (`src/game/laboratorio.js`), respeite `partida.pintar.<grupo>` no
 desenho e acrescente-o em `ITENS` de `teste-desempenho.js` (nome em `data/textos.js > labTeste.itens`).
 
@@ -1136,6 +1147,17 @@ um não, sempre com 2 passos de física por quadro: é o último recurso para um
   (`src/engine/atlas.js`), para a placa de vídeo desenhar tudo em poucos lotes.
 - O topo do HUD é uma camada dividida em regiões; cada uma só é refeita quando o número que ela mostra muda.
 - O cenário não pinta o pedaço de céu ou de morro que a camada da frente ou o chão cobrem.
+- **Suavização (v0.22.0):** a tela do jogo desenha sempre com `imageSmoothingQuality` baixa. Quem precisar da alta
+  (uma ilustração grande) liga, desenha e **desliga em seguida**: ligada para a partida, deixou a luta do chefe de
+  3 a 5 vezes mais lenta no PC. Peças prontas podem usar a alta no canvas delas, à vontade.
+- **Chefes (v0.22.0):** a imagem do chefe é copiada uma vez, antes da luta, para uma folha no tamanho da tela
+  (`animacao.nitidez` na ficha: 1,4 = 40% de folga para a aproximação da câmera; maior = mais nítido e mais
+  memória), já com as peças da fúria. A aura fica numa cópia menor (`animacao.auraReducao`: 3 = um terço). Durante a
+  luta nada é desenhado direto da imagem.
+- **Rodas e esteira (v0.22.0):** as de cada veículo ficam juntas numa tela pequena, refeita só quando ele anda e no
+  máximo a cada `graficos.rodagem` s (`data/ajustes.js`; o perfil leve tem o dele). 0 = todo quadro.
+- **Partículas (v0.22.0):** têm folha própria; `graficos.camadasParticulas: 2` (perfil leve) divide em duas camadas e
+  redesenha uma por quadro. 1 = todas em todo quadro.
 - `vendor/planck/planck.mjs` tem pequenos trechos marcados "Steel Fauna v0.8.3" que reaproveitam
   objetos. As contas são as mesmas; ao trocar a versão do Planck eles se perdem sem quebrar nada.
 
@@ -1145,7 +1167,9 @@ Opções > Tela > **Qualidade**: *Auto*, *Alta* ou *Leve*. O *Auto* usa o perfil
 navegador contém uma das palavras de `navegador`; o nome da placa de vídeo contém uma das de `placas`; ou a
 partida passou `segundos` (6) com o quadro médio acima de `quadroLento` (24 ms) — aí ele troca durante a luta e
 lembra da escolha naquele aparelho. Nos outros casos, `padrao`. O medidor mostra o motivo. Ao sair das Opções com a qualidade trocada, o jogo reabre (a resolução interna
-só muda ao abrir). Cada perfil em `data/qualidade.js > perfis` **sobrepõe** valores de outras fichas:
+só muda ao abrir). Quem escolheu *Alta* à mão nunca é trocado: se a partida ficar lenta (mesma regra), aparece um
+aviso por `auto.tempoAviso` s, uma vez por partida (texto: `avisoLento`). Em aparelho reconhecido como Xbox, a
+explicação da Alta diz que ela fica lenta ali (`opcoes.explica.qualidade.altaXbox`). Cada perfil em `data/qualidade.js > perfis` **sobrepõe** valores de outras fichas:
 `ajustes` vai para `data/ajustes.js` e `audio` para `data/audio/volumes.js`. O perfil "alta" não muda
 nada. O "leve" hoje:
 
@@ -1153,6 +1177,7 @@ nada. O "leve" hoje:
 - `fisica`: no máximo 2 passos de física por quadro e menos iterações do Planck;
 - `limites.particulas: 120`, `graficos.densidadeParticulas: 0.5` (metade das partículas por explosão),
   `graficos.fumaca: 0.5` (metade da fumaça de escapamento);
+- `graficos.camadasParticulas: 2` e `graficos.rodagem: 0.045` — menos desenhos por quadro (seção acima);
 - `graficos.furiaTinta: false` — chefe furioso só com a aura (sem a 2ª passada vermelha);
 - `graficos.hudTopoCada: 3` — o topo do HUD confere se algo mudou a cada 3 quadros, e `hudPulso: 4` deixa
   o pisca-pisca com poucos degraus (cada degrau é um redesenho);
