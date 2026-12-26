@@ -1544,6 +1544,37 @@ Chefe sem o bloco `apresentacao` entra do jeito antigo (câmera mostra o chefe p
 Toca **sempre** que o chefe chega. A primeira vez de cada chefe vai até o fim; depois, **A** pula (a dica "A Pular"
 aparece no alto). Não há opção para desligar.
 
+### O Polvo: olho que abre e tentáculos (v0.32.0)
+
+Ficha: `data/chefes/polvo.js`. Um chefe com os blocos `olho` **e** `tentaculos` luta deste jeito (`src/game/tentaculos.js`): com
+tentáculos vivos o olho fica fechado e blindado; quando todos caem, ele abre; depois fecha e os tentáculos voltam.
+
+| Campo | O que é |
+|---|---|
+| `olho.blindagem` | fração do dano que entra com o olho fechado (0,1 = 10%) |
+| `olho.aberto` | segundos aberto depois que todos os tentáculos caem |
+| `olho.seguranca` | `{ depois, aberto }`: fechado há `depois` segundos, abre sozinho por `aberto` (a luta nunca trava) |
+| `olho.mensagem`, `tempoMensagem` | texto na tela quando abre |
+| `tentaculos.quantidade` | quantos no começo (1 a 3) |
+| `tentaculos.vida` | vida de cada um (multiplicada pela vida da onda) |
+| `tentaculos.danoDrone` | quanto o dano do drone vale neles (2 = o dobro) |
+| `balancar`, `aviso`, `descida`, `caido`, `subida` | tempos do ciclo, em segundos. `aviso` não pode ser menor que 1,3 |
+| `entrePancadas` | segundos, no mínimo, entre a pancada de um e a do outro (1 ou mais) |
+| `largura`, `dano`, `miolo`, `alturaAtinge` | faixa atingida, dano no tanque, quanto da largura do tanque conta, altura em que se escapa |
+| `sombra` | a sombra do aviso; `corBorda` precisa ser vermelha, laranja ou amarela; `seta` = a seta em cima do lugar |
+| `longeDaCabeca`, `pertoDaCabeca`, `espaco`, `deslizar` | onde a base espera, distância entre as bases e velocidade com que elas seguem o tanque |
+| `lugar.livre` | metros em volta do chefe sem postes, carros nem torres (saem quando ele chega) |
+| `movimento.preso` | a base fica presa na pista, na inclinação do lugar |
+| no MAPA: `terreno.fimDoTanque` | `{ onda, chefe }`: metros antes do fim do mapa em que o tanque para de avançar. Obrigatório com chefe preso no chão, para ele nunca chegar em cima do tanque |
+| `apresentacao.dica` | texto de `data/textos.js` que a Aurora diz só na primeira vez |
+
+Num **estágio**, `tentaculos`, `olhoAberto` e `ritmoTentaculos` trocam esses números dali em diante (o ritmo nunca encurta o aviso).
+
+Desenho: `data/chefes/partes/polvo.js` (blocos `olho` e `tentaculo`; `cortes` = emendas dos anéis na imagem reta) e
+`python ferramentas/processar_cenario.py chefes`. Os sons estão em `docs/EVENTOS-SOM.md`.
+
+Para treinar: laboratório, linha **Começar no Polvo** (não vale para o progresso).
+
 ### Exemplo 5 — Um segundo chefe: "Ouriço"
 
 Este exemplo foi testado de verdade no navegador (apareceu na onda 5, atacou com rajada e invocar, entrou
@@ -1607,6 +1638,9 @@ chefe, cada vez mais forte, e o chefe volta a cada `chefeACada` ondas extras (0 
 ---
 
 ## História: cenas, quadros e falas (v0.8.0)
+
+**Fala sem voz (v0.32.0):** `fala: null` com `legenda`. A legenda aparece sempre, mesmo desligada nas Opções, e o quadro dura o tempo de
+ler (`leitura` em `data/historia/reproducao.js`: segundos fixos mais segundos por letra). Exemplo: `data/historia/abertura-ponte.js`.
 
 A história é contada em **cenas** de quadrinhos animados (tela cheia, faixas de cinema, câmera lenta em
 cada quadro e uma legenda numa faixa embaixo, com o retrato de quem fala saindo da faixa). Tudo fica em `data/historia/`:
@@ -1732,7 +1766,7 @@ console do navegador (F12) rode `tanqueCoop.jogar({ tipo: 'fase', id: 'fase-trei
 
 ### Fase escondida (em construção, v0.30.0)
 
-`escondida: true` na ficha da fase deixa o jogador comum sem ver nada dela. Exemplo: `data/fases/fase-4.js`.
+`escondida: true` na ficha da fase deixa o jogador comum sem ver nada dela. Hoje nenhuma fase está assim: a fase 4 foi aberta na v0.32.0.
 
 - Vai em `fasesEscondidas` (`data/index.js`), e **não** em `listaFases`. Para aparecer no mapa com cadeado e "Em breve",
   ponha o marcador e o id em `emBreve` (`data/mapa-fases.js`); sem isso ela não aparece.

@@ -2,7 +2,7 @@
 
 A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testado.** Uns 10 minutos.
 
-1. Abra `https://miqueiastx.github.io/tanque-coop/` no Edge e confira **versão 0.31.0** no canto (se não for, recarregue).
+1. Abra `https://miqueiastx.github.io/tanque-coop/` no Edge e confira **versão 0.32.0** no canto (se não for, recarregue).
    A resolução é a mesma da 0.23.1; de novo, o desenho do **Colosso** (chefão da fase 1), do **Mamute** (chefão da fase 3) e das **explosões, do fogo e da fumaça**, e um
    dois inimigos novos, a **Formiga-bomba** e o **Mosquito-robô** (fases 2 e 3).
 2. **Opções > Tela** (RB troca de aba). **Qualidade** em **Automática (leve)**. Em **Resolução**, escolha **1080p** e aperte **B**.
@@ -21,30 +21,42 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 
 ---
 
+# Depois do 1080p (v0.32.0): o Polvo-robô e a Terceira Ponte aberta
+
+**Só foi testado no PC.** Uns 10 minutos, com os **dois controles**.
+
+1. Menu > Jogar. Quem já venceu a fase 3 encontra a **fase 4 aberta**, com o mesmo progresso. Abra: a cena da ponte aparece com
+   legenda (ainda não tem voz). Deu tempo de ler?
+2. Para ir **direto ao Polvo**: em qualquer fase, segure **RB** e depois **View** por 2 s; na lista, vá até **Começar no Polvo** e aperte
+   para a **direita**. Essa partida não vale para o progresso.
+3. Sem explicar nada, veja se quem está no **drone** entende que é para atirar nos **tentáculos**.
+4. Atire na cabeça com o olho fechado: a faísca e o "tinc" de metal deixam claro que não adianta?
+5. Quando a **sombra** aparecer, ande com o tanque. Dá tempo de sair? A seta laranja ajuda ou atrapalha?
+6. Quando o olho abre, dá para perceber na hora? Os 7 segundos são suficientes?
+7. **Fotografe** a luta com **três tentáculos** (perto do fim). Se engasgar, anote.
+8. **Ouça**: o aviso, a pancada, o olho abrindo e o respingo (todos provisórios).
+
+---
+
 # Depois do 1080p (v0.31.0): a tela nova "Escolha a fase"
 
 **Só foi testado no PC.** Uns 3 minutos.
 
 1. Menu > Jogar. A pintura cobre a TV inteira, sem faixa preta e sem corte estranho? **Fotografe.**
 2. Do sofá, dá para ler o rodapé e saber qual fase está escolhida?
-3. Ande da 1 à 4 com o **direcional** e com o **analógico**. A 4 mostra **Em breve** e não abre: está certo.
+3. Ande da 1 à 4 com o **direcional** e com o **analógico**. A 4 fica com cadeado até vencer a 3.
 4. O título e os diamantes aparecem inteiros nos cantos da TV?
 
 ---
 
-# Depois do 1080p (v0.30.0): a Terceira Ponte (fase escondida)
+# Depois do 1080p (v0.30.0): o cenário da Terceira Ponte
 
-**Só foi testado no PC.** Uns 10 minutos, de preferência com os **dois controles**. A fase está em construção: não tem chefão, não dá
-diamantes e não mexe no progresso salvo.
+**Só foi testado no PC.** Junte com o roteiro do Polvo.
 
-1. Abra `https://miqueiastx.github.io/tanque-coop/?fase=4`, aperte o botão da abertura e a ponte abre sozinha.
-   Outro jeito: em qualquer fase, segure **RB** e depois **View** por 2 s; na lista, desça até **Fase 4 (em construção)** e aperte para a **direita**.
-2. Olhe a pista: parece uma ponte alta sobre o mar? O asfalto, a mureta e os pilares estão nítidos na TV?
-3. **Fotografe** o convento no morro e a placa **VILA VELHA**, no começo.
-4. Atire nos carros, no ônibus, nos postes e nos barris. Dá para ver que quebraram?
-5. Ondas 3 a 6: no céu alaranjado, dá para ver bem os **Mosquitos**? E os Besouros na frente dos carros?
-6. Se engasgar, anote a onda. Vença a sexta: a tela de vitória mostra **+0** diamantes, e está certo.
-7. Volte ao menu: no mapa, a fase 4 continua com **cadeado**, e os diamantes são os mesmos?
+1. A pista parece uma ponte alta sobre o mar? O asfalto, a mureta e os pilares estão nítidos na TV?
+2. **Fotografe** o convento no morro e a placa **VILA VELHA**, no começo.
+3. Atire nos carros, no ônibus, nos postes e nos barris. Dá para ver que quebraram?
+4. Ondas 3 a 6: no céu alaranjado, dá para ver bem os **Mosquitos**? E os Besouros na frente dos carros?
 
 ---
 

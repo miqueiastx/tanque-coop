@@ -19,6 +19,9 @@ export default {
     resolucao: 1,
     alturaBase: 0,
     paredeBorda: 4,         // metros das pontas onde ninguém nasce (na ponte não há paredão)
+    // v0.32.0: fim da pista para o TANQUE, em metros antes do fim do mapa. O chefe preso no chão (Polvo) precisa de
+    // espaço à frente: sem isto ele caía em cima de quem chegava ao fim. onda = nas ondas; chefe = com um chefe vivo.
+    fimDoTanque: { onda: 50, chefe: 26 },
     // Subida longa até o meio e descida. inicio e fim = metros planos nas pontas; rampa = a mais
     // forte, em graus (a altura do meio sai dela); junta = metros entre as juntas; ondulacao = o
     // calombinho de cada junta (metros).
@@ -84,6 +87,9 @@ export default {
         { objeto: 'onibus', x: 57, escala: 1.12, camada: 'atras' },
         { objeto: 'barril', x: 64, escala: 0.235, camada: 'atras' },
         { objeto: 'van', x: 86, escala: 0.745, camada: 'atras' },
+        // fecham a pista onde o tanque para (terreno.fimDoTanque)
+        { objeto: 'barreira', x: 853.5, escala: 0.44, camada: 'atras' },
+        { objeto: 'barreira', x: 855.8, escala: 0.44, camada: 'atras' },
         { objeto: 'barreira', x: 895, escala: 0.44, camada: 'atras' },
         { objeto: 'barreira', x: 897.4, escala: 0.44, camada: 'atras' }
       ],

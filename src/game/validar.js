@@ -521,6 +521,9 @@ function validarFases(f, exigir, faltando) {
     exigir(mapa, `${onde}: o mapa "${fase.mapa}" não existe em data/mapas`);
     exigir(f.modos[fase.modo], `${onde}: o modo "${fase.modo}" não existe em data/modos`);
     validarOndas(f, fase.ondas, onde, exigir);
+    // v0.32.0: chefe preso no chão não pode cair em cima do tanque no fim do mapa
+    const preso = mapa && (fase.ondas || []).some((o) => o.chefe && f.chefes[o.chefe] && f.chefes[o.chefe].movimento.preso), fim = mapa && mapa.terreno.fimDoTanque;
+    if (preso) exigir(fim && fim.onda >= 40 && fim.chefe >= 20 && fim.chefe <= fim.onda, `${onde}: chefe preso no chão pede "terreno.fimDoTanque" no mapa (onda: 40 metros ou mais; chefe: de 20 até o valor de onda)`);
     exigir(fase.torres === undefined || Array.isArray(fase.torres), `${onde}: "torres" precisa ser uma lista`);
     (fase.torres || []).forEach((t, i) => {
       const o = `${onde}, torre ${i + 1}`;

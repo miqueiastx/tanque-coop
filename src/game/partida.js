@@ -1684,6 +1684,14 @@ export class Partida {
     for (let i = 0; i < l.length; i++) this.lancarPeca(l[i], v.x, v.y - v.hh * 0.5, cfg, i < cfg.fumacaPecas && l[i].modo !== ROBO, v.vx);
   }
 
+  // Fim da pista para o tanque (terreno.fimDoTanque, v0.32.0): perto do fim do mapa ele só não avança mais; ré e
+  // pancadas para trás continuam livres.
+  segurarNoFim() {
+    const f = this.mapa.terreno.fimDoTanque, t = this.tanque;
+    if (!f || !t.chassi || t.x < this.terreno.comprimento - (this.chefe && this.chefe.vivo ? f.chefe : f.onda)) return;
+    for (const b of [t.chassi, ...t.rodas]) { const v = b.getLinearVelocity(); if (v.x > 0) b.setLinearVelocity(new planck.Vec2(0, v.y)); }
+  }
+
   // Regra geral dos chefes: do lado em que o tanque estava quando o chefe chegou
   // ("ladoJogador"), o chefe é uma parede (o tanque não o atravessa). Se o tanque for
   // parar do outro lado (subiu por cima, foi lançado por uma explosão, investida,
@@ -1692,6 +1700,7 @@ export class Partida {
   // prende contra a borda do mapa. Com "tempoVirar" na ficha o chefe ainda vira para
   // encarar o tanque (ver src/engine/chefe.js), então ficar atrás dele não é esconderijo.
   atualizarPassagemChefe() {
+    this.segurarNoFim();
     const c = this.chefe, t = this.tanque, cfg = this.f.ajustes.fisica.passagemChefe;
     if (!c || !cfg) return;
     if (!c.vivo || !c.chassi || !t.chassi) { c.passagem = false; return; }

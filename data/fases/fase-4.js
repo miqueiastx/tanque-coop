@@ -22,12 +22,12 @@ export default {
     { inimigos: [{ tipo: 'besouro', quantidade: 3 }, { tipo: 'formiga', quantidade: 3, grupo: 3 }], multiplicadorVida: 1.7, multiplicadorDano: 2.1 },
     // 3: dois Mosquitos
     { inimigos: [{ tipo: 'besouro', quantidade: 4 }, { tipo: 'mosquito', quantidade: 2 }], multiplicadorVida: 1.75, multiplicadorDano: 2.25 },
-    // 4: Rinocerontes com um Mosquito por cima
-    { inimigos: [{ tipo: 'rinoceronte', quantidade: 5 }, { tipo: 'mosquito', quantidade: 1 }], multiplicadorVida: 1.8, multiplicadorDano: 2.25 },
+    // 4: Rinocerontes com um Mosquito por cima (v0.32.0: eram 5, com vida 1,8; o Jabuti gastava um tiro a mais em cada um)
+    { inimigos: [{ tipo: 'rinoceronte', quantidade: 4 }, { tipo: 'besouro', quantidade: 1 }, { tipo: 'mosquito', quantidade: 1 }], multiplicadorVida: 1.7, multiplicadorDano: 2.25 },
     // 5: perigo no chão e no céu
     { inimigos: [{ tipo: 'besouro', quantidade: 3 }, { tipo: 'formiga', quantidade: 6, grupo: 3 }, { tipo: 'mosquito', quantidade: 3 }], multiplicadorVida: 1.9, multiplicadorDano: 2.45 },
-    // 6: tudo junto
-    { inimigos: [{ tipo: 'besouro', quantidade: 5 }, { tipo: 'rinoceronte', quantidade: 5 }, { tipo: 'formiga', quantidade: 3, grupo: 3 }, { tipo: 'mosquito', quantidade: 3 }], multiplicadorVida: 2, multiplicadorDano: 2.6 },
+    // 6: tudo junto (v0.32.0: eram 5 Rinocerontes, com vida 2)
+    { inimigos: [{ tipo: 'besouro', quantidade: 7 }, { tipo: 'rinoceronte', quantidade: 3 }, { tipo: 'formiga', quantidade: 3, grupo: 3 }, { tipo: 'mosquito', quantidade: 3 }], multiplicadorVida: 1.75, multiplicadorDano: 2.6 },
     { chefe: 'polvo' }
   ],
 

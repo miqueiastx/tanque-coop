@@ -13,7 +13,7 @@ export default {
   dispersao: 0,
   tempoVida: 6,
 
-  dano: 9,
+  dano: 25,
   raioExplosao: 2.3,
   cratera: { raio: 1, profundidade: 0.1 },   // buraco no chão (metros)
   impulso: 10,
