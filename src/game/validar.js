@@ -413,9 +413,10 @@ function validarMapas(f, exigir, faltando) {
     if (m.cores) faltando(m.cores, ['ceuTopo', 'ceuBase'], onde + ' (bloco cores)');
     const c = m.chao;
     if (c) {
-      faltando(c, ['profundidade', 'grama', 'camadas', 'tufos'], onde + ' (bloco chao)');
+      if (c.ponte || (m.terreno && m.terreno.ponte)) validarPonte(f, m, onde, exigir, faltando);
+      else faltando(c, ['profundidade', 'grama', 'camadas', 'tufos'], onde + ' (bloco chao)');
       if (c.grama) faltando(c.grama, ['cor', 'corClara', 'corEscura', 'espessura', 'brilho', 'gomo', 'gomoFundo'], onde + ' (chao.grama)');
-      exigir(Array.isArray(c.camadas) && c.camadas.length > 0, `${onde}: "chao.camadas" precisa ter pelo menos uma camada`);
+      if (!c.ponte) exigir(Array.isArray(c.camadas) && c.camadas.length > 0, `${onde}: "chao.camadas" precisa ter pelo menos uma camada`);
       if (c.tufos) faltando(c.tufos, ['espaco', 'chance', 'altura', 'largura', 'cor'], onde + ' (chao.tufos)');
     }
     if (!m.paisagem) { faltando(m, ['fundo'], onde); continue; }
@@ -434,8 +435,47 @@ function validarMapas(f, exigir, faltando) {
       exigir(camada === 'atras' || camada === 'frente', `${o}: "camada" precisa ser 'atras' ou 'frente'`);
     };
     (ob.lista || []).forEach((o, i) => conferir(o.objeto, o.camada, `${onde}, objetos.lista[${i}]`));
+    (ob.ritmo || []).forEach((o, i) => {
+      const q = `${onde}, objetos.ritmo[${i}]`;
+      conferir(o.objeto, o.camada, q);
+      exigir(o.cada > 0 && o.fim >= o.inicio && o.escala > 0, `${q}: precisa de "inicio", "fim" (depois do início), "cada" e "escala" maiores que 0`);
+    });
     if (ob.espalhar) (ob.espalhar.opcoes || []).forEach((o, i) => conferir(o.objeto, o.camada, `${onde}, objetos.espalhar.opcoes[${i}]`));
   }
+}
+
+// v0.30.0: mapa com chão de ponte (terreno.ponte = o relevo; chao.ponte = o tabuleiro). Um não vale sem o outro.
+function validarPonte(f, m, onde, exigir, faltando) {
+  const c = m.chao.ponte, r = m.terreno.ponte, num = Number.isFinite, cor = (x) => /^#[0-9a-f]{6}$/i.test(x || '');
+  exigir(c && r, `${onde}: chão de ponte precisa dos dois blocos, "terreno.ponte" (relevo) e "chao.ponte" (tabuleiro)`);
+  if (!c || !r) return;
+  exigir(num(r.inicio) && num(r.fim) && r.inicio >= 0 && r.fim >= 0 && r.inicio + r.fim < m.terreno.comprimento, `${onde}, terreno.ponte: "inicio" e "fim" (metros planos) precisam caber no comprimento`);
+  exigir(r.rampa > 0 && r.rampa <= 15, `${onde}, terreno.ponte: "rampa" em graus, maior que 0 e no máximo 15`);
+  exigir(r.junta >= 5, `${onde}, terreno.ponte: "junta" precisa ser 5 metros ou mais`);
+  exigir(num(r.ondulacao) && r.ondulacao >= 0 && r.ondulacao <= 0.1, `${onde}, terreno.ponte: "ondulacao" vai de 0 a 0,1 metro`);
+  faltando(c, ['espessura', 'asfalto', 'faixa', 'concreto', 'mureta', 'junta'], `${onde}, chao.ponte`);
+  const bloco = (k, cores, medidas) => {
+    if (!c[k]) return;
+    for (const n of cores) exigir(cor(c[k][n]), `${onde}, chao.ponte.${k}: "${n}" precisa ser uma cor '#rrggbb'`);
+    for (const n of medidas) exigir(c[k][n] > 0, `${onde}, chao.ponte.${k}: "${n}" precisa ser maior que 0`);
+  };
+  bloco('asfalto', ['cor', 'corClara'], ['atras', 'frente']);
+  bloco('faixa', ['cor'], ['largura', 'cada', 'traco']);
+  bloco('concreto', ['cor', 'corClara', 'corEscura'], ['aba']);
+  bloco('mureta', ['cor', 'corClara', 'corEscura'], ['altura', 'placa']);
+  bloco('junta', ['cor', 'metal'], ['cada']);
+  if (c.asfalto && c.concreto) exigir(c.espessura >= c.asfalto.frente + c.concreto.aba + 0.6, `${onde}, chao.ponte: "espessura" fina demais (precisa caber o asfalto, a aba e a viga)`);
+  if (m.chao.poeiraQuanto !== undefined) exigir(m.chao.poeiraQuanto > 0, `${onde}, chao: "poeiraQuanto" precisa ser maior que 0`);
+  const cen = m.paisagem && f.cenarios[m.paisagem.cenario], q = c.pilar;
+  if (q) {
+    exigir(cen && cen.objetos[q.imagem], `${onde}, chao.ponte.pilar: a imagem "${q.imagem}" não existe no cenário`);
+    exigir(q.cada > 0 && q.altura > 0 && q.visivel > 0 && q.visivel <= q.altura && q.encaixe >= 0, `${onde}, chao.ponte.pilar: "cada", "altura" e "visivel" maiores que 0 ("visivel" até a altura) e "encaixe" 0 ou mais`);
+  }
+  const ob = m.paisagem && m.paisagem.objetos;
+  if (!ob) return;
+  exigir(ob.naPista && num(ob.naPista.atras) && num(ob.naPista.frente) && Array.isArray(ob.naPista.inclinar), `${onde}, paisagem.objetos: na ponte falta "naPista" com atras, frente (metros) e inclinar (lista)`);
+  for (const n of (ob.naPista && ob.naPista.inclinar) || []) exigir(cen && cen.objetos[n], `${onde}, objetos.naPista.inclinar: o objeto "${n}" não existe no cenário`);
+  if ((ob.lista || []).some((o) => o.texto)) exigir(ob.letreiro && ob.letreiro.largura > 0 && ob.letreiro.altura > 0 && cor(ob.letreiro.cor), `${onde}, objetos: quem tem "texto" precisa do bloco "letreiro" (x, y, largura, altura, cor)`);
 }
 
 // Véu de cor por cima de uma camada do cenário: { cor, alfa (0 a 1) }.
@@ -490,6 +530,8 @@ function validarFases(f, exigir, faltando) {
   for (const [id, fase] of Object.entries(f.fases || {})) {
     const onde = `fase "${id}" (data/fases)`;
     faltando(fase, ['nome', 'mapa', 'modo', 'ondas'], onde);
+    exigir(fase.escondida === undefined || typeof fase.escondida === 'boolean', `${onde}: "escondida" precisa ser true ou false`);
+    exigir(!fase.escondida === ordem.includes(id), fase.escondida ? `${onde}: fase escondida não pode entrar em ordemFases (data/index.js)` : `${onde}: fora de ordemFases (data/index.js), a fase precisa de "escondida: true"`);
     const mapa = f.mapas[fase.mapa];
     exigir(mapa, `${onde}: o mapa "${fase.mapa}" não existe em data/mapas`);
     exigir(f.modos[fase.modo], `${onde}: o modo "${fase.modo}" não existe em data/modos`);
@@ -945,6 +987,7 @@ function validarDestruicao(f, exigir, faltando) {
       exigir(r.resistencia > 0, `${onde}: resistencia precisa ser maior que 0`);
       if (r.acao === 'trocar') exigir(c.objetos[r.para], `${onde}: a imagem "${r.para}" (campo para) não existe em data/cenarios/${cen}.js`);
       if (r.acao === 'bolas') exigir(Array.isArray(r.bolas) && r.bolas.length, `${onde}: faltou a lista "bolas"`);
+      if (r.fogo) exigir(r.fogo.raio > 0 && r.fogo.particulas >= 0 && r.fogo.tamanho > 0 && Array.isArray(r.fogo.cores) && (!r.fogo.som || f.audio.efeitos[r.fogo.som]), `${onde}: "fogo" precisa de raio, particulas, tamanho, cores e um som que exista`);
       for (const s of [r.som, r.somQueda]) exigir(!s || f.audio.efeitos[s], `${onde}: o som "${s}" não existe em data/audio/efeitos.js`);
     }
   }

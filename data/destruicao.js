@@ -60,7 +60,7 @@ export default {
   //   pontosPorMetro  = detalhe do contorno (a física tem 2 por metro; mais que 4 não se nota)
   chao: { larguraBloco: 12, blocosGuardados: 12, pontosPorMetro: 4 },
 
-  // OBJETOS DO CENÁRIO. Uma tabela por cenário (campos, canion, neve = nomes de
+  // OBJETOS DO CENÁRIO. Uma tabela por cenário (campos, canion, neve, ponte = nomes de
   // data/cenarios/). Objeto que não está na tabela é indestrutível (as pedras).
   //   acao = o que acontece quando a resistência acaba:
   //     'trocar'  vira a imagem "para" (outro objeto do mesmo cenário) e solta pedaços
@@ -74,6 +74,8 @@ export default {
   //   cores     = poeira, folhas, lascas; particulas = quantas
   //   som       = id de data/audio/efeitos.js (somQueda: ao bater no chão)
   //   diamantes = prêmio para a dupla quando ele é destruído (0 = nada)
+  //   fogo      = (opcional) bola de fogo ao destruir, só de efeito, sem dano: raio (metros), som,
+  //     particulas, tamanho e cores, como na "explosao" das armas
   //   forca, subir, giro, vida, sumir, quique, atrito = voo dos pedaços (como acima)
   objetos: {
     raioReferencia: 2.6,
@@ -115,6 +117,19 @@ export default {
       'cristal-gelo': { acao: 'quebrar', resistencia: 30, pedacos: [4, 3], pecas: 10, particulas: 24, som: 'estilhaco', cores: ['#e8fbff', '#8fe0f5', '#5cc4e8'] },
       treno:    { acao: 'quebrar', resistencia: 18, pedacos: [4, 1], pecas: 4 },
       cerca:    { acao: 'quebrar', resistencia: 16, pedacos: [5, 2], pecas: 8, cores: ['#ffffff', '#8e5f35', '#dfeaf6'] }
+    },
+    ponte: {   // v0.30.0 (o morro do convento é paisagem: nada chega nele)
+      carro:    { acao: 'trocar', para: 'carro-destruido', resistencia: 70, pedacos: [4, 2], pecas: 5, particulas: 26, som: 'estilhaco', cores: ['#6a6462', '#c0452f', '#a9d3df'] },
+      van:      { acao: 'trocar', para: 'van-destruida', resistencia: 90, pedacos: [4, 2], pecas: 6, particulas: 28, som: 'estilhaco', cores: ['#6a6462', '#d9a62e', '#a9d3df'] },
+      onibus:   { acao: 'trocar', para: 'onibus-destruido', resistencia: 130, pedacos: [5, 3], pecas: 8, particulas: 36, som: 'desmorona', cores: ['#6a6462', '#4b86a8', '#e6dfcf'] },
+      poste:    { acao: 'tombar', resistencia: 40, particulas: 10, som: 'estilhaco', somQueda: 'investida_impacto', cores: ['#8a8a8c', '#fff0b8', '#5b5960'] },
+      placa:    { acao: 'tombar', resistencia: 34, particulas: 12, som: 'quebra_madeira', somQueda: 'investida_impacto', cores: ['#8a8a8c', '#3f7d5c', '#f4efe2'] },
+      barreira: { acao: 'quebrar', resistencia: 45, pedacos: [4, 2], pecas: 7, particulas: 22, som: 'desmorona', cores: ['#d3c7b2', '#b5a896', '#93856f'] },
+      cones:    { acao: 'quebrar', resistencia: 10, pedacos: [3, 2], pecas: 5, particulas: 10, cores: ['#f0762b', '#f4efe2', '#c9531a'] },
+      pneus:    { acao: 'quebrar', resistencia: 24, pedacos: [3, 2], pecas: 5, som: 'queda_arvore', quique: 0.6, cores: ['#3a3638', '#5b5960', '#2a2626'] },
+      caixa:    { acao: 'quebrar', resistencia: 16, pedacos: [3, 2], pecas: 6 },
+      barril:   { acao: 'quebrar', resistencia: 22, pedacos: [3, 2], pecas: 6, particulas: 16, som: 'investida_impacto', cores: ['#4a4240', '#b8472e', '#ffb347'],
+        fogo: { raio: 1.7, som: 'explosao', particulas: 24, tamanho: 0.32, cores: ['#ffd166', '#ff7b39', '#6b6b6b'] } }
     }
   }
 };

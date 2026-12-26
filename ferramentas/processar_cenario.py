@@ -4,7 +4,7 @@ Processa as imagens de cenário (geradas pelo usuário) em arquivos prontos
 para o jogo. Reprodutível: rode de novo sempre que trocar uma imagem.
 
     python ferramentas/processar_cenario.py            (todos os cenários)
-    python ferramentas/processar_cenario.py canion     (só um: campos, canion, neve, garagem, historia, chefes, pecas, base ou logo)
+    python ferramentas/processar_cenario.py canion     (só um: campos, canion, neve, ponte, garagem, historia, chefes, pecas, base ou logo)
     python ferramentas/processar_cenario.py historia   (quadros, retratos e falas: ver processar_historia.py)
     python ferramentas/processar_cenario.py chefes     (imagens dos chefões em partes: ver processar_chefes.py)
     python ferramentas/processar_cenario.py exportar-pecas tita   (folha das peças por código para repintar:
@@ -41,6 +41,10 @@ Cânion e neve (imagens/cenarios/canion/ e imagens/cenarios/neve/):
   -> assets/cenarios/<id>/fundo.webp, meio.webp, meio-alternado.webp, objetos/<nome>.webp
   -> data/cenarios/<id>.js;  provas em capturas/processamento/<id>/
 
+Ponte (imagens/cenarios/ponte/, v0.30.0): fundo-continuo.png, meio.png, objetos-folha.png e pilar.png
+  -> o mesmo do Cânion, mais objetos/pilar.webp e as versões destruídas do carro, da van e do ônibus
+     (feitas pelo script a partir da imagem inteira: ver destruir_veiculo)
+
 Garagem (imagens/garagem/hangar.jpg ou .jpeg): só convertida para WebP, sem recorte
   -> assets/garagem/hangar.webp  e  data/cenarios/garagem.js (camada "hangar")
     python ferramentas/processar_cenario.py garagem
@@ -51,9 +55,11 @@ Logotipo (imagens/logo/logo.jpeg, fundo magenta): recortado, em dois tamanhos
 
 Só usa Pillow (sem numpy), para não exigir mais instalações.
 """
+import math
 import os
+import random
 import sys
-from PIL import ImageChops, Image, ImageFilter
+from PIL import ImageChops, Image, ImageDraw, ImageFilter
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENTRADA = os.path.join(RAIZ, 'imagens', 'cenarios', 'campos')
@@ -594,6 +600,16 @@ def imprimir_relatorio(ident, relatorio):
 #   limpar:       objetos com magenta misturado POR DENTRO (galhos com buracos):
 #                 objeto -> força. Todo pixel com mais magenta que verde perde a
 #                 cor magenta e fica transparente na proporção (excesso / força).
+#   rodape:       px de baixo da camada do meio que se misturam aos poucos até uma cor única, a média da
+#                 última linha (a tela abaixo da imagem usa a mesma cor: paisagem.camadas.preencherAbaixo).
+#   avulsos:      imagens de um objeto só: nome -> arquivo (fundo magenta).
+#   destruir:     veículos que ganham uma versão destruída feita pelo script: nome -> nome novo.
+#   agua:         y (na imagem original) onde a água começa: iguala o tom dela de um lado ao outro.
+#   folhagem:     (y, (x0, x1)): tira o avermelhado das copas acima de y, menos nas colunas x0 a x1.
+#   soltos:       False apaga pedaços soltos no ar que sobraram no corte dos trechos.
+#   esticar:      px de água a mais embaixo da camada do meio.
+#   soAlternado:  não gera "meio" (a camada simples), só "meio-alternado".
+#   (um trecho de "alternar" pode ter um terceiro valor True: entra espelhado)
 CENARIOS = {
     'canion': {
         'bordaQuente': 0.8,   # rochas laranja: ver sem_borda_roxa
@@ -626,6 +642,26 @@ CENARIOS = {
         ],
         'reservados': ['cabana-destruida'],
     },
+    'ponte': {
+        'fundo': 'fundo.png', 'meio': 'meio.png', 'folha': 'objetos-folha.png',
+        'sobreposicao': {'fundo': 200, 'meio': 200},
+        # sem o morro do convento: a costa da esquerda, ida e volta (espelhada, para as pontas se encaixarem)
+        'alternar': {'trechos': [(0, 440), (0, 440, True)], 'folga': (0, 120)},
+        'agua': 590,          # começo da água na imagem original (y)
+        'folhagem': (560, (680, 880)),
+        'cobrir': None,       # nada plantado na junção: não há objeto da folha que combine com a praia
+        'rodape': 60,
+        'esticar': 110,       # px de água a mais embaixo (espelho das últimas linhas)
+        'soltos': False,
+        'soAlternado': True,  # o jogo só usa o meio alternado: "meio" (com o convento sozinho) não é gerado
+        'nomes': [
+            ['carro', 'van', 'onibus', 'barreira', 'poste'],
+            ['cones', 'placa', 'barril', 'pneus', 'caixa'],
+        ],
+        'avulsos': {'pilar': 'pilar.png'},
+        'destruir': {'carro': 'carro-destruido', 'van': 'van-destruida', 'onibus': 'onibus-destruido'},
+        'reservados': ['carro-destruido', 'van-destruida', 'onibus-destruido'],
+    },
 }
 
 
@@ -639,6 +675,141 @@ def clonar(img, origem, destino, suave):
     mascara.putdata([int(255 * max(0.0, min(1.0, (x + 1) / suave, (w - x) / suave, (h - y) / suave)))
                      for y in range(h) for x in range(w)])
     img.paste(img.crop(origem), destino, mascara)
+
+
+def igualar_agua(meio, y0, transicao=40):
+    """Tira as diferenças LARGAS de cor da água de um lado ao outro (reflexo do morro, sol), para que qualquer
+    trecho encoste em qualquer outro sem degrau de tom. As ondinhas ficam. y0 = começo da água, dentro do recorte."""
+    w, h = meio.size
+    rgb = meio.convert('RGB').crop((0, y0, w, h))
+    H = rgb.height
+    pequena = rgb.resize((14, max(2, H // 12)), Image.BOX)
+    larga = pequena.resize((w, H), Image.BICUBIC)                                       # a cor larga em cada ponto
+    media = pequena.resize((1, pequena.height), Image.BOX).resize((w, H), Image.BICUBIC)   # a média de cada altura
+    lisa = ImageChops.add(ImageChops.subtract(rgb, larga, 1, 128), media, 1, -128)
+    m = Image.new('L', (1, H), 255)
+    for y in range(min(H, transicao)):
+        m.putpixel((0, y), int(255 * y / transicao))
+    sai = meio.copy()
+    novo = Image.composite(lisa, rgb, m.resize((w, H))).convert('RGBA')
+    novo.putalpha(meio.getchannel('A').crop((0, y0, w, h)))
+    sai.paste(novo, (0, y0))
+    return sai
+
+
+def borda_de_folhagem(img, ate, fora):
+    """Copas finas (palmeiras) contra o magenta ficam avermelhadas mesmo sem o fio roxo. Na borda do recorte, acima
+    da linha "ate", o vermelho e o azul não passam do verde. fora = (x0, x1): colunas que ficam como estão (convento)."""
+    faixa = img.crop((0, 0, img.width, ate))
+    r, g, b, a = faixa.split()
+    perto = a.point(lambda v: 255 if v < 250 else 0).filter(ImageFilter.MaxFilter(13))
+    perto.paste(0, (fora[0], 0, fora[1], ate))
+    rosa = ImageChops.subtract(ImageChops.lighter(r, b), g).point(lambda v: 255 if v > 4 else 0)
+    m = ImageChops.multiply(perto, rosa)
+    verde = Image.merge('RGB', (ImageChops.darker(r, g.point(lambda v: int(v * 1.04))), g, ImageChops.darker(b, g.point(lambda v: int(v * 0.86)))))
+    nova = Image.composite(verde, faixa.convert('RGB'), m)
+    nova.putalpha(a)
+    sai = img.copy()
+    sai.paste(nova, (0, 0))
+    return sai
+
+
+def so_o_que_encosta_na_base(img):
+    """Apaga pedacinhos soltos no ar (pontas de copa cortadas pelo trecho): fica só o que está ligado à água."""
+    w, h = img.size
+    a = bytearray(img.getchannel('A').tobytes())
+    ligado = bytearray(w * h)
+    fila = [(h - 1) * w + x for x in range(w) if a[(h - 1) * w + x]]
+    for i in fila:
+        ligado[i] = 1
+    while fila:
+        i = fila.pop()
+        x = i % w
+        for j in (i - 1 if x else -1, i + 1 if x < w - 1 else -1, i - w, i + w):
+            if 0 <= j < w * h and a[j] and not ligado[j]:
+                ligado[j] = 1
+                fila.append(j)
+    sai = img.copy()
+    sai.putalpha(Image.frombytes('L', (w, h), bytes(v if k else 0 for v, k in zip(a, ligado))))
+    return sai
+
+
+def esticar_agua(tira, n):
+    """Mais n linhas de água embaixo: o espelho das últimas. As 5 linhas da beira da imagem saem antes (vêm
+    avermelhadas e, espelhadas, viravam um fio atravessando a água). O tamanho final não muda."""
+    w, h = tira.size
+    beira = 5
+    base, m = h - beira, n + beira
+    sai = Image.new('RGBA', (w, h + n))
+    sai.paste(tira.crop((0, 0, w, base)), (0, 0))
+    sai.paste(tira.crop((0, base - m, w, base)).transpose(Image.FLIP_TOP_BOTTOM), (0, base))
+    return sai
+
+
+def misturar_rodape(tira, n):
+    """As últimas n linhas da tira vão virando uma cor só (a média da última linha). Devolve (tira, '#rrggbb')."""
+    w, h = tira.size
+    cor = tira.convert('RGB').crop((0, h - 4, w, h)).resize((1, 1), Image.BOX).getpixel((0, 0))
+    m = Image.new('L', (1, h), 0)
+    for y in range(h - n, h):
+        t = (y - (h - n) + 1) / n
+        m.putpixel((0, y), int(round(255 * min(1.0, t * 1.06) ** 1.3)))
+    lisa = Image.new('RGBA', (w, h), cor + (255,))
+    return Image.composite(lisa, tira.convert('RGBA'), m.resize((w, h))), '#%02x%02x%02x' % cor
+
+
+def destruir_veiculo(obj, semente):
+    """Versão destruída de um veículo da folha: vidros pretos e quebrados, teto amassado, lataria queimada
+    (mancha maior embaixo dos vidros e no motor) e fuligem. Mesmo tamanho e mesmo pé da imagem inteira."""
+    rnd = random.Random(semente)
+    w, h = obj.size
+    # 1) amassado: o teto afunda em duas mossas (cada coluna desce e encolhe até a altura da porta)
+    orig, sai = obj.load(), Image.new('RGBA', (w, h))
+    px = sai.load()
+    mossas = [(w * rnd.uniform(0.3, 0.42), w * 0.16, h * 0.15), (w * rnd.uniform(0.62, 0.74), w * 0.12, h * 0.1)]
+    ate = h * 0.62
+    for x in range(w):
+        d = sum(f * math.exp(-((x - c) / l) ** 2) for c, l, f in mossas)
+        for y in range(h):
+            fonte = y if y >= ate else ate - (ate - y) * ate / max(1.0, ate - d)
+            if 0 <= fonte < h:
+                px[x, y] = orig[x, int(fonte)]
+    # 2) queimado: manchas redondas (ruído suave) que escurecem a lataria
+    ruido = Image.new('L', (9, 6))
+    ruido.putdata([rnd.randint(0, 255) for _ in range(54)])
+    ruido = ruido.resize((w, h), Image.BICUBIC).load()
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            if not a:
+                continue
+            # vidro: cinza-azulado claro, na metade de cima
+            vidro = y < h * 0.6 and b >= r - 6 and max(r, g, b) - min(r, g, b) < 46 and 105 < (r + g + b) / 3 < 232
+            lum = 0.3 * r + 0.55 * g + 0.15 * b
+            if vidro:
+                k = 0.13
+                r, g, b = 26 + lum * k * 0.5, 22 + lum * k * 0.45, 22 + lum * k * 0.4
+            else:
+                q = max(0.0, min(1.0, (ruido[x, y] - 70) / 130.0))         # 0 = lata, 1 = carvão
+                q = 0.38 + 0.52 * q
+                r, g, b = (c * (1 - q * 0.62) + lum * q * 0.62 for c in (r, g, b))
+                e = 1 - 0.68 * q
+                r, g, b = r * e + 7 * q, g * e + 4 * q, b * e + 3 * q
+            px[x, y] = (int(r), int(g), int(b), a)
+    # 3) cacos de vidro e riscos claros da lata rasgada
+    d = ImageDraw.Draw(sai)
+    for _ in range(int(w / 9)):
+        x, y = rnd.uniform(w * 0.08, w * 0.92), rnd.uniform(h * 0.3, h * 0.8)
+        if px[int(x), int(y)][3] < 250:
+            continue
+        n, a = rnd.uniform(3, 9), rnd.uniform(-0.7, 0.7)
+        d.line((x, y, x + math.cos(a) * n, y + math.sin(a) * n), fill=rnd.choice([(150, 112, 84, 255), (112, 84, 66, 255), (24, 17, 14, 255)]), width=1)
+    # 4) contorno escuro em volta de novo (a mossa cortou o de cima)
+    a = sai.getchannel('A')
+    beira = ImageChops.subtract(a, a.filter(ImageFilter.MinFilter(5)))
+    sai.paste((30, 20, 16), (0, 0, w, h), ImageChops.multiply(beira, Image.new('L', (w, h), 215)))
+    sai.putalpha(a)
+    return sai
 
 
 def limpar_magenta_interno(obj, forca):
@@ -704,11 +875,18 @@ def processar_padrao(ident, cfg):
     meio = recortar_magenta(Image.open(os.path.join(entrada, cfg['meio'])))
     cx = caixa_alfa(meio)
     meio = meio.crop((0, cx[1], meio.width, meio.height))
-    tira = emendavel(meio, sob['meio'])
-    t = salvar_webp(sem_borda_roxa(tira, cfg.get('bordaQuente', 1)), os.path.join(saida, 'meio.webp'))
-    manifesto['camadas']['meio'] = {'arquivo': url + 'meio.webp', 'largura': tira.width, 'altura': tira.height}
-    relatorio.append(('meio.webp', tira.size, t))
-    prova_emenda(tira, 0, os.path.join(provas, 'emenda-meio.png'), (90, 160, 230, 255))
+    if cfg.get('folhagem'):
+        ate, fora = cfg['folhagem']
+        meio = borda_de_folhagem(meio, ate - cx[1], fora)
+    if cfg.get('agua'):
+        meio = igualar_agua(meio, cfg['agua'] - cx[1])
+    tira = meio
+    if not cfg.get('soAlternado'):
+        tira = emendavel(meio, sob['meio'])
+        t = salvar_webp(sem_borda_roxa(tira, cfg.get('bordaQuente', 1)), os.path.join(saida, 'meio.webp'))
+        manifesto['camadas']['meio'] = {'arquivo': url + 'meio.webp', 'largura': tira.width, 'altura': tira.height}
+        relatorio.append(('meio.webp', tira.size, t))
+        prova_emenda(tira, 0, os.path.join(provas, 'emenda-meio.png'), (90, 160, 230, 255))
     prova_borda(tira, (tira.width // 2 - 70, 0, tira.width // 2 + 70, 80), 'borda-meio.png', pasta=provas)
 
     # ---- folha de objetos
@@ -742,11 +920,28 @@ def processar_padrao(ident, cfg):
             bw, bh = min(70, obj.width), min(50, obj.height)
             prova_borda(obj, (obj.width // 2 - bw // 2, 0, obj.width // 2 + bw // 2, bh), 'borda-%s.png' % nome, pasta=provas)
 
+    def guardar(nome, obj):
+        pex, pey = pe_do_objeto(obj)
+        limpo = sem_borda_roxa(obj)
+        t = salvar_webp(limpo, os.path.join(saida, 'objetos', nome + '.webp'))
+        manifesto['objetos'][nome] = {'arquivo': url + 'objetos/%s.webp' % nome,
+                                      'largura': obj.width, 'altura': obj.height, 'peX': pex, 'peY': pey}
+        relatorio.append(('objetos/%s.webp' % nome, obj.size, t))
+        limpo.save(os.path.join(provas, 'objeto-%s.png' % nome))
+
+    # ---- imagens de um objeto só e versões destruídas feitas pelo script
+    for nome, arquivo in cfg.get('avulsos', {}).items():
+        obj = recortar_magenta(Image.open(os.path.join(entrada, arquivo)))
+        guardar(nome, obj.crop(caixa_alfa(obj)))
+    for i, (nome, novo) in enumerate(cfg.get('destruir', {}).items()):
+        guardar(novo, destruir_veiculo(sem_borda_roxa(recortes[nome]), 30 + i))
+
     # ---- meio alternado: [inteira][trecho sem o elemento marcante]
     alt_cfg = cfg.get('alternar')
     if alt_cfg:
         o = sob['meio']
-        partes = [meio.crop((x0, 0, x1, meio.height)) for x0, x1 in alt_cfg['trechos']]
+        partes = [meio.crop((tr[0], 0, tr[1], meio.height)) for tr in alt_cfg['trechos']]
+        partes = [q.transpose(Image.FLIP_LEFT_RIGHT) if len(tr) > 2 and tr[2] else q for q, tr in zip(partes, alt_cfg['trechos'])]
         sem = partes[0]
         for parte in partes[1:]:
             # emendar(a, b) devolve b com o começo já misturado ao fim de a
@@ -765,12 +960,21 @@ def processar_padrao(ident, cfg):
         sem_c = sem.crop((ini_sem, 0, sem.width - fim_sem, sem.height))
         cob = cfg['cobrir']
         com_apos_sem = emendar(sem_c, com_c, o)
-        cobrir_juncao(com_apos_sem, list(ULTIMO_CORTE), recortes, cob['alto'], cob['baixo'])
+        if cob:
+            cobrir_juncao(com_apos_sem, list(ULTIMO_CORTE), recortes, cob['alto'], cob['baixo'])
         sem_apos_com = emendar(com_c, sem_c, o)
-        cobrir_juncao(sem_apos_com, list(ULTIMO_CORTE), recortes, cob['alto'], cob['baixo'])
+        if cob:
+            cobrir_juncao(sem_apos_com, list(ULTIMO_CORTE), recortes, cob['alto'], cob['baixo'])
         alt = Image.new('RGBA', (com_apos_sem.width + sem_apos_com.width, meio.height))
         alt.paste(com_apos_sem, (0, 0))
         alt.paste(sem_apos_com, (com_apos_sem.width, 0))
+        if cfg.get('soltos') is False:
+            alt = so_o_que_encosta_na_base(alt)
+        if cfg.get('esticar'):
+            alt = esticar_agua(alt, cfg['esticar'])
+        if cfg.get('rodape'):
+            alt, cor = misturar_rodape(alt, cfg['rodape'])
+            print('%s: cor da última linha do meio (preencherAbaixo): %s' % (ident, cor))
         t = salvar_webp(sem_borda_roxa(alt, cfg.get('bordaQuente', 1)), os.path.join(saida, 'meio-alternado.webp'))
         manifesto['camadas']['meio-alternado'] = {'arquivo': url + 'meio-alternado.webp',
                                                   'largura': alt.width, 'altura': alt.height}

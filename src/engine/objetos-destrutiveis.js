@@ -12,7 +12,7 @@
 // Quem quebra, como e com que força: data/destruicao.js, bloco "objetos".
 //
 // acoes: lancar(caco, cx, cy, cfg), poeira(x, y, largura, altura, cores, n), som(id, x),
-//   diamantes(n, x, y)
+//   diamantes(n, x, y), fogo(x, y, cfg) — cfg = campo "fogo" da regra (v0.30.0: barril da ponte)
 // ============================================================================
 import { imagem } from './imagens.js';
 import { preRenderizar } from './desenho.js';
@@ -116,6 +116,7 @@ export class ObjetosDestrutiveis {
     const r = o.regra, ppm = this.c.ppm, w = o.wPx / ppm, h = o.hPx / ppm, meio = (o.esq + o.dir) / 2;
     acoes.som(r.som, meio);
     if (r.diamantes) acoes.diamantes(r.diamantes, meio, o.y + h);
+    if (r.fogo && acoes.fogo) acoes.fogo(meio, o.y + h * 0.5, r.fogo);   // só o efeito: não machuca ninguém
     acoes.poeira(meio, o.y, w, r.acao === 'tombar' ? h * 0.35 : h, r.cores, r.particulas);
     if (r.acao === 'tombar') {
       o.estado = TOMBANDO; o.lado = x > o.x ? -1 : 1; o.ang = 0.02; o.vang = r.tombar.arranque; o.t = -1;

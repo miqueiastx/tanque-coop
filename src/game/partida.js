@@ -173,6 +173,8 @@ export class Partida {
       lancar: (caco, cx, cy, cfg) => this.lancarPeca(caco, cx, cy, cfg, false, 0),
       som: (id, x) => { if (id) this.sons.tocar(id, x); },
       diamantes: (n, x, y) => this.ganharDiamantes(this.diamantesDe({ diamantes: n }), x, y),   // coletas: x multiplicador da fase
+      // v0.30.0: bola de fogo sem dano (barril da ponte)
+      fogo: (x, y, d) => { this.particulas.explosao(x, y, d, d.raio); if (d.som) this.sons.tocar(d.som, x); },
       // nuvem de poeira/folhas/neve na área do objeto
       poeira: (x, y, w, h, cores, n) => {
         n = Math.ceil(n * this.particulas.densidade);
@@ -193,6 +195,11 @@ export class Partida {
     this.configurar(fichas.ordemFases && fichas.ordemFases.length
       ? { tipo: 'fase', id: fichas.ordemFases[0] } : { tipo: 'semFim' }, true);
   }
+
+  // v0.30.0: fase escondida (campo "escondida" da ficha): nada dela entra no progresso salvo.
+  get faseEscondida() { return !!(this.fase && this.fase.escondida); }
+  // O progresso para GRAVAR coisas da partida (null na fase escondida). Para ler opções: this.progresso.
+  get registro() { return this.faseEscondida ? null : this.progresso; }
 
   novoCenario() {
     this.cenario = new Cenario(this.mapa, this.terreno, this.tela, { cenarios: this.f.cenarios, estilo: this.f.estilo, ppm: this.camera.ppmBase, destruicao: this.f.destruicao });
@@ -245,7 +252,7 @@ export class Partida {
   memoriaGraficos() {
     const t = this.hud.telas, c = this.cenario, px = (x) => (x ? x.width * x.height : 0);
     let n = t.ui.pixels + px(this.tela.ctx.canvas) + px(t.mapaPronto) + px(t.caminhoPronto) + px(this.foto) + px(this.hud.camadaTopo);
-    for (const l of [canvasAtlas(), t.fundos.values(), c.imagensObjetos.values(), c.camadas.map((q) => q.tela), [...c.blocos.values()].map((b) => b.canvas), c.livres]) for (const q of l) n += px(q);
+    for (const l of [canvasAtlas(), t.fundos.values(), c.imagensObjetos.values(), c.camadas.map((q) => q.tela), [c.pilares && c.pilares.canvas], [...c.blocos.values()].map((b) => b.canvas), c.livres]) for (const q of l) n += px(q);
     if (this.base && this.base.arte) for (const q of this.base.arte.telas()) n += px(q);
     for (const id in this.f.chefes) { const a = this.artesChefes && this.artesChefes[id]; if (a && a.telas) for (const q of a.telas()) n += px(q); }
     for (const v of this.veiculos || []) n += px(v.anim && v.anim.rodagem && v.anim.rodagem.canvas);
@@ -441,7 +448,7 @@ export class Partida {
     this.simular(dt, false);
     if (ap.terminou) {
       if (c) c.anguloAlvo = c.anguloInicialPose;
-      if (this.progresso && !ap.pulou) this.progresso.marcarApresentacao(ap.ficha.id);
+      if (this.registro && !ap.pulou) this.registro.marcarApresentacao(ap.ficha.id);
       this.apres = null;
       this.estado = 'jogando';
     }
@@ -451,7 +458,7 @@ export class Partida {
     const ent = this.entrada, segura = (a) => ent.jogador(0).seg[a] || ent.jogador(1).seg[a];
     this.cena.atualizar(dt, { segA: segura('confirmar') });
     if (!this.cena.terminou) return;
-    if (this.progresso && !this.cena.pulou) this.progresso.marcarCena(this.cena.cena.id);
+    if (this.registro && !this.cena.pulou) this.registro.marcarCena(this.cena.cena.id);
     const depois = this.cenaDepois;
     this.cena = null;
     this.cenaDepois = null;
@@ -751,7 +758,7 @@ export class Partida {
     this.sons.interface('comecar');
     // Dica do especial: só nas primeiras partidas (ajustes.hud.partidasDicaEspecial)
     // e encerrada de vez quando o especial enche pela primeira vez.
-    const pr = this.progresso;
+    const pr = this.registro;
     this.dicaEspecialAtiva = false;
     const testando = this.desempenho && this.desempenho.lab.testando;   // o teste de desempenho não gasta a dica
     if (pr && !testando && !pr.dicaVista('especial') && this.habTanque.tem('especial') &&
@@ -1217,7 +1224,7 @@ export class Partida {
     if (!noChao || Math.abs(v.vx) < P.rodas.velocidade) return;
     an.poeira = (an.poeira || 0) - dt;
     if (an.poeira > 0) return;
-    an.poeira = P.rodas.intervalo / this.fracaoFumaca;
+    an.poeira = P.rodas.intervalo / this.fracaoFumaca / (this.mapa.chao.poeiraQuanto || 1);
     const x = v.x - Math.sign(v.vx) * v.hw * 0.85;
     pt.poeira(x, this.terreno.alturaEm(x), 1, P.rodas, cor, 0.3, 1);
   }
@@ -1361,7 +1368,7 @@ export class Partida {
     const q = real * pesoAlvo * (doDrone ? esp.pesoDrone : esp.pesoTanque) * multiplicador(this.tanque, 'cargaEspecialMult');
     if (this.habTanque.carregar(q)) {
       this.hud.mensagem(this.f.textos.especialPronto, 2.5);
-      if (this.dicaEspecialAtiva) { this.dicaEspecialAtiva = false; if (this.hud.dicaLinhas === this.linhasEspecial) this.hud.dicaTempo = 0; if (this.progresso) this.progresso.marcarDica('especial'); }
+      if (this.dicaEspecialAtiva) { this.dicaEspecialAtiva = false; if (this.hud.dicaLinhas === this.linhasEspecial) this.hud.dicaTempo = 0; if (this.registro) this.registro.marcarDica('especial'); }
       this.sons.tocar(esp.somPronto, this.tanque.x);
       this.entrada.vibrar(0, 0.5, 200);
     }
@@ -1524,7 +1531,7 @@ export class Partida {
 
   // Dica da primeira vez que um tipo de inimigo aparece na tela (textos.dicaInimigo); espera outra dica sair.
   dicaDeInimigo() {
-    const pr = this.progresso, l = this.f.textos.dicaInimigo, h = this.hud;
+    const pr = this.registro, l = this.f.textos.dicaInimigo, h = this.hud;
     if (!pr || h.dicaTempo > 0 || h.falando || (this.desempenho && this.desempenho.lab.testando)) return;
     for (const e of this.inimigos) {
       const id = e.ficha.id;
@@ -1616,10 +1623,10 @@ export class Partida {
     if (!this.f.destruicao.ligada || !cfg.ligada || y - t.alturaEm(x) > cfg.alturaMaxima) return;
     const f = t.cavar(x, def.raio, def.profundidade, cfg);
     if (!f) return;
-    this.chao.refazer(f.de, f.ate);
+    if (!t.liso) this.chao.refazer(f.de, f.ate);
     this.cenario.terrenoMudou(f.de, f.ate);
     if (f.junta) this.cenario.terrenoMudou(f.junta.de, f.junta.ate);
-    this.cenario.destrutiveis.assentar(f.de, f.ate);
+    if (!t.liso) this.cenario.destrutiveis.assentar(f.de, f.ate);
     for (let i = 0; i < this.torres.length; i++) {
       const tr = this.torres[i];
       if (tr.x + tr.hw > f.de && tr.x - tr.hw < f.ate) tr.assentar(this.alturaMinima(tr.x, tr.hw));
@@ -1956,7 +1963,7 @@ export class Partida {
   }
 
   ganharDiamantes(n, x, y) {
-    if (!n) return;
+    if (!n || this.faseEscondida) return;
     this.diamantesPartida += n;
     if (this.flutuantes.length >= 12) this.flutuantes.shift();
     this.flutuantes.push({ x, y, texto: '+' + n, t: 0 });
@@ -1996,7 +2003,7 @@ export class Partida {
     const fase = this.fase;
     let bonus = 0, estrelas = 0;
     let bonusRepetido = false;
-    if (venceu && fase) {
+    if (venceu && fase && !fase.escondida) {
       // bônus cheio só na primeira vitória da fase; repetida paga uma fração (ficha)
       const rc = fase.recompensa || {};
       bonus = rc.diamantes || 0;
@@ -2007,7 +2014,7 @@ export class Partida {
       this.diamantesPartida += bonus;
     }
     const metas = this.calcularMetas(venceu);
-    const pr = this.progresso;
+    const pr = this.registro;
     const metasAntes = pr && fase ? pr.metas(fase.id) : metas.map(() => false);
     const reg = pr ? pr.registrarPartida({ faseId: fase ? fase.id : null, venceu, pontos: this.pontos, metas, diamantes: this.diamantesPartida })
       : { recorde: false, novaLiberada: null };
@@ -2029,7 +2036,7 @@ export class Partida {
     this.resultado = {
       venceu, abandonou: !!abandonou, pontos: this.pontos, diamantes: this.diamantesPartida, bonus, bonusRepetido, estrelas, metas, metasAntes, bonusLiberado,
       recorde: reg.recorde, novaLiberada: reg.novaLiberada, proxima, dicaGaragem,
-      extra, saldo: pr ? pr.diamantes : this.diamantesPartida, opcoes,
+      extra, saldo: this.progresso ? this.progresso.diamantes : this.diamantesPartida, opcoes,
       indice: opcoes[0] === 'extra' && !extra.livre ? 1 : 0, somLiberada: false
     };
   }
@@ -2072,9 +2079,11 @@ export class Partida {
     this.particulas.semFumaca = !pin.fumaca;
     cam.semTremor = !pin.tremor;
     this.cenario.desenharFundo(ctx, cam, pin.ceu, pin.meio, pin.terreno);
-    if (pin.objetos) this.cenario.desenharObjetos(ctx, cam, 'atras');
+    const ponte = !!this.mapa.chao.ponte;   // na ponte os objetos de trás ficam EM CIMA da pista, na frente da mureta
+    if (pin.objetos && !ponte) this.cenario.desenharObjetos(ctx, cam, 'atras');
     cam.aplicar(ctx, this.tela.escala);
     if (pin.terreno) this.cenario.desenharChao(ctx, cam);
+    if (pin.objetos && ponte) { this.cenario.desenharObjetos(ctx, cam, 'atras'); cam.aplicar(ctx, this.tela.escala); }
     if (this.minas.lista.length && pin.projeteis) this.minas.desenhar(ctx, this.tempo, this.f.estilo.paleta.contorno);
     // destroços atrás dos veículos: nunca escondem o tanque nem um inimigo
     if (pin.pecas) { this.destrocos.desenhar(ctx, cam, this.tela.escala); cam.aplicar(ctx, this.tela.escala); }

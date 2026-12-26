@@ -72,7 +72,9 @@ abertura.etapa('Montando a tela');
 // quadro; o leve pede cada uma só quando precisa dela (src/game/telas.js, aquecer).
 function adiantarImagens(partida) {
   if (!fichas.ajustes.abertura.chefes) return;
-  for (const id in fichas.cenarios) preCarregarCenario(fichas.cenarios[id]);
+  // v0.30.0: o cenário que só uma fase escondida usa não é baixado aqui: espera ela abrir
+  const deFase = Object.values(fichas.fases), usa = (f, id) => { const p = fichas.mapas[f.mapa].paisagem; return p && p.cenario === id; };
+  for (const id in fichas.cenarios) { const l = deFase.filter((f) => usa(f, id)); if (!l.length || l.some((f) => !f.escondida)) preCarregarCenario(fichas.cenarios[id]); }
   // Retratos da história (pequenos): usados nas cenas e na apresentação dos chefões.
   for (const id in fichas.historia.arquivos.retratos) imagem(fichas.historia.arquivos.retratos[id].arquivo);
   for (const id in fichas.garagem.vitrine.imagens) imagem(fichas.garagem.vitrine.imagens[id].arquivo);
@@ -187,6 +189,9 @@ if (erros.length) {
     if (fim) { refazendo = null; abertura.voltou(true); }
     return !fim;
   }
+  // v0.30.0: ?fase=4 no endereço abre uma fase escondida assim que o jogador chega ao menu (só as escondidas)
+  let faseDoEndereco = 'fase-' + new URLSearchParams(location.search).get('fase');
+  if (!fichas.fases[faseDoEndereco] || !fichas.fases[faseDoEndereco].escondida) faseDoEndereco = null;
   let adiantou = false, pronto = false, ultimoSinal = 0;
   const nasceu = performance.now(), titulo = imagem(fichas.historia.arquivos.quadros.titulo.arquivo);
   abertura.etapa('Primeira imagem');
@@ -199,6 +204,7 @@ if (erros.length) {
     desenhar: () => {
       if (vigia.perdido || (refazendo && refazer())) return;
       const t0 = performance.now();
+      if (faseDoEndereco && partida.estado === 'menu') { const id = faseDoEndereco; faseDoEndereco = null; partida.jogar({ tipo: 'fase', id }); }
       ativacao.atualizar();
       if (ativacao.visivel) ativacao.desenhar(); else partida.desenhar();
       atualizarBotao();

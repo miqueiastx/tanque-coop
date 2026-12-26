@@ -3,6 +3,7 @@
 // v0.10.1: as explosões cavam o chão (cavar). O relevo é o mesmo de sempre: entre dois
 // pontos da ficha há um ponto a mais, em linha reta, só para as crateras terem borda suave.
 import { criarAleatorio, limitar } from './matematica.js';
+import { alturaDaPonte } from './chao-ponte.js';
 
 const TAM_TABELA = 256;
 const PARTES = 2;      // pontos de altura por "resolucao" da ficha
@@ -28,13 +29,14 @@ function suave(t) { t = limitar(t, 0, 1); return t * t * (3 - 2 * t); }
 export function gerarTerreno(mapa) {
   const t = mapa.terreno;
   const rnd = criarAleatorio(t.semente);
-  const camadas = t.camadas.map((c) => ({ amp: c.amplitude, freq: 1 / c.comprimentoOnda, v: criarRuido(rnd) }));
+  const camadas = (t.camadas || []).map((c) => ({ amp: c.amplitude, freq: 1 / c.comprimentoOnda, v: criarRuido(rnd) }));
   const largo = t.resolucao, nl = Math.ceil(t.comprimento / largo) + 1, comprimento = (nl - 1) * largo;
   const passo = largo / PARTES, n = (nl - 1) * PARTES + 1;
   const amostras = new Float32Array(n);
 
   for (let i = 0; i < n; i += PARTES) {
     const x = i * passo;
+    if (t.ponte) { amostras[i] = t.alturaBase + alturaDaPonte(t.ponte, x, comprimento); continue; }   // v0.30.0: ponte (sem morros nem paredão nas pontas)
     let h = 0;
     for (const c of camadas) h += c.amp * ruido(c.v, x * c.freq);
     // trecho plano no começo, virando morro aos poucos
@@ -76,6 +78,20 @@ export function gerarTerreno(mapa) {
     return { de, ate };
   }
 
+  // Guarda a marca da explosão (perto de outra, as duas viram uma) e devolve a faixa a repintar.
+  function marcar(x, raio, cfg, i0, i1) {
+    let c = null;
+    faixa.junta = null;
+    for (const q of crateras) if (Math.abs(q.x - x) < Math.max(q.raio, raio) * 0.5) { c = q; break; }
+    if (c) { c.raio = Math.max(c.raio, raio); c.vezes++; }
+    else {
+      crateras.push({ x, raio, vezes: 1, semente: Math.round(x * 10) });
+      if (crateras.length > cfg.marcas) faixa.junta = juntarMarcas();
+    }
+    faixa.de = i0 * passo; faixa.ate = i1 * passo;
+    return faixa;
+  }
+
   return {
     amostras,
     originais,             // relevo sem crateras
@@ -83,6 +99,7 @@ export function gerarTerreno(mapa) {
     passo,
     partes: PARTES,
     comprimento,
+    liso: !!t.ponte,       // true = explosão não muda o relevo (nada a refazer na física)
     // Altura do chão em x (interpolação linear, igual à física).
     alturaEm(x) { return altura(amostras, x); },
     alturaOriginal(x) { return altura(originais, x); },
@@ -97,6 +114,7 @@ export function gerarTerreno(mapa) {
       const borda = t.paredeBorda + raio;
       if (x < borda || x > comprimento - borda) return null;
       const i0 = Math.ceil((x - raio) / passo), i1 = Math.floor((x + raio) / passo);
+      if (t.ponte) return marcar(x, raio, cfg, i0, i1);   // a ponte não cava: só a marca
       const maximo = Math.min(cfg.profundidadeMaxima, profundidade * cfg.repeticoes);
       for (let i = i0; i <= i1; i++) {
         const u = (i * passo - x) / raio, fundo = originais[i] - maximo;
@@ -117,16 +135,7 @@ export function gerarTerreno(mapa) {
           ant = h;
         }
       }
-      let c = null;
-      faixa.junta = null;
-      for (const q of crateras) if (Math.abs(q.x - x) < Math.max(q.raio, raio) * 0.5) { c = q; break; }
-      if (c) { c.raio = Math.max(c.raio, raio); c.vezes++; }
-      else {
-        crateras.push({ x, raio, vezes: 1, semente: Math.round(x * 10) });
-        if (crateras.length > cfg.marcas) faixa.junta = juntarMarcas();
-      }
-      faixa.de = i0 * passo; faixa.ate = i1 * passo;
-      return faixa;
+      return marcar(x, raio, cfg, i0, i1);
     },
     // Chão liso de novo (partida nova). Devolve true se havia o que desfazer.
     restaurar() {

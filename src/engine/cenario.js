@@ -13,16 +13,10 @@ import { criarAleatorio } from './matematica.js';
 import { imagem } from './imagens.js';
 import { preRenderizar } from './desenho.js';
 import { ObjetosDestrutiveis, TROCADO, TOMBANDO, SUMIU } from './objetos-destrutiveis.js';
+import { sorteioFixo, pintarPonte, pintarMarcas, Pilares } from './chao-ponte.js';
 
 const DEGRAU_ALTURA = 128;     // a altura dos blocos de chão sobe em degraus (px): os canvases servem uns aos outros
 const FOLGA_PINTURA = 0.8;     // metros a mais repintados de cada lado de uma cratera (tufos, rachaduras)
-
-// Número pseudoaleatório fixo para cada posição inteira (mesmo valor em todos os blocos).
-function sorteioFixo(i, semente) {
-  let h = (i * 374761393 + semente * 668265263) | 0;
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-}
 
 // Pinta "veu" ({ cor, alfa }) por cima do que já está desenhado em g, só onde há pixel.
 function aplicarVeu(g, veu, w, h) {
@@ -71,6 +65,8 @@ export class Cenario {
     this.chao = mapa.chao;
     const pais = mapa.paisagem;
     this.paisagem = pais ? opcoes.cenarios[pais.cenario] : null;
+    this.ponte = mapa.chao.ponte || null;   // v0.30.0: tabuleiro de ponte no lugar da terra (src/engine/chao-ponte.js)
+    this.pilares = this.ponte && this.ponte.pilar && this.paisagem ? new Pilares(this, this.ponte.pilar) : null;
 
     // Partículas do clima: posições fixas numa "faixa" que se repete (sem alocar por quadro).
     const c = mapa.clima;
@@ -110,6 +106,8 @@ export class Cenario {
     const lista = [];
     const ob = pais.objetos || {};
     for (const o of ob.lista || []) lista.push({ ...o });
+    // v0.30.0: fileira em ritmo regular (postes): { objeto, inicio, fim, cada, escala, camada }
+    for (const r of ob.ritmo || []) for (let x = r.inicio; x <= r.fim; x += r.cada) lista.push({ objeto: r.objeto, x, escala: r.escala, camada: r.camada, espelhar: r.espelhar });
     const e = ob.espalhar;
     if (e) {
       const rnd = criarAleatorio(e.semente);
@@ -145,7 +143,7 @@ export class Cenario {
       const peX = o.espelhar ? 1 - info.peX : info.peX;
       o.peXPx = peX * o.wPx;
       const w = o.wPx / ppm;
-      o.chave = o.objeto + '|' + o.esc.toFixed(3) + '|' + (o.espelhar ? 1 : 0);
+      o.chave = o.objeto + '|' + o.esc.toFixed(3) + '|' + (o.espelhar ? 1 : 0) + (o.texto ? '|' + o.texto : '');
       o.esq = o.x - peX * w;
       o.dir = o.x + (1 - peX) * w;
       o.y = this.alturaObjeto(o);
@@ -156,6 +154,11 @@ export class Cenario {
 
   // Altura da base do objeto: no ponto MAIS BAIXO do chão embaixo dele (nada flutua em morro).
   alturaObjeto(o) {
+    if (this.ponte) {   // na ponte cada objeto pisa no asfalto, no fundo ou na beira da pista, deitado na rampa
+      const p = this.mapa.paisagem.objetos.naPista, T = this.terreno;
+      o.rampa = p.inclinar.includes(o.objeto) ? Math.atan2(T.alturaEm(o.x + 1.5) - T.alturaEm(o.x - 1.5), 3) : 0;
+      return T.alturaEm(o.x) + p[o.camada];
+    }
     let yMin = Infinity;
     for (let x = o.esq; x <= o.dir + 0.001; x += 0.25) yMin = Math.min(yMin, this.terreno.alturaEm(x));
     // Frente: o topo fica no máximo "topoAcimaDoChao" metros acima do chão mais baixo
@@ -169,7 +172,7 @@ export class Cenario {
   versaoTrocada(o, nome) {
     const info = this.paisagem.objetos[nome], wPx = info.largura * o.esc, w = wPx / this.ppm, meio = (o.esq + o.dir) / 2;
     const t = { objeto: nome, info, esc: o.esc, camada: o.camada, espelhar: o.espelhar, wPx, hPx: info.altura * o.esc, peXPx: wPx / 2, x: meio, esq: meio - w / 2, dir: meio + w / 2,
-      chave: nome + '|' + o.esc.toFixed(3) + '|' + (o.espelhar ? 1 : 0) };
+      rampa: 0, chave: nome + '|' + o.esc.toFixed(3) + '|' + (o.espelhar ? 1 : 0) };
     t.y = this.alturaObjeto(t);
     return t;
   }
@@ -197,9 +200,21 @@ export class Cenario {
       g.drawImage(im.img, 0, 0, w, h);
       g.setTransform(1, 0, 0, 1, 0, 0);
       if (o.camada === 'atras') aplicarVeu(g, this.veuAtras, w, h);
+      if (o.texto) this.escreverNaPlaca(g, o.texto, w, h);
     });
     this.imagensObjetos.set(chave, c);
     return c;
+  }
+
+  // Letras numa placa em branco (objetos.lista, campo "texto"). Lugar e cor: objetos.letreiro.
+  escreverNaPlaca(g, texto, w, h) {
+    const l = this.mapa.paisagem.objetos.letreiro, fo = this.estilo.fonte, familia = fo.familia + ', ' + fo.reserva, larg = l.largura * w;
+    let px = l.altura * h;
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = l.cor;
+    g.font = 'bold ' + px + 'px ' + familia;
+    const m = g.measureText(texto).width;
+    if (m > larg) { px *= larg / m; g.font = 'bold ' + px + 'px ' + familia; }
+    g.fillText(texto, l.x * w, l.y * h);
   }
 
   // Desenha os objetos de uma camada ('atras' ou 'frente'). Deixa o ctx em coordenadas de tela.
@@ -219,7 +234,12 @@ export class Cenario {
       if (!c) continue;
       if (tomba) { this.destrutiveis.desenharTombando(ctx, o, c, camera.telaX(o.x) * k, camera.telaY(o.y) * k, z, k); continue; }
       const sx = (camera.telaX(o.x) - o.peXPx * z) * k, sy = (camera.telaY(o.y) - o.hPx * z) * k;
-      if (Math.abs(z - 1) < 0.002) ctx.drawImage(c, Math.round(sx), Math.round(sy));
+      if (o.rampa) {   // deitado na rampa da ponte: gira em volta do pé
+        const cs = Math.cos(o.rampa) * z, sn = -Math.sin(o.rampa) * z;
+        ctx.setTransform(cs, sn, -sn, cs, camera.telaX(o.x) * k, camera.telaY(o.y) * k);
+        ctx.drawImage(c, -o.peXPx * k, -o.hPx * k);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+      } else if (Math.abs(z - 1) < 0.002) ctx.drawImage(c, Math.round(sx), Math.round(sy));
       else ctx.drawImage(c, sx, sy, c.width * z, c.height * z);
     }
     // Prepara com antecedência (uma por quadro) as imagens que caberiam na visão
@@ -276,6 +296,7 @@ export class Cenario {
 
   // Linha da tela (px internos) abaixo da qual só há terra, em toda a largura visível.
   linhaDoChao(camera) {
+    if (this.ponte) return this.tela.H * this.tela.escala;   // embaixo do tabuleiro aparece a paisagem
     const t = this.relevo(), a = t.amostras;
     const i0 = Math.max(0, Math.floor((camera.x - camera.meiaLargura) / t.passo) - 1);
     const i1 = Math.min(a.length - 1, Math.ceil((camera.x + camera.meiaLargura) / t.passo) + 1);
@@ -299,6 +320,7 @@ export class Cenario {
   // Gerador: tudo o que o primeiro quadro desta câmera precisa, um pedaço por "yield".
   *passosPreparar(camera) {
     for (const c of this.camadas) if (!c.tela) { this.prepararCamada(c); yield; }
+    if (this.pilares && !this.pilares.canvas) { this.pilares.preparar(); yield; }
     const m = (camera.meiaLarguraMaxima || camera.meiaLargura) + 2;
     for (const o of this.objetos) {
       if (o.dir < camera.x - m || o.esq > camera.x + m) continue;
@@ -396,11 +418,12 @@ export class Cenario {
     // 1) Faixa de grama + camadas de terra: blocos pré-renderizados; embaixo de cada um, um
     // retângulo liso com a cor da última camada (o bloco termina todo nessa cor).
     const k = this.tela.escala;
+    if (this.pilares) this.pilares.desenhar(ctx, camera);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     const b0 = Math.floor(x0 / LARGURA_BLOCO), b1 = Math.floor(x1 / LARGURA_BLOCO);
     const z = camera.ppm / this.ppm;   // zoom atual em relação ao pré-renderizado
     const W = this.tela.W * k, H = this.tela.H * k;
-    ctx.fillStyle = ch.camadas[ch.camadas.length - 1].cor;
+    if (!this.ponte) ctx.fillStyle = ch.camadas[ch.camadas.length - 1].cor;
     if (!this.emCache) { this.chaoDireto(ctx, camera, b0, b1, x0, x1); return; }
     for (let b = b0; b <= b1; b++) {
       const bl = this.bloco(b), sx = camera.telaX(b * LARGURA_BLOCO) * k, sy = camera.telaY(bl.topo) * k;
@@ -409,7 +432,7 @@ export class Cenario {
       const dw = solto ? bw * z + 1 : bw, dh = solto ? bh * z : bh;   // +1 px: sem fresta entre blocos
       if (dx >= W || dx + dw <= 0) continue;
       const y1 = Math.floor(dy + dh) - 2, xa = Math.max(0, Math.floor(dx)), xb = Math.min(W, Math.ceil(dx + dw));
-      if (y1 < H) ctx.fillRect(xa, y1, xb - xa, H - y1);
+      if (y1 < H && !this.ponte) ctx.fillRect(xa, y1, xb - xa, H - y1);
       ctx.drawImage(bl.canvas, dx, dy, dw, dh);
     }
     // Prepara com antecedência (um bloco por quadro, o mais perto primeiro) todo o
@@ -476,8 +499,8 @@ export class Cenario {
     const xa = b * LARGURA_BLOCO, xi = xa - this.sobra, xf = xa + LARGURA_BLOCO + this.sobra;
     let hMax = -Infinity, hMin = Infinity;
     for (let x = xi; x <= xf; x += 0.25) { const h = t.alturaOriginal(x); hMax = Math.max(hMax, h); hMin = Math.min(hMin, h); }
-    const topo = hMax + ch.tufos.altura + 0.3;
-    const base = hMin - ch.profundidade - 0.3;
+    const pt = this.ponte, topo = hMax + (pt ? pt.asfalto.atras + pt.mureta.altura : ch.tufos.altura) + 0.3;
+    const base = hMin - (pt ? pt.espessura : ch.profundidade) - 0.3;
     // Canvas de tamanho padronizado: aproveita o de um bloco que saiu (criar textura no meio da luta custa).
     const larg = Math.ceil(LARGURA_BLOCO * ppm), alt = Math.ceil((topo - base) * ppm / DEGRAU_ALTURA) * DEGRAU_ALTURA;
     const q = this.livres.findIndex((c) => c.width === larg && c.height === alt);
@@ -509,6 +532,7 @@ export class Cenario {
       ctx.beginPath(); ctx.rect(0, 0, L * ppm, H); ctx.clip();
       this.pintarChao(ctx, b, bl.topo, H, x0, x1);
       ctx.restore();
+      if (this.ponte) continue;
       const y1 = Math.floor(dy + H * z) - 2;
       ctx.fillStyle = this.chao.camadas[this.chao.camadas.length - 1].cor;
       ctx.fillRect(dx, y1, L * ppm * z + 1, this.tela.H * k - y1);
@@ -534,6 +558,12 @@ export class Cenario {
     const px = (x) => (x - xa) * ppm, py = (y) => (topo - y) * ppm;
     const semente = this.mapa.terreno.semente, cr = ch.cratera;
     const marcas = cr && this.marcar ? t.crateras.filter((c) => c.x + c.raio + 2 > xi && c.x - c.raio - 2 < xf) : [];
+    if (this.ponte) {
+      const o = { t, c: this.ponte, est, px, py, ppm, passo: PASSO_DESENHO, xi, xf, semente };
+      pintarPonte(g, o);
+      if (marcas.length) pintarMarcas(g, o, marcas, cr);
+      return;
+    }
     const suave = (v) => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
     // fração que sobra da grama onde o chão foi cavado
     const resta = (x) => (marcas.length ? 1 - suave(t.cavado(x) / 0.28) : 1);

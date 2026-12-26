@@ -69,6 +69,7 @@ import torreCanhao from './torres/torre-canhao.js';
 import camposOndulados from './mapas/campos-ondulados.js';
 import canionDourado from './mapas/canion-dourado.js';
 import picosGelados from './mapas/picos-gelados.js';
+import terceiraPonte from './mapas/terceira-ponte.js';
 
 // --- Modos de jogo ---
 import ondas from './modos/ondas.js';
@@ -78,6 +79,7 @@ import semFim from './modos/sem-fim.js';
 import fase1 from './fases/fase-1.js';
 import fase2 from './fases/fase-2.js';
 import fase3 from './fases/fase-3.js';
+import fase4 from './fases/fase-4.js';
 
 // --- Fases bônus "Defenda a Base" (v0.14.0): uma por fase, liberada com as 3 estrelas dela ---
 import baseEsperanca from './bonus/base-esperanca.js';
@@ -105,7 +107,7 @@ function porId(lista) {
 }
 
 // Versão do jogo. Ao publicar, mude também em versao.json e no começo do carregador (index.html).
-export const versao = '0.29.0';
+export const versao = '0.30.0';
 
 export const veiculos = porId([tatu, jabuti, lebre, tita, besouro, rinoceronte, formiga, mosquito]);
 export const chefes = porId([colosso, fortaleza, mamute]);
@@ -130,12 +132,14 @@ export const armas = porId([canhaoTatu, metralhadoraBeijaFlor, canhaoInimigo, ca
   metralhadoraDupla, fogueteLebre, tiroJato, chiclete, estalinho, bexigaTinta,
   lunetaCoruja, olharCoruja, ferraoAbelha, ferraoMiniAbelha, missilTita, missilChuvaTita, punhoTita]);
 export const torres = porId([torreMetralhadora, torreCanhao]);
-export const mapas = porId([camposOndulados, canionDourado, picosGelados]);
+export const mapas = porId([camposOndulados, canionDourado, picosGelados, terceiraPonte]);
 export const modos = porId([ondas, semFim]);
 
 // Fases, NA ORDEM em que liberam (concluir uma libera a próxima).
 const listaFases = [fase1, fase2, fase3];
-export const fases = porId(listaFases);
+// v0.30.0: fases escondidas (campo "escondida" na ficha): existem no jogo, mas ficam fora do mapa e do progresso.
+const fasesEscondidas = [fase4];
+export const fases = porId([...listaFases, ...fasesEscondidas]);
 export const ordemFases = listaFases.map((f) => f.id);
 // Fases bônus: por id e "qual bônus é de qual fase" (o mapa mostra o selo ao lado da fase).
 export const bonus = porId([defendaCampos, defendaCanion, defendaNeve]);
@@ -153,8 +157,9 @@ export { default as visuais } from './visuais.js';
 import cenarioCampos from './cenarios/campos.js';
 import cenarioCanion from './cenarios/canion.js';
 import cenarioNeve from './cenarios/neve.js';
+import cenarioPonte from './cenarios/ponte.js';
 import cenarioGaragem from './cenarios/garagem.js';
-export const cenarios = porId([cenarioCampos, cenarioCanion, cenarioNeve, cenarioGaragem]);
+export const cenarios = porId([cenarioCampos, cenarioCanion, cenarioNeve, cenarioPonte, cenarioGaragem]);
 // Garagem (compra de tanques e melhorias): páginas, fundo, preços padrão
 export { default as garagem } from './garagem.js';
 // Medidor de desempenho e perfis de qualidade (v0.8.2)

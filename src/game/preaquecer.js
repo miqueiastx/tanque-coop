@@ -183,7 +183,7 @@ export function* passosPreaquecer(p, equipeInimiga) {
   const cores = new Set(), novos = !p.particulas.antigos;
   if (!novos) coletarCores(f.armas, cores);
   coletarCores(novos ? { a: f.destruicao.objetos[p.mapa.paisagem && p.mapa.paisagem.cenario], b: f.destruicao.objetos.padrao } : f.destruicao, cores);   // folhas, lascas; fumaça das peças que voam
-  coletarCores(novos ? p.mapa.chao.cratera.respingo.map((cor) => ({ cor })) : p.mapa.chao, cores);    // terra que espirra das crateras
+  coletarCores(novos || p.mapa.chao.ponte ? p.mapa.chao.cratera.respingo.map((cor) => ({ cor })) : p.mapa.chao, cores);    // terra que espirra das crateras
   cores.add(p.f.visuais.fumacaVidaBaixa.cor);
   coletarCores(novos ? p.fichaTanque.habilidades : p.fichaTanque, cores);
   coletarCores(novos ? p.fichaDrone.habilidades : p.fichaDrone, cores);
