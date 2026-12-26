@@ -492,6 +492,13 @@ export class Cenario {
     return bl;
   }
 
+  // Volta ao limite de blocos na memória, tirando os mais longe de x (fim de um filme).
+  podarBlocos(camera) {
+    const x = camera.x, cabe = Math.max(this.maxBlocos, Math.ceil(2 * ((camera.meiaLarguraMaxima || camera.meiaLargura) + 2) / this.larguraBloco) + 4);
+    const longe = [...this.blocos.keys()].sort((a, c) => Math.abs(c * this.larguraBloco - x) - Math.abs(a * this.larguraBloco - x));
+    while (this.blocos.size > cabe) { const b = longe.shift(), c = this.blocos.get(b).canvas; this.blocos.delete(b); c.width = c.height = 0; }
+  }
+
   // Desenha um bloco de chão num canvas fora da tela (uma vez só).
   renderizarBloco(b) {
     const t = this.terreno, ch = this.chao;

@@ -620,6 +620,33 @@ export default {
       { tipo: 'onda', onda: 'sine', freq: 170, freqFinal: 60, volume: 0.5, ataque: 0.005, duracao: 0.35 }
     ]
   },
+  // ---- Filmes da fase 4 (v0.33.0): PROVISÓRIOS, sintetizados
+  buzina_carro: {            // carro cumprimentando: "bi-bí", dois toques com duas notas juntas
+    volume: 0.34, prioridade: 2, intervaloMinimo: 0.2, maxSimultaneos: 3, variacao: { tom: 2, volume: 0.15 },
+    camadas: [0, 0.17].flatMap((atraso, i) => [420, 528].map((freq) => (
+      { tipo: 'onda', onda: 'square', freq, freqFinal: freq, volume: 0.3, ataque: 0.012, duracao: i ? 0.34 : 0.12, atraso, filtro: { tipo: 'lowpass', freq: 1700, q: 0.8 } })))
+  },
+  buzina_onibus: {           // ônibus: "fooom", um toque grave e comprido
+    volume: 0.42, prioridade: 2, intervaloMinimo: 0.3, maxSimultaneos: 2, variacao: { tom: 1, volume: 0.1 },
+    camadas: [165, 208, 247].map((freq) => (
+      { tipo: 'onda', onda: 'sawtooth', freq, freqFinal: freq * 0.985, volume: 0.32, ataque: 0.04, duracao: 0.75, filtro: { tipo: 'lowpass', freq: 1000, q: 0.8 } }))
+  },
+  fogos: {                   // fogos de artifício: estouro macio e chuvinha de estalos
+    volume: 0.4, prioridade: 2, intervaloMinimo: 0.12, maxSimultaneos: 3, variacao: { tom: 3, volume: 0.2 },
+    camadas: [
+      { tipo: 'onda', onda: 'sine', freq: 150, freqFinal: 48, volume: 0.8, ataque: 0.003, duracao: 0.3 },
+      { tipo: 'ruido', volume: 0.5, ataque: 0.002, duracao: 0.28, filtro: { tipo: 'lowpass', freq: 2200, freqFinal: 400, q: 0.7 } },
+      { tipo: 'ruido', volume: 0.22, atraso: 0.14, ataque: 0.05, duracao: 0.6, filtro: { tipo: 'highpass', freq: 4200, q: 0.7 } }
+    ]
+  },
+  fundo_do_mar: {            // SOM CONTÍNUO: intensidade 0 = ondas na baía; 1 = no fundo, abafado e grave
+    continuo: true,
+    volume: 0.5, suavidade: 0.25, atualizarCada: 0.1, entrar: 0.4, soltar: 0.12,
+    camadas: [
+      { tipo: 'ruido', volumeMin: 0.16, volumeMax: 0.5, filtro: { tipo: 'lowpass', freqMin: 900, freqMax: 170, q: 0.8 }, modulacao: { freq: 0.23, profundidade: 0.7 } },
+      { tipo: 'onda', onda: 'sine', freqMin: 58, freqMax: 46, volumeMin: 0.0, volumeMax: 0.34, modulacao: { freq: 0.4, profundidade: 0.4 } }
+    ]
+  },
   drone_atingido: {          // drone perdendo energia: choque curto e tom descendo
     volume: 0.5, prioridade: 3, intervaloMinimo: 0.15, maxSimultaneos: 2,
     camadas: [

@@ -255,6 +255,9 @@ export function criarMixer(cfg, opcoes = {}) {
     return usadas;
   }
 
+  // Corta todos os efeitos que estão tocando (a música e as falas seguem).
+  function calarEfeitos() { for (const v of vozes) if (v.canal !== 'musica' && !v.cortada) { v.cortada = true; v.parar(); v.fim = agora() + 0.03; } }
+
   // Abre espaço para n vozes novas no canal ('musica', 'efeitos' ou um grupo da mistura:
   // 'tiros', 'explosoes'...). Se passar do limite, corta as vozes mais antigas de
   // prioridade menor ou igual. Grupos: limite do grupo E limite total de efeitos.
@@ -352,7 +355,7 @@ export function criarMixer(cfg, opcoes = {}) {
     grupo(nome) { return grupos[nome] || efeitos; },
     get grupos() { return grupos; },
     get mistura() { return mistura; },
-    reservar,
+    reservar, calarEfeitos,
     registrar,
     contar,
     canal,

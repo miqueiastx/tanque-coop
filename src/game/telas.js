@@ -30,7 +30,7 @@ const BOTOES = {
   proxima: ['proximo', 'verde'], extra: ['forte', 'laranja'], denovo: ['repetir', 'amarelo'], menu: ['casa', 'cinza'],
   nao: ['voltar', 'verde'], apagar: ['lixeira', 'vermelho']
 };
-const ICONES_OPCAO = { musica: 'musica', efeitos: 'som', vozes: 'voz', legendas: 'legenda',
+const ICONES_OPCAO = { musica: 'musica', efeitos: 'som', vozes: 'voz', legendas: 'legenda', filmes: 'proximo',
   apagar: 'lixeira', qualidade: 'estrela', resolucao: 'tela', taxa: 'quadros', desempenho: 'medidor', medir: 'medidor', testar: 'som', religar: 'som' };
 const ICONES_ABA = { som: 'som', jogo: 'jogar', tela: 'tela', controles: 'controle' };
 
@@ -350,6 +350,7 @@ export class Telas extends TelaMapa {
         ui.texto(ctx, v, xd - 30, yl + 2, 48);
       } else if (it === 'legendas' || it === 'desempenho') ui.chave(ctx, !!p.opcaoHistoria(it), o.sim, o.nao, xd, yl);
       else if (it === 'testar') { if (p.sons.estadoTeste === 'bloqueado') ui.texto(ctx, t.ativacao.somBloqueado, xd, yl + 2, 32, { alinhar: 'right' }); else ui.icone(ctx, 'proximo', xd - 30, yl, 22); }
+      else if (it === 'filmes') ui.escolha(ctx, o.filmes_[m.filmesVistos[m.filme]], xd, yl, 560, foco);
       else if (it === 'religar') ui.texto(ctx, o.saidas[p.sons.mixer ? p.sons.mixer.saida : 'direta'], xd - 110, yl + 2, 40);
       else if (it === 'apagar' || it === 'medir') ui.icone(ctx, 'proximo', xd - 30, yl, 22);
       else {
@@ -370,6 +371,7 @@ export class Telas extends TelaMapa {
     if (ABAS_OPCOES[m.aba].id === 'controles') this.desenhoControles(ctx, p, P);
     const d = t.dicas, lista = [['LB', ''], ['RB', d.aba]];
     if (itens.length) lista.push(['DIR', d.mudar]);
+    if (itens[m.linha] === 'filmes') lista.push(['A', d.assistir]);
     lista.push(['B', d.voltar]);
     ui.dicas(ctx, lista, W);
   }

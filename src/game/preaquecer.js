@@ -15,6 +15,7 @@
 // Não há números nem conteúdo aqui: a lista sai das fichas (modo/fase, chefes,
 // armas, habilidades).
 // ============================================================================
+import { imagensDoFilme } from './filme.js';
 import { criarMundo } from '../engine/fisica.js';
 import { Veiculo } from '../engine/veiculo.js';
 import { Voador } from '../engine/voador.js';
@@ -249,6 +250,13 @@ export function* passosAquecerCena(p, id, espera) {
   if (!cena) return;
   const urls = [];
   for (const q of cena.quadros) { const a = h.arquivos.quadros[q.imagem]; if (a) urls.push(a.arquivo); }
+  // v0.33.0: filme: as pinturas, os carros e as falas dele (o Polvo e os tentáculos vêm no preparo da fase)
+  const roteiro = h.filmes[id];
+  if (roteiro) {
+    // um roteiro quebrado não pode segurar o preparo da fase (tocarCena cai na cena de reserva)
+    try { urls.push(...imagensDoFilme(roteiro, p.f)); for (const q of roteiro.falas) { const a = h.arquivos.falas[q.fala]; if (a) p.sons.carregarFala(a.arquivos); } } catch (e) { console.warn('Filme "' + id + '": ' + e); }
+    yield;
+  }
   for (const pid in h.personagens) for (const ex in h.personagens[pid].retratos || {}) { const a = h.arquivos.retratos[h.personagens[pid].retratos[ex]]; if (a) urls.push(a.arquivo); }
   const lista = [...new Set(urls)].filter((u) => !p.aquecidos.has('img|' + u)).map((u) => [u, imagem(u)]);
   const t0 = performance.now();

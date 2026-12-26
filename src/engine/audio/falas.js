@@ -33,6 +33,7 @@ export function criarFalas(mixer, cfg, aoErro) {
   const prontos = new Map();       // chave -> { buf, fmt }
   const decodificando = new Map(); // chave -> Promise<{ buf, fmt } | { erro }>
   const tocando = new Set();
+  const abertas = new Set();       // pedidas e não terminadas (também as que ainda estão decodificando)
   let ultimo = { estado: 'nenhuma', formato: '', erro: '' };
 
   const chave = (fonte) => (typeof fonte === 'string' ? fonte : JSON.stringify(fonte));
@@ -102,7 +103,7 @@ export function criarFalas(mixer, cfg, aoErro) {
   function tocar(fonte, ate) {
     const h = { terminou: false, comSom: false, parado: false, fonte: null, erro: '', formato: '' };
     const fim = () => {
-      h.terminou = true;
+      h.terminou = true; abertas.delete(h);
       if (tocando.delete(h)) abafar();
     };
     h.parar = () => {
@@ -117,7 +118,7 @@ export function criarFalas(mixer, cfg, aoErro) {
       ultimo = { estado: 'sem som', formato: '', erro: h.erro };
       return h;
     }
-    h.comSom = true;
+    h.comSom = true; abertas.add(h);
     ultimo = { estado: 'carregando', formato: '', erro: '' };
     decodificar(fonte).then((r) => {
       if (r.erro) {
@@ -148,7 +149,7 @@ export function criarFalas(mixer, cfg, aoErro) {
   }
 
   // Corta todas as falas (ex.: pular a cena).
-  function pararTudo() { for (const h of [...tocando]) h.parar(); }
+  function pararTudo() { for (const h of [...abertas]) h.parar(); }
 
   return {
     carregar, tocar, pararTudo,

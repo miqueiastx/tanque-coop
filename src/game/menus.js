@@ -12,7 +12,7 @@ export const ITENS_PAUSA = ['continuar', 'opcoes', 'sair'];
 // Opções: abas trocadas com LB / RB.
 export const ABAS_OPCOES = [
   { id: 'som', itens: ['musica', 'efeitos', 'vozes', 'testar', 'religar'] },
-  { id: 'jogo', itens: ['legendas', 'apagar'] },
+  { id: 'jogo', itens: ['legendas', 'filmes', 'apagar'] },
   { id: 'tela', itens: ['qualidade', 'resolucao', 'taxa', 'desempenho', 'medir'] },
   { id: 'controles', itens: [] }
 ];
@@ -20,7 +20,9 @@ export const ABAS_OPCOES = [
 const JOGO_NA_PAUSA = ['legendas'];
 export function itensOpcoes(m) {
   const a = ABAS_OPCOES[m.aba];
-  return a.id === 'jogo' && m.opcoesDe === 'pausa' ? JOGO_NA_PAUSA : a.itens;
+  if (a.id !== 'jogo') return a.itens;
+  // v0.33.0: "Rever filmes" só aparece depois de assistir a algum
+  return m.opcoesDe === 'pausa' ? JOGO_NA_PAUSA : m.filmesVistos.length ? a.itens : a.itens.filter((i) => i !== 'filmes');
 }
 // Opções de escolha (não volume): valores possíveis, na ordem em que ◀ ▶ alternam.
 export const ESCOLHAS_OPCOES = { legendas: [true, false], desempenho: [false, true], qualidade: ['auto', 'alta', 'leve'], resolucao: ['auto', '720p', '1080p'], taxa: [60, 30] };
@@ -33,6 +35,7 @@ export class Menus {
     this.principal = 0;     // botão escolhido no menu principal
     this.fase = 0;          // marcador escolhido no mapa de fases
     this.aba = 0; this.linha = 0;   // opções
+    this.filmesVistos = []; this.filme = 0;   // Opções > Jogo > Rever filmes
     this.opcoesDe = 'menu'; // de onde as Opções foram abertas: 'menu' ou 'pausa'
     this.apagar = { etapa: 1, sim: false };  // confirmação dupla
     this.aviso = '';        // mensagem curta (ex.: "Progresso apagado")
@@ -139,6 +142,8 @@ export class Menus {
   // ------------------------------------------------------------ opções
   abrirOpcoes(p, de) {
     this.opcoesDe = de; this.aba = 0; this.linha = 0;
+    this.filmesVistos = Object.keys(p.f.historia.filmes).filter((id) => p.progresso && p.progresso.cenaVista(id));
+    this.filme = Math.min(this.filme, Math.max(0, this.filmesVistos.length - 1));
     this.qualidadeAoAbrir = p.opcaoHistoria('qualidade');
     this.resolucaoAoAbrir = p.opcaoHistoria('resolucao');
     p.estado = 'opcoes';
@@ -158,6 +163,12 @@ export class Menus {
       if (a) this.acionar(p, 'op-apagar', () => { p.estado = 'apagar'; this.apagar = { etapa: 1, sim: false }; });
       return;
     }
+    if (item === 'filmes') {
+      const n = this.filmesVistos.length, id = this.filmesVistos[this.filme];
+      if (a) this.acionar(p, 'op-filmes', () => p.jogar({ tipo: 'fase', id: Object.keys(p.f.fases).find((k) => p.f.fases[k].cenaAntes === id || p.f.fases[k].cenaVitoria === id), rever: id }));
+      else if (n > 1) { this.filme = (this.filme + d + n) % n; s.interface('menuNavegar'); }
+      return;
+    }
     if (item === 'testar') { if (a) { p.hud.telas.ui.apertar('op-testar'); p.testarSom('controle'); } return; }
     if (item === 'medir') { if (a) this.acionar(p, 'op-medir', () => this.testarDesempenho(p)); return; }
     if (item === 'religar') { if (a) p.lembrarSaida(s.religar('controle', true)); return; }
@@ -169,6 +180,9 @@ export class Menus {
     } else if (a) { s.alternarMudo(item); s.interface('menuConfirmar'); }   // A no volume: liga/desliga
     else if (s.mudarVolume(item, d)) s.interface('menuNavegar');
   }
+
+  // Acabou de rever um filme: volta para Opções > Jogo, na linha dos filmes.
+  voltarDoFilme(p) { this.abrirOpcoes(p, 'menu'); this.aba = ABAS_OPCOES.findIndex((a) => a.id === 'jogo'); this.linha = itensOpcoes(this).indexOf('filmes'); }
 
   // Qualidade ou resolução diferentes das de quando as Opções abriram: o jogo precisa reabrir.
   mudouTela(p) { return p.opcaoHistoria('qualidade') !== this.qualidadeAoAbrir || p.opcaoHistoria('resolucao') !== this.resolucaoAoAbrir; }

@@ -232,7 +232,7 @@ export function criarTocadorArquivos(mixer, arquivos, mistura, reserva, opcoes =
       });
     },
     definirNivel(n) {
-      reserva.definirNivel(n);
+      reserva.definirNivel((M.niveis && M.niveis[n] && M.niveis[n].como) || n);   // "como": nível que a música sintetizada usa no lugar
       if (n === nivel) return;
       nivel = n;
       if (montar()) aplicarNivel(false);

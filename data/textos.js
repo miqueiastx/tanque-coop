@@ -12,7 +12,7 @@ export default {
   // BARRA DE DICAS (rodapé): palavra ao lado de cada botão do controle
   dicas: {
     confirmar: 'Confirmar', voltar: 'Voltar', entrar: 'Entrar', sair: 'Sair', continuar: 'Continuar', jogar: 'Jogar',
-    semFim: 'Sem fim', bonusCurto: 'Bônus', mudar: 'Mudar', aba: 'Aba', menu: 'Menu', trocar: 'Trocar', comprar: 'Comprar', melhorar: 'Melhorar', usar: 'Usar', cancelar: 'Cancelar', pular: 'Pular',
+    semFim: 'Sem fim', bonusCurto: 'Bônus', mudar: 'Mudar', assistir: 'Assistir', aba: 'Aba', menu: 'Menu', trocar: 'Trocar', comprar: 'Comprar', melhorar: 'Melhorar', usar: 'Usar', cancelar: 'Cancelar', pular: 'Pular',
     equipar: 'Equipar', escolher: 'Escolher', abrir: 'Abrir'
   },
   // Título e entrada dos jogadores
@@ -159,6 +159,7 @@ export default {
     musica: 'Música', efeitos: 'Efeitos', vozes: 'Vozes',
     testar: 'Testar som', religar: 'Religar som', saidas: { direta: 'Saída 1', folgada: 'Saída 2', elemento: 'Saída 3' },
     legendas: 'Legendas', apagar: 'Apagar progresso',
+    filmes: 'Rever filmes', filmes_: { 'abertura-ponte': 'Fase 4: abertura', 'vitoria-polvo': 'Fase 4: vitória' },
     qualidade: 'Qualidade', resolucao: 'Resolução', taxa: 'Quadros', desempenho: 'Medidor', medir: 'Testar desempenho',
     sim: 'SIM', nao: 'NÃO',
     valores: {

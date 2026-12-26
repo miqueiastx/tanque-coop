@@ -101,13 +101,13 @@ export default {
       'helicoptero_saida', 'mosquito_dardo', 'bombardeiro_chegada', 'bomba_aviao', 'jatos_passagem'],
     explosoes: ['impacto_bala', 'explosao', 'explosao_inimigo', 'explosao_jogador', 'explosao_gigante', 'impacto_missil',
       'mina_explosao', 'formiga_explode', 'impacto_tanque', 'polvo_pancada', 'polvo_blindado', 'polvo_agua', 'investida_impacto', 'soco_impacto', 'mola_queda', 'pulo_queda',
-      'quebra_madeira', 'queda_arvore', 'desmorona', 'estilhaco'],
+      'quebra_madeira', 'queda_arvore', 'desmorona', 'estilhaco', 'fogos'],
     interface: ['menu_navegar', 'menu_confirmar', 'menu_voltar', 'entrou_lobby', 'sair_lobby', 'garagem_compra',
       'garagem_melhoria', 'garagem_negado', 'garagem_troca', 'diamante', 'contar', 'estrela_1', 'estrela_2', 'estrela_3',
       'comecar', 'onda_completa', 'vitoria', 'fim_de_jogo', 'fase_liberada'],
     avisos: ['torre_alerta', 'formiga_acende', 'mosquito_chega', 'mosquito_aviso', 'drone_atingido', 'assobio_bomba', 'especial_pronto', 'desvirar', 'chefe_entrada', 'chefe_estagio',
-      'chefe_invocar', 'chefe_derrotado', 'polvo_aviso', 'polvo_olho'],
-    motores: ['motor_tanque', 'helicoptero_rotor_continuo']
+      'chefe_invocar', 'chefe_derrotado', 'polvo_aviso', 'polvo_olho', 'buzina_carro', 'buzina_onibus'],
+    motores: ['motor_tanque', 'helicoptero_rotor_continuo', 'fundo_do_mar']
   },
 
   // ---------------------------------------------------------------- variação
@@ -170,7 +170,10 @@ export default {
       tenso: { volume: 1, filtro: 22000 },
       chefe: { volume: 1, filtro: 22000 },
       pausa: { volume: 0.45, filtro: 900 },
-      fim: { volume: 0.8, filtro: 22000 }
+      fim: { volume: 0.8, filtro: 22000 },
+      // v0.33.0: filmes (data/historia/filmes.js); como = nível equivalente da música sintetizada
+      baixinho: { volume: 0.4, filtro: 22000, como: 'calmo' },
+      fundo: { volume: 0.1, filtro: 600, como: 'pausa' }      // embaixo d'água: quase nada
     },
     rampaNivel: 0.6,   // segundos para ir de um nível ao outro
     // Faixas que entram atrasadas: a de vitória espera a vinheta curta terminar.

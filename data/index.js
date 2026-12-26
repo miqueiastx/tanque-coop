@@ -109,7 +109,7 @@ function porId(lista) {
 }
 
 // Versão do jogo. Ao publicar, mude também em versao.json e no começo do carregador (index.html).
-export const versao = '0.32.0';
+export const versao = '0.33.0';
 
 export const veiculos = porId([tatu, jabuti, lebre, tita, besouro, rinoceronte, formiga, mosquito]);
 export const chefes = porId([colosso, fortaleza, mamute, polvo]);
@@ -198,10 +198,13 @@ import cenaVitoriaFortaleza from './historia/vitoria-fortaleza.js';
 import cenaVitoriaMamute from './historia/vitoria-mamute.js';
 import cenaAberturaPonte from './historia/abertura-ponte.js';
 import cenaVitoriaPolvo from './historia/vitoria-polvo.js';
+import filmes from './historia/filmes.js';   // v0.33.0: cenas animadas com as peças do jogo
 export const historia = {
   arquivos: historiaArquivos,
   personagens: historiaPersonagens,
   reproducao: historiaReproducao,
+  // roteiros: a cena de mesmo id vira filme (a cena parada fica de reserva)
+  filmes,
   // NA ORDEM em que aparecem no menu "História"
   cenas: porId([cenaAbertura, cenaVitoriaColosso, cenaVitoriaFortaleza, cenaVitoriaMamute, cenaAberturaPonte, cenaVitoriaPolvo]),
   ordem: ['abertura', 'vitoria-colosso', 'vitoria-fortaleza', 'vitoria-mamute', 'abertura-ponte', 'vitoria-polvo']

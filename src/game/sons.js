@@ -13,7 +13,7 @@ import { criarTocadorArquivos } from '../engine/audio/arquivos.js';
 
 // Substituto silencioso (testes e partidas sem áudio).
 export const sonsMudos = {
-  tocar() {}, interface() {}, motor() {}, sonsNovos() {}, adiantarMusica() {}, carregarFala() {}, falar() { return { terminou: true, comSom: false, parar() {} }; }, pararFalas() {}, testar() {}, estadoTeste: 'nao', continuo() {}, nivelMusica() {}, faixaMusica() {}, definirOuvinte() {}, liberar() {}, conferir() {}, religar() { return 'direta'; },
+  tocar() {}, interface() {}, motor() {}, sonsNovos() {}, adiantarMusica() {}, carregarFala() {}, falar() { return { terminou: true, comSom: false, parar() {} }; }, pararFalas() {}, calarEfeitos() {}, testar() {}, estadoTeste: 'nao', continuo() {}, nivelMusica() {}, faixaMusica() {}, definirOuvinte() {}, liberar() {}, conferir() {}, religar() { return 'direta'; },
   volume() { return 0; }, mudarVolume() {}, alternarMudo() {}, get somBloqueado() { return false; }
 };
 
@@ -145,6 +145,7 @@ export function criarSons(audio, opcoes = {}) {
     carregarFala: (url) => falas.carregar(url),
     falar: (url) => falas.tocar(url),
     pararFalas: () => falas.pararTudo(),
+    calarEfeitos: () => mixer.calarEfeitos(),   // fim de um filme: nada dele segue tocando
     get ultimaFala() { return falas.ultimo; },
     definirOuvinte(x, meia) { ouvinteX = x; meiaLargura = meia; },
 

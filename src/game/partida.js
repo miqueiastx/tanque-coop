@@ -13,6 +13,7 @@ import { dronesPorCodigo } from '../engine/arte-drones.js';
 import { torresPorCodigo } from '../engine/arte-torre-pintada.js';
 import { apoioPorCodigo } from '../engine/arte-aereo-pintado.js';
 import { titaComPecas, titaPorCodigo } from '../engine/arte-tita.js';
+import { Filme } from './filme.js';
 import { preaquecer, passosPreaquecer, passosAquecerCena, passosImagens, idsDaPartida } from './preaquecer.js';
 import { limparGraficos } from '../engine/graficos.js';
 import { canvasAtlas } from '../engine/atlas.js';
@@ -200,7 +201,8 @@ export class Partida {
 
   // v0.30.0: fase escondida (campo "escondida" da ficha): nada dela entra no progresso salvo.
   // v0.32.0: idem para a partida do laboratório que começa direto no chefe (jogar com direto: true).
-  get faseEscondida() { return !!(this.fase && (this.fase.escondida || this.selecao.direto)); }
+  // v0.33.0: e para rever um filme (jogar com rever: id da cena).
+  get faseEscondida() { return !!(this.fase && (this.fase.escondida || this.selecao.direto || this.selecao.rever)); }
   // O progresso para GRAVAR coisas da partida (null na fase escondida). Para ler opções: this.progresso.
   get registro() { return this.faseEscondida ? null : this.progresso; }
 
@@ -386,8 +388,11 @@ export class Partida {
     q.ultimo = performance.now();
     if (!fim) return;
     this.preparo = null;
+    const rever = this.selecao && this.selecao.rever;
+    if (rever) { this.tocarCena(rever, () => { this.irParaMenu(true); this.menus.voltarDoFilme(this); }); return; }
     const cena = this.fase && this.fase.cenaAntes;
-    if (cena && !this.faseEscondida) this.tocarCena(cena, () => this.comecar());
+    // depois de um filme a partida é remontada (o filme já devolve tudo; isto é a garantia)
+    if (cena && !this.faseEscondida) this.tocarCena(cena, (filme) => { if (filme) this.montar(); this.comecar(); });
     else this.comecar();
   }
 
@@ -415,15 +420,23 @@ export class Partida {
     };
   }
 
-  // Toca a cena "id" (data/historia/) por cima de tudo; "depois" roda quando ela acaba.
+  // Toca a cena "id" (data/historia/) por cima de tudo; "depois" roda quando ela acaba (recebe true se foi filme).
+  // Com roteiro em data/historia/filmes.js é um filme (src/game/filme.js); se ele não montar, vale a cena parada.
   tocarCena(id, depois) {
-    const h = this.f.historia, cena = h.cenas[id];
-    if (!cena) { if (depois) depois(); return; }
-    this.cena = new ReprodutorCena(cena, this.recursosCena(!!this.progresso && this.progresso.cenaVista(id)));
+    const h = this.f.historia, cena = h.cenas[id], roteiro = this.roteiroDe(id);
+    if (!cena && !roteiro) { if (depois) depois(); return; }
+    const rec = this.recursosCena(!!this.progresso && this.progresso.cenaVista(id));
+    this.passosCena = null; this.cena = null; this.sons.pararFalas();
+    if (roteiro) { try { this.cena = new Filme(roteiro, this, rec); } catch (e) { console.warn('Filme "' + id + '" não montou: ' + ((e && e.stack) || e)); } }
+    if (!this.cena) this.cena = new ReprodutorCena(cena, rec);
     this.cenaDepois = depois;
     this.cenaEstadoAntes = this.estado;
     this.estado = 'cena';
   }
+
+  // O filme usa a ponte como palco: só existe com o mapa dele montado.
+  roteiroDe(id) { const r = this.f.historia.filmes[id]; return r && this.mapa.id === r.mapa ? r : null; }
+  get filme() { return this.estado === 'cena' && this.cena instanceof Filme ? this.cena : null; }
 
   // Apresentação do chefão (src/engine/apresentacao.js): o mundo segue (o chefe cai e
   // assenta), mas ninguém se mexe nem atira e os projéteis ficam parados no ar.
@@ -463,6 +476,8 @@ export class Partida {
     const id = ficha.apresentacao.dica, pr = this.progresso;
     if (!id || (pr && pr.dicaVista(id)) || (this.desempenho && this.desempenho.lab.testando)) return;
     this.dicaChefe = { texto: this.f.textos[id], t: 0 };
+    const voz = this.f.historia.arquivos.falas[ficha.apresentacao.dicaFala];
+    if (voz) this.sons.falar(voz.arquivos);
     if (this.registro) this.registro.marcarDica(id);
   }
 
@@ -471,11 +486,11 @@ export class Partida {
     this.cena.atualizar(dt, { segA: segura('confirmar') });
     if (!this.cena.terminou) return;
     if (this.registro && !this.cena.pulou) this.registro.marcarCena(this.cena.cena.id);
-    const depois = this.cenaDepois;
+    const depois = this.cenaDepois, filme = this.cena instanceof Filme;
     this.cena = null;
     this.cenaDepois = null;
     this.estado = this.cenaEstadoAntes;
-    if (depois) depois();
+    if (depois) depois(filme);
   }
 
   // Tanque escolhido na garagem (se ainda for do jogador) ou o tanque inicial.
@@ -561,7 +576,7 @@ export class Partida {
     this.flutuantes.length = 0;
     this.diamantesPartida = 0;
     this.resultado = null;
-    this.cenaVitoriaTocou = false;
+    this.cenaVitoriaTocou = false; this.passosCena = null;
     this.tanque.dados.rajada = 0;
     this.tanque.dados.tempoRajada = 0;
     this.drone.posicionar(x - this.fichaDrone.seguir.distanciaAtras, this.tanque.y + this.fichaDrone.seguir.altura);
@@ -655,6 +670,8 @@ export class Partida {
         this.simular(dt, false);
         this.menus.atualizarResultado(this, dt, this.estado === 'vitoria' && this.cenaVitoriaPendente());
         if (this.estado !== 'vitoria' && this.estado !== 'fim') break;
+        // enquanto ele explode, a cena da vitória vai ficando pronta, um pedaço por quadro
+        if (this.estado === 'vitoria' && this.cenaVitoriaPendente()) (this.passosCena || (this.passosCena = passosAquecerCena(this, this.fase.cenaVitoria, this.f.ajustes.preparo.esperaCena))).next();
         // Venceu o chefe da fase: a cena da vitória (ficha da fase: cenaVitoria)
         // entra antes da tela de resultado, uma vez por partida.
         if (this.estado === 'vitoria' && this.tempoFim > this.f.ajustes.hud.tempoAntesResultado && this.cenaVitoriaPendente()) { this.cenaVitoriaTocou = true; this.tocarCena(this.fase.cenaVitoria); }
@@ -686,6 +703,7 @@ export class Partida {
   limparPartida() {
     if (this.estado === 'titulo' || this.estado === 'inicio' || ESTADOS_MENU.includes(this.estado)) return;
     this.abandonar();
+    this.sons.pararFalas();
     this.montar();
   }
 
@@ -788,13 +806,14 @@ export class Partida {
     const mu = this.f.audio.musica;
     const naPausa = this.estado === 'opcoes' && this.menus.opcoesDe === 'pausa';
     if (this.estado === 'titulo' || this.estado === 'inicio' || (ESTADOS_MENU.includes(this.estado) && !naPausa)) return mu.faixaMenu;
-    if (this.estado === 'cena' && this.cenaEstadoAntes !== 'vitoria') return mu.faixaMenu;
+    if (this.estado === 'cena' && this.cenaEstadoAntes !== 'vitoria' && !this.filme) return mu.faixaMenu;
     const sel = this.fase ? this.fase.musica : (this.bonus ? this.faseDoBonus.musica : this.f.partida.semFim.musica);
     return sel || mu.faixaMenu;
   }
 
   // Nível da música para a situação atual.
   nivelMusica() {
+    if (this.filme) return this.filme.musica.nivel;
     switch (this.estado) {
       case 'opcoes': return this.menus.opcoesDe === 'pausa' ? 'pausa' : 'calmo';
       case 'titulo': case 'inicio': case 'menu': case 'fases': case 'garagem': case 'apagar': case 'cena': return 'calmo';
@@ -824,7 +843,8 @@ export class Partida {
     const b = this.entrada.contadorBotoes;
     if (b !== this.botoesAntes) { this.botoesAntes = b; s.liberar('controle'); }
     s.conferir(performance.now());
-    s.definirOuvinte(this.camera.x, this.camera.meiaLargura);
+    const filme = this.filme, cam = filme ? filme.p.camera : this.camera;
+    s.definirOuvinte(cam.x, cam.meiaLargura);
     s.sonsNovos(!this.pintar.sonsAntigos);   // v0.18.0: chave "Sons antigos (sintetizados)" do laboratório
     const nivel = this.nivelMusica();
     s.nivelMusica(nivel);   // nível antes da faixa: a faixa nova já entra no nível certo
@@ -835,15 +855,21 @@ export class Partida {
     const naPartida = base !== this.f.audio.musica.faixaMenu;
     const lutaChefe = naPartida && this.chefe && this.chefe.vivo && this.ondas && this.ondas.estado === 'ativa';
     if (lutaChefe) this.musicaChefe = true;
-    const venceu = this.estado === 'vitoria' || (this.estado === 'cena' && this.cenaEstadoAntes === 'vitoria');
-    if (mm && venceu && mm.faixaVitoria) s.faixaMusica(mm.faixaVitoria, base);
+    // antes do filme da vitória a do chefão continua: a de vitória entra na segunda parte dele
+    const antesDoFilme = this.estado === 'vitoria' && this.cenaVitoriaPendente() && !!this.roteiroDe(this.fase.cenaVitoria);
+    const venceu = (this.estado === 'vitoria' && !antesDoFilme) || (this.estado === 'cena' && this.cenaEstadoAntes === 'vitoria');
+    const doFilme = filme && filme.musica.faixa;
+    if (doFilme === 'fase') { s.faixaMusica(base); if (mm && mm.faixaChefe) s.adiantarMusica(mm.faixaChefe); }
+    else if (doFilme && mm) { s.faixaMusica(doFilme === 'chefe' ? mm.faixaChefe : mm.faixaVitoria, base); }
+    else if (mm && venceu && mm.faixaVitoria) s.faixaMusica(mm.faixaVitoria, base);
     else if (mm && naPartida && this.musicaChefe && mm.faixaChefe) s.faixaMusica(mm.faixaChefe, base);
     else s.faixaMusica(base);
     if (mm && mm.adiantarChefe && this.estado === 'jogando' && !this.musicaChefe && this.fase && this.fase.ondas && this.fase.ondas.some((o) => o.chefe)) s.adiantarMusica(mm.faixaChefe);
     // Motor: acompanha a velocidade e o acelerador.
-    const ligado = t.vivo && this.estado === 'jogando';
+    const ligado = filme ? filme.comMotor : t.vivo && this.estado === 'jogando';
     let k = 0;
-    if (t.vivo) {
+    if (filme) k = Math.min(1, Math.abs(filme.p.tanque.vx) / (t.ficha.motor.velocidade * t.ficha.rodas.raio) * 0.8 + 0.1);
+    else if (t.vivo) {
       const vmax = t.ficha.motor.velocidade * t.ficha.rodas.raio;
       const acel = this.estado === 'jogando' ? Math.abs(this.entrada.jogador(0).mover) : 0;
       k = Math.min(1, Math.abs(t.vx) / vmax * 0.8 + acel * 0.3);
@@ -1740,6 +1766,8 @@ export class Partida {
     this.tentaculos.iniciar(this, c);
     // Apresentação: toda vez que o chefe chega. Chefe sem o bloco na ficha: entrada curta.
     if (ficha.apresentacao && this.estado === 'jogando') {
+      const voz = this.f.historia.arquivos.falas[ficha.apresentacao.dicaFala];
+      if (voz) this.sons.carregarFala(voz.arquivos);   // a dica da Aurora vem logo depois
       this.apres = new ApresentacaoChefe(ficha, this.recursosCena(!!this.progresso && this.progresso.apresentacaoVista(id)));
       this.estado = 'apresentacao';
       return;

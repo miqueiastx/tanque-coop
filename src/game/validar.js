@@ -495,11 +495,42 @@ function validarHistoria(f, exigir, faltando) {
       exigir(expressaoOk(q), `${oq}: a expressão "${q.expressao}" não existe nos retratos de "${q.quem}" (data/historia/personagens.js)`);
     });
   }
+  // v0.33.0: roteiros dos filmes (data/historia/filmes.js): o que usam existe e os tempos estão em ordem
+  const niveis = f.audio.mistura.musica.niveis, emOrdem = (l) => l.every((q, i) => q.t >= 0 && (!i || q.t >= l[i - 1].t));
+  for (const [id, r] of Object.entries(h.filmes || {})) {
+    const onde = `filme "${id}" (data/historia/filmes.js)`;
+    faltando(r, ['id', 'titulo', 'duracao', 'imagens', 'mapa', 'palco', 'falas', 'sons', 'musica', 'planos'], onde);
+    if (!r.falas || !r.sons || !r.musica || !r.planos) continue;
+    exigir(r.id === id, `${onde}: "id" precisa ser "${id}"`);
+    exigir(h.cenas[id], `${onde}: falta a cena parada de reserva "${id}" em data/historia`);
+    exigir(f.mapas[r.mapa], `${onde}: o mapa "${r.mapa}" não existe`);
+    exigir((f.textos.opcoes.filmes_ || {})[id], `${onde}: falta o nome dele em data/textos.js, opcoes.filmes_`);
+    r.falas.forEach((q, i) => {
+      const oq = `${onde}, fala ${i + 1}`, a = (arq.falas || {})[q.fala], prox = r.falas[i + 1];
+      exigir(a, `${oq}: a voz "${q.fala}" não está em data/historia/arquivos.js (rode o script)`);
+      exigir(h.personagens[q.quem] && expressaoOk(q), `${oq}: "quem" ou "expressao" não existe em data/historia/personagens.js`);
+      exigir(q.legenda, `${oq}: falta "legenda"`);
+      const dura = a ? a.duracao : q.dura;
+      exigir(q.t >= 0 && q.t + dura <= r.duracao, `${oq}: a voz (${dura} s) passa do fim do filme`);
+      exigir(!prox || q.t + dura <= prox.t, `${oq}: a voz ainda não acabou quando a fala ${i + 2} começa`);
+    });
+    exigir(emOrdem(r.sons) && r.sons.every((q) => q.t < r.duracao), `${onde}: os tempos de "sons" precisam estar em ordem e antes do fim`);
+    for (const q of r.sons) exigir(f.audio.efeitos[q.som] && !f.audio.efeitos[q.som].continuo, `${onde}, sons: "${q.som}" não existe em data/audio/efeitos.js (ou é contínuo)`);
+    exigir(r.musica.length && r.musica[0].t === 0 && emOrdem(r.musica), `${onde}: "musica" começa em t = 0 e segue em ordem`);
+    for (const q of r.musica) exigir(['fase', 'chefe', 'vitoria'].includes(q.faixa) && niveis[q.nivel], `${onde}, musica: faixa "${q.faixa}" ou nível "${q.nivel}" não existe`);
+    r.planos.forEach((q, i) => {
+      exigir(q.de === (i ? r.planos[i - 1].ate : 0) && q.ate > q.de, `${onde}, plano ${i + 1}: "de" precisa ser o "ate" do plano anterior (e o primeiro começa em 0)`);
+      exigir(typeof q.desenhar === 'function', `${onde}, plano ${i + 1}: falta "desenhar"`);
+      exigir(!q.corte || q.corte === 'escuro' || q.corte === 'seco', `${onde}, plano ${i + 1}: corte só aceita 'seco' ou 'escuro'`);
+    });
+    exigir(r.planos.length && r.planos[r.planos.length - 1].ate >= r.duracao, `${onde}: o último plano acaba antes do filme`);
+  }
   for (const [id, ch] of Object.entries(f.chefes)) {
     const ap = ch.apresentacao;
     if (!ap) continue;
     exigir(!ap.quem || h.personagens[ap.quem], `chefe "${id}" (data/chefes), apresentacao: o personagem "${ap.quem}" não existe em data/historia/personagens.js`);
     exigir(expressaoOk(ap), `chefe "${id}" (data/chefes), apresentacao: a expressão "${ap.expressao}" não existe nos retratos de "${ap.quem}"`);
+    if (ap.dicaFala && !(arq.falas || {})[ap.dicaFala]) console.warn(`chefe "${id}", apresentacao: a fala "${ap.dicaFala}" não está em data/historia/arquivos.js (rode o script)`);
     if (ap.fala && !(arq.falas || {})[ap.fala]) console.warn(`chefe "${id}", apresentacao: a fala "${ap.fala}" não está em data/historia/arquivos.js (rode o script)`);
   }
   for (const [id, fase] of Object.entries(f.fases || {})) {
