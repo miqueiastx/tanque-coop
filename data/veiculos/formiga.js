@@ -7,6 +7,7 @@
 //   explodiu sozinha       -> machuca o jogador (ou a base); não dá pontos nem diamantes
 //   foi destruída          -> explode do mesmo jeito, mas só machuca os INIMIGOS em volta, faz as
 //                             outras formigas explodirem também e dá pontos e diamantes
+//   um tiro do jogador a capotou ou a deixou presa -> conta como destruída (bomba.tiroRecente)
 // ============================================================================
 import pecas from './pecas-pintadas-formiga.js';   // GERADO por processar_cenario.py pintado-bomba formiga
 
@@ -39,7 +40,7 @@ export default {
 
   ia: {
     tipo: 'bomba',             // corre até o alvo e acende
-    distanciaAcender: 3,       // metros entre o meio dela e a beirada do alvo para acender
+    distanciaAcender: 1.5,     // metros entre o meio dela e a beirada do alvo para acender
     presa: { tempo: 3, distancia: 0.6 },   // andou menos que "distancia" em "tempo" segundos: acende onde está
     // Só na fase bônus: com a base até "alcance" metros, vai nela; com o tanque a menos de
     // distanciaMinima + 4 metros, vai no tanque (mesma regra dos outros inimigos).
@@ -49,6 +50,7 @@ export default {
   bomba: {
     arma: 'bomba-formiga',     // data/armas: dano, raio, empurrão e cratera
     tempoAceso: 0.7,           // segundos entre acender e explodir (não volta atrás)
+    tiroRecente: 3,            // levou dano do jogador há menos segundos que isto e capotou ou ficou presa: conta como destruída por ele
     pisca: [0.13, 0.04],       // segundos de cada piscada: ao acender e no fim
     // Reação em cadeia (só quando é destruída): "raio" = até onde as outras formigas explodem junto;
     // "intervalo" = segundos entre uma explosão de formiga e a seguinte (nunca duas no mesmo quadro).

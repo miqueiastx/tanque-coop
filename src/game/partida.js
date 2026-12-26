@@ -1422,7 +1422,9 @@ export class Partida {
     this.sons.tocar(som(arma, 'explosao'), x);
     if (ex.tremor) this.camera.tremer(ex.tremor);
     const R = arma.raioExplosao;
-    this.cenario.destrutiveis.explosao(x, y, R, arma.dano, this.acoesObjetos);
+    // v0.27.1: danoInimigos (explosão do time do jogador) e danoBase, se a ficha da arma tiver, valem no lugar de "dano"
+    const danoArma = equipe === EQUIPE_JOGADOR && arma.danoInimigos !== undefined ? arma.danoInimigos : arma.dano;
+    this.cenario.destrutiveis.explosao(x, y, R, danoArma, this.acoesObjetos);
     if (arma.cratera && !alvoDireto) this.abrirCratera(arma.cratera, x, y);
     const efAlvo = arma.efeitoAlvo;          // chiclete, tinta (v0.11.2)
     if (efAlvo) respingo(this, x, y, efAlvo);
@@ -1450,7 +1452,10 @@ export class Partida {
         const bonus = v.chefe && equipe === EQUIPE_JOGADOR && this.fichaDrone.danoChefe && this.armaDoDrone(arma) ? this.fichaDrone.danoChefe : 1;
         // v0.13.0: arma.fracaoChefe = fração do dano no chefe (mísseis da Chuva de Mísseis)
         const noChefe = v.chefe && arma.fracaoChefe !== undefined ? arma.fracaoChefe : 1;
-        const real = v.receberDano(arma.dano * mult * frac * bonus * noChefe);
+        const cru = v === this.base && arma.danoBase !== undefined ? arma.danoBase : danoArma;
+        // v0.27.1: arma.maximoTanque = teto de uma explosão no tanque, em fração da vida cheia
+        const teto = v === this.tanque && arma.maximoTanque ? v.vidaMax * arma.maximoTanque : Infinity;
+        const real = v.receberDano(Math.min(teto, cru * mult * frac * bonus * noChefe));
         if (equipe === EQUIPE_JOGADOR && real > 0) this.carregarEspecial(arma, real, v);
         if (v === this.tanque && real > 0) {
           if (ex.vibracao) this.entrada.vibrar(0, ex.vibracao, 200);

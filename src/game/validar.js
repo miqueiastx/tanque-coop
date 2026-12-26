@@ -289,6 +289,10 @@ function validarBomba(f, v, onde, exigir) {
   exigir(f.armas[b.arma], `${onde}: bomba.arma "${b.arma}" não existe em data/armas`);
   exigir(pos(b.tempoAceso), `${onde}: bomba.tempoAceso (segundos acesa) precisa ser maior que 0`);
   exigir(Array.isArray(b.pisca) && b.pisca.length === 2 && b.pisca.every((n) => n >= 0.02), `${onde}: bomba.pisca precisa ser [ao acender, no fim], em segundos, a partir de 0,02`);
+  exigir(b.tiroRecente >= 0, `${onde}: bomba.tiroRecente (segundos) precisa ser 0 ou mais`);
+  const ar = f.armas[b.arma];
+  if (ar) for (const n of ['danoBase', 'danoInimigos']) exigir(ar[n] === undefined || ar[n] >= 0, `arma "${b.arma}": ${n} precisa ser um número, 0 ou mais`);
+  if (ar) exigir(ar.maximoTanque === undefined || (ar.maximoTanque > 0 && ar.maximoTanque <= 1), `arma "${b.arma}": maximoTanque é uma fração da vida, de 0 a 1`);
   exigir(b.cadeia && b.cadeia.raio >= 0 && b.cadeia.intervalo >= 0.02, `${onde}: bomba.cadeia precisa de raio (0 ou mais) e intervalo (a partir de 0,02 s)`);
   exigir(pos(ia.distanciaAcender), `${onde}: ia.distanciaAcender (metros) precisa ser maior que 0`);
   exigir(ia.presa && pos(ia.presa.tempo) && pos(ia.presa.distancia), `${onde}: ia.presa precisa de tempo e distancia maiores que 0 (sem isso uma bomba presa trava a onda)`);

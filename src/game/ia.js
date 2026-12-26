@@ -31,15 +31,25 @@ function respeitarFila(e, alvo, mover, partida) {
 // pontos são da partida (explodirBomba).
 function controlarBomba(e, alvo, dt, partida) {
   const ia = e.ficha.ia, b = e.ficha.bomba, d = e.dados;
+  // Só o jogador fere um inimigo: a vida caiu = tiro, mina, habilidade ou outra formiga destruída (v0.27.1).
+  d.golpe = e.vida < (d.vidaAntes ?? e.vidaMax) ? b.tiroRecente : (d.golpe || 0) - dt;
+  d.vidaAntes = e.vida;
+  const golpe = d.golpe > 0, virada = e.capotado || e.precisaDesvirar;
+  d.viradaTiro = virada && (d.viradaTiro || golpe);   // levou o tiro pouco antes de virar, ou já virada
   if (d.acesa === undefined) {
     const dx = alvo.x - e.x;
     if (dx * e.direcao < -1) e.virar();   // olha sempre para onde corre
     e.acelerar(respeitarFila(e, alvo, Math.sign(dx), partida));
-    if (d.presaX === undefined || Math.abs(e.x - d.presaX) > ia.presa.distancia) { d.presaX = e.x; d.presaTempo = 0; }
+    if (d.presaX === undefined || Math.abs(e.x - d.presaX) > ia.presa.distancia) { d.presaX = e.x; d.presaTempo = 0; d.presaTiro = false; }
+    d.presaTiro = d.presaTiro || golpe;
     d.presaTempo += dt;
-    if (Math.abs(dx) - alvo.hw >= ia.distanciaAcender && d.presaTempo < ia.presa.tempo && !e.precisaDesvirar) return;
+    const presa = d.presaTempo >= ia.presa.tempo;
+    if (Math.abs(dx) - alvo.hw >= ia.distanciaAcender && !presa && !e.precisaDesvirar) return;
+    d.caiu = presa || virada;
+    d.porTiro = (presa && d.presaTiro) || d.viradaTiro;   // o tiro a prendeu ou virou: vale como destruída
     d.acesa = b.tempoAceso; d.luz = false; d.pisca = 0;
   }
+  if (d.caiu && golpe) d.porTiro = true;
   e.acelerar(0);
   d.acesa -= dt; d.pisca -= dt;
   if (d.pisca <= 0) {
@@ -47,7 +57,7 @@ function controlarBomba(e, alvo, dt, partida) {
     d.pisca = b.pisca[1] + (b.pisca[0] - b.pisca[1]) * Math.max(0, d.acesa / b.tempoAceso);
     if (d.luz) partida.sons.tocar(e.ficha.sons && e.ficha.sons.acende, e.x);
   }
-  if (d.acesa <= 0) { d.sozinha = true; d.alvoBomba = alvo; e.vida = 0; e.vivo = false; }
+  if (d.acesa <= 0) { d.sozinha = !d.porTiro; e.vida = 0; e.vivo = false; }
 }
 
 export function controlarInimigo(e, alvo, dt, gravidade, partida) {
