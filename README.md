@@ -183,7 +183,7 @@ data/                   FICHAS: todo o conteúdo e todos os números de balancea
   equipamentos/         peças da garagem: ativos (LB/RB, A/B/X) e módulos
   cenarios/             imagens de cenário processadas (gerado por ferramentas/processar_cenario.py)
   estilo.js             paleta, contornos e fonte do visual (docs/GUIA-DE-ESTILO.md)
-  mapa-fases.js         a tela "Escolha a fase" (marcadores, caminho, ilustração)
+  mapa-fases.js         a tela "Escolha a fase" (pintura, marcadores e rodapé)
   ui.js                 aparência dos menus: botões, foco, dicas, logotipo, fundos, Aurora guia
   garagem.js            a garagem: tanques à venda, drone, hangar, custos, encaixes e festa da compra
   index.js              registro central, ordem das fases, tanque/drone e mapa do modo sem fim

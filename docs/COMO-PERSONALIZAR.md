@@ -43,7 +43,7 @@ Para ter noção de tamanho: o Tatu tem 3,4 m de comprimento e a tela mostra uns
 | `data/armas/` | armas e projéteis |
 | `data/mapas/` | mapas (relevo, chão estilizado, paisagem com imagens ou cores, sol e clima) |
 | `data/cenarios/` | imagens de cenário processadas (GERADO por `ferramentas/processar_cenario.py`) |
-| `data/mapa-fases.js` | a tela "Escolha a fase": marcadores, caminho e ilustração por regiões (campos, deserto, neve) |
+| `data/mapa-fases.js` | a tela "Escolha a fase": pinturas, marcadores, fases "em breve" e rodapé |
 | `data/estilo.js` | paleta, contornos, fonte e tamanhos do visual (ver `docs/GUIA-DE-ESTILO.md`) |
 | `data/visuais.js` | estilos de veículo ("amigavel" e "brutal"), animações e fumaças (ver "Como mudar a aparência de um veículo") |
 | `data/modos/` | modos base: tempos das ondas ("ondas") e o "sem-fim" |
@@ -1649,9 +1649,9 @@ Uma fase é uma ficha em `data/fases/` que junta coisas que já existem: um **ma
 tempos entre ondas), a **lista de ondas** (a última costuma ser o chefe), as **torres** na estrada e o
 **prêmio em diamantes**. O jogo não conhece nenhuma fase pelo nome: tudo vem da ficha.
 
-- As fases aparecem na tela "Escolha a fase" (o mapa com caminho) na ordem da lista `listaFases` em
+- As fases aparecem na tela "Escolha a fase" (a pintura com os marcadores) na ordem da lista `listaFases` em
   `data/index.js`. Cada fase precisa de um marcador `{ x, y }` em `data/mapa-fases.js` (o validador avisa
-  se faltar); se passar da borda, aumente `largura` lá e o mapa passa a rolar (veja "Mapa de fases").
+  se faltar). Veja "Mapa de fases".
 - A primeira está sempre liberada; cada uma é liberada ao **vencer** a anterior.
 - Vencer a última onda conclui a fase e mostra a tela de resultado (pontos, estrelas e diamantes).
 
@@ -1704,23 +1704,20 @@ import faseTreino from './fases/fase-treino.js';
 const listaFases = [fase1, fase2, fase3, faseTreino];
 ```
 
-**Passo 3.** Ponha o marcador da fase nova em `data/mapa-fases.js`. O mapa tem 1920 px e a fase 3 já está
-perto da borda, então aumente a `largura` (o mapa passa a rolar) e acrescente o marcador:
+**Passo 3.** Ponha o marcador da fase nova em `data/mapa-fases.js`, em cima da estrada pintada (a fase 4 já está lá, como "em breve"):
 
 ```js
-  largura: 2500,
   marcadores: {
-    'fase-1': { x: 360, y: 650 },
-    'fase-2': { x: 960, y: 490 },
-    'fase-3': { x: 1560, y: 650 },
-    'fase-treino': { x: 2160, y: 520 }
+    'fase-1': { x: 262, y: 782 },
+    // ... as que já existem ...
+    'fase-treino': { x: 1500, y: 480 }
   },
 ```
 
-A última região (`neve`) vai até a borda sozinha, então a fase nova já fica na neve.
+Sem lugar na pintura? Acrescente outra à direita: veja "Mapa de fases".
 
 **Passo 4.** Crie também a torre `torre-guarita` do exemplo seguinte (ou troque `'torre-guarita'` por
-`'torre-metralhadora'`). Aperte F5: a fase nova aparece na neve, depois da fase 3 (**bloqueada** até você vencer a fase 3). Para testá-la logo, no
+`'torre-metralhadora'`). Aperte F5: a fase nova aparece no mapa, depois da fase 3 (**bloqueada** até você vencer a fase 3). Para testá-la logo, no
 console do navegador (F12) rode `tanqueCoop.jogar({ tipo: 'fase', id: 'fase-treino' })`.
 
 **Erros comuns** (o jogo mostra a lista vermelha):
@@ -1730,40 +1727,41 @@ console do navegador (F12) rode `tanqueCoop.jogar({ tipo: 'fase', id: 'fase-trei
 - `fase "fase-treino" (data/fases), torre 2: a posição x = 2000 está fora do mapa "picos-gelados" (use entre 14 e 1486)`;
 - `fase "fase-treino" (data/fases): "recompensa.diamantes" precisa ser um número inteiro (0 ou mais)`;
 - `fase "fase-treino": falta "musica" (nome de uma faixa de data/audio/musica.js)`;
-- `data/mapa-fases.js: falta o marcador da fase "fase-treino" ({ x, y })` (ou "passa da largura": aumente `largura`);
+- `data/mapa-fases.js: falta o marcador da fase "fase-treino" ({ x, y })` (ou "sai das pinturas": confira o `x` e o `y`);
 - `data/index.js, ordemFases: a fase "fase-5" não existe`: a lista aponta para uma fase sem ficha.
 
 ### Fase escondida (em construção, v0.30.0)
 
 `escondida: true` na ficha da fase deixa o jogador comum sem ver nada dela. Exemplo: `data/fases/fase-4.js`.
 
-- Vai em `fasesEscondidas` (`data/index.js`), e **não** em `listaFases`. Não precisa de marcador no mapa de fases.
+- Vai em `fasesEscondidas` (`data/index.js`), e **não** em `listaFases`. Para aparecer no mapa com cadeado e "Em breve",
+  ponha o marcador e o id em `emBreve` (`data/mapa-fases.js`); sem isso ela não aparece.
 - Abre de dois jeitos: no **modo laboratório** (RB, depois View por 2 s; no teclado, F9), linha "Fase 4 (em construção)", direcional
   para a direita; ou com **`?fase=4`** no fim do endereço (o número é o do id: `fase-4`). Só fases escondidas abrem assim.
 - Não dá diamantes, não grava estrela, não conta dica nem apresentação como vista e não libera nada.
 - As imagens dela só são baixadas quando a fase abre.
 
-**Para mostrar ao público:** apague `escondida`, passe a fase para `listaFases` e ponha o marcador em `data/mapa-fases.js`.
+**Para mostrar ao público:** apague `escondida`, passe a fase para `listaFases` e, em `data/mapa-fases.js`, tire o id de `emBreve` (o marcador fica).
 
 ### Mapa de fases
 
-A tela "Escolha a fase" é desenhada a partir de `data/mapa-fases.js`:
+A tela "Escolha a fase" é uma pintura de tela cheia com marcadores pequenos e um rodapé. Tudo em `data/mapa-fases.js`:
 
 | Campo | O que é |
 |---|---|
-| `largura` | largura do mapa em px (1920 = uma tela; maior = o mapa rola acompanhando a fase escolhida) |
-| `marcadores` | centro `{ x, y }` do marcador de cada fase |
-| `regioes` | faixas da esquerda para a direita, cada uma com um cenário: `ate` (px onde termina), `ceu`, `fundo` e `meio` (`imagem`, `escala`, `topo`, `deslocamento` para escolher o pedaço da imagem, `veu` opcional) e `morros` (uma cor para cada morro) |
-| `transicao` | px de mistura suave entre duas regiões vizinhas |
-| `morros` | morros desenhados por código: altura do topo (`y`), largura das ondas e altura; a cor vem da região |
-| `decoracao` | objetos `{ objeto, x, y, escala, espelhar }` com o pé em (x, y); o cenário é o da região onde o objeto está (ou `cenario: 'campos'` para escolher outro) |
-| `caminho`, `cores` | o tracejado entre os marcadores e as cores dos marcadores |
+| `pinturas` | lista de imagens lado a lado, 1920x1080 cada uma. Com mais de uma, o mapa rola até a fase escolhida |
+| `ceu` | a cor que aparece enquanto a pintura não chega |
+| `marcadores` | centro `{ x, y }` do marcador de cada fase, em cima da estrada pintada, acima do rodapé (`y` até 890) |
+| `emBreve` | fases com `escondida: true` que já aparecem no fim do mapa, com cadeado e o texto "Em breve". Não abrem por aqui e não contam no progresso |
+| `marcador`, `cores` | tamanho, anel, brilho e pulsação dos marcadores, e as cores |
+| `titulo`, `diamantes`, `rodape` | tamanhos, alturas e cores dos textos. Letras do rodapé: 26 px ou mais; rodapé: até 190 px |
 
-Para uma região nova (por exemplo, um cenário de praia para uma fase nova): processe as imagens (veja o
-Exemplo 3), mude o `ate` da última região para onde a nova começa e acrescente a região no fim da lista.
-Não ponha objetos embaixo do caminho tracejado nem do painel de baixo (y acima de ~850).
+**Acrescentar uma fase no mapa:** a ficha em `data/fases/`, a fase em `listaFases` (`data/index.js`) e um marcador aqui. Mais nada: o
+rodapé lê chefe, Poder, prêmio e estrelas da ficha. Se a linha não couber, somem primeiro o prêmio e depois o recorde.
 
----
+**Acrescentar uma pintura à direita:** salve a imagem 16:9 em `imagens/cenarios/mapa/panorama-2.png`, rode
+`python ferramentas/processar_cenario.py mapa` e ponha `'assets/cenarios/mapa/panorama-2.webp'` no fim de `pinturas`. O `x` dos
+marcadores dela vai de 1920 a 3840. A borda esquerda precisa continuar o desenho da borda direita da primeira.
 
 ## Como criar uma torre
 

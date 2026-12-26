@@ -89,6 +89,9 @@ O "alternado" junta a imagem do meio inteira com um trecho dela SEM o elemento
 marcante (moinho, arco de pedra, lago), para ele não aparecer duas vezes na
 mesma tela.
 
+**Mapa de fases (v0.31.0):** `imagens/cenarios/mapa/panorama.png` (16:9) vira `assets/cenarios/mapa/panorama.webp`, 1920x1080, com
+`python ferramentas/processar_cenario.py mapa`. `proposta-tela-fases.png` é só a referência aprovada da tela: não entra no jogo.
+
 **Ponte (v0.30.0):** a receita `ponte` guarda só `fundo` e `meio-alternado`. O convento aparece uma vez a cada 1464 px da imagem; o
 trecho sem ele junta as duas pontas da costa. O script também iguala o tom da água dos dois lados do morro, estica a água para
 baixo e pinta a última linha de uma cor só, para emendar com a cor que o jogo põe embaixo (`preencherAbaixo` no mapa). As versões

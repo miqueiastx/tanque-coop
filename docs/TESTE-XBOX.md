@@ -2,7 +2,7 @@
 
 A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testado.** Uns 10 minutos.
 
-1. Abra `https://miqueiastx.github.io/tanque-coop/` no Edge e confira **versão 0.30.0** no canto (se não for, recarregue).
+1. Abra `https://miqueiastx.github.io/tanque-coop/` no Edge e confira **versão 0.31.0** no canto (se não for, recarregue).
    A resolução é a mesma da 0.23.1; de novo, o desenho do **Colosso** (chefão da fase 1), do **Mamute** (chefão da fase 3) e das **explosões, do fogo e da fumaça**, e um
    dois inimigos novos, a **Formiga-bomba** e o **Mosquito-robô** (fases 2 e 3).
 2. **Opções > Tela** (RB troca de aba). **Qualidade** em **Automática (leve)**. Em **Resolução**, escolha **1080p** e aperte **B**.
@@ -21,6 +21,17 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 
 ---
 
+# Depois do 1080p (v0.31.0): a tela nova "Escolha a fase"
+
+**Só foi testado no PC.** Uns 3 minutos.
+
+1. Menu > Jogar. A pintura cobre a TV inteira, sem faixa preta e sem corte estranho? **Fotografe.**
+2. Do sofá, dá para ler o rodapé e saber qual fase está escolhida?
+3. Ande da 1 à 4 com o **direcional** e com o **analógico**. A 4 mostra **Em breve** e não abre: está certo.
+4. O título e os diamantes aparecem inteiros nos cantos da TV?
+
+---
+
 # Depois do 1080p (v0.30.0): a Terceira Ponte (fase escondida)
 
 **Só foi testado no PC.** Uns 10 minutos, de preferência com os **dois controles**. A fase está em construção: não tem chefão, não dá
@@ -33,7 +44,7 @@ diamantes e não mexe no progresso salvo.
 4. Atire nos carros, no ônibus, nos postes e nos barris. Dá para ver que quebraram?
 5. Ondas 3 a 6: no céu alaranjado, dá para ver bem os **Mosquitos**? E os Besouros na frente dos carros?
 6. Se engasgar, anote a onda. Vença a sexta: a tela de vitória mostra **+0** diamantes, e está certo.
-7. Volte ao menu: o mapa de fases continua com **três** fases, e os diamantes são os mesmos?
+7. Volte ao menu: no mapa, a fase 4 continua com **cadeado**, e os diamantes são os mesmos?
 
 ---
 
