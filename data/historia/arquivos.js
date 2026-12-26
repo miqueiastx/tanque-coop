@@ -87,77 +87,140 @@ export default {
         mp3: 'assets/falas/abertura-01-narrador.mp3',
         m4a: 'assets/falas/abertura-01-narrador.m4a'
       },
-      duracao: 9.85
+      duracao: 12.47
     },
     'abertura-02-vortex': {
       arquivos: {
         mp3: 'assets/falas/abertura-02-vortex.mp3',
         m4a: 'assets/falas/abertura-02-vortex.m4a'
       },
-      duracao: 6.63
+      duracao: 8.59
     },
     'abertura-03-narrador': {
       arquivos: {
         mp3: 'assets/falas/abertura-03-narrador.mp3',
         m4a: 'assets/falas/abertura-03-narrador.m4a'
       },
-      duracao: 8.27
+      duracao: 8.95
     },
     'abertura-04-aurora': {
       arquivos: {
         mp3: 'assets/falas/abertura-04-aurora.mp3',
         m4a: 'assets/falas/abertura-04-aurora.m4a'
       },
-      duracao: 5.93
+      duracao: 5.54
+    },
+    'abertura-ponte-01-narrador': {
+      arquivos: {
+        mp3: 'assets/falas/abertura-ponte-01-narrador.mp3',
+        m4a: 'assets/falas/abertura-ponte-01-narrador.m4a'
+      },
+      duracao: 11.26
+    },
+    'abertura-ponte-02-vortex': {
+      arquivos: {
+        mp3: 'assets/falas/abertura-ponte-02-vortex.mp3',
+        m4a: 'assets/falas/abertura-ponte-02-vortex.m4a'
+      },
+      duracao: 8.89
+    },
+    'abertura-ponte-03-aurora': {
+      arquivos: {
+        mp3: 'assets/falas/abertura-ponte-03-aurora.mp3',
+        m4a: 'assets/falas/abertura-ponte-03-aurora.m4a'
+      },
+      duracao: 5.78
+    },
+    'abertura-ponte-04-aurora': {
+      arquivos: {
+        mp3: 'assets/falas/abertura-ponte-04-aurora.mp3',
+        m4a: 'assets/falas/abertura-ponte-04-aurora.m4a'
+      },
+      duracao: 3.37
     },
     'chefe-colosso-vortex': {
       arquivos: {
         mp3: 'assets/falas/chefe-colosso-vortex.mp3',
         m4a: 'assets/falas/chefe-colosso-vortex.m4a'
       },
-      duracao: 4.5
+      duracao: 6.17
     },
     'chefe-fortaleza-vortex': {
       arquivos: {
         mp3: 'assets/falas/chefe-fortaleza-vortex.mp3',
         m4a: 'assets/falas/chefe-fortaleza-vortex.m4a'
       },
-      duracao: 3.42
+      duracao: 4.63
     },
     'chefe-mamute-vortex': {
       arquivos: {
         mp3: 'assets/falas/chefe-mamute-vortex.mp3',
         m4a: 'assets/falas/chefe-mamute-vortex.m4a'
       },
-      duracao: 5.28
+      duracao: 5.18
+    },
+    'chefe-polvo-vortex': {
+      arquivos: {
+        mp3: 'assets/falas/chefe-polvo-vortex.mp3',
+        m4a: 'assets/falas/chefe-polvo-vortex.m4a'
+      },
+      duracao: 6.88
+    },
+    'dica-polvo-aurora': {
+      arquivos: {
+        mp3: 'assets/falas/dica-polvo-aurora.mp3',
+        m4a: 'assets/falas/dica-polvo-aurora.m4a'
+      },
+      duracao: 2.37
     },
     'vitoria-colosso-aurora': {
       arquivos: {
         mp3: 'assets/falas/vitoria-colosso-aurora.mp3',
         m4a: 'assets/falas/vitoria-colosso-aurora.m4a'
       },
-      duracao: 4.97
+      duracao: 5.56
     },
     'vitoria-fortaleza-aurora': {
       arquivos: {
         mp3: 'assets/falas/vitoria-fortaleza-aurora.mp3',
         m4a: 'assets/falas/vitoria-fortaleza-aurora.m4a'
       },
-      duracao: 5.52
+      duracao: 5.29
     },
     'vitoria-mamute-01-vortex': {
       arquivos: {
         mp3: 'assets/falas/vitoria-mamute-01-vortex.mp3',
         m4a: 'assets/falas/vitoria-mamute-01-vortex.m4a'
       },
-      duracao: 5.33
+      duracao: 7.73
     },
     'vitoria-mamute-02-aurora': {
       arquivos: {
         mp3: 'assets/falas/vitoria-mamute-02-aurora.mp3',
         m4a: 'assets/falas/vitoria-mamute-02-aurora.m4a'
       },
-      duracao: 3.12
+      duracao: 3.26
+    },
+    'vitoria-polvo-01-vortex': {
+      arquivos: {
+        mp3: 'assets/falas/vitoria-polvo-01-vortex.mp3',
+        m4a: 'assets/falas/vitoria-polvo-01-vortex.m4a'
+      },
+      duracao: 6.55
+    },
+    'vitoria-polvo-02-aurora': {
+      arquivos: {
+        mp3: 'assets/falas/vitoria-polvo-02-aurora.mp3',
+        m4a: 'assets/falas/vitoria-polvo-02-aurora.m4a'
+      },
+      duracao: 5.27
+    },
+    'vitoria-polvo-03-narrador': {
+      arquivos: {
+        mp3: 'assets/falas/vitoria-polvo-03-narrador.mp3',
+        m4a: 'assets/falas/vitoria-polvo-03-narrador.m4a'
+      },
+      duracao: 10.1
     }
   }
 };

@@ -21,10 +21,10 @@ export default {
   sons: { entrada: 'chefe_entrada', estagio: 'chefe_estagio', destruido: 'chefe_derrotado',
     olhoAbre: 'polvo_olho', olhoFecha: 'polvo_blindado', blindado: 'polvo_blindado' },
   apresentacao: {
-    fala: null, quem: 'vortex', expressao: 'normal',      // sem voz: a legenda aparece sempre
+    fala: 'chefe-polvo-vortex', quem: 'vortex', expressao: 'normal',
     legenda: 'Cuidado com os meus oito abraços! Bom... contei só três. Mas são fortes!',
     subtitulo: 'O gigante do fundo da baía', anguloPose: 4,
-    dica: 'polvoDica'                                     // só na primeira vez: frase da Aurora (data/textos.js)
+    dica: 'polvoDica', dicaFala: 'dica-polvo-aurora'      // só na primeira vez: frase da Aurora (data/textos.js) e a voz dela
   },
   piscarDano: { duracao: 0.06, intensidade: 0.3 },
 

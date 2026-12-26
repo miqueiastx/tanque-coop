@@ -27,3 +27,7 @@ sons/candidatos/
 
 # Lista pessoal do que falta fazer: fica só no computador (o repositório é público)
 docs/O-QUE-FALTA.md
+
+# Vídeos de referência dos filmes (só no computador): o jogo não toca vídeo
+/videos/
+*.mp4

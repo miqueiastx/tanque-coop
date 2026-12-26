@@ -10,10 +10,10 @@ Formato dos originais: WAV, mono, 24 000 Hz, 16 bits.
 Cada fala vai em **dois formatos**, os dois feitos pelos codificadores do próprio Windows (Media
 Foundation, `ferramentas/converter_fala.ps1`, chamado pelo script — nada a instalar):
 
-| Arquivo | Formato | Tamanho (11 falas) | Papel |
+| Arquivo | Formato | Tamanho (20 falas) | Papel |
 |---|---|---|---|
-| `<nome>.mp3` | MP3, mono, 32 000 Hz, 48 kbit/s | ~380 KB | **principal**: o Edge/Chromium decodifica MP3 com decodificador próprio, em qualquer aparelho |
-| `<nome>.m4a` | AAC-LC, mono, 24 000 Hz, 48 kbit/s | ~270 KB | **reserva**: depende do decodificador AAC do sistema |
+| `<nome>.mp3` | MP3, mono, 32 000 Hz, 48 kbit/s | ~781 KB | **principal**: o Edge/Chromium decodifica MP3 com decodificador próprio, em qualquer aparelho |
+| `<nome>.m4a` | AAC-LC, mono, 24 000 Hz, 48 kbit/s | ~552 KB | **reserva**: depende do decodificador AAC do sistema |
 
 O jogo pergunta ao navegador quais formatos ele toca (`canPlayType`), tenta na ordem da lista
 (`FORMATOS_FALA` no script) e, se baixar ou decodificar falhar, passa para o próximo. Se nenhum tocar,
@@ -35,8 +35,17 @@ codificador Opus embutido.
 
 Fala nova (outro nome): coloque o WAV aqui, rode o script e use o nome na ficha da cena.
 
-> Hoje todas as falas usam a mesma voz; no futuro cada personagem terá voz própria — regerar mantendo
-> o mesmo nome de arquivo.
+## Vozes (v0.33.0)
+
+Cada personagem tem a sua voz, a mesma em todas as falas. Feitas no Google AI Studio, com o Gemini 3.8 Flash TTS:
+
+| Personagem | Voz |
+|---|---|
+| Narrador | Charon |
+| Vórtex | Algenib |
+| Aurora | Leda |
+
+Fala nova: use a voz do personagem, para ele não mudar de jeito no meio da história.
 
 ## Personagens
 
@@ -48,25 +57,34 @@ Fala nova (outro nome): coloque o WAV aqui, rode o script e use o nome na ficha 
 ## Nome dos arquivos
 
 `<momento>-<nº, se houver mais de uma>-<personagem>.wav`. Momentos: `abertura`, `chefe-<chefe>` (quando o
-chefe chega), `vitoria-<chefe>` (depois de vencê-lo).
+chefe chega), `dica-<chefe>` (Aurora, na primeira luta), `abertura-<lugar>` (antes de uma fase), `vitoria-<chefe>` (depois de vencê-lo).
 
 ## Roteiro
 
 | Arquivo | Quem | Fala | Duração |
 |---|---|---|---|
-| `abertura-01-narrador.wav` | Narrador | "Era uma vez um mundo cheio de robôs ajudantes... até que uma inteligência artificial chamada Vórtex resolveu mandar em tudo." | 9,9 s |
-| `abertura-02-vortex.wav` | Vórtex | "Ha-ha! Agora todos os robôs obedecem a mim! Os países serão meus!" | 6,6 s |
-| `abertura-03-narrador.wav` | Narrador | "Mas um grupo de cientistas protegeu o último QG: a Base Esperança. E lá nasceu uma nova amiga." | 8,3 s |
-| `abertura-04-aurora.wav` | Aurora | "Olá, pilotos! Eu sou a Aurora. Juntos, vamos recuperar cada país. Preparados?" | 5,9 s |
-| `chefe-colosso-vortex.wav` | Vórtex | "Conheçam o Colosso, o tanque mais gigante que eu já construí!" | 4,5 s |
-| `chefe-fortaleza-vortex.wav` | Vórtex | "Ninguém passa pela minha Fortaleza! Nem tentem!" | 3,4 s |
-| `chefe-mamute-vortex.wav` | Vórtex | "No gelo, quem manda é o Mamute! Brrr, que medo... de vocês não!" | 5,3 s |
-| `vitoria-colosso-aurora.wav` | Aurora | "Conseguimos! Os Campos estão livres! Mas o Vórtex fugiu para o deserto..." | 5,0 s |
-| `vitoria-fortaleza-aurora.wav` | Aurora | "O Cânion Dourado voltou a brilhar! Próxima parada: as montanhas geladas!" | 5,5 s |
-| `vitoria-mamute-01-vortex.wav` | Vórtex | "Grrr! Vocês venceram desta vez... mas eu tenho mais robôs escondidos!" | 5,3 s |
-| `vitoria-mamute-02-aurora.wav` | Aurora | "E nós vamos estar prontos. Bom trabalho, pilotos!" | 3,1 s |
+| `abertura-01-narrador.wav` | Narrador | "Era uma vez um mundo cheio de robôs ajudantes... até que uma inteligência artificial chamada Vórtex resolveu mandar em tudo." | 12,5 s |
+| `abertura-02-vortex.wav` | Vórtex | "Ha-ha! Agora todos os robôs obedecem a mim! Os países serão meus!" | 8,6 s |
+| `abertura-03-narrador.wav` | Narrador | "Mas um grupo de cientistas protegeu o último QG: a Base Esperança. E lá nasceu uma nova amiga." | 8,9 s |
+| `abertura-04-aurora.wav` | Aurora | "Olá, pilotos! Eu sou a Aurora. Juntos, vamos recuperar cada país. Preparados?" | 5,5 s |
+| `chefe-colosso-vortex.wav` | Vórtex | "Conheçam o Colosso, o tanque mais gigante que eu já construí!" | 6,2 s |
+| `chefe-fortaleza-vortex.wav` | Vórtex | "Ninguém passa pela minha Fortaleza! Nem tentem!" | 4,6 s |
+| `chefe-mamute-vortex.wav` | Vórtex | "No gelo, quem manda é o Mamute! Brrr, que medo... de vocês não!" | 5,2 s |
+| `vitoria-colosso-aurora.wav` | Aurora | "Conseguimos! Os Campos estão livres! Mas o Vórtex fugiu para o deserto..." | 5,6 s |
+| `vitoria-fortaleza-aurora.wav` | Aurora | "O Cânion Dourado voltou a brilhar! Próxima parada: as montanhas geladas!" | 5,3 s |
+| `vitoria-mamute-01-vortex.wav` | Vórtex | "Grrr! Vocês venceram desta vez... mas eu tenho mais robôs escondidos!" | 7,7 s |
+| `vitoria-mamute-02-aurora.wav` | Aurora | "E nós vamos estar prontos. Bom trabalho, pilotos!" | 3,3 s |
+| `abertura-ponte-01-narrador.wav` | Narrador | "A baía parecia tranquila. Parecia... Porque, lá no fundo, uma coisa enorme estava dormindo." | 11,3 s |
+| `abertura-ponte-02-vortex.wav` | Vórtex | "Acorda, meu polvo! Está na hora de pegar uma ponte... só pra mim! Ha, ha, ha!" | 8,9 s |
+| `abertura-ponte-03-aurora.wav` | Aurora | "Pilotos, o polvo do Vórtex tomou a ponte! A cidade inteira está presa do outro lado!" | 5,8 s |
+| `abertura-ponte-04-aurora.wav` | Aurora | "Liguem os motores. Vamos abrir esse caminho, juntos!" | 3,4 s |
+| `chefe-polvo-vortex.wav` | Vórtex | "Cuidado com os meus oito abraços! Bom... contei só três. Mas são fortes!" | 6,9 s |
+| `dica-polvo-aurora.wav` | Aurora | "Drone nos tentáculos, canhão no olho!" | 2,4 s |
+| `vitoria-polvo-01-vortex.wav` | Vórtex | "Não, não, não! Meu polvo! Vocês sabem quanto custa um tentáculo?!" | 6,5 s |
+| `vitoria-polvo-02-aurora.wav` | Aurora | "A ponte está livre! Olhem só: a cidade inteira está buzinando pra vocês!" | 5,3 s |
+| `vitoria-polvo-03-narrador.wav` | Narrador | "E a baía voltou a dormir em paz. Mas, bem longe dali, o Vórtex já tinha outra ideia..." | 10,1 s |
 
 Nomes originais (v0.7.1): `narrador 1`, `vortex`, `narrador 2`, `aurora`, `colosso`, `fortaleza`,
 `mamute`, `Colosso, AURORA`, `Fortaleza, AURORA`, `Mamute, VÓRTEX`, `AURORA 2` (nesta ordem da tabela).
-A conferência foi por duração e ritmo (1,8 a 2,6 palavras por segundo em todas, com fala do começo ao
-fim); o conteúdo não foi ouvido.
+Todas as 11 foram trocadas na v0.33.0 por vozes próprias, com o mesmo texto e o mesmo nome. A conferência foi por
+duração e pelo texto das legendas; o conteúdo dos áudios não foi ouvido por quem integrou.
