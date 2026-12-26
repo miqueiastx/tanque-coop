@@ -13,6 +13,7 @@ import jabuti from './veiculos/jabuti.js';
 import lebre from './veiculos/lebre.js';
 import tita from './veiculos/tita.js';
 import besouro from './veiculos/besouro.js';
+import formiga from './veiculos/formiga.js';
 import rinoceronte from './veiculos/rinoceronte.js';
 
 // --- Chefões ---
@@ -37,6 +38,7 @@ import missilChuvaTita from './armas/missil-chuva-tita.js';
 import missilHelicoptero from './armas/missil-helicoptero.js';
 import canhaoJabuti from './armas/canhao-jabuti.js';
 import minaJabuti from './armas/mina-jabuti.js';
+import bombaFormiga from './armas/bomba-formiga.js';
 import bombaBombardeiro from './armas/bomba-bombardeiro.js';
 import metralhadoraDupla from './armas/metralhadora-dupla.js';
 import fogueteLebre from './armas/foguete-lebre.js';
@@ -100,9 +102,9 @@ function porId(lista) {
 }
 
 // Versão do jogo. Ao publicar, mude também em versao.json e no começo do carregador (index.html).
-export const versao = '0.26.0';
+export const versao = '0.27.0';
 
-export const veiculos = porId([tatu, jabuti, lebre, tita, besouro, rinoceronte]);
+export const veiculos = porId([tatu, jabuti, lebre, tita, besouro, rinoceronte, formiga]);
 export const chefes = porId([colosso, fortaleza, mamute]);
 export const suportes = porId([beijaFlor, coruja, abelha]);
 
@@ -121,7 +123,7 @@ export const equipamentos = catalogo([[tanqueAtivos, 'ativo', 'tanque'], [tanque
   [droneAtivos, 'ativo', 'drone'], [droneModulos, 'modulo', 'drone']]);
 export const armas = porId([canhaoTatu, metralhadoraBeijaFlor, canhaoInimigo, canhaoColosso, bombaColosso,
   missilTatu, missilHelicoptero, missilBeijaFlor, metralhadoraTorre, canhaoTorre,
-  canhaoFortaleza, morteiroFortaleza, canhaoMamute, bombaMamute, canhaoJabuti, minaJabuti, bombaBombardeiro,
+  canhaoFortaleza, morteiroFortaleza, canhaoMamute, bombaMamute, canhaoJabuti, minaJabuti, bombaFormiga, bombaBombardeiro,
   metralhadoraDupla, fogueteLebre, tiroJato, chiclete, estalinho, bexigaTinta,
   lunetaCoruja, olharCoruja, ferraoAbelha, ferraoMiniAbelha, missilTita, missilChuvaTita]);
 export const torres = porId([torreMetralhadora, torreCanhao]);

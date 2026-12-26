@@ -8,6 +8,7 @@ const tmp = { x: 0, y: 0 };
 // mover = o que ele queria fazer (-1, 0, 1). Devolve o que ele pode fazer sem encostar em ninguém.
 //   - não anda para cima do vizinho que está no caminho (freia antes, conforme a velocidade);
 //   - se já estão colados, quem está mais longe do alvo abre espaço.
+// v0.27.0: quem passa pelos outros (ficha.passaPorInimigos) só faz fila com quem também passa.
 function respeitarFila(e, alvo, mover, partida) {
   const cfg = partida.f.ajustes.fila;
   if (!cfg) return mover;
@@ -15,7 +16,7 @@ function respeitarFila(e, alvo, mover, partida) {
   let abrir = 0, apertado = Infinity;
   for (let i = 0; i < L.length; i++) {
     const o = L[i];
-    if (o === e || !o.vivo || !o.chassi || o.chefe) continue;
+    if (o === e || !o.vivo || !o.chassi || o.chefe || !o.ficha.passaPorInimigos !== !e.ficha.passaPorInimigos) continue;
     const dx = o.x - e.x, lado = dx === 0 ? (e.x > alvo.x ? -1 : 1) : Math.sign(dx);
     const vao = Math.abs(dx) - e.hw - o.hw;
     if (vao > cfg.folga * 4) continue;
@@ -25,8 +26,33 @@ function respeitarFila(e, alvo, mover, partida) {
   return abrir || mover;
 }
 
+// INIMIGO-BOMBA (ia.tipo 'bomba', v0.27.0): corre até o alvo, acende, freia, pisca cada vez mais rápido e
+// explode sozinho. Também acende se capotar ou ficar presa. Números na ficha ("ia" e "bomba"); a explosão e os
+// pontos são da partida (explodirBomba).
+function controlarBomba(e, alvo, dt, partida) {
+  const ia = e.ficha.ia, b = e.ficha.bomba, d = e.dados;
+  if (d.acesa === undefined) {
+    const dx = alvo.x - e.x;
+    if (dx * e.direcao < -1) e.virar();   // olha sempre para onde corre
+    e.acelerar(respeitarFila(e, alvo, Math.sign(dx), partida));
+    if (d.presaX === undefined || Math.abs(e.x - d.presaX) > ia.presa.distancia) { d.presaX = e.x; d.presaTempo = 0; }
+    d.presaTempo += dt;
+    if (Math.abs(dx) - alvo.hw >= ia.distanciaAcender && d.presaTempo < ia.presa.tempo && !e.precisaDesvirar) return;
+    d.acesa = b.tempoAceso; d.luz = false; d.pisca = 0;
+  }
+  e.acelerar(0);
+  d.acesa -= dt; d.pisca -= dt;
+  if (d.pisca <= 0) {
+    d.luz = !d.luz;
+    d.pisca = b.pisca[1] + (b.pisca[0] - b.pisca[1]) * Math.max(0, d.acesa / b.tempoAceso);
+    if (d.luz) partida.sons.tocar(e.ficha.sons && e.ficha.sons.acende, e.x);
+  }
+  if (d.acesa <= 0) { d.sozinha = true; d.alvoBomba = alvo; e.vida = 0; e.vivo = false; }
+}
+
 export function controlarInimigo(e, alvo, dt, gravidade, partida) {
   const ia = e.ficha.ia;
+  if (ia.tipo === 'bomba') { controlarBomba(e, alvo, dt, partida); return; }
   const d = e.dados;
   if (d.atrasoTiro === undefined) { d.atrasoTiro = ia.atrasoPrimeiroTiro; d.tempoMira = 0; }
 

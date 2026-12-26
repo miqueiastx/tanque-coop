@@ -184,6 +184,7 @@ export class Partida {
 
     this.estado = 'titulo';
     this.tempo = 0;
+    this.proximaBomba = 0;          // quando a próxima explosão de inimigo-bomba pode acontecer (explodirBomba)
     this.droneManual = false;
     // Cenário de fundo da tela de entrada e dos menus: a primeira fase (ou o modo sem fim).
     this.configurar(fichas.ordemFases && fichas.ordemFases.length
@@ -749,7 +750,7 @@ export class Partida {
     const testando = this.desempenho && this.desempenho.lab.testando;   // o teste de desempenho não gasta a dica
     if (pr && !testando && !pr.dicaVista('especial') && this.habTanque.tem('especial') &&
         pr.vezesDica('especial') < this.f.ajustes.hud.partidasDicaEspecial) {
-      if (pr.vezesDica('especial') === 0) this.hud.dica(this.textosDicaEspecial(), this.f.ajustes.hud.tempoDica);
+      if (pr.vezesDica('especial') === 0) this.hud.dica(this.linhasEspecial = this.textosDicaEspecial(), this.f.ajustes.hud.tempoDica);
       pr.contarDica('especial');
       this.dicaEspecialAtiva = true;
     }
@@ -959,7 +960,7 @@ export class Partida {
     }
     this.verificarMortes();
     this.atualizarChefe(dt);
-    if (jogando) this.ondas.atualizar(dt, this);
+    if (jogando) { this.ondas.atualizar(dt, this); this.dicaDeInimigo(); }
     this.fumacasVeiculos(dt);
     this.particulas.atualizar(dt);
     this.destrocos.atualizar(dt, g, this.terreno, this.particulas);
@@ -1322,7 +1323,7 @@ export class Partida {
     const q = real * pesoAlvo * (doDrone ? esp.pesoDrone : esp.pesoTanque) * multiplicador(this.tanque, 'cargaEspecialMult');
     if (this.habTanque.carregar(q)) {
       this.hud.mensagem(this.f.textos.especialPronto, 2.5);
-      if (this.dicaEspecialAtiva) { this.dicaEspecialAtiva = false; this.hud.dicaTempo = 0; if (this.progresso) this.progresso.marcarDica('especial'); }
+      if (this.dicaEspecialAtiva) { this.dicaEspecialAtiva = false; if (this.hud.dicaLinhas === this.linhasEspecial) this.hud.dicaTempo = 0; if (this.progresso) this.progresso.marcarDica('especial'); }
       this.sons.tocar(esp.somPronto, this.tanque.x);
       this.entrada.vibrar(0, 0.5, 200);
     }
@@ -1459,10 +1460,43 @@ export class Partida {
     }
   }
 
+  // INIMIGO-BOMBA (v0.27.0, bloco "bomba" da ficha). Chamada uma vez só por bicho, na hora de tirá-lo da partida.
+  //   explodiu sozinho: dano do time inimigo (tanque ou base), sem pontos nem diamantes;
+  //   foi destruído: a mesma explosão, mas do time do jogador, e as outras bombas até cadeia.raio também caem.
+  // Uma explosão de bomba por vez, a cada cadeia.intervalo: quem ainda não pode explodir devolve false e
+  // continua na lista (já sem vida) até a vez dele. Assim a cadeia se espalha sem recursão.
+  explodirBomba(e, b) {
+    if (this.tempo < this.proximaBomba) return false;
+    this.proximaBomba = this.tempo + b.cadeia.intervalo;
+    const arma = this.f.armas[b.arma], so = e.dados.sozinha;
+    if (so) e.dados.semPontos = true;
+    // na base (parede grande) conta a beirada, não o centro dela
+    const base = this.base, naBase = so && base && base.vivo && Math.abs(base.x - e.x) - base.hw < arma.raioExplosao;
+    this.explodir(arma, e.x, e.y, so ? EQUIPE_INIMIGA : EQUIPE_JOGADOR, so ? e.multDano : 1, naBase ? base : null);
+    if (!so) for (const o of this.inimigos) {
+      if (o !== e && o.vivo && o.ficha.bomba && Math.hypot(o.x - e.x, o.y - e.y) <= b.cadeia.raio) { o.vida = 0; o.vivo = false; }
+    }
+    return true;
+  }
+
+  // Dica da primeira vez que um tipo de inimigo aparece na tela (textos.dicaInimigo); espera outra dica sair.
+  dicaDeInimigo() {
+    const pr = this.progresso, l = this.f.textos.dicaInimigo, h = this.hud;
+    if (!pr || h.dicaTempo > 0 || h.falando || (this.desempenho && this.desempenho.lab.testando)) return;
+    for (const e of this.inimigos) {
+      const id = e.ficha.id;
+      if (!e.vivo || !l[id] || Math.abs(e.x - this.camera.x) > this.camera.meiaLargura || pr.dicaVista(id)) continue;
+      h.dica(l[id], this.f.ajustes.hud.tempoDica);
+      pr.marcarDica(id);
+      return;
+    }
+  }
+
   verificarMortes() {
     for (let i = this.inimigos.length - 1; i >= 0; i--) {
       const e = this.inimigos[i];
       if (e.vivo) continue;
+      if (e.ficha.bomba && !this.explodirBomba(e, e.ficha.bomba)) continue;   // espera a vez (reação em cadeia)
       this.inimigos.splice(i, 1);
       if (e.chefe) { this.comecarDerrotaChefe(e); continue; }
       if (!e.dados.semPontos) {
@@ -1507,8 +1541,10 @@ export class Partida {
 
   removerVeiculo(v) {
     const ex = v.ficha.explosaoMorte;
-    this.particulas.explosao(v.x, v.y, ex, v.hw * 2, v.chefe);
-    this.camera.tremer(ex.tremor);
+    if (ex) {   // (a bomba não tem: a explosão dela já foi desenhada)
+      this.particulas.explosao(v.x, v.y, ex, v.hw * 2, v.chefe);
+      this.camera.tremer(ex.tremor);
+    }
     this.sons.tocar(som(v.ficha, 'destruido'), v.x);
     this.soltarPecas(v);
     const ob = this.f.destruicao.objetos;
@@ -1662,9 +1698,9 @@ export class Partida {
     const c = this.chefe, t = this.tanque, hw = ficha.chassi.largura / 2;
     if (c && t.chassi) {
       const lado = x < c.x ? -1 : 1, limite = t.x - lado * (t.hw + hw + 2);
-      if ((limite - x) * lado > 0) x = Math.max(borda, Math.min(this.lugarLivre(x, hw, limite, lado), this.terreno.comprimento - borda));
+      if ((limite - x) * lado > 0) x = Math.max(borda, Math.min(this.lugarLivre(x, hw, limite, lado, !!ficha.passaPorInimigos), this.terreno.comprimento - borda));
     }
-    const e = new Veiculo(this.mundo, ficha, this.f.armas[ficha.canhao.arma], x,
+    const e = new Veiculo(this.mundo, ficha, ficha.canhao ? this.f.armas[ficha.canhao.arma] : null, x,
       this.alturaMaxima(x, ficha.chassi.largura / 2) + 2.5, -1, EQUIPE_INIMIGA);
     e.vidaMax = e.vida = ficha.vida * this.ondas.multVida;
     e.multDano = this.ondas.multDano;
@@ -1752,7 +1788,8 @@ export class Partida {
 
   // Primeiro lugar livre a partir de "x" (ajustes.fila.surgir): inimigo não nasce em cima de outro.
   // lado = para onde procurar (1 = direita, -1 = esquerda); limite = até onde pode ir nesse lado.
-  lugarLivre(x, hw, limite, lado = 1) {
+  // passa (v0.27.0) = o novo atravessa os outros (ficha.passaPorInimigos): só conta quem também atravessa, e vice-versa.
+  lugarLivre(x, hw, limite, lado = 1, passa = false) {
     const f = this.f.ajustes.fila;
     if ((x - limite) * lado > 0) x = limite;
     if (!f) return x;
@@ -1760,7 +1797,7 @@ export class Partida {
       let livre = true;
       for (let i = 0; i < this.inimigos.length; i++) {
         const o = this.inimigos[i];
-        if (!o.vivo || !o.chassi || Math.abs(o.x - x) >= o.hw + hw + f.surgir) continue;
+        if (!o.vivo || !o.chassi || !o.ficha.passaPorInimigos === passa || Math.abs(o.x - x) >= o.hw + hw + f.surgir) continue;
         x = o.x + (o.hw + hw + f.surgir + 0.01) * lado; livre = false;
       }
       if (livre || (x - limite) * lado >= 0) break;
@@ -1777,11 +1814,11 @@ export class Partida {
     // fase bônus: surgem a "distanciaDaBase" da base (já quase no alcance dela), nunca em cima do tanque
     const origem = this.base ? Math.max(this.base.x + this.bonus.distanciaDaBase, this.focoX + 10) : this.focoX + m.distanciaSurgimento;
     const x = this.lugarLivre(origem + extra + Math.random() * m.variacaoSurgimento, ficha.chassi.largura / 2,
-      this.terreno.comprimento - borda);
+      this.terreno.comprimento - borda, 1, !!ficha.passaPorInimigos);
     // Se sobrou pouco espaço, cai do alto para não nascer em cima do tanque.
     const perto = x - this.focoX < ficha.chassi.largura + this.fichaTanque.chassi.largura;
     const yChao = this.alturaMaxima(x, ficha.chassi.largura / 2) + (perto ? 6 : 0);
-    const e = new Veiculo(this.mundo, ficha, this.f.armas[ficha.canhao.arma], x, yChao, -1, EQUIPE_INIMIGA);
+    const e = new Veiculo(this.mundo, ficha, ficha.canhao ? this.f.armas[ficha.canhao.arma] : null, x, yChao, -1, EQUIPE_INIMIGA);
     e.vidaMax = e.vida = ficha.vida * multVida;
     e.multDano = multDano;
     this.inimigos.push(e);
@@ -2038,8 +2075,11 @@ export class Partida {
         if (novas && tr.mods.length) desenharMarcasVeiculo(ctx, tr, this.tempo);
       }
     }
-    for (let i = 0; i < this.veiculos.length; i++) {
+    // v0.27.0: quem passa pelos outros (a Formiga) é desenhado por último, na frente de todos.
+    for (let frente = 0, n = this.veiculos.length, i = 0; frente < 2; i++) {
+      if (i >= n) { frente++; i = -1; continue; }
       const v = this.veiculos[i];
+      if (!v.ficha.passaPorInimigos === !!frente) continue;
       if (!v.chassi || v.torre || Math.abs(v.x - cam.x) > limite || !(v.chefe ? pin.chefe : pin.veiculos)) continue;
       if (efeitos && v.chefe && v.estagio > 0 && v.vivo) this.desenharAura(ctx, v);
       if (novas && v === this.tanque && this.habTanque.mola) desenharMola(ctx, v, this.habTanque.mola);

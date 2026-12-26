@@ -132,6 +132,10 @@ export default {
   //   alcance = quem está preso na fila atira de mais longe, por cima dos outros (1 = alcance normal)
   //   surgir = metros livres exigidos no lugar onde um inimigo novo aparece
   fila: { folga: 1.4, freio: 0.35, colado: 0.5, alcance: 1.1, surgir: 1.2 },
+  // GRUPO nas ondas (v0.27.0; "grupo" em ondas -> inimigos): os do mesmo grupo surgem um atrás do outro.
+  //   intervalo = segundos entre eles
+  //   folga     = quantos podem passar do maxSimultaneos só para completar o grupo
+  grupo: { intervalo: 0.6, folga: 2 },
 
   // Efeitos que o perfil "leve" (data/qualidade.js) reduz. Aqui: qualidade alta (PC).
   graficos: {

@@ -143,7 +143,7 @@ export function* passosPreaquecer(p, equipeInimiga) {
     const fi = f.veiculos[id];
     // v0.20.0: inimigo pintado: também as peças que mudam andando (fases da esteira); imagem ainda baixando -> tenta de novo
     let arte = null;
-    if (uma('veiculo|' + id, () => { const v = new Veiculo(mundo, fi, f.armas[fi.canhao.arma], 0, 0, -1, equipeInimiga); arte = v.arte; return v; }, true)) {
+    if (uma('veiculo|' + id, () => { const v = new Veiculo(mundo, fi, fi.canhao ? f.armas[fi.canhao.arma] : null, 0, 0, -1, equipeInimiga); arte = v.arte; return v; }, true)) {
       if (arte && arte.preaquecer) arte.preaquecer();
       if (arte && arte.vis.modo === 'pintado' && arte.outra && !arte.outra()) prontos.delete('veiculo|' + id);
       yield;

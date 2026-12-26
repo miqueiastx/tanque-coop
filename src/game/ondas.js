@@ -7,7 +7,7 @@ export class ControleOndas {
     this.textos = textos;
     this.numero = 0;              // onda atual (0 = ainda não começou)
     this.totalOndas = modo.ondas.length;
-    this.fila = [];               // inimigos que ainda vão surgir nesta onda
+    this.fila = [];               // inimigos que ainda vão surgir nesta onda: { tipo, segue } (segue = sai logo atrás do anterior, v0.27.0)
     this.totalNaOnda = 0;
     this.derrotados = 0;
     this.estado = 'pausa';        // 'pausa' (entre ondas) | 'ativa' | 'fim'
@@ -57,12 +57,17 @@ export class ControleOndas {
     this.fila.length = 0;
     this.chefe = def.chefe || null;
     if (def.chefe) this.fila.push({ chefe: def.chefe });
-    else for (const grupo of def.inimigos) for (let k = 0; k < grupo.quantidade; k++) this.fila.push(grupo.tipo);
+    else for (const grupo of def.inimigos) for (let k = 0; k < grupo.quantidade; k++) {
+      // "grupo" (v0.27.0): a cada tantos, um bloco só, que o embaralhamento não separa
+      if (grupo.grupo > 1 && k % grupo.grupo) this.fila[this.fila.length - 1].n++;
+      else this.fila.push({ tipo: grupo.tipo, n: 1 });
+    }
     // embaralha para misturar os tipos
     for (let i = this.fila.length - 1; i > 0; i--) {
       const j = (Math.random() * (i + 1)) | 0;
       const t = this.fila[i]; this.fila[i] = this.fila[j]; this.fila[j] = t;
     }
+    this.fila = this.fila.flatMap((b) => (b.n > 1 ? Array.from({ length: b.n }, (_, k) => ({ tipo: b.tipo, segue: k > 0 })) : [b]));
     this.totalNaOnda = this.fila.length;
     this.derrotados = 0;
     this.estado = 'ativa';
@@ -80,11 +85,12 @@ export class ControleOndas {
     }
     if (this.estado !== 'ativa') return;
     const vivos = partida.inimigosVivos();
-    if (this.fila.length > 0 && vivos < m.maxSimultaneos && this.timer <= 0) {
+    const gr = partida.f.ajustes.grupo;
+    if (this.fila.length > 0 && vivos < m.maxSimultaneos + (this.fila[0].segue ? gr.folga : 0) && this.timer <= 0) {
       const prox = this.fila.shift();
       if (prox.chefe) partida.surgirChefe(prox.chefe, this.multVida, this.multDano);
-      else partida.surgirInimigo(prox, this.multVida, this.multDano);
-      this.timer = m.intervaloSurgimento;
+      else partida.surgirInimigo(prox.tipo, this.multVida, this.multDano);
+      this.timer = this.fila.length && this.fila[0].segue ? gr.intervalo : m.intervaloSurgimento;
     }
     // Conta de novo: quem acabou de surgir já está vivo.
     if (this.fila.length === 0 && partida.inimigosVivos() === 0) {

@@ -541,6 +541,22 @@ export default {
       { tipo: 'onda', onda: 'sine', freq: 85, freqFinal: 30, volume: 1, ataque: 0.002, duracao: 0.5 }
     ]
   },
+  // Formiga-bomba (v0.27.0): por enquanto, parentes dos sons da mina.
+  // arquivoDe = enquanto não houver arquivo escolhido para este, toca o arquivo do outro efeito.
+  formiga_acende: {          // bomba acesa: um bipe agudo a cada piscada
+    volume: 0.5, prioridade: 2, intervaloMinimo: 0.05, maxSimultaneos: 3,
+    camadas: [
+      { tipo: 'onda', onda: 'square', freq: 1760, volume: 0.4, ataque: 0.001, duracao: 0.05, filtro: { tipo: 'lowpass', freq: 4000 } }
+    ]
+  },
+  formiga_explode: {         // bomba explodindo: a explosão da mina
+    volume: 0.9, prioridade: 3, intervaloMinimo: 0.06, maxSimultaneos: 3, arquivoDe: 'mina_explosao',
+    variacao: { tom: 1.5, volume: 0.1 },
+    camadas: [
+      { tipo: 'ruido', volume: 1, ataque: 0.002, duracao: 0.6, filtro: { tipo: 'lowpass', freq: 1500, freqFinal: 120, q: 1 } },
+      { tipo: 'onda', onda: 'sine', freq: 85, freqFinal: 30, volume: 1, ataque: 0.002, duracao: 0.5 }
+    ]
+  },
   investida: {               // investida do Jabuti: ronco de motor subindo + sopro
     volume: 0.75, prioridade: 3, intervaloMinimo: 0.2,
     camadas: [

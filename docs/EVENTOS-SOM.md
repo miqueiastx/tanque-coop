@@ -41,6 +41,7 @@
 | **Tanque do jogador destruído (a mais grave)** `explosao_jogador` | explosao_jogador | data/veiculos/tatu.js, jabuti.js, lebre.js, tita.js | 1) EffectiveTrailer_Booms_Vol2_011; 2) EffectiveTrailer_Booms_Vol2_075; 3) DSGNBass_Bass Drop & Downer Slow 10_344 Audio_Ba; 4) lowFrequency_explosion_000 |
 | **Bomba do chefão (estrondo longo)** `explosao_gigante` | explosao_gigante | data/armas/bomba-colosso.js, bomba-mamute.js, morteiro-fortaleza.js | 1) EffectiveTrailer_Booms_Vol2_011; 2) EffectiveTrailer_Booms_Vol2_214; 3) 13 Fireworks_powerful explosions_multiples in a ; 4) STORM_Texas Rain Thunder Initial Crash Boom Stor; 5) THUN_Interior Thunder Rumble_JF_INT Storm_01 |
 | **Mina do Jabuti explodindo (baque seco com terra)** `mina_explosao` | mina_explosao | data/armas/mina-jabuti.js | 1) lowFrequency_explosion_001; 2) explosionCrunch_001; 3) EffectiveTrailer_Booms_Vol2_075; 4) ice, block of ice crushed, heavy-015 |
+| **Formiga-bomba explodindo** `formiga_explode` | mina_explosao (o mesmo arquivo, até você escolher um) | data/armas/bomba-formiga.js | 1) explosionCrunch_002; 2) lowFrequency_explosion_001; 3) explosionCrunch_004 |
 
 ## Impactos e baques
 
@@ -59,6 +60,7 @@
 |---|---|---|---|
 | **Mina caindo atrás do Jabuti ("clonc")** `mina_soltar` | mina_soltar | data/equipamentos/tanque-ativos.js | 1) MECHLtch_Click Deep Mechanism Latch Button Nearf; 2) impactMetal_medium_000; 3) OBJLug_Case_Closed06_InMotionAudio_InstrumentCas; 4) impactPlate_medium_002; 5) MACHMech_Mechanism Counting Machine Interact Loo |
 | **Mina armada (bipe agudo duplo)** `mina_armada` | mina_armada | data/equipamentos/tanque-ativos.js | 1) BEEPMed_Thermometer_Beep11_InMotionAudio_Medical; 2) MACHMed_Thermometer_ButtonPress_Beep03_InMotionA; 3) select_004; 4) tick_002 |
+| **Formiga-bomba acesa (um bipe a cada piscada)** `formiga_acende` | formiga_acende (sintetizado, parente do bipe da mina) | data/veiculos/formiga.js | 1) select_004; 2) tick_002; 3) select_001 |
 | **Investida do Jabuti (ronco subindo)** `investida` | investida | data/equipamentos/tanque-ativos.js | 1) AEROJet_Blast Off Clean_344 Audio_Air Designed; 2) VEHBy_Kawasaki Ninja ZX 10R Pass By Fast 04 mono; 3) VEHMoto_Honda CB500F Approach Fast Engine Stop 0; 4) VEHFrght_Freight Truck Pass By 22_SNDBTS_PB-TTC2 |
 | **Nitro (estouro + turbina subindo)** `nitro_turbina` | nitro_turbina | data/equipamentos/tanque-ativos.js | 1) AEROJet_Blast Off Clean_344 Audio_Air Designed; 2) thrusterFire_000; 3) AEROJet_Unidentified Encounter_344 Audio_Air Des; 4) DSGNBass_Bass Drop & Downer Fast 16_344 Audio_Ba; 5) forceField_001 |
 | **Chicletão saindo do cano ("plop")** `chiclete_lancar` | chiclete_lancar | data/armas/chiclete.js | 1) drop_003; 2) WATRMisc_Water, Liquid Impact, Bubble, Sci Fi, H; 3) slime_000; 4) pluck_002; 5) ANMLAmph_Animal Frog Echo Short Squished Frequen; 6) Interface Pop High Short; 7) Cartoon Bubbles Short |

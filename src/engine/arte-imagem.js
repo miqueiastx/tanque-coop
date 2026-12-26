@@ -832,7 +832,7 @@ aoLimparGraficos(() => limparFigurasChefe());
 
 // Brilho redondo pré-desenhado por cor (olhos: miolo claro; luzes: cor lisa).
 const brilhos = new Map();
-function brilho(cor, olho) {
+export function brilho(cor, olho) {
   const chave = cor + (olho ? '|o' : '|l');
   let c = brilhos.get(chave);
   if (c) return c;

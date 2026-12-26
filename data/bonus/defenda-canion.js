@@ -28,12 +28,12 @@ export default {
   // ele vir mais); vida/dano = multiplicadores da vida e do dano dos inimigos.
   etapas: [
     { ate: 20, intervalo: 2.2, grupo: 2, inimigos: ['besouro', 'besouro', 'rinoceronte'] },
-    { ate: 45, intervalo: 2.2, grupo: 2, inimigos: ['besouro', 'rinoceronte'], vida: 1.15 },
-    { ate: 70, intervalo: 2.0, grupo: 3, inimigos: ['besouro', 'rinoceronte', 'rinoceronte'], vida: 1.3, dano: 1.1 },
-    { ate: 90, intervalo: 1.8, grupo: 3, inimigos: ['besouro', 'rinoceronte', 'rinoceronte'], vida: 1.5, dano: 1.2 }
+    { ate: 45, intervalo: 2.2, grupo: 2, inimigos: ['besouro', 'besouro', 'rinoceronte', 'rinoceronte', 'formiga'], vida: 1.15 },
+    { ate: 70, intervalo: 2.0, grupo: 3, inimigos: ['besouro', 'rinoceronte', 'rinoceronte', 'formiga'], vida: 1.3, dano: 1.1 },
+    { ate: 90, intervalo: 1.8, grupo: 3, inimigos: ['besouro', 'rinoceronte', 'rinoceronte', 'formiga'], vida: 1.5, dano: 1.2 }
   ],
 
   // Diamantes: por inimigo destruído (troca os da ficha do inimigo, só no bônus) e no fim, se a
   // base aguentar. Calibrados em docs/PROPOSTA-EQUIPAMENTOS.md (Economia v0.14.0).
-  diamantes: { porInimigo: { besouro: 10, rinoceronte: 22 }, baseSalva: 350 }
+  diamantes: { porInimigo: { besouro: 10, rinoceronte: 22, formiga: 5 }, baseSalva: 350 }
 };

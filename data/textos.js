@@ -45,6 +45,10 @@ export default {
     'Ela enche com o dano que tanque e drone causam.',
     'Cheia: aperte Y para {apoio}.'
   ],
+  // Dica da primeira vez que um inimigo aparece na tela (v0.27.0): id da ficha -> linhas (a primeira é o título).
+  dicaInimigo: {
+    formiga: ['FORMIGA-BOMBA', 'Atire de longe! Se ela explodir perto', 'de outros inimigos, eles também levam dano.']
+  },
   // {apoio} da dica, por tanque (v0.23.1). Tanque novo sem linha aqui usa "padrao".
   dicaApoio: { tatu: 'chamar o helicóptero', jabuti: 'chamar o bombardeiro', lebre: 'chamar os jatos', tita: 'soltar a chuva de mísseis', padrao: 'usar o especial' },
   // Progresso salvo

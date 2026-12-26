@@ -19,11 +19,11 @@ export default {
   // drone (Poder ~135) vence a maioria. Era vida 1,2-1,35 / dano 1,1-1,2 e Mamute sem extra.
   ondas: [
     { inimigos: [{ tipo: 'besouro', quantidade: 4 }, { tipo: 'rinoceronte', quantidade: 1 }], multiplicadorVida: 1.3, multiplicadorDano: 1.34 },
-    { inimigos: [{ tipo: 'besouro', quantidade: 4 }, { tipo: 'rinoceronte', quantidade: 2 }], multiplicadorVida: 1.3, multiplicadorDano: 1.34 },
+    { inimigos: [{ tipo: 'besouro', quantidade: 3 }, { tipo: 'rinoceronte', quantidade: 2 }, { tipo: 'formiga', quantidade: 3, grupo: 3 }], multiplicadorVida: 1.3, multiplicadorDano: 1.34 },
     { inimigos: [{ tipo: 'besouro', quantidade: 5 }, { tipo: 'rinoceronte', quantidade: 2 }], multiplicadorVida: 1.35, multiplicadorDano: 1.4 },
-    { inimigos: [{ tipo: 'besouro', quantidade: 5 }, { tipo: 'rinoceronte', quantidade: 3 }], multiplicadorVida: 1.4, multiplicadorDano: 1.4 },
-    { inimigos: [{ tipo: 'besouro', quantidade: 6 }, { tipo: 'rinoceronte', quantidade: 3 }], multiplicadorVida: 1.4, multiplicadorDano: 1.46 },
-    { inimigos: [{ tipo: 'besouro', quantidade: 6 }, { tipo: 'rinoceronte', quantidade: 4 }], multiplicadorVida: 1.45, multiplicadorDano: 1.46 },
+    { inimigos: [{ tipo: 'besouro', quantidade: 4 }, { tipo: 'rinoceronte', quantidade: 3 }, { tipo: 'formiga', quantidade: 3, grupo: 3 }], multiplicadorVida: 1.4, multiplicadorDano: 1.4 },
+    { inimigos: [{ tipo: 'besouro', quantidade: 5 }, { tipo: 'rinoceronte', quantidade: 3 }, { tipo: 'formiga', quantidade: 3, grupo: 3 }], multiplicadorVida: 1.4, multiplicadorDano: 1.46 },
+    { inimigos: [{ tipo: 'besouro', quantidade: 4 }, { tipo: 'rinoceronte', quantidade: 4 }, { tipo: 'formiga', quantidade: 6, grupo: 3 }], multiplicadorVida: 1.45, multiplicadorDano: 1.46 },
     { chefe: 'mamute', multiplicadorVida: 1.1, multiplicadorDano: 1.12 }   // Mamute 10% mais vida e 12% mais dano
   ],
 

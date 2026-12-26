@@ -425,13 +425,15 @@ export function arteDe(ficha, equipe) {
   return a.emUso ? a.emUso() : a;   // chefe: chave "Chefões antigos" do laboratório
 }
 
+const SEM_TORRE = { x: 0, y: 0, raio: 0 }, SEM_CANHAO = { comprimento: 0, espessura: 0 };   // v0.27.0: veículo sem canhão
+
 class ArteVeiculo {
   constructor(ficha, estiloPadrao) {
     this.ficha = ficha;
     this.id = ficha.id;
     this.estiloPadrao = estiloPadrao;
     const v = this.vis = visualDe(ficha, estiloPadrao);
-    const ch = ficha.chassi, r = ficha.rodas, t = ficha.torre, k = ficha.canhao;
+    const ch = ficha.chassi, r = ficha.rodas, t = ficha.torre || SEM_TORRE, k = ficha.canhao || SEM_CANHAO;
     this.hw = ch.largura / 2;
     this.hh = ch.altura / 2;
     this.chanfro = Math.min(ch.chanfro || 0, this.hh * 1.5);

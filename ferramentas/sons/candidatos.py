@@ -218,6 +218,11 @@ EVENTOS = [
         K('sci-fi', 'explosionCrunch_001', vel=0.9),
         S(BOOM3, t=(0.2, 1.7), max=1.5),
         S('ice, block of ice crushed, heavy', vel=0.7, max=1.5, nota='esmagado grave, parece terra')], max=1.6),
+    # v0.27.0: enquanto não houver escolha, o jogo toca o arquivo da mina (arquivoDe em data/audio/efeitos.js)
+    E('formiga_explode', 'Formiga-bomba explodindo', 'explosoes', ARMAS + 'bomba-formiga.js', 'formiga_explode', [
+        K('sci-fi', 'explosionCrunch_002'),
+        K('sci-fi', 'lowFrequency_explosion_001'),
+        K('sci-fi', 'explosionCrunch_004')], max=1.6),
 
     # ------------------------------------------------------------ IMPACTOS
     E('impacto_tanque', 'Tanque do jogador levando dano ("clang")', 'impactos', 'data/veiculos/*.js (sons.dano)', 'impacto_tanque', [
@@ -265,6 +270,10 @@ EVENTOS = [
         S('Thermometer_ButtonPress_Beep03', r=1),
         K('interface', 'select_004'),
         K('interface', 'tick_002')], alvo=-22, max=0.8),
+    E('formiga_acende', 'Formiga-bomba acesa (um bipe a cada piscada)', 'habilidades', 'data/veiculos/formiga.js', 'formiga_acende', [
+        K('interface', 'select_004'),
+        K('interface', 'tick_002'),
+        K('interface', 'select_001')], alvo=-22, max=0.15),
     E('investida', 'Investida do Jabuti (ronco subindo)', 'habilidades', ATIVOS_T, 'investida', [
         S(BLAST, t=(0.1, 1.9), vel=0.8, max=1.8),
         S('Kawasaki Ninja ZX 10R Pass By Fast', pico=(1.2, 0.6), nota='moto passando: pega o ronco mais forte'),

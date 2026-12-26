@@ -12,9 +12,12 @@ import { desenhoExiste } from '../engine/arte-veiculo.js';
 // Assim, se uma ficha nova tiver um erro de digitação, a tela diz exatamente qual.
 
 const CAMPOS_VEICULO = ['nome', 'vida', 'chassi', 'torre', 'rodas', 'motor', 'canhao', 'desvirar', 'explosaoMorte', 'aparencia'];
+// v0.27.0: veículo com o bloco "bomba" (a Formiga) não tem torre, canhão nem cores de peça; a explosão é a da arma dela.
+const SO_DE_CANHAO = ['torre', 'canhao', 'explosaoMorte', 'aparencia'];
 const CAMPOS_ARMA = ['nome', 'velocidade', 'gravidadeMult', 'intervaloTiro', 'dispersao', 'tempoVida',
   'dano', 'raioExplosao', 'impulso', 'projetil', 'explosao', 'disparo'];
 const CAMPOS_IA = ['distanciaPreferida', 'distanciaMinima', 'alcance', 'imprecisao', 'atrasoPrimeiroTiro', 'pausaExtraTiro', 'intervaloMira'];
+const CAMPOS_IA_BOMBA = ['distanciaAcender', 'presa', 'alcance', 'distanciaMinima'];
 // Matiz (graus) de uma cor '#rrggbb' entre 0 e 60 ou acima de 330 = vermelho, laranja ou amarelo.
 function corDePerigo(c) {
   const r = parseInt(c.slice(1, 3), 16) / 255, g = parseInt(c.slice(3, 5), 16) / 255, b = parseInt(c.slice(5, 7), 16) / 255;
@@ -36,10 +39,11 @@ export function validarFichas(f) {
 
   for (const [id, v] of Object.entries(f.veiculos)) {
     const onde = `veículo "${id}"`;
-    faltando(v, CAMPOS_VEICULO, onde);
+    faltando(v, v.bomba ? CAMPOS_VEICULO.filter((c) => !SO_DE_CANHAO.includes(c)) : CAMPOS_VEICULO, onde);
+    validarBomba(f, v, onde, exigir);
     if (v.canhao) exigir(f.armas[v.canhao.arma], `${onde}: a arma "${v.canhao.arma}" não existe em data/armas`);
     if (v.rodas) exigir(Array.isArray(v.rodas.posicoesX) && v.rodas.posicoesX.length >= 1, `${onde}: rodas.posicoesX precisa ter pelo menos uma roda`);
-    if (v.ia) faltando(v.ia, CAMPOS_IA, `${onde} (bloco ia)`);
+    if (v.ia) faltando(v.ia, v.ia.tipo === 'bomba' ? CAMPOS_IA_BOMBA : CAMPOS_IA, `${onde} (bloco ia)`);
     if (v.desvirar) faltando(v.desvirar, CAMPOS_DESVIRAR, `${onde} (bloco desvirar)`);
     if (v.habilidades) validarHabilidades(f, v.habilidades, onde, exigir, faltando);
     if (v.equipamentos) validarInicial(f, v, onde, 'tanque', exigir);
@@ -213,6 +217,7 @@ export function validarFichas(f) {
   for (const [id, v] of Object.entries(f.chefes || {})) validarPiscarDano(v, `chefe "${id}"`, exigir);
   for (const [id, c] of Object.entries(f.chefes || {})) diamantes(c.diamantes, `chefe "${id}"`);
   validarFila(f, exigir);
+  validarGrupoEDicas(f, exigir);
   for (const [id, c] of Object.entries(f.chefes || {})) validarAcertoExtra(c, `chefe "${id}" (data/chefes)`, exigir);
 
   if (f.audio) validarAudio(f, exigir, faltando);
@@ -268,8 +273,39 @@ function validarOndas(f, ondas, onde, exigir) {
       exigir(v, `${onde}, onda ${i + 1}: o inimigo "${g.tipo}" não existe em data/veiculos`);
       if (v) exigir(v.ia, `${onde}, onda ${i + 1}: o veículo "${g.tipo}" não tem bloco "ia" (precisa para ser inimigo)`);
       exigir(Number.isInteger(g.quantidade) && g.quantidade > 0, `${onde}, onda ${i + 1}: "quantidade" de "${g.tipo}" precisa ser um número inteiro maior que 0`);
+      if (g.grupo !== undefined) exigir(Number.isInteger(g.grupo) && g.grupo >= 2 && g.quantidade % g.grupo === 0, `${onde}, onda ${i + 1}: "grupo" de "${g.tipo}" precisa ser 2 ou mais, e "quantidade" um múltiplo dele (ex.: quantidade: 6, grupo: 3)`);
     }
   });
+}
+
+// v0.27.0: inimigo-bomba (blocos "bomba", "ia" com tipo 'bomba' e visual.bomba), grupos das ondas e dicas de inimigo.
+const TIPOS_IA = ['bomba'];
+function validarBomba(f, v, onde, exigir) {
+  const b = v.bomba, ia = v.ia || {}, pos = (n) => typeof n === 'number' && n > 0;
+  exigir(ia.tipo === undefined || TIPOS_IA.includes(ia.tipo), `${onde}: ia.tipo "${ia.tipo}" não existe (use ${TIPOS_IA.map((t) => `'${t}'`).join(', ')} ou apague o campo para o inimigo que atira)`);
+  exigir((ia.tipo === 'bomba') === !!b, `${onde}: ia.tipo 'bomba' e o bloco "bomba" precisam andar juntos`);
+  if (!b) return;
+  exigir(!v.canhao, `${onde}: tem o bloco "bomba" e "canhao"; a bomba não atira: apague "canhao"`);
+  exigir(f.armas[b.arma], `${onde}: bomba.arma "${b.arma}" não existe em data/armas`);
+  exigir(pos(b.tempoAceso), `${onde}: bomba.tempoAceso (segundos acesa) precisa ser maior que 0`);
+  exigir(Array.isArray(b.pisca) && b.pisca.length === 2 && b.pisca.every((n) => n >= 0.02), `${onde}: bomba.pisca precisa ser [ao acender, no fim], em segundos, a partir de 0,02`);
+  exigir(b.cadeia && b.cadeia.raio >= 0 && b.cadeia.intervalo >= 0.02, `${onde}: bomba.cadeia precisa de raio (0 ou mais) e intervalo (a partir de 0,02 s)`);
+  exigir(pos(ia.distanciaAcender), `${onde}: ia.distanciaAcender (metros) precisa ser maior que 0`);
+  exigir(ia.presa && pos(ia.presa.tempo) && pos(ia.presa.distancia), `${onde}: ia.presa precisa de tempo e distancia maiores que 0 (sem isso uma bomba presa trava a onda)`);
+  const vis = v.visual || {}, p = vis.bomba;
+  if (vis.desenho !== 'bomba') return;
+  exigir(p && p.arquivo && p.escala > 0 && p.pecas && p.pecas.corpo && p.pecas.roda && p.roda && p.juntas, `${onde}: visual.bomba incompleto (rode python ferramentas/processar_cenario.py pintado-bomba ${v.id})`);
+  if (p && p.roda) exigir(p.roda.centros.length === v.rodas.posicoesX.length, `${onde}: a arte tem ${p.roda.centros.length} rodas e rodas.posicoesX tem ${v.rodas.posicoesX.length}`);
+  for (const n of ['luz', 'olho']) exigir(vis[n] && /^#[0-9a-f]{6}$/i.test(vis[n].cor) && pos(vis[n].raio), `${onde}: visual.${n} precisa de cor ('#rrggbb') e raio`);
+  exigir(vis.curso >= 0, `${onde}: visual.curso (metros) precisa ser 0 ou mais`);
+}
+function validarGrupoEDicas(f, exigir) {
+  const g = f.ajustes.grupo;
+  exigir(g && g.intervalo > 0 && Number.isInteger(g.folga) && g.folga >= 0, 'data/ajustes.js, bloco grupo: precisa de intervalo (maior que 0) e folga (número inteiro, 0 ou mais)');
+  for (const [id, l] of Object.entries(f.textos.dicaInimigo || {})) {
+    exigir(f.veiculos[id], `data/textos.js, dicaInimigo: o inimigo "${id}" não existe em data/veiculos`);
+    exigir(Array.isArray(l) && l.length >= 1 && l.length <= 4 && l.every((t) => typeof t === 'string' && t), `data/textos.js, dicaInimigo.${id}: precisa ser uma lista de 1 a 4 linhas`);
+  }
 }
 
 // ---------------------------------------------------------------- torres
@@ -602,6 +638,7 @@ function validarAudio(f, exigir, faltando) {
         : `${onde}: o som "${id}" é contínuo; aqui precisa ser um som curto`);
     }
   };
+  for (const [id, e] of Object.entries(ef)) if (e.arquivoDe !== undefined) exigir(ef[e.arquivoDe] && e.arquivoDe !== id, `data/audio/efeitos.js, "${id}": arquivoDe "${e.arquivoDe}" não existe`);
   for (const [id, a] of Object.entries(f.armas)) if (a.sons) for (const [k, v] of Object.entries(a.sons)) som(v, `arma "${id}", sons.${k}`, false);
   for (const [id, v] of Object.entries(f.veiculos)) if (v.sons) for (const [k, s] of Object.entries(v.sons)) som(s, `veículo "${id}", sons.${k}`, k === 'motor');
   for (const [id, s] of Object.entries(f.suportes)) {

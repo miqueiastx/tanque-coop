@@ -66,7 +66,8 @@ export function criarEfeitos(mixer, fichas, cfg, arquivos, opcoes = {}) {
     if (def.intervaloMinimo && ultimo[id] !== undefined && t - ultimo[id] < def.intervaloMinimo) return false;
     const lista = tocando[id] || (tocando[id] = []);
     for (let i = lista.length - 1; i >= 0; i--) if (lista[i] <= t) lista.splice(i, 1);
-    const ba = usarArquivos ? bufArq[id] : null;
+    const reserva = def.arquivoDe;   // v0.27.0: sem arquivo próprio, usa o de outro efeito (depois a pessoa pode escolher um só dele)
+    const ba = usarArquivos ? bufArq[id] || bufArq[reserva] || null : null;
     const grp = grupo(id);
     let maxSim = def.maxSimultaneos;
     if (ba && mistura) maxSim = Math.min(maxSim || mistura.vozes.porEvento, mistura.vozes.porEvento);
@@ -76,7 +77,7 @@ export function criarEfeitos(mixer, fichas, cfg, arquivos, opcoes = {}) {
     if (ba) {
       // Arquivo: volume do grupo para arquivos e variação da mistura (tom em semitons, volume em dB).
       volume = mistura ? (mistura.nivelArquivos[grp] === undefined ? 1 : mistura.nivelArquivos[grp]) : 1;
-      const aj = mistura && mistura.ajusteArquivo && mistura.ajusteArquivo[id];
+      const aj = mistura && mistura.ajusteArquivo && mistura.ajusteArquivo[bufArq[id] ? id : reserva];
       if (aj) volume *= Math.pow(10, aj / 20);
       const v = mistura && mistura.variacao[grp];
       if (v) {

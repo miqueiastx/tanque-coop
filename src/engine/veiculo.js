@@ -9,6 +9,9 @@ import { atualizarModificadores, multiplicador } from './modificadores.js';
 import { arteDe, configVisual, novoEstadoAnimacao, dispararAnimacao, danoAnimacao } from './arte-veiculo.js';
 
 let proximoGrupo = 1;
+// v0.27.0: quem colide com quem. Cenário = 1; cada equipe tem a sua categoria; ficha.passaPorInimigos = atravessa os
+// colegas de equipe, mas não o cenário, os adversários nem os outros que também atravessam.
+const CAT_EQUIPE = 2, CAT_PASSA = 0x100;
 
 export class Veiculo {
   constructor(mundo, ficha, arma, x, yChao, direcao, equipe) {
@@ -39,13 +42,15 @@ export class Veiculo {
       type: 'dynamic', position: new planck.Vec2(x, yCentro),
       angularDamping: c.amortecimentoGiro || 0
     });
+    const catPassa = CAT_PASSA << equipe, catEquipe = CAT_EQUIPE << equipe, passa = !!ficha.passaPorInimigos;
+    const filtro = { filterGroupIndex: grupo, filterCategoryBits: passa ? catPassa : catEquipe, filterMaskBits: 0xFFFF & ~(passa ? catEquipe : catPassa) };
     const hw = c.largura / 2, hh = c.altura / 2, ch = Math.min(c.chanfro || 0, hh * 1.5);
     this.hw = hw; this.hh = hh;
     this.pontosChassi = [-hw, -hh, hw, -hh, hw, hh - ch, hw - ch, hh, -hw + ch, hh, -hw, hh - ch];
     const pts = [];
     for (let i = 0; i < this.pontosChassi.length; i += 2) pts.push(new planck.Vec2(this.pontosChassi[i], this.pontosChassi[i + 1]));
     this.chassi.createFixture(new planck.PolygonShape(pts), {
-      density: c.densidade, friction: c.atrito, filterGroupIndex: grupo
+      density: c.densidade, friction: c.atrito, ...filtro
     });
     this.chassi.setUserData(this);
     // Centro de massa opcional (ficha): mais alto/atrás = empina com mais facilidade.
@@ -63,7 +68,7 @@ export class Veiculo {
     this.juntas = [];
     for (const px of r.posicoesX) {
       const roda = mundo.createBody({ type: 'dynamic', position: new planck.Vec2(x + px, yCentro + r.alturaY) });
-      roda.createFixture(new planck.CircleShape(r.raio), { density: r.densidade, friction: r.atrito, filterGroupIndex: grupo });
+      roda.createFixture(new planck.CircleShape(r.raio), { density: r.densidade, friction: r.atrito, ...filtro });
       roda.setUserData(this);
       const junta = mundo.createJoint(new planck.WheelJoint({
         motorSpeed: 0, maxMotorTorque: ficha.motor.torque, enableMotor: true,
@@ -73,7 +78,9 @@ export class Veiculo {
       this.juntas.push(junta);
     }
 
-    const k = ficha.canhao;
+    const k = ficha.canhao;   // sem canhão (v0.27.0): não mira nem atira; os ângulos ficam em 0
+    this.anguloMin = this.anguloMax = this.anguloCano = this.anguloAlvo = 0;
+    if (!k) return;
     this.anguloMin = grausParaRad(k.anguloMin);
     this.anguloMax = grausParaRad(k.anguloMax);
     this.anguloCano = grausParaRad(k.anguloInicial); // relativo ao chassi, 0 = para frente
@@ -240,9 +247,11 @@ export class Veiculo {
     this.recarga -= this.mods.length ? dt * multiplicador(this, 'ritmoMult') : dt;   // ritmoMult: chiclete (v0.11.2)
     this.piscar -= dt;
     if (janelaDano) this.danoRecente = Math.max(0, this.danoRecente - this.danoRecente * dt / janelaDano);
-    const velGiro = grausParaRad(this.ficha.canhao.velocidadeGiro);
-    this.anguloCano = girarPara(this.anguloCano, this.anguloAlvo, velGiro, dt);
-    this.anguloCano = limitar(this.anguloCano, this.anguloMin, this.anguloMax);
+    if (this.ficha.canhao) {
+      const velGiro = grausParaRad(this.ficha.canhao.velocidadeGiro);
+      this.anguloCano = girarPara(this.anguloCano, this.anguloAlvo, velGiro, dt);
+      this.anguloCano = limitar(this.anguloCano, this.anguloMin, this.anguloMax);
+    }
     // Conta o tempo capotado; ao voltar à posição normal, desconta em dobro
     // (um balanço rápido não zera tudo, mas ficar de pé de verdade zera logo).
     // v0.16.1: depois do aviso, a contagem só para quando o veículo volta para perto de pé
@@ -299,8 +308,10 @@ export class Veiculo {
     const lx = dx * ca + dy * sa, ly = -dx * sa + dy * ca;
     if (lx > -this.hw - m && lx < this.hw + m && ly > -this.hh - m && ly < this.hh + m) return true;
     const t = this.ficha.torre;
-    const tx = t.x * this.direcao - lx, ty = t.y - ly, tr = t.raio + m;
-    if (tx * tx + ty * ty < tr * tr) return true;
+    if (t) {
+      const tx = t.x * this.direcao - lx, ty = t.y - ly, tr = t.raio + m;
+      if (tx * tx + ty * ty < tr * tr) return true;
+    }
     // Áreas de acerto a mais da ficha (ex.: presas do Mamute): retângulos à frente do casco.
     const ex2 = this.ficha.acertoExtra;
     if (ex2) for (let i = 0; i < ex2.length; i++) {
