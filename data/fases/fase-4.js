@@ -1,20 +1,18 @@
 // ============================================================================
-// FICHA DE FASE — Fase 4: "Terceira Ponte" (EM CONSTRUÇÃO, v0.30.0)
-// Campos explicados em data/fases/fase-1.js. Só aqui:
-//   escondida: true  a fase não entra no mapa de fases nem em ordemFases (data/index.js) e nada dela
-//                    vai para o progresso salvo: sem diamantes, sem estrelas, não libera nada. Abre pelo
-//                    modo laboratório ("Fase 4 (em construção)") ou por ?fase=4 no endereço. As imagens
-//                    só são baixadas quando ela abre.
-// Céu aberto: mais Mosquitos. Sem chefão por enquanto: vence ao limpar a sexta onda.
+// FICHA DE FASE — Fase 4: "Terceira Ponte" (v0.30.0; chefe e história na v0.32.0)
+// Campos explicados em data/fases/fase-1.js.
+// Céu aberto: mais Mosquitos. Seis ondas e o Polvo (data/chefes/polvo.js).
+// Não tem fase bônus: o mapa não mostra o selo nem o botão Y nela.
 // ============================================================================
 export default {
   id: 'fase-4',
-  escondida: true,
   nome: 'Terceira Ponte',
-  descricao: 'Uma ponte enorme sobre o mar. Olho no céu!',
+  descricao: 'Uma ponte enorme, Mosquitos e o Polvo.',
   mapa: 'terceira-ponte',
   musica: 'canion',          // reaproveitada por enquanto (docs/EVENTOS-SOM.md)
   modo: 'ondas',
+  cenaAntes: 'abertura-ponte',    // cena da história antes da fase, só na primeira vez
+  cenaVitoria: 'vitoria-polvo',   // na primeira vitória (antes da tela de resultado)
   ajustesModo: { maxSimultaneos: 5 },   // igual à fase 3
 
   ondas: [
@@ -29,7 +27,8 @@ export default {
     // 5: perigo no chão e no céu
     { inimigos: [{ tipo: 'besouro', quantidade: 3 }, { tipo: 'formiga', quantidade: 6, grupo: 3 }, { tipo: 'mosquito', quantidade: 3 }], multiplicadorVida: 1.9, multiplicadorDano: 2.45 },
     // 6: tudo junto
-    { inimigos: [{ tipo: 'besouro', quantidade: 5 }, { tipo: 'rinoceronte', quantidade: 5 }, { tipo: 'formiga', quantidade: 3, grupo: 3 }, { tipo: 'mosquito', quantidade: 3 }], multiplicadorVida: 2, multiplicadorDano: 2.6 }
+    { inimigos: [{ tipo: 'besouro', quantidade: 5 }, { tipo: 'rinoceronte', quantidade: 5 }, { tipo: 'formiga', quantidade: 3, grupo: 3 }, { tipo: 'mosquito', quantidade: 3 }], multiplicadorVida: 2, multiplicadorDano: 2.6 },
+    { chefe: 'polvo' }
   ],
 
   // poucas, só metralhadoras, longe umas das outras
@@ -42,6 +41,6 @@ export default {
   ],
 
   poderRecomendado: 150,
-  // Vale quando a fase deixar de ser escondida (um pouco acima da fase 3: 1400 e 6,5).
+  // um pouco acima da fase 3 (1400 e 6,5)
   recompensa: { diamantes: 1700, inimigos: 7 }
 };

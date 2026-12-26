@@ -5,7 +5,7 @@
 // src/engine/ui/ (folha: data/ui.js); os textos vêm de data/textos.js.
 // Tela lógica 1920x1080. Nada de texto longo: ícone + palavra curta.
 // ============================================================================
-import { TelaMapa } from './tela-mapa.js';
+import { TelaMapa, milhar } from './tela-mapa.js';
 import { ITENS_PRINCIPAL, ITENS_PAUSA, itensOpcoes, ABAS_OPCOES } from './menus.js';
 import { desenharIcone } from './icones.js';
 import { figuraVeiculo } from './figuras.js';
@@ -15,6 +15,7 @@ import { pontosControle } from '../engine/ui/icones.js';
 import { TECLADO } from '../engine/entrada.js';
 import { imagem, soltarImagens, urlsCenario } from '../engine/imagens.js';
 import { vezLivre, usouVez } from '../engine/vez.js';
+import { formatar } from '../engine/matematica.js';
 import { estrela as estrelaDesenho } from '../engine/desenho.js';
 
 const W = 1920, H = 1080, PI = Math.PI;
@@ -534,6 +535,8 @@ export class Telas extends TelaMapa {
     const s = '+' + n, lt = ui.largura('+' + r.diamantes, 92);
     ui.diamante(ctx, W / 2 - lt / 2 - 34, y + 30, 96);
     ui.texto(ctx, s, W / 2 - lt / 2 + 34, y + 32, 92, { alinhar: 'left', cor: e.ui.diamante.claro, muda: u < 1 });
+    // v0.32.0: o recorde da fase bônus (a maior soma de diamantes numa partida), já com esta
+    if (r.melhor && tr > 1.0) ui.texto(ctx, formatar(t.bonusRecorde, { n: milhar(r.melhor) }), W / 2, P.y + P.h - (r.salvou ? 44 : 88), 34, escuro);
     if (!r.salvou && tr > 1.0) ui.texto(ctx, t.bonusLeva, W / 2, P.y + P.h - 44, 38, escuro);
     if (r.recorde && tr > 1.2) {
       const p2 = ui.peca('recorde', 330, 130, 6, (g) => { g.translate(165, 65); g.rotate(-0.1); this.seloRecorde(g, t.novoRecorde); });

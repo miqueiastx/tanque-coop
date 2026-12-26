@@ -75,6 +75,7 @@ export default {
   bonusBaseSalva: 'A BASE AGUENTOU!',
   bonusBaseCaiu: 'A BASE CAIU!',
   bonusTanqueCaiu: 'O TANQUE CAIU!',
+  bonusRecorde: 'Recorde: {n}',
   bonusLeva: 'Você leva todos os diamantes!',
   bonusInimigos: 'Inimigos destruídos: {n}',
   bonusPremioBase: 'Base salva',
@@ -200,6 +201,7 @@ export default {
   labLigado: 'LIGADO', labDesligado: 'DESLIGADO', labResolucao: 'Resolução',
   labTudo: 'tudo ligado', labNada: 'tudo desligado', labSem: 'sem',
   labAgora: 'Agora:', labMedindo: 'Agora: medindo...', labHistorico: 'Combinações já medidas:',
+  labPolvo: 'Começar no Polvo (não vale para o progresso)',
   labEscondida: 'Fase {n} (em construção)', labAbrir: '▶ abrir',   // v0.30.0: fases com "escondida" na ficha
   labGrupos: { ceu: 'Céu/fundo', meio: 'Camada do meio', objetos: 'Objetos do cenário', terreno: 'Terreno', deformacao: 'Crateras no contorno', marcas: 'Marcas e rachaduras', cacheChao: 'Chão em cache',
     veiculos: 'Veículos', chefe: 'Chefe', furia: 'Fúria (tinta e aura)', brilhos: 'Brilhos (olhos, luzes, clarões)', pecas: 'Destroços', particulas: 'Partículas',

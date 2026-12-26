@@ -138,9 +138,9 @@ export const mapas = porId([camposOndulados, canionDourado, picosGelados, tercei
 export const modos = porId([ondas, semFim]);
 
 // Fases, NA ORDEM em que liberam (concluir uma libera a próxima).
-const listaFases = [fase1, fase2, fase3];
+const listaFases = [fase1, fase2, fase3, fase4];
 // v0.30.0: fases escondidas (campo "escondida" na ficha): existem no jogo, mas ficam fora do mapa e do progresso.
-const fasesEscondidas = [fase4];
+const fasesEscondidas = [];
 export const fases = porId([...listaFases, ...fasesEscondidas]);
 export const ordemFases = listaFases.map((f) => f.id);
 // Fases bônus: por id e "qual bônus é de qual fase" (o mapa mostra o selo ao lado da fase).
@@ -196,13 +196,15 @@ import cenaAbertura from './historia/abertura.js';
 import cenaVitoriaColosso from './historia/vitoria-colosso.js';
 import cenaVitoriaFortaleza from './historia/vitoria-fortaleza.js';
 import cenaVitoriaMamute from './historia/vitoria-mamute.js';
+import cenaAberturaPonte from './historia/abertura-ponte.js';
+import cenaVitoriaPolvo from './historia/vitoria-polvo.js';
 export const historia = {
   arquivos: historiaArquivos,
   personagens: historiaPersonagens,
   reproducao: historiaReproducao,
   // NA ORDEM em que aparecem no menu "História"
-  cenas: porId([cenaAbertura, cenaVitoriaColosso, cenaVitoriaFortaleza, cenaVitoriaMamute]),
-  ordem: ['abertura', 'vitoria-colosso', 'vitoria-fortaleza', 'vitoria-mamute']
+  cenas: porId([cenaAbertura, cenaVitoriaColosso, cenaVitoriaFortaleza, cenaVitoriaMamute, cenaAberturaPonte, cenaVitoriaPolvo]),
+  ordem: ['abertura', 'vitoria-colosso', 'vitoria-fortaleza', 'vitoria-mamute', 'abertura-ponte', 'vitoria-polvo']
 };
 
 export { ajustes, controles, textos };

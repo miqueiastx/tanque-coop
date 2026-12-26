@@ -21,7 +21,7 @@ export default {
   },
   // Fases ainda ESCONDIDAS ("escondida: true" na ficha) que já aparecem no fim do mapa, com cadeado e
   // "Em breve". Não podem ser jogadas por aqui e não contam no progresso.
-  emBreve: ['fase-4'],
+  emBreve: [],
 
   marcador: { raio: 26, raioEscolhido: 34, anel: 6, brilho: 30, pulso: 0.03 },   // px; pulso = quanto cresce e encolhe
   cores: { normal: '#fff3dc', escolhido: '#f6c453', bloqueado: '#c9c2b8', numero: '#3a2417', anel: '#ffffff', brilho: '255,226,140' },

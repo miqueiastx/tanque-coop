@@ -1,13 +1,11 @@
 // ============================================================================
-// CENA: VITÓRIA SOBRE O MAMUTE (fase 3, a última por enquanto): duas falas sobre
-// o mesmo quadro (primeiro o Vórtex, depois a Aurora) e "Continua..." no fim.
+// CENA: VITÓRIA SOBRE O MAMUTE (fase 3): duas falas sobre o mesmo quadro (primeiro
+// o Vórtex, depois a Aurora). A história segue na Terceira Ponte.
 // Campos: veja abertura.js. Quadro PROVISÓRIO (troque pelo script).
 // ============================================================================
 export default {
   id: 'vitoria-mamute',
   titulo: 'Vitória: Mamute',
-  final: 'Continua...',
-  tempoFinal: 3.5,
   quadros: [
     {
       imagem: 'vitoria-mamute', duracaoMinima: 5,

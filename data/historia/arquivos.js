@@ -28,6 +28,11 @@ export default {
       largura: 1344,
       altura: 756
     },
+    'abertura-ponte': {
+      arquivo: 'assets/historia/abertura-ponte.webp',
+      largura: 1344,
+      altura: 756
+    },
     titulo: {
       arquivo: 'assets/historia/titulo.webp',
       largura: 1344,
@@ -45,6 +50,11 @@ export default {
     },
     'vitoria-mamute': {
       arquivo: 'assets/historia/vitoria-mamute.webp',
+      largura: 1344,
+      altura: 756
+    },
+    'vitoria-polvo': {
+      arquivo: 'assets/historia/vitoria-polvo.webp',
       largura: 1344,
       altura: 756
     }

@@ -10,7 +10,7 @@ import { imagem, soltarImagens } from '../engine/imagens.js';
 import { formatar } from '../engine/matematica.js';
 
 const W = 1920, H = 1080;
-const milhar = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '.');   // 8420 -> 8.420
+export const milhar = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '.');   // 8420 -> 8.420
 
 export class TelaMapa {
   constructor(hud) {

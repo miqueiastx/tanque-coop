@@ -2,11 +2,12 @@
 import { formatar } from '../engine/matematica.js';
 
 export class ControleOndas {
-  constructor(modo, textos) {
+  // direto: pula para a última onda, a do chefe (atalho do laboratório)
+  constructor(modo, textos, direto) {
     this.modo = modo;
     this.textos = textos;
-    this.numero = 0;              // onda atual (0 = ainda não começou)
     this.totalOndas = modo.ondas.length;
+    this.numero = direto ? this.totalOndas - 1 : 0;   // onda atual (0 = ainda não começou)
     this.fila = [];               // inimigos que ainda vão surgir nesta onda: { tipo, segue } (segue = sai logo atrás do anterior, v0.27.0)
     this.totalNaOnda = 0;
     this.derrotados = 0;

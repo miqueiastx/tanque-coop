@@ -199,7 +199,8 @@ export class Partida {
   }
 
   // v0.30.0: fase escondida (campo "escondida" da ficha): nada dela entra no progresso salvo.
-  get faseEscondida() { return !!(this.fase && this.fase.escondida); }
+  // v0.32.0: idem para a partida do laboratório que começa direto no chefe (jogar com direto: true).
+  get faseEscondida() { return !!(this.fase && (this.fase.escondida || this.selecao.direto)); }
   // O progresso para GRAVAR coisas da partida (null na fase escondida). Para ler opções: this.progresso.
   get registro() { return this.faseEscondida ? null : this.progresso; }
 
@@ -386,7 +387,7 @@ export class Partida {
     if (!fim) return;
     this.preparo = null;
     const cena = this.fase && this.fase.cenaAntes;
-    if (cena) this.tocarCena(cena, () => this.comecar());
+    if (cena && !this.faseEscondida) this.tocarCena(cena, () => this.comecar());
     else this.comecar();
   }
 
@@ -576,7 +577,7 @@ export class Partida {
       const lim = b.maxSimultaneos[(this.f.ajustes.graficos || {}).limiteBonus === 'leve' ? 'leve' : 'normal'];
       this.ondas = new ControleBonus(b, lim, this.modo.pausaInicial);
       this.falaBonus = !!(this.progresso && !this.progresso.dicaVista('bonus-fala'));
-    } else this.ondas = new ControleOndas(this.modo, this.f.textos);
+    } else this.ondas = new ControleOndas(this.modo, this.f.textos, this.selecao && this.selecao.direto);
     this.pontos = 0;
     this.tempoFim = 0;
     this.chefe = null;          // chefão em jogo (vivo ou explodindo)
@@ -709,7 +710,7 @@ export class Partida {
   // A cena da vitória ainda vai tocar nesta partida (antes do resultado)?
   cenaVitoriaPendente() {
     const f = this.fase;
-    return !!(f && f.cenaVitoria && !this.cenaVitoriaTocou);
+    return !!(f && f.cenaVitoria && !this.cenaVitoriaTocou && !this.faseEscondida);
   }
 
   // Título: A (qualquer controle ou Enter) entra já como Jogador 1.
@@ -1966,7 +1967,7 @@ export class Partida {
     this.resultado = {
       bonusModo: true, venceu: salvou, salvou, motivo, abandonou: motivo === 'abandonou', nome: b.nome,
       derrotados: this.ondas.derrotados, premioBase, doJogo, diamantes: this.diamantesPartida, pontos: this.pontos,
-      bonus: premioBase, estrelas: 0, recorde: reg.recorde, novaLiberada: null, proxima, dicaGaragem: null,
+      bonus: premioBase, estrelas: 0, recorde: reg.recorde, novaLiberada: null, proxima, dicaGaragem: null, melhor: pr ? pr.recordeBonus(b.fase).melhor : 0,
       saldo: pr ? pr.diamantes : this.diamantesPartida, opcoes, indice: proxima && !salvou ? 1 : 0, somLiberada: false
     };
   }
@@ -2027,7 +2028,7 @@ export class Partida {
     const fase = this.fase;
     let bonus = 0, estrelas = 0;
     let bonusRepetido = false;
-    if (venceu && fase && !fase.escondida) {
+    if (venceu && fase && !this.faseEscondida) {
       // bônus cheio só na primeira vitória da fase; repetida paga uma fração (ficha)
       const rc = fase.recompensa || {};
       bonus = rc.diamantes || 0;

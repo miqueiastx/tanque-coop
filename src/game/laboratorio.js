@@ -26,7 +26,8 @@ export function criarLaboratorio(fichas, partida, entrada, medidor, teste) {
   const caixa = criarCaixa(cfg);
   // v0.30.0: fases escondidas ("Fase 4 (em construção)"): ► sai da partida atual e abre a fase
   const escondidas = Object.keys(fichas.fases).filter((id) => fichas.fases[id].escondida);
-  const linhas = ['teste', 'ultimo', ...escondidas, ...GRUPOS, ...ESCOLHAS, 'resolucao'];
+  // v0.32.0: ► começa direto no Polvo (nada entra no progresso)
+  const linhas = ['teste', 'ultimo', 'polvo', ...escondidas, ...GRUPOS, ...ESCOLHAS, 'resolucao'];
   let sozinho = false;      // teste pedido em Opções > Tela: no fim, volta para o menu
   let ligado = false, indice = 0, escalaInicial = 1;
   let n = 0, somaMs = 0, somaJs = 0, desde = 0;    // média desta combinação
@@ -77,6 +78,7 @@ export function criarLaboratorio(fichas, partida, entrada, medidor, teste) {
     const item = linhas[indice];
     if (item === 'teste') { if (sentido > 0) teste.iniciar(); return; }
     if (item === 'ultimo') { if (sentido > 0) teste.mostrarUltimo(); return; }
+    if (item === 'polvo') { if (sentido > 0) { alternar(); partida.abandonar(); partida.jogar({ tipo: 'fase', id: 'fase-4', direto: true }); } return; }
     if (escondidas.includes(item)) { if (sentido > 0) { alternar(); partida.abandonar(); partida.jogar({ tipo: 'fase', id: item }); } return; }
     fechar();
     if (item === 'resolucao') {
@@ -138,6 +140,7 @@ export function criarLaboratorio(fichas, partida, entrada, medidor, teste) {
           const g = linhas[i], esc = i === indice ? cfg.corEscolhido : null, ini = i === indice ? '▶ ' : '    ';
           if (g === 'teste') { l.push([ini + t.labTeste.linha.replace('{m}', teste.duracao()), cfg.corTitulo, esc]); continue; }
           if (g === 'ultimo') { l.push([ini + (teste.temUltimo() ? t.labTeste.linhaUltimo : t.labTeste.semUltimo), teste.temUltimo() ? cfg.cor : cfg.corDesligado, esc]); continue; }
+          if (g === 'polvo') { l.push([ini + t.labPolvo + ' ' + t.labAbrir, cfg.corTitulo, esc]); continue; }
           if (escondidas.includes(g)) { l.push([ini + t.labEscondida.replace('{n}', g.replace('fase-', '')) + ' ' + t.labAbrir, cfg.corTitulo, esc]); continue; }
           const res = g === 'resolucao', on = res || partida.pintar[g];
           const valor = res ? '◀ ' + largura(partida.tela.escala) + ' ▶' : on ? t.labLigado : t.labDesligado;
