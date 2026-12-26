@@ -212,6 +212,20 @@ Cinco eventos novos, todos provisórios, sintetizados e sem escolha: `polvo_avis
 um som alegre, que suba. O tentáculo derrubado usa o `explosao_inimigo`; o cano da frente, o `chefe_rajada`; a música é a de chefe que já
 existe. Ainda não estão na página de escuta.
 
+## Filmes da Fase 4 (v0.33.0)
+
+Quatro eventos novos, sintetizados, provisórios e sem escolha:
+
+| Evento | Onde toca | Observação |
+|---|---|---|
+| `buzina_carro` | abertura (carros fugindo) e vitória (cidade buzinando) | dois toques curtos e alegres |
+| `buzina_onibus` | os mesmos trechos | um toque grave e comprido |
+| `fogos` | vitória, os fogos sobre a ponte | estouro macio com estalinhos; não pode lembrar tiro |
+| `fundo_do_mar` | abertura e vitória | **contínuo**: intensidade 0 = ondas na baía, 1 = no fundo, abafado |
+
+O resto reaproveita o que existe: `motor_tanque`, `polvo_agua`, `polvo_pancada`, `polvo_olho` e outros. Os tempos ficam em
+`data/historia/filmes.js`, lista `sons`. Ainda não estão na página de escuta.
+
 ## Titã na v0.28.0: que som cada coisa usa
 
 | Coisa | Evento | Situação |

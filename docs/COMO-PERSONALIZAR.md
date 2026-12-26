@@ -1640,7 +1640,7 @@ chefe, cada vez mais forte, e o chefe volta a cada `chefeACada` ondas extras (0 
 ## História: cenas, quadros e falas (v0.8.0)
 
 **Fala sem voz (v0.32.0):** `fala: null` com `legenda`. A legenda aparece sempre, mesmo desligada nas Opções, e o quadro dura o tempo de
-ler (`leitura` em `data/historia/reproducao.js`: segundos fixos mais segundos por letra). Exemplo: `data/historia/abertura-ponte.js`.
+ler (`leitura` em `data/historia/reproducao.js`: segundos fixos mais segundos por letra). Desde a v0.33.0 todas as falas têm voz.
 
 A história é contada em **cenas** de quadrinhos animados (tela cheia, faixas de cinema, câmera lenta em
 cada quadro e uma legenda numa faixa embaixo, com o retrato de quem fala saindo da faixa). Tudo fica em `data/historia/`:
@@ -1653,7 +1653,7 @@ cada quadro e uma legenda numa faixa embaixo, com o retrato de quem fala saindo 
 | `arquivos.js` | **GERADO** pelo script: tamanhos dos quadros e duração das falas (não edite) |
 
 - **Quando cada cena toca:** na ficha da fase, `cenaAntes: 'abertura'` (toda vez que se entra na fase)
-  e `cenaVitoria: 'vitoria-colosso'` (toda vitória na fase, antes da tela de resultado). Não há menu para reprisar.
+  e `cenaVitoria: 'vitoria-colosso'` (toda vitória na fase, antes da tela de resultado). Para rever os filmes já vistos: Opções > Jogo > **Rever filmes**.
 - **Pular:** a primeira vez de cada cena vai até o fim. Só quando ela termina fica marcada no save (`cenasVistas`);
   daí em diante aparece a dica "A Pular" e **A** pula a cena inteira.
 - **O quadro avança** quando a fala termina (mais `respiro`) ou depois de `duracaoMinima`, o que vier por
@@ -1676,6 +1676,41 @@ cada quadro e uma legenda numa faixa embaixo, com o retrato de quem fala saindo 
   nas falas da Aurora guia (`data/ui.js`, `aurora.expressoes`: semCura, poder, bonus, ativacao; ou
   `expressao` numa posição). Expressão nova: veja `imagens/LEIAME.md` (Retratos).
 - **Opções do jogador:** *Legendas* (ligadas/desligadas) e *Volume das vozes*, salvos no progresso.
+
+### Como fazer um filme (v0.33.0)
+
+Um **filme** é uma cena animada com as peças do próprio jogo (tanque, drone, chefe, carros, pinturas) no lugar dos quadros parados.
+Não é vídeo: o jogo desenha tudo na hora. Roteiro em `data/historia/filmes.js`, reprodutor em `src/game/filme.js`. Hoje existem dois:
+`abertura-ponte` e `vitoria-polvo`.
+
+**Quando toca:** a ficha da fase aponta uma cena (`cenaAntes`, `cenaVitoria`). Se houver um filme com o mesmo id, ele toca no lugar.
+A cena parada continua existindo como **reserva**, para o caso de o filme não montar. Se der erro no meio, ele acaba e a partida segue.
+
+**Partes do roteiro** (tempos em segundos desde o começo):
+
+| Campo | O que é |
+|---|---|
+| `duracao`, `mapa`, `palco`, `carros`, `imagens` | tempo total; mapa e metro da pista que servem de palco; se usa os carros da ponte; pinturas usadas |
+| `falas` | `t` (começo), `fala` (arquivo de voz), `quem`, `expressao`, `legenda`. Uma só começa depois que a outra acabou |
+| `sons` | `t`, `som` (evento de `data/audio/efeitos.js`), `lado` (metros à esquerda ou à direita) |
+| `musica` | `t`, `faixa` (`fase`, `chefe` ou `vitoria`), `nivel` (`baixinho`, `fundo`...). Peça a faixa nova alguns segundos antes |
+| `planos` | as tomadas, uma emendada na outra: `de`, `ate`, `corte` (`'escuro'` ou `'seco'`), `montar`, `passo`, `desenhar` |
+| `aquecer` | o que pintar com a tela ainda preta, para não engasgar na estreia |
+
+Em cada plano, `montar(f)` roda uma vez e arruma o palco; `passo(f, dt, t)` roda a cada passo e mexe as coisas; `desenhar(f, ctx, t)`
+pinta. O `f` tem peças prontas: `chamarPolvo`, `pintura`, `fundoDoMar`, `gaivotas`, `brilhos`, `desenharMundo`.
+
+**Para mudar algo simples:** o texto está em `legenda`; o momento, em `t`; os carros, nas listas dos planos (`faixa: 'meio'` passa por
+trás do tanque, `'frente'` passa na frente dele).
+
+**Três cuidados:**
+1. Sorteio por quadro usa `chance(dt, vezes por segundo)`, nunca `Math.random() < 0.5`: senão a fumaça dobra quando o jogo roda a 60.
+2. O filme usa uma **cópia** do palco. Mexa só no que está em `f` e `f.p`; a partida de verdade não pode mudar.
+3. Tela extra se pede com `f.tela(nome, largura, altura, pintar)`: é feita uma vez e solta sozinha no fim.
+
+**Filme novo:** escreva o roteiro, ponha-o no `export default`, crie a cena de reserva com o mesmo id em `data/historia/`, dê um nome em
+`data/textos.js` (`opcoes.filmes_`) e recarregue. A faixa vermelha avisa se faltar uma voz, se duas falas se atropelarem ou se um tempo
+estiver fora de ordem.
 
 ## Como criar uma fase
 

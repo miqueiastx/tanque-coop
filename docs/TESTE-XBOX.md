@@ -2,7 +2,7 @@
 
 A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testado.** Uns 10 minutos.
 
-1. Abra `https://miqueiastx.github.io/tanque-coop/` no Edge e confira **versão 0.32.0** no canto (se não for, recarregue).
+1. Abra `https://miqueiastx.github.io/tanque-coop/` no Edge e confira **versão 0.33.0** no canto (se não for, recarregue).
    A resolução é a mesma da 0.23.1; de novo, o desenho do **Colosso** (chefão da fase 1), do **Mamute** (chefão da fase 3) e das **explosões, do fogo e da fumaça**, e um
    dois inimigos novos, a **Formiga-bomba** e o **Mosquito-robô** (fases 2 e 3).
 2. **Opções > Tela** (RB troca de aba). **Qualidade** em **Automática (leve)**. Em **Resolução**, escolha **1080p** e aperte **B**.
@@ -21,12 +21,27 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 
 ---
 
+# Depois do 1080p (v0.33.0): os filmes da Fase 4 e as vozes novas
+
+**Só foi testado no PC.** Uns 6 minutos, com o som da TV ligado.
+
+1. Menu > Jogar > **fase 4**. A abertura agora é um filme de 42 segundos. Na primeira vez ele vai até o fim; depois, **A** pula.
+2. Engasgou em algum momento? Anote **onde**: na baía, na descida para o fundo do mar, no Polvo acordando ou na ponte.
+3. As vozes e as legendas andam juntas? A música atrapalha alguma fala?
+4. No fim, a partida começa normal: tanque no começo da ponte, pista sem marcas?
+5. Vença o Polvo (ou use **Começar no Polvo** no laboratório para treinar; lá o filme da vitória não toca). Veja o filme da vitória até
+   "Continua..." e confira se a tela de resultado aparece com os pontos.
+6. **Opções > Jogo > Rever filmes**: escolha com ◀ ▶ e aperte **A**. Pule no meio: algum som continua tocando?
+7. Reveja a abertura do jogo (fase 1): as vozes novas aparecem inteiras, sem corte?
+
+---
+
 # Depois do 1080p (v0.32.0): o Polvo-robô e a Terceira Ponte aberta
 
 **Só foi testado no PC.** Uns 10 minutos, com os **dois controles**.
 
-1. Menu > Jogar. Quem já venceu a fase 3 encontra a **fase 4 aberta**, com o mesmo progresso. Abra: a cena da ponte aparece com
-   legenda (ainda não tem voz). Deu tempo de ler?
+1. Menu > Jogar. Quem já venceu a fase 3 encontra a **fase 4 aberta**, com o mesmo progresso. Abra: o filme da ponte toca
+   antes da partida (roteiro acima).
 2. Para ir **direto ao Polvo**: em qualquer fase, segure **RB** e depois **View** por 2 s; na lista, vá até **Começar no Polvo** e aperte
    para a **direita**. Essa partida não vale para o progresso.
 3. Sem explicar nada, veja se quem está no **drone** entende que é para atirar nos **tentáculos**.
