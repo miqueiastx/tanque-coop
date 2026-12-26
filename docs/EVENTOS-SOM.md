@@ -23,8 +23,8 @@
 
 | Evento | Hoje | Onde toca | Candidatos |
 |---|---|---|---|
-| **Míssil saindo (Tatu LB, Titã)** `missil_lancamento` | missil_lancamento | data/equipamentos/tanque-ativos.js, data/armas/missil-tita.js | 1) AEROJet_Blast Off Clean_344 Audio_Air Designed; 2) thrusterFire_000; 3) WINDDsgn_Wind, Rush, Whoosh, Long x5 01_344 Audi; 4) METLMisc_Metal, Slow Whoosh, Rattle, Pass By x4 ; 5) DSGNStngr_Action Deploy Units Sword Slice Specia |
-| **Míssil voando (Tatu, chuva do Titã)** `missil_voo` | missil_voo | data/armas/missil-tatu.js, missil-chuva-tita.js | 1) thrusterFire_001; 2) AEROJet_Blast Off Clean_344 Audio_Air Designed; 3) WINDInt_Loop Weather Wind Whipping Constricted F; 4) spaceEngineSmall_000 |
+| **Míssil saindo (Tatu LB, salva do Titã)** `missil_lancamento` | missil_lancamento | data/equipamentos/tanque-ativos.js, data/armas/missil-tita.js | 1) AEROJet_Blast Off Clean_344 Audio_Air Designed; 2) thrusterFire_000; 3) WINDDsgn_Wind, Rush, Whoosh, Long x5 01_344 Audi; 4) METLMisc_Metal, Slow Whoosh, Rattle, Pass By x4 ; 5) DSGNStngr_Action Deploy Units Sword Slice Specia |
+| **Míssil voando (Tatu, salva e chuva do Titã)** `missil_voo` | missil_voo | data/armas/missil-tatu.js, missil-tita.js, missil-chuva-tita.js | 1) thrusterFire_001; 2) AEROJet_Blast Off Clean_344 Audio_Air Designed; 3) WINDInt_Loop Weather Wind Whipping Constricted F; 4) spaceEngineSmall_000 |
 | **Mísseis pequenos do drone ("fiu")** `missil_drone` | missil_drone | data/armas/missil-beija-flor.js | 1) WINDDsgn_Wind, Rush, Whoosh, Long x5 01_344 Audi; 2) thrusterFire_002; 3) laserSmall_004; 4) OBJTape_VelcroRip29_InMotionAudio_Velcro |
 | **Mísseis do helicóptero ("fssh")** `missil_helicoptero` | missil_helicoptero | data/armas/missil-helicoptero.js | 1) thrusterFire_003; 2) AEROJet_Blast Off Clean_344 Audio_Air Designed; 3) OBJMisc_Spray Bottle, Spray 1_344 Audio_Barbersh; 4) OBJTape_VelcroRip29_InMotionAudio_Velcro |
 | **Leque de foguetes da Lebre** `foguetes_leque` | foguetes_leque | data/armas/foguete-lebre.js | 1) AEROJet_Blast Off Clean_344 Audio_Air Designed; 2) thrusterFire_004; 3) DSGNStngr_Action Deploy Units Sword Slice Specia; 4) METLMisc_Metal, Slow Whoosh, Rattle, Pass By x4  |
@@ -49,10 +49,10 @@
 |---|---|---|---|
 | **Tanque do jogador levando dano ("clang")** `impacto_tanque` | impacto_tanque | data/veiculos/*.js (sons.dano) | 1) impactMetal_heavy_000; 2) impactMetal_heavy_003; 3) impactPlate_heavy_000; 4) GOREMisc_Concrete_MetalPipe02_InMotionAudio_Sini; 5) DSGNImpt_Metal Hit Thud Thump Low Ring Geofon 1_; 6) FGHTImpt_Combat Punch Impact Light Hit Delay Cru |
 | **Investida do Jabuti batendo num inimigo** `investida_impacto` | investida_impacto | data/equipamentos/tanque-ativos.js | 1) impactPlate_heavy_002; 2) impactMetal_heavy_002; 3) FGHTImpt_4 x Punch, Body 02_344 Audio_Cinematic ; 4) DSGNImpt_Metal Hit Thud Thump Low Ring Geofon 1_; 5) METLImpt_METAL SWING HIT Weapon Swing To Metalli |
-| **Soco-foguete do Titã acertando** `soco_impacto` | soco_impacto | data/equipamentos/tanque-ativos.js | 1) FGHTImpt_4 x Punch, Body 02_344 Audio_Cinematic ; 2) FGHTImpt_4 x Punch, Body 02_344 Audio_Cinematic ; 3) impactPunch_heavy_004; 4) impactPlate_heavy_004; 5) DSGNImpt_Metal Hit Thud Thump Low Ring Geofon 1_; 6) FGHTImpt_Combat Punch Impact Light Hit Delay Cru |
+| **Punho do Titã acertando (tiro básico e Soco-Foguete)** `soco_impacto` | soco_impacto | data/armas/punho-tita.js, data/equipamentos/tanque-ativos.js | 1) FGHTImpt_4 x Punch, Body 02_344 Audio_Cinematic ; 2) FGHTImpt_4 x Punch, Body 02_344 Audio_Cinematic ; 3) impactPunch_heavy_004; 4) impactPlate_heavy_004; 5) DSGNImpt_Metal Hit Thud Thump Low Ring Geofon 1_; 6) FGHTImpt_Combat Punch Impact Light Hit Delay Cru |
 | **Tanque caindo da Mola Maluca** `mola_queda` | mola_queda | data/equipamentos/tanque-ativos.js | 1) impactSoft_heavy_001; 2) OBJLug_CaseDown_Concrete12_InMotionAudio_Instrum; 3) EffectiveTrailer_Booms_Vol2_075; 4) PAPRMisc_Pile Of Antique Books Falling Over 8_34 |
 | **Aterrissagem do Titã (baque pesado)** `pulo_queda` | pulo_queda | data/equipamentos/tanque-ativos.js | 1) DSGNImpt_Metal Hit Thud Thump Low Ring Geofon 1_; 2) impactSoft_heavy_002; 3) EffectiveTrailer_Booms_Vol2_075; 4) FGHTImpt_4 x Punch, Body 02_344 Audio_Cinematic  |
-| **Passos do Robô Titã (NOVO: hoje é mudo)** `passos_tita` | — (mudo) | data/veiculos/tita.js (passo) — ainda sem som | 1) footstep_concrete_000; 2) footstep_concrete_003; 3) ROBTMvmt_Tower Deploy Hitech Robot Motor Dark Th; 4) DSGNImpt_Metal Hit Thud Thump Low Ring Geofon 1_; 5) impactMetal_medium_000; 6) impactMetal_heavy_001; 7) SWSH_SWING IMPACTS Quick Heavy Weapon Swing To T; 8) impactPlate_heavy_002 |
+| **Passos do Robô Titã (um por pé que toca o chão)** `passos_tita` | passos_tita | data/veiculos/tita.js (sons.passos) | 1) footstep_concrete_000; 2) footstep_concrete_003; 3) ROBTMvmt_Tower Deploy Hitech Robot Motor Dark Th; 4) DSGNImpt_Metal Hit Thud Thump Low Ring Geofon 1_; 5) impactMetal_medium_000; 6) impactMetal_heavy_001; 7) SWSH_SWING IMPACTS Quick Heavy Weapon Swing To T; 8) impactPlate_heavy_002 |
 
 ## Habilidades do tanque
 
@@ -67,7 +67,7 @@
 | **Chiclete grudando ("ploft")** `chiclete_ploft` | chiclete_ploft | data/armas/chiclete.js | 1) slime_000; 2) slime_001; 3) WOODImpt_Hit Blood Spill Splat Wood Impact Light; 4) WATRMisc_Water, Liquid Impact, Bubble, Sci Fi, H; 5) impactSoft_heavy_003; 6) Cartoon Bubbles Short |
 | **Mola Maluca ("boooing")** `mola_boing` | mola_boing | data/equipamentos/tanque-ativos.js | 1) METLTonl_Item Spring Wire Impact Flick Top Clatt; 2) METLTonl_Item Spring Wire Impact Flick Top Clatt; 3) MECHMisc_Tool Tape Measure Pull Retract Spring S; 4) VEHInt_CUP HOLDER, RELEASE 1_344 Audio_Car Foley; 5) Accept Boing Crunch; 6) Vibrato Impact Snap Spin Transition |
 | **Guarda-chuva de lata abrindo** `guardachuva_abre` | guardachuva_abre | data/equipamentos/tanque-ativos.js | 1) FOLYClth_ClothMovement29_InMotionAudio_FoleyT-Sh; 2) OBJTape_VelcroRip29_InMotionAudio_Velcro; 3) FOLYClth_ClothMovement24_InMotionAudio_FoleyT-Sh; 4) MAGMisc_Wrapping Paper, Opening Present 1_344 Au; 5) open_001 |
-| **Soco-foguete do Titã saindo** `soco_foguete` | soco_foguete | data/equipamentos/tanque-ativos.js | 1) AEROJet_Blast Off Clean_344 Audio_Air Designed; 2) DSGNStngr_Action Deploy Units Sword Slice Specia; 3) ROBTMvmt_Tower Deploy Hitech Robot Motor Dark Th; 4) thrusterFire_004 |
+| **Punho do Titã saindo (tiro básico e Soco-Foguete)** `soco_foguete` | soco_foguete | data/armas/punho-tita.js, data/equipamentos/tanque-ativos.js | 1) AEROJet_Blast Off Clean_344 Audio_Air Designed; 2) DSGNStngr_Action Deploy Units Sword Slice Specia; 3) ROBTMvmt_Tower Deploy Hitech Robot Motor Dark Th; 4) thrusterFire_004 |
 | **Pulo a Jato do Titã (ronco subindo)** `pulo_jato` | pulo_jato | data/equipamentos/tanque-ativos.js | 1) AEROJet_Blast Off Clean_344 Audio_Air Designed; 2) AEROJet_Unidentified Encounter_344 Audio_Air Des; 3) spaceEngineLarge_001; 4) thrusterFire_002 |
 
 ## Habilidades do drone
@@ -182,3 +182,19 @@
 | **Música da tela de vitória (laço longo)** `musica_vitoria` | — (mudo) | novo — tela de resultado | 1) alex-morgan-victory-591331; 2) lnplusmusic-fanfare-award-awards-music-614541; 3) tatamusic-winner-winner-music-599003 |
 
 Ids de `data/audio/efeitos.js` sem uso hoje (nenhuma ficha toca): `nitro`.
+
+## Titã na v0.28.0: que som cada coisa usa
+
+| Coisa | Evento | Situação |
+|---|---|---|
+| Punho saindo (tiro básico) | `soco_foguete` | já existia, sintetizado: falta escolher |
+| Punho batendo (inimigo, objeto ou chão) | `soco_impacto` | já escolhido (6) |
+| Salva do ombro, cada míssil | `missil_lancamento` | já escolhido (3) |
+| Passos | `passos_tita` | **provisório sintetizado** (baque grave curto com um toque de metal): falta escolher |
+| Pulo e pouso | `pulo_jato`, `pulo_queda` | sintetizados: falta escolher |
+| Motor | nenhum | `motor_tanque` saiu do Titã |
+
+Ainda são os mesmos dos tanques: `impacto_tanque` (levar dano), `desvirar` (levantar depois de capotar) e
+`explosao_jogador` (ser destruído). São batidas de metal e explosão, sem ronco de motor nem esteira.
+
+`passos_tita` toca cerca de 6 vezes por segundo na corrida: ao escolher, prefira um som curto (até 0,15 s) e sem eco.

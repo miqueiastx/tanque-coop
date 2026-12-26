@@ -2,7 +2,7 @@
 
 A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testado.** Uns 10 minutos.
 
-1. Abra `https://miqueiastx.github.io/tanque-coop/` no Edge e confira **versão 0.27.1** no canto (se não for, recarregue).
+1. Abra `https://miqueiastx.github.io/tanque-coop/` no Edge e confira **versão 0.28.0** no canto (se não for, recarregue).
    A resolução é a mesma da 0.23.1; de novo, o desenho do **Colosso** (chefão da fase 1), do **Mamute** (chefão da fase 3) e das **explosões, do fogo e da fumaça**, e um
    inimigo novo, a **Formiga-bomba** (fases 2 e 3).
 2. **Opções > Tela** (RB troca de aba). **Qualidade** em **Automática (leve)**. Em **Resolução**, escolha **1080p** e aperte **B**.
@@ -18,6 +18,20 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 | "O jogo não abriu bem em 1080p" ou "A imagem parou em 1080p" | O jogo já voltou para 720p. Foto do diagnóstico e fique em 720p. |
 | "O jogo está lento em 1080p" | Anote em que momento. Em Opções > Tela, volte para **Automática**. |
 | Tela preta | Recarregue. Na segunda vez que não abrir, ele volta sozinho para 720p. |
+
+---
+
+# Depois do 1080p (v0.28.0): o Robô Titã
+
+**Só foi testado no PC.** Uns 5 minutos.
+
+1. Escolha o **Titã** e jogue a **fase 2**. Nas ladeiras, o corpo fica em pé e os dois pés encostam no chão?
+2. **Tiro básico (RT)**: os punhos vão para onde você mira e voltam, uma mão de cada vez. Dá para entender só de olhar? A
+   mira fica firme andando em terreno irregular?
+3. **LB**: quatro mísseis saem do ombro. O desenho do botão é fácil de separar do da Chuva de Mísseis (Y)?
+4. **RB**: pule e pouse. Algum tranco no corpo?
+5. **Ouça**: cada pisada faz um passo, sem ronco de motor. O passo está alto demais, baixo demais ou cansa? (É provisório.)
+6. Quem já tinha o Titã: confira na garagem se a **Salva do Ombro** apareceu no LB e se os diamantes e o Soco-Foguete continuam.
 
 ---
 

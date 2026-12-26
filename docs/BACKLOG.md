@@ -7,11 +7,26 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.27.1 (dano da Formiga e onda parada).
+Última conferência: v0.28.0 (Robô Titã: postura, punhos e som).
 
 ---
 
 ## Em andamento
+
+**Robô Titã (v0.28.0)**: postura, tiro básico e som, prontos e testados no PC. **Falta ver no Xbox.** Corpo quase em pé na
+ladeira (até 8 graus) com os pés no chão; punhos-foguete no RT, uma mão de cada vez; Salva do Ombro no LB; passos no lugar do
+motor de tanque.
+
+Vitória dos bots, medida no PC, mesmo Poder:
+
+| | 0.27.1 | 0.28.0 | Diferença |
+|---|---|---|---|
+| Fase 2 (Poder 106) | 63,5% de 200 (70% e 57%, em dois lotes de 100) | 71,7% de 60 | +8,2 pontos |
+| Fase 3 (Poder 142) | 87,7% de 130 | 100% de 60 | +12,3 pontos |
+
+Aceito assim em 26/12/2026 (meta nova: até 15 pontos na fase 2 e nada abaixo de 85% na fase 3). Na fase 3 a folga vem da
+postura (em pé, ele leva cerca de 20% menos dano nas ondas) e da salva. Na fase 2 o resultado depende muito do ponto do mapa em
+que o chefão cai (de 8% a 100% de vitória, nas duas versões): por isso dois lotes iguais de 100 partidas variaram 13 pontos.
 
 **Dano da Formiga (v0.27.1)**: pronto e testado no PC. **Falta ver no Xbox.** Acende a 1,5 m, dano 70 no tanque (cerca de 26 dos 300 do
 Tatu na fase 2 e 39 na fase 3), com teto de 15% da vida cheia por explosão: um trio tira no máximo 45%. Na base e nos inimigos
@@ -263,7 +278,10 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 | **Explosões, fogo, fumaça e poeira desenhados (v0.25.0) na TV**: leitura do tanque, dos inimigos e dos avisos no meio das explosões, poeira visível nos três mapas, FPS na luta em dupla | **pendente** | Testado só no PC. |
 | **Formiga-bomba (v0.27.0) na TV**: a regra fica clara só de olhar, tempo de fugir, FPS com três explodindo juntas | **pendente** | Testado só no PC. |
 | Onda parada (um bot da 0.26.0 ficou na onda 6 da fase 2) | **pendente** (sem causa) | v0.27.1: 750 partidas da fase 2 com o vigia (200 na 0.26.0) e nenhuma parada. Sem correção inventada. O vigia fica ligado na bancada de testes (`capturas/teste/bots13.js`, só no PC). |
-| Inimigo voador (no lugar da Libélula) | **pendente** | Imagem em aprovação. |
+| Mosquito-robô (inimigo voador) | **pendente** | Desenho aprovado; falta a versão sem asas. |
+| **Titã (v0.28.0) na TV**: corpo em pé na ladeira, punhos legíveis indo e voltando, ícone da Salva diferente do da Chuva de Mísseis, passos sem cansar | **pendente** | Testado só no PC. |
+| Titã: escolher os sons `passos_tita` (provisório) e `soco_foguete` | **pendente** | Sem escolha: tocam os sintetizados. |
+| Titã: a caixa de acerto não cobre a cabine nem as canelas (já era assim no plano) | **pendente** | v0.28.0: a caixa passou a girar com o corpo; o tamanho não mudou, para não mexer no equilíbrio. |
 | Formiga: escolher os sons `formiga_acende` e `formiga_explode` | **pendente** | Por enquanto, bipe parecido com o da mina e a explosão da mina. |
 | **Mamute novo (v0.26.0) na TV**: bobina azul, rodas e esteira legíveis no perfil Leve, contorno do gelo, FPS na luta em dupla | **pendente** | Testado só no PC. |
 | Chefes, rodas e partículas da v0.22.0 na TV: nitidez na aproximação da câmera, emendas, fumaça no perfil Leve | **pendente** | Comparados só no PC. |
@@ -326,6 +344,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.28.0: **Robô Titã**: corpo em pé na ladeira com os pés no chão (`chassi.postura`; a física não mudou); tiro básico de punhos-foguete com mira, uma mão de cada vez; peça nova Salva do Ombro (4 mísseis) no LB; o Soco-Foguete fica para os outros tanques; passos no lugar do motor. Quem já tem o Titã ganha a Salva com os níveis pagos do Soco-Foguete. Cartões de peças da garagem um pouco mais baixos, para caber a terceira fileira.
 - v0.27.1: **dano da Formiga acertado**: acende mais perto e machuca de verdade quem fica parado; dando ré na hora, não machuca. Danos separados no tanque, na base e nos inimigos, e teto por explosão. Se um tiro do jogador a capota ou a prende, conta como destruída por ele. Colosso, Fortaleza, Mamute, Besouro e Rinoceronte idênticos aos da 0.27.0 (29 desenhos pixel a pixel e a física de 2 tanques).
 - v0.27.0: **Formiga-bomba**, inimigo novo das fases 2 e 3 e do Defenda a Base (Cânion e Neve). Corre, acende a 3 m, apita e explode em 0,7 s. Sozinha, machuca o jogador ou a base e não dá prêmio; destruída, machuca só os inimigos, leva as outras formigas em cadeia (uma a cada 0,08 s) e dá pontos uma vez só. Passa pelos outros inimigos sem empurrar. Ondas aceitam `grupo` (trio junto), veículos aceitam não ter canhão, e há dica na primeira vez que ela aparece. Colosso, Mamute, Besouro e Rinoceronte idênticos aos da 0.26.0 (22 desenhos comparados pixel a pixel e a física de 2 tanques).
 - v0.26.0: **Mamute novo, visto exatamente de lado** (reserva: chave "Chefões antigos" do laboratório, que agora vale para o Colosso e o Mamute). Canhão com a bobina azul pulsando, luva por fora do mantelete, morteiro duplo (a bomba dupla da fúria sai uma de cada boca), seis rodas de apoio, esteira em volta toda, olho do mamute brilhando, fumaça alternando nos dois escapamentos. As áreas de acerto da presa foram refeitas (97,6% da presa, com 0,70 m² de ar; as antigas cobririam 78,7% com 2,97 m²). Vida, dano, ataques, velocidades, chassi e rodas físicas não mudaram. Colosso e Fortaleza idênticos, conferidos pixel a pixel em 14 poses.

@@ -653,6 +653,23 @@ escondidas), o passo avança com a distância andada e o joelho dobra sozinho. Q
 é `chassi.estabilidade` (passou de `anguloMaximo` graus, o giro é puxado de volta) e `chassi.centroMassa`
 baixo. Lento e forte em rampa = `motor.velocidade` baixo, `motor.torque` alto e `rodas.atrito` alto.
 
+**Corpo ereto na ladeira (`chassi.postura`, v0.28.0).** O casco invisível deita na ladeira como o de um tanque, mas o
+corpo do robô fica quase em pé. Sem o bloco, o corpo acompanha o casco (é o caso de todos os outros veículos).
+
+| campo | o que faz |
+|---|---|
+| `fracao` | 0 a 1: quanto da inclinação do casco o corpo copia (0,2 = um quinto; 0 = sempre em pé; 1 = como antes) |
+| `atraso` | segundos que o corpo leva para acompanhar (maior = mais macio; não deixa a mira tremer) |
+| `maximo` | inclinação máxima do corpo, em graus |
+
+O corpo gira em volta do ponto entre os pés e o quadril baixa só o necessário para os dois alcançarem o chão. A caixa de
+acerto, a mira, a boca do lançador, as mãos, o escudo e os propulsores usam o ângulo do corpo; a física (subir, capotar,
+desvirar) continua com a do casco. Caído ou capotado, o corpo passa aos poucos para o ângulo do casco. Um tanque comum
+também aceita o bloco, mas as rodas dele são desenhadas no casco: só faz sentido para robô com pernas.
+
+**Som dos passos (v0.28.0)**: `sons.passos` na ficha do veículo toca aquele evento cada vez que um pé pisa. O Titã não tem
+`sons.motor`: sem esse campo, não há ronco contínuo.
+
 O bloco `visual.robo` (só para `desenho: 'tita'`) tem as medidas e cores do robô:
 
 | campo | o que faz |
@@ -700,21 +717,45 @@ O canhão do Titã é o **lançador do ombro**: `torre.x`/`torre.y` é a articul
 mira) e `canhao.comprimento` vai dela até a face da frente da caixa. `canhao.saidaY` (v0.13.1, vale
 para qualquer veículo) sobe a boca acima do eixo do cano: no Titã a caixa fica um pouco acima da
 articulação e os mísseis saem da face, onde estão as 6 pontas (cada tiro tira uma, que volta na
-recarga). A arma principal pode ser **teleguiada com erro de
-propósito**: bloco `guiado` da ficha da arma (`data/armas/missil-tita.js`): `acerto` 0,6 = 6 de cada 10
-mísseis perseguem o inimigo; os outros saem com um desvio extra de até `erro` graus. Uma arma com
-`fracaoChefe` (ex.: `missil-chuva-tita.js`) faz só essa fração do dano no chefe.
+recarga). Desde a v0.28.0 ele só atira com a peça **Salva do Ombro**; o tiro básico são os punhos (abaixo).
+A arma principal de um tanque pode ser **teleguiada com erro de propósito**: bloco `guiado` na ficha da
+arma: `acerto` 0,6 = 6 de cada 10 mísseis perseguem o inimigo; os outros saem com um desvio extra de até
+`erro` graus. Uma arma com `fracaoChefe` (ex.: `missil-chuva-tita.js`) faz só essa fração do dano no chefe.
+
+**Punho-foguete com mira (`data/armas/punho-tita.js`, v0.28.0)**, o tiro básico do Titã. O bloco `punho` diz ao motor que
+a arma não é um projétil: o punho sai da mão, voa reto, acerta a primeira coisa no caminho e volta. As mãos se revezam e
+cada uma só dispara de novo quando o punho dela voltou.
+
+| campo | o que faz |
+|---|---|
+| `velocidade`, `punho.volta` | m/s na ida e na volta |
+| `punho.alcance` | sem acertar nada, volta depois destes metros |
+| `intervaloTiro` | segundos entre um punho e outro (alvo longe demora mais: a mão espera o punho voltar) |
+| `dano`, `punho.raio` | dano de cada punho e o tamanho da área que acerta (m) |
+| `fracaoChefe` | no chefão, cada punho faz só esta fração do dano (0,7 = 70%) |
+| `punho.empurrao`, `punho.tremor`, `punho.vibracao` | empurrão no inimigo, tremor da câmera e vibração quando acerta |
+| `punho.danoObjetos` | quanto tira da resistência de casas, cercas e árvores |
+| `punho.turbo` | com o Turbo do drone: `velocidade` multiplica a ida e `intervalo` encolhe a espera |
+| `punho.chama`, `punho.cores` | tamanho do fogo atrás do punho e as cores |
+
+A pose dos braços fica em `visual.robo.mira`, em `data/veiculos/tita.js`: `frente` e `tras` são tabelas de
+`[ângulo da mira, ângulo do braço]` em graus (o antebraço sempre aponta para a mira; a tabela decide onde fica o cotovelo);
+`recuo`, `recuoBraco` e `tempoRecuo` são o coice; `balanco` é quanto os braços ainda balançam ao andar.
 
 Habilidades do Titã (tipos novos, explicados no topo de cada ficha):
 
-- `soco` (peça Soco-Foguete, `data/equipamentos/tanque-ativos.js`): o punho voa reto, acerta o primeiro
-  inimigo e volta. Num tanque, sai da boca do cano.
+- Salva do Ombro (peça `salva`, tipo `missil_teleguiado`, `data/equipamentos/tanque-ativos.js`, v0.28.0): `quantidade`
+  mísseis, um a cada `intervalo` s. `acerto` (0 a 1) é a chance de cada um perseguir o alvo; os outros vão reto, com um
+  desvio de até `erro` graus. `ombro: true` faz o tranco e as pontas do lançador sumirem e voltarem na recarga. O dano de
+  cada míssil está em `data/armas/missil-tita.js`. Em outro tanque, sai da boca do cano.
+- `soco` (peça Soco-Foguete, para os outros tanques): o punho sai da boca do cano, voa reto, acerta o primeiro inimigo e
+  volta. O Titã não a oferece desde a v0.28.0: a ficha dele tem `equipamentos.bloqueadas: ['soco']`.
 - `pulo_jato` (peça Pulo a Jato): salto alto, analógico esquerdo guia no ar, impacto pequeno ao pousar;
   nunca passa de `alturaMaxima` acima do chão nem sai pelo topo da tela.
 - `chuva_misseis` (o especial Y do Titã, bloco `habilidades.especial` da ficha): `quantidade` mísseis caem
   do alto sobre a área à frente (de `inicio` até `inicio + area` m), `guiados` deles nos inimigos da área.
 
-A chave **"Titã"** do modo laboratório desliga a chama do soco (e as do estoque comum de partículas
+A chave **"Titã"** do modo laboratório desliga a chama do soco e dos punhos (e as do estoque comum de partículas
 continuam valendo para o resto).
 
 **Titã com peças em imagem (v0.14.1, TESTE).** `visual.modo` escolhe o desenho: `'codigo'` (padrão, o
