@@ -962,6 +962,14 @@ def main():
             sys.exit('Use: python ferramentas/processar_cenario.py pintado-drone <id> (ex.: abelha)')
         processar_drone_pintado(args[1])
         return
+    if args and args[0] == 'pintado-bomba':
+        # v0.27.0: inimigo-bomba: corpo e uma roda (ferramentas/processar_bomba.py)
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from processar_bomba import processar_bomba
+        if len(args) < 2:
+            sys.exit('Use: python ferramentas/processar_cenario.py pintado-bomba <id> (ex.: formiga)')
+        processar_bomba(args[1])
+        return
     if args and args[0] in ('pintado-torre', 'pintado-aereo'):
         # v0.23.0: torres e apoio aéreo pintados (ferramentas/processar_torre_aereo.py)
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

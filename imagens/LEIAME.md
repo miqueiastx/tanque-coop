@@ -312,6 +312,20 @@ O que esta leva ensinou:
 - **Torres parecidas**: a gola da metralhadora foi puxada para o laranja (`trocar`) para não se confundir com o canhão.
 - **Porta de bombas**: `tampa` pinta a barriga fechada; a bandeja aberta é a da arte.
 
+## Formiga-bomba (v0.27.0)
+Duas versões da MESMA arte em `pecas/` (PNG 1344x756, fundo #FF00FF, virada para a direita):
+
+| Imagem | O que sai dela |
+|---|---|
+| `formiga-sem-rodas` | o corpo inteiro, com os braços e os cubos |
+| `formiga-perfil` | uma roda só (a da frente, a única sem o corpo por cima); o jogo repete e gira |
+
+Medidas em `data/veiculos/partes/formiga-pintado.js` (centros das rodas, luz, olho, escapamento, escala). Rode
+`python ferramentas/processar_cenario.py pintado-bomba formiga`; as provas ficam em `capturas/processamento/bomba-formiga/`.
+- **Braço de trás**: na versão sem rodas ele termina num corte reto. A roda da frente cobre o corte; por isso a roda
+  desenhada só sobe e desce até `visual.curso` (0,12 m) na ficha.
+- **`reducao: [2, 5]`**: a arte é bem maior que a formiga na tela; sem reduzir no script, os gomos do pneu serrilham.
+
 ## Pintar um tanque: passo a passo (v0.16.0; Tatu pintado)
 O tanque é montado com peças recortadas de TRÊS imagens da mesma vista lateral (mesmo tamanho, mesma
 escala e posição nas três; fundo magenta #FF00FF), em `imagens/pecas/` (fora do git):
