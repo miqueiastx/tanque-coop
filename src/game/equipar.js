@@ -9,11 +9,12 @@ import { aplicarMelhorias, poderConjunto } from '../engine/melhorias.js';
 
 // O que o save precisa saber para conferir os equipamentos (src/game/progresso-jogo.js).
 export function opcoesEquipamentos(f) {
-  const pecas = {}, iniciais = {};
+  const pecas = {}, iniciais = {}, bloqueadas = {};
   for (const id in f.equipamentos) pecas[id] = { tipo: f.equipamentos[id].tipo, para: f.equipamentos[id].para };
   for (const id of f.garagem.tanques) iniciais[id] = (f.veiculos[id].equipamentos && f.veiculos[id].equipamentos.inicial) || {};
+  for (const id of f.garagem.tanques) { const e = f.veiculos[id].equipamentos; if (e && e.bloqueadas) bloqueadas[id] = e.bloqueadas; }   // v0.28.0
   for (const id of f.garagem.drones) { const dr = f.suportes[id]; iniciais[id] = (dr.equipamentos && dr.equipamentos.inicial) || {}; }
-  return { pecas, iniciais, drones: f.garagem.drones.slice(), tanques: f.garagem.tanques.slice(), encaixes: f.garagem.equipamentos.encaixes, nivelMaximo: 5 };
+  return { pecas, iniciais, bloqueadas, drones: f.garagem.drones.slice(), tanques: f.garagem.tanques.slice(), encaixes: f.garagem.equipamentos.encaixes, nivelMaximo: 5 };
 }
 
 // v0.12.0: "dono" pode ser o id de um tanque, o id de um drone ou 'drone' (= o drone escolhido).

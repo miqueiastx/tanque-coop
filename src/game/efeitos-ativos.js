@@ -346,14 +346,15 @@ export function desenharMarcasVeiculo(ctx, v, tempo) {
       ctx.globalAlpha = sumir(m, 0.4) * (v.chefe ? 0.85 : 1);
       colar(ctx, FIG.chiclete(vis), v.x - w / 2, base - 0.1, w, h);
     } else if (vis.tipo === 'tinta') {
-      const s = Math.min(v.hw * 1.6, 3.8), cy = torre ? (v.base + v.topo) / 2 : v.y + v.hh * 0.25;
+      const s = Math.min(v.hw * 1.6, 3.8), cy = torre ? (v.base + v.topo) / 2 : (v.corpo ? v.corpo().y : v.y) + v.hh * 0.25;
       ctx.globalAlpha = 0.9 * sumir(m, 0.6);
       colar(ctx, FIG.tinta(vis), v.x - s / 2 + v.hw * 0.1, cy - s / 2, s, s);
     } else if (vis.tipo === 'guardachuva') {
       const ab = Math.min(1, (m.def.duracao - m.restante) / 0.18) * Math.min(1, m.restante / 0.2);
       const w = v.hw * 2.4 * (0.3 + 0.7 * ab), h = v.hw * 2.4 * 0.69;
       ctx.save();
-      ctx.translate(v.x, v.y); ctx.rotate(v.angulo * 0.7);
+      const q = v.corpo ? v.corpo() : v;
+      ctx.translate(q.x, q.y); ctx.rotate(q.angulo * 0.7);
       colar(ctx, FIG.guardachuva(vis), -w / 2, v.hh + 0.1, w, h);
       ctx.restore();
     }

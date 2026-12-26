@@ -87,7 +87,7 @@ export default {
     equipar: {
       colunas: [330, 1590], y: 190, especialY: 935, aviso: 870,   // aviso: "Faltam N diamantes" embaixo da grade
       cartao: { largura: 400, altura: 230, espaco: 24 },
-      grade: { x: 96, y: 190, colunas: 4, largura: 290, altura: 270, espaco: 22 },
+      grade: { x: 96, y: 190, colunas: 4, largura: 290, altura: 260, espaco: 14 },
       selo: 42
     }
   },

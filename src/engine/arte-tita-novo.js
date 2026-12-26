@@ -30,6 +30,7 @@ import { registrarDesenho, guardarPecas, sombreado, retArred, poligono, circulo,
   soltaDe, configVisual, desenharPeca } from './arte-veiculo.js';
 import { figuraDaPeca, quebrar, ROBO, REDONDO } from './destrocos.js';
 import { ArteTita, comRepintura, PE_ALTURA } from './arte-tita.js';
+import { degrau } from './postura.js';
 
 // Juntas do esqueleto (metros do desenho em escala 1; x para a frente, y para cima; origem
 // no centro do casco). As formas das peças foram desenhadas para estas juntas.
@@ -47,6 +48,7 @@ const ESQ = {
   pistaoCoxa: [-0.2, -0.2], pistaoCanela: [-0.2, -0.3],          // âncoras do pistão da perna
   pistaoBraco: [0.13, -0.1], pistaoAntebraco: [0.28, 0.18],      // âncoras do pistão do braço
   giroTronco: { x: 0, y: -0.55 },                // o tronco inclina em volta deste ponto
+  sola: [-0.44, 0.64],                           // calcanhar e ponta do pé, a partir do tornozelo (v0.28.0)
   peAltura: PE_ALTURA, peX: 0.05,                // tornozelo acima do chão e à frente do quadril
   angCanela: -Math.PI / 2                        // direção da chama da panturrilha (no osso da canela)
 };
@@ -66,6 +68,13 @@ function sorteador(txt) {
 }
 // ponto (x, y) de uma peça colada em (o.x, o.y) com giro a
 function pt(o, a, x, y, saida) { const c = Math.cos(a), s = Math.sin(a); saida.x = o.x + x * c - y * s; saida.y = o.y + x * s + y * c; return saida; }
+
+// tabela [[graus, valor], ...] com os pontos ligados por retas
+function curva(l, x) {
+  if (x <= l[0][0]) return l[0][1];
+  for (let i = 1; i < l.length; i++) if (x <= l[i][0]) { const a = l[i - 1], b = l[i]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); }
+  return l[l.length - 1][1];
+}
 
 export class ArteTitaNovo extends ArteTita {
   constructor(ficha, estilo) {
@@ -88,6 +97,8 @@ export class ArteTitaNovo extends ArteTita {
     this.punho = { x: (ex + Math.cos(this.E.antebracoF) * Lp) * S, y: (ey + Math.sin(this.E.antebracoF) * Lp) * S };
     // temporários por quadro (sem lixo na memória)
     this.pernas = [0, 1].map(() => ({ q: { x: 0, y: 0 }, j: { x: 0, y: 0 }, p: { x: 0, y: 0 }, aC: 0, aK: 0, aPe: 0, aDedo: 0, bx: 0, by: 0, ba: 0 }));
+    this.ch = { ax: 0, ay: 0, incl: 0, x: 0, y: 0, ca: 1, sa: 0, dir: 1, t: null };
+    this.mv = { a1: [0, 0], a2: [0, 0], rec: [0, 0] }; this.pc0 = { x: 0, y: 0, a: 0, d: 0 }; this.recuoMao = 0; this.t5 = { x: 0, y: 0 };
     this.t1 = { x: 0, y: 0 }; this.t2 = { x: 0, y: 0 }; this.t3 = { x: 0, y: 0 }; this.t4 = { x: 0, y: 0 };
   }
 
@@ -331,9 +342,10 @@ export class ArteTitaNovo extends ArteTita {
 
   // Lançador do ombro, armado: caixa camuflada com trilhos areia, tampa lateral, mira e a
   // face em 3/4 com as 6 pontas (n = ponta que acabou de sair, ou this.pontas = todas).
-  pecaLancador(n) {
+  // fora (v0.28.0) = quantas pontas já saíram na salva (0 = todas no lugar)
+  pecaLancador(fora) {
     const c = this.cor[0], esp = this.esp, L = this.d.cL, OY = this.d.oy, xf = L - 0.2, rb = this.rb;
-    return this.pc('lancador' + n, { x0: -0.9, y0: Math.min(-0.3, OY - 0.52), x1: L + 0.16, y1: OY + 0.56 }, (g) => {
+    return this.pc(this.nomeLancador(fora), { x0: -0.9, y0: Math.min(-0.3, OY - 0.52), x1: L + 0.16, y1: OY + 0.56 }, (g) => {
       // suporte e articulação
       this.placa(g, (gg) => poligono(gg, [-0.18, -0.06, 0.14, -0.06, 0.1, OY - 0.28, -0.22, OY - 0.28]), [c.m, c.mc, c.me], { x0: -0.22, y0: -0.06, x1: 0.14, y1: OY - 0.28 }, { desgaste: false });
       circulo(g, 0, 0, 0.17, c.me, esp); circulo(g, 0, 0, 0.07, c.m, esp * 0.6);
@@ -360,7 +372,7 @@ export class ArteTitaNovo extends ArteTita {
       for (let lin = 0; lin < 3; lin++) for (let col = 0; col < 2; col++) {
         const i = lin * 2 + col, [cx, cy, enc] = this.bocal(i);
         this.bocalVazio(g, i);
-        if (i === n) continue;
+        if (i < fora) continue;
         g.beginPath(); g.ellipse(cx + 0.005, cy, 0.032 * enc, 0.052, 0, 0, Math.PI * 2);
         g.fillStyle = cores[(lin + col) % cores.length]; g.fill();
         g.beginPath(); g.ellipse(cx - 0.008, cy + 0.02, 0.01, 0.014, 0, 0, Math.PI * 2);
@@ -564,7 +576,7 @@ export class ArteTitaNovo extends ArteTita {
   // v0.14.4: peças da folha de repintura (os nomes são os de pc()).
   pecasParaRepintar() {
     const l = [['tronco', this.pecaTronco], ['mochila', this.pecaMochila], ['quadril', this.pecaQuadril], ['cabeca', this.pecaCabeca],
-      ['lancador', this.pecaLancador(this.pontas)]];
+      ['lancador', this.pecaLancador(0)]];
     for (let n = 0; n < 3; n++) l.push(['saia' + n, this.pecaSaia(n)]);
     for (let n = 0; n < 2; n++) {
       l.push(['ombreira' + n, this.pecaOmbreira(n)], ['braco' + n, this.pecaBraco(n)], ['cotovelo' + n, this.pecaCotovelo(n)],
@@ -582,6 +594,17 @@ export class ArteTitaNovo extends ArteTita {
     if (s.noArAntes && !d.noAr) s.tPouso = 0;            // acabou de pousar
     else if (s.tPouso !== undefined) s.tPouso += dt;
     s.noArAntes = !!d.noAr;
+    // v0.28.0: braços na linha da mira quando a arma é o punho-foguete; golpe = recuo de cada braço
+    const pu = v.arma && v.arma.punho;
+    s.guarda = pu ? 1 : 0;
+    if (pu) { const gp = s.golpe || (s.golpe = [0, 0]); for (let n = 0; n < 2; n++) gp[n] = Math.max(0, gp[n] - dt / (this.rb.mira ? this.rb.mira.tempoRecuo : 0.2)); }
+    // pé tocando o chão: a cada meia passada (s.pisadas conta; o som é do jogo)
+    const meia = (this.outra() || this).rb.passo / 2, k = Math.floor((s.passo || 0) / meia);
+    if (s.meia === undefined) s.meia = k;
+    if (k !== s.meia) {
+      s.meia = k;
+      if (!(Math.abs((s.passo || 0) - (s.ultPisada ?? 1e9)) < meia * 0.5)) { s.pisadas = (s.pisadas || 0) + 1; s.ultPisada = s.passo; }
+    }
     s.soco = (s.soco || 0) + ((d.punhoFora > 0 ? 1 : 0) - (s.soco || 0)) * Math.min(1, dt * 12);
   }
 
@@ -597,8 +620,118 @@ export class ArteTitaNovo extends ArteTita {
     this.dp(ctx, this.pecaCilindro(n), A.x, A.y, a, flash);
   }
 
+  // ---- chão e movimento (v0.28.0): as MESMAS contas servem ao desenho, às mãos e à altura do corpo
+
+  // Prepara o chão embaixo do robô, nas coordenadas do corpo (q = v.corpo()): a reta entre o fundo das
+  // duas rodas e, se o jogo informou o terreno (v.terreno), a altura real dele.
+  prepararChao(v, q) {
+    const S = this.S, C = this.ch, dir = v.direcao, ca = Math.cos(q.angulo), sa = Math.sin(q.angulo);
+    const nx = -Math.sin(v.angulo) * this.r, ny = Math.cos(v.angulo) * this.r, rl = v.anim.rodasLocais, nr = v.rodas.length;
+    for (let i = 0; i < nr; i++) {
+      const p = v.rodas[i].getPosition(), dx = p.x - nx - q.x, dy = p.y - ny - q.y;
+      rl[i * 2] = (dx * ca + dy * sa) * dir / S; rl[i * 2 + 1] = (-dx * sa + dy * ca) / S;
+    }
+    const t = rl[0] > rl[2] ? 2 : 0, o = 2 - t;
+    C.ax = rl[t]; C.ay = rl[t + 1]; C.incl = (rl[o + 1] - rl[t + 1]) / Math.max(0.1, rl[o] - rl[t]);
+    C.x = q.x; C.y = q.y; C.ca = ca; C.sa = sa; C.dir = dir; C.t = ca > 0.3 ? v.terreno || null : null;
+  }
+  // Altura do chão (m do desenho) embaixo do ponto px do corpo. Longe da reta das rodas (no ar, na beira
+  // de um buraco), vale a reta.
+  chao(px) {
+    const C = this.ch, reta = C.ay + (px - C.ax) * C.incl;
+    if (!C.t) return reta;
+    const S = this.S, lx = px * C.dir * S;
+    let y = reta;
+    for (let i = 0; i < 2; i++) y = (C.t.alturaEm(C.x + C.ca * lx - C.sa * y * S) - C.y - C.sa * lx) / (C.ca * S);
+    return reta + (y - reta) * (1 - degrau(Math.abs(y - reta), 0.3, 0.7));
+  }
+
+  // Passo e balanço deste quadro (em this.mv).
+  movimento(v) {
+    const s = v.anim, M = this.mov, m = this.mv, passo = this.rb.passo;
+    const ar = m.ar = s.ar || 0, ritmo = m.ritmo = s.ritmo || 0;
+    m.A = passo / 4 * ritmo; m.h = this.rb.alturaPasso * ritmo;
+    const fase = m.fase = ((s.passo || 0) / passo) * Math.PI * 2;
+    // corpo: sobe/desce e balança com o passo, afunda na aterrissagem
+    const tp = s.tPouso ?? 99, c = this.afundar(tp), P = M.pouso || {};
+    m.sacode = (c - this.afundar(tp - (P.atraso || 0))) * (P.sacudir || 0);
+    const anda = m.anda = ritmo * (1 - ar);
+    // v0.15.1: agachar = corpo mais baixo andando; apoio = desce quando os pés estão abertos (apoio)
+    // e sobe na passagem (subirDescer faz o contrário: desce na passagem)
+    const sf = Math.abs(Math.sin(fase));
+    m.dy = -sf * (M.subirDescer || 0) * anda - ((M.agachar || 0) + (1 - sf) * (M.apoio || 0)) * anda - c;
+    m.giro = -(M.inclinar || 0) * anda + (M.balancoTronco || 0) * Math.sin(2 * fase) * anda - c * (P.inclinar || 0);
+    this.bracos(v, m);
+    return m;
+  }
+
+  // Ângulos dos dois braços (0 = frente, 1 = trás), em m.a1 (braço), m.a2 (antebraço) e m.rec (recuo).
+  // v0.28.0: com o punho-foguete como arma (s.guarda = 1), o antebraço fica na linha da mira.
+  bracos(v, m) {
+    const s = v.anim, d = v.dados || {}, B = this.mov.bracos || {}, E = this.E, anda = m.anda, g = s.guarda || 0;
+    const soco = s.soco ?? (d.punhoFora > 0 ? 1 : 0), cot = (B.cotovelo || 0) * anda;
+    const bal = Math.sin(m.fase - (B.atraso || 0)) * (B.balanco || 0) * anda;   // atraso (v0.15.1): o braço vem depois da perna
+    m.a1[0] = E.bracoF - bal + (B.soco || 0) * soco;
+    m.a2[0] = (E.antebracoF + cot * (0.5 + 0.5 * Math.sin(m.fase + 0.6))) * (1 - soco) + 0.04 * soco;
+    m.a1[1] = E.bracoT + bal;
+    m.a2[1] = E.antebracoT - cot * (0.5 + 0.5 * Math.sin(m.fase + Math.PI + 0.6));
+    m.rec[0] = m.rec[1] = 0;
+    const R = this.rb.mira;
+    if (!(g > 0) || !R) return;
+    const ac = v.anguloCano, gr = ac * 180 / Math.PI;
+    for (let n = 0; n < 2; n++) {
+      const k = s.golpe ? s.golpe[n] : 0, a1 = curva(n ? R.tras : R.frente, gr) * Math.PI / 180 + (n ? bal : -bal) * (R.balanco || 0) - k * (R.recuoBraco || 0);
+      m.a1[n] += (a1 - m.a1[n]) * g;
+      m.a2[n] += (ac - m.giro - m.a2[n]) * g;
+      m.rec[n] = k * (R.recuo || 0) * g;
+    }
+  }
+  // Centro do punho n (m do desenho, no corpo).
+  punhoLocal(n, o) {
+    const m = this.mv, E = this.E, sh = n ? E.ombroT : E.ombroF, G = E.giroTronco, L = E.antebraco + E.punho;
+    const c2 = Math.cos(m.a2[n]), s2 = Math.sin(m.a2[n]);
+    const x = sh.x + Math.cos(m.a1[n]) * E.braco + c2 * (L - m.rec[n]) - G.x, y = sh.y + Math.sin(m.a1[n]) * E.braco + s2 * (L - m.rec[n]) - G.y;
+    const c = Math.cos(m.giro), s = Math.sin(m.giro);
+    o.x = G.x + x * c - y * s; o.y = G.y + m.dy + x * s + y * c; return o;
+  }
+  // Mão n no mundo: de onde o punho sai e para onde ele volta (src/game/efeitos-tita.js).
+  maoNoMundo(v, n, saida) {
+    const o = this.outra(); if (o && o !== this) return o.maoNoMundo(v, n, saida);
+    this.movimento(v);
+    const p = this.punhoLocal(n, this.t5); p.x *= this.S; p.y *= this.S;
+    return this.pontoNoMundo(v, p, saida);
+  }
+
+  // Quanto o corpo precisa descer (m de verdade) para os dois pés alcançarem o chão na passada inteira.
+  alvoBaixar(v) {
+    const o = this.outra(); if (o && o !== this) return o.alvoBaixar(v);
+    const q = v.corpo(), s = v.anim, M = this.mov, E = this.E, ritmo = s.ritmo || 0, A = this.rb.passo / 4 * ritmo;
+    this.prepararChao(v, q);
+    const L = this.L1 + this.L2 - 0.01 - Math.min(0.04, Math.abs(this.ch.incl) * 0.12);
+    let falta = -9;
+    for (let n = 0; n < 2; n++) {
+      const Q = n ? E.quadrilT : E.quadrilF;
+      for (let i = -1; i <= 1; i++) {
+        this.sola(Q.x + E.peX + i * A);
+        const dx = this.pc0.x - Q.x, dy = Q.y - ((M.agachar || 0) + (i ? M.apoio || 0 : M.subirDescer || 0)) * ritmo - this.pc0.y;
+        falta = Math.max(falta, dy - Math.sqrt(Math.max(0.04, L * L - dx * dx)));
+      }
+    }
+    return Math.max(0, (v.postura.baixo + falta * this.S) * (1 - (s.ar || 0)));
+  }
+
+  // Sola apoiada no chão com o tornozelo em x0: posição do tornozelo, giro do pé e dobra dos dedos (this.pc0).
+  sola(x0) {
+    const E = this.E, T = E.dedos, o = this.pc0, h = E.peAltura, al = Math.atan(this.ch.incl), cx = x0 + Math.sin(al) * h, c = Math.cos(al);
+    const y0 = this.chao(cx + E.sola[0] * c), y1 = this.chao(cx + T.x * c), y2 = this.chao(cx + E.sola[1] * c);
+    const i0 = (y1 - y0) / ((T.x - E.sola[0]) * c), i1 = (y2 - y1) / ((E.sola[1] - T.x) * c);
+    o.a = Math.atan(i0); o.d = Math.max(-0.6, Math.min(0.6, Math.atan(i1) - o.a));
+    o.x = cx - Math.sin(o.a) * h; o.y = y0 - i0 * E.sola[0] * c + Math.cos(o.a) * h;
+    return o;
+  }
+
   // Passo de um pé: tornozelo, giro do pé e dobra dos dedos (em this.pernas[n]).
-  passoDoPe(n, q, fase, A, h, ar, ritmo, angPe, chao) {
+  passoDoPe(n, q, fase, A, h, ar, ritmo) {
     const M = this.mov.pe || {}, pe = this.pernas[n], T = this.E.dedos;
     let u = fase % (Math.PI * 2); if (u < 0) u += Math.PI * 2;
     let ox, lev, phi, dobra;
@@ -612,15 +745,15 @@ export class ArteTitaNovo extends ArteTita {
       ox = -A + 2 * A * t; lev = h * Math.sin(Math.PI * t);
       phi = -calc * (1 - t) * (1 - t); dobra = calc * (1 - t) * (1 - t) - (M.dedos || 0) * ritmo * Math.sin(Math.PI * t);
     }
-    const x0 = q.x + this.E.peX + ox, y0 = chao(x0) + this.E.peAltura + lev;
+    const o = this.sola(q.x + this.E.peX + ox);
     // calcanhar sobe girando na junta dos dedos (os dedos ficam onde estavam)
-    const a0 = angPe, a1 = angPe + phi, c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
-    let px = x0 + T.x * c0 - T.y * s0 - (T.x * c1 - T.y * s1), py = y0 + T.x * s0 + T.y * c0 - (T.x * s1 + T.y * c1);
+    const a0 = o.a, a1 = a0 + phi, c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+    let px = o.x + T.x * c0 - T.y * s0 - (T.x * c1 - T.y * s1), py = o.y + lev + T.x * s0 + T.y * c0 - (T.x * s1 + T.y * c1);
     // no ar: pés encolhidos embaixo do quadril, pontas para baixo
     pe.p.x = px * (1 - ar) + (q.x + 0.15) * ar;
     pe.p.y = py * (1 - ar) + (q.y - 0.8) * ar;
     pe.aPe = a1 * (1 - ar) - 0.35 * ar;
-    pe.aDedo = dobra * (1 - ar) - 0.3 * ar;
+    pe.aDedo = (dobra + o.d) * (1 - ar) - 0.3 * ar;
   }
 
   // Joelho e ângulos da perna n (depois de passoDoPe).
@@ -647,9 +780,17 @@ export class ArteTitaNovo extends ArteTita {
     this.dp(ctx, this.pecaJoelheira(n), pe.j.x, pe.j.y, (pe.aC + pe.aK) / 2, flash);
   }
 
+  // Pulso sem punho: bocal escuro com o fogo aceso dentro (v0.28.0: maior, para aparecer na TV).
+  bocalAceso(ctx, x, y, r, tempo) {
+    const k = 0.5 + 0.5 * Math.sin(tempo * 40), co = this.rb.corChama;
+    ctx.globalAlpha = 0.3 + 0.15 * k; circulo(ctx, x, y, r * 1.7, co[1], 0); ctx.globalAlpha = 1;
+    circulo(ctx, x, y, r, '#2e2e2e', this.esp * 0.7);
+    circulo(ctx, x, y, r * (0.68 + 0.08 * k), co[1], 0); circulo(ctx, x, y, r * (0.42 + 0.08 * k), co[0], 0);
+  }
+
   // Braço n: ombro sh, ângulo do braço a1 e do antebraço a2 (direções), ombreira girada aO.
   desenharBracoNovo(ctx, n, sh, a1, a2, aO, flash, semPunho, tempo) {
-    const eb = this.t1; eb.x = sh.x + Math.cos(a1) * this.E.braco; eb.y = sh.y + Math.sin(a1) * this.E.braco;
+    const eb = this.t1, R = this.recuoMao; eb.x = sh.x + Math.cos(a1) * this.E.braco - Math.cos(a2) * R; eb.y = sh.y + Math.sin(a1) * this.E.braco - Math.sin(a2) * R;
     const r1 = a1 + Math.PI / 2;
     this.pistao(ctx, pt(sh, r1, this.E.pistaoBraco[0], this.E.pistaoBraco[1], this.t2), pt(eb, a2, this.E.pistaoAntebraco[0], this.E.pistaoAntebraco[1] - 0.02, this.t3), n, flash);
     this.dp(ctx, this.pecaBraco(n), sh.x, sh.y, r1, flash);
@@ -657,88 +798,71 @@ export class ArteTitaNovo extends ArteTita {
     const c = Math.cos(a2), s = Math.sin(a2), L = this.E.antebraco;
     if (semPunho) {
       // punho voando: no pulso fica o bocal aceso
-      const x = eb.x + c * (L + 0.06), y = eb.y + s * (L + 0.06);
-      circulo(ctx, x, y, 0.11, '#2e2e2e', this.esp);
-      ctx.globalAlpha = 0.6 + 0.3 * Math.sin(tempo * 40); circulo(ctx, x, y, 0.07, this.rb.corChama[0], 0); ctx.globalAlpha = 1;
+      this.bocalAceso(ctx, eb.x + c * (L + 0.06), eb.y + s * (L + 0.06), 0.13, tempo);
     } else this.dp(ctx, this.pecaMao(n), eb.x + c * (L + this.E.punho), eb.y + s * (L + this.E.punho), a2, flash);
     this.dp(ctx, this.pecaCotovelo(n), eb.x, eb.y, r1, flash);
     this.dp(ctx, this.pecaOmbreira(n), sh.x, sh.y, aO, flash);
   }
 
   desenharRobo(ctx, v, tempo, corDano) {
-    const s = v.anim, dir = v.direcao, ang = v.angulo, rb = this.rb, M = this.mov, d = v.dados || {};
+    const s = v.anim, dir = v.direcao, M = this.mov, d = v.dados || {}, q = v.corpo ? v.corpo() : v;   // corpo: v0.28.0
     const pd = v.ficha.piscarDano;
     const flash = v.piscar > 0 ? (pd ? { cor: corDano, alfa: pd.intensidade } : corDano) : null;
-    const ca = Math.cos(ang), sa = Math.sin(ang);
     ctx.save();
-    ctx.translate(v.x, v.y);
-    ctx.rotate(ang);
+    ctx.translate(q.x, q.y);
+    ctx.rotate(q.angulo);
     ctx.scale(dir * this.S, this.S);
 
-    // chão embaixo de cada pé: reta entre o fundo das duas rodas (coordenadas do casco)
-    const rl = s.rodasLocais, nr = v.rodas.length;
-    for (let i = 0; i < nr; i++) {
-      const p = v.rodas[i].getPosition(), dx = p.x - v.x, dy = p.y - v.y;
-      rl[i * 2] = (dx * ca + dy * sa) * dir / this.S;
-      rl[i * 2 + 1] = (-dx * sa + dy * ca) / this.S;
-    }
-    let ax = rl[0], ay = rl[1] - this.d.r, bx = rl[2], by = rl[3] - this.d.r;
-    if (ax > bx) { let t = ax; ax = bx; bx = t; t = ay; ay = by; by = t; }
-    const ar = s.ar || 0, ritmo = s.ritmo || 0;
-    const incl = (by - ay) / Math.max(0.1, bx - ax), angPe = Math.atan(incl) * (1 - ar);
-    const chao = (px) => ay + (px - ax) * incl;
-
-    // passo e corpo: sobe/desce e balança com o passo, afunda na aterrissagem
-    const passo = rb.passo, A = passo / 4 * ritmo, h = rb.alturaPasso * ritmo;
-    const fase0 = ((s.passo || 0) / passo) * Math.PI * 2;
-    const tp = s.tPouso ?? 99, c = this.afundar(tp), P = M.pouso || {}, sacode = (c - this.afundar(tp - (P.atraso || 0))) * (P.sacudir || 0);
-    const anda = ritmo * (1 - ar);
-    // v0.15.1: agachar = corpo mais baixo andando; apoio = desce quando os pés estão abertos (apoio)
-    // e sobe na passagem (subirDescer faz o contrário: desce na passagem)
-    const sf = Math.abs(Math.sin(fase0));
-    const dy = -sf * (M.subirDescer || 0) * anda - ((M.agachar || 0) + (1 - sf) * (M.apoio || 0)) * anda - c;
-    const giro = -(M.inclinar || 0) * anda + (M.balancoTronco || 0) * Math.sin(2 * fase0) * anda - c * (P.inclinar || 0);
+    this.prepararChao(v, q);
+    const { ar, ritmo, A, h, fase: fase0, dy, giro, sacode, anda, a1, a2, rec } = this.movimento(v);
     const onda = (atraso) => Math.sin(2 * fase0 - atraso) * anda;
     const G = this.E.giroTronco;
 
     // pernas: pés no chão (com o calcanhar e os dedos) e joelhos por cálculo
     const qF = this.t3, qT = this.t4;
     qT.x = this.E.quadrilT.x; qT.y = this.E.quadrilT.y + dy;
-    this.passoDoPe(1, qT, fase0 + Math.PI, A, h, ar, ritmo, angPe, chao); this.calcularPerna(1, qT);
+    this.passoDoPe(1, qT, fase0 + Math.PI, A, h, ar, ritmo); this.calcularPerna(1, qT);
     qF.x = this.E.quadrilF.x; qF.y = this.E.quadrilF.y + dy;
-    this.passoDoPe(0, qF, fase0, A, h, ar, ritmo, angPe, chao); this.calcularPerna(0, qF);
+    this.passoDoPe(0, qF, fase0, A, h, ar, ritmo); this.calcularPerna(0, qF);
     const pF = this.pernas[0], pT = this.pernas[1];
     const jato = s.jato || 0;
 
-    // braços: balançam contra as pernas; o da frente estica no soco
-    const B = M.bracos || {}, soco = s.soco ?? (d.punhoFora > 0 ? 1 : 0);
-    const bal = Math.sin(fase0 - (B.atraso || 0)) * (B.balanco || 0) * anda;   // atraso (v0.15.1): o braço vem depois da perna
-    const a1F = this.E.bracoF - bal + (B.soco || 0) * soco, a2F = (this.E.antebracoF + (B.cotovelo || 0) * (0.5 + 0.5 * Math.sin(fase0 + 0.6)) * anda) * (1 - soco) + 0.04 * soco;
-    const a1T = this.E.bracoT + bal, a2T = this.E.antebracoT - (B.cotovelo || 0) * (0.5 + 0.5 * Math.sin(fase0 + Math.PI + 0.6)) * anda;
-    const O = M.ombreira || {}, Sa = M.saia || {};
-    const aOF = (a1F - this.E.bracoF) * (O.acompanha || 0) + (O.giro || 0) * onda(O.atraso || 0) - sacode * 0.5 + 0.08 * ar;
-    const aOT = (a1T - this.E.bracoT) * (O.acompanha || 0) + (O.giro || 0) * onda((O.atraso || 0) + 0.4) - sacode * 0.5 + 0.08 * ar;
+    // ombreiras e saias acompanham o braço e a coxa; punhos fora (o da peça Soco ou os da arma)
+    const O = M.ombreira || {}, Sa = M.saia || {}, fora = d.punhos, vazioF = d.punhoFora > 0 || !!(fora && fora[0]), vazioT = !!(fora && fora[1]);
+    const aOF = (a1[0] - this.E.bracoF) * (O.acompanha || 0) + (O.giro || 0) * onda(O.atraso || 0) - sacode * 0.5 + 0.08 * ar;
+    const aOT = (a1[1] - this.E.bracoT) * (O.acompanha || 0) + (O.giro || 0) * onda((O.atraso || 0) + 0.4) - sacode * 0.5 + 0.08 * ar;
+    const turbo = v.visualAtivo('brilho');
+    // braço n: recuo do disparo (o antebraço volta na linha da mira) e brilho do turbo no punho
+    const braco = (n, aO, vazio) => {
+      if (turbo && s.guarda > 0) {
+        const eb = n ? this.E.ombroT : this.E.ombroF, L = this.E.antebraco + this.E.punho;
+        ctx.globalAlpha = 0.45 + 0.25 * Math.sin(tempo * 20);
+        circulo(ctx, eb.x + Math.cos(a1[n]) * this.E.braco + Math.cos(a2[n]) * L, eb.y + Math.sin(a1[n]) * this.E.braco + Math.sin(a2[n]) * L, 0.36, turbo.cor, 0);
+        ctx.globalAlpha = 1;
+      }
+      this.recuoMao = rec[n];
+      this.desenharBracoNovo(ctx, n, n ? this.E.ombroT : this.E.ombroF, a1[n], a2[n], aO, flash, vazio, tempo);
+      this.recuoMao = 0;
+    };
 
     // ---- atrás: perna de trás e chama, braço de trás, mochila, lançador
     this.desenharPernaNova(ctx, 1, flash);
     if (jato > 0) this.chama(ctx, pT.bx, pT.by, pT.ba, jato * 0.9, tempo, 1.3);
     ctx.save();
     ctx.translate(G.x, G.y + dy); ctx.rotate(giro); ctx.translate(-G.x, -G.y);
-    this.desenharBracoNovo(ctx, 1, this.E.ombroT, a1T, a2T, aOT, flash, false, tempo);
+    braco(1, aOT, vazioT);
     if (jato > 0) for (const b of this.E.bocaisMochila) this.chama(ctx, b.x, b.y, -Math.PI / 2 - 0.2, jato * 1.1, tempo, b.x * 7);
     this.dp(ctx, this.pecaMochila, 0, 0, 0, flash);
     const am = this.vis.animacao || configVisual().animacao;
     const recuo = s.recuo * am.recuo * 0.4;
     const ac = v.anguloCano, cc = Math.cos(ac), sc = Math.sin(ac);
-    const turbo = v.visualAtivo('brilho');
     const L0 = this.encaixeLancador();
-    if (turbo) {
+    if (turbo && !(s.guarda > 0)) {
       ctx.save(); ctx.translate(L0.x, L0.y); ctx.rotate(ac);
       ctx.globalAlpha = 0.45 + 0.25 * Math.sin(tempo * 20); ctx.fillStyle = turbo.cor;
       ctx.fillRect(-0.8, this.d.oy - 0.42, this.d.cL + 0.95, 0.84); ctx.globalAlpha = 1; ctx.restore();
     }
-    const falta = s.tiros > 0 && s.tTiro < (v.arma ? v.arma.intervaloTiro * 0.9 : 0.5) ? (s.tiros - 1) % this.pontas : this.pontas;
-    const lancador = () => this.dp(ctx, this.pecaLancador(falta), L0.x - cc * recuo, L0.y - sc * recuo, ac, flash);
+    const lancador = () => this.dp(ctx, this.pecaLancador(d.pontasFora || 0), L0.x - cc * recuo, L0.y - sc * recuo, ac, flash);
     if (!this.lancadorNaFrente) lancador();
     ctx.restore();
 
@@ -767,13 +891,13 @@ export class ArteTitaNovo extends ArteTita {
     this.dp(ctx, this.pecaSaia(0), s0.x, s0.y + dy, Math.max(0, pF.aC) * (Sa.acompanha || 0) + (Sa.giro || 0) * onda((Sa.atraso || 0) + 0.3) + sacode + (Sa.abrirNoAr || 0) * ar, flash);
     ctx.save();
     ctx.translate(G.x, G.y + dy); ctx.rotate(giro); ctx.translate(-G.x, -G.y);
-    this.desenharBracoNovo(ctx, 0, this.E.ombroF, a1F, a2F, aOF, flash, d.punhoFora > 0, tempo);
+    braco(0, aOF, vazioF);
     ctx.restore();
 
     if (s.clarao > 0) {
       const k = s.clarao / configVisual().animacao.tempoClarao;
       ctx.save();
-      const b = this.bocaLocal(ac, this.t5 || (this.t5 = { x: 0, y: 0 }));
+      const b = this.bocaLocal(ac, this.t5);
       ctx.translate(b.x, b.y + dy);
       ctx.rotate(ac);
       ctx.scale((0.5 + 0.5 * k) * 0.6, (0.5 + 0.5 * k) * 0.6);
@@ -801,7 +925,7 @@ export class ArteTitaNovo extends ArteTita {
 
   preaquecer() {
     const o = this.outra(), a = o || this;
-    const l = [a.pecaChama, a.pecaPunho, a.pecaClarao]; for (let i = 0; i <= a.pontas; i++) l.push(a.pecaLancador(i));
+    const l = [a.pecaChama, a.pecaPunho, a.pecaClarao]; for (let i = 0; i <= 4; i++) l.push(a.pecaLancador(i)); if (a.pecaMao) l.push(a.pecaMao(1));
     return l;
   }
 
@@ -809,7 +933,7 @@ export class ArteTitaNovo extends ArteTita {
   pecasDoVeiculo(v, cfg) {
     const ia = this.outra();
     if (ia && ia !== this) return ia.pecasDoVeiculo(v, cfg);
-    const l = [], a = v.angulo, d = v.direcao, RES = resolucao();
+    const l = [], a = (v.corpo ? v.corpo() : v).angulo, d = v.direcao, RES = resolucao();
     const por = (nome, p, px, py, ang, modo) => {
       const base = this.pontoNoMundo(v, { x: px * this.S, y: py * this.S }, { x: 0, y: 0 });
       soltaDe(l, nome, p && figuraDaPeca(p, RES), base.x, base.y, ang, d, modo);
@@ -818,7 +942,7 @@ export class ArteTitaNovo extends ArteTita {
     for (const f of quebrar(figuraDaPeca(this.pecaTronco, RES), cfg.pedacos[0], cfg.pedacos[1], RES, 5)) soltaDe(l, 'casco', f, o.x, o.y, a, d);
     por('cabeca', this.pecaCabeca, this.E.pescoco.x, this.E.pescoco.y, a);
     const L0 = this.encaixeLancador();
-    por('cano', this.pecaLancador(this.pontas), L0.x, L0.y, a + d * v.anguloCano);
+    por('cano', this.pecaLancador(0), L0.x, L0.y, a + d * v.anguloCano);
     por('braco', this.pecaOmbreira(0), this.E.ombroF.x, this.E.ombroF.y, a);
     por('braco', this.pecaAntebraco(0), this.E.ombroF.x + 0.05, this.E.ombroF.y - 0.5, a);
     por('punho', this.pecaMao(0), this.punho.x / this.S, this.punho.y / this.S, a, REDONDO);

@@ -55,7 +55,7 @@ export class ArteTitaPintado extends ArteTitaNovo {
       pescoco: xy(e.pescoco), giroTronco: xy(e.giroTronco),
       braco: e.braco, antebraco: e.antebraco, punho: e.punho,
       bracoF: e.bracoF, antebracoF: e.antebracoF, bracoT: e.bracoT, antebracoT: e.antebracoT,
-      coxa: e.coxa, canela: e.canela, dedos: xy(e.dedos), peAltura: e.peAltura, peX: e.peX,
+      coxa: e.coxa, canela: e.canela, dedos: xy(e.dedos), sola: (this.rb.pintado || {}).sola || [-0.35, 0.93], peAltura: e.peAltura, peX: e.peX,
       saias: [xy(e.quadrilF), xy(e.quadrilF), xy(e.quadrilT)],   // placa do quadril (frente / - / trás)
       bocaisMochila: e.bocaisMochila.map(xy), propulsorCanela: e.propulsorCanela, angCanela: e.angCanela,
       olho: e.olho, pontas: e.pontas, raioPonta: e.raioPonta,
@@ -102,12 +102,14 @@ export class ArteTitaPintado extends ArteTitaNovo {
   get pecaQuadril() { return this.vazio('quadril'); }        // a cintura está no tronco
   pecaSaia(n) { return n === 1 ? this.vazio('saia1') : this.pp('saia' + n, 'saia', n === 2 ? this.escuro : 0); }
   get pecaCabeca() { return this.pp('cabeca', 'cabeca'); }
-  // n = ponta que acabou de sair (bocal escuro por cima) ou this.pontas = todas no lugar
+  // n = quantas pontas já saíram na salva (bocal escuro por cima; v0.28.0); 0 = todas no lugar
   pecaLancador(n) {
     const E = this.E, g0 = this.P.pecas.lancador.giro, c = Math.cos(-g0), s = Math.sin(-g0);
-    return this.pp('lancador' + n, 'lancador', 0, n < this.pontas ? (g) => {
-      const [px, py] = E.pontas[n], lx = px - E.lancador.x, ly = py - E.lancador.y;
-      circulo(g, lx * c - ly * s, lx * s + ly * c, E.raioPonta, '#26221f', 0);
+    return this.pp(this.nomeLancador(n), 'lancador', 0, n > 0 ? (g) => {
+      for (let i = 0; i < n; i++) {
+        const [px, py] = E.pontas[i], lx = px - E.lancador.x, ly = py - E.lancador.y;
+        circulo(g, lx * c - ly * s, lx * s + ly * c, E.raioPonta * 1.25, '#26221f', 0);
+      }
     } : null);
   }
   pecaOmbreira(n) { return this.pp('ombreira' + n, 'ombreira', n ? this.escuro : 0); }
@@ -139,15 +141,13 @@ export class ArteTitaPintado extends ArteTitaNovo {
 
   // Braço: punho, antebraço, braço, cotovelo e a ombreira por cima (como na arte).
   desenharBracoNovo(ctx, n, sh, a1, a2, aO, flash, semPunho, tempo) {
-    const E = this.E, eb = this.t1; eb.x = sh.x + Math.cos(a1) * E.braco; eb.y = sh.y + Math.sin(a1) * E.braco;
+    const E = this.E, eb = this.t1, R = this.recuoMao; eb.x = sh.x + Math.cos(a1) * E.braco - Math.cos(a2) * R; eb.y = sh.y + Math.sin(a1) * E.braco - Math.sin(a2) * R;
     const r1 = a1 + Math.PI / 2, c = Math.cos(a2), s = Math.sin(a2);
     if (!semPunho) this.dp(ctx, this.pecaMao(n), eb.x + c * (E.antebraco + E.punho), eb.y + s * (E.antebraco + E.punho), a2, flash);
     this.dp(ctx, this.pecaAntebraco(n), eb.x, eb.y, a2, flash);
     if (semPunho) {
       // punho voando: no pulso fica o bocal aceso
-      const x = eb.x + c * (E.antebraco + 0.02), y = eb.y + s * (E.antebraco + 0.02);
-      circulo(ctx, x, y, 0.075, '#2e2e2e', this.esp * 0.7);
-      ctx.globalAlpha = 0.6 + 0.3 * Math.sin(tempo * 40); circulo(ctx, x, y, 0.048, this.rb.corChama[0], 0); ctx.globalAlpha = 1;
+      this.bocalAceso(ctx, eb.x + c * (E.antebraco + 0.04), eb.y + s * (E.antebraco + 0.04), 0.135, tempo);
     }
     this.dp(ctx, this.pecaBraco(n), sh.x, sh.y, r1, flash);
     this.dp(ctx, this.pecaCotovelo(n), eb.x, eb.y, r1, flash);
@@ -165,7 +165,7 @@ export class ArteTitaPintado extends ArteTitaNovo {
   }
 
   preaquecer() {
-    const l = [this.pecaChama, this.pecaPunho, this.pecaClarao]; for (let i = 0; i <= this.pontas; i++) l.push(this.pecaLancador(i));
+    const l = [this.pecaChama, this.pecaPunho, this.pecaClarao]; for (let i = 0; i <= 4; i++) l.push(this.pecaLancador(i)); l.push(this.pecaMao(1));
     return l;
   }
 }

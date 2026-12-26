@@ -512,6 +512,7 @@ export class Partida {
     const ft = this.fichaTanque;
     this.tanque = new Veiculo(this.mundo, ft, this.f.armas[ft.canhao.arma], x,
       this.alturaMaxima(x, ft.chassi.largura / 2), 1, EQUIPE_JOGADOR);
+    this.tanque.terreno = this.terreno;   // v0.28.0: os pés do Titã seguem o chão de verdade
     this.veiculos = [this.tanque];
     this.inimigos = [];
     this.drone = new Suporte(this.fichaDrone, this.f.armas[this.fichaDrone.arma]);
@@ -940,7 +941,7 @@ export class Partida {
     d.atualizar(dt);
     if (d.carga) atualizarCarga(this, dt, EQUIPE_JOGADOR, this.pintar.dronesNovos);
     if (this.abelhas.lista.length) this.abelhas.atualizar(this, dt, jogando);
-    if (this.tita.socos.length || this.tita.chuvas.length) this.tita.atualizar(this, dt, EQUIPE_JOGADOR, this.pintar.tita);
+    if (this.tita.ativo) this.tita.atualizar(this, dt, EQUIPE_JOGADOR, this.pintar.tita);
 
     const p = this.f.ajustes.fisica;
     this.atualizarPassagemChefe();
@@ -1072,6 +1073,7 @@ export class Partida {
   atirarVeiculo(v) {
     if (!v.pronto()) return;
     const a = v.arma;
+    if (a.punho) return this.atirarPunho(v, a);   // v0.28.0: Titã
     // Turbo do drone: o aperto vira uma rajada (bloco "turbo" da arma).
     let k = 1;
     if (a.turbo && temEfeito(v, 'armasTurbo')) {
@@ -1081,6 +1083,22 @@ export class Partida {
     }
     this.dispararCanhao(v, k);
     v.registrarTiro();
+  }
+
+  // Punho-foguete (v0.28.0): sai a mão da vez, se o punho dela já voltou. Turbo do drone: vai e volta mais rápido.
+  atirarPunho(v, a) {
+    if (!this.tita.maoPronta(v)) return;
+    const turbo = temEfeito(v, 'armasTurbo'), ang = v.anguloMundoCano();
+    const mult = (v.ficha.canhao.multiplicadorDano || 1) * v.multDano * multiplicador(v, 'danoCausadoMult');
+    const b = this.tita.punho(this, v, mult, turbo), x = b.x, y = b.y;
+    v.registrarTiro();
+    if (turbo) v.recarga *= a.punho.turbo.intervalo;
+    this.sons.tocar(som(a, 'tiro'), v.x);
+    this.efeitoDisparo(x, y, ang, a);
+    if (v === this.tanque) {
+      if (this.sinaisModulos.tiro) this.sinalizar('tiro', x, y, ang);
+      this.entrada.vibrar(0, a.disparo.vibracao, 120);
+    }
   }
 
   // Tiros restantes de uma rajada (não esperam a recarga do canhão).
@@ -1146,6 +1164,7 @@ export class Partida {
         if (v === this.tanque && this.sinaisModulos.andar && Math.abs(v.vx) > 2.5) { arte.pontoNoMundo(v, arte.escapeAtual(), tmp); this.sinalizar('andar', tmp.x, tmp.y); }
       }
       this.poeiraDoVeiculo(v, an, dt);
+      if (v.ficha.sons && v.ficha.sons.passos) this.passosDoVeiculo(v, an, dt);
       if (v.vida < v.vidaMax * fv.abaixoDe) {
         an.fumacaPreta -= dt;
         if (an.fumacaPreta <= 0) {
@@ -1165,6 +1184,17 @@ export class Partida {
       pt.emitir(t.x + (Math.random() - 0.5) * t.hw, t.topo, (Math.random() - 0.5) * 0.4, 1.4 + Math.random(), 1.4,
         fv.tamanho * maior * (0.7 + Math.random() * 0.6), fv.cor, 0.8, ESCURA);
     }
+  }
+
+  // v0.28.0: passos do Titã. an.pisadas = pés que já tocaram o chão (contados pela animação: arte-tita-novo.js).
+  // Parado, no ar e logo depois de um pouso (que tem o som dele): silêncio.
+  passosDoVeiculo(v, an, dt) {
+    const noAr = an.noAr || v.dados.noAr;
+    an.tChao = noAr ? 0 : (an.tChao ?? 1) + dt;
+    if (an.pisadas === an.pisadasOuvidas) return;
+    const nova = an.pisadasOuvidas !== undefined || an.pisadas === 1;
+    an.pisadasOuvidas = an.pisadas;
+    if (nova && an.tChao > 0.3 && Math.abs(v.vx) > 0.4 && !v.capotado) this.sons.tocar(v.ficha.sons.passos, v.x);
   }
 
   // v0.25.0: poeira das rodas (andando rápido no chão) e do pouso, na cor do chão do mapa.
@@ -1335,7 +1365,7 @@ export class Partida {
     for (let k = 0; k < arma.disparo.particulas; k++) {
       const v = 4 + Math.random() * 6;
       this.particulas.emitir(x, y, c * v + (Math.random() - 0.5) * 3, s * v + (Math.random() - 0.5) * 3,
-        0.15 + Math.random() * 0.15, arma.projetil.raio * 1.5, arma.disparo.cor, 0, chama);
+        0.15 + Math.random() * 0.15, arma.disparo.tamanho || arma.projetil.raio * 1.5, arma.disparo.cor, 0, chama);
     }
     // v0.18.2: faíscas finas e gotinhas que caem (disparo.faiscas / disparo.gotas na ficha da arma)
     const fa = arma.disparo.faiscas, go = arma.disparo.gotas, f = this.particulas.densidade ?? 1;
@@ -2030,7 +2060,7 @@ export class Partida {
     if (pin.veiculos) {
       this.drone.desenhar(ctx, this.tempo);
       if (pin.dronesNovos && this.abelhas.lista.length) this.abelhas.desenhar(ctx, this.tempo);
-      if (this.tita.socos.length) this.tita.desenhar(ctx, this);
+      if (this.tita.socos.length || this.tita.punhos.length) this.tita.desenhar(ctx, this);
       for (let i = 0; i < this.apoios.length; i++) this.apoios[i].desenhar(ctx, this.tempo);
       if (this.estado !== 'inicio' && this.tanque.vivo) this.drone.desenharReticula(ctx);
     }

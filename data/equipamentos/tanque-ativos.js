@@ -161,7 +161,7 @@ export default {
   },
 
   // ---------------------------------------------------------- v0.13.0 (vêm com o Robô Titã)
-  // Soco-Foguete (vem com o Titã; avulso por 900). O punho sai voando RETO para a frente do
+  // Soco-Foguete (avulso por 900; até a v0.27.1 vinha com o Titã, que não o usa mais). O punho sai voando RETO para a frente do
   // veículo (na altura do braço), acerta o primeiro inimigo no caminho — dano forte e empurrão —
   // e volta para o braço. Sem acertar ninguém, vai até "alcance" m (ou bate no chão) e volta.
   //   velocidade / velocidadeVolta (m/s), raio (m: tamanho da área que acerta), dano,
@@ -179,6 +179,23 @@ export default {
       som: 'soco_foguete', somImpacto: 'soco_impacto',
       visual: { coresChama: ['#ffd23f', '#ff7b39', '#fff3b0'], tamanhoChama: 0.22 } },
     niveis: [{ dano: 89 }, { dano: 93 }, { dano: 97 }, { dano: 101 }, { dano: 105, alcance: 11 }]
+  },
+
+  // Salva do Ombro (vem com o Titã; avulsa por 900; v0.28.0). "quantidade" mísseis teleguiados, um a cada
+  // "intervalo" s. No Titã saem do lançador do ombro (as pontas somem uma a uma e voltam na recarga);
+  // em outro tanque, da boca do cano, como a peça Míssil.
+  //   acerto (0 a 1): chance de cada míssil perseguir o alvo; os outros saem reto, com um desvio de até
+  //   "erro" graus. Boa parte acerta, mas não todos.
+  salva: {
+    nome: 'Salva do Ombro', icone: 'salva', preco: 900,
+    descricao: '4 mísseis do ombro, um atrás do outro.',
+    explica: 'O ombro solta quatro mísseis, um atrás do outro!',
+    mostrar: { texto: '{n} de dano', valores: [152, 157, 161, 166, 170, 175] },
+    poder: [0, 1, 2, 3, 4, 5],
+    habilidade: { nome: 'Salva', tipo: 'missil_teleguiado', recarga: 5, arma: 'missil-tita', ombro: true,
+      quantidade: 4, intervalo: 0.15, piscarPronto: true, acerto: 0.65, erro: 13,
+      alcance: 42, cone: 30, curvaMaxima: 150, som: 'missil_lancamento' },
+    niveis: [{ multDano: 1.03 }, { multDano: 1.06 }, { multDano: 1.09 }, { multDano: 1.12 }, { multDano: 1.15 }]
   },
 
   // Pulo a Jato (vem com o Titã; avulso por 800). Os propulsores levantam o veículo bem alto e,

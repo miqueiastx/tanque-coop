@@ -1138,9 +1138,9 @@ class ArteVeiculo {
   }
 
   pontoNoMundo(v, p, saida) {
-    const a = v.angulo, ca = Math.cos(a), sa = Math.sin(a), lx = p.x * v.direcao;
-    saida.x = v.x + lx * ca - p.y * sa;
-    saida.y = v.y + lx * sa + p.y * ca;
+    const q = v.corpo ? v.corpo() : v, a = q.angulo, ca = Math.cos(a), sa = Math.sin(a), lx = p.x * v.direcao;   // corpo: v0.28.0
+    saida.x = q.x + lx * ca - p.y * sa;
+    saida.y = q.y + lx * sa + p.y * ca;
     return saida;
   }
 

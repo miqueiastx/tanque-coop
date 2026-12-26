@@ -120,6 +120,20 @@ export class Habilidades {
       }
       if (sv.restantes <= 0) this.salvas[enc] = null;
     }
+    this.contarPontas(v);
+  }
+
+  // v0.28.0: peça com "ombro" (salva do Titã): quantas pontas do lançador estão fora (o desenho lê
+  // v.dados.pontasFora). Somem uma a uma e voltam uma a uma durante a recarga.
+  contarPontas(v) {
+    let n = 0;
+    for (const enc of ['lb', 'rb']) {
+      const d = this.defs[enc];
+      if (!d || !d.ombro || !(this.recargas[enc] > 0)) continue;
+      const q = d.quantidade || 1, sv = this.salvas[enc];
+      n += sv ? q - sv.restantes : Math.ceil(q * Math.min(1, this.recargas[enc] / (d.recarga * 0.9)));
+    }
+    if (n || v.dados.pontasFora) v.dados.pontasFora = n;
   }
 
   // Impulso (nitro). Lado: o do analógico esquerdo na hora (|eixoX| >= limiarDirecao);
@@ -309,8 +323,11 @@ function massaTotal(v) {
 function lancarMissil(v, d, acoes) {
   const arma = acoes.arma(d.arma);
   const p = v.pontaCano({ x: 0, y: 0 });
-  const ang = v.anguloMundoCano();
-  const alvo = acoes.alvoNoCone(p.x, p.y, ang, grausParaRad(d.cone), d.alcance);
+  let ang = v.anguloMundoCano(), alvo = null;
+  // v0.28.0 (salva do Titã): "acerto" = chance de perseguir; os outros vão reto, com desvio de até "erro" graus
+  if (d.acerto === undefined || Math.random() < d.acerto) alvo = acoes.alvoNoCone(p.x, p.y, ang, grausParaRad(d.cone), d.alcance);
+  else ang += grausParaRad((Math.random() * 2 - 1) * (d.erro || 0));
+  if (d.ombro && v.arte && v.arte.bocaLancador) v.marcarTiro();   // tranco e clarão no lançador do ombro
   const mult = (v.ficha.canhao.multiplicadorDano || 1) * v.multDano * (d.multDano || 1);   // multDano: nível da peça
   acoes.disparar(arma, p.x, p.y, Math.cos(ang) * arma.velocidade, Math.sin(ang) * arma.velocidade, mult,
     alvo, grausParaRad(d.curvaMaxima));

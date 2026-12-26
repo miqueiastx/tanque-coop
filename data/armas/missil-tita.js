@@ -1,31 +1,24 @@
 // ============================================================================
-// FICHA DE ARMA — mísseis do ombro do Robô Titã (arma principal, v0.13.0)
-// Campos explicados em data/armas/canhao-tatu.js e missil-tatu.js.
-// Míssil TELEGUIADO que erra de propósito às vezes (bloco "guiado" abaixo):
-//   cone, alcance, curvaMaxima: como na mira do drone (procura o inimigo mais perto
-//              da mira dentro do cone e curva até curvaMaxima graus/s)
-//   acerto:    chance (0 a 1) de o míssil perseguir o alvo. 0,6 = 6 de cada 10;
-//              os outros saem sem alvo, com um desvio extra de até "erro" graus.
-//              Nada de acerto garantido: errar faz parte do Titã.
+// FICHA DE ARMA — míssil do ombro do Robô Titã: a SALVA (peça 'salva' do LB, v0.28.0; até a
+// v0.27.1 era o tiro básico). Campos explicados em data/armas/canhao-tatu.js e missil-tatu.js.
+// Quantos saem, a mira e a chance de acertar ficam na peça: data/equipamentos/tanque-ativos.js.
 // ============================================================================
 export default {
   id: 'missil-tita',
   nome: 'Míssil do Titã',
-  sons: { tiro: 'missil_lancamento', explosao: 'explosao' },
+  sons: { tiro: 'missil_voo', explosao: 'explosao' },
 
   velocidade: 22,
   gravidadeMult: 0,        // voa reto (sem curva da gravidade)
-  intervaloTiro: 0.8,      // o canhão do Tatu: 0,75
+  intervaloTiro: 0.8,      // não é usado na salva (campo obrigatório)
   dispersao: 3,
   recuo: 0,
   tempoVida: 2.6,          // ~57 m
 
-  dano: 56,                // o canhão do Tatu: 40 (mas este erra 4 de cada 10)
+  dano: 38,                // 4 por salva = 152 se todos acertarem
   raioExplosao: 2.3,
   cratera: { raio: 1.1, profundidade: 0.2 },
   impulso: 7,
-
-  guiado: { cone: 28, alcance: 42, curvaMaxima: 150, acerto: 0.6, erro: 9 },
 
   projetil: { raio: 0.15, forma: 'missil', comprimento: 0.85, cor: '#dfe3c8', corPonta: '#e04a3a',
     corRastro: '#f4f4f4', corChama: '#ffb347', rastro: 0.16 },

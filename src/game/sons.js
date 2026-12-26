@@ -151,7 +151,7 @@ export function criarSons(audio, opcoes = {}) {
     // Motor contínuo: id da ficha do veículo, intensidade 0..1, ligado sim/não.
     motor(id, intensidade, ligado) {
       if (!efeitos) return;
-      if (id !== idMotor) { motor = id ? efeitos.continuo(id) : null; idMotor = id; }
+      if (id !== idMotor) { if (motor) motor.definir(0, false); motor = id ? efeitos.continuo(id) : null; idMotor = id; }
       if (motor) motor.definir(intensidade, ligado);
     },
 

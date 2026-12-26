@@ -4,8 +4,8 @@
 // estrelas por fase, diamantes, dicas já vistas, volumes e a GARAGEM (tanques e drones
 // comprados, escolhidos e níveis das melhorias).
 //
-// Formato (versão 9):
-//   { versao: 9,  (v9: + metas por fase e bloco bonus, veja abaixo)
+// Formato (versão 10):
+//   { versao: 10,  (v9: + metas por fase e bloco bonus, veja abaixo)
 //     fases: { 'fase-1': { concluida: true, melhorPontos: 5200, metas: [true, true, false], estrelas: 2 } },
 //     diamantes: 340,
 //     dicasVistas: { especial: true },   // dica encerrada de vez
@@ -59,6 +59,9 @@
 // 2 = [sim, sim, não], 3 = [sim, sim, sim]. Bloco novo "bonus" (fases bônus "Defenda a Base"):
 //     bonus: { 'fase-1': { vezes: 3, melhor: 420, salvou: 2 } }   // partidas, recorde de diamantes, vezes que a base sobreviveu
 // A fase bônus de uma fase libera quando ela tem as 3 estrelas (não é salvo: sai das metas).
+// Versão 10 (v0.28.0): o Titã dá punhos no tiro básico e a Salva do Ombro no LB. Quem tem o Titã ganha a peça
+// 'salva' (vem com ele); se o Soco-Foguete estava num encaixe do Titã, a 'salva' entra no lugar (outra peça não é
+// mexida); os níveis pagos do 'soco' são copiados para a 'salva'. O 'soco' e os níveis dele continuam do jogador.
 // Nos métodos abaixo, dono 'drone' (ou id null em niveis) = o drone escolhido.
 // Para mudar o formato no futuro: suba VERSAO e escreva a conversão em migrar().
 // ============================================================================
@@ -66,7 +69,7 @@ import { criarProgresso } from '../engine/progresso.js';
 
 const CHAVE = 'tanqueCoop.progresso';
 const CHAVE_VOLUMES_ANTIGA = 'tanqueCoop.volumes'; // até a v0.2.4 os volumes ficavam aqui
-const VERSAO = 9;
+const VERSAO = 10;
 
 // tanqueInicial: o tanque que todo jogador já tem (data/index.js, partida.tanque).
 // droneInicial: o drone que todo jogador já tem (data/index.js, partida.drone).
@@ -114,7 +117,8 @@ export function validarEquipamentos(d, eq) {
   for (const dono of donos) {
     const tipoDono = ehIdDrone(eq, dono) ? 'drone' : 'tanque', lista = eq.encaixes[tipoDono] || [], ini = eq.iniciais[dono] || {};
     const antes = ehObjeto(salvos[dono]) ? salvos[dono] : {}, r = {}, usadas = new Set();
-    const serve = (id, enc) => typeof id === 'string' && poss.includes(id) && pecas[id].tipo === enc.tipo && pecas[id].para === tipoDono && !usadas.has(id)
+    const nao = (eq.bloqueadas && eq.bloqueadas[dono]) || [];   // v0.28.0: peças que este veículo não usa
+    const serve = (id, enc) => typeof id === 'string' && !nao.includes(id) && poss.includes(id) && pecas[id].tipo === enc.tipo && pecas[id].para === tipoDono && !usadas.has(id)
       && (enc.tipo === 'ativo' || !enc.preco || extras[tipoDono]);
     for (const enc of lista) {
       let id = serve(antes[enc.id], enc) ? antes[enc.id] : null;
@@ -233,6 +237,12 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
         d.garagem.drones = nd;
         const enc = ehObjeto(d.equipamentos) && ehObjeto(d.equipamentos.encaixes) ? d.equipamentos.encaixes : null;
         if (enc && enc.drone !== undefined && enc[droneIni] === undefined) enc[droneIni] = enc.drone;
+      }
+      // v10: Salva do Ombro no lugar do Soco-Foguete, só no Titã de quem já o tem. Nada é tirado.
+      if (versao < 10 && ehObjeto(d.garagem) && Array.isArray(d.garagem.possuidos) && d.garagem.possuidos.includes('tita') && ehObjeto(d.equipamentos)) {
+        const e = d.equipamentos, n = ehObjeto(e.niveis) ? e.niveis : (e.niveis = {}), enc = ehObjeto(e.encaixes) ? e.encaixes.tita : null;
+        if (n.soco !== undefined) n.salva = Math.max(inteiro(n.salva, 0, 5, 0), inteiro(n.soco, 0, 5, 0));
+        if (ehObjeto(enc)) for (const k in enc) if (enc[k] === 'soco') enc[k] = 'salva';
       }
       // v8: nada a converter (a conferência dos ids de veículos fica em validarSave).
       if (ehObjeto(d.garagem)) delete d.garagem.drone;
@@ -420,7 +430,7 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
       const def = eq.encaixes[tipo].find((x) => x.id === encaixe);
       if (peca === null) { if (def.tipo === 'ativo') return false; enc[encaixe] = null; prog.salvar(); return true; }
       const p = eq.pecas[peca];
-      if (!p || !this.possuiPeca(peca) || p.tipo !== def.tipo) return false;
+      if (!p || !this.possuiPeca(peca) || p.tipo !== def.tipo || ((eq.bloqueadas && eq.bloqueadas[idDono(dono)]) || []).includes(peca)) return false;
       if (def.preco && !this.extraLiberado(tipo)) return false;
       for (const k in enc) if (k !== encaixe && enc[k] === peca) enc[k] = enc[encaixe];
       enc[encaixe] = peca;

@@ -6,6 +6,7 @@
 import { planck } from './fisica.js';
 import { limitar, normalizarAngulo, grausParaRad, girarPara } from './matematica.js';
 import { atualizarModificadores, multiplicador } from './modificadores.js';
+import { novaPostura, atualizarPostura, poseDoCorpo } from './postura.js';
 import { arteDe, configVisual, novoEstadoAnimacao, dispararAnimacao, danoAnimacao } from './arte-veiculo.js';
 
 let proximoGrupo = 1;
@@ -32,6 +33,8 @@ export class Veiculo {
     this.tomouDano = false; // já levou algum dano (mostra a barra de vida do inimigo)
     this.multDano = 1;      // multiplicador extra (ondas mais fortes)
     this.dados = {};        // espaço livre para a lógica de jogo (IA etc.)
+    this.postura = ficha.chassi.postura ? novaPostura() : null;   // v0.28.0: corpo com ângulo próprio (src/engine/postura.js)
+    this.terreno = null;    // chão da partida, se o jogo informar (pés do Titã)
     this.anim = novoEstadoAnimacao(ficha.rodas.posicoesX.length); // recuo, olhos, antena (só visual)
 
     const c = ficha.chassi, r = ficha.rodas;
@@ -111,6 +114,9 @@ export class Veiculo {
   get angulo() { return this.chassi ? this.chassi.getAngle() : this.poseFinal.angulo; }
   get vx() { return this.chassi ? this.chassi.getLinearVelocity().x : 0; }
 
+  // Posição e ângulo do CORPO: desenho, mira, bocas e caixa de acerto (v0.28.0). Sem chassi.postura = o próprio casco.
+  corpo() { return this.postura ? poseDoCorpo(this) : this; }
+
   // m de -1 a 1, no sentido do MUNDO (+1 = para a direita).
   acelerar(m) {
     if (!this.chassi) return;
@@ -122,12 +128,14 @@ export class Veiculo {
 
   // Ângulo do cano no mundo.
   anguloMundoCano() {
-    return this.direcao === 1 ? this.angulo + this.anguloCano : this.angulo + Math.PI - this.anguloCano;
+    const a = this.corpo().angulo;
+    return this.direcao === 1 ? a + this.anguloCano : a + Math.PI - this.anguloCano;
   }
 
   // Mira para um ângulo do mundo (respeitando os limites da ficha).
   mirarAngulo(alfa) {
-    let local = this.direcao === 1 ? alfa - this.angulo : this.angulo + Math.PI - alfa;
+    const a = this.corpo().angulo;
+    let local = this.direcao === 1 ? alfa - a : a + Math.PI - alfa;
     local = normalizarAngulo(local);
     if (local < this.anguloMin || local > this.anguloMax) {
       const dMin = Math.abs(normalizarAngulo(local - this.anguloMin));
@@ -181,10 +189,10 @@ export class Veiculo {
     if (ar.bocaLancador && ar.bocaLancador(this, saida)) return saida;
     if (ar.bocaArte && ar.bocaArte(this, saida)) return saida;   // v0.16.0: tanque pintado (boca da arte)
     const t = this.ficha.torre;
-    const a = this.angulo, ca = Math.cos(a), sa = Math.sin(a);
+    const q = this.corpo(), a = q.angulo, ca = Math.cos(a), sa = Math.sin(a);
     const lx = t.x * this.direcao, ly = t.y;
-    const px = this.x + lx * ca - ly * sa;
-    const py = this.y + lx * sa + ly * ca;
+    const px = q.x + lx * ca - ly * sa;
+    const py = q.y + lx * sa + ly * ca;
     const am = this.anguloMundoCano(), k = this.ficha.canhao, cs = Math.cos(am), sn = Math.sin(am);
     saida.x = px + cs * k.comprimento;
     saida.y = py + sn * k.comprimento;
@@ -264,6 +272,7 @@ export class Veiculo {
     this.estabilizar();
     atualizarModificadores(this, dt);
     if (this.chassi && configVisual()) this.arte.atualizar(this, dt);
+    if (this.chassi && this.postura) atualizarPostura(this, dt);
   }
 
   // Estabilidade opcional (ficha: chassi.estabilidade): passou de anguloMaximo,
@@ -297,14 +306,15 @@ export class Veiculo {
     }
     this.tempoCapotado = 0;
     this.progressoDesvirar = 0;
+    if (this.postura) this.postura.ang = this.postura.baixo = 0;
     if (d.penalidadeVida) this.vida = Math.max(1, this.vida - d.penalidadeVida);
   }
 
   // O ponto (px, py) está dentro do veículo (com folga "m")?
   contem(px, py, m) {
     if (!this.chassi) return false;   // destruído: nada mais acerta nele
-    const a = this.angulo, ca = Math.cos(a), sa = Math.sin(a);
-    const dx = px - this.x, dy = py - this.y;
+    const q = this.corpo(), a = q.angulo, ca = Math.cos(a), sa = Math.sin(a);
+    const dx = px - q.x, dy = py - q.y;
     const lx = dx * ca + dy * sa, ly = -dx * sa + dy * ca;
     if (lx > -this.hw - m && lx < this.hw + m && ly > -this.hh - m && ly < this.hh + m) return true;
     const t = this.ficha.torre;
@@ -330,6 +340,7 @@ export class Veiculo {
   destruir() {
     if (!this.chassi) return;   // destruir duas vezes não faz nada
     this.poseFinal = { x: this.x, y: this.y, angulo: this.angulo };
+    this.corpo();   // a pose do corpo fica congelada na última
     this.vivo = false;
     for (const j of this.juntas) this.mundo.destroyJoint(j);
     for (const r of this.rodas) this.mundo.destroyBody(r);
@@ -356,8 +367,9 @@ export class Veiculo {
       const e = bolha.escala || 1;   // elipse um pouco maior que a caixa: cobre os cantos
       const rx = ((c.x1 - c.x0) / 2 * e + folga) * k, ry = ((c.y1 - c.y0) / 2 * e + folga) * k;
       ctx.save();
-      ctx.translate(this.x, this.y);
-      ctx.rotate(this.angulo);
+      const q = this.corpo();
+      ctx.translate(q.x, q.y);
+      ctx.rotate(q.angulo);
       ctx.beginPath();
       ctx.ellipse((c.x0 + c.x1) / 2 * this.direcao, (c.y0 + c.y1) / 2, rx, ry, 0, 0, Math.PI * 2);
       ctx.globalAlpha = 0.18;
@@ -377,8 +389,8 @@ export class Veiculo {
       ctx.fillStyle = cruzes.cor;
       for (let i = 0; i < 4; i++) {
         const fase = (tempo * 0.9 + i / 4) % 1;
-        const cx = this.x + (i - 1.5) * this.hw * 0.6;
-        const cy = this.y + 0.5 + fase * 2.5;
+        const q = this.corpo(), cx = q.x + (i - 1.5) * this.hw * 0.6;
+        const cy = q.y + 0.5 + fase * 2.5;
         ctx.globalAlpha = 1 - fase;
         ctx.fillRect(cx - 0.25, cy - 0.08, 0.5, 0.16);
         ctx.fillRect(cx - 0.08, cy - 0.25, 0.16, 0.5);

@@ -1,7 +1,7 @@
 // ============================================================================
 // FICHA DE VEÍCULO — "Robô Titã" (veículo do Jogador 1, alternativa aos tanques; v0.13.0)
 // ----------------------------------------------------------------------------
-// Papel: o PESADÃO caro. Muita vida, mísseis teleguiados que às vezes erram, sobe
+// Papel: o PESADÃO caro. Muita vida, punhos-foguete que vão e voltam (v0.28.0), sobe
 // rampas íngremes melhor que os tanques — mas é LENTO. Não é o melhor em tudo.
 // Referência de desenho: imagens/garagem/vitrine-tita.jpeg (verde-oliva e areia com
 // camuflagem, cabine de vidro com o robozinho piloto, cabeça de visor ciano e antena,
@@ -20,7 +20,8 @@ import pecasPintadas from './pecas-pintadas.js';       // GERADO: Titã pintado 
 export default {
   id: 'tita',
   nome: 'Robô Titã',
-  sons: { motor: 'motor_tanque', dano: 'impacto_tanque', destruido: 'explosao_jogador', desvirar: 'desvirar' },
+  // v0.28.0: sem motor de tanque; passos = um som cada vez que um pé toca o chão (parado ou no ar: silêncio)
+  sons: { passos: 'passos_tita', dano: 'impacto_tanque', destruido: 'explosao_jogador', desvirar: 'desvirar' },
   vida: 950,              // o Jabuti: 600; o Tatu: 300. Grande: leva mais tiros em cheio (bots v0.13.0)
 
   // Casco = tronco do robô (a caixa que leva tiro). Centro de massa baixo e
@@ -29,7 +30,13 @@ export default {
   // abaixo já estão x1,25 (o desenho acompanha com visual.robo.escala); as densidades caíram
   // na mesma conta (massa igual) e o motor foi corrigido para a roda maior (mesma velocidade).
   chassi: { largura: 2.875, altura: 1.875, chanfro: 0.44, densidade: 0.8, atrito: 0.5, amortecimentoGiro: 1.2,
-    centroMassa: { x: 0, y: -0.69 }, estabilidade: { anguloMaximo: 22, giroVolta: 35 } },
+    centroMassa: { x: 0, y: -0.69 }, estabilidade: { anguloMaximo: 22, giroVolta: 35 },
+    // v0.28.0: POSTURA — o robô fica de pé na ladeira. A física inclina o casco com o terreno; o CORPO (desenho,
+    // mira, bocas e caixa de acerto) pega só uma parte disso e gira em volta da base dos pés (src/engine/postura.js).
+    //   fracao: quanto da inclinação passa para o corpo (0 = sempre reto; 1 = como antes da v0.28.0);
+    //   atraso: segundos para acompanhar (tira o tremor do terreno); maximo: graus.
+    //   Capotado ou caindo de lado, o corpo volta sozinho para o ângulo físico. Sem o bloco, corpo = casco.
+    postura: { fracao: 0.2, atraso: 0.15, maximo: 8 } },
   // Torre = pivô do lançador de mísseis no ombro de trás; raio = área que leva tiro
   // (cabeça e ombros).
   torre: { x: -0.625, y: 1.5625, raio: 0.75 },
@@ -44,10 +51,11 @@ export default {
   motor: { velocidade: 11.2, torque: 150 },   // ~6,3 m/s; rampa: ver PROPOSTA-EQUIPAMENTOS 0d
 
   canhao: {
-    arma: 'missil-tita',   // mísseis teleguiados (data/armas/missil-tita.js: acerto 60%)
+    arma: 'punho-tita',    // v0.28.0: punho-foguete com mira (data/armas/punho-tita.js); os mísseis do ombro são a peça 'salva'
     anguloMin: -20, anguloMax: 75, anguloInicial: 12,
     velocidadeGiro: 70, expoenteGiro: 1.6,
     linhaMira: null,
+    // daqui para baixo: o LANÇADOR do ombro (de onde sai a salva)
     comprimento: 0.275,    // da articulação do ombro até a face da frente do lançador
     saidaY: 0.125,         // v0.13.1: a caixa do lançador fica um pouco acima da articulação (atrás
                            // da cabeça, como na vitrine): os mísseis saem da face, acima do eixo
@@ -70,13 +78,16 @@ export default {
     }
   },
 
-  // Soco-Foguete no LB e Pulo a Jato no RB (comprados junto com o Titã; trocáveis
+  // Salva do Ombro no LB e Pulo a Jato no RB (comprados junto com o Titã; trocáveis
   // por qualquer peça e usáveis em qualquer tanque).
-  equipamentos: { inicial: { lb: 'soco', rb: 'pulo' } },
+  //   bloqueadas (v0.28.0): peças que este veículo não oferece nem equipa. O Soco-Foguete disputaria as mãos
+  //   com o tiro básico; ele continua à venda para os outros tanques.
+  //   desconto: quem já tem o 'soco' avulso paga menos pelo Titã, como antes (ele vale no lugar da 'salva').
+  equipamentos: { inicial: { lb: 'salva', rb: 'pulo' }, bloqueadas: ['soco'], desconto: { salva: 'soco' } },
 
   garagem: {
     nome: 'Titã',
-    descricao: 'Robô pesadão: mísseis teleguiados, soco-foguete e pulo a jato. Lento.',
+    descricao: 'Robô pesadão: punhos-foguete, salva de mísseis e pulo a jato. Lento.',
     preco: 4000,
     atributos: { vida: 9, ataque: 6.5, velocidade: 2 },
     poder: 106,            // Poder sem melhorias (data/garagem.js, bloco "poder")
@@ -85,9 +96,9 @@ export default {
         explica: 'O robô ganha mais vida e aguenta mais pancada!',
         valor: { rotulo: 'Vida', campo: 'vida' },
         campos: ['vida'], niveis: [1.1, 1.2, 1.3, 1.4, 1.5] },
-      dano: { nome: 'Munição', icone: 'dano', atributo: 'ataque', texto: '+{n}% de dano',
+      dano: { nome: 'Força', icone: 'dano', atributo: 'ataque', texto: '+{n}% de dano',
         explica: 'O tiro e os poderes de ataque ficam mais fortes!',
-        valor: { rotulo: 'Dano do tiro', campo: 'canhao.multiplicadorDano', vezes: 'arma.dano' },
+        valor: { rotulo: 'Dano do punho', campo: 'canhao.multiplicadorDano', vezes: 'arma.dano' },
         campos: ['canhao.multiplicadorDano'], niveis: [1.08, 1.16, 1.25, 1.35, 1.45] },
       velocidade: { nome: 'Motor', icone: 'velocidade', atributo: 'velocidade', texto: '+{n}% de velocidade',
         explica: 'O robô corre mais e arranca com mais força!',
@@ -161,6 +172,16 @@ export default {
         escurecerTras: 0.24
       },
       passo: 1.3, alturaPasso: 0.3, coxa: 0.74, canela: 0.72,
+      // v0.28.0: BRAÇOS NA MIRA (arma punho-tita). O antebraço fica na linha da mira; a tabela diz para onde o
+      // braço (ombro -> cotovelo) aponta em cada ângulo de mira: [mira, braço] em graus (0 = frente, -90 = para baixo).
+      //   frente = braço da frente (cotovelo para trás, para não tapar a cabine); tras = braço de trás (esticado, para
+      //   aparecer adiante do corpo); balanco: quanto do balanço da caminhada sobra; recuo (m), recuoBraco (rad) e
+      //   tempoRecuo (s): o tranco de cada punho que sai.
+      mira: {
+        frente: [[-20, -100], [12, -108], [30, -125], [50, -115], [75, -80]],
+        tras: [[-20, -40], [12, -35], [45, -25], [75, -15]],
+        balanco: 0.25, recuo: 0.2, recuoBraco: 0.3, tempoRecuo: 0.22
+      },
       // v0.15.1: caminhada do Titã PINTADO (visual.modo 'pintado'): por cima dos números acima.
       //   passo = comprimento da passada (m do desenho; maior = pernas abrem mais, sem o pé escorregar)
       //   alturaPasso = quanto o pé sobe no passo; movimento.agachar = corpo mais baixo andando (dá folga
@@ -169,6 +190,7 @@ export default {
       //   braço e ombreira vêm depois da perna (radianos do ciclo).
       pintado: {
         passo: 1.7, alturaPasso: 0.38,
+        sola: [-0.35, 0.93],   // v0.28.0: calcanhar e ponta do pé a partir do tornozelo (m do desenho): o pé apoia no chão real
         movimento: {
           subirDescer: 0, agachar: 0.1, apoio: 0.07, balancoTronco: 0.04,
           pe: { calcanhar: 0.6, dedos: 0.5 },

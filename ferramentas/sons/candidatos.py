@@ -147,13 +147,13 @@ EVENTOS = [
         K('impact', 'impactPunch_heavy_001', vel=0.7)]),
 
     # ------------------------------------------------------------ MÍSSEIS
-    E('missil_lancamento', 'Míssil saindo (Tatu LB, Titã)', 'misseis', ATIVOS_T + ', ' + ARMAS + 'missil-tita.js', 'missil_lancamento', [
+    E('missil_lancamento', 'Míssil saindo (Tatu LB, salva do Titã)', 'misseis', ATIVOS_T + ', ' + ARMAS + 'missil-tita.js', 'missil_lancamento', [
         S(BLAST, t=(0.1, 1.7), max=1.4),
         K('sci-fi', 'thrusterFire_000', max=1.2, nota='chama de propulsor'),
         S(WHOOSH, max=0.9),
         S('Metal, Slow Whoosh, Rattle', max=1.0),
         S('Sword Slice Special Move Layered Swish', max=1.2)]),
-    E('missil_voo', 'Míssil voando (Tatu, chuva do Titã)', 'misseis', ARMAS + 'missil-tatu.js, missil-chuva-tita.js', 'missil_voo', [
+    E('missil_voo', 'Míssil voando (Tatu, salva e chuva do Titã)', 'misseis', ARMAS + 'missil-tatu.js, missil-tita.js, missil-chuva-tita.js', 'missil_voo', [
         K('sci-fi', 'thrusterFire_001', max=1.1, fadeCorte=0.6),
         S(BLAST, t=(1.0, 2.5), max=1.2, fadeCorte=0.6),
         S('Wind Whipping Constricted Flow', t=(0, 1.3), max=1.2, fadeCorte=0.6),
@@ -236,7 +236,7 @@ EVENTOS = [
         K('impact', 'impactMetal_heavy_002'),
         S(PUNCH, r=0),
         S(GEOFON, max=1.0)], alvo=-18),
-    E('soco_impacto', 'Soco-foguete do Titã acertando', 'impactos', ATIVOS_T, 'soco_impacto', [
+    E('soco_impacto', 'Punho do Titã acertando (tiro básico e Soco-Foguete)', 'impactos', ARMAS + 'punho-tita.js, ' + ATIVOS_T, 'soco_impacto', [
         S(PUNCH, r=1), S(PUNCH, r=3),
         K('impact', 'impactPunch_heavy_004'),
         K('impact', 'impactPlate_heavy_004'),
@@ -251,7 +251,7 @@ EVENTOS = [
         K('impact', 'impactSoft_heavy_002', vel=0.7),
         S(BOOM3, t=(0.2, 1.0), max=0.9),
         S(PUNCH, r=2, vel=0.7)], alvo=-18),
-    E('passos_tita', 'Passos do Robô Titã (NOVO: hoje é mudo)', 'impactos', 'data/veiculos/tita.js (passo) — ainda sem som', None, [
+    E('passos_tita', 'Passos do Robô Titã (um por pé que toca o chão)', 'impactos', 'data/veiculos/tita.js (sons.passos)', 'passos_tita', [
         K('impact', 'footstep_concrete_000', vel=0.6),
         K('impact', 'footstep_concrete_003', vel=0.6),
         S('Tower Deploy Hitech Robot Motor', max=0.7, nota='servo de robô + baque'),
@@ -308,7 +308,7 @@ EVENTOS = [
         S('ClothMovement24', max=1.2),
         S('Wrapping Paper, Opening Present', r=1),
         K('interface', 'open_001')], max=1.3),
-    E('soco_foguete', 'Soco-foguete do Titã saindo', 'habilidades', ATIVOS_T, 'soco_foguete', [
+    E('soco_foguete', 'Punho do Titã saindo (tiro básico e Soco-Foguete)', 'habilidades', ARMAS + 'punho-tita.js, ' + ATIVOS_T, 'soco_foguete', [
         S(BLAST, t=(0.1, 1.4), max=1.2, mais=[dict(f='S:' + LATCH, ganho=-2)]),
         S('Sword Slice Special Move Layered Swish', max=1.2),
         S('Tower Deploy Hitech Robot Motor'),

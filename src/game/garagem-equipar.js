@@ -38,8 +38,8 @@ export const metodosEquipar = {
   travado(p, enc) { return !!enc.preco && !(p.progresso && p.progresso.extraLiberado(this.tipoDono(p))); },
   // Peças que cabem no encaixe, na ordem das fichas.
   pecasDe(p, enc) {
-    const para = this.tipoDono(p), r = [];
-    for (const id in p.f.equipamentos) { const q = p.f.equipamentos[id]; if (q.tipo === enc.tipo && q.para === para) r.push(id); }
+    const para = this.tipoDono(p), r = [], v = p.f.veiculos[this.dono(p)], nao = (v && v.equipamentos && v.equipamentos.bloqueadas) || [];   // bloqueadas: v0.28.0
+    for (const id in p.f.equipamentos) { const q = p.f.equipamentos[id]; if (q.tipo === enc.tipo && q.para === para && !nao.includes(id)) r.push(id); }
     return r;
   },
   possuiPeca(p, id) { return !!(p.progresso && p.progresso.possuiPeca(id)); },
@@ -58,8 +58,8 @@ export const metodosEquipar = {
     const f = this.fichaPagina(p, id), eq = p.f.garagem.equipamentos, preco = f.garagem.preco || 0;
     if (!eq.descontoTanque || !p.progresso || !preco) return preco;
     let desc = 0;
-    const ini = (f.equipamentos && f.equipamentos.inicial) || {};
-    for (const k in ini) if (p.progresso.possuiPeca(ini[k])) desc += p.f.equipamentos[ini[k]].preco || 0;
+    const ini = (f.equipamentos && f.equipamentos.inicial) || {}, troca = (f.equipamentos && f.equipamentos.desconto) || {};
+    for (const k in ini) if (p.progresso.possuiPeca(ini[k]) || (troca[ini[k]] && p.progresso.possuiPeca(troca[ini[k]]))) desc += p.f.equipamentos[ini[k]].preco || 0;
     return desc ? Math.max(eq.minimoTanque, preco - desc) : preco;
   },
   // Poder do conjunto da página (src/game/garagem.js, poderPagina) depois da troca.

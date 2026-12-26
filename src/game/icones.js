@@ -13,7 +13,7 @@ export const ICONES = ['foguete', 'chama', 'helice', 'escudo', 'chave', 'raio', 
   // v0.12.0: drones Coruja e Abelha
   'olho', 'abelha',
   // v0.13.0: Robô Titã (Soco-Foguete, Pulo a Jato, Chuva de Mísseis)
-  'soco', 'jato', 'chuva'];
+  'soco', 'jato', 'chuva', 'salva'];   // salva: v0.28.0
 
 function estrela(ctx, x, y, r1, r2, n) {
   ctx.beginPath();
@@ -251,6 +251,17 @@ export function desenharIcone(ctx, nome, x, y, s, cor) {
       ctx.quadraticCurveTo(x, y + s * 1.15, x + s * 0.12, y + s * 0.75);
       ctx.quadraticCurveTo(x + s * 0.3, y + s * 0.8, x + s * 0.34, y + s * 0.38);
       ctx.closePath(); ctx.fill();
+      break;
+    case 'salva':
+      // lançador (caixa) embaixo e quatro mísseis subindo em escadinha, um atrás do outro
+      ctx.save(); ctx.translate(x, y); ctx.rotate(-Math.PI / 7);
+      ctx.fillRect(-s * 1.05, s * 0.1, s * 0.62, s * 0.86); ctx.fillRect(-s * 0.36, s * 0.1, s * 0.14, s * 0.86);
+      for (let k = 0; k < 4; k++) {
+        const mx = s * (0.12 + (3 - k) * 0.27), my = s * (-0.86 + k * 0.52);
+        ctx.beginPath(); ctx.moveTo(mx + s * 0.34, my); ctx.lineTo(mx + s * 0.1, my - s * 0.17); ctx.lineTo(mx - s * 0.5, my - s * 0.17);
+        ctx.lineTo(mx - s * 0.38, my); ctx.lineTo(mx - s * 0.5, my + s * 0.17); ctx.lineTo(mx + s * 0.1, my + s * 0.17); ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
       break;
     case 'chuva':
       // três mísseis caindo na diagonal, com riscos de rastro

@@ -788,6 +788,16 @@ export default {
       { tipo: 'ruido', volume: 0.5, ataque: 0.002, duracao: 0.3, filtro: { tipo: 'lowpass', freq: 900, freqFinal: 200 } }
     ]
   },
+  passos_tita: {             // v0.28.0: um pé do Titã no chão: baque grave curto + toque de metal. PROVISÓRIO (sintetizado)
+    // Toca umas 6 vezes por segundo na corrida: curto, baixo e nunca igual (tom e volume variam).
+    volume: 0.27, prioridade: 1, intervaloMinimo: 0.09, maxSimultaneos: 2,
+    variacao: { tom: 2, volume: 0.2 },
+    camadas: [
+      { tipo: 'onda', onda: 'sine', freq: 105, freqFinal: 44, volume: 1, ataque: 0.002, duracao: 0.12 },
+      { tipo: 'ruido', volume: 0.35, ataque: 0.001, duracao: 0.05, filtro: { tipo: 'lowpass', freq: 1100, freqFinal: 300 } },
+      { tipo: 'onda', onda: 'triangle', freq: 610, freqFinal: 540, volume: 0.13, atraso: 0.006, ataque: 0.001, duracao: 0.08 }
+    ]
+  },
   chuva_misseis: {           // especial: alarme de dois tons + salva saindo
     volume: 0.8, prioridade: 3, intervaloMinimo: 0.5,
     camadas: [

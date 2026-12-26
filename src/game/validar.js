@@ -62,7 +62,16 @@ export function validarFichas(f) {
     exigir(vis.modo !== 'pintado' || vis.pintado, `${onde}: visual.modo 'pintado' precisa de visual.pintado`);
   }
   for (const [id, a] of Object.entries(f.armas)) {
-    faltando(a, CAMPOS_ARMA, `arma "${id}"`);
+    // v0.28.0: arma "punho" (Titã): não é projétil, então não tem projetil, explosao nem raioExplosao
+    if (a.punho) {
+      const op = `arma "${id}", bloco punho`, u = a.punho;
+      faltando(a, CAMPOS_ARMA.filter((c) => !['projetil', 'explosao', 'raioExplosao', 'impulso', 'tempoVida'].includes(c)), `arma "${id}"`);
+      faltando(u, ['alcance', 'volta', 'raio', 'empurrao', 'danoObjetos', 'turbo', 'cores'], op);
+      for (const c of ['alcance', 'volta', 'raio']) exigir(u[c] > 0, `${op}: "${c}" precisa ser maior que 0`);
+      exigir(a.velocidade > 0 && a.intervaloTiro > 0 && a.dano >= 0, `arma "${id}": velocidade e intervaloTiro maiores que 0, dano 0 ou mais`);
+      exigir(u.turbo && u.turbo.velocidade >= 1 && u.turbo.intervalo > 0 && u.turbo.intervalo <= 1, `${op}, turbo: "velocidade" 1 ou mais e "intervalo" entre 0 e 1`);
+      exigir(Array.isArray(u.cores) && u.cores.length > 0, `${op}: "cores" precisa ter pelo menos uma cor`);
+    } else faltando(a, CAMPOS_ARMA, `arma "${id}"`);
     if (a.turbo) {
       exigir(a.turbo.rajada >= 1 && a.turbo.intervalo > 0 && a.turbo.multiplicadorDano > 0,
         `arma "${id}", bloco turbo: precisa de rajada (1 ou mais), intervalo e multiplicadorDano maiores que 0`);
@@ -214,6 +223,24 @@ export function validarFichas(f) {
   const diamantes = (v, onde) => { if (v !== undefined) exigir(Number.isInteger(v) && v >= 0, `${onde}: "diamantes" precisa ser um número inteiro (0 ou mais)`); };
   for (const [id, v] of Object.entries(f.veiculos)) diamantes(v.diamantes, `veículo "${id}"`);
   for (const [id, v] of Object.entries(f.veiculos)) validarPiscarDano(v, `veículo "${id}"`, exigir);
+  // v0.28.0: corpo em pé na ladeira e pose dos braços com o punho-foguete (Titã)
+  for (const [id, v] of Object.entries(f.veiculos)) {
+    const o = `veículo "${id}"`, num = Number.isFinite, q = v.chassi && v.chassi.postura, m = v.visual && v.visual.robo && v.visual.robo.mira;
+    if (q) {
+      exigir(num(q.fracao) && q.fracao >= 0 && q.fracao <= 1, `${o}, chassi.postura: "fracao" vai de 0 a 1`);
+      exigir(num(q.atraso) && q.atraso >= 0, `${o}, chassi.postura: "atraso" em segundos, 0 ou mais`);
+      exigir(num(q.maximo) && q.maximo > 0 && q.maximo <= 45, `${o}, chassi.postura: "maximo" em graus, de 0 a 45`);
+    }
+    if (m) {
+      for (const k of ['frente', 'tras']) {
+        const t = m[k];
+        exigir(Array.isArray(t) && t.length > 1 && t.every((x, i) => Array.isArray(x) && num(x[0]) && num(x[1]) && (!i || x[0] > t[i - 1][0])), `${o}, visual.robo.mira: "${k}" precisa de 2 ou mais pares [mira, braço], com a mira crescendo`);
+      }
+      exigir(m.tempoRecuo > 0, `${o}, visual.robo.mira: "tempoRecuo" precisa ser maior que 0`);
+    }
+    const arma = v.canhao && f.armas[v.canhao.arma];
+    if (arma && arma.punho) exigir(m, `${o}: a arma "${v.canhao.arma}" dispara punhos, mas a ficha não tem visual.robo.mira`);
+  }
   for (const [id, v] of Object.entries(f.chefes || {})) validarPiscarDano(v, `chefe "${id}"`, exigir);
   for (const [id, c] of Object.entries(f.chefes || {})) diamantes(c.diamantes, `chefe "${id}"`);
   validarFila(f, exigir);
@@ -541,6 +568,7 @@ function validarHabilidades(f, habs, onde, exigir, faltando) {
       exigir(Number.isInteger(h.quantidade) && h.quantidade >= 1, `${o}: "quantidade" precisa ser um número inteiro (1 ou mais)`);
       if (h.quantidade > 1) exigir(h.intervalo > 0, `${o}: com quantidade maior que 1, falta "intervalo" (segundos entre os mísseis, maior que 0)`);
     }
+    if (h.acerto !== undefined) exigir(h.acerto >= 0 && h.acerto <= 1 && (h.erro || 0) >= 0, `${o}: "acerto" (0 a 1) e "erro" (graus, 0 ou mais)`);
     if (h.tipo === 'impulso') {
       if (h.multVelocidade !== undefined) exigir(h.multVelocidade >= 1, `${o}: "multVelocidade" precisa ser 1 ou mais`);
       if (h.visual) faltando(h.visual, ['coresChama', 'tamanhoChama', 'linhas', 'corLinhas'], `${o} (bloco visual)`);
@@ -974,6 +1002,12 @@ function validarInicial(f, ficha, onde, para, exigir) {
     if (e && p) exigir(p.tipo === e.tipo && p.para === para, `${onde}, equipamentos.inicial: a peça "${id}" não serve no encaixe "${enc}"`);
   }
   for (const e of lista) if (e.tipo === 'ativo') exigir(eq.inicial && eq.inicial[e.id], `${onde}, equipamentos.inicial: falta a peça do encaixe "${e.id}" (ativo nunca fica vazio)`);
+  // v0.28.0: peças que o veículo não oferece, e a peça antiga que ainda dá desconto na compra
+  for (const id of eq.bloqueadas || []) {
+    exigir(f.equipamentos && f.equipamentos[id], `${onde}, equipamentos.bloqueadas: a peça "${id}" não existe em data/equipamentos/`);
+    exigir(!Object.values(eq.inicial || {}).includes(id), `${onde}, equipamentos.bloqueadas: a peça "${id}" também está em "inicial"`);
+  }
+  for (const [a, b] of Object.entries(eq.desconto || {})) for (const id of [a, b]) exigir(f.equipamentos && f.equipamentos[id], `${onde}, equipamentos.desconto: a peça "${id}" não existe em data/equipamentos/`);
   for (const id of Object.keys(eq.ajustes || {})) exigir(f.equipamentos && f.equipamentos[id], `${onde}, equipamentos.ajustes: a peça "${id}" não existe em data/equipamentos/`);
 }
 function validarEquipamentos(f, exigir, faltando) {

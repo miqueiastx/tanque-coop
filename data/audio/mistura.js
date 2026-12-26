@@ -96,7 +96,7 @@ export default {
       'abelha_tiro', 'tiro_jato', 'chefe_rajada', 'bomba_lancamento', 'missil_lancamento', 'missil_voo', 'missil_drone',
       'missil_helicoptero', 'foguetes_leque', 'chuva_misseis', 'turbo_misseis', 'nitro', 'nitro_turbina', 'mina_soltar',
       'mina_armada', 'investida', 'chiclete_lancar', 'chiclete_ploft', 'mola_boing', 'guardachuva_abre', 'soco_foguete',
-      'pulo_jato', 'escudo_liga', 'escudo_desliga', 'conserto', 'turbo', 'estalinho', 'estalinhos_jogar', 'bexiga_jogar',
+      'pulo_jato', 'passos_tita', 'escudo_liga', 'escudo_desliga', 'conserto', 'turbo', 'estalinho', 'estalinhos_jogar', 'bexiga_jogar',
       'bexiga_splash', 'olhar_carregar', 'olhar_disparo', 'abelha_picada', 'enxame', 'helicoptero_chegada',
       'helicoptero_saida', 'bombardeiro_chegada', 'bomba_aviao', 'jatos_passagem'],
     explosoes: ['impacto_bala', 'explosao', 'explosao_inimigo', 'explosao_jogador', 'explosao_gigante', 'impacto_missil',
