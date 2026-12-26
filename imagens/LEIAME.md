@@ -23,6 +23,14 @@ imagens/
       objetos-folha.jpg            cabana (inteira e destruída), pinheiro grande, pinheiro pequeno,
                                    boneco de neve, cristal de gelo, pedra nevada grande e pequena,
                                    trenó, cerca — fundo magenta
+    ponte/                         fase 4 (Terceira Ponte), PNG
+      fundo-continuo.png           céu, cidade distante e água (1104x756, já emendado) → camada de fundo
+      fundo.png                    o mesmo sem emenda, só de reserva (não é usado)
+      meio.png                     costa com o morro e o convento, água embaixo; topo magenta → camada do meio
+      objetos-folha.png            2 fileiras de 5: carro, van, ônibus, barreira, poste / cones, placa em branco,
+                                   barril, pneus, caixa de pesca; fundo magenta
+      pilar.png                    um pilar da ponte, topo plano, fundo magenta
+      abertura.png                 pintura da ponte inteira: ainda NÃO usada (história da fase)
     base-1-inteira ... base-5-ruina  BASE ESPERANÇA da fase bônus (v0.19.0), fundo magenta, um prédio por
                                    imagem → assets/bonus/base-esperanca-<estágio>.webp
   garagem/                         tela da GARAGEM (menu principal > Garagem)
@@ -58,7 +66,7 @@ imagens/
 
 ## Cenários
 `python ferramentas/processar_cenario.py` lê `imagens/cenarios/<id>/` (campos,
-canion e neve) e gera `assets/cenarios/<id>/*.webp` e `data/cenarios/<id>.js`.
+canion, neve e ponte) e gera `assets/cenarios/<id>/*.webp` e `data/cenarios/<id>.js`.
 Para um só: `python ferramentas/processar_cenario.py neve`. Rode de novo sempre
 que trocar uma imagem (mesmo nome de arquivo). Fundo magenta puro (#FF00FF)
 onde deve ficar transparente. Provas (emendas, bordas ampliadas, objetos) vão
@@ -70,6 +78,7 @@ Nomes dos objetos gerados (o que a ficha do mapa usa):
 |---|---|
 | campos | casa, casa-destruida*, arvore, cipreste, arbusto, cerca, pedra-grande, pedra-pequena, feno, placa |
 | canion | casa-adobe, casa-adobe-destruida*, caixa-dagua, saguaro, cacto-redondo, moita-seca, roda-carroca, pedra-grande, pedra-pequena, barril, placa |
+| ponte | carro, van, onibus (e as três `-destruido*`/`-destruida*`), barreira, poste, cones, placa, barril, pneus, caixa, pilar |
 | neve | cabana, cabana-destruida*, pinheiro-grande, pinheiro-pequeno, boneco-neve, cristal-gelo, pedra-grande, pedra-pequena, treno, cerca |
 
 \* versões destruídas: aparecem quando uma explosão derruba a casa (`data/destruicao.js`).
@@ -80,9 +89,14 @@ O "alternado" junta a imagem do meio inteira com um trecho dela SEM o elemento
 marcante (moinho, arco de pedra, lago), para ele não aparecer duas vezes na
 mesma tela.
 
+**Ponte (v0.30.0):** a receita `ponte` guarda só `fundo` e `meio-alternado`. O convento aparece uma vez a cada 1464 px da imagem; o
+trecho sem ele junta as duas pontas da costa. O script também iguala o tom da água dos dois lados do morro, estica a água para
+baixo e pinta a última linha de uma cor só, para emendar com a cor que o jogo põe embaixo (`preencherAbaixo` no mapa). As versões
+destruídas do carro, da van e do ônibus são feitas pelo script (vidros pretos, queimado, teto amassado).
+
 **Fundo contínuo (v0.21.1):** se existir `fundo-continuo.png` na pasta do cenário, ela vai direto para a camada
 distante, sem emenda e sem carimbos. Precisa repetir de ponta a ponta: a última coluna encosta na primeira, sem
-degrau (1344x756, fundo opaco). Hoje os três cenários usam uma. Apague ou renomeie para voltar ao modo antigo,
+degrau (1344x756, fundo opaco). Hoje os quatro cenários usam uma. Apague ou renomeie para voltar ao modo antigo,
 descrito a seguir: as pontas de `fundo.jpg` são sobrepostas (o que pode cortar nuvens e picos) e, no
 fundo do cânion, os dois arcos pequenos ao longe são cobertos
 por um trecho de paredão da própria imagem ("carimbos" no script), para o arco

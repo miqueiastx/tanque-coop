@@ -293,6 +293,27 @@ das fichas, cada um aparece no máximo uma vez a cada ~2000 px.
 neve para o drone, os tiros e o HUD aparecerem (veja os comentários de `data/mapas/picos-gelados.js`). O
 véu é aplicado uma vez só, quando a imagem é preparada: não pesa no jogo.
 
+### Chão de ponte (v0.30.0)
+
+Um mapa pode trocar a terra por um **tabuleiro de concreto** com pilares e água embaixo. Exemplo: `data/mapas/terceira-ponte.js`.
+Precisa dos dois blocos juntos; sem eles o mapa é o de sempre.
+
+| Campo | O que é |
+|---|---|
+| `terreno.ponte` | o relevo: `inicio` e `fim` (metros planos nas pontas), `rampa` (graus, até 15), `junta` (metros entre juntas) e `ondulacao` (o calombinho de cada junta, até 0,1 m) |
+| `chao.ponte.espessura` | metros da linha das rodas até a beira de baixo |
+| `chao.ponte.asfalto`, `faixa`, `concreto`, `mureta`, `junta` | medidas e cores de cada parte. `junta.cada` deve ser igual a `terreno.ponte.junta` |
+| `chao.ponte.pilar` | `imagem` (objeto do cenário), `cada` (metros entre pilares), `altura` (da imagem inteira), `visivel` (quanto dela é guardado, de cima para baixo) e `encaixe` (quanto entra no tabuleiro) |
+| `chao.poeiraQuanto` | quanta poeira as rodas levantam: 1 = igual aos outros mapas |
+| `chao.cratera.respingo` | cores dos estilhaços |
+| `objetos.naPista` | `atras` e `frente`: onde cada objeto pisa no asfalto; `inclinar`: os que deitam junto com a rampa |
+| `objetos.ritmo` | objetos em distância certa: `{ objeto, inicio, fim, cada, escala, camada }` (os postes) |
+| `objetos.letreiro` e `texto` | escreve `texto` na placa; `letreiro` diz onde ficam as letras, em frações da imagem |
+
+- **Explosão não cava**: deixa queimado, rachadura e estilhaço. O chão da física nunca muda.
+- A cor de `preencherAbaixo` das camadas é a da água na última linha da imagem do meio. Se trocar a imagem, copie a cor nova.
+- Se diminuir `pilar.visivel`, o corte do pilar pode aparecer na tela com a câmera afastada. Com 14 aparecia; com 16, não.
+
 #### Exemplo 13 — Neve mais escura na fase 3 (testado e desfeito)
 
 Em `data/mapas/picos-gelados.js`, no bloco `paisagem`, aumente o `alfa` dos véus das duas camadas:
@@ -1646,15 +1667,15 @@ tempos entre ondas), a **lista de ondas** (a última costuma ser o chefe), as **
 | `torres` | lista de `{ tipo, x }`: id de `data/torres/` e posição em metros desde o começo do mapa |
 | `recompensa` | `{ diamantes: N }`: bônus ao concluir a fase (número inteiro, 0 ou mais) |
 
-### Exemplo 7 — Uma fase 4: "Treino Gelado"
+### Exemplo 7 — Uma fase a mais: "Treino Gelado"
 
 Uma fase curta, na neve, com duas ondas, três torres (uma delas nova, do exemplo seguinte) e o Colosso.
 
-**Passo 1.** Crie `data/fases/fase-4.js`:
+**Passo 1.** Crie `data/fases/fase-treino.js`:
 
 ```js
 export default {
-  id: 'fase-4',
+  id: 'fase-treino',
   nome: 'Treino Gelado',
   descricao: 'Fase de teste: duas ondas, três torres e o Colosso na neve.',
   mapa: 'picos-gelados',
@@ -1678,12 +1699,12 @@ export default {
 no fim da lista.
 
 ```js
-import fase4 from './fases/fase-4.js';
+import faseTreino from './fases/fase-treino.js';
 ...
-const listaFases = [fase1, fase2, fase3, fase4];
+const listaFases = [fase1, fase2, fase3, faseTreino];
 ```
 
-**Passo 3.** Ponha o marcador da fase 4 em `data/mapa-fases.js`. O mapa tem 1920 px e a fase 3 já está
+**Passo 3.** Ponha o marcador da fase nova em `data/mapa-fases.js`. O mapa tem 1920 px e a fase 3 já está
 perto da borda, então aumente a `largura` (o mapa passa a rolar) e acrescente o marcador:
 
 ```js
@@ -1692,25 +1713,37 @@ perto da borda, então aumente a `largura` (o mapa passa a rolar) e acrescente o
     'fase-1': { x: 360, y: 650 },
     'fase-2': { x: 960, y: 490 },
     'fase-3': { x: 1560, y: 650 },
-    'fase-4': { x: 2160, y: 520 }
+    'fase-treino': { x: 2160, y: 520 }
   },
 ```
 
-A última região (`neve`) vai até a borda sozinha, então a fase 4 já fica na neve.
+A última região (`neve`) vai até a borda sozinha, então a fase nova já fica na neve.
 
 **Passo 4.** Crie também a torre `torre-guarita` do exemplo seguinte (ou troque `'torre-guarita'` por
-`'torre-metralhadora'`). Aperte F5: a fase 4 aparece na neve, depois da fase 3 (**bloqueada** até você vencer a fase 3). Para testá-la logo, no
-console do navegador (F12) rode `tanqueCoop.jogar({ tipo: 'fase', id: 'fase-4' })`.
+`'torre-metralhadora'`). Aperte F5: a fase nova aparece na neve, depois da fase 3 (**bloqueada** até você vencer a fase 3). Para testá-la logo, no
+console do navegador (F12) rode `tanqueCoop.jogar({ tipo: 'fase', id: 'fase-treino' })`.
 
 **Erros comuns** (o jogo mostra a lista vermelha):
 
-- `fase "fase-4" (data/fases): o mapa "picos-gelado" não existe em data/mapas`: um id digitado errado;
-- `fase "fase-4" (data/fases), onda 3: o chefe "dragao" não existe em data/chefes`;
-- `fase "fase-4" (data/fases), torre 2: a posição x = 2000 está fora do mapa "picos-gelados" (use entre 14 e 1486)`;
-- `fase "fase-4" (data/fases): "recompensa.diamantes" precisa ser um número inteiro (0 ou mais)`;
-- `fase "fase-4": falta "musica" (nome de uma faixa de data/audio/musica.js)`;
-- `data/mapa-fases.js: falta o marcador da fase "fase-4" ({ x, y })` (ou "passa da largura": aumente `largura`);
+- `fase "fase-treino" (data/fases): o mapa "picos-gelado" não existe em data/mapas`: um id digitado errado;
+- `fase "fase-treino" (data/fases), onda 3: o chefe "dragao" não existe em data/chefes`;
+- `fase "fase-treino" (data/fases), torre 2: a posição x = 2000 está fora do mapa "picos-gelados" (use entre 14 e 1486)`;
+- `fase "fase-treino" (data/fases): "recompensa.diamantes" precisa ser um número inteiro (0 ou mais)`;
+- `fase "fase-treino": falta "musica" (nome de uma faixa de data/audio/musica.js)`;
+- `data/mapa-fases.js: falta o marcador da fase "fase-treino" ({ x, y })` (ou "passa da largura": aumente `largura`);
 - `data/index.js, ordemFases: a fase "fase-5" não existe`: a lista aponta para uma fase sem ficha.
+
+### Fase escondida (em construção, v0.30.0)
+
+`escondida: true` na ficha da fase deixa o jogador comum sem ver nada dela. Exemplo: `data/fases/fase-4.js`.
+
+- Vai em `fasesEscondidas` (`data/index.js`), e **não** em `listaFases`. Não precisa de marcador no mapa de fases.
+- Abre de dois jeitos: no **modo laboratório** (RB, depois View por 2 s; no teclado, F9), linha "Fase 4 (em construção)", direcional
+  para a direita; ou com **`?fase=4`** no fim do endereço (o número é o do id: `fase-4`). Só fases escondidas abrem assim.
+- Não dá diamantes, não grava estrela, não conta dica nem apresentação como vista e não libera nada.
+- As imagens dela só são baixadas quando a fase abre.
+
+**Para mostrar ao público:** apague `escondida`, passe a fase para `listaFases` e ponha o marcador em `data/mapa-fases.js`.
 
 ### Mapa de fases
 
@@ -1726,7 +1759,7 @@ A tela "Escolha a fase" é desenhada a partir de `data/mapa-fases.js`:
 | `decoracao` | objetos `{ objeto, x, y, escala, espelhar }` com o pé em (x, y); o cenário é o da região onde o objeto está (ou `cenario: 'campos'` para escolher outro) |
 | `caminho`, `cores` | o tracejado entre os marcadores e as cores dos marcadores |
 
-Para uma região nova (por exemplo, um cenário de praia para uma fase 4): processe as imagens (veja o
+Para uma região nova (por exemplo, um cenário de praia para uma fase nova): processe as imagens (veja o
 Exemplo 3), mude o `ate` da última região para onde a nova começa e acrescente a região no fim da lista.
 Não ponha objetos embaixo do caminho tracejado nem do painel de baixo (y acima de ~850).
 
@@ -1815,6 +1848,9 @@ Nos primeiros e últimos metros do mapa (a subida da borda) nada é cavado. O ch
 `acao` diz o que acontece quando a `resistencia` acaba: `'trocar'` (vira a imagem `para`), `'tombar'`,
 `'quebrar'` (em `pedacos: [colunas, linhas]`) ou `'bolas'`. Objeto sem linha na tabela é indestrutível,
 como as pedras. `diamantes` é o prêmio da dupla quando o objeto é destruído (não importa por quem); o padrão é 0.
+
+`fogo` (opcional, v0.30.0) solta uma bola de fogo **sem dano** quando o objeto quebra: `raio`, `particulas`, `tamanho`, `cores` e
+`som`. Exemplo: o barril da ponte.
 
 Para ter ideia da `resistencia`: um tiro do Tatu bem em cima tira 40 e a bomba gigante do Colosso, uns 144.
 O dano cai com a distância.

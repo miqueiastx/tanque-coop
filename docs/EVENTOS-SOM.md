@@ -187,6 +187,12 @@
 
 Ids de `data/audio/efeitos.js` sem uso hoje (nenhuma ficha toca): `nitro`.
 
+### Terceira Ponte (fase 4, v0.30.0)
+
+A fase 4 **reaproveita a música do Cânion** (`canion`): é a de aventura, e combina com a corrida a céu aberto. É provisório: falta
+escolher uma faixa só dela. Para trocar: `musica` em `data/fases/fase-4.js`. Os objetos da ponte usam sons que já existiam; nenhum
+som novo entrou nesta versão.
+
 ## Mosquito-robô (v0.29.0)
 
 Quatro eventos novos, todos provisórios e sem escolha: `mosquito_chega`, `mosquito_aviso`, `mosquito_dardo` e `drone_atingido`.

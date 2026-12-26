@@ -2,7 +2,7 @@
 
 A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testado.** Uns 10 minutos.
 
-1. Abra `https://miqueiastx.github.io/tanque-coop/` no Edge e confira **versão 0.29.0** no canto (se não for, recarregue).
+1. Abra `https://miqueiastx.github.io/tanque-coop/` no Edge e confira **versão 0.30.0** no canto (se não for, recarregue).
    A resolução é a mesma da 0.23.1; de novo, o desenho do **Colosso** (chefão da fase 1), do **Mamute** (chefão da fase 3) e das **explosões, do fogo e da fumaça**, e um
    dois inimigos novos, a **Formiga-bomba** e o **Mosquito-robô** (fases 2 e 3).
 2. **Opções > Tela** (RB troca de aba). **Qualidade** em **Automática (leve)**. Em **Resolução**, escolha **1080p** e aperte **B**.
@@ -18,6 +18,22 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 | "O jogo não abriu bem em 1080p" ou "A imagem parou em 1080p" | O jogo já voltou para 720p. Foto do diagnóstico e fique em 720p. |
 | "O jogo está lento em 1080p" | Anote em que momento. Em Opções > Tela, volte para **Automática**. |
 | Tela preta | Recarregue. Na segunda vez que não abrir, ele volta sozinho para 720p. |
+
+---
+
+# Depois do 1080p (v0.30.0): a Terceira Ponte (fase escondida)
+
+**Só foi testado no PC.** Uns 10 minutos, de preferência com os **dois controles**. A fase está em construção: não tem chefão, não dá
+diamantes e não mexe no progresso salvo.
+
+1. Abra `https://miqueiastx.github.io/tanque-coop/?fase=4`, aperte o botão da abertura e a ponte abre sozinha.
+   Outro jeito: em qualquer fase, segure **RB** e depois **View** por 2 s; na lista, desça até **Fase 4 (em construção)** e aperte para a **direita**.
+2. Olhe a pista: parece uma ponte alta sobre o mar? O asfalto, a mureta e os pilares estão nítidos na TV?
+3. **Fotografe** o convento no morro e a placa **VILA VELHA**, no começo.
+4. Atire nos carros, no ônibus, nos postes e nos barris. Dá para ver que quebraram?
+5. Ondas 3 a 6: no céu alaranjado, dá para ver bem os **Mosquitos**? E os Besouros na frente dos carros?
+6. Se engasgar, anote a onda. Vença a sexta: a tela de vitória mostra **+0** diamantes, e está certo.
+7. Volte ao menu: o mapa de fases continua com **três** fases, e os diamantes são os mesmos?
 
 ---
 

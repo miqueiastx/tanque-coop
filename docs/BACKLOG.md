@@ -7,11 +7,30 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.29.0 (Mosquito-robô, o primeiro inimigo que voa).
+Última conferência: v0.30.0 (Terceira Ponte, parte 1, escondida do público).
 
 ---
 
 ## Em andamento
+
+**Terceira Ponte, parte 1 (v0.30.0)**: cenário, pista de ponte e 6 ondas, prontos e testados no PC. **Falta ver no Xbox.** Sem chefão e
+**escondida**: abre por `?fase=4` ou pelo laboratório, não dá diamantes e não mexe no progresso. **Parte 2 (v0.31.0)**: Polvo-robô, história
+com a pintura `abertura.png` e a fase no mapa.
+
+Vitória dos bots, medida no PC, Poder perto de 150, 60 partidas de cada com o Tatu. As duas rodadas de ajuste foram usadas:
+
+| | Vitória | Onde mais perdeu |
+|---|---|---|
+| Tatu, primeira versão | 100% | - |
+| Tatu, 1ª rodada | 88% | onda 4 |
+| **Tatu, final** (meta: 55% a 85%) | **72%** | onda 6 (13 de 17) |
+| Tatu, dupla (drone atira pouco e mal) | 5% | onda 4 (33 de 57) |
+| Jabuti, 75 partidas | 8% | onda 6 |
+
+**A decidir:** o Jabuti sofre muito na ponte. Com o mesmo Poder ele venceu 14 de 14 na fase 3. Não foi mexido: as rodadas de ajuste acabaram.
+
+Desempenho no PC, 10 inimigos (2 Mosquitos), fase 4 contra fase 3: Leve 720p, 6,6 a 6,9 ms contra 7,2 a 9,9 ms por quadro; Alta, 8,4 a
+9,0 ms contra 9,2 a 12,0 ms. Memória: Leve, 68 MB contra 82 MB; Alta, 238 MB contra 232 a 245 MB.
 
 **Mosquito-robô (v0.29.0)**: pronto e testado no PC. **Falta ver no Xbox.** Voa, paira perto do drone, avisa (o olho brilha) e
 solta um dardo que tira 35 de energia do drone; não tira vida de ninguém. Acertá-lo no aviso cancela o dardo; andar com o tanque
@@ -281,7 +300,7 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 | Avisos de bomba do Mamute têm quase a cor do Escudo (#3fb6ff × #5fd3ff): dois círculos azuis grandes no chão (círculo + anel que fecha) que parecem uma bolha | **pendente** (sugestão) | v0.13.1 | Visto na captura `partida-chefe-chuva.jpg` da v0.13.0: não era o Escudo. Fora do escopo fechado da v0.13.1; trocar a cor em `data/chefes/mamute.js` (aviso.cor) resolve. |
 | **Destruição** (ideia da família): peças voando ao destruir tanques, crateras e rachaduras no chão, casas desabando, árvores caindo | **feito** | — | Peças voando (v0.10.0); casas desabando, árvores tombando, cercas e bonecos de neve quebrando, crateras e rachaduras (v0.10.1). Tudo em `data/destruicao.js`. |
 | **Voz própria por personagem** (regerar as falas mantendo os nomes) | **pendente** | v0.8.0 (falas da história) | Há falas de narrador, Vórtex e Aurora em `assets/falas/` (MP3 e AAC). A regeração com vozes próprias não foi feita. |
-| **Mais fases** e continuação da história; mapa de fases como mapa dos países a recuperar | **pendente** | — | Existem 3 fases (campos, cânion, neve) e um mapa de fases com caminho. Não há fase 4 nem mapa de países. |
+| **Mais fases** e continuação da história; mapa de fases como mapa dos países a recuperar | **pendente** | — | Existem 3 fases (campos, cânion, neve) e um mapa de fases com caminho. A fase 4 (Terceira Ponte) está em construção e escondida (v0.30.0). Não há mapa de países. |
 
 ---
 
@@ -307,6 +326,10 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 | Onda parada (um bot da 0.26.0 ficou na onda 6 da fase 2) | **pendente** (sem causa) | v0.27.1: 750 partidas da fase 2 com o vigia (200 na 0.26.0) e nenhuma parada. Sem correção inventada. O vigia fica ligado na bancada de testes (`capturas/teste/bots13.js`, só no PC). |
 | Mosquito-robô (inimigo voador) | **feito** | v0.29.0. |
 | **Mosquito-robô (v0.29.0) na TV**: a criança entende o aviso, o dardo atrapalha sem irritar, leitura no céu da Neve, FPS com dois | **pendente** | Testado só no PC. |
+| **Terceira Ponte (v0.30.0) na TV**: asfalto, mureta e pilares nítidos no perfil Leve, Mosquitos legíveis no céu alaranjado, FPS na onda 6 | **pendente** | Testado só no PC. |
+| Terceira Ponte: escolher a música (usa a do Cânion) | **pendente** | `musica` em `data/fases/fase-4.js`. |
+| Terceira Ponte: o Jabuti vence só 8% com o Poder recomendado | **pendente** (decisão) | v0.30.0: 75 partidas de bots. Na fase 3, 14 de 14. |
+| **Polvo-robô**, história da ponte e fase 4 visível no mapa | **pendente** | Planejado para a v0.31.0. Imagens prontas. |
 | Mosquito com o drone automático: cai antes de avisar. Deixar assim ou fazer o drone automático esperar o aviso? | **pendente** (decisão) | v0.29.0: 200 partidas, nenhum aviso. |
 | Mosquito: escolher os sons `mosquito_chega`, `mosquito_aviso`, `mosquito_dardo` e `drone_atingido` | **pendente** | Provisórios sintetizados. |
 | **Titã (v0.28.0) na TV**: corpo em pé na ladeira, punhos legíveis indo e voltando, ícone da Salva diferente do da Chuva de Mísseis, passos sem cansar | **pendente** | Testado só no PC. |
@@ -374,6 +397,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.30.0: **Terceira Ponte, parte 1**: tipo de chão novo (tabuleiro de concreto com pilares e água, `src/engine/chao-ponte.js`), em que explosão só marca e não cava; cenário `ponte` com 10 objetos e versões destruídas feitas por script; fases escondidas (`escondida: true`). Relevo, desenho e física dos três mapas antigos idênticos aos da 0.29.0.
 - v0.29.0: **Mosquito-robô**, o primeiro inimigo que voa (`src/game/voadores.js`, bloco `voador` na ficha). Ameaça só a energia do drone; cansa depois de 35 s e desce até a linha do canhão, para a onda não travar. Bombardeiro e caças passaram a voar por cima dele quando há um na tela.
 - v0.28.0: **Robô Titã**: corpo em pé na ladeira com os pés no chão (`chassi.postura`; a física não mudou); tiro básico de punhos-foguete com mira, uma mão de cada vez; peça nova Salva do Ombro (4 mísseis) no LB; o Soco-Foguete fica para os outros tanques; passos no lugar do motor. Quem já tem o Titã ganha a Salva com os níveis pagos do Soco-Foguete. Cartões de peças da garagem um pouco mais baixos, para caber a terceira fileira.
 - v0.27.1: **dano da Formiga acertado**: acende mais perto e machuca de verdade quem fica parado; dando ré na hora, não machuca. Danos separados no tanque, na base e nos inimigos, e teto por explosão. Se um tiro do jogador a capota ou a prende, conta como destruída por ele. Colosso, Fortaleza, Mamute, Besouro e Rinoceronte idênticos aos da 0.27.0 (29 desenhos pixel a pixel e a física de 2 tanques).
