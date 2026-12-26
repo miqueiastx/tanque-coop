@@ -65,6 +65,11 @@
 | **Mosquito-robô avisando (zumbido subindo, 1,2 s)** `mosquito_aviso` | mosquito_aviso (**provisório sintetizado**) | data/veiculos/mosquito.js (sons.aviso) | 1) forceField_001; 2) forceField_003; 3) engineCircular_002 |
 | **Mosquito-robô soltando o dardo** `mosquito_dardo` | mosquito_dardo (**provisório sintetizado**) | data/veiculos/mosquito.js (sons.dardo) | 1) laserSmall_000; 2) laserSmall_001; 3) laserRetro_001 |
 | **Drone atingido pelo dardo (perde energia)** `drone_atingido` | drone_atingido (**provisório sintetizado**) | data/veiculos/mosquito.js (sons.acerto) | 1) error_004; 2) error_006; 3) forceField_004 |
+| **Polvo: tentáculo recuando, aviso da pancada (1,35 s)** `polvo_aviso` | polvo_aviso (**provisório sintetizado**) | data/chefes/polvo.js (tentaculos.sons.aviso) | (falta escolher) |
+| **Polvo: tentáculo batendo no asfalto** `polvo_pancada` | polvo_pancada (**provisório sintetizado**) | data/chefes/polvo.js (tentaculos.sons.pancada) | (falta escolher) |
+| **Polvo: tiro na cabeça blindada, e as pálpebras fechando ("tinc")** `polvo_blindado` | polvo_blindado (**provisório sintetizado**) | data/chefes/polvo.js (sons.blindado, sons.olhoFecha) | (falta escolher) |
+| **Polvo: olho abrindo (três notas subindo)** `polvo_olho` | polvo_olho (**provisório sintetizado**) | data/chefes/polvo.js (sons.olhoAbre) | (falta escolher) |
+| **Polvo: tentáculo caindo na água** `polvo_agua` | polvo_agua (**provisório sintetizado**) | data/chefes/polvo.js (tentaculos.sons.agua) | (falta escolher) |
 | **Investida do Jabuti (ronco subindo)** `investida` | investida | data/equipamentos/tanque-ativos.js | 1) AEROJet_Blast Off Clean_344 Audio_Air Designed; 2) VEHBy_Kawasaki Ninja ZX 10R Pass By Fast 04 mono; 3) VEHMoto_Honda CB500F Approach Fast Engine Stop 0; 4) VEHFrght_Freight Truck Pass By 22_SNDBTS_PB-TTC2 |
 | **Nitro (estouro + turbina subindo)** `nitro_turbina` | nitro_turbina | data/equipamentos/tanque-ativos.js | 1) AEROJet_Blast Off Clean_344 Audio_Air Designed; 2) thrusterFire_000; 3) AEROJet_Unidentified Encounter_344 Audio_Air Des; 4) DSGNBass_Bass Drop & Downer Fast 16_344 Audio_Ba; 5) forceField_001 |
 | **Chicletão saindo do cano ("plop")** `chiclete_lancar` | chiclete_lancar | data/armas/chiclete.js | 1) drop_003; 2) WATRMisc_Water, Liquid Impact, Bubble, Sci Fi, H; 3) slime_000; 4) pluck_002; 5) ANMLAmph_Animal Frog Echo Short Squished Frequen; 6) Interface Pop High Short; 7) Cartoon Bubbles Short |
@@ -199,6 +204,13 @@ Quatro eventos novos, todos provisórios e sem escolha: `mosquito_chega`, `mosqu
 O zumbido **não é contínuo**: toca ao chegar e no aviso. Ao escolher `mosquito_aviso`, prefira um som que **suba** e dure até
 1,2 s: ele avisa a hora de atirar. A queda usa o `explosao_inimigo`, que já existe. Os candidatos listados ainda não estão na
 página de escuta: rode o preparo dos sons para eles aparecerem.
+
+## Polvo (v0.32.0)
+
+Cinco eventos novos, todos provisórios, sintetizados e sem escolha: `polvo_aviso`, `polvo_pancada`, `polvo_blindado`, `polvo_olho` e
+`polvo_agua`. O `polvo_aviso` precisa **durar pelo menos 1,3 s**: é o tempo de sair da sombra. O `polvo_olho` é a hora de atirar: prefira
+um som alegre, que suba. O tentáculo derrubado usa o `explosao_inimigo`; o cano da frente, o `chefe_rajada`; a música é a de chefe que já
+existe. Ainda não estão na página de escuta.
 
 ## Titã na v0.28.0: que som cada coisa usa
 

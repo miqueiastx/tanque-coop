@@ -9,6 +9,9 @@
 // Movimento (ficha: "movimento"): anda até a distância preferida; com fixo: true
 // fica parado onde caiu (ex.: bunker); com tempoVirar, vira para o tanque se ele
 // ficar pelas costas esse tanto de segundos.
+// OLHO (v0.32.0, ficha: "olho"; Polvo): fechado = blindado (só a fração "blindagem" do dano entra) e atacando;
+// aberto = dano cheio e nenhum ataque. Quem abre e fecha é o jogo (src/game/tentaculos.js, com abrirOlho).
+// movimento.preso: ao tocar o chão, a base fica presa nele, na inclinação do lugar (assentar).
 // Estágios por vida (ficha: "estagios"): multiplicadores e/ou outra lista de ataques.
 //
 // O jogo entrega um objeto "acoes" com o que o chefe pode fazer no mundo:
@@ -38,7 +41,38 @@ export class Chefe extends Veiculo {
     this.travado = 0;             // segundos tentando andar sem sair do lugar
     this.destravando = 0;
     this.destravadas = 0;         // quantas vezes precisou destravar (diagnóstico)
+    this.olho = 0; this.olhoAlvo = ficha.olho ? 0 : -1;   // -1 = este chefe não tem olho
     this.contagemAtaques = { rajada: 0, bomba_gigante: 0, invocar: 0 };
+  }
+
+  get fechado() { return this.olhoAlvo === 0; }
+  abrirOlho(sim) { this.olhoAlvo = sim ? 1 : 0; }
+
+  receberDano(d) {
+    if (!this.fechado || !this.vivo) return super.receberDano(d);
+    const real = super.receberDano(d * this.ficha.olho.blindagem);
+    this.piscar = 0;                 // blindado não pisca de vermelho: solta faísca e som de metal (o jogo cuida)
+    this.bateuNaBlindagem = true;
+    return real;
+  }
+
+  atualizar(dt, janela) {
+    super.atualizar(dt, janela);
+    const o = this.ficha.olho;
+    if (o) { const p = dt / o.transicao; this.olho = this.olho < this.olhoAlvo ? Math.min(1, this.olho + p) : Math.max(this.olhoAlvo, this.olho - p); }
+  }
+
+  // Preso no chão (movimento.preso): assim que a base encosta, vira parte do lugar, deitada na inclinação dele.
+  assentar(alturaEm) {
+    if (!this.ficha.movimento.preso || this.assentado || !this.chassi) return false;
+    const r = this.ficha.rodas, m = this.ficha.chassi.largura / 2, x = this.x, a = alturaEm(x - m), b = alturaEm(x + m), ang = Math.atan2(b - a, 2 * m);
+    const y = (a + b) / 2 + (r.raio - r.alturaY) / Math.cos(ang);
+    if (this.y > y + 0.03) return false;
+    const V = this.chassi.getPosition().constructor, zero = new V(0, 0), ca = Math.cos(ang), sa = Math.sin(ang);
+    const por = (c, lx, ly) => { c.setLinearVelocity(zero); c.setAngularVelocity(0); c.setTransform(new V(x + lx * ca - ly * sa, y + lx * sa + ly * ca), ang); c.setType('static'); };
+    por(this.chassi, 0, 0);
+    this.rodas.forEach((c, i) => por(c, r.posicoesX[i], r.alturaY));
+    return this.assentado = true;
   }
 
   get temMorteiro() {
@@ -99,6 +133,7 @@ export class Chefe extends Veiculo {
     this.verificarEstagio(acoes);
     this.mover(dt, alvo);
     for (const k in this.recargas) this.recargas[k] -= dt;
+    if (this.olhoAlvo === 1) { this.ataque = null; this.pausa = Math.max(this.pausa, 1); return; }   // olho aberto: não ataca
     if (this.ataque) { this.continuarAtaque(dt, alvo, acoes); return; }
     this.pausa -= dt;
     if (this.pausa > 0 || !alvo.vivo) return;

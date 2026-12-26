@@ -43,6 +43,9 @@ export class ObjetosDestrutiveis {
     for (const o of this.c.objetos) { o.estado = INTEIRO; o.alfa = 1; o.ang = 0; o.resistencia = o.regra ? o.regra.resistencia : 0; }
   }
 
+  // Some com o que estiver entre x0 e x1, sem quebrar nada (lugar de um chefe que fica preso no chão).
+  tirar(x0, x1) { for (const o of this.c.objetos) if (o.dir > x0 && o.esq < x1) { o.estado = SUMIU; const i = this.ativos.indexOf(o); if (i >= 0) this.ativos.splice(i, 1); } }
+
   // Copia o estado de outro cenário do MESMO mapa (a resolução mudou no meio da partida):
   // o que já caiu continua caído.
   herdar(outro) {

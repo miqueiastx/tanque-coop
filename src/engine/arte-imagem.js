@@ -29,6 +29,9 @@
 // cima do cano (gira, não recua); "atras" = chapa do casco por trás da esteira; morteiro com "bocas" solta uma bomba
 // de cada tubo; luz com "cano" anda com o canhão.
 //
+// v0.32.0 (Polvo): "olho" = pálpebras que abrem e fecham (v.olho de 0 a 1), em quadros prontos na folha; "tentaculo" =
+// uma imagem reta na mesma folha, desenhada em fatias por desenharTentaculo (a curva vem de src/engine/tentaculo.js).
+//
 // Sistema de coordenadas: os pontos das partes são pixels da imagem original
 // (virada para a esquerda). Com ctx no sistema do casco (x para a frente, y para
 // cima), translate + scale(-e, -e) leva para "pixels da imagem" — dá para
@@ -109,6 +112,7 @@ class Caminho {
   }
 }
 
+const QUADROS_OLHO = 4;   // passos da abertura das pálpebras, prontos na folha
 const VAO = 2;        // px vazios entre as peças da folha (o filtro da placa lê o vizinho)
 
 // Uma peça pronta (ver ArteImagem.montarFolha), deslocada (dx, dy) em pixels da imagem.
@@ -230,10 +234,13 @@ class ArteImagem {
       canos: this.canhoes.map((c) => nova(c, c.em)), fundos: this.canhoes.map((c) => (c.fundo ? nova(c.fundo, c.fundo.em) : null)), morteiro: d.morteiro ? nova(d.morteiro, d.morteiro.em) : null,
       luvas: this.canhoes.map((c) => (c.luva ? nova(c.luva, c.luva.em) : null)), atras: d.atras ? nova(d.atras, d.atras.em) : null,
       nichos: (d.nichos || VAZIA).map((n) => nova(n, n.em)),
+      olho: [], tentaculo: d.tentaculo ? nova(d.tentaculo, [0, 0]) : null,
       rodas: [], dentes: null, elo: null, fita: null, suporte: d.morteiro && d.morteiro.frente ? nova(d.morteiro.frente, d.morteiro.frente.em) : null,
       // esteira com um passo repetido no fim: correr a textura vira UM desenho
       esteiras: (d.esteiras || VAZIA).map((t) => { const n = nova(t, t.em); n.passo = t.passo; n.sobra = Math.ceil(t.passo * k); n.w += n.sobra; return n; })
     };
+    // olho: os quadros da abertura (o último é ele todo aberto). As pálpebras são a própria imagem fechada, deslizando.
+    if (d.olho) for (let i = 1; i <= QUADROS_OLHO; i++) q.olho.push({ pintar: (g) => this.pintarOlho(g, i / QUADROS_OLHO), ox: d.olho.em[0], oy: d.olho.em[1], sw: d.olho.atlas[2], sh: d.olho.atlas[3], w: Math.ceil(d.olho.atlas[2] * k), h: Math.ceil(d.olho.atlas[3] * k) });
     // rodas com o mesmo pedaço do atlas usam a mesma peça
     const iguais = new Map(), centrada = (r) => { const c = r.atlas.join(); if (!iguais.has(c)) iguais.set(c, nova(r, [-r.atlas[2] / 2, -r.atlas[3] / 2])); return iguais.get(c); };
     for (const r of d.rodas || VAZIA) { q.rodas.push(centrada(r)); if (r.dentes) q.dentes = centrada(r.dentes); }
@@ -253,7 +260,7 @@ class ArteImagem {
       for (let i = 0; i < vt.fases; i++) l.push({ pintar: (g) => this.pintarCurva(g, c, i / vt.fases), ox: x, oy: y, sw, sh, w: Math.ceil(sw * k), h: Math.ceil(sh * k) });
       q.curvas.push(l);
     }
-    const casco = [q.cima, q.atras, ...q.canos, ...q.fundos, ...q.luvas, q.morteiro, q.suporte, ...q.nichos], roda = [q.baixo, ...iguais.values(), ...q.esteiras, q.fita, ...q.curvas.flat()].filter(Boolean);
+    const casco = [q.cima, q.atras, ...q.canos, ...q.fundos, ...q.luvas, q.morteiro, q.suporte, ...q.nichos, ...q.olho, q.tentaculo], roda = [q.baixo, ...iguais.values(), ...q.esteiras, q.fita, ...q.curvas.flat()].filter(Boolean);
     // na piscada de dano, a rodagem em volta inteira é tingida já montada: fica fora da folha tingida
     const normais = (vt ? casco : [q.baixo, ...casco, ...roda.slice(q.baixo ? 1 : 0)]).filter(Boolean), soltas = vt ? roda : VAZIA;
     // silhuetas da tinta: a de baixo sem a sobra que repete a parte de cima; os canos sem o trecho dentro do casco
@@ -320,6 +327,20 @@ class ArteImagem {
     }
     g.drawImage(aura.canvas, qa.x, qa.y);
     this.aura = { ...qa, ox: aura.x, oy: aura.y, dw: qa.w / aura.k, dh: qa.h / aura.k };
+  }
+
+  // Um quadro do olho (u: 0 = fechado, 1 = aberto), em pixels da imagem.
+  pintarOlho(g, u) {
+    const o = this.d.olho, a = o.atlas, im = this.img.img, c = this.d.cima, [cx, cy, rx, ry] = o.vidro;
+    g.drawImage(im, a[0], a[1], a[2], a[3], o.em[0], o.em[1], a[2], a[3]);
+    if (u >= 1) return;
+    g.save();
+    g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); g.clip();
+    for (const lado of [-1, 1]) {   // cada pálpebra: a metade dela, deslizando para fora
+      const y0 = lado < 0 ? cy - ry : o.divisa, h = lado < 0 ? o.divisa - y0 : cy + ry - o.divisa, x0 = cx - rx;
+      g.drawImage(im, c.atlas[0] + x0 - c.em[0], c.atlas[1] + y0 - c.em[1], rx * 2, h, x0, y0 + lado * o.abre * u, rx * 2, h);
+    }
+    g.restore();
   }
 
   // A folha com as peças tingidas (piscada de dano), uma por cor.
@@ -672,6 +693,7 @@ class ArteImagem {
       this.cano(ctx, v, c, folha, q.canos[i], bal);
       if (q.luvas[i]) this.cano(ctx, v, c, folha, q.luvas[i], bal, 0);
     }
+    if (d.olho && v.olho > 0) parte(ctx, this, folha || this.folha, q.olho[Math.max(1, Math.round(v.olho * QUADROS_OLHO)) - 1], 0, bal);
     // torrinhas dos nichos: saem e voltam ao invocar
     const nichos = d.nichos || VAZIA, kn = s.invocar > 0 ? Math.sin(Math.PI * (1 - s.invocar)) : 0;
     for (let i = 0; i < nichos.length; i++) {
@@ -704,6 +726,12 @@ class ArteImagem {
 
   desenharOlhos(ctx, v, tempo, furia) {
     const d = this.d, s = v.anim, an = this.an;
+    if (d.olho && v.olho > 0.5 && v.vivo) {   // olho aberto: brilho pulsando, para chamar a atenção
+      const o = d.olho, b = brilho(o.cor, false), R = o.raio * (1.25 + 0.25 * Math.sin(tempo * 9));
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55 + 0.25 * Math.sin(tempo * 9);
+      ctx.drawImage(b.canvas, b.x, b.y, b.w, b.h, o.vidro[0] - R, o.vidro[1] - R, R * 2, R * 2);
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    }
     if (!d.olhos) return;
     const fechado = s.olho < 0;
     if (fechado && d.palpebra) {
@@ -790,6 +818,23 @@ class ArteImagem {
       const t = s.claraoMorteiro / (an.clarao * 1.5), b = this.morteiro.bocas[(s.tubo || 0) % this.morteiro.bocas.length];
       clarao(ctx, b.px, b.py, Math.atan2(m.boca[1] - m.pivo[1], m.boca[0] - m.pivo[0]), raio * (0.7 + 0.7 * t), Math.min(1, t * 1.6));
     }
+  }
+}
+
+// Tentáculo: fatias da imagem reta ao longo da curva. L = lista de fatias { x, y, a } (o começo de cada uma, no mundo, e
+// para onde ela aponta), de "de" até "ate". lado = 1 quando a ponta vai para a direita. Cada fatia leva um pedaço da
+// vizinha da frente ("sobra"), que fica por baixo dela: na curva não aparece fresta.
+export function desenharTentaculo(ctx, arte, L, de, ate, lado, pisca, sobra) {
+  if (!arte.pronto && !arte.preparar()) return;
+  const t = arte.d.tentaculo, q = arte.q.tentaculo, k = arte.k, e = arte.e, folha = pisca ? arte.tingida(pisca.cor, pisca.alfa) : arte.folha, C = t.cortes;
+  for (let i = de; i < ate; i++) {
+    const p = L[i], larg = C[i + 1] - C[i], w = Math.min(q.sw - C[i], larg + (i < ate - 1 || ate < C.length - 1 ? larg * sobra : 0));
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.a);
+    ctx.scale(e, -e * lado);
+    ctx.drawImage(folha, q.x + C[i] * k, q.y, w * k, q.h, 0, -t.eixo, w, q.dh);
+    ctx.restore();
   }
 }
 

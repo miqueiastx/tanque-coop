@@ -652,5 +652,87 @@ export default {
     corPalpebra: '#7d8c96',
     escapamento: [1160, 284],
     motor: [820, 420]
+  },
+  polvo: {
+    arquivo: 'assets/chefes/polvo.webp',
+    escala: 0.011601,
+    origemX: 678,
+    chao: 706,
+    corte: 0,
+    cima: {
+      em: [247, 55],
+      atlas: [3, 3, 863, 657]
+    },
+    canhoes: [
+      {
+        em: [237, 477],
+        pivo: [520, 567],
+        boca: [262, 567],
+        atira: true,
+        estender: [380, 502, 470, 510, 470, 625, 390, 634],
+        atlas: [202, 917, 237, 187]
+      }
+    ],
+    nichos: [],
+    rodas: [],
+    esteiras: [],
+    olho: {
+      em: [415, 241],
+      vidro: [513, 350, 95, 106],
+      divisa: 353,
+      abre: 60,
+      cor: '#ffa62b',
+      raio: 120,
+      atlas: [3, 917, 196, 218]
+    },
+    tentaculo: {
+      eixo: 124,
+      cortes: [0, 103, 207, 285, 360, 427, 485, 539, 592, 644, 691, 736, 781, 825, 868, 908, 946, 980, 1011, 1121],
+      meias: [116, 101, 96, 89, 82, 77, 71, 65, 60, 56, 52, 48, 44, 41, 38, 35, 32, 29, 23],
+      atlas: [3, 666, 1121, 245]
+    },
+    luzes: [
+      {
+        x: 752,
+        y: 373,
+        r: 20,
+        cor: '#ff9a3a',
+        piscar: 0.7
+      },
+      {
+        x: 823,
+        y: 354,
+        r: 20,
+        cor: '#ff9a3a',
+        piscar: 0.7,
+        fase: 0.15
+      },
+      {
+        x: 889,
+        y: 332,
+        r: 20,
+        cor: '#ff9a3a',
+        piscar: 0.7,
+        fase: 0.3
+      },
+      {
+        x: 953,
+        y: 311,
+        r: 19,
+        cor: '#ff9a3a',
+        piscar: 0.7,
+        fase: 0.45
+      },
+      {
+        x: 1005,
+        y: 288,
+        r: 17,
+        cor: '#ff9a3a',
+        piscar: 0.7,
+        fase: 0.6
+      }
+    ],
+    escapamento: [1090, 378, 1030, 492],
+    motor: [760, 200]
   }
 };

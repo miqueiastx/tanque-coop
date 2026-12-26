@@ -62,9 +62,13 @@ export class ReprodutorCena {
   tempoFalando(q) { return this.duracaoFala(q) || Math.min(4, 0.055 * (q.legenda || '').length); }
   duracaoFala(q) { const a = q.fala ? this.r.arquivos.falas[q.fala] : null; return a ? a.duracao : 0; }
 
+  // v0.32.0: fala sem voz: a legenda aparece sempre (mesmo desligada nas Opções), com tempo folgado para ler.
+  leitura(q) { const L = this.cfg.leitura; return !q.fala && q.legenda ? L.base + L.porLetra * q.legenda.length : 0; }
+  comLegenda(q) { return !!q.legenda && (this.r.legendas || !q.fala); }
+
   // Quanto o quadro fica na tela (sem contar o dissolve para o próximo).
   duracaoQuadro(q) {
-    const c = this.cfg, fala = q.fala ? c.atrasoFala + this.duracaoFala(q) + c.respiro : 0;
+    const c = this.cfg, fala = q.fala ? c.atrasoFala + this.duracaoFala(q) + c.respiro : q.legenda ? c.atrasoFala + this.leitura(q) : 0;
     return Math.max(q.duracaoMinima || c.duracaoMinima, fala);
   }
 
@@ -165,7 +169,7 @@ export class ReprodutorCena {
     ctx.fillRect(0, H - fx, W, fx);
     // legenda + retrato
     const q = this.quadro;
-    if (q && this.estado === 'tocando' && this.r.legendas && q.legenda) {
+    if (q && this.estado === 'tocando' && this.comLegenda(q)) {
       const a = Math.min(1, Math.max(0, (this.t - c.atrasoFala * 0.5) / 0.3)) * Math.min(1, (this.duracaoQuadro(q) + c.transicao * 0.5 - this.t) / 0.3);
       if (a > 0) this.desenharLegenda(ctx, q, Math.min(1, a));
     } else if (q && this.estado === 'tocando' && q.quem && this.t > c.atrasoFala * 0.5) {

@@ -10,6 +10,7 @@ export default {
   duracaoMinima: 4,       // quadro sem "duracaoMinima" na ficha fica pelo menos isto
   atrasoFala: 0.5,        // a fala começa um pouco depois do quadro aparecer
   respiro: 0.9,           // depois que a fala acaba, o quadro ainda fica isto antes de avançar
+  leitura: { base: 2, porLetra: 0.07 },   // fala sem voz: tempo para ler a legenda (segundos + segundos por letra)
   // Regra: a primeira vez de cada cena vai até o fim; da segunda em diante, A pula.
   travaPular: 0.5,        // A só pula depois disto (evita pular sem querer)
   saida: 1.0,             // escurecer no fim da cena

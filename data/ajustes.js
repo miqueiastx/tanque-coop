@@ -187,6 +187,7 @@ export default {
   // Interface (HUD). Tamanhos em pixels da tela 1920x1080.
   hud: {
     vidaBaixa: 0.3,
+    tempoDicaChefe: 7,      // segundos da frase da Aurora na primeira vez de um chefe (ficha: apresentacao.dica)
     tempoDica: 9,           // segundos que a dica da primeira partida fica na tela
     tempoAntesResultado: 1.5, // segundos depois da vitória/derrota até os botões do resultado aceitarem A         // abaixo desta fração da vida: barra vermelha + borda vermelha pulsando
     // Diamantes ganhos: o "+N" sobe um pouco onde o inimigo caiu e depois voa até o contador.

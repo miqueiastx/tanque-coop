@@ -52,6 +52,7 @@ import { configurarEfeitosAtivos, marcarAlvo, respingo, atualizarPocas, protecao
 import { EfeitosTita } from './efeitos-tita.js';
 import { MiniAbelhas, configurarMiniAbelhas } from './mini-abelhas.js';
 import { Voadores } from './voadores.js';
+import { Tentaculos } from './tentaculos.js';
 import { borraoDasAsas } from '../engine/arte-voador.js';
 
 export const EQUIPE_JOGADOR = 0;
@@ -147,6 +148,7 @@ export class Partida {
     };
     this.tita = new EfeitosTita();
     this.voadores = new Voadores();
+    this.tentaculos = new Tentaculos();
     // v0.14.2: a ilustração da Base Esperança (fase bônus) começa a baixar já na abertura do jogo
     // (v0.18.1: no perfil leve, só ao entrar na fase bônus)
     if (fichas.ajustes.abertura.chefes) for (const k in fichas.bases || {}) { const im = fichas.bases[k].imagem; if (im) for (const e of im.estagios) imagem(im.vistas[e.vista].arquivo); }
@@ -451,7 +453,16 @@ export class Partida {
       if (this.registro && !ap.pulou) this.registro.marcarApresentacao(ap.ficha.id);
       this.apres = null;
       this.estado = 'jogando';
+      this.falarDicaChefe(ap.ficha);
     }
+  }
+
+  // Na primeira vez de um chefe com "dica" na ficha, a Aurora explica a luta em uma frase (sem parar o jogo).
+  falarDicaChefe(ficha) {
+    const id = ficha.apresentacao.dica, pr = this.progresso;
+    if (!id || (pr && pr.dicaVista(id)) || (this.desempenho && this.desempenho.lab.testando)) return;
+    this.dicaChefe = { texto: this.f.textos[id], t: 0 };
+    if (this.registro) this.registro.marcarDica(id);
   }
 
   atualizarCena(dt) {
@@ -532,6 +543,7 @@ export class Partida {
     this.abelhas.preparar(this.fichaDrone, this.f.armas);
     this.tita.limpar();
     this.voadores.limpar();
+    this.tentaculos.limpar(); this.dicaChefe = null; this.ultimoImpacto = null;
     this.habTanque = new Habilidades(ft.habilidades);
     // sinais dos módulos (Dedo Ligeiro, Reloginho): LB/RB ou A/B/X acabaram de recarregar
     this.habTanque.aoPronta = this.sinaisModulos.pronta ? () => this.sinalizar('pronta', this.tanque.x, this.tanque.y + 0.4) : null;
@@ -869,6 +881,11 @@ export class Partida {
     al.length = 0;
     for (let i = 0; i < this.inimigos.length; i++) if (this.inimigos[i].vivo) al.push(this.inimigos[i]);
     for (let i = 0; i < this.torres.length; i++) if (this.torres[i].vivo) al.push(this.torres[i]);
+    // Polvo: os tentáculos também; com o olho fechado, a cabeça só é alvo se não houver mais ninguém
+    if (this.tentaculos.ativo) {
+      for (const q of this.tentaculos.lista) if (q.vivo && q.estado !== 'chega') al.push(q);
+      if (this.chefe && this.chefe.fechado && al.length > 1) { const i = al.indexOf(this.chefe); if (i >= 0) al.splice(i, 1); }
+    }
 
     if (t.vivo) {
       if (jogando) {
@@ -944,6 +961,7 @@ export class Partida {
       e.atualizar(dt, 0);
       this.verificarDesvirar(e);
     }
+    this.tentaculos.atualizar(this, dt, jogando && this.estado === 'jogando');
     // Torres: só acordam com o tanque no alcance (e só enquanto se joga).
     for (let i = 0; i < this.torres.length; i++) this.torres[i].atualizar(dt, jogando ? t : null, this.acoesChefe);
     if (this.base) this.base.atualizar(dt, this.particulas, this.efeitosBase);
@@ -1048,6 +1066,7 @@ export class Partida {
     if (dt2 && !(this.base && this.base.caida)) d.manterNaTela(cam.x - cam.meiaLargura, cam.x + cam.meiaLargura, cam.y - cam.meiaAltura, cam.y + cam.meiaAltura,
       dt2.folga, dt2.folga + dt2.topo * 2 * cam.meiaAltura);
     this.voadores.manterNaTela(this);
+    if (this.dicaChefe && (this.dicaChefe.t += dt) > this.f.ajustes.hud.tempoDicaChefe) this.dicaChefe = null;
     this.hud.atualizar(dt);
   }
 
@@ -1460,7 +1479,8 @@ export class Partida {
   }
 
   explodir(arma, x, y, equipe, mult, alvoDireto) {
-    const ex = arma.explosao;
+    const ex = arma.explosao, ui = this.ultimoImpacto || (this.ultimoImpacto = { x: 0, y: 0 });
+    ui.x = x; ui.y = y;
     // estilo 'respingo' (chiclete, tinta: v0.11.2): sem fogo nem fumaça, só o anel e o respingo do efeito
     if (ex.estilo === 'respingo') this.particulas.anel(x, y, arma.raioExplosao * 0.8, ex.cores[0]);
     else this.particulas.explosao(x, y, ex, arma.raioExplosao);
@@ -1481,7 +1501,7 @@ export class Partida {
       let frac = 0;
       if (v === alvoDireto) frac = 1;
       else {
-        const borda = Math.max(0, dist - v.hw * 0.5);
+        const borda = v.distanciaAte ? v.distanciaAte(x, y, true) : Math.max(0, dist - v.hw * 0.5);   // tentáculo: até o corpo
         if (borda < R) frac = 1 - borda / R;
       }
       if (frac <= 0) continue;
@@ -1495,12 +1515,14 @@ export class Partida {
         if (!(arma.dano > 0)) continue;
         // v0.12.1: bônus do drone contra chefes (ficha do drone, campo danoChefe; a Coruja)
         const bonus = v.chefe && equipe === EQUIPE_JOGADOR && this.fichaDrone.danoChefe && this.armaDoDrone(arma) ? this.fichaDrone.danoChefe : 1;
+        // v0.32.0: o drone vale mais em quem tem "danoDrone" na ficha (tentáculos do Polvo)
+        const doDrone = v.ficha.danoDrone && equipe === EQUIPE_JOGADOR && this.armaDoDrone(arma) ? v.ficha.danoDrone : 1;
         // v0.13.0: arma.fracaoChefe = fração do dano no chefe (mísseis da Chuva de Mísseis)
         const noChefe = v.chefe && arma.fracaoChefe !== undefined ? arma.fracaoChefe : 1;
         const cru = v === this.base && arma.danoBase !== undefined ? arma.danoBase : danoArma;
         // v0.27.1: arma.maximoTanque = teto de uma explosão no tanque, em fração da vida cheia
         const teto = v === this.tanque && arma.maximoTanque ? v.vidaMax * arma.maximoTanque : Infinity;
-        const real = v.receberDano(Math.min(teto, cru * mult * frac * bonus * noChefe));
+        const real = v.receberDano(Math.min(teto, cru * mult * frac * bonus * doDrone * noChefe));
         if (equipe === EQUIPE_JOGADOR && real > 0) this.carregarEspecial(arma, real, v);
         if (v === this.tanque && real > 0) {
           if (ex.vibracao) this.entrada.vibrar(0, ex.vibracao, 200);
@@ -1705,6 +1727,7 @@ export class Partida {
     this.chefe = c;
     c.ladoJogador = Math.sign(this.tanque.x - c.x) || c.direcao;   // ver atualizarPassagemChefe
     c.anguloInicialPose = c.anguloAlvo;
+    this.tentaculos.iniciar(this, c);
     // Apresentação: toda vez que o chefe chega. Chefe sem o bloco na ficha: entrada curta.
     if (ficha.apresentacao && this.estado === 'jogando') {
       this.apres = new ApresentacaoChefe(ficha, this.recursosCena(!!this.progresso && this.progresso.apresentacaoVista(id)));
@@ -1788,6 +1811,7 @@ export class Partida {
     this.soltarChefe = this.f.destruicao.ligada && c.arte.partesSoltas ? c.arte.partesSoltas(cfg) : [];
     this.soltarCada = this.chefeMorrendo * cfg.soltarAte / (this.soltarChefe.length + 1);
     this.proximaParte = this.soltarCada;
+    this.tentaculos.derrubarTodos(this);
     // Ajudantes caem junto (sem pontos).
     for (const e of this.inimigos) if (e.dados.invocado) { e.dados.semPontos = true; e.vida = 0; e.vivo = false; }
     for (const tr of this.torres) if (tr.dados.invocado) { tr.dados.semPontos = true; tr.vida = 0; tr.vivo = false; }
@@ -2082,12 +2106,16 @@ export class Partida {
     const ponte = !!this.mapa.chao.ponte;   // na ponte os objetos de trás ficam EM CIMA da pista, na frente da mureta
     if (pin.objetos && !ponte) this.cenario.desenharObjetos(ctx, cam, 'atras');
     cam.aplicar(ctx, this.tela.escala);
+    const tent = pin.chefe && this.tentaculos.lista.length ? this.tentaculos : null;
+    if (tent) tent.desenharAtras(ctx, this);
     if (pin.terreno) this.cenario.desenharChao(ctx, cam);
     if (pin.objetos && ponte) { this.cenario.desenharObjetos(ctx, cam, 'atras'); cam.aplicar(ctx, this.tela.escala); }
+    if (tent) { tent.desenharSombras(ctx, this); tent.desenharFrente(ctx, this, false); }
     if (this.minas.lista.length && pin.projeteis) this.minas.desenhar(ctx, this.tempo, this.f.estilo.paleta.contorno);
     // destroços atrás dos veículos: nunca escondem o tanque nem um inimigo
     if (pin.pecas) { this.destrocos.desenhar(ctx, cam, this.tela.escala); cam.aplicar(ctx, this.tela.escala); }
     if (pin.veiculos || pin.chefe) this.desenharVeiculos(ctx, cam, pin);
+    if (tent) tent.desenharFrente(ctx, this, true);
     if (pin.objetos) this.cenario.desenharObjetos(ctx, cam, 'frente');
     cam.aplicar(ctx, this.tela.escala);
     // v0.25.0: explosões e fumaça ficam por baixo dos avisos de bomba, do drone e dos tiros (antes, por cima de tudo)
@@ -2153,7 +2181,7 @@ export class Partida {
       if (i >= n) { frente++; i = -1; continue; }
       const v = this.veiculos[i];
       if (!v.ficha.passaPorInimigos === !!frente) continue;
-      if (!v.chassi || v.torre || v.voador || Math.abs(v.x - cam.x) > limite || !(v.chefe ? pin.chefe : pin.veiculos)) continue;
+      if (!v.chassi || v.torre || v.voador || v.tentaculo || Math.abs(v.x - cam.x) > limite || !(v.chefe ? pin.chefe : pin.veiculos)) continue;
       if (efeitos && v.chefe && v.estagio > 0 && v.vivo) this.desenharAura(ctx, v);
       if (novas && v === this.tanque && this.habTanque.mola) desenharMola(ctx, v, this.habTanque.mola);
       v.desenhar(ctx, this.tempo, v.equipe === EQUIPE_JOGADOR ? this.hud.cores.danoJogador : this.hud.cores.dano);

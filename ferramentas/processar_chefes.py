@@ -499,6 +499,34 @@ def processar_chefe(id_):
             pecas.append(('atras', img))
             dados['atras'] = {'em': em, 'peca': 'atras'}
 
+    if f.get('olho'):              # v0.32.0: o vidro do olho com as pálpebras abertas (Polvo)
+        o = f['olho']
+        cx, cy, rx, ry = o['vidro']
+        fonte = outra(o['imagem'])
+        m = Image.new('L', (W * 4, H * 4), 0)
+        ImageDraw.Draw(m).ellipse([(cx - rx) * 4, (cy - ry) * 4, (cx + rx) * 4, (cy + ry) * 4], fill=255)
+        aberto = fonte.copy()
+        aberto.putalpha(ImageChops.multiply(fonte.getchannel('A'), m.resize((W, H), Image.LANCZOS)))
+        b = aberto.getbbox()
+        pecas.append(('olho', aberto.crop(b)))
+        dados['olho'] = {'em': [b[0], b[1]], 'peca': 'olho'}
+        dados['olho'].update({k: o[k] for k in ('vidro', 'divisa', 'abre', 'cor', 'raio')})
+    if f.get('tentaculo'):         # v0.32.0: tentáculo reto, na mesma escala da cabeça; o jogo corta em fatias
+        t = f['tentaculo']
+        img = outra(t['imagem'])
+        x0, y0, x1, y1 = img.getbbox()
+        q = t['metros'] / float(x1 - x0) / (f['metros'] / float(f['largura'][1] - f['largura'][0]))
+        cor = img.crop((x0, y0, x1, y1))
+        cor = cor.convert('RGBa').resize((round(cor.width * q), round(cor.height * q)), Image.LANCZOS).convert('RGBA')
+        pecas.append(('tentaculo', cor))
+        cortes = [max(0, min(cor.width, round((x - x0) * q))) for x in t['cortes']]
+        alfa, meias = cor.getchannel('A').point(lambda v: 255 if v > 128 else 0), []
+        for i in range(len(cortes) - 1):   # meia grossura de cada fatia, medida no desenho
+            c = alfa.crop((cortes[i], 0, cortes[i + 1], cor.height))
+            alt = sorted(sum(1 for v in c.crop((x, 0, x + 1, cor.height)).getdata() if v) for x in range(c.width))
+            meias.append(alt[len(alt) // 2] // 2)
+        dados['tentaculo'] = {'peca': 'tentaculo', 'eixo': round((t['eixo'] - y0) * q), 'cortes': cortes, 'meias': meias}
+
     atlas, lugares = montar_atlas(pecas)
     destino = os.path.join(RAIZ, 'assets', 'chefes', id_ + '.webp')
     os.makedirs(os.path.dirname(destino), exist_ok=True)

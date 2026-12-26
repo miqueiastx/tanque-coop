@@ -226,7 +226,13 @@ export class Hud {
       if (x < -100 || x > W + 100) continue;
       this.barra(ctx, x - bi.largura / 2, cam.telaY(tr.topo) - bi.acima, bi.largura, bi.altura, tr.vida / tr.vidaMax, this.cores.vidaInimigo);
     }
+    for (const q of p.tentaculos.lista) {
+      if (!q.vivo || q.estado === 'chega' || p.estado === 'apresentacao') continue;
+      const x = cam.telaX(q.x);
+      if (x > -100 && x < W + 100) this.barra(ctx, x - bi.largura / 2, cam.telaY(q.y) - bi.acima, bi.largura, bi.altura, q.vida / q.vidaMax, this.cores.vidaInimigo);
+    }
     if (t.vivo && t.precisaDesvirar && !(t.progressoDesvirar > 0)) this.avisoDesvirar(ctx, p, t);
+    if (p.dicaChefe) this.falaDoChefe(ctx, p);
     if (p.falaBonus && (!p.pintar || p.pintar.bonus !== false)) this.falaBonus(ctx, p);
 
     // --- Topo (barras, botões, onda/chefe): camada própria, refeita só onde algo mudou ---
@@ -481,6 +487,12 @@ export class Hud {
     if (!p.falaBonus || !o.bonusModo || o.tempo >= 7 || !this.telas.u.aurora.guia) return;
     const alfa = Math.min(1, (2 - o.espera) * 3, (7 - o.tempo) * 2);
     this.telas.ui.balao(ctx, p.guia.retrato('bonus'), this.t.bonusFala, 330, 330, this.telas.u.aurora, 'direita', Math.max(0, alfa));
+  }
+
+  // Aurora explicando a luta na primeira vez de um chefe (partida.falarDicaChefe).
+  falaDoChefe(ctx, p) {
+    const d = p.dicaChefe, T = this.cfg.tempoDicaChefe;
+    this.telas.ui.balao(ctx, p.guia.retrato('bonus'), d.texto, 330, 330, this.telas.u.aurora, 'direita', Math.max(0, Math.min(1, d.t * 3, (T - d.t) * 2)));
   }
 
   // Barra grande do chefe: nome, vida e marcas dos limiares de estágio.

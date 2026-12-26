@@ -702,7 +702,42 @@ function validarChefes(f, exigir, faltando) {
       if (e.ataques) ataques(e.ataques, o);
     });
     if (c.sons) for (const [k, v] of Object.entries(c.sons)) som(v, `${onde}, sons.${k}`);
+    validarTentaculos(f, c, onde, exigir, faltando, som);
   }
+}
+
+// v0.32.0: luta do Polvo (blocos "olho", "tentaculos" e "lugar" da ficha do chefe).
+function validarTentaculos(f, c, onde, exigir, faltando, som) {
+  const O = c.olho, T = c.tentaculos, im = c.visual && c.visual.imagem, par = (v) => Array.isArray(v) && v.length === 2 && v[0] > 0 && v[1] >= v[0];
+  exigir(!O === !T, `${onde}: "olho" e "tentaculos" andam juntos (sem os dois, a luta não tem como abrir o olho)`);
+  if (!O || !T) return;
+  const oo = `${onde}, bloco olho`, ot = `${onde}, bloco tentaculos`;
+  faltando(O, ['blindagem', 'transicao', 'aberto', 'seguranca', 'mensagem', 'tempoMensagem'], oo);
+  exigir(O.blindagem > 0 && O.blindagem < 1, `${oo}: "blindagem" é a fração do dano que entra com o olho fechado: entre 0 e 1`);
+  exigir(O.transicao > 0 && O.aberto > O.transicao, `${oo}: "aberto" precisa ser maior que "transicao", e os dois maiores que 0`);
+  exigir(O.seguranca && O.seguranca.depois > 0 && O.seguranca.aberto > 0, `${oo}: "seguranca" precisa de "depois" e "aberto" maiores que 0 (sem ela a luta pode travar)`);
+  faltando(T, ['quantidade', 'vida', 'danoDrone', 'balancar', 'aviso', 'descida', 'caido', 'subida', 'entrePancadas', 'largura', 'miolo', 'alturaAtinge', 'dano', 'danoObjetos', 'tremor', 'sombra',
+    'chegada', 'espaco', 'deslizar', 'longeDaCabeca', 'pertoDaCabeca', 'profundidade', 'mureta', 'fundo', 'subirDaAgua', 'pousar', 'sobra', 'coresAgua', 'sons'], ot);
+  for (const k of ['vida', 'danoDrone', 'descida', 'caido', 'subida', 'largura', 'dano', 'deslizar', 'fundo', 'subirDaAgua']) exigir(T[k] > 0, `${ot}: "${k}" precisa ser maior que 0`);
+  exigir(Number.isInteger(T.quantidade) && T.quantidade >= 1 && T.quantidade <= 3, `${ot}: "quantidade" vai de 1 a 3`);
+  exigir(par(T.balancar), `${ot}: "balancar" precisa ser [mínimo, máximo] em segundos`);
+  exigir(T.aviso >= 1.3, `${ot}: "aviso" precisa ter pelo menos 1,3 s (tempo de a criança e o tanque saírem da sombra)`);
+  exigir(T.entrePancadas >= 1, `${ot}: "entrePancadas" precisa ser pelo menos 1 s (dois tentáculos nunca batem juntos)`);
+  if (T.sombra) {
+    faltando(T.sombra, ['altura', 'comeco', 'alfa', 'cor', 'corBorda', 'seta'], `${ot}, sombra`);
+    exigir(corDePerigo(T.sombra.corBorda), `${ot}, sombra: "corBorda" precisa ser vermelho, laranja ou amarelo (cor de perigo)`);
+  }
+  if (T.sons) { faltando(T.sons, ['aviso', 'pancada', 'derrubado', 'agua'], `${ot}, sons`); for (const [k, v] of Object.entries(T.sons)) som(v, `${ot}, sons.${k}`); }
+  exigir(c.lugar && c.lugar.livre > 0, `${onde}: "lugar" precisa de "livre" (metros sem poste nem carro em volta do chefe)`);
+  exigir(im && im.olho && im.tentaculo, `${onde}: a imagem precisa das partes "olho" e "tentaculo" (data/chefes/partes; rode o script)`);
+  if (im && im.tentaculo) exigir(im.tentaculo.meias.length === im.tentaculo.cortes.length - 1, `${onde}: "meias" e "cortes" do tentáculo não combinam (rode o script)`);
+  (c.estagios || []).forEach((e, i) => {
+    const o = `${onde}, estágio ${i + 1}`;
+    if (e.tentaculos !== undefined) exigir(Number.isInteger(e.tentaculos) && e.tentaculos >= 1 && e.tentaculos <= 3, `${o}: "tentaculos" vai de 1 a 3`);
+    for (const k of ['olhoAberto', 'ritmoTentaculos']) if (e[k] !== undefined) exigir(e[k] > 0, `${o}: "${k}" precisa ser maior que 0`);
+  });
+  const dica = c.apresentacao && c.apresentacao.dica;
+  if (dica) exigir(f.textos[dica], `${onde}, apresentacao: o texto da dica "${dica}" não existe em data/textos.js`);
 }
 
 // ---------------------------------------------------------------- áudio

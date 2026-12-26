@@ -579,6 +579,47 @@ export default {
       { tipo: 'ruido', volume: 0.3, ataque: 0.002, duracao: 0.1, filtro: { tipo: 'highpass', freq: 2500, q: 0.8 } }
     ]
   },
+  // ---- Polvo (v0.32.0): PROVISÓRIOS, sintetizados
+  polvo_aviso: {             // tentáculo recuando: gemido de metal que sobe durante o aviso, com dois toques graves
+    volume: 0.6, prioridade: 4, intervaloMinimo: 0.3, maxSimultaneos: 2,
+    camadas: [
+      { tipo: 'onda', onda: 'sawtooth', freq: 70, freqFinal: 190, volume: 0.5, ataque: 0.15, duracao: 1.35, filtro: { tipo: 'bandpass', freq: 300, freqFinal: 900, q: 2 } },
+      { tipo: 'onda', onda: 'triangle', freq: 330, freqFinal: 330, volume: 0.45, ataque: 0.01, duracao: 0.22 },
+      { tipo: 'onda', onda: 'triangle', freq: 415, freqFinal: 415, volume: 0.45, ataque: 0.01, duracao: 0.22, atraso: 0.4 }
+    ]
+  },
+  polvo_pancada: {           // tentáculo batendo no asfalto: baque grave e chapa
+    volume: 0.85, prioridade: 5, intervaloMinimo: 0.3, maxSimultaneos: 2,
+    camadas: [
+      { tipo: 'onda', onda: 'sine', freq: 95, freqFinal: 32, volume: 0.95, ataque: 0.003, duracao: 0.55 },
+      { tipo: 'ruido', volume: 0.6, ataque: 0.002, duracao: 0.35, filtro: { tipo: 'lowpass', freq: 1100, freqFinal: 200, q: 0.7 } },
+      { tipo: 'onda', onda: 'square', freq: 210, freqFinal: 150, volume: 0.16, ataque: 0.002, duracao: 0.3, atraso: 0.03, filtro: { tipo: 'bandpass', freq: 900, q: 3 } }
+    ]
+  },
+  polvo_blindado: {          // tiro na cabeça fechada: "tinc" de metal, sem efeito
+    volume: 0.45, prioridade: 3, intervaloMinimo: 0.11, maxSimultaneos: 2, variacao: 0.05,
+    camadas: [
+      { tipo: 'onda', onda: 'triangle', freq: 1850, freqFinal: 1700, volume: 0.6, ataque: 0.001, duracao: 0.24 },
+      { tipo: 'onda', onda: 'sine', freq: 2790, freqFinal: 2700, volume: 0.35, ataque: 0.001, duracao: 0.16 },
+      { tipo: 'ruido', volume: 0.3, ataque: 0.001, duracao: 0.05, filtro: { tipo: 'highpass', freq: 3000, q: 0.7 } }
+    ]
+  },
+  polvo_olho: {              // olho abrindo: pálpebras de metal e três notas subindo (é a hora de atirar)
+    volume: 0.7, prioridade: 5, intervaloMinimo: 0.5, maxSimultaneos: 1,
+    camadas: [
+      { tipo: 'ruido', volume: 0.35, ataque: 0.02, duracao: 0.25, filtro: { tipo: 'bandpass', freq: 700, freqFinal: 2200, q: 1.5 } },
+      { tipo: 'onda', onda: 'triangle', freq: 523, freqFinal: 523, volume: 0.5, ataque: 0.005, duracao: 0.18, atraso: 0.12 },
+      { tipo: 'onda', onda: 'triangle', freq: 659, freqFinal: 659, volume: 0.5, ataque: 0.005, duracao: 0.18, atraso: 0.24 },
+      { tipo: 'onda', onda: 'triangle', freq: 1046, freqFinal: 1046, volume: 0.55, ataque: 0.005, duracao: 0.4, atraso: 0.36 }
+    ]
+  },
+  polvo_agua: {              // tentáculo caindo na água
+    volume: 0.6, prioridade: 3, intervaloMinimo: 0.2, maxSimultaneos: 2,
+    camadas: [
+      { tipo: 'ruido', volume: 0.8, ataque: 0.01, duracao: 0.9, filtro: { tipo: 'lowpass', freq: 2600, freqFinal: 350, q: 0.6 } },
+      { tipo: 'onda', onda: 'sine', freq: 170, freqFinal: 60, volume: 0.5, ataque: 0.005, duracao: 0.35 }
+    ]
+  },
   drone_atingido: {          // drone perdendo energia: choque curto e tom descendo
     volume: 0.5, prioridade: 3, intervaloMinimo: 0.15, maxSimultaneos: 2,
     camadas: [

@@ -21,6 +21,7 @@ import rinoceronte from './veiculos/rinoceronte.js';
 import colosso from './chefes/colosso.js';
 import fortaleza from './chefes/fortaleza.js';
 import mamute from './chefes/mamute.js';
+import polvo from './chefes/polvo.js';
 
 // --- Suportes (drone) ---
 import beijaFlor from './suportes/beija-flor.js';
@@ -60,6 +61,7 @@ import canhaoFortaleza from './armas/canhao-fortaleza.js';
 import morteiroFortaleza from './armas/morteiro-fortaleza.js';
 import canhaoMamute from './armas/canhao-mamute.js';
 import bombaMamute from './armas/bomba-mamute.js';
+import canhaoPolvo from './armas/canhao-polvo.js';
 
 // --- Torres (inimigos parados na estrada) ---
 import torreMetralhadora from './torres/torre-metralhadora.js';
@@ -110,7 +112,7 @@ function porId(lista) {
 export const versao = '0.31.0';
 
 export const veiculos = porId([tatu, jabuti, lebre, tita, besouro, rinoceronte, formiga, mosquito]);
-export const chefes = porId([colosso, fortaleza, mamute]);
+export const chefes = porId([colosso, fortaleza, mamute, polvo]);
 export const suportes = porId([beijaFlor, coruja, abelha]);
 
 // --- Equipamentos (v0.11.0): peças da garagem (ativos e módulos, do tanque e do drone) ---
@@ -128,7 +130,7 @@ export const equipamentos = catalogo([[tanqueAtivos, 'ativo', 'tanque'], [tanque
   [droneAtivos, 'ativo', 'drone'], [droneModulos, 'modulo', 'drone']]);
 export const armas = porId([canhaoTatu, metralhadoraBeijaFlor, canhaoInimigo, canhaoColosso, bombaColosso,
   missilTatu, missilHelicoptero, missilBeijaFlor, metralhadoraTorre, canhaoTorre,
-  canhaoFortaleza, morteiroFortaleza, canhaoMamute, bombaMamute, canhaoJabuti, minaJabuti, bombaFormiga, quedaMosquito, bombaBombardeiro,
+  canhaoFortaleza, morteiroFortaleza, canhaoMamute, bombaMamute, canhaoPolvo, canhaoJabuti, minaJabuti, bombaFormiga, quedaMosquito, bombaBombardeiro,
   metralhadoraDupla, fogueteLebre, tiroJato, chiclete, estalinho, bexigaTinta,
   lunetaCoruja, olharCoruja, ferraoAbelha, ferraoMiniAbelha, missilTita, missilChuvaTita, punhoTita]);
 export const torres = porId([torreMetralhadora, torreCanhao]);

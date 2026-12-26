@@ -79,6 +79,7 @@ export default {
   bonusInimigos: 'Inimigos destruídos: {n}',
   bonusPremioBase: 'Base salva',
   bonusBase: 'BASE',
+  polvoDica: 'Drone nos tentáculos, canhão no olho!',
   bonusFala: 'Proteja a Base Esperança até o tempo acabar! Cada inimigo destruído vale diamantes.',
   faseBloqueadaAviso: 'Vença a fase anterior!',
   // Apagar progresso

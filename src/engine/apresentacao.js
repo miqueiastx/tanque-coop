@@ -34,7 +34,7 @@ export class ApresentacaoChefe extends ReprodutorCena {
     this.eventos = [];
     this.poseFeita = false;
     const durFala = this.duracaoFala(this.quadro);
-    this.duracao = Math.max(this.a.duracao, durFala ? this.a.atrasoFala + durFala + this.a.respiro : 0);
+    this.duracao = Math.max(this.a.duracao, this.a.atrasoFala + (durFala ? durFala + this.a.respiro : this.leitura(this.quadro)));
   }
 
   get terminou() { return this.fase === 'fim'; }
@@ -112,7 +112,7 @@ export class ApresentacaoChefe extends ReprodutorCena {
     }
     // fala: legenda com retrato (ou só o retrato, com legendas desligadas)
     const q = this.quadro, ka = Math.min(1, Math.max(0, (this.t - a.atrasoFala * 0.6) / 0.3)) * saida;
-    if (ka > 0 && q.quem) this.desenharLegenda(ctx, q, ka, !(this.r.legendas && q.legenda));
+    if (ka > 0 && q.quem) this.desenharLegenda(ctx, q, ka, !((this.r.legendas || !q.fala) && q.legenda));
     if (this.t > a.travaPular) this.dicaPular(saida);
   }
 }
