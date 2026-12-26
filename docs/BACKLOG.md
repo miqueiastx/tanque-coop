@@ -7,11 +7,23 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.32.0 (Polvo-robô e Fase 4 aberta).
+Última conferência: v0.33.0 (filmes da Fase 4 e vozes novas).
 
 ---
 
 ## Em andamento
+
+**Filmes da Fase 4 e vozes novas (v0.33.0)**: pronto e testado no PC. **Falta ver no Xbox.** A abertura (41,5 s) e a vitória (29,5 s) são
+animadas com as peças do jogo, num palco separado da partida. Todas as 20 falas têm voz própria por personagem. Opções > Jogo > Rever filmes.
+
+Tempo de quadro no PC (mediana, ms), o plano mais pesado contra a luta do Mamute medida na mesma rodada:
+
+| | Plano mais pesado | Os outros planos | Mamute |
+|---|---|---|---|
+| Leve 720p | 6,7 (fundo do mar) | 3,3 a 5,0 | 7,0 |
+| Alta | 11,4 (fundo do mar) | 4,7 a 7,9 | 11,1 a 11,5 |
+
+Na Alta, o fundo do mar empata com o Mamute: não há folga. O primeiro quadro de alguns planos ainda leva de 20 a 40 ms.
 
 **Polvo-robô e Terceira Ponte aberta (v0.32.0)**: pronto e testado no PC. **Falta ver no Xbox.** Chefe preso na pista com olho que abre e fecha,
 2 a 3 tentáculos que o drone derruba, cenas de abertura e de vitória (sem voz ainda) e a Fase 4 no mapa. O tanque para 50 m antes do fim da
@@ -320,7 +332,7 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 | **Titã com peças IA** (teste): mesmo esqueleto e animação, peças do Nano Banana | **feito** (teste) | v0.14.1 | `ArteTitaPecas` em `src/engine/arte-tita.js`, `ferramentas/processar_pecas.py`, `data/veiculos/partes/tita.js`; `visual.modo` 'codigo' (padrão) / 'pecas'; chave "Titã com peças IA" no laboratório. **Decidir** se vira o padrão (o relatório da v0.14.1 diz o que não encaixou). |
 | Avisos de bomba do Mamute têm quase a cor do Escudo (#3fb6ff × #5fd3ff): dois círculos azuis grandes no chão (círculo + anel que fecha) que parecem uma bolha | **pendente** (sugestão) | v0.13.1 | Visto na captura `partida-chefe-chuva.jpg` da v0.13.0: não era o Escudo. Fora do escopo fechado da v0.13.1; trocar a cor em `data/chefes/mamute.js` (aviso.cor) resolve. |
 | **Destruição** (ideia da família): peças voando ao destruir tanques, crateras e rachaduras no chão, casas desabando, árvores caindo | **feito** | — | Peças voando (v0.10.0); casas desabando, árvores tombando, cercas e bonecos de neve quebrando, crateras e rachaduras (v0.10.1). Tudo em `data/destruicao.js`. |
-| **Voz própria por personagem** (regerar as falas mantendo os nomes) | **pendente** | v0.8.0 (falas da história) | Há falas de narrador, Vórtex e Aurora em `assets/falas/` (MP3 e AAC). A regeração com vozes próprias não foi feita. |
+| **Voz própria por personagem** (regerar as falas mantendo os nomes) | **feito** | v0.8.0 (falas da história) | v0.33.0: 20 falas, Charon (narrador), Algenib (Vórtex) e Leda (Aurora). `falas/LEIAME.md`. |
 | **Mais fases** e continuação da história; mapa de fases como mapa dos países a recuperar | **pendente** | — | Existem 4 fases (campos, cânion, neve, ponte) e um mapa de fases com caminho. A fase 4 (Terceira Ponte) entrou na v0.32.0. Próxima: fase 5. Não há mapa de países. |
 
 ---
@@ -353,7 +365,10 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 | Terceira Ponte: o Tatu com drone automático vence 100% (meta: até 85%); em dupla, 38% | **pendente** (decisão) | v0.32.0: as duas rodadas acabaram. Subir o dano da rajada derruba a dupla antes de segurar o Tatu. |
 | **Polvo-robô**, história da ponte e fase 4 liberada no mapa | **feito** | v0.32.0. |
 | **Polvo (v0.32.0) na TV**: a criança entende que os tentáculos são dela, tempo de fugir da sombra, tempo de ler as cenas, FPS com três tentáculos | **pendente** | Testado só no PC. |
-| Vozes das 4 falas da Fase 4 e da apresentação do Polvo | **pendente** | Hoje só legenda (`fala: null`). |
+| Vozes da Fase 4, da apresentação do Polvo e da dica da Aurora | **feito** | v0.33.0: 9 falas novas. |
+| **Filmes da Fase 4 (v0.33.0) na TV**: engasgos, vozes na hora certa, música por baixo | **pendente** | Testado só no PC. |
+| Escolher os sons `buzina_carro`, `buzina_onibus`, `fogos` e `fundo_do_mar` | **pendente** | v0.33.0: provisórios, sintetizados. |
+| Uma só ordem de desenho do mundo para a partida e para o filme | **pendente** (sugestão) | v0.33.0: o filme tem a dele (`desenharMundo`), porque põe carros entre as camadas. |
 | Polvo: escolher os sons `polvo_aviso`, `polvo_pancada`, `polvo_blindado`, `polvo_olho` e `polvo_agua` | **pendente** | Provisórios sintetizados. |
 | **Tela "Escolha a fase" (v0.31.0) na TV**: leitura do rodapé do sofá, margens, nitidez da pintura no perfil Leve | **pendente** | Testado só no PC. |
 | Segunda pintura do mapa, à direita (fase 5) | **pendente** | O mapa já aceita uma lista de pinturas e rola. |
@@ -424,6 +439,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.33.0: **filmes da Fase 4** (`src/game/filme.js`, `data/historia/filmes.js`) no lugar das cenas paradas, que ficam de reserva se o filme falhar. O filme usa um palco próprio: começo de fase e resultado saem iguais com filme, pulando ou sem ele. **Vozes próprias** nas 20 falas, com a do Polvo e a dica da Aurora na primeira luta. Quatro sons novos. **Rever filmes** em Opções > Jogo. O validador confere os roteiros. Uma fala pedida e ainda não decodificada também para quando a cena é pulada.
 - v0.32.0: **Polvo-robô**, chefe da fase 4 (`src/game/tentaculos.js`, `src/engine/tentaculo.js`, `data/chefes/polvo.js`): olho blindado que abre quando os tentáculos caem; dano do drone em dobro neles. **Fase 4 aberta no mapa**, com cenas sobre as duas pinturas. Falas sem voz com legenda sempre visível. Recorde da fase bônus na tela de resultado dela. Laboratório: "Começar no Polvo". Colosso, Fortaleza e Mamute iguais aos da 0.31.0 (ficha, áreas de acerto, dano recebido e desenho pixel a pixel).
 - v0.31.0: **tela "Escolha a fase" nova**: pintura única no lugar do mapa montado por código, marcadores pequenos, rodapé no lugar do painel, fase 4 com "Em breve", analógico andando no mapa. O recorde da fase bônus deixou de aparecer nesta tela. Torres da Terceira Ponte afastadas de postes, carros e ônibus.
 - v0.30.0: **Terceira Ponte, parte 1**: tipo de chão novo (tabuleiro de concreto com pilares e água, `src/engine/chao-ponte.js`), em que explosão só marca e não cava; cenário `ponte` com 10 objetos e versões destruídas feitas por script; fases escondidas (`escondida: true`). Relevo, desenho e física dos três mapas antigos idênticos aos da 0.29.0.
