@@ -7,19 +7,36 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.31.0 (tela "Escolha a fase" com pintura única).
+Última conferência: v0.32.0 (Polvo-robô e Fase 4 aberta).
 
 ---
 
 ## Em andamento
 
-**Tela "Escolha a fase" nova (v0.31.0)**: pronta e testada no PC. **Falta ver no Xbox.** Pintura única, marcadores pequenos e rodapé.
-Interface: 19,5% da tela (antes 27 a 28%). Canvas do mapa: 7,9 MB em Alta e 3,5 MB em Leve (antes 15,8 e 7,0). A fase 4 aparece com
-cadeado e "Em breve".
+**Polvo-robô e Terceira Ponte aberta (v0.32.0)**: pronto e testado no PC. **Falta ver no Xbox.** Chefe preso na pista com olho que abre e fecha,
+2 a 3 tentáculos que o drone derruba, cenas de abertura e de vitória (sem voz ainda) e a Fase 4 no mapa. O tanque para 50 m antes do fim da
+ponte: sem isso, quem chegava ao fim recebia o Polvo em cima e a luta não terminava.
 
-**Terceira Ponte, parte 1 (v0.30.0)**: cenário, pista de ponte e 6 ondas, prontos e testados no PC. **Falta ver no Xbox.** Sem chefão e
-**escondida**: abre por `?fase=4` ou pelo laboratório, não dá diamantes e não mexe no progresso. **Parte 2 (próxima versão)**: Polvo-robô, história
-com a pintura `abertura.png` e a fase liberada no mapa.
+Vitória dos bots, medida no PC, Fase 4 inteira com o chefe, Poder perto de 150, 60 partidas de cada. **As duas rodadas de ajuste foram usadas:**
+
+| | 1ª rodada | 1ª, com o fim da ponte corrigido | 2ª rodada (rajada 25) | **Final (rajada de volta a 9)** | Meta |
+|---|---|---|---|---|---|
+| Tatu | 77% | 97% | 95% | **100%** | 55% a 85% (**passou do teto**) |
+| Jabuti | 45% | 38% | 48% | **50%** | 40% ou mais |
+| Tatu, dupla (drone atira pouco e mal) | - | - | 5% | **38%** | só medir |
+
+A 2ª rodada tirou Rinocerontes da onda 6 e subiu a rajada do Polvo de 9 para 25. A rajada quase não mudou o Tatu e derrubou a dupla (só com o
+chefe: 2 vitórias em 8, contra 8 em 8), então essa metade foi desfeita.
+
+Por que o Jabuti perdia: os grupos de 5 Rinocerontes das ondas 4 e 6 (trocados por Besouros, venceu 8 de 8). Ladeira, alcance, Mosquitos e
+velocidade não explicam. Ele recarrega em 1,25 s contra 0,75 s do Tatu, então apanha de mais inimigos ao mesmo tempo, e o conserto do drone é
+fixo, o que vale metade numa vida de 840. A ficha dele não mudou.
+
+**Tela "Escolha a fase" nova (v0.31.0)**: pronta e testada no PC. **Falta ver no Xbox.** Pintura única, marcadores pequenos e rodapé.
+Interface: 19,5% da tela (antes 27 a 28%). Canvas do mapa: 7,9 MB em Alta e 3,5 MB em Leve (antes 15,8 e 7,0). 
+
+**Terceira Ponte, parte 1 (v0.30.0)**: cenário, pista de ponte e 6 ondas, prontos e testados no PC. **Falta ver no Xbox.** O chefão e a
+história entraram na v0.32.0.
 
 Vitória dos bots, medida no PC, Poder perto de 150, 60 partidas de cada com o Tatu. As duas rodadas de ajuste foram usadas:
 
@@ -31,7 +48,7 @@ Vitória dos bots, medida no PC, Poder perto de 150, 60 partidas de cada com o T
 | Tatu, dupla (drone atira pouco e mal) | 5% | onda 4 (33 de 57) |
 | Jabuti, 75 partidas | 8% | onda 6 |
 
-**Decidido na v0.31.0: fica para depois.** O Jabuti sofre muito na ponte. Com o mesmo Poder ele venceu 14 de 14 na fase 3. Não foi mexido: as rodadas de ajuste acabaram.
+**Resolvido na v0.32.0** (Jabuti: 8% sem chefe na v0.30.0, 50% com chefe agora).
 
 Desempenho no PC, 10 inimigos (2 Mosquitos), fase 4 contra fase 3: Leve 720p, 6,6 a 6,9 ms contra 7,2 a 9,9 ms por quadro; Alta, 8,4 a
 9,0 ms contra 9,2 a 12,0 ms. Memória: Leve, 68 MB contra 82 MB; Alta, 238 MB contra 232 a 245 MB.
@@ -304,7 +321,7 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 | Avisos de bomba do Mamute têm quase a cor do Escudo (#3fb6ff × #5fd3ff): dois círculos azuis grandes no chão (círculo + anel que fecha) que parecem uma bolha | **pendente** (sugestão) | v0.13.1 | Visto na captura `partida-chefe-chuva.jpg` da v0.13.0: não era o Escudo. Fora do escopo fechado da v0.13.1; trocar a cor em `data/chefes/mamute.js` (aviso.cor) resolve. |
 | **Destruição** (ideia da família): peças voando ao destruir tanques, crateras e rachaduras no chão, casas desabando, árvores caindo | **feito** | — | Peças voando (v0.10.0); casas desabando, árvores tombando, cercas e bonecos de neve quebrando, crateras e rachaduras (v0.10.1). Tudo em `data/destruicao.js`. |
 | **Voz própria por personagem** (regerar as falas mantendo os nomes) | **pendente** | v0.8.0 (falas da história) | Há falas de narrador, Vórtex e Aurora em `assets/falas/` (MP3 e AAC). A regeração com vozes próprias não foi feita. |
-| **Mais fases** e continuação da história; mapa de fases como mapa dos países a recuperar | **pendente** | — | Existem 3 fases (campos, cânion, neve) e um mapa de fases com caminho. A fase 4 (Terceira Ponte) está em construção e escondida (v0.30.0). Não há mapa de países. |
+| **Mais fases** e continuação da história; mapa de fases como mapa dos países a recuperar | **pendente** | — | Existem 4 fases (campos, cânion, neve, ponte) e um mapa de fases com caminho. A fase 4 (Terceira Ponte) entrou na v0.32.0. Próxima: fase 5. Não há mapa de países. |
 
 ---
 
@@ -332,8 +349,12 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 | **Mosquito-robô (v0.29.0) na TV**: a criança entende o aviso, o dardo atrapalha sem irritar, leitura no céu da Neve, FPS com dois | **pendente** | Testado só no PC. |
 | **Terceira Ponte (v0.30.0) na TV**: asfalto, mureta e pilares nítidos no perfil Leve, Mosquitos legíveis no céu alaranjado, FPS na onda 6 | **pendente** | Testado só no PC. |
 | Terceira Ponte: escolher a música (usa a do Cânion) | **pendente** (fica para depois) | `musica` em `data/fases/fase-4.js`. |
-| Terceira Ponte: o Jabuti vence só 8% com o Poder recomendado; em dupla, 5% | **pendente** (fica para depois) | v0.30.0: 75 partidas de bots. Na fase 3, 14 de 14. |
-| **Polvo-robô**, história da ponte e fase 4 liberada no mapa | **pendente** | Próxima versão. Imagens prontas. Na v0.31.0 ela já aparece como "Em breve". |
+| Terceira Ponte: o Jabuti vencia só 8% | **feito** | v0.32.0: 50% em 60 partidas, com o chefe. |
+| Terceira Ponte: o Tatu com drone automático vence 100% (meta: até 85%); em dupla, 38% | **pendente** (decisão) | v0.32.0: as duas rodadas acabaram. Subir o dano da rajada derruba a dupla antes de segurar o Tatu. |
+| **Polvo-robô**, história da ponte e fase 4 liberada no mapa | **feito** | v0.32.0. |
+| **Polvo (v0.32.0) na TV**: a criança entende que os tentáculos são dela, tempo de fugir da sombra, tempo de ler as cenas, FPS com três tentáculos | **pendente** | Testado só no PC. |
+| Vozes das 4 falas da Fase 4 e da apresentação do Polvo | **pendente** | Hoje só legenda (`fala: null`). |
+| Polvo: escolher os sons `polvo_aviso`, `polvo_pancada`, `polvo_blindado`, `polvo_olho` e `polvo_agua` | **pendente** | Provisórios sintetizados. |
 | **Tela "Escolha a fase" (v0.31.0) na TV**: leitura do rodapé do sofá, margens, nitidez da pintura no perfil Leve | **pendente** | Testado só no PC. |
 | Segunda pintura do mapa, à direita (fase 5) | **pendente** | O mapa já aceita uma lista de pinturas e rola. |
 | Mosquito com o drone automático: cai antes de avisar. Deixar assim ou fazer o drone automático esperar o aviso? | **pendente** (decisão) | v0.29.0: 200 partidas, nenhum aviso. |
@@ -403,6 +424,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.32.0: **Polvo-robô**, chefe da fase 4 (`src/game/tentaculos.js`, `src/engine/tentaculo.js`, `data/chefes/polvo.js`): olho blindado que abre quando os tentáculos caem; dano do drone em dobro neles. **Fase 4 aberta no mapa**, com cenas sobre as duas pinturas. Falas sem voz com legenda sempre visível. Recorde da fase bônus na tela de resultado dela. Laboratório: "Começar no Polvo". Colosso, Fortaleza e Mamute iguais aos da 0.31.0 (ficha, áreas de acerto, dano recebido e desenho pixel a pixel).
 - v0.31.0: **tela "Escolha a fase" nova**: pintura única no lugar do mapa montado por código, marcadores pequenos, rodapé no lugar do painel, fase 4 com "Em breve", analógico andando no mapa. O recorde da fase bônus deixou de aparecer nesta tela. Torres da Terceira Ponte afastadas de postes, carros e ônibus.
 - v0.30.0: **Terceira Ponte, parte 1**: tipo de chão novo (tabuleiro de concreto com pilares e água, `src/engine/chao-ponte.js`), em que explosão só marca e não cava; cenário `ponte` com 10 objetos e versões destruídas feitas por script; fases escondidas (`escondida: true`). Relevo, desenho e física dos três mapas antigos idênticos aos da 0.29.0.
 - v0.29.0: **Mosquito-robô**, o primeiro inimigo que voa (`src/game/voadores.js`, bloco `voador` na ficha). Ameaça só a energia do drone; cansa depois de 35 s e desce até a linha do canhão, para a onda não travar. Bombardeiro e caças passaram a voar por cima dele quando há um na tela.
