@@ -7,11 +7,30 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.27.0 (Formiga-bomba).
+Última conferência: v0.27.1 (dano da Formiga e onda parada).
 
 ---
 
 ## Em andamento
+
+**Dano da Formiga (v0.27.1)**: pronto e testado no PC. **Falta ver no Xbox.** Acende a 1,5 m, dano 70 no tanque (cerca de 26 dos 300 do
+Tatu na fase 2 e 39 na fase 3), com teto de 15% da vida cheia por explosão: um trio tira no máximo 45%. Na base e nos inimigos
+continua 40.
+
+Vitória dos bots, medida no PC, mesmo Poder:
+
+| Drone automático | 0.27.0 | 0.27.1 | Diferença |
+|---|---|---|---|
+| Fase 2 | 97,3% de 225 | 95,1% de 225 | -2,2 pontos |
+| Fase 3 | 84,0% de 100 | 82,0% de 100 | -2,0 pontos |
+| Defenda a Base, Cânion | 93,3% de 60 | 91,7% de 60 | -1,7 ponto |
+| Defenda a Base, Neve | 95,0% de 60 | 98,3% de 60 | +3,3 pontos |
+
+| Dupla (drone atira pouco e mal) | 0.26.0 | 0.27.1 |
+|---|---|---|
+| Fase 1 | 7,0% de 100 | 4,0% de 100 |
+| Fase 2 | 38,0% de 100 | 37,0% de 100 |
+| Fase 3 | 2,9% de 102 | 4,0% de 100 |
 
 **Formiga-bomba (v0.27.0)**: pronta e testada no PC. **Falta ver no Xbox** (só depois do teste de 1080p).
 Vitória dos bots, mesmo Poder, medida no PC:
@@ -24,8 +43,8 @@ Vitória dos bots, mesmo Poder, medida no PC:
 | Defenda a Base, Neve (Poder 136) | 95,3% de 150 | 97,5% de 40 | +2,2 pontos |
 
 Nenhuma onda travada nas partidas medidas. O sorteio sozinho explica diferenças desse tamanho.
-**Ela quase nunca chega ao tanque dos bots**: o tiro (em geral o do drone automático) a derruba a uns 20 a 26 m, até com o tanque
-parado. Dar mais vida não resolve: com 160, o tranco dos tiros a capota e ela explode longe. Ver a decisão pendente abaixo.
+**Correção (v0.27.1):** essas partidas usaram o controle 2 com mira perfeita no drone, não o drone automático. Com um Jogador 2 de
+verdade ela chega ao tanque; por isso vida, tranco, quantidade e lugar de surgir ficam como estão.
 
 Desempenho no PC, Leve 720p, com espera da placa de vídeo a cada quadro (por isso maior que nas tabelas antigas): 10 inimigos na
 0.26.0, 7,0 a 11,2 ms; 6 formigas em cadeia sem parar mais 4 inimigos na 0.27.0, 14,4 a 24,1 ms (cerca do dobro). São as seis
@@ -133,7 +152,7 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 
 </details>
 
-**Próximo pacote:** decidir o substituto da Libélula (imagem recusada pelo gerador). Fora por enquanto: WebGL (não fez falta), versão instalável, personagens novos.
+**Próximo pacote:** inimigo voador (imagem em aprovação). Fora por enquanto: WebGL (não fez falta), versão instalável, personagens novos.
 
 ---
 
@@ -243,7 +262,8 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 | **Colosso novo (v0.24.0) na TV**: rodas e esteira legíveis no perfil Leve, contorno das bordas, FPS na luta em dupla | **pendente** | Testado só no PC. |
 | **Explosões, fogo, fumaça e poeira desenhados (v0.25.0) na TV**: leitura do tanque, dos inimigos e dos avisos no meio das explosões, poeira visível nos três mapas, FPS na luta em dupla | **pendente** | Testado só no PC. |
 | **Formiga-bomba (v0.27.0) na TV**: a regra fica clara só de olhar, tempo de fugir, FPS com três explodindo juntas | **pendente** | Testado só no PC. |
-| Formiga: fazer chegar mais perto do tanque? (o drone automático a derruba antes; ideias: surgir mais perto, tranco menor dos tiros ou trio maior) | **pendente** (decisão) | Medido com os bots na v0.27.0. |
+| Onda parada (um bot da 0.26.0 ficou na onda 6 da fase 2) | **pendente** (sem causa) | v0.27.1: 750 partidas da fase 2 com o vigia (200 na 0.26.0) e nenhuma parada. Sem correção inventada. O vigia fica ligado na bancada de testes (`capturas/teste/bots13.js`, só no PC). |
+| Inimigo voador (no lugar da Libélula) | **pendente** | Imagem em aprovação. |
 | Formiga: escolher os sons `formiga_acende` e `formiga_explode` | **pendente** | Por enquanto, bipe parecido com o da mina e a explosão da mina. |
 | **Mamute novo (v0.26.0) na TV**: bobina azul, rodas e esteira legíveis no perfil Leve, contorno do gelo, FPS na luta em dupla | **pendente** | Testado só no PC. |
 | Chefes, rodas e partículas da v0.22.0 na TV: nitidez na aproximação da câmera, emendas, fumaça no perfil Leve | **pendente** | Comparados só no PC. |
@@ -306,6 +326,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.27.1: **dano da Formiga acertado**: acende mais perto e machuca de verdade quem fica parado; dando ré na hora, não machuca. Danos separados no tanque, na base e nos inimigos, e teto por explosão. Se um tiro do jogador a capota ou a prende, conta como destruída por ele. Colosso, Fortaleza, Mamute, Besouro e Rinoceronte idênticos aos da 0.27.0 (29 desenhos pixel a pixel e a física de 2 tanques).
 - v0.27.0: **Formiga-bomba**, inimigo novo das fases 2 e 3 e do Defenda a Base (Cânion e Neve). Corre, acende a 3 m, apita e explode em 0,7 s. Sozinha, machuca o jogador ou a base e não dá prêmio; destruída, machuca só os inimigos, leva as outras formigas em cadeia (uma a cada 0,08 s) e dá pontos uma vez só. Passa pelos outros inimigos sem empurrar. Ondas aceitam `grupo` (trio junto), veículos aceitam não ter canhão, e há dica na primeira vez que ela aparece. Colosso, Mamute, Besouro e Rinoceronte idênticos aos da 0.26.0 (22 desenhos comparados pixel a pixel e a física de 2 tanques).
 - v0.26.0: **Mamute novo, visto exatamente de lado** (reserva: chave "Chefões antigos" do laboratório, que agora vale para o Colosso e o Mamute). Canhão com a bobina azul pulsando, luva por fora do mantelete, morteiro duplo (a bomba dupla da fúria sai uma de cada boca), seis rodas de apoio, esteira em volta toda, olho do mamute brilhando, fumaça alternando nos dois escapamentos. As áreas de acerto da presa foram refeitas (97,6% da presa, com 0,70 m² de ar; as antigas cobririam 78,7% com 2,97 m²). Vida, dano, ataques, velocidades, chassi e rodas físicas não mudaram. Colosso e Fortaleza idênticos, conferidos pixel a pixel em 14 poses.
 - v0.25.0: **explosões, fogo, fumaça e poeira desenhados** (reserva: chave "Efeitos antigos" do laboratório). Uma explosão é uma figura animada de 10 quadros, com estrela e explosões extras nas grandes; gomos no lugar das bolinhas; poeira das rodas e dos pousos na cor do chão de cada mapa; faíscas mais finas na ponta. Figuras por código nosso (`ferramentas/gerar_efeitos.py`), números em `data/efeitos.js`. As bolinhas em duas camadas do perfil Leve só existem na chave "Efeitos antigos". O aviso "CHEFÃO: NOME" não fica mais atrás da caixa de dica.

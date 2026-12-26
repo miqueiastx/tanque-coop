@@ -1217,18 +1217,31 @@ velocidade e caixa física não dependem do desenho. Todos os inimigos do mesmo 
 
 ### Formiga-bomba: o inimigo que corre e explode (v0.27.0)
 
-Ficha: `data/veiculos/formiga.js`. Explosão (dano, raio, empurrão, cratera): `data/armas/bomba-formiga.js`.
+Ficha: `data/veiculos/formiga.js`. Explosão (danos, raio, empurrão, cratera): `data/armas/bomba-formiga.js`.
 
 **A regra.** Explodiu sozinha: machuca o jogador (ou a base) e não dá pontos nem diamantes. Foi destruída: explode do
 mesmo jeito, mas só machuca os inimigos em volta, leva junto as formigas próximas e dá pontos e diamantes. Nos dois casos
-ela conta como derrotada, para a onda andar.
+ela conta como derrotada, para a onda andar. Desde a v0.27.1, se um tiro do jogador a capotou ou a deixou presa, também
+vale como destruída.
+
+**Danos da explosão (v0.27.1)**, na ficha da arma, no centro; caem até zero na borda de `raioExplosao`:
+
+| Campo | Em quem |
+|---|---|
+| `dano` | no tanque, quando ela explode sozinha (vezes o `multiplicadorDano` da onda) |
+| `maximoTanque` | teto de uma explosão no tanque, em fração da vida cheia (0,15 = um trio tira no máximo 45%) |
+| `danoBase` | na base da fase bônus, quando ela explode sozinha (vale inteiro, sem cair com a distância) |
+| `danoInimigos` | nos outros inimigos, quando ela é destruída |
+
+Sem `danoBase` ou `danoInimigos`, vale `dano`. Os três servem para qualquer arma que exploda.
 
 | Campo | O que faz |
 |---|---|
 | `ia.tipo: 'bomba'` | corre até o alvo e acende (sem `tipo`, é o inimigo comum, que para longe e atira) |
-| `ia.distanciaAcender` | metros entre o meio dela e a beirada do alvo para acender |
+| `ia.distanciaAcender` | metros entre o meio dela e a beirada do alvo para acender. Mais longe, ela explode antes de encostar e machuca pouco |
 | `ia.presa` | `{ tempo, distancia }`: andou menos que `distancia` metros em `tempo` segundos, acende onde está |
 | `ia.alcance`, `ia.distanciaMinima` | só na fase bônus: quando vai na base e quando vai no tanque |
+| `bomba.tiroRecente` | levou dano do jogador há menos segundos que isto e capotou ou ficou presa: conta como destruída por ele (0 = desligado) |
 | `bomba.arma` | id de `data/armas/` com os números da explosão |
 | `bomba.tempoAceso` | segundos entre acender e explodir; é o tempo que o jogador tem para se afastar |
 | `bomba.pisca` | `[ao acender, no fim]`: segundos de cada piscada (e de cada apito) |
