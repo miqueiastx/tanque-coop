@@ -274,6 +274,21 @@ EVENTOS = [
         K('interface', 'select_004'),
         K('interface', 'tick_002'),
         K('interface', 'select_001')], alvo=-22, max=0.15),
+    E('mosquito_chega', 'Mosquito-robô chegando (zumbido curto)', 'habilidades', 'data/veiculos/mosquito.js (sons.chegar)', 'mosquito_chega', [
+        K('sci-fi', 'engineCircular_000'),
+        K('sci-fi', 'engineCircular_002')], alvo=-24, max=0.8),
+    E('mosquito_aviso', 'Mosquito-robô avisando (zumbido subindo, 1,2 s)', 'habilidades', 'data/veiculos/mosquito.js (sons.aviso)', 'mosquito_aviso', [
+        K('sci-fi', 'forceField_001'),
+        K('sci-fi', 'forceField_003'),
+        K('sci-fi', 'engineCircular_002')], alvo=-20, max=1.2),
+    E('mosquito_dardo', 'Mosquito-robô soltando o dardo', 'habilidades', 'data/veiculos/mosquito.js (sons.dardo)', 'mosquito_dardo', [
+        K('sci-fi', 'laserSmall_000'),
+        K('sci-fi', 'laserSmall_001'),
+        K('sci-fi', 'laserRetro_001')], alvo=-22, max=0.4),
+    E('drone_atingido', 'Drone atingido pelo dardo (perde energia)', 'habilidades', 'data/veiculos/mosquito.js (sons.acerto)', 'drone_atingido', [
+        K('interface', 'error_004'),
+        K('interface', 'error_006'),
+        K('sci-fi', 'forceField_004')], alvo=-20, max=0.6),
     E('investida', 'Investida do Jabuti (ronco subindo)', 'habilidades', ATIVOS_T, 'investida', [
         S(BLAST, t=(0.1, 1.9), vel=0.8, max=1.8),
         S('Kawasaki Ninja ZX 10R Pass By Fast', pico=(1.2, 0.6), nota='moto passando: pega o ronco mais forte'),

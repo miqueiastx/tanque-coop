@@ -330,9 +330,11 @@ export class Hud {
       });
     }
     // barra do Jogador 2 (drone)
-    nova(xd + meio, W, (p) => px(p.drone.energia / p.drone.ficha.energia.maxima) * 4 + (p.droneManual ? 2 : 0) + (p.modoSolo() ? 1 : 0), (g, p) => {
+    // v0.29.0: atingido por um dardo, a barra pisca (só duas cores: a região é refeita poucas vezes)
+    const alerta = (d) => d.barraPisca > 0 && Math.sin(d.barraPisca * 22) > 0;
+    nova(xd + meio, W, (p) => (alerta(p.drone) ? 1e5 : 0) + px(p.drone.energia / p.drone.ficha.energia.maxima) * 4 + (p.droneManual ? 2 : 0) + (p.modoSolo() ? 1 : 0), (g, p) => {
       const d = p.drone;
-      self.barra(g, bxd, L.linha1 - L.alturaVida / 2, L.larguraBarra, L.alturaVida, d.energia / d.ficha.energia.maxima, self.cores.energia);
+      self.barra(g, bxd, L.linha1 - L.alturaVida / 2, L.larguraBarra, L.alturaVida, alerta(d) ? 1 : d.energia / d.ficha.energia.maxima, alerta(d) ? self.cores.vidaInimigo : self.cores.energia);
       self.escrever(g, p.droneManual ? self.t.drone : (p.modoSolo() ? self.t.droneSolo : self.t.droneAuto), bxd + L.larguraBarra / 2, L.linha1 + 1, L.textoBarra, 'center');
     });
     return r;

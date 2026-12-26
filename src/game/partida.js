@@ -51,6 +51,8 @@ import { configurarEfeitosAtivos, marcarAlvo, respingo, atualizarPocas, protecao
   quedaMola, acaoDrone, atualizarCarga, desenharMarcasVeiculo, desenharMola, desenharPocas } from './efeitos-ativos.js';
 import { EfeitosTita } from './efeitos-tita.js';
 import { MiniAbelhas, configurarMiniAbelhas } from './mini-abelhas.js';
+import { Voadores } from './voadores.js';
+import { borraoDasAsas } from '../engine/arte-voador.js';
 
 export const EQUIPE_JOGADOR = 0;
 export const EQUIPE_INIMIGA = 1;
@@ -144,6 +146,7 @@ export class Partida {
       tetoPulo: (v, def) => this.tetoPulo(v, def)
     };
     this.tita = new EfeitosTita();
+    this.voadores = new Voadores();
     // v0.14.2: a ilustração da Base Esperança (fase bônus) começa a baixar já na abertura do jogo
     // (v0.18.1: no perfil leve, só ao entrar na fase bônus)
     if (fichas.ajustes.abertura.chefes) for (const k in fichas.bases || {}) { const im = fichas.bases[k].imagem; if (im) for (const e of im.estagios) imagem(im.vistas[e.vista].arquivo); }
@@ -258,6 +261,7 @@ export class Partida {
     this.fracaoFumaca = gr.fumaca ?? 1;
     this.particulas.usarCamadas(gr.camadasParticulas || 1);
     configurarRodagem(gr.rodagem ?? 0.03);
+    borraoDasAsas(gr.asasBorrao);
     this.arteComEfeitos = { tinta: gr.furiaTinta !== false, aura: true };
     configurarArteImagem(this.arteComEfeitos);   // antes de preparar os chefes: sem a tinta, ela nem entra na folha
     this.hud.topoCada = gr.hudTopoCada || 1;
@@ -520,6 +524,7 @@ export class Partida {
     this.drone.carga = null;    // Olhar de Coruja carregando (v0.12.0)
     this.abelhas.preparar(this.fichaDrone, this.f.armas);
     this.tita.limpar();
+    this.voadores.limpar();
     this.habTanque = new Habilidades(ft.habilidades);
     // sinais dos módulos (Dedo Ligeiro, Reloginho): LB/RB ou A/B/X acabaram de recarregar
     this.habTanque.aoPronta = this.sinaisModulos.pronta ? () => this.sinalizar('pronta', this.tanque.x, this.tanque.y + 0.4) : null;
@@ -925,6 +930,7 @@ export class Partida {
     for (let i = 0; i < this.inimigos.length; i++) {
       const e = this.inimigos[i];
       if (!e.vivo) continue;
+      if (e.voador) { this.voadores.controlar(this, e, dt, jogando && this.estado === 'jogando'); e.atualizar(dt); continue; }
       if (!jogando) e.acelerar(0);
       else if (e.chefe) e.atualizarIA(dt, t, this.acoesChefe);
       else controlarInimigo(e, this.base ? this.alvoNoBonus(e, t) : t, dt, g, this);
@@ -949,6 +955,7 @@ export class Partida {
     if (!this.apres) {   // apresentação do chefe: tiros e avisos ficam parados
       this.projeteis.atualizar(dt, g, this.terreno, this.veiculos, this.impactar);
       this.avisos.atualizar(this.tempo, this.aoAparecerAviso);
+      this.voadores.atualizar(this, dt, jogando && this.estado === 'jogando');
     }
     if (this.minas.lista.length) this.minas.atualizar(dt, this.alvos, this.alturaChao, this.acoesMinas);
     if (this.pocas.length) atualizarPocas(this, dt);
@@ -997,7 +1004,7 @@ export class Partida {
       if (t.vivo) {
         for (let i = 0; i < this.alvos.length; i++) {
           const e = this.alvos[i];
-          if (!e.vivo) continue;
+          if (!e.vivo || e.voador) continue;   // o Mosquito já fica na tela: a câmera continua mostrando os de chão
           const d = Math.abs(e.x - this.focoX);
           if (d < melhor) { melhor = d; alvo = e; }
         }
@@ -1033,6 +1040,7 @@ export class Partida {
     const dt2 = this.f.ajustes.camera.droneNaTela;
     if (dt2 && !(this.base && this.base.caida)) d.manterNaTela(cam.x - cam.meiaLargura, cam.x + cam.meiaLargura, cam.y - cam.meiaAltura, cam.y + cam.meiaAltura,
       dt2.folga, dt2.folga + dt2.topo * 2 * cam.meiaAltura);
+    this.voadores.manterNaTela(this);
     this.hud.atualizar(dt);
   }
 
@@ -1540,6 +1548,7 @@ export class Partida {
         this.ganharDiamantes(pi && pi[e.ficha.id] !== undefined ? pi[e.ficha.id] : this.diamantesDe(e.ficha), e.x, e.y + 2);
       }
       this.ondas.inimigoDerrotado(e);
+      if (e.voador) { this.veiculos.splice(this.veiculos.indexOf(e), 1); this.voadores.derrubar(this, e); continue; }   // cai e explode sem segurar a onda
       this.removerVeiculo(e);
     }
     for (let i = this.torres.length - 1; i >= 0; i--) {
@@ -1727,6 +1736,7 @@ export class Partida {
       return tr;
     }
     const ficha = this.f.veiculos[tipo];
+    if (ficha.voador) { const v = this.surgirVoador(ficha, this.ondas.multVida, this.ondas.multDano); v.dados.invocado = true; return v; }
     const borda = this.mapa.terreno.paredeBorda + ficha.chassi.largura + 2;
     x = Math.max(borda, Math.min(x, this.terreno.comprimento - borda));
     // v0.19.1: um ajudante não cai em cima do outro; procura lugar do chefe para o lado do jogador, sem chegar no tanque
@@ -1776,6 +1786,7 @@ export class Partida {
     for (const tr of this.torres) if (tr.dados.invocado) { tr.dados.semPontos = true; tr.vida = 0; tr.vivo = false; }
     // Tiros e bombas inimigos ainda no ar somem: ninguém perde depois de vencer o chefe.
     this.projeteis.limparEquipe(EQUIPE_INIMIGA);
+    this.voadores.limparDardos();
     this.avisos.limpar();
   }
 
@@ -1832,7 +1843,7 @@ export class Partida {
       let livre = true;
       for (let i = 0; i < this.inimigos.length; i++) {
         const o = this.inimigos[i];
-        if (!o.vivo || !o.chassi || !o.ficha.passaPorInimigos === passa || Math.abs(o.x - x) >= o.hw + hw + f.surgir) continue;
+        if (!o.vivo || !o.chassi || o.voador || !o.ficha.passaPorInimigos === passa || Math.abs(o.x - x) >= o.hw + hw + f.surgir) continue;
         x = o.x + (o.hw + hw + f.surgir + 0.01) * lado; livre = false;
       }
       if (livre || (x - limite) * lado >= 0) break;
@@ -1842,6 +1853,7 @@ export class Partida {
 
   surgirInimigo(tipo, multVida, multDano, extra = 0) {
     const ficha = this.f.veiculos[tipo];
+    if (ficha.voador) { this.surgirVoador(ficha, multVida, multDano); return; }
     const m = this.modo;
     const borda = this.mapa.terreno.paredeBorda + ficha.chassi.largura + 2;
     // Sempre à frente do jogador. Perto do fim do mapa, surge no último trecho
@@ -1858,6 +1870,22 @@ export class Partida {
     e.multDano = multDano;
     this.inimigos.push(e);
     this.veiculos.push(e);
+  }
+
+  // v0.29.0: inimigo que voa: entra pela borda da frente da tela.
+  surgirVoador(ficha, multVida, multDano) {
+    const e = this.voadores.criar(this, ficha, EQUIPE_INIMIGA);
+    e.vidaMax = e.vida = ficha.vida * multVida;
+    e.multDano = multDano;
+    this.inimigos.push(e);
+    this.veiculos.push(e);
+    return e;
+  }
+  // O Escudo do drone (habilidade dele que segura dano) está ligado?
+  escudoDoDrone() {
+    const h = this.drone.ficha.habilidades, m = this.tanque.mods;
+    for (let i = 0; i < m.length; i++) if (m[i].def.efeito.danoRecebidoMult < 1) for (const n in h) if (h[n] === m[i].def) return true;
+    return false;
   }
 
   mensagem(texto) { this.hud.mensagem(texto); }
@@ -2058,13 +2086,14 @@ export class Partida {
     if (pin.particulas && !antigos) this.particulas.desenhar(ctx, cam, this.tela.escala);
     if (pin.projeteis) this.avisos.desenhar(ctx, this.tempo);
     if (pin.veiculos) {
+      this.voadores.desenhar(ctx, this, this.hud.cores.dano, pin.habilidadesNovas ? desenharMarcasVeiculo : null);
       this.drone.desenhar(ctx, this.tempo);
       if (pin.dronesNovos && this.abelhas.lista.length) this.abelhas.desenhar(ctx, this.tempo);
       if (this.tita.socos.length || this.tita.punhos.length) this.tita.desenhar(ctx, this);
       for (let i = 0; i < this.apoios.length; i++) this.apoios[i].desenhar(ctx, this.tempo);
       if (this.estado !== 'inicio' && this.tanque.vivo) this.drone.desenharReticula(ctx);
     }
-    if (pin.projeteis) this.projeteis.desenhar(ctx);
+    if (pin.projeteis) { this.projeteis.desenhar(ctx); this.voadores.desenharDardos(ctx); }
     if (pin.particulas && antigos) this.particulas.desenhar(ctx, cam, this.tela.escala);
     this.tela.modoTela();
     if (pin.clima) this.cenario.desenharClima(ctx, cam, this.tempo);
@@ -2115,7 +2144,7 @@ export class Partida {
       if (i >= n) { frente++; i = -1; continue; }
       const v = this.veiculos[i];
       if (!v.ficha.passaPorInimigos === !!frente) continue;
-      if (!v.chassi || v.torre || Math.abs(v.x - cam.x) > limite || !(v.chefe ? pin.chefe : pin.veiculos)) continue;
+      if (!v.chassi || v.torre || v.voador || Math.abs(v.x - cam.x) > limite || !(v.chefe ? pin.chefe : pin.veiculos)) continue;
       if (efeitos && v.chefe && v.estagio > 0 && v.vivo) this.desenharAura(ctx, v);
       if (novas && v === this.tanque && this.habTanque.mola) desenharMola(ctx, v, this.habTanque.mola);
       v.desenhar(ctx, this.tempo, v.equipe === EQUIPE_JOGADOR ? this.hud.cores.danoJogador : this.hud.cores.dano);

@@ -557,6 +557,35 @@ export default {
       { tipo: 'onda', onda: 'sine', freq: 85, freqFinal: 30, volume: 1, ataque: 0.002, duracao: 0.5 }
     ]
   },
+  // Mosquito-robô (v0.29.0): PROVISÓRIOS sintetizados e discretos, até a escolha (docs/EVENTOS-SOM.md).
+  mosquito_chega: {          // chegando: zumbido curto que passa
+    volume: 0.3, prioridade: 2, intervaloMinimo: 0.4, maxSimultaneos: 1,
+    camadas: [
+      { tipo: 'onda', onda: 'sawtooth', freq: 210, freqFinal: 165, volume: 0.5, ataque: 0.12, duracao: 0.7, filtro: { tipo: 'bandpass', freq: 900, q: 1.2 } },
+      { tipo: 'onda', onda: 'triangle', freq: 423, freqFinal: 332, volume: 0.35, ataque: 0.12, duracao: 0.7 }
+    ]
+  },
+  mosquito_aviso: {          // aviso: o zumbido sobe durante 1,2 s
+    volume: 0.42, prioridade: 3, intervaloMinimo: 0.2, maxSimultaneos: 2,
+    camadas: [
+      { tipo: 'onda', onda: 'sawtooth', freq: 200, freqFinal: 620, volume: 0.5, ataque: 0.25, duracao: 1.2, filtro: { tipo: 'bandpass', freq: 900, freqFinal: 2000, q: 1 } },
+      { tipo: 'onda', onda: 'triangle', freq: 403, freqFinal: 1245, volume: 0.35, ataque: 0.35, duracao: 1.2 }
+    ]
+  },
+  mosquito_dardo: {          // dardo saindo: "fiu" curto
+    volume: 0.4, prioridade: 2, intervaloMinimo: 0.1, maxSimultaneos: 2,
+    camadas: [
+      { tipo: 'onda', onda: 'triangle', freq: 1500, freqFinal: 420, volume: 0.6, ataque: 0.002, duracao: 0.16 },
+      { tipo: 'ruido', volume: 0.3, ataque: 0.002, duracao: 0.1, filtro: { tipo: 'highpass', freq: 2500, q: 0.8 } }
+    ]
+  },
+  drone_atingido: {          // drone perdendo energia: choque curto e tom descendo
+    volume: 0.5, prioridade: 3, intervaloMinimo: 0.15, maxSimultaneos: 2,
+    camadas: [
+      { tipo: 'ruido', volume: 0.45, ataque: 0.001, duracao: 0.14, filtro: { tipo: 'bandpass', freq: 3200, q: 2 } },
+      { tipo: 'onda', onda: 'square', freq: 520, freqFinal: 130, volume: 0.4, ataque: 0.004, duracao: 0.32, filtro: { tipo: 'lowpass', freq: 1800 } }
+    ]
+  },
   investida: {               // investida do Jabuti: ronco de motor subindo + sopro
     volume: 0.75, prioridade: 3, intervaloMinimo: 0.2,
     camadas: [

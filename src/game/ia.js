@@ -16,7 +16,7 @@ function respeitarFila(e, alvo, mover, partida) {
   let abrir = 0, apertado = Infinity;
   for (let i = 0; i < L.length; i++) {
     const o = L[i];
-    if (o === e || !o.vivo || !o.chassi || o.chefe || !o.ficha.passaPorInimigos !== !e.ficha.passaPorInimigos) continue;
+    if (o === e || !o.vivo || !o.chassi || o.chefe || o.voador || !o.ficha.passaPorInimigos !== !e.ficha.passaPorInimigos) continue;
     const dx = o.x - e.x, lado = dx === 0 ? (e.x > alvo.x ? -1 : 1) : Math.sign(dx);
     const vao = Math.abs(dx) - e.hw - o.hw;
     if (vao > cfg.folga * 4) continue;

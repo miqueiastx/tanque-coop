@@ -86,11 +86,17 @@ export class ControleOndas {
     if (this.estado !== 'ativa') return;
     const vivos = partida.inimigosVivos();
     const gr = partida.f.ajustes.grupo;
-    if (this.fila.length > 0 && vivos < m.maxSimultaneos + (this.fila[0].segue ? gr.folga : 0) && this.timer <= 0) {
-      const prox = this.fila.shift();
+    // v0.29.0: quem voa não ocupa lugar no chão (soma-se à onda) e tem o próprio limite (voador.maximoVivos);
+    // com o ar cheio, passa a vez para o próximo de chão.
+    const fi = (q) => partida.f.veiculos[q.tipo], voa = (q) => !!(q && !q.chefe && fi(q).voador), noAr = partida.voadores.vivos(partida);
+    let i = 0;
+    if (voa(this.fila[0]) && noAr >= fi(this.fila[0]).voador.maximoVivos) i = this.fila.findIndex((q) => !voa(q));
+    const quem = this.fila[i];
+    if (quem && (voa(quem) || vivos - noAr < m.maxSimultaneos + (quem.segue ? gr.folga : 0)) && this.timer <= 0) {
+      const prox = this.fila.splice(i, 1)[0];
       if (prox.chefe) partida.surgirChefe(prox.chefe, this.multVida, this.multDano);
       else partida.surgirInimigo(prox.tipo, this.multVida, this.multDano);
-      this.timer = this.fila.length && this.fila[0].segue ? gr.intervalo : m.intervaloSurgimento;
+      this.timer = this.fila.length && this.fila[i] && this.fila[i].segue ? gr.intervalo : m.intervaloSurgimento;
     }
     // Conta de novo: quem acabou de surgir já está vivo.
     if (this.fila.length === 0 && partida.inimigosVivos() === 0) {

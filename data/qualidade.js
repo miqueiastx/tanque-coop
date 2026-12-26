@@ -129,6 +129,7 @@ export default {
         graficos: {
           densidadeParticulas: 0.5,   // fração das partículas de cada explosão
           fumaca: 0.5,                // fração da fumaça dos escapamentos
+          asasBorrao: false,          // Mosquito: asas sem o rastro transparente
           rodagem: 0.045,             // rodas e esteiras: remontadas a cada 3 quadros (a 60 por segundo), e só andando
           camadasParticulas: 2,       // só com "Efeitos antigos" (laboratório): bolinhas em 2 camadas do tamanho da tela
           furiaTinta: false,          // fúria do chefe só com a aura (sem a 2ª passada vermelha)

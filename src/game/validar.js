@@ -14,6 +14,8 @@ import { desenhoExiste } from '../engine/arte-veiculo.js';
 const CAMPOS_VEICULO = ['nome', 'vida', 'chassi', 'torre', 'rodas', 'motor', 'canhao', 'desvirar', 'explosaoMorte', 'aparencia'];
 // v0.27.0: veículo com o bloco "bomba" (a Formiga) não tem torre, canhão nem cores de peça; a explosão é a da arma dela.
 const SO_DE_CANHAO = ['torre', 'canhao', 'explosaoMorte', 'aparencia'];
+// v0.29.0: inimigo que voa (bloco "voador"): não tem corpo físico.
+const CAMPOS_VOADOR = ['nome', 'vida', 'acerto', 'voador', 'ia', 'visual'];
 const CAMPOS_ARMA = ['nome', 'velocidade', 'gravidadeMult', 'intervaloTiro', 'dispersao', 'tempoVida',
   'dano', 'raioExplosao', 'impulso', 'projetil', 'explosao', 'disparo'];
 const CAMPOS_IA = ['distanciaPreferida', 'distanciaMinima', 'alcance', 'imprecisao', 'atrasoPrimeiroTiro', 'pausaExtraTiro', 'intervaloMira'];
@@ -39,11 +41,12 @@ export function validarFichas(f) {
 
   for (const [id, v] of Object.entries(f.veiculos)) {
     const onde = `veículo "${id}"`;
-    faltando(v, v.bomba ? CAMPOS_VEICULO.filter((c) => !SO_DE_CANHAO.includes(c)) : CAMPOS_VEICULO, onde);
+    faltando(v, v.voador ? CAMPOS_VOADOR : v.bomba ? CAMPOS_VEICULO.filter((c) => !SO_DE_CANHAO.includes(c)) : CAMPOS_VEICULO, onde);
     validarBomba(f, v, onde, exigir);
+    validarVoador(f, v, onde, exigir);
     if (v.canhao) exigir(f.armas[v.canhao.arma], `${onde}: a arma "${v.canhao.arma}" não existe em data/armas`);
     if (v.rodas) exigir(Array.isArray(v.rodas.posicoesX) && v.rodas.posicoesX.length >= 1, `${onde}: rodas.posicoesX precisa ter pelo menos uma roda`);
-    if (v.ia) faltando(v.ia, v.ia.tipo === 'bomba' ? CAMPOS_IA_BOMBA : CAMPOS_IA, `${onde} (bloco ia)`);
+    if (v.ia && v.ia.tipo !== 'voador') faltando(v.ia, v.ia.tipo === 'bomba' ? CAMPOS_IA_BOMBA : CAMPOS_IA, `${onde} (bloco ia)`);
     if (v.desvirar) faltando(v.desvirar, CAMPOS_DESVIRAR, `${onde} (bloco desvirar)`);
     if (v.habilidades) validarHabilidades(f, v.habilidades, onde, exigir, faltando);
     if (v.equipamentos) validarInicial(f, v, onde, 'tanque', exigir);
@@ -306,7 +309,7 @@ function validarOndas(f, ondas, onde, exigir) {
 }
 
 // v0.27.0: inimigo-bomba (blocos "bomba", "ia" com tipo 'bomba' e visual.bomba), grupos das ondas e dicas de inimigo.
-const TIPOS_IA = ['bomba'];
+const TIPOS_IA = ['bomba', 'voador'];
 function validarBomba(f, v, onde, exigir) {
   const b = v.bomba, ia = v.ia || {}, pos = (n) => typeof n === 'number' && n > 0;
   exigir(ia.tipo === undefined || TIPOS_IA.includes(ia.tipo), `${onde}: ia.tipo "${ia.tipo}" não existe (use ${TIPOS_IA.map((t) => `'${t}'`).join(', ')} ou apague o campo para o inimigo que atira)`);
@@ -329,6 +332,38 @@ function validarBomba(f, v, onde, exigir) {
   if (p && p.roda) exigir(p.roda.centros.length === v.rodas.posicoesX.length, `${onde}: a arte tem ${p.roda.centros.length} rodas e rodas.posicoesX tem ${v.rodas.posicoesX.length}`);
   for (const n of ['luz', 'olho']) exigir(vis[n] && /^#[0-9a-f]{6}$/i.test(vis[n].cor) && pos(vis[n].raio), `${onde}: visual.${n} precisa de cor ('#rrggbb') e raio`);
   exigir(vis.curso >= 0, `${onde}: visual.curso (metros) precisa ser 0 ou mais`);
+}
+// v0.29.0: inimigo que voa (blocos "voador", "acerto" e visual.voador; ia com tipo 'voador').
+function validarVoador(f, v, onde, exigir) {
+  const F = v.voador, ia = v.ia || {}, num = Number.isFinite, pos = (n) => num(n) && n > 0, zero = (n) => num(n) && n >= 0, cor = (c) => /^#[0-9a-f]{6}$/i.test(c || '');
+  exigir((ia.tipo === 'voador') === !!F, `${onde}: ia.tipo 'voador' e o bloco "voador" precisam andar juntos`);
+  if (!F) return;
+  const o = `${onde}, voador`;
+  for (const b of ['chassi', 'rodas', 'motor', 'canhao', 'bomba']) exigir(!v[b], `${onde}: quem voa não tem o bloco "${b}": apague`);
+  exigir(pos(v.vida), `${onde}: "vida" precisa ser maior que 0`);
+  exigir(Array.isArray(v.acerto) && v.acerto.length > 0 && v.acerto.every((a) => num(a.x) && num(a.y) && pos(a.raio)), `${onde}: "acerto" precisa de pelo menos um círculo { x, y, raio }`);
+  exigir(Number.isInteger(F.maximoVivos) && F.maximoVivos >= 1, `${o}: maximoVivos precisa ser um número inteiro, 1 ou mais`);
+  for (const n of ['adiante', 'espaco', 'velocidade', 'suavidade', 'giroMaximo', 'pairar', 'aviso', 'alturaSolo']) exigir(pos(F[n]), `${o}: "${n}" precisa ser maior que 0`);
+  exigir(zero(F.vaivem), `${o}: "vaivem" precisa ser 0 ou mais`);
+  exigir(Array.isArray(F.altura) && F.altura.length === 2 && pos(F.altura[0]) && F.altura[1] >= F.altura[0], `${o}: altura precisa ser [menor, maior], em metros acima do drone`);
+  exigir(F.tela && zero(F.tela.folga) && zero(F.tela.topo) && F.tela.topo < 0.5, `${o}: tela precisa de folga (metros) e topo (0 a 0,5)`);
+  exigir(F.tranco && pos(F.tranco.tempo) && zero(F.tranco.forca), `${o}: tranco precisa de tempo e forca`);
+  const d = F.dardo || {};
+  for (const n of ['velocidade', 'raio', 'duracao', 'comprimento', 'rastro']) exigir(pos(d[n]), `${o}, dardo: "${n}" precisa ser maior que 0`);
+  exigir(pos(d.miolo) && d.miolo <= 1, `${o}, dardo: "miolo" vai de 0 a 1`);
+  for (const n of ['energia', 'pausa', 'piscar']) exigir(zero(d[n]), `${o}, dardo: "${n}" precisa ser 0 ou mais`);
+  exigir(cor(d.cor) && cor(d.corRastro), `${o}, dardo: cor e corRastro precisam ser '#rrggbb'`);
+  exigir(F.cansaco && pos(F.cansaco.depois) && num(F.cansaco.altura) && pos(F.cansaco.pairar), `${o}: cansaco precisa de depois, altura e pairar (sem isso a onda pode travar)`);
+  const q = F.queda || {};
+  exigir(f.armas[q.arma], `${o}, queda: a arma "${q.arma}" não existe em data/armas`);
+  exigir(pos(q.gravidade) && num(q.giro) && pos(q.tempoMaximo), `${o}, queda: precisa de gravidade, giro e tempoMaximo`);
+  const V = v.visual || {}, p = V.voador;
+  exigir(V.desenho === 'voador' && desenhoExiste('voador'), `${onde}: visual.desenho precisa ser 'voador'`);
+  exigir(p && p.arquivo && p.escala > 0 && p.pecas && ['corpo', 'asa_frente', 'asa_tras', 'disco'].every((n) => p.pecas[n]) && p.asas && p.juntas && p.juntas.ferrao, `${onde}: visual.voador incompleto (rode python ferramentas/processar_cenario.py pintado-voador ${v.id})`);
+  exigir(pos(V.tamanho), `${onde}: visual.tamanho precisa ser maior que 0`);
+  exigir(V.asas && zero(V.asas.bate) && zero(V.asas.abre) && num(V.asas.meio) && zero(V.asas.borrao) && V.asas.borrao <= 1, `${onde}: visual.asas precisa de bate, abre, meio e borrao (0 a 1)`);
+  exigir(V.olho && cor(V.olho.cor) && pos(V.olho.raio) && V.olho.raioAviso >= V.olho.raio, `${onde}: visual.olho precisa de cor, raio e raioAviso (a partir de raio)`);
+  exigir(zero(V.balanco) && zero(V.tinta) && V.tinta <= 1, `${onde}: visual.balanco (0 ou mais) e visual.tinta (0 a 1)`);
 }
 function validarGrupoEDicas(f, exigir) {
   const g = f.ajustes.grupo;

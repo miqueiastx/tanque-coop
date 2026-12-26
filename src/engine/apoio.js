@@ -59,6 +59,11 @@ export class ApoioAereo {
     this.x = this.x0 + (this.x1 - this.x0) * suave;
     if (dt > 0) this.vx = (this.x - xAntes) / dt;
     let alvoY = Math.max(this.yBase, alturaChao(this.x)) + d.altura;
+    // v0.29.0: bombas e rajadas só vão para baixo: com um inimigo voando na tela, a aeronave passa por cima dele
+    if (d.disparo === 'bomba' || d.disparo === 'rajada') {
+      acoes.alvosNaTela(this.alvos);
+      for (const e of this.alvos) if (e.voador) alvoY = Math.max(alvoY, e.y + 2.6);
+    }
     if (this.topo !== undefined) alvoY = Math.min(alvoY, this.topo - (d.folgaTopo ?? 1.5));   // não sai por cima da tela
     this.y += (alvoY - this.y) * Math.min(1, dt * 2);
     // Rotor antigo (som curto repetido a cada intervaloRotor). O rotor contínuo

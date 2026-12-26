@@ -17,6 +17,7 @@
 // ============================================================================
 import { criarMundo } from '../engine/fisica.js';
 import { Veiculo } from '../engine/veiculo.js';
+import { Voador } from '../engine/voador.js';
 import { Chefe } from '../engine/chefe.js';
 import { Torre } from '../engine/torre.js';
 import { ApoioAereo } from '../engine/apoio.js';
@@ -143,7 +144,7 @@ export function* passosPreaquecer(p, equipeInimiga) {
     const fi = f.veiculos[id];
     // v0.20.0: inimigo pintado: também as peças que mudam andando (fases da esteira); imagem ainda baixando -> tenta de novo
     let arte = null;
-    if (uma('veiculo|' + id, () => { const v = new Veiculo(mundo, fi, fi.canhao ? f.armas[fi.canhao.arma] : null, 0, 0, -1, equipeInimiga); arte = v.arte; return v; }, true)) {
+    if (uma('veiculo|' + id, () => { const v = fi.voador ? new Voador(fi, 0, 0, equipeInimiga) : new Veiculo(mundo, fi, fi.canhao ? f.armas[fi.canhao.arma] : null, 0, 0, -1, equipeInimiga); arte = v.arte; return v; }, true)) {
       if (arte && arte.preaquecer) arte.preaquecer();
       if (arte && arte.vis.modo === 'pintado' && arte.outra && !arte.outra()) prontos.delete('veiculo|' + id);
       yield;
@@ -226,7 +227,7 @@ export function* passosImagens(p, espera) {
   const f = p.f, l = [], { veiculos, chefes, torres } = idsDaPartida(p), cen = p.mapa.paisagem && f.cenarios[p.mapa.paisagem.cenario];
   if (cen) for (const u of urlsCenario(cen)) l.push(() => imagem(u));
   for (const id of chefes) { const a = arteDe(f.chefes[id]); if (a.pedirImagem) l.push(() => a.pedirImagem()); }
-  for (const fi of [p.fichaTanque, ...[...veiculos].map((id) => f.veiculos[id])]) { const v = fi.visual; if (v && v.modo === 'pintado' && v.pintado) l.push(() => imagem(v.pintado.arquivo)); }
+  for (const fi of [p.fichaTanque, ...[...veiculos].map((id) => f.veiculos[id])]) { const v = fi.visual; if (v && v.modo === 'pintado' && v.pintado) l.push(() => imagem(v.pintado.arquivo)); if (v && v.voador) l.push(() => imagem(v.voador.arquivo)); }
   if (p.drone && p.drone.artes.pintado) l.push(() => p.drone.artes.pintado.img);
   // v0.23.0: torres desta partida e só a aeronave do tanque escolhido (as outras saem da memória)
   for (const id of torres) { const a = torrePintada(f.torres[id]); if (a) l.push(() => a.img); }

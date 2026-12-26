@@ -36,7 +36,7 @@ export class Minas {
       if (m.armada) {
         for (let k = 0; k < alvos.length; k++) {
           const e = alvos[k];
-          if (!e.vivo) continue;
+          if (!e.vivo || e.voador) continue;   // quem voa não pisa
           if (Math.abs(e.x - m.x) < d.raioGatilho + (e.hw || 0) && e.y - m.y < (e.hh || 1) * 2 + 2.5) { pisou = true; break; }
         }
       }

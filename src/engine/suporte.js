@@ -26,6 +26,8 @@ export class Suporte {
     this.aoPronta = null; // (nome) => ... quando uma habilidade acaba de recarregar
     this.curando = 0;   // s de brilho na arma depois de uma habilidade que cura
     this.piscar = 0;    // s piscando (aparencia.piscarComTanque)
+    // v0.29.0: atingido por um dardo (levarChoque): s sem recuperar energia, s da barra piscando e s de tremida
+    this.semRecarga = 0; this.barraPisca = 0; this.choque = 0;
     this.artes = new ArtesDrone(ficha); // desenhos (aparencia.desenho e aparencia.modo)
   }
   get arte() { return this.artes.uso; }
@@ -94,7 +96,10 @@ export class Suporte {
     // suavização: a mira visível persegue o alvo sem tremer
     this.angulo += normalizarAngulo(this.anguloAlvo - this.angulo) * (1 - Math.exp(-f.mira.suavidade * dt));
     this.angulo = normalizarAngulo(this.angulo);
-    this.energia = Math.min(f.energia.maxima, this.energia + f.energia.regeneracao * dt);
+    if (this.semRecarga > 0) this.semRecarga -= dt;
+    else this.energia = Math.min(f.energia.maxima, this.energia + f.energia.regeneracao * dt);
+    if (this.barraPisca > 0) this.barraPisca -= dt;
+    if (this.choque > 0) this.choque -= dt;
     this.recarga -= dt;
     for (const n of this.nomesHabilidades) {
       if (!(this.recargas[n] > 0)) continue;
@@ -105,6 +110,20 @@ export class Suporte {
     if (this.curando > 0) this.curando -= dt;
     if (this.piscar > 0) this.piscar -= dt;
     this.arte.atualizar(this, dt);
+  }
+
+  // v0.29.0: um dardo acertou: perde energia (nunca abaixo de 0), que demora "pausa" s para voltar a subir.
+  // Ele continua mirando e atirando; habilidade já ligada segue até o fim.
+  levarChoque(energia, pausa, piscarBarra) {
+    this.energia = Math.max(0, this.energia - energia);
+    this.semRecarga = Math.max(this.semRecarga, pausa);
+    this.barraPisca = piscarBarra; this.choque = 0.6; this.piscar = 0.3;
+  }
+  // O ponto (px, py), com folga m, pega no miolo do drone? (elipse; miolo = fração da caixa do desenho)
+  contem(px, py, m, miolo) {
+    const e = this.arte.extensao, a = e.hw * miolo + m, b = (e.cima + e.baixo) / 2 * miolo + m;
+    const dx = (px - this.x) / a, dy = (py - this.y - this.balanco - (e.cima - e.baixo) / 2) / b;
+    return dx * dx + dy * dy < 1;
   }
 
   podeUsar(nome) {
@@ -169,6 +188,11 @@ export class Suporte {
   desenhar(ctx, tempo) {
     // Desenho em partes (src/engine/arte-aereos.js); balança de leve no ar.
     this.balanco = Math.sin(tempo * 2.2) * this.ficha.seguir.oscilacao;
+    if (this.choque > 0) {   // atingido: treme (só o desenho)
+      const k = this.choque / 0.6;
+      this.arte.desenhar(ctx, this, this.x + Math.sin(tempo * 55) * 0.16 * k, this.y + this.balanco + Math.sin(tempo * 43) * 0.12 * k, tempo, this.pulso);
+      return;
+    }
     this.arte.desenhar(ctx, this, this.x, this.y + this.balanco, tempo, this.pulso);
   }
 }

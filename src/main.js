@@ -6,6 +6,7 @@ import './engine/arte-tita-novo.js';   // v0.13.0: registra o desenho 'tita' (ro
 import './engine/arte-tita-pintado.js';   // v0.15.0: Titã pintado (visual.modo 'pintado')
 import './engine/arte-tanque-pintado.js';   // v0.16.0: tanques pintados (visual.modo 'pintado')
 import './engine/arte-bomba.js';   // v0.27.0: registra o desenho 'bomba' (a Formiga)
+import './engine/arte-voador.js';   // v0.29.0: registra o desenho 'voador' (o Mosquito)
 import * as fichas from '../data/index.js';
 import { criarTela } from './engine/tela.js';
 import { criarEntrada } from './engine/entrada.js';
