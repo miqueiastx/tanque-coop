@@ -61,6 +61,10 @@
 | **Mina caindo atrás do Jabuti ("clonc")** `mina_soltar` | mina_soltar | data/equipamentos/tanque-ativos.js | 1) MECHLtch_Click Deep Mechanism Latch Button Nearf; 2) impactMetal_medium_000; 3) OBJLug_Case_Closed06_InMotionAudio_InstrumentCas; 4) impactPlate_medium_002; 5) MACHMech_Mechanism Counting Machine Interact Loo |
 | **Mina armada (bipe agudo duplo)** `mina_armada` | mina_armada | data/equipamentos/tanque-ativos.js | 1) BEEPMed_Thermometer_Beep11_InMotionAudio_Medical; 2) MACHMed_Thermometer_ButtonPress_Beep03_InMotionA; 3) select_004; 4) tick_002 |
 | **Formiga-bomba acesa (um bipe a cada piscada)** `formiga_acende` | formiga_acende (sintetizado, parente do bipe da mina) | data/veiculos/formiga.js | 1) select_004; 2) tick_002; 3) select_001 |
+| **Mosquito-robô chegando (zumbido curto)** `mosquito_chega` | mosquito_chega (**provisório sintetizado**) | data/veiculos/mosquito.js (sons.chegar) | 1) engineCircular_000; 2) engineCircular_002 |
+| **Mosquito-robô avisando (zumbido subindo, 1,2 s)** `mosquito_aviso` | mosquito_aviso (**provisório sintetizado**) | data/veiculos/mosquito.js (sons.aviso) | 1) forceField_001; 2) forceField_003; 3) engineCircular_002 |
+| **Mosquito-robô soltando o dardo** `mosquito_dardo` | mosquito_dardo (**provisório sintetizado**) | data/veiculos/mosquito.js (sons.dardo) | 1) laserSmall_000; 2) laserSmall_001; 3) laserRetro_001 |
+| **Drone atingido pelo dardo (perde energia)** `drone_atingido` | drone_atingido (**provisório sintetizado**) | data/veiculos/mosquito.js (sons.acerto) | 1) error_004; 2) error_006; 3) forceField_004 |
 | **Investida do Jabuti (ronco subindo)** `investida` | investida | data/equipamentos/tanque-ativos.js | 1) AEROJet_Blast Off Clean_344 Audio_Air Designed; 2) VEHBy_Kawasaki Ninja ZX 10R Pass By Fast 04 mono; 3) VEHMoto_Honda CB500F Approach Fast Engine Stop 0; 4) VEHFrght_Freight Truck Pass By 22_SNDBTS_PB-TTC2 |
 | **Nitro (estouro + turbina subindo)** `nitro_turbina` | nitro_turbina | data/equipamentos/tanque-ativos.js | 1) AEROJet_Blast Off Clean_344 Audio_Air Designed; 2) thrusterFire_000; 3) AEROJet_Unidentified Encounter_344 Audio_Air Des; 4) DSGNBass_Bass Drop & Downer Fast 16_344 Audio_Ba; 5) forceField_001 |
 | **Chicletão saindo do cano ("plop")** `chiclete_lancar` | chiclete_lancar | data/armas/chiclete.js | 1) drop_003; 2) WATRMisc_Water, Liquid Impact, Bubble, Sci Fi, H; 3) slime_000; 4) pluck_002; 5) ANMLAmph_Animal Frog Echo Short Squished Frequen; 6) Interface Pop High Short; 7) Cartoon Bubbles Short |
@@ -182,6 +186,13 @@
 | **Música da tela de vitória (laço longo)** `musica_vitoria` | — (mudo) | novo — tela de resultado | 1) alex-morgan-victory-591331; 2) lnplusmusic-fanfare-award-awards-music-614541; 3) tatamusic-winner-winner-music-599003 |
 
 Ids de `data/audio/efeitos.js` sem uso hoje (nenhuma ficha toca): `nitro`.
+
+## Mosquito-robô (v0.29.0)
+
+Quatro eventos novos, todos provisórios e sem escolha: `mosquito_chega`, `mosquito_aviso`, `mosquito_dardo` e `drone_atingido`.
+O zumbido **não é contínuo**: toca ao chegar e no aviso. Ao escolher `mosquito_aviso`, prefira um som que **suba** e dure até
+1,2 s: ele avisa a hora de atirar. A queda usa o `explosao_inimigo`, que já existe. Os candidatos listados ainda não estão na
+página de escuta: rode o preparo dos sons para eles aparecerem.
 
 ## Titã na v0.28.0: que som cada coisa usa
 

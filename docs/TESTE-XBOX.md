@@ -2,9 +2,9 @@
 
 A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testado.** Uns 10 minutos.
 
-1. Abra `https://miqueiastx.github.io/tanque-coop/` no Edge e confira **versão 0.28.0** no canto (se não for, recarregue).
+1. Abra `https://miqueiastx.github.io/tanque-coop/` no Edge e confira **versão 0.29.0** no canto (se não for, recarregue).
    A resolução é a mesma da 0.23.1; de novo, o desenho do **Colosso** (chefão da fase 1), do **Mamute** (chefão da fase 3) e das **explosões, do fogo e da fumaça**, e um
-   inimigo novo, a **Formiga-bomba** (fases 2 e 3).
+   dois inimigos novos, a **Formiga-bomba** e o **Mosquito-robô** (fases 2 e 3).
 2. **Opções > Tela** (RB troca de aba). **Qualidade** em **Automática (leve)**. Em **Resolução**, escolha **1080p** e aperte **B**.
    O jogo reabre sozinho.
 3. Volte em **Opções > Tela**, desça até **Testar desempenho** e aperte **A**. Solte o controle por até 4 minutos.
@@ -18,6 +18,21 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 | "O jogo não abriu bem em 1080p" ou "A imagem parou em 1080p" | O jogo já voltou para 720p. Foto do diagnóstico e fique em 720p. |
 | "O jogo está lento em 1080p" | Anote em que momento. Em Opções > Tela, volte para **Automática**. |
 | Tela preta | Recarregue. Na segunda vez que não abrir, ele volta sozinho para 720p. |
+
+---
+
+# Depois do 1080p (v0.29.0): o Mosquito-robô
+
+**Só foi testado no PC.** Uns 5 minutos, de preferência com os **dois controles**.
+
+1. Jogue a **fase 2** até a **onda 3**: chega o primeiro Mosquito, voando, e aparece a dica "MOSQUITO". Deu para ler?
+2. Sem explicar nada, veja se quem está no **drone** entende que é para **atirar quando o olho brilha**. Ao acertar, aparece um
+   anel verde e o dardo não sai: ficou claro que deu certo?
+3. Deixe um dardo pegar: dá para ver a barra de energia do drone piscar? Quem joga entende o que perdeu, sem ficar bravo?
+4. Ande com o tanque quando o olho brilhar: o dardo errou? Deu para perceber que foi por ter andado?
+5. Ele fica fácil de ver no céu do Cânion e no da **Neve** (fase 3, ondas 3, 5 e 6, a última com dois)? Algum botão do alto o esconde?
+6. **Ouça**: o zumbido do aviso está alto demais, baixo demais ou irrita? (É provisório.)
+7. Se o jogo engasgar com dois na tela, anote a fase e a onda.
 
 ---
 

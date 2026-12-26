@@ -326,6 +326,20 @@ Medidas em `data/veiculos/partes/formiga-pintado.js` (centros das rodas, luz, ol
   desenhada só sobe e desce até `visual.curso` (0,12 m) na ficha.
 - **`reducao: [2, 5]`**: a arte é bem maior que a formiga na tela; sem reduzir no script, os gomos do pneu serrilham.
 
+## Mosquito-robô (v0.29.0)
+Duas versões da MESMA arte em `pecas/` (PNG 1344x756, fundo #FF00FF, virada para a direita, tudo na mesma posição):
+
+| Imagem | O que sai dela |
+|---|---|
+| `mosquito-sem-asas` | o corpo inteiro e o disco da dobradiça, que cobre a raiz da asa da frente |
+| `mosquito-perfil` | as duas asas: o que é diferente entre as duas imagens |
+
+Medidas em `data/veiculos/partes/mosquito-pintado.js` (dobradiças, disco, ferrão, olho, barriga, escala). Rode
+`python ferramentas/processar_cenario.py pintado-voador mosquito`; as provas ficam em `capturas/processamento/voador-mosquito/`.
+- **Ordem do desenho**: asa de trás, corpo, asa da frente, disco.
+- **As asas se cruzam na arte**: cada uma sai de um contorno (`area`); se a da frente vier com uma tira da outra, aperte o contorno.
+- **Ferrão**: aponta uns 37 graus para baixo na arte; o jogo gira o corpo para ele apontar para o drone.
+
 ## Pintar um tanque: passo a passo (v0.16.0; Tatu pintado)
 O tanque é montado com peças recortadas de TRÊS imagens da mesma vista lateral (mesmo tamanho, mesma
 escala e posição nas três; fundo magenta #FF00FF), em `imagens/pecas/` (fora do git):

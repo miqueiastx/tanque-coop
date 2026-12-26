@@ -1300,6 +1300,43 @@ Um veículo com o bloco `bomba` **não tem** `torre`, `canhao`, `explosaoMorte` 
 **Dica da primeira vez que um inimigo aparece**: `dicaInimigo` em `data/textos.js`, uma lista de linhas por inimigo (a
 primeira é o título). Aparece uma vez só, quando ele entra na tela, e espera outra dica sair.
 
+### Mosquito-robô: o inimigo que voa (v0.29.0)
+
+Ficha: `data/veiculos/mosquito.js`. Explosão da queda: `data/armas/queda-mosquito.js`.
+
+**A regra.** Ele ameaça o **drone**, não o tanque. Paira, avisa (o olho brilha e cresce) e solta um dardo reto onde o drone
+está. O dardo tira energia do drone; não tira vida de ninguém e o drone continua atirando. Duas defesas: acertar o Mosquito
+durante o aviso cancela o dardo; andar com o tanque leva o drone junto e o dardo erra. O Escudo do drone também protege.
+Ele não tem corpo físico: não pisa em mina, não bate nos outros e a investida passa por baixo (menos quando ele está cansado
+e baixo). Bombardeiro e caças passam por cima dele quando há um na tela.
+
+Um veículo com o bloco `voador` usa `ia: { tipo: 'voador' }` e **não tem** `chassi`, `rodas`, `motor` nem `canhao`.
+Sem o bloco `voador`, nada muda nos outros inimigos.
+
+| Campo | O que faz |
+|---|---|
+| `acerto` | círculos `{ x, y, raio }` onde os tiros pegam (metros, x para a frente) |
+| `voador.maximoVivos` | quantos podem estar no ar ao mesmo tempo; os outros esperam. Ele não ocupa vaga dos inimigos do chão |
+| `voador.adiante`, `voador.altura` | metros à frente do drone e `[menor, maior]` altura acima dele |
+| `voador.vaivem`, `voador.espaco` | passeio para os lados e distância entre dois mosquitos |
+| `voador.alturaSolo` | nunca chega mais perto do chão que isto |
+| `voador.velocidade`, `suavidade`, `giroMaximo` | velocidade de voo (m/s), rapidez para chegar no lugar, inclinação máxima (graus) |
+| `voador.tela` | `folga` até a borda (metros) e `topo` (fração da altura reservada às barras). A tela manda mais que `adiante` e `altura` |
+| `voador.pairar`, `voador.aviso` | segundos entre os dardos e segundos do aviso (a chance de cancelar) |
+| `voador.tranco` | dardo cancelado: `tempo` tonto e `forca` para trás |
+| `voador.dardo` | `velocidade`, `raio`, `duracao`; `miolo` = fração do drone que conta como acerto (menor = mais fácil de desviar andando); `energia` que tira do drone; `pausa` sem a energia voltar; `piscar` da barra; cores, `comprimento` e `rastro` |
+| `voador.cansaco` | depois de `depois` segundos vivo, desce até `altura` metros acima do tanque e espera `pairar` entre os dardos (assim a onda não trava) |
+| `voador.queda` | `arma` da explosão no chão, `gravidade`, `giro` e `tempoMaximo` |
+| `visual.asas`, `visual.olho`, `visual.balanco`, `visual.tinta` | batida das asas, brilho do olho, balanço parado e avermelhado do aviso |
+| `sons` | `chegar`, `aviso`, `dardo` e `acerto` |
+
+**Mais fácil**: aumente `pairar` ou `aviso`, ou baixe `dardo.energia`. **Mais difícil**: o contrário.
+**Nas ondas**: `{ tipo: 'mosquito', quantidade: 1 }`, como qualquer inimigo (`data/fases/`).
+
+**Desenho**: medidas em `data/veiculos/partes/mosquito-pintado.js`; depois de mexer, rode
+`python ferramentas/processar_cenario.py pintado-voador mosquito` (veja `imagens/LEIAME.md`). `visual.tamanho` aumenta ou
+diminui o desenho e as áreas de acerto juntos. O rastro das asas não aparece no perfil Leve (`asasBorrao` em `data/qualidade.js`).
+
 ### Fila dos inimigos e áreas de acerto do chefe (v0.19.1)
 
 **Fila** (`data/ajustes.js`, bloco `fila`): `folga` = metros livres entre um inimigo e outro; `freio` = segundos de

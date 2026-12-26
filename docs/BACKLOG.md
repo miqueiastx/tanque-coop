@@ -7,11 +7,38 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.28.0 (Robô Titã: postura, punhos e som).
+Última conferência: v0.29.0 (Mosquito-robô, o primeiro inimigo que voa).
 
 ---
 
 ## Em andamento
+
+**Mosquito-robô (v0.29.0)**: pronto e testado no PC. **Falta ver no Xbox.** Voa, paira perto do drone, avisa (o olho brilha) e
+solta um dardo que tira 35 de energia do drone; não tira vida de ninguém. Acertá-lo no aviso cancela o dardo; andar com o tanque
+desvia. Fase 2 (ondas 3 e 5) e fase 3 (ondas 3, 5 e 6), somado às ondas. Nenhum Besouro saiu.
+
+Vitória dos bots, medida no PC, Tatu, mesmo Poder, 100 partidas de cada (o ruído de um lote é de uns 10 pontos):
+
+| | 0.28.0 | 0.29.0 | Diferença |
+|---|---|---|---|
+| Fase 2, drone automático (Poder 107) | 95% | 90% | -5 pontos |
+| Fase 2, dupla (drone atira pouco e mal) | 50% | 53% | +3 pontos |
+| Fase 3, drone automático (Poder 136) | 79% | 80% | +1 ponto |
+| Fase 3, dupla | 5% | 4% | -1 ponto |
+
+| Dardos por partida | Avisos | Soltos | Cancelados | Acertaram | Erraram |
+|---|---|---|---|---|---|
+| Drone automático, fases 2 e 3 | 0 | 0 | 0 | 0 | 0 |
+| Fase 2, dupla | 1,28 | 0,60 | 0,68 | 0,44 | 0,16 |
+| Fase 3, dupla | 0,95 | 0,41 | 0,54 | 0,34 | 0,07 |
+
+Só o miolo do drone conta como acerto (`voador.dardo.miolo` 0,45): com o desenho todo, quem desviava andando para a frente ainda
+levava o dardo de raspão.
+
+Desempenho no PC, Leve 720p, 3 medidas de cada: 10 inimigos na 0.28.0, 7,4 a 7,6 ms por quadro; 8 inimigos mais 2 Mosquitos na 0.29.0,
+7,5 a 7,6 ms. Inteiro na tela em 100% dos quadros, andando as fases 2 e 3 de ponta a ponta com dois Mosquitos.
+
+**A decidir:** com o drone automático o Mosquito cai em cerca de 1,4 s e nunca chega a avisar; quem joga sozinho quase não o vê agir.
 
 **Robô Titã (v0.28.0)**: postura, tiro básico e som, prontos e testados no PC. **Falta ver no Xbox.** Corpo quase em pé na
 ladeira (até 8 graus) com os pés no chão; punhos-foguete no RT, uma mão de cada vez; Salva do Ombro no LB; passos no lugar do
@@ -278,7 +305,10 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 | **Explosões, fogo, fumaça e poeira desenhados (v0.25.0) na TV**: leitura do tanque, dos inimigos e dos avisos no meio das explosões, poeira visível nos três mapas, FPS na luta em dupla | **pendente** | Testado só no PC. |
 | **Formiga-bomba (v0.27.0) na TV**: a regra fica clara só de olhar, tempo de fugir, FPS com três explodindo juntas | **pendente** | Testado só no PC. |
 | Onda parada (um bot da 0.26.0 ficou na onda 6 da fase 2) | **pendente** (sem causa) | v0.27.1: 750 partidas da fase 2 com o vigia (200 na 0.26.0) e nenhuma parada. Sem correção inventada. O vigia fica ligado na bancada de testes (`capturas/teste/bots13.js`, só no PC). |
-| Mosquito-robô (inimigo voador) | **pendente** | Desenho aprovado; falta a versão sem asas. |
+| Mosquito-robô (inimigo voador) | **feito** | v0.29.0. |
+| **Mosquito-robô (v0.29.0) na TV**: a criança entende o aviso, o dardo atrapalha sem irritar, leitura no céu da Neve, FPS com dois | **pendente** | Testado só no PC. |
+| Mosquito com o drone automático: cai antes de avisar. Deixar assim ou fazer o drone automático esperar o aviso? | **pendente** (decisão) | v0.29.0: 200 partidas, nenhum aviso. |
+| Mosquito: escolher os sons `mosquito_chega`, `mosquito_aviso`, `mosquito_dardo` e `drone_atingido` | **pendente** | Provisórios sintetizados. |
 | **Titã (v0.28.0) na TV**: corpo em pé na ladeira, punhos legíveis indo e voltando, ícone da Salva diferente do da Chuva de Mísseis, passos sem cansar | **pendente** | Testado só no PC. |
 | Titã: escolher os sons `passos_tita` (provisório) e `soco_foguete` | **pendente** | Sem escolha: tocam os sintetizados. |
 | Titã: a caixa de acerto não cobre a cabine nem as canelas (já era assim no plano) | **pendente** | v0.28.0: a caixa passou a girar com o corpo; o tamanho não mudou, para não mexer no equilíbrio. |
@@ -344,6 +374,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.29.0: **Mosquito-robô**, o primeiro inimigo que voa (`src/game/voadores.js`, bloco `voador` na ficha). Ameaça só a energia do drone; cansa depois de 35 s e desce até a linha do canhão, para a onda não travar. Bombardeiro e caças passaram a voar por cima dele quando há um na tela.
 - v0.28.0: **Robô Titã**: corpo em pé na ladeira com os pés no chão (`chassi.postura`; a física não mudou); tiro básico de punhos-foguete com mira, uma mão de cada vez; peça nova Salva do Ombro (4 mísseis) no LB; o Soco-Foguete fica para os outros tanques; passos no lugar do motor. Quem já tem o Titã ganha a Salva com os níveis pagos do Soco-Foguete. Cartões de peças da garagem um pouco mais baixos, para caber a terceira fileira.
 - v0.27.1: **dano da Formiga acertado**: acende mais perto e machuca de verdade quem fica parado; dando ré na hora, não machuca. Danos separados no tanque, na base e nos inimigos, e teto por explosão. Se um tiro do jogador a capota ou a prende, conta como destruída por ele. Colosso, Fortaleza, Mamute, Besouro e Rinoceronte idênticos aos da 0.27.0 (29 desenhos pixel a pixel e a física de 2 tanques).
 - v0.27.0: **Formiga-bomba**, inimigo novo das fases 2 e 3 e do Defenda a Base (Cânion e Neve). Corre, acende a 3 m, apita e explode em 0,7 s. Sozinha, machuca o jogador ou a base e não dá prêmio; destruída, machuca só os inimigos, leva as outras formigas em cadeia (uma a cada 0,08 s) e dá pontos uma vez só. Passa pelos outros inimigos sem empurrar. Ondas aceitam `grupo` (trio junto), veículos aceitam não ter canhão, e há dica na primeira vez que ela aparece. Colosso, Mamute, Besouro e Rinoceronte idênticos aos da 0.26.0 (22 desenhos comparados pixel a pixel e a física de 2 tanques).
