@@ -714,6 +714,10 @@ function validarVisuais(f, exigir) {
       const vt = im.volta;   // v0.24.0: esteira em volta inteira (chefe visto de lado)
       if (vt) exigir(vt.passo > 0 && Number.isInteger(vt.fases) && vt.fases > 0 && vt.elo && vt.elo.atlas && vt.fita && vt.fita.atlas && vt.baixo && vt.cima
         && [vt.direita, vt.esquerda].every((t) => Array.isArray(t) && t.length >= 4 && t.length % 2 === 0), `${onde}: visual.imagem.volta incompleta (confira "rodagem" em data/chefes/partes e rode o script)`);
+      // v0.26.0: morteiro de vários tubos e luz presa ao canhão
+      const bc = im.morteiro && im.morteiro.bocas;
+      if (bc !== undefined) exigir(Array.isArray(bc) && bc.length >= 2 && bc.length % 2 === 0 && bc.every(Number.isFinite), `${onde}: morteiro.bocas precisa ser [x, y, x, y...], um par por tubo (data/chefes/partes, e rode o script)`);
+      for (const l of im.luzes || []) if (l.cano !== undefined) exigir(im.canhoes && im.canhoes[l.cano] && l.rx > 0 && l.ry > 0 && l.minimo >= 0 && l.maximo <= 1, `${onde}: luz com "cano" precisa de um canhão que exista (0 = o primeiro), rx, ry, minimo e maximo (0 a 1)`);
       return;
     }
     // v0.13.0: desenho especial (ex.: 'tita' = robô com pernas, src/engine/arte-tita.js)

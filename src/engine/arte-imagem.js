@@ -25,6 +25,10 @@
 // pontas giram em discos inteiros, atrás da saia, presos ao chassi. O morteiro com "frente" fica entre os
 // dois suportes: casco, tubo, suporte da frente.
 //
+// v0.26.0 (Mamute de lado): canhão com "porCima" é desenhado depois do casco; "luva" = anel preso ao mantelete, por
+// cima do cano (gira, não recua); "atras" = chapa do casco por trás da esteira; morteiro com "bocas" solta uma bomba
+// de cada tubo; luz com "cano" anda com o canhão.
+//
 // Sistema de coordenadas: os pontos das partes são pixels da imagem original
 // (virada para a esquerda). Com ctx no sistema do casco (x para a frente, y para
 // cima), translate + scale(-e, -e) leva para "pixels da imagem" — dá para
@@ -72,7 +76,7 @@ export function configurarArteImagem(op) { TINTA = op.tinta !== false; AURA = op
 // Fábrica (com cache por ficha), usada por arteDe em arte-veiculo.js.
 export function criarArteImagem(ficha) { return new ArteImagem(ficha); }
 
-// Chave "Colosso antigo" do laboratório: usa visual.imagemAntiga (carregada só quando ligada).
+// Chave "Chefões antigos" do laboratório: usa visual.imagemAntiga (carregada só quando ligada).
 let ANTIGA = false;
 export function chefesAntigos(sim) { ANTIGA = !!sim; }
 
@@ -138,6 +142,10 @@ class ArteImagem {
     // o que o jogo lê (fumaça do escapamento, fumaça preta, partes extras)
     this.vis = { detalhes: { escapamento: !!d.escapamento }, fumacaEscape: vis.fumacaEscape || { intervalo: 0.35, vida: 1.2, tamanho: 0.5, cor: '#8a8488' }, furia: this.an.furia };
     this.escape = d.escapamento ? this.local(d.escapamento[0], d.escapamento[1]) : { x: -this.hw * 0.8, y: this.hh };
+    const ep = d.escapamento || VAZIA;   // mais de uma saída: as baforadas se alternam
+    this.escapes = []; this.vezEscape = 0;
+    for (let i = 0; i + 1 < ep.length; i += 2) this.escapes.push(this.local(ep[i], ep[i + 1]));
+    this.olhoSolto = !!(d.olhos && d.olhos.some((o) => o.semPalpebra));
     this.motor = d.motor ? this.local(d.motor[0], d.motor[1]) : { x: 0, y: 0 };
     // canhões: ângulo de repouso (sistema do casco) e comprimento
     this.canhoes = (d.canhoes || []).map((c, i) => {
@@ -149,7 +157,9 @@ class ArteImagem {
     const m = d.morteiro;
     if (m) {
       const p = this.local(m.pivo[0], m.pivo[1]), b = this.local(m.boca[0], m.boca[1]);
-      this.morteiro = { ...m, pl: p, bl: b, a: Math.atan2(b.y - p.y, b.x - p.x) };
+      const l = m.bocas || m.boca, bocas = [];   // em pixels: uma por tubo
+      for (let i = 0; i < l.length; i += 2) bocas.push({ px: l[i], py: l[i + 1], ...this.local(l[i], l[i + 1]) });
+      this.morteiro = { ...m, pl: p, bl: b, a: Math.atan2(b.y - p.y, b.x - p.x), bocas };
     }
     const vt = d.volta;
     if (vt) {   // curvas da esteira: elos em número inteiro (o passo estica um pouco para fechar)
@@ -218,6 +228,7 @@ class ArteImagem {
     const q = this.q = {
       baixo: d.baixo ? nova(d.baixo, d.baixo.em) : null, cima: nova(d.cima, d.cima.em),
       canos: this.canhoes.map((c) => nova(c, c.em)), fundos: this.canhoes.map((c) => (c.fundo ? nova(c.fundo, c.fundo.em) : null)), morteiro: d.morteiro ? nova(d.morteiro, d.morteiro.em) : null,
+      luvas: this.canhoes.map((c) => (c.luva ? nova(c.luva, c.luva.em) : null)), atras: d.atras ? nova(d.atras, d.atras.em) : null,
       nichos: (d.nichos || VAZIA).map((n) => nova(n, n.em)),
       rodas: [], dentes: null, elo: null, fita: null, suporte: d.morteiro && d.morteiro.frente ? nova(d.morteiro.frente, d.morteiro.frente.em) : null,
       // esteira com um passo repetido no fim: correr a textura vira UM desenho
@@ -242,7 +253,7 @@ class ArteImagem {
       for (let i = 0; i < vt.fases; i++) l.push({ pintar: (g) => this.pintarCurva(g, c, i / vt.fases), ox: x, oy: y, sw, sh, w: Math.ceil(sw * k), h: Math.ceil(sh * k) });
       q.curvas.push(l);
     }
-    const casco = [q.cima, ...q.canos, ...q.fundos, q.morteiro, q.suporte, ...q.nichos], roda = [q.baixo, ...iguais.values(), ...q.esteiras, q.fita, ...q.curvas.flat()].filter(Boolean);
+    const casco = [q.cima, q.atras, ...q.canos, ...q.fundos, ...q.luvas, q.morteiro, q.suporte, ...q.nichos], roda = [q.baixo, ...iguais.values(), ...q.esteiras, q.fita, ...q.curvas.flat()].filter(Boolean);
     // na piscada de dano, a rodagem em volta inteira é tingida já montada: fica fora da folha tingida
     const normais = (vt ? casco : [q.baixo, ...casco, ...roda.slice(q.baixo ? 1 : 0)]).filter(Boolean), soltas = vt ? roda : VAZIA;
     // silhuetas da tinta: a de baixo sem a sobra que repete a parte de cima; os canos sem o trecho dentro do casco
@@ -251,8 +262,9 @@ class ArteImagem {
     if (TINTA && an.furia.tinta > 0) {
       const c = q.canos.map((o, i) => { const n = nova(this.canhoes[i], this.canhoes[i].em); n.fora = this.canhoes[i].mantelete ? null : this.canhoes[i].estender; return n; });
       q.tinta = { baixo: d.baixo ? nova(d.baixo, d.baixo.em, Math.max(0, d.corte - d.baixo.em[1])) : null, cima: nova(d.cima, d.cima.em), canos: c, morteiro: d.morteiro ? nova(d.morteiro, d.morteiro.em) : null };
-      if (vt) {   // a rodagem parada inteira, sem o que o casco cobre
-        q.tinta.baixo = { pintar: (g) => this.pintarRodagem(g, { distancia: 0 }, null), ox: b[0], oy: b[1], sw: b[2] - b[0], sh: b[3] - b[1], w: Math.ceil((b[2] - b[0]) * k), h: Math.ceil((b[3] - b[1]) * k), semCasco: true };
+      if (vt) {   // a rodagem parada inteira (e a chapa de trás), sem o que o casco cobre
+        const x0 = q.atras ? Math.min(b[0], q.atras.ox) : b[0];
+        q.tinta.baixo = { pintar: (g) => { if (q.atras) parte(g, this, null, q.atras, 0, 0); this.pintarRodagem(g, { distancia: 0 }, null); }, ox: x0, oy: b[1], sw: b[2] - x0, sh: b[3] - b[1], w: Math.ceil((b[2] - x0) * k), h: Math.ceil((b[3] - b[1]) * k), semCasco: true };
         if (q.tinta.morteiro) q.tinta.morteiro.semCasco = true;
       }
       tintas = [q.tinta.baixo, q.tinta.cima, ...c, q.tinta.morteiro].filter(Boolean);
@@ -395,7 +407,7 @@ class ArteImagem {
     s.canoTiro = (s.canoTiro + 1) % this.atiram.length;
   }
 
-  marcarMorteiro(v) { v.anim.morteiro = 1; v.anim.claraoMorteiro = this.an.clarao * 1.5; }
+  marcarMorteiro(v, qual = 0) { v.anim.morteiro = 1; v.anim.tubo = qual; v.anim.claraoMorteiro = this.an.clarao * 1.5; }
   marcarInvocar(v) { v.anim.invocar = 1; }
 
   // Ângulo de desenho do cano i (sistema do casco): segue a mira só alguns graus.
@@ -414,15 +426,16 @@ class ArteImagem {
     return saida;
   }
 
-  // Boca do morteiro no sistema do casco (as bombas gigantes saem daqui).
-  bocaMorteiro(saida) {
-    const m = this.morteiro;
-    saida.x = m.bl.x; saida.y = m.bl.y; saida.angulo = m.a;
+  // Boca do morteiro no sistema do casco (as bombas gigantes saem daqui); qual = número da bomba.
+  bocaMorteiro(saida, qual = 0) {
+    const m = this.morteiro, b = m.bocas[qual % m.bocas.length];
+    saida.x = b.x; saida.y = b.y; saida.angulo = m.a;
     return saida;
   }
 
   // v0.16.3: o jogo pede o escapamento por aqui (nos tanques pintados ele vem da arte)
   escapeAtual() { return this.escape; }
+  escapeFumaca() { const l = this.escapes; return l.length > 1 ? l[this.vezEscape = (this.vezEscape + 1) % l.length] : this.escape; }
   pontoNoMundo(v, p, saida) {
     const a = v.angulo, ca = Math.cos(a), sa = Math.sin(a), lx = p.x * v.direcao;
     saida.x = v.x + lx * ca - p.y * sa;
@@ -624,6 +637,7 @@ class ArteImagem {
   camadas(ctx, v, folha, tempo, bal, pisca) {
     const d = this.d, q = this.q, s = v.anim, fora = s.fora || NENHUMA;   // fora: partes que já voaram (chefe morrendo)
     const b = this.caixaBaixo;
+    if (q.atras) parte(ctx, this, folha, q.atras, 0, bal);
     if (b && !folha) this.pintarRodagem(ctx, s, null);
     else if (b) {
       const r = this.rodagem, k = this.k, soltas = s.fora ? Object.keys(fora).length : 0;
@@ -643,7 +657,7 @@ class ArteImagem {
       ctx.drawImage(c, b[0] - 1 / k, b[1] - 1 / k, c.width / k, c.height / k);
     }
     // canhões e morteiro atrás do casco (o mantelete e o suporte escondem a emenda); tudo balança com o casco
-    for (let i = 0; i < this.canhoes.length; i++) if (s.fora && fora['c' + i]) this.toco(ctx, this.canhoes[i], folha, q.canos[i], q.fundos[i], bal); else { if (q.fundos[i]) parte(ctx, this, folha, q.fundos[i], 0, bal); this.cano(ctx, v, this.canhoes[i], folha, q.canos[i], bal); }
+    for (let i = 0; i < this.canhoes.length; i++) if (this.canhoes[i].porCima) continue; else if (s.fora && fora['c' + i]) this.toco(ctx, this.canhoes[i], folha, q.canos[i], q.fundos[i], bal); else { if (q.fundos[i]) parte(ctx, this, folha, q.fundos[i], 0, bal); this.cano(ctx, v, this.canhoes[i], folha, q.canos[i], bal); }
     const m = d.morteiro, meio = m && m.frente;   // frente: o tubo fica entre os dois suportes
     if (meio) parte(ctx, this, folha, q.cima, 0, bal);
     if (m && !fora.m) {
@@ -652,6 +666,12 @@ class ArteImagem {
       parte(ctx, this, folha, q.morteiro, ux / L * coice, uy / L * coice + bal);
     }
     parte(ctx, this, folha, meio ? q.suporte : q.cima, 0, bal);
+    for (let i = 0; i < this.canhoes.length; i++) {   // canhão por fora do mantelete: o cano e, por cima, a luva
+      const c = this.canhoes[i];
+      if (!c.porCima || (s.fora && fora['c' + i])) continue;
+      this.cano(ctx, v, c, folha, q.canos[i], bal);
+      if (q.luvas[i]) this.cano(ctx, v, c, folha, q.luvas[i], bal, 0);
+    }
     // torrinhas dos nichos: saem e voltam ao invocar
     const nichos = d.nichos || VAZIA, kn = s.invocar > 0 ? Math.sin(Math.PI * (1 - s.invocar)) : 0;
     for (let i = 0; i < nichos.length; i++) {
@@ -661,10 +681,10 @@ class ArteImagem {
     }
   }
 
-  // Um cano (o = a peça da folha): giro leve em volta do pivô e coice para trás.
-  cano(ctx, v, c, folha, o, bal) {
+  // Um cano (o = a peça da folha): giro leve em volta do pivô e coice para trás (recua: 0 = só gira).
+  cano(ctx, v, c, folha, o, bal, recua = 1) {
     const a = this.anguloCano(v, c) - c.a0;   // no sistema do casco (+ = para cima)
-    const rec = v.anim.recuos[c.i] * this.an.coice / this.e;
+    const rec = recua * v.anim.recuos[c.i] * this.an.coice / this.e;
     const ux = (c.pivo[0] - c.boca[0]), uy = (c.pivo[1] - c.boca[1]), L = Math.hypot(ux, uy) || 1;
     ctx.save();
     ctx.translate(c.pivo[0], c.pivo[1] + bal);
@@ -694,13 +714,14 @@ class ArteImagem {
       ctx.moveTo(x0 + r, y0); ctx.lineTo(x1 - r, y0); ctx.arc(x1 - r, y0 + r, r, -Math.PI / 2, Math.PI / 2);
       ctx.lineTo(x0 + r, y1); ctx.arc(x0 + r, y0 + r, r, Math.PI / 2, Math.PI * 1.5);
       ctx.fill();
-      return;
+      if (!this.olhoSolto) return;
     }
     const k = 0.6 + 0.4 * Math.sin(tempo * (furia ? 9 : 3));
     const spr = brilho(d.corOlhos || '#ff4030', true);   // pré-desenhado (sem gradiente por quadro)
     ctx.globalCompositeOperation = 'lighter';
     ctx.globalAlpha = k;
     for (const o of d.olhos) {
+      if (fechado && d.palpebra && !o.semPalpebra) continue;   // a pálpebra é só do robô
       const R = o.r * (1.5 + an.brilhoOlhos * k);
       ctx.drawImage(spr.canvas, spr.x, spr.y, spr.w, spr.h, o.x - R, o.y - R, R * 2, R * 2);
     }
@@ -716,6 +737,7 @@ class ArteImagem {
     const furia = v.estagio > 0 ? 2 : 1;
     let acesas = false;
     for (const l of lista) {
+      if (l.cano !== undefined) { this.luzDoCano(ctx, v, l, tempo, furia); l.k = 0; continue; }
       const k = l.piscar ? 0.5 + 0.5 * Math.sin((tempo * l.piscar * furia + (l.fase || 0)) * Math.PI * 2) : 1;
       l.k = k;
       if (k >= 0.35) { acesas = true; continue; }
@@ -736,6 +758,21 @@ class ArteImagem {
     ctx.globalAlpha = 1;
   }
 
+  // Luz presa a um canhão (bobina do Mamute): UM brilho oval, no lugar em que o cano está agora.
+  luzDoCano(ctx, v, l, tempo, furia) {
+    const c = this.canhoes[l.cano], s = v.anim;
+    if (!c || (s.fora && s.fora['c' + l.cano])) return;
+    const a = this.anguloCano(v, c) - c.a0, ca = Math.cos(a), sa = Math.sin(a), b = brilho(l.cor, false);
+    const dx = l.x - c.pivo[0] + s.recuos[l.cano] * this.an.coice / this.e, dy = l.y - c.pivo[1];
+    ctx.save();
+    ctx.translate(c.pivo[0] + dx * ca - dy * sa, c.pivo[1] + dx * sa + dy * ca);
+    ctx.rotate(a);
+    ctx.globalAlpha = l.minimo + (l.maximo - l.minimo) * (0.5 + 0.5 * Math.sin(tempo * l.piscar * furia * Math.PI * 2));
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.drawImage(b.canvas, b.x, b.y, b.w, b.h, -l.rx, -l.ry, l.rx * 2, l.ry * 2);
+    ctx.restore();
+  }
+
   // Clarão nas bocas: canhões (a cada tiro) e morteiro (ao lançar).
   desenharClaroes(ctx, v) {
     const s = v.anim, an = this.an, raio = an.tamanhoClarao / this.e;
@@ -750,8 +787,8 @@ class ArteImagem {
     }
     const m = this.d.morteiro;
     if (m && s.claraoMorteiro > 0) {
-      const t = s.claraoMorteiro / (an.clarao * 1.5);
-      clarao(ctx, m.boca[0], m.boca[1], Math.atan2(m.boca[1] - m.pivo[1], m.boca[0] - m.pivo[0]), raio * (0.7 + 0.7 * t), Math.min(1, t * 1.6));
+      const t = s.claraoMorteiro / (an.clarao * 1.5), b = this.morteiro.bocas[(s.tubo || 0) % this.morteiro.bocas.length];
+      clarao(ctx, b.px, b.py, Math.atan2(m.boca[1] - m.pivo[1], m.boca[0] - m.pivo[0]), raio * (0.7 + 0.7 * t), Math.min(1, t * 1.6));
     }
   }
 }

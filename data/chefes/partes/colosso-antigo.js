@@ -1,5 +1,5 @@
 // ============================================================================
-// COLOSSO ANTIGO (três quartos, até a v0.23): reserva, chave "Colosso antigo" do laboratório. O de
+// COLOSSO ANTIGO (três quartos, até a v0.23): reserva, chave "Chefões antigos" do laboratório. O de
 // agora é colosso.js.
 // PARTES DA IMAGEM — lida por ferramentas/processar_chefes.py, que
 // recorta imagens/chefes/colosso.jpeg (fundo magenta) e gera o atlas

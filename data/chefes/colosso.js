@@ -63,7 +63,7 @@ export default {
   // alternados), morteiro (coice), olhos do robô, luzes da torre, fúria e piscada de dano.
   visual: {
     imagem: imagens.colosso,
-    imagemAntiga: imagens['colosso-antigo'],   // chave "Colosso antigo" do laboratório (só carrega se ligar)
+    imagemAntiga: imagens['colosso-antigo'],   // chave "Chefões antigos" do laboratório (só carrega se ligar)
     animacao: {
       balanco: 0.05, balancoParado: 0.012, giroCanhao: 6, coice: 0.35, coiceMorteiro: 0.3,
       furia: { cor: '#ff2a1a', tinta: 0.35, aura: 0.95, raioAura: 22, fumaca: 2.5 }

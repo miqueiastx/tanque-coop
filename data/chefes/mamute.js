@@ -39,10 +39,10 @@ export default {
   },
   torre: { x: -0.5, y: 2.6, raio: 1.6 },   // círculo de acerto da torre (v0.8.1: ajustado à torre da imagem)
   // Presas: levam tiro também. x, y = centro (metros; x para a FRENTE do casco), largura e altura.
-  // (v0.19.1: medido sobre a imagem; duas áreas cobrem 95% das presas sem pegar o ar entre elas e a cabeça)
+  // (v0.26.0: medido sobre a arte de lado; duas áreas cobrem 97% do que passa do casco, com pouco ar em volta)
   acertoExtra: [
-    { x: 6.2, y: -0.45, largura: 1.8, altura: 1.1 },   // curva de baixo
-    { x: 6.85, y: 0.65, largura: 1.1, altura: 1.9 }    // pontas
+    { x: 5.85, y: -0.95, largura: 0.8, altura: 1.0 },   // curva de baixo
+    { x: 6.5, y: -0.3, largura: 0.6, altura: 1.1 }      // ponta
   ],
   rodas: {
     raio: 0.95, posicoesX: [-4.4, -2.6, -0.9, 0.9, 2.6, 4.4], alturaY: -1.7,
@@ -59,12 +59,13 @@ export default {
   desvirar: { anguloLimite: 75, tempoConfirmar: 1, tempoSegurar: 1, tempoAutomatico: 2, penalidadeVida: 0, alturaReposicao: 2 },
   explosaoMorte: { corFigura: '#a5d6f0', particulas: 90, cores: ['#ffffff', '#cfeeff', '#8fd3ff', '#4f6b8a'], tamanho: 0.7, tremor: 1 },
 
-  // Desenho a partir da imagem do usuário (v0.8.1): imagens/chefes/mamute.jpeg recortada em
+  // Desenho visto exatamente de lado (v0.26.0): imagens/pecas/mamute-perfil.png recortada em
   // partes pelo script (data/chefes/partes/mamute.js -> data/chefes/imagens.js). Anima: rodas
-  // e esteira nevada, balanço do casco, canhão (giro leve, coice, clarão), morteiro de gelo
-  // (coice), olhos do robô, fumaça fria do escapamento, fúria e piscada de dano.
+  // e esteira em volta inteira, balanço do casco, canhão (giro leve, coice, clarão, bobina acesa), morteiro
+  // duplo (coice, uma bomba de cada tubo), olhos do robô e do mamute, fumaça fria do escapamento, fúria e piscada de dano.
   visual: {
     imagem: imagens.mamute,
+    imagemAntiga: imagens['mamute-antigo'],   // chave "Chefões antigos" do laboratório (só carrega se ligar)
     animacao: {
       balanco: 0.05, balancoParado: 0.012, giroCanhao: 6, coice: 0.35, coiceMorteiro: 0.3,
       furia: { cor: '#ff3a2a', tinta: 0.35, aura: 0.95, raioAura: 22, fumaca: 2.5 }

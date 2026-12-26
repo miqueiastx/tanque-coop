@@ -27,7 +27,7 @@ import os
 import re
 import sys
 import json
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXTENSOES = ('.jpeg', '.jpg', '.png')
@@ -38,6 +38,7 @@ QUALIDADE = 90       # WebP do atlas
 DILATAR = 3          # px: o recorte das peças cresce isto (leva junto o contorno antisserrilhado)
 MARGEM_ATLAS = 3     # px entre as peças no atlas
 LARGURA_ATLAS = 2048
+SUAVE = False          # ficha com suave: true = cortes com borda suave (sem serrilhado)
 
 
 # ------------------------------------------------------------------ ficha de partes
@@ -88,12 +89,40 @@ def recortar_magenta(img):
     return o
 
 
+def limpar_roxo(img, larg):
+    """Fio roxo que o fundo magenta deixa no gelo e na neve: perto da borda, tira o vermelho e o azul a mais que o verde."""
+    perto = img.getchannel('A').point(lambda a: 255 if a < 250 else 0).filter(ImageFilter.MaxFilter(larg * 2 + 1)).load()
+    o, p = img.copy(), img.load()
+    po = o.load()
+    for y in range(img.height):
+        for x in range(img.width):
+            r, g, b, a = p[x, y]
+            s = min(r, b) - g
+            if a and a < 200:      # meio transparente: já é o contorno, fica escuro
+                po[x, y] = (min(r, 40), min(g, 56), min(b, 80), a)
+            elif a and s > 0 and perto[x, y]:
+                po[x, y] = (int(g * 0.85), g, min(b - s, int(g * 1.15) + 8), a)
+    return o
+
+
+def apagar(img, m):
+    """Tira da imagem o que está na máscara. Com cortes suaves, mexe só na transparência (a cor não escurece)."""
+    if not SUAVE:
+        return Image.composite(Image.new('RGBA', img.size, (0, 0, 0, 0)), img, m)
+    o = img.copy()
+    o.putalpha(ImageChops.multiply(img.getchannel('A'), ImageChops.invert(m)))
+    return o
+
+
 def mascara(tamanho, poligonos, dilatar=0):
-    m = Image.new('L', tamanho, 0)
+    k = 4 if SUAVE else 1
+    m = Image.new('L', (tamanho[0] * k, tamanho[1] * k), 0)
     d = ImageDraw.Draw(m)
     for p in poligonos:
         if p:
-            d.polygon([(p[i], p[i + 1]) for i in range(0, len(p), 2)], fill=255)
+            d.polygon([((p[i] + (0.5 if SUAVE else 0)) * k, (p[i + 1] + (0.5 if SUAVE else 0)) * k) for i in range(0, len(p), 2)], fill=255)
+    if SUAVE:
+        m = m.resize(tamanho, Image.BOX)
     if dilatar:
         m = m.filter(ImageFilter.MaxFilter(dilatar * 2 + 1))
     return m
@@ -111,7 +140,7 @@ def recortar_peca(fonte, poligonos, dilatar=DILATAR):
     x0, y0 = min(c[0] for c in cx) - dilatar, min(c[1] for c in cx) - dilatar
     x1, y1 = max(c[2] for c in cx) + dilatar, max(c[3] for c in cx) + dilatar
     peca = Image.new('RGBA', fonte.size, (0, 0, 0, 0))
-    peca.paste(fonte, (0, 0), m)
+    peca.paste(fonte, (0, 0), None if SUAVE else m)
     # mantém a transparência original (a máscara só corta)
     a = Image.composite(fonte.getchannel('A'), Image.new('L', fonte.size, 0), m)
     peca.putalpha(a)
@@ -128,6 +157,14 @@ def roda(fonte, r):
         cima = baixo.transpose(Image.FLIP_TOP_BOTTOM)
         peca.paste(cima, (0, raio + 1 - cima.height))
         peca.paste(baixo, (0, raio))
+        n = r.get('pular', 0)      # linhas do meio com a sombra da saia: clareia até a primeira limpa
+        if n:
+            q = peca.load()
+            claro = [sum(q[x, raio + j][c] for x in range(peca.width) for c in range(3)) for j in range(n + 1)]
+            for j in range(-n + 1, n):
+                g = claro[n] / float(claro[abs(j)])
+                for x in range(peca.width):
+                    q[x, raio + j] = tuple(min(255, int(v * g)) for v in q[x, raio + j][:3]) + (q[x, raio + j][3],)
     m = Image.new('L', peca.size, 0)
     ImageDraw.Draw(m).ellipse((0, 0, peca.width - 1, peca.height - 1), fill=255)
     a = Image.composite(peca.getchannel('A'), Image.new('L', peca.size, 0), m)
@@ -200,6 +237,9 @@ def elo_limpo(fonte, e, sobra=0):
 
 def pneus(fonte, p):
     """Pneus parados, com a lateral que aparece de cada um: metade de baixo espelhada para cima."""
+    for para, de in p.get('copiar', []):      # roda com vizinhas na frente: usa a arte de outra, que está limpa
+        a, fonte = int(p['r'] + p['lado']) + 3, fonte.copy()
+        fonte.paste(fonte.crop((de - a, p['y'] - 2, de + a - 8, p['y'] + a)), (para - a, p['y'] - 2))
     m = Image.new('L', fonte.size, 0)
     d, y, r = ImageDraw.Draw(m), p['y'], p['r']
     for x in p['x']:
@@ -216,6 +256,12 @@ def pneus(fonte, p):
     o = Image.new('RGBA', fonte.size, (0, 0, 0, 0))
     o.paste(baixo.transpose(Image.FLIP_TOP_BOTTOM), (0, y - baixo.height + 1))
     o.paste(baixo, (0, y))
+    if p.get('corAtras'):      # em cima, o lado do pneu que na arte está atrás da esteira
+        f = Image.new('RGBA', fonte.size, (0, 0, 0, 0))
+        for x in p['x']:
+            ImageDraw.Draw(f).pieslice((x - p['lado'] - r, y - r, x - p['lado'] + r, y + r), 180, 360, fill=tuple(p['corAtras']) + (255,), outline=(8, 14, 24, 255), width=2)
+        f.alpha_composite(o)
+        o = f
     cx = (0, p['topo'], o.width, int(y + r + 2))
     o = o.crop(cx)
     b = o.getbbox()
@@ -227,7 +273,7 @@ def rodagem_perfil(recorte, g, pecas, dados):
     pecas.append(('baixo', img))
     dados['baixo'] = {'em': em}
     q = g['disco']
-    img, _ = roda(recorte, {'x': q['x'], 'y': q['y'], 'r': q['r'], 'espelhar': True})
+    img, _ = roda(recorte, {'x': q['x'], 'y': q['y'], 'r': q['r'], 'espelhar': True, 'pular': q.get('pular', 0)})
     pecas.append(('disco', img))
     for x in g['pneus']['x']:
         dados['rodas'].append({'x': x, 'y': g['pneus']['y'], 'r': q['r'], 'peca': 'disco'})
@@ -252,7 +298,7 @@ def rodagem_perfil(recorte, g, pecas, dados):
 def completar_tubo(fonte, tubo, frente, eixo, culatra=None):
     """Pinta no tubo o que o suporte da frente escondia: a cor vem da arte, andando na direção do eixo."""
     o = fonte.copy()
-    esconde = mascara(fonte.size, [frente], 2)
+    esconde = mascara(fonte.size, [frente], 4 if SUAVE else 2)
     alvo, me, pf, po = mascara(fonte.size, [tubo]).load(), esconde.load(), fonte.load(), o.load()
     x0, y0, x1, y1 = caixa_poligono(frente)
     for y in range(max(0, y0 - 3), min(fonte.height, y1 + 3)):
@@ -268,8 +314,35 @@ def completar_tubo(fonte, tubo, frente, eixo, culatra=None):
     if culatra:      # o fim do tubo, que o suporte escondia: arredonda e contorna
         x, y = culatra[0::2], culatra[1::2]
         fora = Image.composite(mascara(fonte.size, [list(culatra) + [max(x), max(y) + 40, min(x), max(y) + 40]]), Image.new('L', fonte.size, 0), esconde)
-        o = Image.composite(Image.new('RGBA', fonte.size, (0, 0, 0, 0)), o, fora)
-        ImageDraw.Draw(o).line(list(zip(x, y)), fill=(24, 14, 12, 255), width=3, joint='curve')
+        o = apagar(o, fora)
+        if SUAVE:
+            risco = Image.new('L', (o.width * 4, o.height * 4), 0)
+            ImageDraw.Draw(risco).line([(a * 4, b * 4) for a, b in zip(x, y)], fill=255, width=13, joint='curve')
+            o.alpha_composite(Image.merge('RGBA', [Image.new('L', o.size, v) for v in (8, 14, 24)] + [risco.resize(o.size, Image.BOX)]))
+        else:
+            ImageDraw.Draw(o).line(list(zip(x, y)), fill=(24, 14, 12, 255), width=3, joint='curve')
+    return o
+
+
+def puxar_de_lado(fonte, a):
+    """Chapa do casco que passa por trás da esteira: dentro do polígono, o que está à direita da borda recebe a cor da
+    borda na mesma altura (descendo um pouco junto com a beirada de baixo)."""
+    b, (x0, y0, x1, y1) = a['borda'], caixa_poligono(a['poligono'])
+    pts = list(zip(b[0::2], b[1::2]))
+    o, pf = fonte.copy(), fonte.load()
+    po = o.load()
+
+    def borda(y):
+        for (xa, ya), (xb, yb) in zip(pts, pts[1:]):
+            if ya <= y <= yb:
+                return xa + (xb - xa) * (y - ya) / float(max(1e-6, yb - ya))
+        return pts[0][0] if y < pts[0][1] else pts[-1][0]
+    for y in range(y0, y1 + 1):
+        xb = int(borda(y)) - 2
+        for x in range(xb, x1 + 1):
+            cai = min(1.0, max(0.0, (y - 570) / 45.0)) * 0.25
+            c = pf[xb, max(y0, int(round(y - (x - xb) * cai)))]
+            po[x, y] = c[:3] + (255,) if c[3] > 128 else (0, 0, 0, 0)
     return o
 
 
@@ -317,15 +390,21 @@ def montar_atlas(pecas):
 
 # ------------------------------------------------------------------ um chefe
 def processar_chefe(id_):
+    global SUAVE
     f = ler_ficha(os.path.join(RAIZ, 'data', 'chefes', 'partes', id_ + '.js'))
     pasta = f.get('pasta', 'chefes')
     dil = f.get('dilatar', DILATAR)
-    recorte = recortar_magenta(Image.open(achar_imagem(f['imagem'], pasta)))
+    SUAVE = bool(f.get('suave'))
+
+    def abrir(nome):
+        img = recortar_magenta(Image.open(achar_imagem(nome, pasta)))
+        return limpar_roxo(img, f['limparRoxo']) if f.get('limparRoxo') else img
+    recorte = abrir(f['imagem'])
     outras = {}
 
     def outra(nome):
         if nome not in outras:
-            outras[nome] = recortar_magenta(Image.open(achar_imagem(nome, pasta)))
+            outras[nome] = abrir(nome)
         return outras[nome]
     W, H = recorte.size
     pecas = []
@@ -338,11 +417,11 @@ def processar_chefe(id_):
         tirar.append(f['morteiro']['remover'])
     m = mascara(casco.size, tirar, dil)
     vazio = Image.new('RGBA', casco.size, (0, 0, 0, 0))
-    casco = Image.composite(vazio, casco, m)
+    casco = apagar(casco, m)
     for c in f.get('completar', []):
         casco = Image.composite(outra(c['imagem']), casco, mascara(casco.size, [c['poligono']]))
     if f.get('rodagem'):
-        casco = Image.composite(vazio, casco, mascara(casco.size, f['rodagem']['fora']))
+        casco = apagar(casco, mascara(casco.size, f['rodagem']['fora']))
     for n in f.get('nichos', []):
         cor = tuple(n.get('preencher', [40, 36, 32])) + (255,)
         mn = mascara(casco.size, [n['remover']])
@@ -372,6 +451,12 @@ def processar_chefe(id_):
         dados['canhoes'].append({'em': em, 'pivo': c['pivo'], 'boca': c['boca'], 'atira': bool(c.get('atira')), 'estender': c.get('estender') or []})
         if c.get('mantelete'):
             dados['canhoes'][-1]['mantelete'] = c['mantelete']
+        if c.get('porCima'):       # desenhado depois do casco (o mantelete inteiro fica atrás dele)
+            dados['canhoes'][-1]['porCima'] = True
+        if c.get('luva'):          # anel preso ao mantelete, por cima do cano: gira, mas não recua
+            img, em = recortar_peca(recorte, [c['luva']], 0)
+            pecas.append(('luva%d' % i, img))
+            dados['canhoes'][-1]['luva'] = {'em': em, 'peca': 'luva%d' % i}
         if c.get('fundo'):
             img, em = recortar_peca(outra(c['fundo']['imagem']), [c['fundo']['poligono']], 0)
             pecas.append(('fundo%d' % i, img))
@@ -383,6 +468,8 @@ def processar_chefe(id_):
         img, em = recortar_peca(fonte, [mo['remover']], dil)
         pecas.append(('morteiro', img))
         dados['morteiro'] = {'em': em, 'pivo': mo['pivo'], 'boca': mo['boca']}
+        if mo.get('bocas'):
+            dados['morteiro']['bocas'] = mo['bocas']
         if fr:
             img, em = recortar_peca(outra(fr['imagem']), [fr['poligono']], 0)
             pecas.append(('suporte', img))
@@ -406,6 +493,11 @@ def processar_chefe(id_):
         dados['esteiras'].append({'em': [x0, y0], 'passo': passo})
     if f.get('rodagem'):
         rodagem_perfil(recorte, f['rodagem'], pecas, dados)
+        a = f['rodagem'].get('atras')
+        if a:                      # chapa do casco por trás da esteira
+            img, em = recortar_peca(puxar_de_lado(recorte, a), [a['poligono']], 0)
+            pecas.append(('atras', img))
+            dados['atras'] = {'em': em, 'peca': 'atras'}
 
     atlas, lugares = montar_atlas(pecas)
     destino = os.path.join(RAIZ, 'assets', 'chefes', id_ + '.webp')
@@ -492,10 +584,11 @@ def provas(id_, recorte, casco, atlas, f, dados):
     for o in f.get('olhos', []):
         d.ellipse((o['x'] - o['r'], o['y'] - o['r'], o['x'] + o['r'], o['y'] + o['r']), outline=(255, 255, 255), width=2)
     for l in f.get('luzes', []):
-        d.ellipse((l['x'] - l['r'], l['y'] - l['r'], l['x'] + l['r'], l['y'] + l['r']), outline=(255, 255, 0), width=2)
+        rx, ry = l.get('rx', l.get('r')), l.get('ry', l.get('r'))
+        d.ellipse((l['x'] - rx, l['y'] - ry, l['x'] + rx, l['y'] + ry), outline=(255, 255, 0), width=2)
     for k in ('escapamento', 'motor'):
         if k in f:
-            x, y = f[k]
+            x, y = f[k][:2]
             d.rectangle((x - 6, y - 6, x + 6, y + 6), outline=(255, 255, 255), width=2)
     if f.get('corte'):
         d.line((0, f['corte'], recorte.width, f['corte']), fill=(255, 0, 0), width=1)

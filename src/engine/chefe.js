@@ -54,9 +54,9 @@ export class Chefe extends Veiculo {
     return a.pontoNoMundo(this, a.bocaCanhao(this, this._loc || (this._loc = { x: 0, y: 0 })), saida);
   }
 
-  // Boca do morteiro (visual.morteiro) no mundo.
-  bocaMorteiro(saida) {
-    const loc = this.arte.bocaMorteiro(this._boca || (this._boca = { x: 0, y: 0 }));
+  // Boca do morteiro (visual.morteiro) no mundo; qual = número da bomba (morteiro com dois tubos).
+  bocaMorteiro(saida, qual = 0) {
+    const loc = this.arte.bocaMorteiro(this._boca || (this._boca = { x: 0, y: 0 }), qual);
     const lx = loc.x * this.direcao, ca = Math.cos(this.angulo), sa = Math.sin(this.angulo);
     saida.x = this.x + lx * ca - loc.y * sa;
     saida.y = this.y + lx * sa + loc.y * ca;
@@ -230,9 +230,9 @@ export class Chefe extends Veiculo {
     const arma = this.armaDe(def.arma, def.escalaRaio);
     const g = acoes.gravidade * arma.gravidadeMult;
     if (this.temMorteiro) {
-      this.bocaMorteiro(tmp);
+      this.bocaMorteiro(tmp, k);
       this.anim.morteiro = 1;
-      if (this.arte.marcarMorteiro) this.arte.marcarMorteiro(this);
+      if (this.arte.marcarMorteiro) this.arte.marcarMorteiro(this, k);
     } else this.pontaCano(tmp);
     const x0 = tmp.x, y0 = tmp.y;
     // Alvo: onde o tanque estará (previsão) + espalhamento entre bombas.
