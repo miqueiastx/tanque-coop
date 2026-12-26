@@ -2,8 +2,9 @@
 
 A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testado.** Uns 10 minutos.
 
-1. Abra `https://miqueiastx.github.io/tanque-coop/` no Edge e confira **versão 0.26.0** no canto (se não for, recarregue).
-   A resolução é a mesma da 0.23.1; de novo, o desenho do **Colosso** (chefão da fase 1), do **Mamute** (chefão da fase 3) e das **explosões, do fogo e da fumaça**.
+1. Abra `https://miqueiastx.github.io/tanque-coop/` no Edge e confira **versão 0.27.0** no canto (se não for, recarregue).
+   A resolução é a mesma da 0.23.1; de novo, o desenho do **Colosso** (chefão da fase 1), do **Mamute** (chefão da fase 3) e das **explosões, do fogo e da fumaça**, e um
+   inimigo novo, a **Formiga-bomba** (fases 2 e 3).
 2. **Opções > Tela** (RB troca de aba). **Qualidade** em **Automática (leve)**. Em **Resolução**, escolha **1080p** e aperte **B**.
    O jogo reabre sozinho.
 3. Volte em **Opções > Tela**, desça até **Testar desempenho** e aperte **A**. Solte o controle por até 4 minutos.
@@ -17,6 +18,18 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 | "O jogo não abriu bem em 1080p" ou "A imagem parou em 1080p" | O jogo já voltou para 720p. Foto do diagnóstico e fique em 720p. |
 | "O jogo está lento em 1080p" | Anote em que momento. Em Opções > Tela, volte para **Automática**. |
 | Tela preta | Recarregue. Na segunda vez que não abrir, ele volta sozinho para 720p. |
+
+---
+
+# Depois do 1080p (v0.27.0): a Formiga-bomba
+
+**Só foi testada no PC.** Uns 5 minutos.
+
+1. Jogue a **fase 2** até a onda 2: chega o primeiro trio e aparece a dica "FORMIGA-BOMBA". Deu para ler antes de elas chegarem?
+2. Sem explicar nada, veja se quem está jogando entende sozinho que é para **atirar de longe**.
+3. Deixe uma chegar: dá para ver a luz piscando e ouvir o apito antes da explosão? Dá tempo de se afastar?
+4. Acerte uma perto de outros inimigos: ficou claro que a explosão foi neles, e não no tanque?
+5. Se o jogo engasgar quando as três explodem juntas, anote a fase e a onda.
 
 ---
 

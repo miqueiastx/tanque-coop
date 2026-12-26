@@ -1215,6 +1215,37 @@ antigo); a chave **"Tanques por código"** do laboratório troca todos os tanque
 `python ferramentas/processar_cenario.py pintado-tanque <id>` (passo a passo em `imagens/LEIAME.md`). Vida, dano,
 velocidade e caixa física não dependem do desenho. Todos os inimigos do mesmo tipo usam as mesmas peças prontas.
 
+### Formiga-bomba: o inimigo que corre e explode (v0.27.0)
+
+Ficha: `data/veiculos/formiga.js`. Explosão (dano, raio, empurrão, cratera): `data/armas/bomba-formiga.js`.
+
+**A regra.** Explodiu sozinha: machuca o jogador (ou a base) e não dá pontos nem diamantes. Foi destruída: explode do
+mesmo jeito, mas só machuca os inimigos em volta, leva junto as formigas próximas e dá pontos e diamantes. Nos dois casos
+ela conta como derrotada, para a onda andar.
+
+| Campo | O que faz |
+|---|---|
+| `ia.tipo: 'bomba'` | corre até o alvo e acende (sem `tipo`, é o inimigo comum, que para longe e atira) |
+| `ia.distanciaAcender` | metros entre o meio dela e a beirada do alvo para acender |
+| `ia.presa` | `{ tempo, distancia }`: andou menos que `distancia` metros em `tempo` segundos, acende onde está |
+| `ia.alcance`, `ia.distanciaMinima` | só na fase bônus: quando vai na base e quando vai no tanque |
+| `bomba.arma` | id de `data/armas/` com os números da explosão |
+| `bomba.tempoAceso` | segundos entre acender e explodir; é o tempo que o jogador tem para se afastar |
+| `bomba.pisca` | `[ao acender, no fim]`: segundos de cada piscada (e de cada apito) |
+| `bomba.cadeia` | `raio` = até onde as outras formigas explodem junto; `intervalo` = segundos entre uma e outra |
+| `passaPorInimigos` | `true` = atravessa os outros inimigos, é desenhada na frente e só faz fila com quem também atravessa |
+| `motor.velocidade` | x o raio da roda (0,29) = metros por segundo. Acima de 9 m/s o Tatu não consegue mais fugir |
+
+Um veículo com o bloco `bomba` **não tem** `torre`, `canhao`, `explosaoMorte` nem `aparencia`: ele não mira nem atira.
+`acertoExtra` (retângulos em metros, como nos chefes) faz a bomba e a cabeça também levarem tiro.
+
+**Desenho**: `visual.desenho: 'bomba'` usa duas peças da arte, o corpo e uma roda repetida. Medidas em
+`data/veiculos/partes/formiga-pintado.js`; depois de mexer, rode
+`python ferramentas/processar_cenario.py pintado-bomba formiga` (veja `imagens/LEIAME.md`).
+
+**Dica da primeira vez que um inimigo aparece**: `dicaInimigo` em `data/textos.js`, uma lista de linhas por inimigo (a
+primeira é o título). Aparece uma vez só, quando ele entra na tela, e espera outra dica sair.
+
 ### Fila dos inimigos e áreas de acerto do chefe (v0.19.1)
 
 **Fila** (`data/ajustes.js`, bloco `fila`): `folga` = metros livres entre um inimigo e outro; `freio` = segundos de
@@ -1520,7 +1551,7 @@ tempos entre ondas), a **lista de ondas** (a última costuma ser o chefe), as **
 | `modo` | id de uma ficha de `data/modos/` (use `'ondas'`) |
 | `musica` | id de uma faixa de `data/audio/musica.js` (`faixas`): a música da fase |
 | `ajustesModo` | (opcional) troca só alguns números do modo nesta fase, ex.: `{ maxSimultaneos: 5 }` |
-| `ondas` | lista de ondas; cada uma tem `inimigos` (tipo + quantidade) **ou** `chefe` (id de `data/chefes/`). `multiplicadorVida` e `multiplicadorDano` deixam a onda mais forte |
+| `ondas` | lista de ondas; cada uma tem `inimigos` (tipo + quantidade) **ou** `chefe` (id de `data/chefes/`). `multiplicadorVida` e `multiplicadorDano` deixam a onda mais forte. `grupo` (v0.27.0, opcional) faz o tipo surgir junto: `{ tipo: 'formiga', quantidade: 6, grupo: 3 }` são dois trios; a quantidade precisa ser múltipla do grupo. Tempo entre eles e quantos podem passar do limite: `grupo` em `data/ajustes.js` |
 | `torres` | lista de `{ tipo, x }`: id de `data/torres/` e posição em metros desde o começo do mapa |
 | `recompensa` | `{ diamantes: N }`: bônus ao concluir a fase (número inteiro, 0 ou mais) |
 

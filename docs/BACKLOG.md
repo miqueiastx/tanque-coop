@@ -7,11 +7,29 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.26.0 (Mamute novo, visto exatamente de lado).
+Última conferência: v0.27.0 (Formiga-bomba).
 
 ---
 
 ## Em andamento
+
+**Formiga-bomba (v0.27.0)**: pronta e testada no PC. **Falta ver no Xbox** (só depois do teste de 1080p).
+Vitória dos bots, mesmo Poder, medida no PC:
+
+| | Antes (0.26.0) | Depois (0.27.0) | Diferença |
+|---|---|---|---|
+| Fase 2 (Poder 107) | 94,7% de 150 | 94,0% de 150 | -0,7 ponto |
+| Fase 3 (Poder 136) | 93,3% de 150 | 91,7% de 120 | -1,7 ponto |
+| Defenda a Base, Cânion (Poder 124) | 90,7% de 75 | 95,0% de 40 | +4,3 pontos |
+| Defenda a Base, Neve (Poder 136) | 95,3% de 150 | 97,5% de 40 | +2,2 pontos |
+
+Nenhuma onda travada nas partidas medidas. O sorteio sozinho explica diferenças desse tamanho.
+**Ela quase nunca chega ao tanque dos bots**: o tiro (em geral o do drone automático) a derruba a uns 20 a 26 m, até com o tanque
+parado. Dar mais vida não resolve: com 160, o tranco dos tiros a capota e ela explode longe. Ver a decisão pendente abaixo.
+
+Desempenho no PC, Leve 720p, com espera da placa de vídeo a cada quadro (por isso maior que nas tabelas antigas): 10 inimigos na
+0.26.0, 7,0 a 11,2 ms; 6 formigas em cadeia sem parar mais 4 inimigos na 0.27.0, 14,4 a 24,1 ms (cerca do dobro). São as seis
+explosões ao mesmo tempo: 4 inimigos com seis explosões grandes na 0.26.0 já davam 10,4 ms. Com 10 inimigos, a 0.27.0 dá 7,4 ms.
 
 **Mamute novo, de lado (v0.26.0)**: pronto e testado no PC. **Falta ver no Xbox** (só depois do teste de 1080p).
 Contra a 0.25.0, medido no PC, na luta em fúria (dois ensaios de cada, com a máquina livre):
@@ -115,7 +133,7 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 
 </details>
 
-**Próximo pacote:** inimigos novos (Formiga e Libélula). Fora por enquanto: WebGL (não fez falta), versão instalável, personagens novos.
+**Próximo pacote:** decidir o substituto da Libélula (imagem recusada pelo gerador). Fora por enquanto: WebGL (não fez falta), versão instalável, personagens novos.
 
 ---
 
@@ -224,6 +242,9 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 | **Torres e aeronaves pintadas (v0.23.0) na TV**: etapa "Com torres e apoio aéreo", distinguir as duas torres de longe, aeronave sem tapar a luta | **pendente** | Testado só no PC. |
 | **Colosso novo (v0.24.0) na TV**: rodas e esteira legíveis no perfil Leve, contorno das bordas, FPS na luta em dupla | **pendente** | Testado só no PC. |
 | **Explosões, fogo, fumaça e poeira desenhados (v0.25.0) na TV**: leitura do tanque, dos inimigos e dos avisos no meio das explosões, poeira visível nos três mapas, FPS na luta em dupla | **pendente** | Testado só no PC. |
+| **Formiga-bomba (v0.27.0) na TV**: a regra fica clara só de olhar, tempo de fugir, FPS com três explodindo juntas | **pendente** | Testado só no PC. |
+| Formiga: fazer chegar mais perto do tanque? (o drone automático a derruba antes; ideias: surgir mais perto, tranco menor dos tiros ou trio maior) | **pendente** (decisão) | Medido com os bots na v0.27.0. |
+| Formiga: escolher os sons `formiga_acende` e `formiga_explode` | **pendente** | Por enquanto, bipe parecido com o da mina e a explosão da mina. |
 | **Mamute novo (v0.26.0) na TV**: bobina azul, rodas e esteira legíveis no perfil Leve, contorno do gelo, FPS na luta em dupla | **pendente** | Testado só no PC. |
 | Chefes, rodas e partículas da v0.22.0 na TV: nitidez na aproximação da câmera, emendas, fumaça no perfil Leve | **pendente** | Comparados só no PC. |
 | Teste automático de desempenho (v0.11.1): rodar na luta do Colosso e fotografar a tabela | **feito** | 25/12/2026, na v0.21.0: tabela em "Em andamento". |
@@ -285,6 +306,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.27.0: **Formiga-bomba**, inimigo novo das fases 2 e 3 e do Defenda a Base (Cânion e Neve). Corre, acende a 3 m, apita e explode em 0,7 s. Sozinha, machuca o jogador ou a base e não dá prêmio; destruída, machuca só os inimigos, leva as outras formigas em cadeia (uma a cada 0,08 s) e dá pontos uma vez só. Passa pelos outros inimigos sem empurrar. Ondas aceitam `grupo` (trio junto), veículos aceitam não ter canhão, e há dica na primeira vez que ela aparece. Colosso, Mamute, Besouro e Rinoceronte idênticos aos da 0.26.0 (22 desenhos comparados pixel a pixel e a física de 2 tanques).
 - v0.26.0: **Mamute novo, visto exatamente de lado** (reserva: chave "Chefões antigos" do laboratório, que agora vale para o Colosso e o Mamute). Canhão com a bobina azul pulsando, luva por fora do mantelete, morteiro duplo (a bomba dupla da fúria sai uma de cada boca), seis rodas de apoio, esteira em volta toda, olho do mamute brilhando, fumaça alternando nos dois escapamentos. As áreas de acerto da presa foram refeitas (97,6% da presa, com 0,70 m² de ar; as antigas cobririam 78,7% com 2,97 m²). Vida, dano, ataques, velocidades, chassi e rodas físicas não mudaram. Colosso e Fortaleza idênticos, conferidos pixel a pixel em 14 poses.
 - v0.25.0: **explosões, fogo, fumaça e poeira desenhados** (reserva: chave "Efeitos antigos" do laboratório). Uma explosão é uma figura animada de 10 quadros, com estrela e explosões extras nas grandes; gomos no lugar das bolinhas; poeira das rodas e dos pousos na cor do chão de cada mapa; faíscas mais finas na ponta. Figuras por código nosso (`ferramentas/gerar_efeitos.py`), números em `data/efeitos.js`. As bolinhas em duas camadas do perfil Leve só existem na chave "Efeitos antigos". O aviso "CHEFÃO: NOME" não fica mais atrás da caixa de dica.
 - v0.24.0: **Colosso novo, visto exatamente de lado** (reserva: chave "Colosso antigo" do laboratório). Oito rodas de apoio, rodas das pontas inteiras girando atrás da saia, esteira correndo em volta toda, canos entrando atrás do mantelete, morteiro entre os dois suportes. Curvas da esteira prontas na folha, em 8 posições. Vida, dano, ataques, tempos, tamanho físico e pontos de acerto não mudaram; os tiros saem das bocas novas. Fortaleza e Mamute idênticos, conferidos pixel a pixel.
