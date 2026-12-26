@@ -76,22 +76,25 @@ export class Menus {
         if (!ap('confirmar')) return;
         const item = ITENS_PRINCIPAL[this.principal];
         this.acionar(p, 'menu-' + item, () => {
-          if (item === 'jogar') { p.estado = 'fases'; this.fase = this.faseSugerida(p); }
+          if (item === 'jogar') { p.estado = 'fases'; this.fase = this.faseSugerida(p); this.analogicoPreso = true; }
           else if (item === 'garagem') this.abrirGaragem(p);
           else this.abrirOpcoes(p, 'menu');
         });
         return;
       }
       case 'fases': {
-        const ordem = p.f.ordemFases;
-        // O direcional segue o caminho do mapa: vai para o marcador vizinho
+        const ordem = p.f.ordemMapa;   // v0.31.0: as fases do jogo e, no fim, as "em breve"
+        // O direcional e o analógico esquerdo seguem o caminho do mapa: vai para o marcador vizinho
         // (anterior ou próximo) que está na direção apertada.
-        const dir = ap('menuEsquerda') ? [-1, 0] : ap('menuDireita') ? [1, 0] : ap('menuCima') ? [0, -1] : ap('menuBaixo') ? [0, 1] : null;
+        const dir = ap('menuEsquerda') ? [-1, 0] : ap('menuDireita') ? [1, 0] : ap('menuCima') ? [0, -1] : ap('menuBaixo') ? [0, 1] : this.passoAnalogico(p);
+        this.analogicoPreso = this.empurraoAnalogico(p) !== 0;
         if (dir) {
           const novo = this.vizinhoNoCaminho(p, dir);
           if (novo !== this.fase) { this.fase = novo; s.interface('menuNavegar'); }
         }
         if (ap('sair')) { p.estado = 'menu'; s.interface('menuVoltar'); return; }
+        // "Em breve": só dá para olhar
+        if (p.f.mapaFases.emBreve.includes(ordem[this.fase])) { if (ap('confirmar') || ap('turbo') || ap('especial')) s.interface('negado'); return; }
         if (ap('turbo')) { this.acionar(p, 'semFim', () => p.jogar({ tipo: 'semFim' })); return; }   // X: modo sem fim
         // Y: fase bônus "Defenda a Base" da fase escolhida (v0.14.0), liberada com as 3 estrelas
         if (ap('especial')) {
@@ -216,7 +219,7 @@ export class Menus {
 
   // ------------------------------------------------------------ mapa de fases
   vizinhoNoCaminho(p, dir) {
-    const ordem = p.f.ordemFases, mk = p.f.mapaFases.marcadores, i = this.fase, a = mk[ordem[i]];
+    const ordem = p.f.ordemMapa, mk = p.f.mapaFases.marcadores, i = this.fase, a = mk[ordem[i]];
     let melhor = i, nota = 0.25;
     for (const j of [i - 1, i + 1]) {
       if (j < 0 || j >= ordem.length) continue;
@@ -228,6 +231,18 @@ export class Menus {
     // nenhum vizinho naquela direção: direita/baixo = próxima, esquerda/cima = anterior
     const passo = dir[0] + dir[1] > 0 ? 1 : -1;
     return Math.max(0, Math.min(ordem.length - 1, i + passo));
+  }
+
+  // Analógico empurrado para um lado (-1, 0 ou 1). Um empurrão = um passo: precisa voltar ao meio para
+  // andar de novo. O direcional também mexe em "mover", por isso analogicoPreso vale para os dois.
+  empurraoAnalogico(p) {
+    const limite = this.analogicoPreso ? 0.25 : 0.5;
+    for (let j = 0; j < 2; j++) { const x = p.entrada.jogador(j).mover; if (Math.abs(x) > limite) return Math.sign(x); }
+    return 0;
+  }
+  passoAnalogico(p) {
+    const x = this.analogicoPreso ? 0 : this.empurraoAnalogico(p);
+    return x ? [x, 0] : null;
   }
 
   // Fase sugerida ao abrir a seleção: a primeira liberada e ainda não concluída.

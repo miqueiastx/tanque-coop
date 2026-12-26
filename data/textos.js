@@ -12,7 +12,7 @@ export default {
   // BARRA DE DICAS (rodapé): palavra ao lado de cada botão do controle
   dicas: {
     confirmar: 'Confirmar', voltar: 'Voltar', entrar: 'Entrar', sair: 'Sair', continuar: 'Continuar', jogar: 'Jogar',
-    semFim: 'Sem fim', bonus: 'Defenda a Base', mudar: 'Mudar', aba: 'Aba', menu: 'Menu', trocar: 'Trocar', comprar: 'Comprar', melhorar: 'Melhorar', usar: 'Usar', cancelar: 'Cancelar', pular: 'Pular',
+    semFim: 'Sem fim', bonusCurto: 'Bônus', mudar: 'Mudar', aba: 'Aba', menu: 'Menu', trocar: 'Trocar', comprar: 'Comprar', melhorar: 'Melhorar', usar: 'Usar', cancelar: 'Cancelar', pular: 'Pular',
     equipar: 'Equipar', escolher: 'Escolher', abrir: 'Abrir'
   },
   // Título e entrada dos jogadores
@@ -59,15 +59,14 @@ export default {
   fimDeJogo: 'DERROTA',
   vitoria: 'VITÓRIA!',
   // Seleção de fase
-  escolhaFase: 'ESCOLHA A FASE',
-  faseNumero: 'FASE {n}',
+  escolhaFase: 'Escolha a fase',
+  emBreve: 'Em breve',
+  // rodapé do mapa de fases (v0.31.0): palavra antes de cada valor
+  mapaChefe: 'Chefe:', mapaPoder: 'Poder', mapaRecorde: 'Recorde', mapaPremio: 'Prêmio', mapaFalta: 'Falta:', mapaTodas: '{n} estrelas',
   faseBloqueadaDica: 'Vença a fase anterior',
   // v0.14.0: estrelas (os critérios vêm de data/ajustes.js) e a fase bônus "Defenda a Base"
-  estrelasDaFase: 'Estrelas:',
   bonusNome: 'Defenda a Base',
   bonusBloqueado: 'Defenda a Base: consiga as 3 estrelas',
-  bonusLivre: 'Defenda a Base',
-  bonusRecorde: 'recorde {n}',
   bonusNovoLiberado: 'DEFENDA A BASE LIBERADO!',
   // Resultado (v0.18.2): botão "Fase extra" com cadeado = quantas estrelas faltam; novo = selo no botão
   extraFaltam: 'Fase extra: faltam {n} estrelas',
@@ -82,7 +81,6 @@ export default {
   bonusBase: 'BASE',
   bonusFala: 'Proteja a Base Esperança até o tempo acabar! Cada inimigo destruído vale diamantes.',
   faseBloqueadaAviso: 'Vença a fase anterior!',
-  semRecorde: 'Sem recorde ainda',
   // Apagar progresso
   apagarPergunta1: 'Apagar tudo?',
   apagarDetalhe1: 'Fases, diamantes e tanques voltam ao zero.',

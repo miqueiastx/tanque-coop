@@ -246,12 +246,12 @@ export class Partida {
   }
 
   // Alguns canvases guardados, para o vigia perceber se só eles se perderam.
-  canvasGuardados() { const t = this.hud.telas; return [...canvasAtlas(), ...t.fundos.values(), t.caminhoPronto]; }
+  canvasGuardados() { const t = this.hud.telas; return [...canvasAtlas(), ...t.fundos.values(), t.mapaPronto]; }
 
   // Memória dos desenhos guardados e das imagens abertas (bytes, estimativa para o diagnóstico).
   memoriaGraficos() {
     const t = this.hud.telas, c = this.cenario, px = (x) => (x ? x.width * x.height : 0);
-    let n = t.ui.pixels + px(this.tela.ctx.canvas) + px(t.mapaPronto) + px(t.caminhoPronto) + px(this.foto) + px(this.hud.camadaTopo);
+    let n = t.ui.pixels + px(this.tela.ctx.canvas) + px(t.mapaPronto) + px(this.foto) + px(this.hud.camadaTopo);
     for (const l of [canvasAtlas(), t.fundos.values(), c.imagensObjetos.values(), c.camadas.map((q) => q.tela), [c.pilares && c.pilares.canvas], [...c.blocos.values()].map((b) => b.canvas), c.livres]) for (const q of l) n += px(q);
     if (this.base && this.base.arte) for (const q of this.base.arte.telas()) n += px(q);
     for (const id in this.f.chefes) { const a = this.artesChefes && this.artesChefes[id]; if (a && a.telas) for (const q of a.telas()) n += px(q); }
@@ -339,7 +339,7 @@ export class Partida {
       const t = this.hud.telas, vit = this.f.garagem.vitrine.imagens, { chefes } = idsDaPartida(this);
       t.soltarTudo();
       soltarImagens(Object.keys(vit).map((id) => vit[id].arquivo));
-      t.soltarMapaCru(this);
+      t.soltarCenarios(this);
       for (const id in this.artesChefes || {}) if (!chefes.has(id)) { this.artesChefes[id].esquecerGraficos(true); this.aquecidos.delete('chefe|' + id); }
       yield;
       yield* t.passosDaPartida(this.tela.ctx, this);

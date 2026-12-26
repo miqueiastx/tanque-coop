@@ -4,7 +4,7 @@ Processa as imagens de cenário (geradas pelo usuário) em arquivos prontos
 para o jogo. Reprodutível: rode de novo sempre que trocar uma imagem.
 
     python ferramentas/processar_cenario.py            (todos os cenários)
-    python ferramentas/processar_cenario.py canion     (só um: campos, canion, neve, ponte, garagem, historia, chefes, pecas, base ou logo)
+    python ferramentas/processar_cenario.py canion     (só um: campos, canion, neve, ponte, mapa, garagem, historia, chefes, pecas, base ou logo)
     python ferramentas/processar_cenario.py historia   (quadros, retratos e falas: ver processar_historia.py)
     python ferramentas/processar_cenario.py chefes     (imagens dos chefões em partes: ver processar_chefes.py)
     python ferramentas/processar_cenario.py exportar-pecas tita   (folha das peças por código para repintar:
@@ -989,6 +989,25 @@ def processar_padrao(ident, cfg):
     imprimir_relatorio(ident, relatorio)
 
 
+MAPA_TAMANHO = (1920, 1080)   # cada pintura cobre a tela inteira
+
+
+def processar_mapa():
+    """Pinturas da tela "Escolha a fase" (v0.31.0): imagens/cenarios/mapa/panorama*.png, 16:9, sem recorte.
+    Amplia para a tela com Lanczos e uma nitidez leve. A proposta-tela-fases.png é só referência: não entra."""
+    pasta = os.path.join(RAIZ, 'imagens', 'cenarios', 'mapa')
+    nomes = sorted(n for n in os.listdir(pasta) if n.startswith('panorama') and n.endswith('.png'))
+    if not nomes:
+        sys.exit('Falta imagens/cenarios/mapa/panorama.png')
+    for n in nomes:
+        img = Image.open(os.path.join(pasta, n)).convert('RGB')
+        if abs(img.width / img.height - 16 / 9) > 0.01:
+            sys.exit('%s precisa ser 16:9 (tem %dx%d)' % (n, img.width, img.height))
+        img = img.resize(MAPA_TAMANHO, Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=1.4, percent=60, threshold=2))
+        destino = os.path.join(RAIZ, 'assets', 'cenarios', 'mapa', n[:-4] + '.webp')
+        print('mapa: %s -> %dx%d  %.1f KB' % (n, img.width, img.height, salvar_webp(img, destino) / 1024))
+
+
 def processar_garagem():
     """Fundo da garagem: a imagem inteira, sem recorte nem emenda (só vira WebP)."""
     pasta = os.path.join(RAIZ, 'imagens', 'garagem')
@@ -1200,7 +1219,7 @@ def main():
             from repintar_pecas import repintar_pecas
             repintar_pecas(veiculo, teste='--teste' in sys.argv)
         return
-    pedidos = [a for a in sys.argv[1:] if not a.startswith('--')] or ['campos'] + list(CENARIOS) + ['garagem', 'historia', 'chefes', 'base', 'logo']
+    pedidos = [a for a in sys.argv[1:] if not a.startswith('--')] or ['campos'] + list(CENARIOS) + ['mapa', 'garagem', 'historia', 'chefes', 'base', 'logo']
     for ident in pedidos:
         if ident == 'chefes':
             # Chefões a partir das imagens (ferramentas/processar_chefes.py)
@@ -1231,13 +1250,15 @@ def main():
             processar_logo()
         elif ident == 'campos':
             main_campos()
+        elif ident == 'mapa':
+            processar_mapa()
         elif ident == 'garagem':
             processar_garagem()
             processar_vitrines()
         elif ident in CENARIOS:
             processar_padrao(ident, CENARIOS[ident])
         else:
-            sys.exit('Cenário desconhecido: %s (use campos, %s, garagem, historia, chefes, pecas, pintado, base ou logo)' % (ident, ', '.join(CENARIOS)))
+            sys.exit('Cenário desconhecido: %s (use campos, %s, mapa, garagem, historia, chefes, pecas, pintado, base ou logo)' % (ident, ', '.join(CENARIOS)))
 
 
 if __name__ == '__main__':

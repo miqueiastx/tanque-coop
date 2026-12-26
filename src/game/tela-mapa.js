@@ -1,16 +1,16 @@
 // ============================================================================
-// MAPA DE FASES (tela "Escolha a fase"): ilustração que atravessa regiões, caminho
-// tracejado e marcadores. Regiões, marcadores e cores: data/mapa-fases.js. Botões,
-// dicas e pílula: componentes de src/engine/ui/ (data/ui.js).
+// MAPA DE FASES (tela "Escolha a fase", v0.31.0): pintura de tela cheia, marcadores pequenos em
+// cima da estrada e um rodapé discreto. Pinturas, marcadores, medidas e cores: data/mapa-fases.js.
 // ============================================================================
 import {
-  diamante as desenharDiamante, fonteCss, texto, estrela, forma,
+  diamante as desenharDiamante, fonteCss, estrela, forma,
   caminhoCirculo, caminhoRetanguloArredondado, preRenderizar, espessuraContorno
 } from '../engine/desenho.js';
-import { imagem } from '../engine/imagens.js';
-import { desenharBotaoControle } from '../engine/ui/icones.js';
+import { imagem, soltarImagens } from '../engine/imagens.js';
+import { formatar } from '../engine/matematica.js';
 
 const W = 1920, H = 1080;
+const milhar = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '.');   // 8420 -> 8.420
 
 export class TelaMapa {
   constructor(hud) {
@@ -19,7 +19,7 @@ export class TelaMapa {
     this.cores = hud.cores;
     this.e = hud.estilo;
     this.centroIcone = { x: 0, y: 0 };
-    this.mapaPronto = null;    // ilustração do mapa de fases (canvas), feita uma vez
+    this.mapaPronto = null;    // pinturas do mapa de fases, lado a lado, na resolução da tela (canvas feito uma vez)
     this.rolagem = null;       // rolagem horizontal do mapa de fases (px)
   }
 
@@ -48,210 +48,99 @@ export class TelaMapa {
     ctx.globalAlpha = 1;
   }
 
-  // Texto escuro sobre painel creme.
-  textoPainel(ctx, s, x, y, tam, alinhamento, cor) {
-    texto(ctx, this.e, s, x, y, tam, { cor: cor || this.e.ui.textoEscuro, contorno: this.e.ui.painel, alinhamento });
-  }
-
   // ------------------------------------------------------------ mapa de fases
-  // Ilustração do mapa, desenhada uma vez num canvas fora da tela (espera as
-  // imagens chegarem; até lá, só o céu). O mapa é dividido em REGIÕES (faixas
-  // na horizontal, cada uma com um cenário de data/cenarios): céu, camadas de
-  // imagem, cor dos morros e objetos de cada região, misturados nas divisas.
-  ilustracaoMapa(p) {
-    if (this.mapaPronto) return this.mapaPronto;
-    const mf = p.f.mapaFases, cens = p.f.cenarios, L = mf.largura, e = this.e;
-    const regioes = mf.regioes, t = mf.transicao;
-    const regiaoEm = (x) => regioes.find((r) => x < r.ate) || regioes[regioes.length - 1];
-    const deco = mf.decoracao.map((d) => {
-      const cen = cens[d.cenario || regiaoEm(d.x).cenario];
-      return { d, info: cen.objetos[d.objeto], im: imagem(cen.objetos[d.objeto].arquivo) };
-    });
-    const camadas = [];
-    for (const r of regioes) for (const k of ['fundo', 'meio']) {
-      const info = cens[r.cenario].camadas[r[k].imagem];
-      camadas.push(imagem(info.arquivo));
-    }
-    if ([...camadas, ...deco.map((o) => o.im)].some((im) => !im.pronta && !im.erro)) return null;
-    // começo de cada região (a primeira começa em 0)
-    const inicio = regioes.map((r, i) => (i ? regioes[i - 1].ate : 0));
+  larguraMapa(p) { return p.f.mapaFases.pinturas.length * W; }
 
-    const k = this.ui.k;   // v0.18.1: na resolução da tela (antes sempre 1920x1080: 2,25x mais memória no leve)
-    this.mapaPronto = preRenderizar(L * k, H * k, (g) => {
-      g.scale(k, k);
+  // As pinturas lado a lado, copiadas uma vez na resolução da tela. Até elas chegarem: null (só o céu).
+  pinturaMapa(p) {
+    if (this.mapaPronto) return this.mapaPronto;
+    const mf = p.f.mapaFases, ims = mf.pinturas.map(imagem), k = this.ui.k;
+    if (ims.some((im) => !im.pronta && !im.erro)) return null;   // com erro: fica a cor do céu no lugar
+    this.mapaPronto = preRenderizar(this.larguraMapa(p) * k, H * k, (g, w, h) => {
       g.imageSmoothingQuality = 'high';
-      // 1) céu + camadas de imagem de cada região, cada uma por cima da anterior,
-      //    aparecendo aos poucos ao longo de "transicao" px em volta da divisa.
-      regioes.forEach((r, i) => {
-        const cen = cens[r.cenario];
-        const reg = preRenderizar(L * k, H * k, (c) => {
-          c.scale(k, k);
-          c.imageSmoothingQuality = 'high';
-          c.fillStyle = r.ceu;
-          c.fillRect(0, 0, L, H);
-          for (const k of ['fundo', 'meio']) {
-            const cf = r[k], info = cen.camadas[cf.imagem], im = imagem(info.arquivo);
-            if (!im.pronta) continue;
-            const w = info.largura * cf.escala, hh = info.altura * cf.escala;
-            for (let x = -((((cf.deslocamento || 0) % w) + w) % w); x < L; x += w) c.drawImage(im.img, Math.round(x), cf.topo, Math.ceil(w) + 1, hh);
-            if (cf.veu) {
-              c.globalAlpha = cf.veu.alfa; c.fillStyle = cf.veu.cor;
-              c.fillRect(0, k === 'fundo' ? 0 : cf.topo, L, k === 'fundo' ? cf.topo + hh : hh);
-              c.globalAlpha = 1;
-            }
-          }
-          if (i > 0) {
-            const a = Math.max(0, inicio[i] - t / 2), b = Math.min(L, inicio[i] + t / 2);
-            const gr = c.createLinearGradient(a, 0, b, 0);
-            gr.addColorStop(0, 'rgba(0,0,0,0)');
-            gr.addColorStop(1, 'rgba(0,0,0,1)');
-            c.globalCompositeOperation = 'destination-in';
-            c.fillStyle = gr;
-            c.fillRect(0, 0, L, H);
-            c.clearRect(0, 0, a, H);
-          }
-        });
-        g.drawImage(reg, 0, 0, L, H);
-      });
-      // 2) morros por código, com contorno marrom; a cor muda de região para região
-      mf.morros.forEach((m, i) => {
-        const gr = g.createLinearGradient(0, 0, L, 0);
-        regioes.forEach((r, k) => {
-          const cor = r.morros[i];
-          if (k > 0) gr.addColorStop(Math.min(1, Math.max(0, (inicio[k] + t / 2) / L)), cor);
-          if (k < regioes.length - 1) gr.addColorStop(Math.min(1, Math.max(0, (r.ate - t / 2) / L)), cor);
-          else gr.addColorStop(1, cor);
-          if (k === 0) gr.addColorStop(0, cor);
-        });
-        g.beginPath();
-        g.moveTo(-10, H + 10);
-        for (let x = -10; x <= L + 10; x += 10) {
-          const y = m.y + Math.sin(x / m.onda + i * 1.7) * m.amplitude + Math.sin(x / (m.onda * 0.37) + i) * m.amplitude * 0.3;
-          g.lineTo(x, y);
-        }
-        g.lineTo(L + 10, H + 10);
-        g.closePath();
-        g.fillStyle = gr;
-        g.fill();
-        g.lineWidth = mf.contornoMorros;
-        g.lineJoin = 'round';
-        g.strokeStyle = e.paleta.contorno;
-        g.stroke();
-      });
-      // 3) objetos das folhas, de trás (y menor) para a frente
-      deco.sort((a, b) => a.d.y - b.d.y).forEach(({ d, info, im }) => {
-        if (!im.pronta) return;
-        const w = info.largura * d.escala, hh = info.altura * d.escala;
-        g.save();
-        if (d.espelhar) { g.translate(d.x * 2, 0); g.scale(-1, 1); }
-        g.drawImage(im.img, d.x - info.peX * w, d.y - hh, w, hh);
-        g.restore();
-      });
-    });
+      g.fillStyle = mf.ceu; g.fillRect(0, 0, w, h);
+      ims.forEach((im, i) => { if (im.pronta) g.drawImage(im.img, i * W * k, 0, W * k, H * k); });
+    }, true);
+    soltarImagens(mf.pinturas);   // já copiadas: a memória fica só com o canvas
     return this.mapaPronto;
   }
 
-  // Ilustração + caminho tracejado (refeito só quando uma fase é liberada). O trecho até uma
-  // fase bloqueada fica apagado.
-  mapaComCaminho(p) {
-    const mf = p.f.mapaFases, ordem = p.f.ordemFases, pr = p.progresso, e = this.e;
-    const chave = ordem.map((id) => (!pr || pr.liberada(id) ? 1 : 0)).join('');
-    if (this.caminhoPronto && this.chaveCaminho === chave) return this.caminhoPronto;
-    const ilu = this.ilustracaoMapa(p);
-    if (!ilu) return null;
-    this.chaveCaminho = chave;
-    const k = this.ui.k;
-    return (this.caminhoPronto = preRenderizar(mf.largura * k, H * k, (g) => {
-      g.scale(k, k);
-      g.drawImage(ilu, 0, 0, mf.largura, H);
-      const cm = mf.caminho;
-      g.lineCap = 'round';
-      g.setLineDash([cm.traco, cm.espaco]);
-      for (let i = 0; i + 1 < ordem.length; i++) {
-        const a = mf.marcadores[ordem[i]], b = mf.marcadores[ordem[i + 1]];
-        g.beginPath(); g.moveTo(a.x, a.y);
-        g.quadraticCurveTo((a.x + b.x) / 2, (a.y + b.y) / 2 + cm.curva * (i % 2 ? -1 : 1), b.x, b.y);
-        g.lineWidth = cm.largura + 10; g.strokeStyle = e.paleta.contorno; g.stroke();
-        g.lineWidth = cm.largura; g.strokeStyle = chave[i + 1] === '1' ? cm.cor : cm.corBloqueado; g.stroke();
-      }
-    }, true));
-  }
-
   mapaFases(ctx, p) {
-    const t = this.t, m = p.menus, pr = p.progresso, e = this.e, ui = this.ui, mg = this.u.margem;
-    const mf = p.f.mapaFases, ordem = p.f.ordemFases;
-    const sel = Math.max(0, Math.min(m.fase, ordem.length - 1));
-    const pos = (i) => mf.marcadores[ordem[i]];
-    // rolagem: acompanha a fase escolhida, sem passar das bordas
-    const alvo = Math.max(0, Math.min(mf.largura - W, pos(sel).x - W / 2));
+    const t = this.t, m = p.menus, pr = p.progresso, ui = this.ui, mg = this.u.margem;
+    const mf = p.f.mapaFases, ordem = p.f.ordemMapa, L = this.larguraMapa(p);
+    const sel = Math.max(0, Math.min(m.fase, ordem.length - 1)), pos = (i) => mf.marcadores[ordem[i]];
+    // mapa mais largo que a tela: rola até a fase escolhida, sem passar das bordas
+    const alvo = Math.max(0, Math.min(L - W, pos(sel).x - W / 2));
     this.rolagem = this.rolagem === null ? alvo : this.rolagem + (alvo - this.rolagem) * 0.18;
     const ox = -Math.round(this.rolagem);
 
-    const ilu = this.mapaComCaminho(p);
-    if (ilu) ctx.drawImage(ilu, ox, 0, mf.largura, H);
-    else { ctx.fillStyle = e.paleta.ceuTopo; ctx.fillRect(0, 0, W, H); }
+    const pintura = this.pinturaMapa(p);
+    if (pintura) ctx.drawImage(pintura, ox, 0, L, H);
+    else { ctx.fillStyle = mf.ceu; ctx.fillRect(0, 0, W, H); }
 
-    for (let i = 0; i < ordem.length; i++) {
-      const x = pos(i).x + ox;
-      if (x > -200 && x < W + 200) this.marcador(ctx, p, i, x, pos(i).y, i === sel);
-    }
+    for (let i = 0; i < ordem.length; i++) if (i !== sel) this.marcador(ctx, p, i, pos(i).x + ox, pos(i).y, false);
+    this.marcador(ctx, p, sel, pos(sel).x + ox, pos(sel).y, true);
 
-    // cabeçalho, setas de rolagem e painel da fase escolhida
-    const tam = 56, tw = ui.largura(t.escolhaFase, tam) + tam * 1.5;
-    ui.faixa(ctx, t.escolhaFase, mg.x + tw / 2, mg.y + 46, tam, 'amarelo');
-    if (pr) ui.pilula(ctx, pr.diamantes, W - mg.x, mg.y + this.u.pilula.altura / 2);
-    if (this.rolagem > 4) ui.icone(ctx, 'voltar', mg.x + 30, 600, 36);
-    if (this.rolagem < mf.largura - W - 4) ui.icone(ctx, 'proximo', W - mg.x - 30, 600, 36);
-    this.infoFase(ctx, p, sel);
-    const idSel = ordem[sel], comBonus = !!(p.f.bonusDaFase[idSel] && (!pr || pr.bonusLiberado(idSel)));
-    ui.dicas(ctx, comBonus ? [['A', t.dicas.jogar], ['Y', t.dicas.bonus], ['X', t.dicas.semFim], ['B', t.dicas.voltar]]
-      : [['A', t.dicas.jogar], ['X', t.dicas.semFim], ['B', t.dicas.voltar]], W);
-    this.h.avisoProgresso(ctx, p);
+    // cabeçalho: título com sombra suave e pílula pequena de diamantes
+    const tt = mf.titulo.tamanho;
+    ui.colar(ctx, ui.peca('mapa-titulo', ui.largura(t.escolhaFase, tt) + 4, tt * 1.4, 16, (g) => {
+      g.shadowColor = 'rgba(40, 22, 10, 0.75)'; g.shadowBlur = 10 * ui.k; g.shadowOffsetY = 3 * ui.k;
+      ui.escrita(g, t.escolhaFase, 0, tt * 0.7, tt, '#fff6dc', null, 'left');
+      ui.escrita(g, t.escolhaFase, 0, tt * 0.7, tt, '#fff6dc', null, 'left');
+    }), mg.x, mg.y - tt * 0.06);
+    if (pr) this.pilulaMapa(ctx, pr.diamantes, W - mg.x, mg.y, mf.diamantes);
+    if (this.rolagem > 4) ui.icone(ctx, 'voltar', mg.x + 30, 600, 30);
+    if (this.rolagem < L - W - 4) ui.icone(ctx, 'proximo', W - mg.x - 30, 600, 30);
+    this.rodapeMapa(ctx, p, sel);
+    this.h.avisoProgresso(ctx, p, mg.y + 86);
   }
 
-  // Marcador redondo: bloqueada (cadeado), liberada (amarelo) ou concluída
-  // (verde, com estrelas). Fase com chefe: maior e com coroa.
+  pilulaMapa(ctx, valor, xd, y, c) {
+    const ui = this.ui, s = milhar(valor), h = c.altura, w = ui.largura(s, c.tamanho) + h * 1.5;
+    ui.colar(ctx, ui.peca('mapa-pilula|' + s, w, h, 2, (g) => {
+      caminhoRetanguloArredondado(g, 0, 0, w, h, h / 2); g.fillStyle = c.fundo; g.fill();
+      desenharDiamante(g, this.e, h * 0.6, h / 2, h * 0.5);
+      ui.escrita(g, s, w - h * 0.42, h / 2 + 2, c.tamanho, '#fff6dc', null, 'right');
+    }), xd - w, y);
+  }
+
+  // Marcador redondo com o número ou o cadeado; estrelas embaixo só nas fases vencidas. O escolhido
+  // é maior, com anel branco, brilho e uma pulsação leve.
   marcador(ctx, p, i, x, y, foco) {
-    const e = this.e, mf = p.f.mapaFases, pr = p.progresso, t = this.t;
-    const id = p.f.ordemFases[i], fase = p.f.fases[id];
-    const liberada = !pr || pr.liberada(id), reg = pr ? pr.registro(id) : null;
-    const concluida = !!(reg && reg.concluida);
-    const chefe = fase.ondas.length && fase.ondas[fase.ondas.length - 1].chefe;
-    const r = mf.raioMarcador * (chefe ? 1.12 : 1);
-    let esc = 1;
-    if (foco) {
-      esc = 1.1 + 0.03 * Math.sin(p.tempo * 6);
-      const t0 = this.ui.tempoFoco('fase-' + i), pu = this.u.foco.pulinho;
-      if (t0 < pu.duracao) y -= Math.sin(t0 / pu.duracao * Math.PI) * pu.altura;
-      this.ui.colar(ctx, this.pecaMarcador(i, r, 'foco', (g, x, y) => {
-        caminhoCirculo(g, x, y, r + 17); g.fillStyle = this.u.foco.cor; g.fill(); g.lineWidth = 5; g.strokeStyle = e.paleta.contorno; g.stroke();
-        caminhoCirculo(g, x, y, r + 8); g.fillStyle = '#ffffff'; g.fill();
-      }), x - 200, y - 200, esc);
-    }
-    const estrelas = concluida ? reg.estrelas || 0 : 0;
-    // v0.14.0: selo da fase bônus ao lado (cadeado até as 3 estrelas)
-    const bonus = p.f.bonusDaFase[id] ? (estrelas >= 3 ? 2 : 1) : 0;
-    this.ui.colar(ctx, this.pecaMarcador(i, r, (liberada ? 1 : 0) + '|' + concluida + '|' + estrelas + '|' + bonus, (g, x, y) => this.pintarMarcador(g, p, i, x, y, r, liberada, concluida, estrelas, chefe, bonus)), x - 200, y - 200, esc);
-  }
-  pecaMarcador(i, r, estado, pintar) { return this.ui.peca('fase' + i + '|' + r + '|' + estado, 400, 400, 0, (g) => pintar(g, 200, 200)); }
-
-  pintarMarcador(ctx, p, i, x, y, r, liberada, concluida, n, chefe, bonus) {
-    const e = this.e, mf = p.f.mapaFases, t = this.t;
-    const cor = !liberada ? mf.cores.bloqueada : (concluida ? mf.cores.concluida : mf.cores.liberada);
-    forma(ctx, () => caminhoCirculo(ctx, x, y, r), {
-      cor, sombra: 'rgba(78,48,32,0.35)', deslocamento: r * 0.16,
-      contorno: e.paleta.contorno, espessura: espessuraContorno(e, r * 2)
+    const mf = p.f.mapaFases, M = mf.marcador, C = mf.cores, pr = p.progresso, e = this.e, ui = this.ui;
+    const id = p.f.ordemMapa[i], aberta = this.faseAberta(p, id), n = pr && pr.concluida(id) ? pr.registro(id).estrelas || 0 : -1;
+    const r = foco ? M.raioEscolhido : M.raio, m = r + M.anel + M.brilho, K = e.paleta.contorno;
+    const peca = ui.peca('marcador|' + i + '|' + foco + '|' + aberta, m * 2, m * 2, 0, (g) => {
+      if (foco) {
+        const gr = g.createRadialGradient(m, m, r, m, m, m);
+        gr.addColorStop(0, 'rgba(' + C.brilho + ',0.75)'); gr.addColorStop(1, 'rgba(' + C.brilho + ',0)');
+        g.fillStyle = gr; g.fillRect(0, 0, m * 2, m * 2);
+        caminhoCirculo(g, m, m, r + M.anel); g.fillStyle = C.anel; g.fill();
+      }
+      caminhoCirculo(g, m, m, r - 2); g.fillStyle = !aberta ? C.bloqueado : foco ? C.escolhido : C.normal; g.fill();
+      g.lineWidth = 4; g.strokeStyle = K; g.stroke();
+      if (aberta) ui.escrita(g, String(i + 1), m, m + 2, r * 1.1, C.numero, null);
+      else {   // cadeado de uma cor só (o do selo é claro, para fundo escuro)
+        const s = r * 0.36; g.strokeStyle = g.fillStyle = C.numero; g.lineWidth = s * 0.42;
+        g.beginPath(); g.arc(m, m - s * 0.35, s * 0.62, Math.PI, 0); g.lineTo(m + s * 0.62, m); g.moveTo(m - s * 0.62, m - s * 0.35); g.lineTo(m - s * 0.62, m); g.stroke();
+        caminhoRetanguloArredondado(g, m - s, m - s * 0.1, s * 2, s * 1.5, s * 0.28); g.fill();
+      }
     });
-    if (liberada) texto(ctx, e, String(i + 1), x, y + 2, r * 1.05, { titulo: true });
-    else this.cadeado(ctx, x, y, r * 0.5);
-    if (chefe) this.coroa(ctx, x, y - r - 4, r * 0.5, mf.cores.chefe);
-    if (concluida) {
-      for (let k = 0; k < 3; k++) estrela(ctx, e, x + (k - 1) * r * 0.72, y + r + 14 + (k === 1 ? 8 : 0), r * 0.32, k < n);
+    ui.colar(ctx, peca, x - m, y - m, foco ? 1 + M.pulso * Math.sin(p.tempo * 4) : 1);
+    if (n >= 0) {
+      const s = 13, w = s * 7;
+      ui.colar(ctx, ui.peca('marcador-estrelas|' + n, w, s * 2, 4, (g) => {
+        for (let k = 0; k < 3; k++) estrela(g, e, w / 2 + (k - 1) * s * 2.2, s, s, k < n);
+      }), x - w / 2, y + r + (foco ? M.anel : 0) + 6);
     }
-    if (bonus && liberada) this.seloBonus(ctx, x + r * 1.55, y - r * 0.55, r * 0.46, bonus === 2);
-    const ny = y + r + (concluida ? 70 : 38);
-    texto(ctx, e, this.h.texto('mNum' + i, t.faseNumero, { n: i + 1 }, i), x, ny, 32, { cor: liberada ? e.ui.texto : e.ui.textoApagado });
+    // selo da fase bônus "Defenda a Base": só na fase escolhida (com cadeado até as 3 estrelas)
+    if (foco && aberta && p.f.bonusDaFase[id]) {
+      const livre = !pr || pr.bonusLiberado(id), s = 17;
+      ui.colar(ctx, ui.peca('marcador-bonus|' + livre, s * 3.4, s * 3.4, 0, (g) => this.seloBonus(g, s * 1.5, s * 1.5, s, livre)), x + r + 14, y - r - 12);
+    }
   }
+  // Pode ser jogada por este mapa? ("em breve" nunca pode)
+  faseAberta(p, id) { return !p.f.mapaFases.emBreve.includes(id) && (!p.progresso || p.progresso.liberada(id)); }
 
   // Selo redondo da fase bônus "Defenda a Base": forte laranja (liberada) ou cinza com cadeado.
   seloBonus(ctx, x, y, s, livre) {
@@ -279,75 +168,63 @@ export class TelaMapa {
     ctx.fill();
   }
 
-  coroa(ctx, x, y, s, cor) {
-    const e = this.e;
-    const pts = [x - s, y, x - s, y - s * 0.8, x - s * 0.5, y - s * 0.35, x, y - s, x + s * 0.5, y - s * 0.35, x + s, y - s * 0.8, x + s, y];
-    forma(ctx, () => {
-      ctx.beginPath(); ctx.moveTo(pts[0], pts[1]);
-      for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
-      ctx.closePath();
-    }, { cor, sombra: '#93331f', deslocamento: s * 0.15, contorno: e.paleta.contorno, espessura: 4 });
+  // Rodapé: nome da fase, uma linha de informações e, à direita, só os botões que valem agora.
+  rodapeMapa(ctx, p, i) {
+    const mf = p.f.mapaFases, R = mf.rodape, t = this.t, ui = this.ui, pr = p.progresso, mg = this.u.margem;
+    const id = p.f.ordemMapa[i], aberta = this.faseAberta(p, id), breve = mf.emBreve.includes(id);
+    const chave = 'mapa-rodape|' + R.altura;
+    ctx.drawImage(ui.peca(chave, 4, R.altura, 0, (g) => {
+      const gr = g.createLinearGradient(0, 0, 0, R.altura);
+      for (const [q, a] of [[0, 0], [0.3, 0.42], [0.62, 0.82], [1, 1]]) gr.addColorStop(q, 'rgba(' + R.cor + ',' + a * R.forca + ')');
+      g.fillStyle = gr; g.fillRect(0, 0, 4, R.altura);
+    }).c, 0, H - R.altura, W, R.altura);
+
+    const bonus = aberta && p.f.bonusDaFase[id] && (!pr || pr.bonusLiberado(id)), botoes = [];
+    if (aberta) botoes.push(['A', t.dicas.jogar]);
+    if (bonus) botoes.push(['Y', t.dicas.bonusCurto]);
+    if (!breve) botoes.push(['X', t.dicas.semFim]);
+    botoes.push(['B', t.dicas.voltar]);
+    const xb = ui.dicas(ctx, botoes, W, { direita: mg.x, y: R.linha.y, limpa: R.botoes });
+
+    ui.texto(ctx, p.f.fases[id].nome, mg.x, R.nome.y, R.nome.tamanho, { alinhar: 'left', cor: '#fff6dc', contorno: null });
+    const itens = breve ? [{ texto: t.emBreve }] : !aberta ? [{ texto: t.faseBloqueadaDica }] : this.itensRodape(p, id);
+    this.linhaRodape(ctx, itens, mg.x, xb - R.linha.espaco, R);
   }
 
-  // Painel embaixo com a fase escolhida: nome, recorde, chefe, Poder e prêmio (uma peça pronta).
-  infoFase(ctx, p, i) {
-    const e = this.e, t = this.t, h = this.h, pr = p.progresso, ui = this.ui, K = e.paleta.contorno;
-    const id = p.f.ordemFases[i], fase = p.f.fases[id];
-    const liberada = !pr || pr.liberada(id), reg = pr ? pr.registro(id) : null;
-    const pontos = reg && reg.melhorPontos ? reg.melhorPontos : 0, rep = !!(pr && pr.concluida(id));
-    const faixa = liberada && fase.poderRecomendado ? p.faixaPoderFase(fase) : '';
-    // v0.14.0: + os 3 critérios das estrelas (marcados os já conseguidos) e a linha da fase bônus
-    const metas = pr ? pr.metas(id) : [false, false, false], crit = p.f.ajustes.progresso.estrelas;
-    const temBonus = !!p.f.bonusDaFase[id], bonusLivre = temBonus && (!pr || pr.bonusLiberado(id));
-    const recBonus = temBonus && pr ? pr.recordeBonus(id).melhor : 0;
-    const w = 1240, hh = liberada ? (temBonus ? 268 : 212) : 128, x = W / 2 - w / 2, y = 952 - hh;
-    ui.painel(ctx, x, y, w, hh, liberada ? 'creme' : 'vermelho');
-    ui.colar(ctx, ui.peca('info|' + id + '|' + liberada + '|' + pontos + '|' + rep + '|' + faixa + '|' + metas.join() + '|' + bonusLivre + '|' + recBonus, w, hh, 0, (g) => {
-      const esc = (s, a, b, tam, al) => ui.escrita(g, s, a, b, tam, K, null, al);
-      esc(fase.nome, 44, 40, 46, 'left');
-      if (!liberada) { ui.iconeContornado(g, 'cadeado', 66, 86, 20, '#fff', 3); esc(t.faseBloqueadaDica, 104, 88, 34, 'left'); return; }
-      let px = 44;
-      const chefe = fase.ondas.length && fase.ondas[fase.ondas.length - 1].chefe;
-      if (chefe) { ui.iconeContornado(g, 'chefe', 64, 86, 19, '#ffb59c', 3); const nome = p.f.chefes[chefe].nome; esc(nome, 98, 88, 32, 'left'); px = 98 + ui.largura(nome, 32) + 44; }
-      ui.iconeContornado(g, 'estrela', px + 18, 86, 18, '#ffd91f', 3); esc(pontos ? h.texto('rec' + i, t.pontos, { n: pontos }, pontos) : t.semRecorde, px + 50, 88, 32, 'left');
-      // Poder recomendado (verde: alcança; amarelo: perto; vermelho: abaixo) e prêmio da fase
-      if (faixa) {
-        const s = h.texto('poderRec' + i, t.garagemPoder, { n: fase.poderRecomendado }, fase.poderRecomendado), ws = ui.largura(s, 32) + 84;
-        caminhoRetanguloArredondado(g, w - 40 - ws, 14, ws, 48, 24);
-        g.fillStyle = p.f.garagem.poder.cores[faixa]; g.fill(); g.lineWidth = 5; g.strokeStyle = K; g.stroke();
-        ui.iconeContornado(g, 'raio', w - 40 - ws + 34, 38, 15, '#fff', 3);
-        ui.escrita(g, s, w - 64, 40, 32, '#fff', K, 'right');
+  // Informações da fase aberta. corta: ordem em que o item sai quando a linha não cabe (1 = primeiro).
+  itensRodape(p, id) {
+    const t = this.t, pr = p.progresso, R = p.f.mapaFases.rodape, fase = p.f.fases[id], reg = pr ? pr.registro(id) : null, l = [];
+    const ultima = fase.ondas[fase.ondas.length - 1], chefe = ultima && ultima.chefe, faixa = p.faixaPoderFase(fase), premio = fase.recompensa && fase.recompensa.diamantes;
+    if (chefe) { const n = p.f.chefes[chefe].nome; l.push({ texto: t.mapaChefe, valor: n[0] + n.slice(1).toLowerCase() }); }
+    if (faixa) l.push({ texto: t.mapaPoder, valor: String(fase.poderRecomendado), cor: R.poder[faixa] });
+    if (reg && reg.melhorPontos) l.push({ texto: t.mapaRecorde, valor: milhar(reg.melhorPontos), cor: R.linha.destaque, corta: 2 });
+    if (premio) {
+      const v = pr && pr.concluida(id) ? Math.round(premio * (fase.recompensa.repetida ?? p.f.ajustes.progresso.bonusRepetido)) : premio;
+      l.push({ texto: t.mapaPremio, valor: milhar(v), icone: 'diamante', corta: 1 });
+    }
+    const metas = pr ? pr.metas(id) : [], crit = p.f.ajustes.progresso.estrelas, falta = crit.findIndex((c, k) => !metas[k]);
+    if (falta < 0) l.push({ icone: 'estrela', texto: '', valor: formatar(t.mapaTodas, { n: crit.length }), cor: R.linha.destaque });
+    else { const s = crit[falta].texto; l.push({ texto: t.mapaFalta, icone: 'estrela', valor: s[0].toLowerCase() + s.slice(1) }); }
+    return l;
+  }
+
+  linhaRodape(ctx, itens, x0, x1, R) {
+    const ui = this.ui, L = R.linha, tam = L.tamanho, meio = tam * 0.34, fonte = fonteCss(this.e, tam);   // meio = espaço entre as palavras
+    const lt = (s) => { ui.medidor.font = fonte; return ui.medidor.measureText(s).width; };
+    const larg = (o) => (o.texto ? lt(o.texto) : 0) + (o.icone ? tam * 1.05 : 0) + (o.valor ? lt(o.valor) : 0) + meio * ((o.texto ? 1 : 0) + (o.icone ? 1 : 0) + (o.valor ? 1 : 0) - 1);
+    const total = (l) => l.reduce((s, o) => s + larg(o), 0) + L.espaco * (l.length - 1);
+    let l = itens;
+    for (const c of [1, 2]) if (total(l) > x1 - x0) l = l.filter((o) => o.corta !== c);
+    this.sobraRodape = x1 - x0 - total(l);   // px livres (conferido nos testes: nunca negativo)
+    const w = total(l), chave = 'mapa-linha|' + l.map((o) => [o.texto, o.valor, o.cor, o.icone].join(',')).join('|');
+    ui.colar(ctx, ui.peca(chave, w, tam * 1.5, 4, (g) => {
+      let x = 0; const y = tam * 0.75, poe = (s, cor) => { g.font = fonte; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = cor; g.fillText(s, x, y + 1); x += lt(s) + meio; };
+      for (const o of l) {
+        if (o.texto) poe(o.texto, L.cor);
+        if (o.icone) { if (o.icone === 'diamante') desenharDiamante(g, this.e, x + tam * 0.52, y, tam * 0.9); else estrela(g, this.e, x + tam * 0.52, y - 1, tam * 0.5, true); x += tam * 1.05 + meio; }
+        if (o.valor) poe(o.valor, o.cor || L.cor);
+        x += L.espaco - meio;
       }
-      if (fase.recompensa && fase.recompensa.diamantes) {
-        const valor = rep ? Math.round(fase.recompensa.diamantes * (fase.recompensa.repetida ?? p.f.ajustes.progresso.bonusRepetido)) : fase.recompensa.diamantes;
-        const s = '+' + valor, lw = ui.largura(s, 36);
-        esc(s, w - 48, 90, 36, 'right');
-        desenharDiamante(g, e, w - 48 - lw - 30, 88, 36);
-      }
-      // critérios das estrelas: estrela cheia + ícone colorido = já conseguido
-      const cw = (w - 88) / crit.length, corFalta = ui.u.resultado.criterios.corFalta;
-      const { linhas, tam } = ui.emDuasLinhas(crit.map((c) => c.texto), cw - 100, 34);
-      crit.forEach((c, k) => {
-        const cx = 44 + k * cw, ok = !!metas[k];
-        estrela(g, e, cx + 22, 156, 22, ok);
-        ui.iconeContornado(g, c.icone, cx + 66, 156, 19, ok ? '#ffffff' : '#d8cfc2', 3);
-        linhas[k].forEach((s, n, l) => ui.escrita(g, s, cx + 98, 158 + (n - (l.length - 1) / 2) * 35, tam, ok ? K : corFalta, null, 'left'));
-      });
-      if (temBonus) {
-        g.globalAlpha = 0.25; g.fillStyle = K; g.fillRect(40, 204, w - 80, 3); g.globalAlpha = 1;
-        this.seloBonus(g, 70, 234, 22, bonusLivre);
-        if (bonusLivre) {
-          ui.escrita(g, t.bonusLivre, 106, 236, 32, K, null, 'left');
-          const bw = ui.largura(t.bonusLivre, 32);
-          desenharBotaoControle(g, 'Y', 106 + bw + 34, 234, 20, ui.u.botoesControle, K, (c, l, a, b2, tt) => ui.escrita(c, l, a, b2, tt, '#fff', null));
-          if (recBonus) {
-            const s = '+' + recBonus, lw = ui.largura(s, 30);
-            ui.escrita(g, h.texto('recB' + i, t.bonusRecorde, { n: '' }, 0), w - 92 - lw, 236, 28, '#7a6a58', null, 'right');
-            ui.escrita(g, s, w - 48, 236, 30, K, null, 'right');
-            desenharDiamante(g, e, w - 48 - lw - 22, 234, 28);
-          }
-        } else ui.escrita(g, t.bonusBloqueado, 106, 236, 30, '#7a6a58', null, 'left');
-      }
-    }), x, y);
+    }), x0, L.y - tam * 0.75);
   }
 }

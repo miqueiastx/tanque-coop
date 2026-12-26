@@ -196,32 +196,17 @@ export function validarFichas(f) {
   const mf = f.mapaFases;
   exigir(mf, 'data/mapa-fases.js não foi encontrado');
   if (mf) {
-    for (const id of f.ordemFases || []) {
+    const breve = mf.emBreve || [], pint = mf.pinturas || [];
+    exigir(pint.length > 0 && pint.every((x) => typeof x === 'string'), 'data/mapa-fases.js: "pinturas" precisa ter pelo menos um arquivo de imagem');
+    exigir(/^#[0-9a-f]{6}$/i.test(mf.ceu || ''), 'data/mapa-fases.js: "ceu" precisa ser uma cor \'#rrggbb\'');
+    exigir(mf.rodape && mf.rodape.altura > 0 && mf.rodape.altura <= 190, 'data/mapa-fases.js: rodape.altura vai até 190 px (o mapa precisa aparecer)');
+    for (const q of ['linha', 'botoes']) exigir(mf.rodape && mf.rodape[q] && mf.rodape[q].tamanho >= 26, `data/mapa-fases.js: rodape.${q}.tamanho precisa ser 26 ou mais (é lido de longe, na TV)`);
+    for (const id of breve) exigir(f.fases && f.fases[id] && f.fases[id].escondida, `data/mapa-fases.js, emBreve: "${id}" precisa ser uma fase com "escondida: true"`);
+    for (const id of [...(f.ordemFases || []), ...breve]) {
       const mk = mf.marcadores && mf.marcadores[id];
       exigir(mk && typeof mk.x === 'number' && typeof mk.y === 'number', `data/mapa-fases.js: falta o marcador da fase "${id}" ({ x, y })`);
-      if (mk) exigir(mk.x >= 0 && mk.x <= mf.largura, `data/mapa-fases.js: o marcador da fase "${id}" passa da "largura" do mapa (${mf.largura})`);
+      if (mk) exigir(mk.x >= 0 && mk.x <= pint.length * 1920 && mk.y >= 0 && mk.y <= 1080 - (mf.rodape ? mf.rodape.altura : 0), `data/mapa-fases.js: o marcador da fase "${id}" sai das pinturas (1920 px cada uma) ou fica embaixo do rodapé`);
     }
-    const regs = mf.regioes || [];
-    exigir(regs.length > 0, 'data/mapa-fases.js: "regioes" precisa ter pelo menos uma região');
-    exigir(Array.isArray(mf.morros), 'data/mapa-fases.js: falta a lista "morros"');
-    regs.forEach((r, i) => {
-      const onde = `data/mapa-fases.js, regioes[${i}]`;
-      const cen = f.cenarios && f.cenarios[r.cenario];
-      exigir(cen, `${onde}: cenario "${r.cenario}" não existe em data/cenarios`);
-      exigir(typeof r.ate === 'number' && (i === 0 || r.ate > regs[i - 1].ate), `${onde}: "ate" precisa ser um número maior que o da região anterior`);
-      for (const k of ['fundo', 'meio']) {
-        exigir(r[k] && r[k].escala > 0, `${onde}: falta "${k}" com "escala" maior que 0`);
-        if (cen && r[k]) exigir(cen.camadas[r[k].imagem], `${onde}, ${k}: a imagem "${r[k].imagem}" não existe no cenário "${r.cenario}"`);
-        if (r[k]) validarVeu(r[k].veu, `${onde}, ${k}.veu`, exigir);
-      }
-      exigir(Array.isArray(r.morros) && Array.isArray(mf.morros) && r.morros.length === mf.morros.length,
-        `${onde}: "morros" precisa ter uma cor para cada morro (${(mf.morros || []).length})`);
-    });
-    (mf.decoracao || []).forEach((d, i) => {
-      const reg = regs.find((r) => d.x < r.ate) || regs[regs.length - 1];
-      const id = d.cenario || (reg && reg.cenario), cen = f.cenarios && f.cenarios[id];
-      exigir(cen && cen.objetos[d.objeto], `data/mapa-fases.js, decoracao[${i}]: o objeto "${d.objeto}" não existe no cenário "${id}"`);
-    });
   }
   const diamantes = (v, onde) => { if (v !== undefined) exigir(Number.isInteger(v) && v >= 0, `${onde}: "diamantes" precisa ser um número inteiro (0 ou mais)`); };
   for (const [id, v] of Object.entries(f.veiculos)) diamantes(v.diamantes, `veículo "${id}"`);
@@ -546,6 +531,12 @@ function validarFases(f, exigir, faltando) {
         const fim = mapa.terreno.comprimento - borda;
         exigir(typeof t.x === 'number' && t.x >= borda && t.x <= fim,
           `${o}: a posição x = ${t.x} está fora do mapa "${fase.mapa}" (use entre ${Math.ceil(borda)} e ${Math.floor(fim)})`);
+        // v0.31.0: um poste não nasce no meio da torre
+        const ob = mapa.paisagem && mapa.paisagem.objetos;
+        for (const r of (ob && ob.ritmo) || []) if (r.cada > 0) {
+          const k = Math.round((t.x - r.inicio) / r.cada), px = r.inicio + k * r.cada;
+          exigir(k < 0 || px > r.fim || Math.abs(px - t.x) >= 4, `${o}: a torre em x = ${t.x} fica a menos de 4 m do objeto "${r.objeto}" em x = ${px}`);
+        }
       }
     });
     if (fase.poderRecomendado !== undefined) {

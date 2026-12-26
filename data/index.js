@@ -107,7 +107,7 @@ function porId(lista) {
 }
 
 // Versão do jogo. Ao publicar, mude também em versao.json e no começo do carregador (index.html).
-export const versao = '0.30.0';
+export const versao = '0.31.0';
 
 export const veiculos = porId([tatu, jabuti, lebre, tita, besouro, rinoceronte, formiga, mosquito]);
 export const chefes = porId([colosso, fortaleza, mamute]);
@@ -169,8 +169,10 @@ export { default as efeitos } from './efeitos.js';
 export { default as efeitosFiguras } from './efeitos-figuras.js';
 // Destruição: peças que voam (v0.10.0)
 export { default as destruicao } from './destruicao.js';
-// Tela "Escolha a fase": posições dos marcadores e ilustração
-export { default as mapaFases } from './mapa-fases.js';
+// Tela "Escolha a fase": pinturas, marcadores e medidas. ordemMapa = as fases do jogo e, no fim, as "em breve"
+import mapaFases from './mapa-fases.js';
+export { mapaFases };
+export const ordemMapa = [...ordemFases, ...mapaFases.emBreve];
 
 export const partida = {
   tanque: 'tatu',            // tanque INICIAL do Jogador 1 (já vem com o jogo; os outros

@@ -92,11 +92,11 @@ export class Telas extends TelaMapa {
       if (im.pronta) this.ui.assentar(this.prepararFundoNome(nome));
       return;
     }
-    if (!this.caminhoPronto) {
-      const m = this.mapaComCaminho(p);
+    if (!this.mapaPronto) {
+      const m = this.pinturaMapa(p);
       if (!m) return;
       this.ui.assentar(m);
-      if (ab.soltar) this.soltarMapaCru(p);
+      if (ab.soltar) this.soltarCenarios(p);
       return;
     }
     for (const tela of ['titulo', 'menu']) {
@@ -112,10 +112,8 @@ export class Telas extends TelaMapa {
     if (this.ui.adiantar(this.u.adiantar, lista[0])) lista.shift();
   }
 
-  // O mapa já está pintado: solta a ilustração sem o caminho e as imagens dos cenários que
-  // não estão em uso (uma fase nova espera as dela em passosImagens).
-  soltarMapaCru(p) {
-    this.mapaPronto = null;
+  // Solta as imagens dos cenários que não estão em uso (uma fase nova espera as dela em passosImagens).
+  soltarCenarios(p) {
     const uso = p.mapa && p.mapa.paisagem && p.mapa.paisagem.cenario, hangar = this.f.garagem.fundo.cenario;
     for (const id in p.f.cenarios) if (id !== uso && id !== hangar) soltarImagens(urlsCenario(p.f.cenarios[id]));
   }
@@ -124,7 +122,7 @@ export class Telas extends TelaMapa {
   soltarTudo() {
     this.ui.soltar();
     this.fundos.clear();
-    this.mapaPronto = this.caminhoPronto = null;
+    this.mapaPronto = null;
     this.aquecido = false; this.listaAquecer = null;
   }
 
@@ -145,7 +143,7 @@ export class Telas extends TelaMapa {
       entrada: Object.assign(Object.create(p.entrada), { vaga: (j) => vagas[j] }), menus: Object.assign(Object.create(p.menus), menus)
     }, extra);
     l.push((c) => this.telaEntrada(c, falso([0, null])), (c) => this.telaEntrada(c, falso([0, 1])), (c) => this.menuPrincipal(c, falso([0, null]), 9), (c) => this.menuPrincipal(c, falso([0, 1]), 9));
-    p.f.ordemFases.forEach((id, fase) => l.push((c) => { const r = this.rolagem; this.mapaFases(c, falso([0, 1], { fase })); this.rolagem = r; }));
+    p.f.ordemMapa.forEach((id, fase) => l.push((c) => { const r = this.rolagem; this.mapaFases(c, falso([0, 1], { fase })); this.rolagem = r; }));
     const menu = l.length;
     for (const id in vit) esperar(vit[id].arquivo);
     const rt = p.f.historia.arquivos.retratos;
@@ -210,7 +208,7 @@ export class Telas extends TelaMapa {
       case 'fim': case 'vitoria': this.resultado(ctx, p); break;
     }
     const m = p.menus;
-    if (m.avisoTempo > 0) this.aviso(ctx, m.aviso, 780, Math.min(1, m.avisoTempo * 3));
+    if (m.avisoTempo > 0) this.aviso(ctx, m.aviso, p.estado === 'fases' ? 842 : 780, Math.min(1, m.avisoTempo * 3));
     p.guia.desenhar(ctx, this.ui);
     this.terminar(ctx, p);
   }

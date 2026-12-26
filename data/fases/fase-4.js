@@ -34,11 +34,11 @@ export default {
 
   // poucas, só metralhadoras, longe umas das outras
   torres: [
-    { tipo: 'torre-metralhadora', x: 115 },
-    { tipo: 'torre-metralhadora', x: 235 },
-    { tipo: 'torre-metralhadora', x: 385 },
-    { tipo: 'torre-metralhadora', x: 505 },
-    { tipo: 'torre-metralhadora', x: 625 }
+    { tipo: 'torre-metralhadora', x: 120 },
+    { tipo: 'torre-metralhadora', x: 229 },
+    { tipo: 'torre-metralhadora', x: 379 },
+    { tipo: 'torre-metralhadora', x: 503 },
+    { tipo: 'torre-metralhadora', x: 628 }
   ],
 
   poderRecomendado: 150,

@@ -257,20 +257,21 @@ export class Interface {
   // ------------------------------------------------------------ BARRA DE DICAS
   // lista: [['A', 'Confirmar'], ['B', 'Voltar'], ...]. Sempre no mesmo lugar, em todas as telas.
   // pos (opcional) = { direita, y }: encostada na borda direita (cenas, onde embaixo fica a legenda).
+  // pos.limpa = { tamanho, raio, espaco }: sem o fundo escuro e do tamanho pedido (mapa de fases). Devolve o x onde começa.
   dicas(ctx, lista, W, pos) {
-    const d = this.u.dicas, tc = this.teclado, r = d.raioBotao, K = this.e.paleta.contorno;
-    let chave = 'd|' + tc;
+    const lp = pos && pos.limpa, d = lp ? { ...this.u.dicas, tamanho: lp.tamanho, raioBotao: lp.raio, espaco: lp.espaco } : this.u.dicas, tc = this.teclado, r = d.raioBotao, K = this.e.paleta.contorno;
+    let chave = 'd|' + tc + (lp ? '|limpa' : '');
     for (let i = 0; i < lista.length; i++) chave += '|' + lista[i][0] + ':' + lista[i][1];
     const larg = (b) => (tc && this.u.teclas[b] ? Math.max(r * 2, this.largura(this.u.teclas[b], d.tamanho * 0.86) + 24) : larguraBotaoControle(b, r));
     let p = this.pecas.get(chave);
     if (p) p.q = this.quadroN;
     else {
-      let w = d.espaco * 0.4;
+      let w = lp ? -d.espaco : d.espaco * 0.4;
       for (const [b, s] of lista) w += larg(b) + 12 + (s ? this.largura(s, d.tamanho) + d.espaco : 0);
       p = this.peca(chave, w, d.altura, 6, (g) => {
-        ret(g, 0, 0, w, d.altura, d.altura / 2); g.fillStyle = d.fundo; g.fill();
+        if (!lp) { ret(g, 0, 0, w, d.altura, d.altura / 2); g.fillStyle = d.fundo; g.fill(); }
         const y = d.altura / 2;
-        let x = d.espaco * 0.7;
+        let x = lp ? 0 : d.espaco * 0.7;
         for (const [b, s] of lista) {
           const lb = larg(b);
           if (tc && this.u.teclas[b]) {
@@ -285,6 +286,7 @@ export class Interface {
       });
     }
     this.colar(ctx, p, pos ? W - pos.direita - p.w : W / 2 - p.w / 2, (pos ? pos.y : d.y) - d.altura / 2);
+    return pos ? W - pos.direita - p.w : W / 2 - p.w / 2;
   }
 
   pintarBotaoControle(g, b, x, y, r) {

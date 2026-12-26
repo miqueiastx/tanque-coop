@@ -75,10 +75,10 @@ export class Hud {
   }
 
   // Aviso discreto quando o navegador não deixa salvar.
-  avisoProgresso(ctx, p) {
+  avisoProgresso(ctx, p, y = H - 72) {
     if (!p.progresso || p.progresso.disponivel) return;
     ctx.globalAlpha = 0.85;
-    this.escrever(ctx, '⚠ ' + this.t.progressoNaoSalvo, W - 96, H - 72, 30, 'right', '#ffb36b');
+    this.escrever(ctx, '⚠ ' + this.t.progressoNaoSalvo, W - 96, y, 30, 'right', '#ffb36b');
     ctx.globalAlpha = 1;
   }
 
@@ -408,7 +408,7 @@ export class Hud {
   avisoSom(ctx, p) {
     if (!p.sons.somBloqueado) return;
     ctx.globalAlpha = 0.85;
-    this.escrever(ctx, '🔇 ' + this.t.somDesativado, 96, H - 72, 30, 'left', '#ffb36b');
+    this.escrever(ctx, '🔇 ' + this.t.somDesativado, 96, p.estado === 'fases' ? 140 : H - 72, 30, 'left', '#ffb36b');
     ctx.globalAlpha = 1;
   }
 
