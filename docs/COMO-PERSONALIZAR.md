@@ -1302,7 +1302,7 @@ todas as telas da garagem (com e sem a Aurora) e lista o texto que sai da caixa.
 ### Chefe desenhado por IMAGEM (v0.8.1)
 
 Os três chefões são desenhados a partir das imagens em `imagens/chefes/` (perfil virado para a
-ESQUERDA, fundo magenta `#FF00FF`); o Colosso novo vem de `imagens/pecas/` (`pasta: 'pecas'` na ficha de partes). O script recorta o fundo e separa as partes que o jogo anima:
+ESQUERDA, fundo magenta `#FF00FF`); o Colosso e o Mamute novos vêm de `imagens/pecas/` (`pasta: 'pecas'` na ficha de partes). O script recorta o fundo e separa as partes que o jogo anima:
 
 ```
 python ferramentas/processar_cenario.py chefes
@@ -1343,8 +1343,23 @@ O Colosso (`data/chefes/partes/colosso.js`) usa duas imagens na mesma posição:
   pontas, completadas a partir de um pedaço limpo), `elo` (um elo limpo), `passo` (px entre elos), `baixo` e `cima` (trechos
   retos: x do 1º pino, y, quantos elos), `direita` e `esquerda` (caminho das curvas) e `fases` (posições prontas das curvas:
   mais = mais suave e mais memória).
-- **Colosso antigo**: `data/chefes/partes/colosso-antigo.js`. A chave **"Colosso antigo"** do laboratório troca na hora; a
-  imagem só é baixada ao ligar. Na ficha do chefe é o campo `visual.imagemAntiga`.
+- **Chefões antigos**: `data/chefes/partes/colosso-antigo.js` e `mamute-antigo.js`. A chave **"Chefões antigos"** do
+  laboratório troca os dois na hora; cada imagem só é baixada ao ligar. Na ficha do chefe é o campo `visual.imagemAntiga`.
+
+O **Mamute** (v0.26.0, `data/chefes/partes/mamute.js`) usa o mesmo método, com `mamute-perfil` e `mamute-sem-canos`, e mais:
+
+- `suave: true` = cortes com borda suave; `limparRoxo` = quantos px a partir da borda perdem o roxo do fundo (gelo e neve).
+- No canhão: `porCima: true` = desenhado depois do casco, por fora do mantelete; `luva` = o anel preso ao mantelete, por cima
+  do cano. A luva gira com o cano, mas não recua: no coice o cano entra nela.
+- No `morteiro`: `bocas: [x, y, x, y]` = uma por tubo. A 1ª bomba sai da 1ª boca, a 2ª da outra, e assim por diante.
+- Em `rodagem`: `atras` = chapa do casco que passa por trás da esteira (balança com o casco; o que a esteira escondia é pintado
+  puxando a cor da `borda`); em `pneus`, `copiar: [[para, de]]` usa a arte de outra roda e `corAtras` é a lateral escondida;
+  em `disco`, `pular` = linhas do meio que levam a sombra da saia e são clareadas.
+- Em `olhos`: `semPalpebra: true` = brilha sempre (a pálpebra é só do robô).
+- Em `luzes`: `cano: 0` = anda com esse canhão. É um brilho oval só (`rx`, `ry`), que vai de `minimo` a `maximo`, `piscar` vezes
+  por segundo (o dobro na fúria). Custa um desenho por quadro, igual nos dois perfis.
+- `escapamento: [x, y, x, y]` = mais de uma saída; as baforadas se alternam.
+- As áreas que levam tiro ficam na ficha do chefe (`acertoExtra` em `data/chefes/mamute.js`), em metros.
 
 ### Desenho do chefe por código: peças extras (v0.8.0)
 

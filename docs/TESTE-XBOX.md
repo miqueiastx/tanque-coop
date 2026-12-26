@@ -2,8 +2,8 @@
 
 A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testado.** Uns 10 minutos.
 
-1. Abra `https://miqueiastx.github.io/tanque-coop/` no Edge e confira **versão 0.25.0** no canto (se não for, recarregue).
-   A resolução é a mesma da 0.23.1; de novo, o desenho do **Colosso** (chefão da fase 1) e das **explosões, do fogo e da fumaça**.
+1. Abra `https://miqueiastx.github.io/tanque-coop/` no Edge e confira **versão 0.26.0** no canto (se não for, recarregue).
+   A resolução é a mesma da 0.23.1; de novo, o desenho do **Colosso** (chefão da fase 1), do **Mamute** (chefão da fase 3) e das **explosões, do fogo e da fumaça**.
 2. **Opções > Tela** (RB troca de aba). **Qualidade** em **Automática (leve)**. Em **Resolução**, escolha **1080p** e aperte **B**.
    O jogo reabre sozinho.
 3. Volte em **Opções > Tela**, desça até **Testar desempenho** e aperte **A**. Solte o controle por até 4 minutos.

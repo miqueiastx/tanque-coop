@@ -110,6 +110,11 @@ as duas na mesma posição: `colosso-perfil` (completo) e `colosso-sem-canos` (s
 A segunda só completa o que os canos escondiam; o furo redondo das bases não vai para o jogo. A imagem antiga
 (`imagens/chefes/colosso.jpeg`) continua usada pela reserva `colosso-antigo`.
 
+**Mamute de lado (v0.26.0)**: também de `imagens/pecas/`, mesmo tamanho e fundo: `mamute-perfil` (completo) e
+`mamute-sem-canos` (sem o canhão nem os dois tubos do morteiro). Aqui a segunda imagem é a base do mantelete e do morteiro: o
+canhão, com a luva, é desenhado por cima. O fundo deixou um fio roxo no gelo e na neve; o script tira (`limparRoxo`). A imagem
+antiga (`imagens/chefes/mamute.jpeg`) continua usada pela reserva `mamute-antigo`.
+
 Para trocar um chefe: mesma imagem/nome, ajuste os pontos da ficha de partes, rode o
 script. Detalhes em `docs/COMO-PERSONALIZAR.md` ("Chefe desenhado por IMAGEM").
 

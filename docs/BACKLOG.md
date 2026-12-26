@@ -7,11 +7,22 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.25.0 (explosões, fogo, fumaça e poeira desenhados).
+Última conferência: v0.26.0 (Mamute novo, visto exatamente de lado).
 
 ---
 
 ## Em andamento
+
+**Mamute novo, de lado (v0.26.0)**: pronto e testado no PC. **Falta ver no Xbox** (só depois do teste de 1080p).
+Contra a 0.25.0, medido no PC, na luta em fúria (dois ensaios de cada, com a máquina livre):
+
+| | ms por quadro | `drawImage` por quadro | Todas as telas | Imagens |
+|---|---|---|---|---|
+| Leve 720p | 3,4 e 4,0 → 3,6 e 4,0 | 125 e 128 → 124 e 123 | 49,0 e 49,5 → 50,5 MB | 30,8 → 30,8 MB |
+| Alta 1080p | 5,9 e 5,8 → 6,6 e 6,9 | 188 e 163 → 161 e 179 | 146,1 → 153,8 MB | 79,5 → 79,4 MB |
+
+Piora: na Alta, cerca de 0,9 ms por quadro e 7,7 MB de telas. Na Leve a diferença ficou dentro da variação entre ensaios.
+O círculo de acerto da torre não mudou: cobre 67,5% do desenho; com x 0,2 cobriria 71,4% (ganho de 3,9 pontos, abaixo dos 5 combinados).
 
 **Explosões, fogo, fumaça e poeira desenhados (v0.25.0)**: pronto e testado no PC. **Falta ver no Xbox** (só depois do teste de 1080p).
 Contra a 0.24.0, no PC, mesma cena com explosões em sequência, chefes em fúria (dois ensaios de cada):
@@ -104,7 +115,7 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 
 </details>
 
-**Próximo pacote:** Mamute de lado (a imagem nova ainda não existe). Fora por enquanto: WebGL (não fez falta), versão instalável, personagens novos.
+**Próximo pacote:** inimigos novos (Formiga e Libélula). Fora por enquanto: WebGL (não fez falta), versão instalável, personagens novos.
 
 ---
 
@@ -213,6 +224,7 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 | **Torres e aeronaves pintadas (v0.23.0) na TV**: etapa "Com torres e apoio aéreo", distinguir as duas torres de longe, aeronave sem tapar a luta | **pendente** | Testado só no PC. |
 | **Colosso novo (v0.24.0) na TV**: rodas e esteira legíveis no perfil Leve, contorno das bordas, FPS na luta em dupla | **pendente** | Testado só no PC. |
 | **Explosões, fogo, fumaça e poeira desenhados (v0.25.0) na TV**: leitura do tanque, dos inimigos e dos avisos no meio das explosões, poeira visível nos três mapas, FPS na luta em dupla | **pendente** | Testado só no PC. |
+| **Mamute novo (v0.26.0) na TV**: bobina azul, rodas e esteira legíveis no perfil Leve, contorno do gelo, FPS na luta em dupla | **pendente** | Testado só no PC. |
 | Chefes, rodas e partículas da v0.22.0 na TV: nitidez na aproximação da câmera, emendas, fumaça no perfil Leve | **pendente** | Comparados só no PC. |
 | Teste automático de desempenho (v0.11.1): rodar na luta do Colosso e fotografar a tabela | **feito** | 25/12/2026, na v0.21.0: tabela em "Em andamento". |
 | Pico de ~490 ms ao abrir a cena de abertura | **pendente** | v0.11.1 decodifica e sobe as imagens antes (no preparo da fase). O PC não reproduz o pico: só o Xbox confirma. |
@@ -273,6 +285,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.26.0: **Mamute novo, visto exatamente de lado** (reserva: chave "Chefões antigos" do laboratório, que agora vale para o Colosso e o Mamute). Canhão com a bobina azul pulsando, luva por fora do mantelete, morteiro duplo (a bomba dupla da fúria sai uma de cada boca), seis rodas de apoio, esteira em volta toda, olho do mamute brilhando, fumaça alternando nos dois escapamentos. As áreas de acerto da presa foram refeitas (97,6% da presa, com 0,70 m² de ar; as antigas cobririam 78,7% com 2,97 m²). Vida, dano, ataques, velocidades, chassi e rodas físicas não mudaram. Colosso e Fortaleza idênticos, conferidos pixel a pixel em 14 poses.
 - v0.25.0: **explosões, fogo, fumaça e poeira desenhados** (reserva: chave "Efeitos antigos" do laboratório). Uma explosão é uma figura animada de 10 quadros, com estrela e explosões extras nas grandes; gomos no lugar das bolinhas; poeira das rodas e dos pousos na cor do chão de cada mapa; faíscas mais finas na ponta. Figuras por código nosso (`ferramentas/gerar_efeitos.py`), números em `data/efeitos.js`. As bolinhas em duas camadas do perfil Leve só existem na chave "Efeitos antigos". O aviso "CHEFÃO: NOME" não fica mais atrás da caixa de dica.
 - v0.24.0: **Colosso novo, visto exatamente de lado** (reserva: chave "Colosso antigo" do laboratório). Oito rodas de apoio, rodas das pontas inteiras girando atrás da saia, esteira correndo em volta toda, canos entrando atrás do mantelete, morteiro entre os dois suportes. Curvas da esteira prontas na folha, em 8 posições. Vida, dano, ataques, tempos, tamanho físico e pontos de acerto não mudaram; os tiros saem das bocas novas. Fortaleza e Mamute idênticos, conferidos pixel a pixel.
 - v0.23.1: **Opção de resolução** (Automática, 720p, 1080p) em Opções > Tela, com volta sozinha para 720p se a Leve em 1080p não firmar ou perder a imagem; resolução no medidor, na tabela do teste e no diagnóstico; dica do especial com o apoio de cada tanque.
