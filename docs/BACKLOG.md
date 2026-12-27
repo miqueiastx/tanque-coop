@@ -385,6 +385,7 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 | **Filmes da abertura e das vitórias 1 a 3 (v0.34.0) na TV**: engasgos, boca do Vórtex, viagem no mapa, volume do motor e da música | **pendente** | Testado só no PC. |
 | Escolher os sons `sinal_mau` e `onda_azul` | **pendente** | v0.34.0: provisórios, sintetizados. |
 | Aviso "A imagem voltou", visto uma vez na 0.33.0 | **pendente** (sem causa) | v0.34.0: não apareceu em 46 filmes seguidos no PC. Com a perda forçada no meio da abertura, o filme se refaz e continua. Sem correção inventada. |
+| Robô com o drone manual (dupla) perde muito com Jabuti e Lebre | **pendente** (sugestão) | v0.35.0: 0 a 10% de vitórias na fase 5 e 0% já na fase 4. É o robô que joga mal nesse modo, ou a dupla é difícil mesmo? Só jogando para saber. |
 | Uma só ordem de desenho do mundo para a partida e para o filme | **pendente** (sugestão) | v0.33.0: o filme tem a dele (`desenharMundo`), porque põe carros entre as camadas. |
 | Polvo: escolher os sons `polvo_aviso`, `polvo_pancada`, `polvo_blindado`, `polvo_olho` e `polvo_agua` | **pendente** | Provisórios sintetizados. |
 | **Tela "Escolha a fase" (v0.31.0) na TV**: leitura do rodapé do sofá, margens, nitidez da pintura no perfil Leve | **pendente** | Testado só no PC. |
