@@ -69,10 +69,31 @@ export function desenharPena(ctx, q) {
   ctx.fillStyle = q.cor; ctx.fill(); ctx.strokeStyle = '#1d1a26'; ctx.lineWidth = 0.05; ctx.stroke();
   ctx.restore();
 }
-// A bomba da garra, solta no mundo: (x, y) = meio dela, esc = metros por pixel.
-export function desenharBomba(ctx, x, y, esc, ang) {
+// Onde a bomba está na garra (mesmas contas do desenho): { x, y, ang } em pixels da folha, arara virada para a esquerda.
+export function bombaNaGarra(p, saida = {}) {
+  const a = p.perna || 0, g = p.giro || 0, c = Math.cos(g), s = Math.sin(g), x = 58 - Math.sin(a) * 170, y = 104 + 200 * Math.cos(a);
+  saida.x = x * c - y * s; saida.y = x * s + y * c; saida.ang = a * 0.6 + g; return saida;
+}
+// A bomba da garra, solta no mundo: (x, y) = meio dela, esc = metros por pixel, lado = -1 quando ela saiu espelhada.
+export function desenharBomba(ctx, x, y, esc, ang, lado = 1) {
   const im = imagem(A + 'bomba.webp'), q = PECAS.bomba; if (!im.pronta) return;
-  ctx.save(); ctx.translate(x, y); ctx.scale(esc, -esc); ctx.rotate(ang); ctx.drawImage(im.img, -q[2], -q[3]); ctx.restore();
+  ctx.save(); ctx.translate(x, y); ctx.scale(esc * lado, -esc); ctx.rotate(ang); ctx.drawImage(im.img, -q[2], -q[3]); ctx.restore();
+}
+
+// BOCA DO CANHÃO DO BICO: de onde o tiro TEM de sair e para onde o cano aponta. Mesmas contas do desenho.
+// Devolve { x, y, ang } em pixels da folha (origem no ombro, y para BAIXO, arara virada para a esquerda).
+// No mundo: X = arara.x + dir * x * esc; Y = arara.y - y * esc; direção = (dir * cos(ang), -sin(ang)).
+const BOCA = [-145.3, 32.7], EIXO = Math.atan2(22.7, -50.3);   // no bico: ponto e direção do cano
+export function bocaDoBico(p, saida = {}) {
+  let x = BOCA[0], y = BOCA[1], ang = EIXO;
+  const gira = (a, dx, dy) => { const c = Math.cos(a), s = Math.sin(a), q = x * c - y * s; y = x * s + y * c + dy; x = q + dx; ang += a; };
+  gira(-0.42 * (p.bico || 0), -34, 46); gira(p.cabeca || 0, -150, -4); gira(p.giro || 0, 0, 0);
+  saida.x = x; saida.y = y; saida.ang = ang; return saida;
+}
+// Vira a cabeça (até o limite) para o cano apontar para "ang" (mesmo sistema de cima). Devolve o erro que sobrou.
+export function mirarBico(p, ang, limite = 0.6) {
+  p.cabeca = 0; const d = ang - bocaDoBico(p).ang, n = Math.atan2(Math.sin(d), Math.cos(d));
+  p.cabeca = Math.max(-limite, Math.min(limite, n)); return n - p.cabeca;
 }
 // voo batendo asas: quase tudo sai de uma fase só
 export function poseVoo(t, ritmo = 5.2) {

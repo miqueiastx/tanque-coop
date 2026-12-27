@@ -1478,7 +1478,7 @@ python ferramentas/processar_cenario.py chefes
 - **Saídas**: `assets/chefes/<id>.webp` (atlas com as partes) e `data/chefes/imagens.js` (GERADO). Provas em
   `capturas/processamento/chefes/` (`<id>-partes.png` mostra cada polígono e ponto sobre o casco).
 - **Na ficha do chefe**: `visual: { imagem: imagens.<id>, animacao: {...}, fumacaEscape: {...} }`.
-  `animacao`: `balanco`/`balancoParado` (m), `frequencia`, `giroCanhao` (graus que o cano acompanha a mira —
+  `animacao`: `balanco`/`balancoParado` (m), `frequencia`, `giroCanhao` (graus que o cano acompanha a mira, um número ou `[para baixo, para cima]` —
   pouco, para não mostrar o recorte), `coice`/`tempoCoice`, `coiceMorteiro`/`tempoMorteiro`, `clarao`
   (s), `tamanhoClarao` (m), `piscarOlhos` ([mín, máx] s), `tempoNicho` e `furia { cor, tinta, aura, raioAura,
   pulso, fumaca }` (estágio furioso: tinta vermelha, aura e fumaça multiplicada). A piscada de dano usa
@@ -1511,7 +1511,11 @@ O **Mamute** (v0.26.0, `data/chefes/partes/mamute.js`) usa o mesmo método, com 
 - `suave: true` = cortes com borda suave; `limparRoxo` = quantos px a partir da borda perdem o roxo do fundo (gelo e neve).
 - No canhão: `porCima: true` = desenhado depois do casco, por fora do mantelete; `luva` = o anel preso ao mantelete, por cima
   do cano. A luva gira com o cano, mas não recua: no coice o cano entra nela.
-- No `morteiro`: `bocas: [x, y, x, y]` = uma por tubo. A 1ª bomba sai da 1ª boca, a 2ª da outra, e assim por diante.
+- No `morteiro`: `tubos` = um por bomba (a 1ª sai do 1º, a 2ª do outro...), cada um com `pivo`, `boca`, `corta` (o contorno dele na
+  pintura) e, se quiser, `em` (onde o pivô fica preso) e `grausTubo`. Ou, com os tubos numa peça só, `bocas: [x, y, x, y]`.
+  `grausTubo` = inclinação do tubo na pintura. Na arte ele aponta para trás; o jogo espelha cada tubo no `pivo` dele e o levanta até o
+  `anguloLancamento` do ataque (para trás, se o alvo estiver atrás). `fixo: true` desliga isso (os chefões antigos
+  do laboratório, que têm o berço do tubo pintado no casco).
 - Em `rodagem`: `atras` = chapa do casco que passa por trás da esteira (balança com o casco; o que a esteira escondia é pintado
   puxando a cor da `borda`); em `pneus`, `copiar: [[para, de]]` usa a arte de outra roda e `corAtras` é a lateral escondida;
   em `disco`, `pular` = linhas do meio que levam a sombra da saia e são clareadas.
@@ -1607,7 +1611,7 @@ Turbina quebrada: ela cai à frente do tanque e leva dano cheio. (O tanque do jo
 | `voo` | `altura` (8 a 12), `adiante` e `alcance` (meio e tamanho do vai e vem), velocidades, `som` da asa |
 | `turbina` | `vida` (multiplicada pela da onda), `danoDrone`, `lugar`, `raio`, `mira` (cores do anel) |
 | `bombas` | `aviso` (**1,3 s no mínimo**; nunca encurta), `soltar`, `previsao`, `espaco` e `entre` (o par), `livre` (lugar de fuga), `sombra` |
-| `bico` | `arma`, `boca` e `distancia`; tiros, intervalo e `preparo` ficam no ataque |
+| `bico` | `arma` e `distancia` (o tiro sai da ponta do cano desenhado, para onde ele aponta: a cabeça é que mira); tiros, intervalo e `preparo` ficam no ataque |
 | `rasante` | `aviso` (**1,3 s no mínimo**), `largura` da faixa (até 12), `velocidade`, `dano`, `alturaAtinge` (pulou mais alto, escapou) |
 | `queda` | `tempo` no chão, `longe` (distância do tanque), `mensagem`, `fala` (só na primeira queda) |
 | `cansaco` | ninguém quebrou a turbina em `depois` segundos: ela pousa por `tempo` segundos. É o que impede a luta de travar |

@@ -67,11 +67,10 @@ export default {
     previsao: 0.45, previsaoMaxima: 3,   // mira um pouco à frente de quem está andando
     alcance: 12,              // até onde ela mira para cada lado dela mesma
     espaco: 6, entre: 0.5, livre: 12,    // par de bombas: distância e tempo entre elas; do outro lado sobram estes metros livres
-    garra: [-0.9, -3.4],
     somAviso: 'polvo_aviso', som: 'arara_bomba',
     sombra: { y: -0.08, altura: 0.5, comeco: 0.25, alfa: 0.72, cor: '#120a14', corBorda: '#ff7a2e', seta: { altura: 5, largura: 1.2 } }   // como a do Polvo
   },
-  bico: { arma: 'canhao-arara', boca: [3.6, -0.3], distancia: 7 },
+  bico: { arma: 'canhao-arara', distancia: 7 },
   rasante: {
     aviso: 2,                 // da faixa aparecer até ela começar a descer
     largura: 9,               // faixa do chão atingida

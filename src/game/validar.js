@@ -795,13 +795,12 @@ function validarChefeVoador(f, c, onde, exigir, faltando, som, arma) {
     exigir(B.aviso >= 1.3, `${o}: "aviso" precisa ter pelo menos 1,3 s (tempo de a criança e o tanque saírem da sombra)`);
     exigir(B.soltar < B.aviso - 0.3, `${o}: "soltar" acontece dentro do aviso (a bomba leva o resto para cair)`);
     exigir(num(B.previsao) && B.previsao >= 0, `${o}: "previsao" precisa ser um número (0 = mira onde o tanque está)`);
-    exigir(ponto(B.garra), `${o}: "garra" precisa ser [x, y]`);
     if (f.armas[B.arma]) exigir(B.livre > 2 * f.armas[B.arma].raioExplosao + 4, `${o}: "livre" precisa deixar lugar para fugir (mais que o dobro do raio da bomba, com 4 m de folga)`);
     faltando(B.sombra || {}, ['altura', 'comeco', 'alfa', 'cor', 'corBorda', 'seta'], `${o}, sombra`);
     if (B.sombra) exigir(corDePerigo(B.sombra.corBorda), `${o}, sombra: "corBorda" precisa ser vermelho, laranja ou amarelo (cor de perigo)`);
     som(B.som, `${o}, som`); som(B.somAviso, `${o}, somAviso`);
   }
-  if (c.bico) { arma(c.bico.arma, `${onde}, bloco bico`); exigir(ponto(c.bico.boca) && c.bico.distancia > 0, `${onde}, bloco bico: precisa de "boca" [x, y] e "distancia" maior que 0`); }
+  if (c.bico) { arma(c.bico.arma, `${onde}, bloco bico`); exigir(c.bico.distancia > 0, `${onde}, bloco bico: precisa de "distancia" maior que 0`); }
   const R = c.rasante;
   if (R) {
     const o = `${onde}, bloco rasante`;
@@ -1025,6 +1024,10 @@ function validarVisuais(f, exigir) {
       // v0.26.0: morteiro de vários tubos e luz presa ao canhão
       const bc = im.morteiro && im.morteiro.bocas;
       if (bc !== undefined) exigir(Array.isArray(bc) && bc.length >= 2 && bc.length % 2 === 0 && bc.every(Number.isFinite), `${onde}: morteiro.bocas precisa ser [x, y, x, y...], um par por tubo (data/chefes/partes, e rode o script)`);
+      const tb = im.morteiro && im.morteiro.tubos, par = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);   // v0.36.1
+      if (tb !== undefined) exigir(Array.isArray(tb) && tb.length && tb.every((t) => par(t.pivo) && par(t.boca) && (t.em === undefined || par(t.em)) && Array.isArray(t.corta) && t.corta.length >= 6 && t.corta.length % 2 === 0), `${onde}: cada item de morteiro.tubos precisa de "pivo" [x, y], "boca" [x, y] e "corta" (contorno [x, y, x, y...] com 3 pontos ou mais)`);
+      const gt = im.morteiro && im.morteiro.grausTubo;   // v0.36.1
+      if (gt !== undefined) exigir(gt >= 0 && gt < 90, `${onde}: morteiro.grausTubo precisa ser de 0 a 90 (inclinação do tubo na pintura)`);
       for (const l of im.luzes || []) if (l.cano !== undefined) exigir(im.canhoes && im.canhoes[l.cano] && l.rx > 0 && l.ry > 0 && l.minimo >= 0 && l.maximo <= 1, `${onde}: luz com "cano" precisa de um canhão que exista (0 = o primeiro), rx, ry, minimo e maximo (0 a 1)`);
       return;
     }

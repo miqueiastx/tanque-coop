@@ -150,8 +150,8 @@ export class LutaArara extends LutaChefe {
       b.t += dt;
       if (b.t >= 0 && !b.som) { b.som = true; p.sons.tocar(B.somAviso, b.x); }
       if (!b.solta && b.t >= B.soltar) {
-        c.noMundo(B.garra, tmp);
-        b.solta = true; b.x0 = tmp.x; b.y0 = tmp.y; this.semBomba = 0.5;
+        c.arte.garra(c, tmp);
+        b.solta = true; b.ang = tmp.ang; b.lado = -tmp.lado; b.x0 = tmp.x; b.y0 = tmp.y; this.semBomba = 0.5;
         p.sons.tocar(B.som, b.x);
       }
       if (!b.solta) continue;
@@ -173,10 +173,13 @@ export class LutaArara extends LutaChefe {
     const c = this.c, d = a.def, t = p.tanque, K = c.ficha.bico, arma = p.f.armas[K.arma];
     this.voarAte(this.dentro(p, t.x - c.direcao * K.distancia), this.altura(p), dt, c.ficha.voo.velocidade);
     if (a.t < d.preparo) this.olhar(t.x - c.x);
+    // o cano mira de verdade: a cabeça vira e o tiro sai da ponta, na direção em que o cano aponta (o erro entra na mira)
+    c.arte.boca(c, tmp);
+    if (a.errou !== a.feitos) { a.errou = a.feitos; a.erro = grausParaRad(aleatorioEntre(-d.imprecisao, d.imprecisao)); }
+    a.cano = c.arte.cabecaPara(c, anguloBalistico(t.x - tmp.x, t.y - tmp.y, arma.velocidade, p.mapa.gravidade * arma.gravidadeMult) + a.erro);
     if (a.feitos < d.tiros && a.t >= d.preparo + a.feitos * d.intervalo) {
       a.feitos++;
-      c.noMundo(K.boca, tmp);
-      const ang = anguloBalistico(t.x - tmp.x, t.y - tmp.y, arma.velocidade, p.mapa.gravidade * arma.gravidadeMult) + grausParaRad(aleatorioEntre(-d.imprecisao, d.imprecisao));
+      const ang = tmp.angulo;
       p.projeteis.disparar(arma, tmp.x, tmp.y, Math.cos(ang) * arma.velocidade, Math.sin(ang) * arma.velocidade, c.equipe, c.multDano * c.mult('dano'));
       p.efeitoDisparo(tmp.x, tmp.y, ang, arma);
       p.sons.tocar(arma.sons.tiro, c.x);
@@ -349,7 +352,7 @@ export class LutaArara extends LutaChefe {
       if (caindo) v.bico = 1;
       if (planando) { v.asa = -0.5; v.asaLonge = -0.4; v.sobe = 0; v.bico = 0.6; v.perna = 0.7; }
       if (a && a.def.tipo === 'rasante' && a.t < 1) v.bico = 1;                      // o grito
-      if (a && a.def.tipo === 'bico') { v.bico = Math.min(1, a.t / a.def.preparo * 1.2); v.cabeca = -0.45 + 0.2 * this.coice; v.raio = 0.9; }
+      if (a && a.def.tipo === 'bico') { v.bico = Math.min(1, a.t / a.def.preparo * 1.2); v.cabeca = a.cano || 0; v.raio = 0.9; }
       const fase = Math.floor(t * F.voo.batida / (Math.PI * 2));                    // uma batida de asa
       if (fase !== this.batida && !caindo) { this.batida = fase; if (p.estado !== 'fim') p.sons.tocar(F.voo.som, c.x); }
     }
@@ -386,7 +389,7 @@ export class LutaArara extends LutaChefe {
     for (const q of this.penas) if (q.chao !== porCima) { ctx.globalAlpha = Math.min(1, (7 - q.t) * 2); desenharPena(ctx, q); }
     ctx.globalAlpha = 1;
     if (!porCima || !c || !c.chassi) return;
-    for (const b of this.bombas) if (b.solta) desenharBomba(ctx, b.px, b.py, c.ficha.visual.escala * 0.62, (b.x - b.x0) * 0.05);
+    for (const b of this.bombas) if (b.solta) desenharBomba(ctx, b.px, b.py, c.ficha.visual.escala * 0.62, b.ang * (1 - Math.min(1, (b.t - c.ficha.bombas.soltar) * 3)) + (b.px - b.x0) * 0.05 * b.lado, b.lado);
     this.desenharMira(ctx, p);
     this.desenharSetas(ctx, p);
   }
