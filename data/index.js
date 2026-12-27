@@ -32,6 +32,8 @@ import vagaLume from './suportes/vaga-lume.js';
 
 // --- Armas ---
 import canhaoTatu from './armas/canhao-tatu.js';
+import metralhadoraGiratoria from './armas/metralhadora-giratoria.js';   // v0.38.0: armas à venda na garagem
+import canhaoRaio from './armas/canhao-raio.js';
 import metralhadoraBeijaFlor from './armas/metralhadora-beija-flor.js';
 import canhaoInimigo from './armas/canhao-inimigo.js';
 import canhaoColosso from './armas/canhao-colosso.js';
@@ -135,7 +137,7 @@ function catalogo(lista) {
 }
 export const equipamentos = catalogo([[tanqueAtivos, 'ativo', 'tanque'], [tanqueModulos, 'modulo', 'tanque'],
   [droneAtivos, 'ativo', 'drone'], [droneModulos, 'modulo', 'drone']]);
-export const armas = porId([canhaoTatu, metralhadoraBeijaFlor, canhaoInimigo, canhaoColosso, bombaColosso,
+export const armas = porId([canhaoTatu, metralhadoraGiratoria, canhaoRaio, metralhadoraBeijaFlor, canhaoInimigo, canhaoColosso, bombaColosso,
   missilTatu, missilHelicoptero, missilBeijaFlor, metralhadoraTorre, canhaoTorre,
   canhaoFortaleza, morteiroFortaleza, canhaoMamute, bombaMamute, canhaoPolvo, canhaoArara, bombaArara, canhaoJabuti, minaJabuti, bombaFormiga, quedaMosquito, bombaBombardeiro,
   metralhadoraDupla, fogueteLebre, tiroJato, chiclete, estalinho, bexigaTinta,

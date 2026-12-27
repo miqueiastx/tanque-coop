@@ -86,7 +86,33 @@ export function validarFichas(f) {
       exigir(Array.isArray(u.fracoes) && u.fracoes.length >= 1 && u.fracoes.every((q, i) => q > 0 && q <= 1 && (!i || q <= u.fracoes[i - 1])), `${or}: "fracoes" precisa ser uma lista de 0 a 1, sem subir (dano no 1º, 2º, 3º alvo)`);
       exigir(cor(u.cor) && cor(u.miolo), `${or}: "cor" e "miolo" precisam ser #rrggbb`);
       exigir(a.disparo && a.disparo.tamanho > 0, `arma "${id}", disparo: precisa de "tamanho" (sem projétil, ele não tem de onde tirar)`);
+    } else if (a.feixe) {
+      // v0.38.0: arma "feixe" (canhão de raio do tanque): sem projétil, com carga
+      const ofe = `arma "${id}", bloco feixe`, u = a.feixe, cor = (c) => /^#[0-9a-f]{6}$/i.test(c);
+      faltando(a, CAMPOS_ARMA.filter((c) => !['projetil', 'explosao', 'raioExplosao', 'tempoVida'].includes(c)), `arma "${id}"`);
+      for (const c of ['carga', 'largura', 'alcance', 'duracao']) exigir(u[c] > 0, `${ofe}: "${c}" precisa ser maior que 0`);
+      exigir(u.carga < a.intervaloTiro, `${ofe}: "carga" precisa ser menor que intervaloTiro (ela conta dentro dele)`);
+      exigir(u.duracao >= 0.15, `${ofe}: "duracao" precisa ter pelo menos 0,15 s (menos que isso vira uma piscada)`);
+      exigir(u.largura <= 0.6, `${ofe}: "largura" até 0,6 m (nada de clarão grande: criança joga)`);
+      exigir(u.danoObjetos === undefined || u.danoObjetos >= 0.3, `${ofe}: "danoObjetos" é um raio de 0,3 m ou mais (ou apague o campo)`);
+      exigir(cor(u.cor) && cor(u.miolo), `${ofe}: "cor" e "miolo" precisam ser #rrggbb`);
+      exigir(!u.turbo || (u.turbo.carga > 0 && u.turbo.intervalo > u.turbo.carga), `${ofe}, turbo: precisa de "carga" maior que 0 e "intervalo" maior que ela`);
+      exigir(a.dano >= 0 && a.velocidade > 0, `arma "${id}": velocidade maior que 0 e dano 0 ou mais`);
+      exigir(a.disparo && a.disparo.tamanho > 0, `arma "${id}", disparo: precisa de "tamanho" (sem projétil, ele não tem de onde tirar)`);
     } else faltando(a, CAMPOS_ARMA, `arma "${id}"`);
+    // v0.38.0: canos que embalam (metralhadora giratória) e o cartão da arma na garagem
+    if (a.giro) {
+      const u = a.giro, og = `arma "${id}", bloco giro`;
+      for (const c of ['subir', 'descer']) exigir(u[c] > 0, `${og}: "${c}" precisa ser maior que 0 (segundos)`);
+      exigir(u.minimo > 0 && u.minimo <= 1, `${og}: "minimo" é uma fração da cadência, de 0 a 1 (0 = nunca atiraria)`);
+      exigir(!a.feixe, `arma "${id}": use "giro" ou "feixe", não os dois`);
+    }
+    if (a.loja) {
+      const u = a.loja, ol = `arma "${id}", bloco loja`;
+      faltando(u, ['nome', 'preco', 'desenho', 'explica', 'pecas'], ol);
+      exigir(Number.isInteger(u.preco) && u.preco >= 0, `${ol}: "preco" precisa ser um número inteiro, 0 ou mais`);
+      exigir(Array.isArray(u.pecas) && u.pecas.length === 5 && u.pecas.every((q) => typeof q === 'string' && q), `${ol}: "pecas" precisa ter 5 nomes (uma peça por nível)`);
+    }
     if (a.turbo) {
       exigir(a.turbo.rajada >= 1 && a.turbo.intervalo > 0 && a.turbo.multiplicadorDano > 0,
         `arma "${id}", bloco turbo: precisa de rajada (1 ou mais), intervalo e multiplicadorDano maiores que 0`);

@@ -53,6 +53,7 @@ import { configurarEfeitosAtivos, marcarAlvo, respingo, atualizarPocas, protecao
   quedaMola, acaoDrone, atualizarCarga, desenharMarcasVeiculo, desenharMola, desenharPocas } from './efeitos-ativos.js';
 import { EfeitosTita } from './efeitos-tita.js';
 import { MiniAbelhas, configurarMiniAbelhas } from './mini-abelhas.js';
+import { ArmasTanque } from './armas-tanque.js';
 import { Raios } from './raio.js';
 import { Apagao, pintar as pintarInimigo } from './apagao.js';
 import { Voadores } from './voadores.js';
@@ -164,6 +165,7 @@ export class Partida {
     this.pocas = [];             // poças de chiclete no chão (v0.11.2)
     configurarEfeitosAtivos(fichas.estilo);
     this.raios = new Raios(); this.apagao = new Apagao();   // Vaga-lume (v0.37.0)
+    this.armasTanque = new ArmasTanque();   // gatilho, metralhadora giratória e canhão de raio (v0.38.0)
     this.abelhas = new MiniAbelhas();   // mini-abelhas do drone Abelha e do Enxame (v0.12.0)
     configurarMiniAbelhas(fichas.estilo, Object.values(fichas.suportes).find((s) => s.aparencia.miniAbelha));
     // Minas do jogador no chão (habilidade 'mina').
@@ -567,7 +569,7 @@ export class Partida {
     this.inimigos = [];
     this.drone = new Suporte(this.fichaDrone, this.f.armas[this.fichaDrone.arma]);
     this.drone.armaTurbo = this.fichaDrone.armaTurbo ? this.f.armas[this.fichaDrone.armaTurbo] : null;
-    this.raios.limpar(); this.apagao.limpar();
+    this.raios.limpar(); this.apagao.limpar(); this.armasTanque.limpar();
     this.drone.carga = null;    // Olhar de Coruja carregando (v0.12.0)
     this.abelhas.preparar(this.fichaDrone, this.f.armas);
     this.tita.limpar();
@@ -931,7 +933,7 @@ export class Partida {
       if (jogando) {
         t.acelerar(j1.mover);
         t.girarMira(j1.girarMira, dt);
-        if (j1.seg.atirar) this.atirarVeiculo(t);
+        this.armasTanque.gatilho(this, t, !!j1.seg.atirar, dt);
         const hab = this.habTanque;
         const op = this.opHab || (this.opHab = { eixoX: 0 });
         op.eixoX = j1.mover;
@@ -941,6 +943,7 @@ export class Partida {
         if (j1.apertou.especial && !this.soltarY && !t.capotado && !t.precisaDesvirar) hab.usar('especial', t, this.acoesHab, op);
       } else {
         t.acelerar(0);
+        this.armasTanque.gatilho(this, t, false, dt);
       }
       this.habTanque.atualizar(dt);
       this.habTanque.atualizarImpulso(t, dt, this.acoesHab, jogando ? j1.mover : 0);
@@ -1013,7 +1016,7 @@ export class Partida {
     if (pd.piscarComTanque && t.piscar > 0 && !this.tanquePiscava) d.piscar = pd.piscar.duracao;
     this.tanquePiscava = t.piscar > 0;
     d.atualizar(dt);
-    this.raios.atualizar(dt);
+    this.raios.atualizar(dt); this.armasTanque.atualizar(dt);
     if (d.carga) atualizarCarga(this, dt, EQUIPE_JOGADOR, this.pintar.dronesNovos);
     if (this.abelhas.lista.length) this.abelhas.atualizar(this, dt, jogando);
     if (this.tita.ativo) this.tita.atualizar(this, dt, EQUIPE_JOGADOR, this.pintar.tita);
@@ -1154,6 +1157,7 @@ export class Partida {
     if (!v.pronto()) return;
     const a = v.arma;
     if (a.punho) return this.atirarPunho(v, a);   // v0.28.0: Titã
+    if (a.feixe) { v.registrarTiro(); this.armasTanque.disparar(this, v, a); return; }   // v0.38.0
     // Turbo do drone: o aperto vira uma rajada (bloco "turbo" da arma).
     let k = 1;
     if (a.turbo && temEfeito(v, 'armasTurbo')) {
@@ -2220,6 +2224,7 @@ export class Partida {
       if (this.estado !== 'inicio' && this.tanque.vivo) this.drone.desenharReticula(ctx);
     }
     if (pin.projeteis) { this.projeteis.desenhar(ctx); this.voadores.desenharDardos(ctx); }
+    this.armasTanque.desenhar(ctx, this);
     if (pin.dronesNovos) { this.raios.desenhar(ctx, this); this.apagao.desenhar(ctx, this); }
     if (pin.particulas && antigos) this.particulas.desenhar(ctx, cam, this.tela.escala);
     this.tela.modoTela();

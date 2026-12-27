@@ -41,9 +41,9 @@ export function escolhaDe(f, pr, dono) {
 }
 
 // v0.38.0: o que está montado no desenho do tanque (src/engine/arte-tanque-pintado.js), pelos níveis comprados.
-function montagemDe(ficha, nm) {
+function montagemDe(ficha, nm, arma) {
   const q = ficha.visual.evolui, n = (k) => (nm && nm[q[k]]) || 0;
-  return { arma: 'canhao', nivel: n('arma'), blindagem: n('blindagem'), motor: n('motor'), lanca: n('lanca') };
+  return { arma: (arma && arma.loja && arma.loja.desenho) || 'canhao', nivel: n('arma'), blindagem: n('blindagem'), motor: n('motor'), lanca: n('lanca') };
 }
 
 const cache = new Map();
@@ -54,12 +54,14 @@ export function montar(f, pr, dono, escolha, niveisPecas) {
   const id = idDono(f, pr, dono), base = ehDrone(f, dono) ? f.suportes[id] : f.veiculos[dono];
   const esc = escolha || escolhaDe(f, pr, id), np = niveisPecas || (pr ? pr.equipamentos.niveis : {});
   const nm = pr ? pr.niveis(id) : null;
-  const chave = id + '|' + JSON.stringify(esc) + '|' + JSON.stringify(np) + '|' + JSON.stringify(nm || {});
+  const arma = !ehDrone(f, id) && pr && pr.armaDe ? pr.armaDe(id) : null;   // v0.38.0: a arma escolhida na garagem
+  const chave = id + '|' + arma + '|' + JSON.stringify(esc) + '|' + JSON.stringify(np) + '|' + JSON.stringify(nm || {});
   let r = cache.get(chave);
   if (!r) {
     const m = montarEquipamentos(base, encaixesDe(f, id), esc, f.equipamentos, np);
     r = { ficha: aplicarMelhorias(m.ficha, nm, m.extras, f.garagem.equipamentos.tetos), efeitos: m.efeitos, sinais: m.sinais, poder: m.poder };
-    if (base.visual && base.visual.evolucao) Object.assign(r.ficha.visual, { evolucao: base.visual.evolucao, montagem: montagemDe(base, nm) });
+    if (arma && f.armas[arma]) r.ficha.canhao.arma = arma;
+    if (base.visual && base.visual.evolucao) Object.assign(r.ficha.visual, { evolucao: base.visual.evolucao, montagem: montagemDe(base, nm, f.armas[r.ficha.canhao.arma]) });
     if (cache.size > 200) cache.clear();
     cache.set(chave, r);
   }

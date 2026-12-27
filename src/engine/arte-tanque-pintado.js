@@ -313,7 +313,8 @@ export class ArteTanquePintado extends ArteVeiculo {
       if (esc > 0) ctx.restore();
     }
     const anim = this.vis.animacao || this.anim0();
-    const recuo = s.recuo * anim.recuo * Math.min(1, this.cL / 3);
+    const dz = pc && v.arma && v.arma.disparo;   // v0.38.0: a arma diz quanto o cano corre e o tamanho da luz
+    const recuo = s.recuo * anim.recuo * Math.min(1, this.cL / 3) * (dz && dz.recuoCano !== undefined ? dz.recuoCano : 1);
     const ac = v.anguloCano, cc = Math.cos(ac), sc = Math.sin(ac);
     const turbo = v.visualAtivo('brilho');
     if (turbo) {
@@ -341,14 +342,15 @@ export class ArteTanquePintado extends ArteVeiculo {
       desenharPeca(ctx, tampa, 0, 0, 0, flash);
       ctx.restore();
     }
-    if (s.clarao > 0) {
-      const b = this.bocaLocal(ac, this.tb), k = s.clarao / this.anim0().tempoClarao;
+    const luz = dz && dz.escalaClarao !== undefined ? dz.escalaClarao : 1;
+    if (s.clarao > 0 && luz > 0) {
+      const b = this.bocaLocal(ac, this.tb), k = luz < 1 ? 1 : s.clarao / this.anim0().tempoClarao;   // arma de rajada: acesa e pequena, sem piscar
       ctx.save();
       ctx.translate(b.x, b.y);
       ctx.rotate(ac);
       ctx.globalAlpha = Math.min(1, k * 1.6);
       // cano duplo (v0.16.3): um clarão menor em cada boca; o tiro sai entre elas
-      const bs = this.bocasP, e = (bs ? 0.3 : 0.6) * (1 + k);
+      const bs = this.bocasP, e = (bs ? 0.3 : 0.6) * (1 + k) * luz;
       if (bs) for (const [bx, by] of bs) { ctx.save(); ctx.translate(bx, by); ctx.scale(e, e); desenharPeca(ctx, this.pecaClarao, 0, 0, 0, null); ctx.restore(); }
       else { ctx.scale(e, e); desenharPeca(ctx, this.pecaClarao, 0, 0, 0, null); }
       ctx.restore();
