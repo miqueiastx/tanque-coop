@@ -35,6 +35,11 @@ export default {
     largura: 624,
     altura: 470
   },
+  'vaga-lume': {
+    arquivo: 'assets/garagem/vitrine-vaga-lume.webp',
+    largura: 723,
+    altura: 575
+  },
   tita: {
     arquivo: 'assets/garagem/vitrine-tita.webp',
     largura: 596,

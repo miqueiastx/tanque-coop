@@ -28,6 +28,7 @@ import arara from './chefes/arara.js';
 import beijaFlor from './suportes/beija-flor.js';
 import coruja from './suportes/coruja.js';
 import abelha from './suportes/abelha.js';
+import vagaLume from './suportes/vaga-lume.js';
 
 // --- Armas ---
 import canhaoTatu from './armas/canhao-tatu.js';
@@ -54,6 +55,7 @@ import tiroJato from './armas/tiro-jato.js';
 import missilBeijaFlor from './armas/missil-beija-flor.js';
 import lunetaCoruja from './armas/luneta-coruja.js';
 import olharCoruja from './armas/olhar-coruja.js';
+import raioVagaLume from './armas/raio-vaga-lume.js';
 import ferraoAbelha from './armas/ferrao-abelha.js';
 import ferraoMiniAbelha from './armas/ferrao-mini-abelha.js';
 import metralhadoraTorre from './armas/metralhadora-torre.js';
@@ -118,7 +120,7 @@ export const versao = '0.36.1';
 
 export const veiculos = porId([tatu, jabuti, lebre, tita, besouro, rinoceronte, formiga, mosquito]);
 export const chefes = porId([colosso, fortaleza, mamute, polvo, arara]);
-export const suportes = porId([beijaFlor, coruja, abelha]);
+export const suportes = porId([beijaFlor, coruja, abelha, vagaLume]);
 
 // --- Equipamentos (v0.11.0): peças da garagem (ativos e módulos, do tanque e do drone) ---
 // Peça nova: escreva o bloco num destes arquivos (o nome do bloco é o id da peça).
@@ -137,7 +139,7 @@ export const armas = porId([canhaoTatu, metralhadoraBeijaFlor, canhaoInimigo, ca
   missilTatu, missilHelicoptero, missilBeijaFlor, metralhadoraTorre, canhaoTorre,
   canhaoFortaleza, morteiroFortaleza, canhaoMamute, bombaMamute, canhaoPolvo, canhaoArara, bombaArara, canhaoJabuti, minaJabuti, bombaFormiga, quedaMosquito, bombaBombardeiro,
   metralhadoraDupla, fogueteLebre, tiroJato, chiclete, estalinho, bexigaTinta,
-  lunetaCoruja, olharCoruja, ferraoAbelha, ferraoMiniAbelha, missilTita, missilChuvaTita, punhoTita]);
+  lunetaCoruja, olharCoruja, ferraoAbelha, ferraoMiniAbelha, raioVagaLume, missilTita, missilChuvaTita, punhoTita]);
 export const torres = porId([torreMetralhadora, torreCanhao]);
 export const mapas = porId([camposOndulados, canionDourado, picosGelados, terceiraPonte, orlaDoRio]);
 export const modos = porId([ondas, semFim]);

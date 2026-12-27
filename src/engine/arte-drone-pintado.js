@@ -10,6 +10,7 @@
 //   mangueira (2 traços curvos), pálpebras ao piscar e o brilho da lente ao curar.
 // Opcionais da v0.21.0 (quem não tem o campo não muda nada):
 //   asas (Coruja): cada asa gira no ombro, atrás ou na frente do corpo, com a chama do jatinho junto;
+//   lanterna (Vaga-lume, v0.37.0; na ficha, aparencia.lanterna): luz macia da cauda, pulsando e mais forte ao atirar;
 //   olhoMira (Beija-flor): um reflexo dentro do vidro que anda para onde a mira aponta;
 //   suporte: só para a arma que fica atrás de alguma parte do corpo; arma.aumento: arma maior que na arte.
 // Enquanto a imagem não chega, ou com a chave "Drones por código" do laboratório, vale o
@@ -18,6 +19,7 @@
 import { guardarPecas, peca, desenharPeca, contorno } from './arte-veiculo.js';
 import { ArteDrone } from './arte-aereos.js';
 import { imagem } from './imagens.js';
+import { brilho } from './arte-imagem.js';
 
 const RAD = Math.PI / 180, VOLTA = Math.PI * 2;
 
@@ -52,6 +54,7 @@ export class ArteDronePintado extends ArteDrone {
     this.bateAsas = (A.batidaAsas || 0) * VOLTA; this.ampAsas = (A.amplitudeAsas || 0) * RAD;
     this.forca = 0;                           // 0..1: quanto o drone está correndo (chama maior)
     this.olhoM = P.olhoMira ? { ...this.m(P.olhoMira.centro), anda: P.olhoMira.anda * e } : null;
+    const lt = A.lanterna; this.lant = lt ? { ...lt, ...this.m(lt.centro), r: lt.raio * e, luz: 0 } : null;   // luz: 1 no tiro, apagando em ~0,4 s
     this.caixa = l;
     this.discos = (P.helices || []).map((h) => ({ ...this.m(h.disco), ang: -h.disco[4] * RAD, volta: h.volta }));
     this.nHelices = this.discos.length;
@@ -148,10 +151,20 @@ export class ArteDronePintado extends ArteDrone {
     for (const p of [...(this.P.olhos ? [this.pecaPalpebra(1), this.pecaPalpebra(2)] : []), ...(this.ap.brilhoCura ? [this.pecaBrilho] : [])]) desenharPeca(ctx, p, 0, 0, 0, null);
   }
 
+  marcarTiro(arma) { super.marcarTiro(arma); if (this.lant) this.lant.luz = 1; }
+  // luz por cima do vidro (o miolo) e em volta dele, sem clarão grande
+  desenharLanterna(ctx, d, tempo) {
+    const q = this.lant, onda = 0.5 + 0.5 * Math.sin(tempo * q.ritmo * VOLTA);
+    const k = Math.max(q.fraca + (q.forte - q.fraca) * onda, q.tiro * q.luz, Math.min(1, d.lampejo * 2)), b = brilho(q.cor);
+    for (const [r, a] of [[q.r * q.abertura, 0.75], [q.r * 1.05, 0.6]]) { ctx.globalAlpha = k * a; ctx.drawImage(b.canvas, b.x, b.y, b.w, b.h, q.x - r, q.y - r, r * 2, r * 2); }
+    ctx.globalAlpha = 1;
+  }
+
   // força da chama: sobe depressa quando o drone corre e volta macia
   atualizar(d, dt) {
     const x0 = this.xAnt;
     super.atualizar(d, dt);
+    if (this.lant && this.lant.luz > 0) this.lant.luz = Math.max(0, this.lant.luz - dt / 0.4);
     if (!this.asas.length || !this.ap.chama || x0 === null || !(dt > 0)) return;
     const alvo = Math.min(1, Math.abs(d.x - x0) / dt / this.ap.chama.velocidadeCheia);
     this.forca += (alvo - this.forca) * Math.min(1, dt * (alvo > this.forca ? 8 : 3));
@@ -207,6 +220,7 @@ export class ArteDronePintado extends ArteDrone {
       ctx.lineWidth = mg.larg * 0.3; ctx.strokeStyle = mg.claro; ctx.stroke();
     }
     desenharPeca(ctx, this.pecaCorpo, 0, 0, 0, pisca);
+    if (this.lant) this.desenharLanterna(ctx, d, tempo);
     const pi = this.ap.piscarOlhos;
     if (pi && this.P.olhos) {
       const f = tempo % pi.intervalo;
