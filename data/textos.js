@@ -159,14 +159,15 @@ export default {
     abas: { som: 'Som', jogo: 'Jogo', tela: 'Tela', controles: 'Botões' },
     musica: 'Música', efeitos: 'Efeitos', vozes: 'Vozes',
     testar: 'Testar som', religar: 'Religar som', saidas: { direta: 'Saída 1', folgada: 'Saída 2', elemento: 'Saída 3' },
-    legendas: 'Legendas', apagar: 'Apagar progresso',
+    legendas: 'Legendas', sensibilidade: 'Sensibilidade da mira', apagar: 'Apagar progresso',
     filmes: 'Rever filmes', filmes_: { abertura: 'Abertura do jogo', 'vitoria-colosso': 'Fase 1: vitória', 'vitoria-fortaleza': 'Fase 2: vitória', 'vitoria-mamute': 'Fase 3: vitória', 'abertura-ponte': 'Fase 4: abertura', 'vitoria-polvo': 'Fase 4: vitória', 'abertura-rio': 'Fase 5: abertura', 'vitoria-arara': 'Fase 5: vitória' },
     qualidade: 'Qualidade', resolucao: 'Resolução', taxa: 'Quadros', desempenho: 'Medidor', medir: 'Testar desempenho',
     sim: 'SIM', nao: 'NÃO',
     valores: {
       qualidade: { auto: 'Automática', alta: 'Alta', leve: 'Leve' },
       resolucao: { auto: 'Automática', '720p': '720p', '1080p': '1080p' },
-      taxa: { 60: '60', 30: '30 estável' }
+      taxa: { 60: '60', 30: '30 estável' },
+      sensibilidade: { baixa: 'Baixa', media: 'Média', alta: 'Alta' }
     },
     // v0.18.2: explicação curta embaixo da linha em foco (aba Tela), por opção escolhida
     explica: {
@@ -182,6 +183,7 @@ export default {
         '1080p': 'Imagem mais nítida. Usa mais memória do aparelho.'
       },
       taxa: { 60: 'Movimento mais liso.', 30: 'Movimento mais calmo e estável, bom para aparelhos lentos.' },
+      sensibilidade: { baixa: 'A mira do drone gira devagar e com calma.', media: 'A mira do drone no ponto certo para a maioria.', alta: 'A mira do drone gira mais rápido.' },
       desempenho: { true: 'Mostra números de velocidade na tela, para testes.', false: 'Os números de teste ficam escondidos.' },
       medir: { menu: 'Mede sozinho por uns 4 minutos e mostra uma tabela para fotografar.', pausa: 'Encerra esta partida e mede sozinho por uns 4 minutos.' }
     }

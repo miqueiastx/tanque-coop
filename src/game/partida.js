@@ -965,6 +965,7 @@ export class Partida {
 
     if (jogando) {
       if (this.droneManual) {
+        d.sensibilidade = this.f.ajustes.sensibilidadeMira[this.opcaoHistoria('sensibilidade')] || 1;   // vale na hora, também pela pausa
         d.mirarPara(j2.miraLivreX, j2.miraLivreY, dt);
         this.assistirMiraDrone(dt);
         if (j2.seg.atirar) this.atirarDrone();
@@ -1115,7 +1116,9 @@ export class Partida {
     }
   }
 
-  // Assistência de mira do drone: o inimigo mais alinhado com a mira, dentro do alcance.
+  // Assistência de mira do drone: o inimigo mais alinhado com a direção APONTADA (com o analógico solto, com a
+  // mira), dentro do alcance. v0.36.1: antes era sempre com a mira, e entre dois inimigos a uns 20 graus a ajuda
+  // da Coruja segurava no primeiro.
   assistirMiraDrone(dt) {
     const d = this.drone;
     const a = d.ficha.mira.assistencia;
@@ -1129,10 +1132,10 @@ export class Partida {
       const dx = e.x - piv.x, dy = e.y - piv.y;   // do pivô da arma: o tiro sai dali (v0.18.2)
       if (dx * dx + dy * dy > a.alcance * a.alcance) continue;
       const ang = anguloBalistico(dx, dy, d.arma.velocidade, this.mapa.gravidade * d.arma.gravidadeMult);
-      const dif = Math.abs(normalizarAngulo(ang - d.anguloAlvo));
+      const dif = Math.abs(normalizarAngulo(ang - (d.mexendo ? d.destino : d.anguloAlvo)));
       // v0.18.2: analógico apontando para fora do cone deste inimigo: a ajuda não segura a mira nele
       // (a da Coruja é forte e prendia numa torre longe, no caminho da virada)
-      if (d.mexendo && Math.abs(normalizarAngulo(ang - d.destino)) > grausParaRad(a.cone)) continue;
+      if (d.mexendo && dif > grausParaRad(a.cone)) continue;
       if (dif < melhor) { melhor = dif; alvoAng = ang; }
     }
     if (melhor < Infinity) d.assistir(alvoAng, dt);

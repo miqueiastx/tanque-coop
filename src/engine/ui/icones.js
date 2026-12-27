@@ -4,7 +4,7 @@
 // ============================================================================
 export const ICONES_UI = ['jogar', 'anterior', 'garagem', 'engrenagem', 'infinito', 'lixeira', 'casa', 'repetir', 'proximo', 'som', 'musica',
   'voz', 'legenda', 'chefe', 'qualidade', 'quadros', 'medidor', 'controle', 'tela', 'cadeado', 'certo', 'mais', 'sair', 'voltar', 'carrinho', 'estrela',
-  'trofeu', 'coracao', 'torre', 'forte'];   // v0.14.0: critérios das estrelas e a fase bônus
+  'trofeu', 'coracao', 'torre', 'forte', 'mira'];   // v0.14.0: critérios das estrelas e a fase bônus
 
 const T = Math.PI * 2;
 
@@ -67,6 +67,10 @@ export function desenharIconeUi(c, nome, x, y, s, cor) {
       c.lineWidth = s * 0.2; L(-0.3, 0.6, -0.3, -0.65, 0.85, -0.88, 0.85, 0.4); c.stroke(); L(-0.3, -0.45, 0.85, -0.68); c.lineWidth = s * 0.4; c.stroke(); return true;
     case 'voz':
       R(-1, -0.8, 2, 1.25, 0.35); c.fill(); L(-0.5, 0.3, -0.6, 0.95, 0.15, 0.35); c.closePath(); c.fill(); return true;
+    case 'mira':
+      c.lineWidth = s * 0.24; O(0, 0, 0.62); c.stroke(); O(0, 0, 0.18); c.fill();
+      for (const [a, b] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) { L(a * 0.42, b * 0.42, a, b); c.stroke(); }
+      break;
     case 'legenda':
       c.beginPath(); c.rect(x - s, y - 0.75 * s, 2 * s, 1.5 * s);
       for (const [a, b, w] of [[-0.75, 0.05, 0.7], [0.1, 0.05, 0.65], [-0.75, 0.38, 1.1]]) c.rect(x + a * s, y + b * s, w * s, 0.17 * s);

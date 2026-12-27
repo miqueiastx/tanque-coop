@@ -30,7 +30,7 @@ const BOTOES = {
   proxima: ['proximo', 'verde'], extra: ['forte', 'laranja'], denovo: ['repetir', 'amarelo'], menu: ['casa', 'cinza'],
   nao: ['voltar', 'verde'], apagar: ['lixeira', 'vermelho']
 };
-const ICONES_OPCAO = { musica: 'musica', efeitos: 'som', vozes: 'voz', legendas: 'legenda', filmes: 'proximo',
+const ICONES_OPCAO = { musica: 'musica', efeitos: 'som', vozes: 'voz', legendas: 'legenda', sensibilidade: 'mira', filmes: 'proximo',
   apagar: 'lixeira', qualidade: 'estrela', resolucao: 'tela', taxa: 'quadros', desempenho: 'medidor', medir: 'medidor', testar: 'som', religar: 'som' };
 const ICONES_ABA = { som: 'som', jogo: 'jogar', tela: 'tela', controles: 'controle' };
 

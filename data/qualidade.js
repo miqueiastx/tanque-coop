@@ -162,6 +162,7 @@ export default {
     desempenho: false,    // medidor desligado
     qualidade: 'auto',    // 'auto' | 'alta' | 'leve'
     resolucao: 'auto',    // 'auto' | '720p' | '1080p'
-    taxa: 60              // 60 ou 30 ("30 estável": último recurso se o jogo engasgar em 60)
+    taxa: 60,             // 60 ou 30 ("30 estável": último recurso se o jogo engasgar em 60)
+    sensibilidade: 'media'   // mira do drone: 'baixa' | 'media' | 'alta' (números em data/ajustes.js, sensibilidadeMira)
   }
 };

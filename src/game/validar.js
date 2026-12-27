@@ -175,6 +175,9 @@ export function validarFichas(f) {
     exigir(q.auto && q.perfis && q.perfis[q.auto.padrao], 'data/qualidade.js: auto.padrao deve ser um dos perfis');
     exigir(q.auto && Array.isArray(q.auto.navegador) && Array.isArray(q.auto.placas) && q.auto.quadroLento > 0 && q.auto.segundos > 0 && q.auto.ignorar > 0, 'data/qualidade.js: auto precisa de listas "navegador" e "placas" e de quadroLento, segundos e ignorar maiores que zero');
     exigir(q.padroes && [60, 30].includes(q.padroes.taxa), 'data/qualidade.js: padroes.taxa deve ser 60 ou 30');
+    const sm = f.ajustes.sensibilidadeMira;   // v0.36.1
+    exigir(sm && ['baixa', 'media', 'alta'].every((k) => sm[k] >= 0.3 && sm[k] <= 3), 'data/ajustes.js: sensibilidadeMira precisa de baixa, media e alta, cada uma entre 0.3 e 3');
+    exigir(q.padroes && sm && sm[q.padroes.sensibilidade] !== undefined, 'data/qualidade.js: padroes.sensibilidade deve ser "baixa", "media" ou "alta"');
     const lab = q.laboratorio;
     exigir(lab && Array.isArray(lab.resolucoes) && lab.resolucoes.length && lab.resolucoes.every((r) => r >= 0.3 && r <= 1), 'data/qualidade.js: laboratorio.resolucoes precisa ser uma lista de números entre 0.3 e 1');
     exigir(lab && lab.atalho && Array.isArray(lab.atalho.botoes) && lab.teclas, 'data/qualidade.js: laboratorio precisa de "atalho" e "teclas"');

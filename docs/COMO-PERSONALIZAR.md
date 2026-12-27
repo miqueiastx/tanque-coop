@@ -2450,6 +2450,11 @@ não esperar a rede.
     `cone` (graus) e do `alcance` (m), a mira gira `freio` mais devagar (0,2 = 20%) e é puxada de leve
     para ele (`forca`) só enquanto o jogador mexe no analógico (`puxarParado: true` puxa sempre). `forca: 0`
     e `freio: 0` desligam;
+  - Com o analógico apontando, a ajuda escolhe o inimigo mais perto da direção apontada: com dois juntos, apontar
+    para o segundo troca de alvo;
+  - Opções > Jogo > **Sensibilidade da mira** (Baixa, Média, Alta) multiplica `velocidadeMaxima` e `aproximacao` na hora,
+    sem mexer na ficha nem na assistência: `data/ajustes.js`, `sensibilidadeMira`; a de fábrica é `padroes.sensibilidade`,
+    em `data/qualidade.js`;
   - `reticula: { distancia, raio, espessura, cor, corContorno }`: o alvo desenhado na frente do drone.
     Vem **desligado** (`reticula: null`); o exemplo para religar está comentado na ficha. A assistência
     de mira continua funcionando sem a retícula.

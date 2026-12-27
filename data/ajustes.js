@@ -160,6 +160,9 @@ export default {
   },
 
   vibracao: true,           // vibrar o controle (se o navegador permitir)
+  // Opções > Jogo > Sensibilidade da mira (só a mira do drone no analógico): multiplica velocidadeMaxima e
+  // aproximacao da ficha do drone. A assistência de mira não muda.
+  sensibilidadeMira: { baixa: 0.75, media: 1, alta: 1.35 },
 
   // Progresso das fases (v0.14.0): cada fase tem 3 ESTRELAS, uma por critério desta lista
   // (na ordem). Cada critério conseguido fica marcado para sempre, mesmo que seja em partidas

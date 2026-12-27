@@ -33,18 +33,21 @@ export default {
     // freio novo (0,2) e sem puxar com o analógico parado. Medido com jogador simulado
     // (tremor de mão ±6°): erro com alvo parado 2,5° -> 1,2°; alvo andando 2,5° -> 2,2°;
     // virar 120° até o alvo 0,8 s -> 1,1 s.
-    velocidadeMaxima: 180, // graus por segundo com o analógico todo inclinado
+    // v0.36.1 (a mira copiava o tremor da mão): velocidadeMaxima 180 -> 150, aproximacao 12 -> 6, assistência
+    // forca 1,5 -> 5 e cone 10 -> 18. Baixar só a velocidadeMaxima não muda nada: perto do alvo quem manda é a
+    // aproximacao. O jogador ajusta em Opções > Jogo > Sensibilidade da mira (data/ajustes.js, sensibilidadeMira).
+    velocidadeMaxima: 150, // graus por segundo com o analógico todo inclinado
     expoente: 2,           // curva de resposta: 1 = linear; 2 = toque leve gira bem devagar
     limiarAnalogico: 0.3,  // inclinação mínima (0 a 1) para a mira se mexer
-    aproximacao: 12,       // perto do destino gira no máximo isto x o ângulo que falta (graus/s
+    aproximacao: 6,        // perto do destino gira no máximo isto x o ângulo que falta (graus/s
                            // por grau): o tremor da mão mexe pouco a mira. 0 = desligado
     suavidade: 11,         // suavização do movimento (maior = segue mais rápido, menor = mais macio)
     // Assistência: com um inimigo perto da mira, ajuda sem "grudar".
     assistencia: {
-      forca: 1.5,          // puxão para o inimigo (0 desliga; 2-4 é leve; 8+ quase gruda)
+      forca: 5,            // puxão para o inimigo (0 desliga; 2-4 é leve; 8+ quase gruda)
       freio: 0.2,          // com o inimigo dentro do cone, a mira gira 20% mais devagar (0 desliga)
       puxarParado: false,  // true = puxa mesmo com o analógico solto (era assim até a v0.6.0)
-      cone: 10,            // só ajuda se o inimigo estiver até estes graus da mira
+      cone: 18,            // só ajuda se o inimigo estiver até estes graus da mira
       alcance: 30          // e até estes metros do drone
     },
     // Alvo desenhado na direção da mira. null = desligado (padrão desde a v0.2.1).

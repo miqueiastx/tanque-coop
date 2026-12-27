@@ -15,6 +15,7 @@ export class Suporte {
     this.x = 0; this.y = 0;
     this.angulo = 0;
     this.anguloAlvo = 0;
+    this.sensibilidade = 1;   // Opções > Jogo > Sensibilidade da mira: multiplica velocidadeMaxima e aproximacao (a ficha não muda)
     this.destino = 0;     // para onde o analógico aponta (com "mexendo")
     this.energia = ficha.energia.maxima;
     this.recarga = 0;
@@ -72,8 +73,8 @@ export class Suporte {
     if (!this.mexendo) return;
     const k = Math.min(1, (inc - m.limiarAnalogico) / (1 - m.limiarAnalogico));
     const destino = this.destino = Math.atan2(vy, vx);
-    let vel = grausParaRad(m.velocidadeMaxima) * Math.pow(k, m.expoente);
-    if (m.aproximacao) vel = Math.min(vel, Math.abs(normalizarAngulo(destino - this.anguloAlvo)) * m.aproximacao);
+    let vel = grausParaRad(m.velocidadeMaxima) * this.sensibilidade * Math.pow(k, m.expoente);
+    if (m.aproximacao) vel = Math.min(vel, Math.abs(normalizarAngulo(destino - this.anguloAlvo)) * m.aproximacao * this.sensibilidade);
     const a = m.assistencia;
     if (a && a.freio && this.noAlvo) vel *= 1 - a.freio;
     this.anguloAlvo = girarPara(this.anguloAlvo, destino, vel, dt);

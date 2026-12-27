@@ -24,12 +24,12 @@ export default {
   danoChefe: 1.4,
 
   mira: {
-    velocidadeMaxima: 170,
+    velocidadeMaxima: 150,   // v0.36.1: 170 -> 150 e aproximacao 12 -> 6 (veja beija-flor.js)
     expoente: 2,
     limiarAnalogico: 0.3,
-    aproximacao: 12,
+    aproximacao: 6,
     suavidade: 11,
-    // Assistência GENEROSA (o Beija-flor: força 1,5, cone 10°, sem puxar parado): procura
+    // Assistência GENEROSA (o Beija-flor: a mesma força, cone 18°, 30 m, sem puxar parado): procura
     // inimigos até 24° da mira e 60 m, puxa com força e continua puxando com o analógico
     // solto. Com a curva do tiro (arma, bloco guiado), errar fica difícil.
     assistencia: { forca: 5, freio: 0.35, puxarParado: true, cone: 24, alcance: 60 },

@@ -12,12 +12,12 @@ export const ITENS_PAUSA = ['continuar', 'opcoes', 'sair'];
 // Opções: abas trocadas com LB / RB.
 export const ABAS_OPCOES = [
   { id: 'som', itens: ['musica', 'efeitos', 'vozes', 'testar', 'religar'] },
-  { id: 'jogo', itens: ['legendas', 'filmes', 'apagar'] },
+  { id: 'jogo', itens: ['legendas', 'sensibilidade', 'filmes', 'apagar'] },
   { id: 'tela', itens: ['qualidade', 'resolucao', 'taxa', 'desempenho', 'medir'] },
   { id: 'controles', itens: [] }
 ];
 // No meio de uma partida não dá para apagar o progresso.
-const JOGO_NA_PAUSA = ['legendas'];
+const JOGO_NA_PAUSA = ['legendas', 'sensibilidade'];
 export function itensOpcoes(m) {
   const a = ABAS_OPCOES[m.aba];
   if (a.id !== 'jogo') return a.itens;
@@ -25,7 +25,7 @@ export function itensOpcoes(m) {
   return m.opcoesDe === 'pausa' ? JOGO_NA_PAUSA : m.filmesVistos.length ? a.itens : a.itens.filter((i) => i !== 'filmes');
 }
 // Opções de escolha (não volume): valores possíveis, na ordem em que ◀ ▶ alternam.
-export const ESCOLHAS_OPCOES = { legendas: [true, false], desempenho: [false, true], qualidade: ['auto', 'alta', 'leve'], resolucao: ['auto', '720p', '1080p'], taxa: [60, 30] };
+export const ESCOLHAS_OPCOES = { legendas: [true, false], desempenho: [false, true], qualidade: ['auto', 'alta', 'leve'], resolucao: ['auto', '720p', '1080p'], taxa: [60, 30], sensibilidade: ['baixa', 'media', 'alta'] };
 
 const CHAVE_MEDIR = 'tanqueCoop.medirAoAbrir';   // teste pedido junto com troca de qualidade
 const ENTRADAS = ['confirmar', 'sair', 'menuCima', 'menuBaixo', 'menuEsquerda', 'menuDireita', 'pausa'];

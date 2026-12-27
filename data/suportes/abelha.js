@@ -18,8 +18,9 @@ export default {
   multiplicadorDano: 1,
 
   mira: {
-    velocidadeMaxima: 180, expoente: 2, limiarAnalogico: 0.3, aproximacao: 12, suavidade: 11,
-    assistencia: { forca: 2, freio: 0.25, puxarParado: false, cone: 14, alcance: 30 },
+    // v0.36.1: os números do Beija-flor (o porquê está em beija-flor.js); só o freio é um pouco maior
+    velocidadeMaxima: 150, expoente: 2, limiarAnalogico: 0.3, aproximacao: 6, suavidade: 11,
+    assistencia: { forca: 5, freio: 0.25, puxarParado: false, cone: 18, alcance: 30 },
     reticula: null
   },
 
