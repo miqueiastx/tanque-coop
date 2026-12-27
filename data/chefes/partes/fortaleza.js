@@ -18,7 +18,8 @@ export default {
   // Os três tubos de morteiro de trás (só a parte de cima; as bases ficam no bunker).
   morteiro: {
     remover: [846, 264, 866, 222, 900, 210, 962, 200, 1002, 204, 1040, 228, 1034, 266],
-    pivo: [930, 292], boca: [985, 214]
+    pivo: [930, 292], boca: [985, 214], grausTubo: 46,
+    tubos: [{ pivo: [936, 266], em: [934, 277], boca: [977, 222], corta: [885, 272, 885, 262, 905, 235, 905, 190, 1000, 190, 1000, 222, 986, 238, 975, 249, 959, 264, 957, 272] }, { pivo: [981, 268], em: [980, 279], boca: [1020, 232], grausTubo: 43, corta: [957, 272, 959, 264, 975, 249, 986, 238, 1000, 222, 1000, 190, 1050, 190, 1050, 272] }, { pivo: [862, 264], em: [866, 279], boca: [888, 226], grausTubo: 51, corta: [848, 190, 905, 190, 905, 235, 877, 265, 853, 247] }]
   },
 
   // Nichos: a torrinha de dentro sai (desliza no sentido do cano) quando a Fortaleza

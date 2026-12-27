@@ -49,7 +49,7 @@ export default {
   motor: { velocidade: 4, torque: 220 },   // lento e forte
   canhao: {
     arma: 'canhao-colosso',
-    anguloMin: -5, anguloMax: 175,       // 175 = consegue mirar para trás
+    anguloMin: -20, anguloMax: 175,       // 175 = consegue mirar para trás
     anguloInicial: 20, velocidadeGiro: 90,
     comprimento: 3.4, espessura: 0.55,
     multiplicadorDano: 1
@@ -65,7 +65,7 @@ export default {
     imagem: imagens.colosso,
     imagemAntiga: imagens['colosso-antigo'],   // chave "Chefões antigos" do laboratório (só carrega se ligar)
     animacao: {
-      balanco: 0.05, balancoParado: 0.012, giroCanhao: 6, coice: 0.35, coiceMorteiro: 0.3,
+      balanco: 0.05, balancoParado: 0.012, giroCanhao: [12, 22], coice: 0.35, coiceMorteiro: 0.3,
       furia: { cor: '#ff2a1a', tinta: 0.35, aura: 0.95, raioAura: 22, fumaca: 2.5 }
     },
     fumacaEscape: { intervalo: 0.3, vida: 1.4, tamanho: 0.6, cor: '#77706e' }

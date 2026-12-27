@@ -26,6 +26,7 @@ export const TIPOS_ATAQUE = ['rajada', 'bomba_gigante', 'invocar'];
 
 const tmp = { x: 0, y: 0 };
 const PASSO_PREVISAO = 1 / 60;
+const TEMPO_TUBO = 0.42;   // s antes do lançamento em que o morteiro para de trocar de lado (virar inteiro leva 0,35 s)
 
 export class Chefe extends Veiculo {
   constructor(mundo, ficha, armas, x, yChao, direcao, equipe) {
@@ -90,7 +91,7 @@ export class Chefe extends Veiculo {
 
   // Boca do morteiro (visual.morteiro) no mundo; qual = número da bomba (morteiro com dois tubos).
   bocaMorteiro(saida, qual = 0) {
-    const loc = this.arte.bocaMorteiro(this._boca || (this._boca = { x: 0, y: 0 }), qual);
+    const loc = this.arte.bocaMorteiro(this._boca || (this._boca = { x: 0, y: 0 }), qual, this);
     const lx = loc.x * this.direcao, ca = Math.cos(this.angulo), sa = Math.sin(this.angulo);
     saida.x = this.x + lx * ca - loc.y * sa;
     saida.y = this.y + lx * sa + loc.y * ca;
@@ -140,6 +141,8 @@ export class Chefe extends Veiculo {
     const def = this.escolherAtaque(alvo);
     if (def) {
       this.ataque = { def, t: 0, feitos: 0, proximo: 0, bombas: null };
+      // Vai atirar de canhão com o alvo atrás: vira antes (v0.36.1), senão o tiro sairia da boca para trás.
+      if (def.tipo === 'rajada' && this.ficha.movimento.tempoVirar !== undefined && (alvo.x - this.x) * this.direcao < 0) { this.virar(); this.costas = 0; }
       this.contagemAtaques[def.tipo]++;
     }
   }
@@ -230,11 +233,13 @@ export class Chefe extends Veiculo {
       }
     } else if (def.tipo === 'bomba_gigante') {
       // Levanta o cano; depois de "preparo", lança as bombas uma a uma.
-      const lado = Math.sign(alvo.x - this.x) || -1;
-      const th = grausParaRad(def.anguloLancamento);
+      const prep = (def.preparo || 0) / cad;
+      // O lado trava pouco antes do lançamento: o tubo sempre termina de virar e a bomba sai para onde ele aponta.
+      if (!at.lado || at.t < prep - TEMPO_TUBO) at.lado = Math.sign(alvo.x - this.x) || -1;
+      const lado = at.lado, th = grausParaRad(def.anguloLancamento);
+      this.anim.ladoMorteiro = lado * this.direcao;
       // Com morteiro desenhado (visual.morteiro), as bombas saem dele e o canhão segue mirando.
       if (!this.temMorteiro) this.mirarAngulo(lado > 0 ? th : Math.PI - th);
-      const prep = (def.preparo || 0) / cad;
       const quantas = def.quantidade || 1;
       while (at.feitos < quantas && at.t >= prep + at.feitos * (def.intervalo || 0.3)) {
         this.lancarBomba(def, alvo, acoes, at.feitos, quantas);
@@ -273,11 +278,12 @@ export class Chefe extends Veiculo {
     // Alvo: onde o tanque estará (previsão) + espalhamento entre bombas.
     const esp = (k - (quantas - 1) / 2) * (def.espalhamento || 0);
     let tx = alvo.x + esp;
+    const tubo = this.temMorteiro && this.arte.tuboGira ? this.ataque.lado : 0;   // tubo que gira: a bomba sai para o lado dele
     let v = 0, th = grausParaRad(def.anguloLancamento), lado = 1;
     for (let it = 0; it < 2; it++) {
       const dx = tx - x0;
-      lado = dx >= 0 ? 1 : -1;
-      const adx = Math.max(1, Math.abs(dx));
+      lado = tubo || (dx >= 0 ? 1 : -1);
+      const adx = Math.max(1, dx * lado);
       const dy = acoes.alturaEm(tx) - y0;
       const c = Math.cos(th);
       const den = 2 * c * c * (adx * Math.tan(th) - dy);

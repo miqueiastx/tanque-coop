@@ -470,6 +470,12 @@ def processar_chefe(id_):
         dados['morteiro'] = {'em': em, 'pivo': mo['pivo'], 'boca': mo['boca']}
         if mo.get('bocas'):
             dados['morteiro']['bocas'] = mo['bocas']
+        if mo.get('fixo'):   # v0.36.1: tubo que não gira
+            dados['morteiro']['fixo'] = True
+        if mo.get('tubos'):   # v0.36.1: cada tubo com pivô, boca e recorte
+            dados['morteiro']['tubos'] = mo['tubos']
+        if mo.get('grausTubo') is not None:   # v0.36.1: graus do tubo na pintura
+            dados['morteiro']['grausTubo'] = mo['grausTubo']
         if fr:
             img, em = recortar_peca(outra(fr['imagem']), [fr['poligono']], 0)
             pecas.append(('suporte', img))

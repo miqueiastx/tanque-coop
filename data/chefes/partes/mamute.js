@@ -36,13 +36,14 @@ export default {
       pivo: [640, 247], boca: [163, 247], atira: true }
   ],
 
-  // MORTEIRO DUPLO: os dois tubos são uma peça só, ENTRE os dois suportes. frente = suporte da frente e a chapa,
-  // desenhados por cima. bocas = de onde sai cada bomba (a 1ª da boca do tubo da frente, a 2ª da outra).
+  // MORTEIRO DUPLO: os dois tubos, ENTRE os dois suportes. frente = suporte da frente e a chapa,
+  // desenhados por cima. tubos = um por bomba (o da frente primeiro): cada um gira no seu pivô (veja COMO-PERSONALIZAR).
   morteiro: {
     remover: [935, 300, 965, 275, 1010, 258, 1040, 258, 1125, 198, 1165, 198, 1165, 222, 1210, 222, 1210, 262, 1128, 318, 1119, 342, 1094, 351, 1080, 361, 1077, 366, 1063, 377, 1040, 378, 966, 374.5, 963, 376.5, 935, 376.5],
     frente: { imagem: 'mamute-sem-canos', poligono: [946, 400, 951, 382, 955, 382, 959, 372, 975, 326, 981, 316, 990, 311, 1000, 310, 1012, 309.5, 1020, 313, 1027, 320, 1034, 332, 1054, 384, 1118, 384, 1125, 400] },
     eixo: [0.835, -0.55], culatra: [956, 366, 963, 370, 972, 369, 988, 361, 1036, 333],
-    pivo: [997, 336], boca: [1139, 222], bocas: [1139, 222, 1184, 246]
+    pivo: [997, 336], boca: [1139, 222], grausTubo: 35,
+    tubos: [{ pivo: [997, 336], boca: [1139, 222], corta: [930, 190, 1165, 190, 1165, 238, 1152, 243, 1118, 266, 1082, 291, 1071, 300, 1069, 307, 1058, 317, 1061, 325, 1055, 332, 1037, 341, 1037, 385, 930, 385] }, { pivo: [1049, 341], em: [1030, 345], boca: [1184, 246], corta: [1165, 190, 1215, 190, 1215, 385, 1037, 385, 1037, 341, 1055, 332, 1061, 325, 1058, 317, 1069, 307, 1071, 300, 1082, 291, 1118, 266, 1152, 243, 1165, 238] }]
   },
 
   // RODAGEM: tudo o que fica preso ao chassi (não balança com o casco).

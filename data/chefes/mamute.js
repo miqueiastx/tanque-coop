@@ -51,7 +51,7 @@ export default {
   motor: { velocidade: 4.5, torque: 300 },
   canhao: {
     arma: 'canhao-mamute',
-    anguloMin: -5, anguloMax: 175,
+    anguloMin: -20, anguloMax: 175,
     anguloInicial: 20, velocidadeGiro: 95,
     comprimento: 3.8, espessura: 0.6,
     multiplicadorDano: 1
@@ -67,7 +67,7 @@ export default {
     imagem: imagens.mamute,
     imagemAntiga: imagens['mamute-antigo'],   // chave "Chefões antigos" do laboratório (só carrega se ligar)
     animacao: {
-      balanco: 0.05, balancoParado: 0.012, giroCanhao: 6, coice: 0.35, coiceMorteiro: 0.3,
+      balanco: 0.05, balancoParado: 0.012, giroCanhao: [18, 22], coice: 0.35, coiceMorteiro: 0.3,
       furia: { cor: '#ff3a2a', tinta: 0.35, aura: 0.95, raioAura: 22, fumaca: 2.5 }
     },
     fumacaEscape: { intervalo: 0.3, vida: 1.6, tamanho: 0.6, cor: '#dfeaf2' }   // fumaça fria

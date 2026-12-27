@@ -49,12 +49,13 @@ const grausRad = (g) => g * Math.PI / 180;
 const limitar = (v, a, b) => (v < a ? a : v > b ? b : v);
 
 const VAZIA = [], NENHUMA = {};
+const GIRO_MORTEIRO = 2.6;   // rad/s: do descanso até o alvo atrás leva 0,35 s (o menor preparo, já com a fúria, é 0,44 s)
 
 const PADRAO = {
   balanco: 0.05,          // m: quanto o casco desce/sobe andando
   balancoParado: 0.01,    // m: vibração do motor parado
   frequencia: 15,         // balanço por segundo (rad/s)
-  giroCanhao: 6,          // graus: o quanto o cano acompanha a mira (para cima e para baixo)
+  giroCanhao: 6,          // graus: o quanto o cano acompanha a mira (um número, ou [para baixo, para cima])
   coice: 0.3,             // m: recuo do cano a cada tiro
   tempoCoice: 0.25,       // s
   coiceMorteiro: 0.25,    // m
@@ -161,9 +162,15 @@ class ArteImagem {
     const m = d.morteiro;
     if (m) {
       const p = this.local(m.pivo[0], m.pivo[1]), b = this.local(m.boca[0], m.boca[1]);
-      const l = m.bocas || m.boca, bocas = [];   // em pixels: uma por tubo
-      for (let i = 0; i < l.length; i += 2) bocas.push({ px: l[i], py: l[i + 1], ...this.local(l[i], l[i + 1]) });
-      this.morteiro = { ...m, pl: p, bl: b, a: Math.atan2(b.y - p.y, b.x - p.x), bocas };
+      // tubos: cada um gira no seu pivô, preso em "em" (sem "em", no próprio pivô). Uma peça só: um tubo.
+      // elev0 = inclinação na pintura (grausTubo; sem ela, a linha do pivô à boca). bocas: uma por bomba, t = o tubo dela.
+      const tubos = (m.tubos || [m]).map((t) => { const g = t.grausTubo === undefined ? m.grausTubo : t.grausTubo;
+        return { pivo: t.pivo, em: (m.tubos && t.em) || t.pivo, corta: t.corta || null, elev0: g !== undefined ? grausRad(g) : Math.atan2(t.pivo[1] - t.boca[1], Math.abs(t.boca[0] - t.pivo[0])) }; });
+      const bocas = [], l = m.bocas || m.boca;
+      if (m.tubos) m.tubos.forEach((t, i) => bocas.push({ px: t.boca[0], py: t.boca[1], t: i })); else for (let i = 0; i < l.length; i += 2) bocas.push({ px: l[i], py: l[i + 1], t: 0 });
+      this.morteiro = { ...m, pl: p, bl: b, tubos, bocas };
+      const lanca = Math.max(0, ...(ficha.ataques || []).map((a) => a.anguloLancamento || 0)) || 70;
+      this.morteiro.lanca = grausRad(lanca); this.morteiro.descanso = this.morteiro.lanca - 0.26;
     }
     const vt = d.volta;
     if (vt) {   // curvas da esteira: elos em número inteiro (o passo estica um pouco para fechar)
@@ -185,7 +192,7 @@ class ArteImagem {
   // Volta sozinho em preparar(). soltarImagem: solta também o atlas (baixa de novo quando precisar).
   esquecerGraficos(soltarImagem) {
     this.piscando.clear(); this.folha = null; this.aura = null; this.q = null; this.figuras = null; this.pronto = false;
-    this.rodagem.esquecer();
+    this.rodagem.esquecer(); this.tintaTubos = null;
     if (!soltarImagem) return;
     if (this.velha) this.velha.esquecerGraficos(true);
     soltarImagens([this.url]);
@@ -210,7 +217,7 @@ class ArteImagem {
   }
 
   // Canvases guardados (conta de memória).
-  telas() { return [this.folha, ...this.piscando.values(), this.rodagem.canvas, ...(this.velha ? this.velha.telas() : VAZIA)].filter(Boolean); }
+  telas() { return [this.folha, ...this.piscando.values(), this.rodagem.canvas, this.tintaTubos && this.tintaTubos.canvas, ...(this.velha ? this.velha.telas() : VAZIA)].filter(Boolean); }
 
   // Copia o atlas para a folha e prepara a fúria. Chame antes da luta; se a imagem ainda não
   // chegou, faz quando chegar (no primeiro desenho).
@@ -224,14 +231,19 @@ class ArteImagem {
   montarFolha() {
     const d = this.d, an = this.an, im = this.img.img, k = this.k = Math.min(1, this.e * resolucao() * an.nitidez);
     // peça: p = parte da ficha; (sx, sy, sw, sh) = o que copiar do atlas; ox, oy = onde fica na imagem
-    this.piscando.clear(); this.rodagem.esquecer(); this.figuras = null;   // apontavam para a folha antiga
+    this.piscando.clear(); this.rodagem.esquecer(); this.figuras = null; this.tintaTubos = null;   // apontavam para a folha antiga
     const nova = (p, em, corte = 0) => {
       const a = p.atlas, sh = a[3] - corte;
       return { p, sx: a[0], sy: a[1] + corte, sw: a[2], sh, ox: em[0], oy: em[1] + corte, w: Math.ceil(a[2] * k), h: Math.ceil(sh * k), dw: 0, dh: 0, x: 0, y: 0 };
     };
+    const tubo = (t) => {   // um tubo do morteiro: a peça inteira ou só o que está dentro de "corta"
+      const o = nova(d.morteiro, d.morteiro.em); if (!t.corta) return o;
+      const xs = t.corta.filter((v, i) => i % 2 === 0), ys = t.corta.filter((v, i) => i % 2), x0 = Math.max(o.ox, Math.min(...xs)), y0 = Math.max(o.oy, Math.min(...ys)), x1 = Math.min(o.ox + o.sw, Math.max(...xs)), y1 = Math.min(o.oy + o.sh, Math.max(...ys)), A = d.morteiro.atlas;
+      return { pintar: (g) => { poligono(g, t.corta); g.clip(); g.drawImage(im, A[0], A[1], A[2], A[3], o.ox, o.oy, A[2], A[3]); }, p: d.morteiro, ox: x0, oy: y0, sw: x1 - x0, sh: y1 - y0, w: Math.ceil((x1 - x0) * k), h: Math.ceil((y1 - y0) * k), dw: 0, dh: 0, x: 0, y: 0 };
+    };
     const q = this.q = {
       baixo: d.baixo ? nova(d.baixo, d.baixo.em) : null, cima: nova(d.cima, d.cima.em),
-      canos: this.canhoes.map((c) => nova(c, c.em)), fundos: this.canhoes.map((c) => (c.fundo ? nova(c.fundo, c.fundo.em) : null)), morteiro: d.morteiro ? nova(d.morteiro, d.morteiro.em) : null,
+      canos: this.canhoes.map((c) => nova(c, c.em)), fundos: this.canhoes.map((c) => (c.fundo ? nova(c.fundo, c.fundo.em) : null)), tubos: d.morteiro ? this.morteiro.tubos.map((t) => tubo(t)) : VAZIA,
       luvas: this.canhoes.map((c) => (c.luva ? nova(c.luva, c.luva.em) : null)), atras: d.atras ? nova(d.atras, d.atras.em) : null,
       nichos: (d.nichos || VAZIA).map((n) => nova(n, n.em)),
       olho: [], tentaculo: d.tentaculo ? nova(d.tentaculo, [0, 0]) : null,
@@ -260,7 +272,7 @@ class ArteImagem {
       for (let i = 0; i < vt.fases; i++) l.push({ pintar: (g) => this.pintarCurva(g, c, i / vt.fases), ox: x, oy: y, sw, sh, w: Math.ceil(sw * k), h: Math.ceil(sh * k) });
       q.curvas.push(l);
     }
-    const casco = [q.cima, q.atras, ...q.canos, ...q.fundos, ...q.luvas, q.morteiro, q.suporte, ...q.nichos, ...q.olho, q.tentaculo], roda = [q.baixo, ...iguais.values(), ...q.esteiras, q.fita, ...q.curvas.flat()].filter(Boolean);
+    const casco = [q.cima, q.atras, ...q.canos, ...q.fundos, ...q.luvas, ...q.tubos, q.suporte, ...q.nichos, ...q.olho, q.tentaculo], roda = [q.baixo, ...iguais.values(), ...q.esteiras, q.fita, ...q.curvas.flat()].filter(Boolean);
     // na piscada de dano, a rodagem em volta inteira é tingida já montada: fica fora da folha tingida
     const normais = (vt ? casco : [q.baixo, ...casco, ...roda.slice(q.baixo ? 1 : 0)]).filter(Boolean), soltas = vt ? roda : VAZIA;
     // silhuetas da tinta: a de baixo sem a sobra que repete a parte de cima; os canos sem o trecho dentro do casco
@@ -268,13 +280,12 @@ class ArteImagem {
     q.tinta = null;
     if (TINTA && an.furia.tinta > 0) {
       const c = q.canos.map((o, i) => { const n = nova(this.canhoes[i], this.canhoes[i].em); n.fora = this.canhoes[i].mantelete ? null : this.canhoes[i].estender; return n; });
-      q.tinta = { baixo: d.baixo ? nova(d.baixo, d.baixo.em, Math.max(0, d.corte - d.baixo.em[1])) : null, cima: nova(d.cima, d.cima.em), canos: c, morteiro: d.morteiro ? nova(d.morteiro, d.morteiro.em) : null };
+      q.tinta = { baixo: d.baixo ? nova(d.baixo, d.baixo.em, Math.max(0, d.corte - d.baixo.em[1])) : null, cima: nova(d.cima, d.cima.em), canos: c, tubos: d.morteiro ? this.morteiro.tubos.map((t) => tubo(t)) : VAZIA };
       if (vt) {   // a rodagem parada inteira (e a chapa de trás), sem o que o casco cobre
         const x0 = q.atras ? Math.min(b[0], q.atras.ox) : b[0];
         q.tinta.baixo = { pintar: (g) => { if (q.atras) parte(g, this, null, q.atras, 0, 0); this.pintarRodagem(g, { distancia: 0 }, null); }, ox: x0, oy: b[1], sw: b[2] - x0, sh: b[3] - b[1], w: Math.ceil((b[2] - x0) * k), h: Math.ceil((b[3] - b[1]) * k), semCasco: true };
-        if (q.tinta.morteiro) q.tinta.morteiro.semCasco = true;
       }
-      tintas = [q.tinta.baixo, q.tinta.cima, ...c, q.tinta.morteiro].filter(Boolean);
+      tintas = [q.tinta.baixo, q.tinta.cima, ...c, ...q.tinta.tubos].filter(Boolean);
     }
     const aura = this.criarAura(an.furia.cor, an.furia.raioAura, k / an.auraReducao);
     const qa = { w: aura.canvas.width, h: aura.canvas.height, x: 0, y: 0 };
@@ -409,6 +420,16 @@ class ArteImagem {
     }
     if (s.morteiro) { s.morteiro = Math.max(0, s.morteiro - dt / an.tempoMorteiro); }
     s.claraoMorteiro = Math.max(0, s.claraoMorteiro - dt);
+    if (this.tuboGira) {   // levanta quando vai lançar; alvo atrás do chefe: vira para trás
+      const at = v.ataque, bomba = at && at.def.tipo === 'bomba_gigante', lancando = bomba || s.morteiro > 0, m = this.morteiro;
+      if (bomba) s.lancaMorteiro = grausRad(at.def.anguloLancamento);
+      const lanca = s.lancaMorteiro || m.lanca;
+      if (s.dirMorteiro !== v.direcao) { if (s.dirMorteiro && s.elevacao !== undefined) { s.elevacao = Math.PI - s.elevacao; s.ladoMorteiro *= -1; } s.dirMorteiro = v.direcao; }   // o chefe virou: o tubo continua apontando para o mesmo lado
+      // desconta a inclinação do chefe na ladeira: no mundo o tubo fica no ângulo exato do lançamento
+      const alvo = (lancando ? (s.ladoMorteiro === -1 ? Math.PI - lanca : lanca) : m.descanso) - v.direcao * v.angulo;
+      if (s.elevacao === undefined) s.elevacao = m.descanso;
+      s.elevacao += limitar(alvo - s.elevacao, -GIRO_MORTEIRO * dt, GIRO_MORTEIRO * dt);
+    }
     s.invocar = Math.max(0, s.invocar - dt / an.tempoNicho);
     s.olho -= dt;
     if (s.olho < -an.tempoPiscada) s.olho = an.piscarOlhos[0] + Math.random() * (an.piscarOlhos[1] - an.piscarOlhos[0]);
@@ -433,8 +454,8 @@ class ArteImagem {
 
   // Ângulo de desenho do cano i (sistema do casco): segue a mira só alguns graus.
   anguloCano(v, c) {
-    const g = grausRad(this.an.giroCanhao);
-    return c.a0 + limitar((v.anguloCano || 0) - c.a0, -g, g);
+    const g = this.an.giroCanhao, baixo = grausRad(g.length ? g[0] : g), cima = grausRad(g.length ? g[1] : g);
+    return c.a0 + limitar((v.anguloCano || 0) - c.a0, -baixo, cima);
   }
 
   // Boca do canhão que atira na próxima vez, no sistema do casco (com o giro leve e o coice).
@@ -448,10 +469,46 @@ class ArteImagem {
   }
 
   // Boca do morteiro no sistema do casco (as bombas gigantes saem daqui); qual = número da bomba.
-  bocaMorteiro(saida, qual = 0) {
-    const m = this.morteiro, b = m.bocas[qual % m.bocas.length];
-    saida.x = b.x; saida.y = b.y; saida.angulo = m.a;
+  bocaMorteiro(saida, qual = 0, v = null) {
+    const m = this.morteiro, b = m.bocas[qual % m.bocas.length], q = this.pontoMorteiro(v, b.px, b.py, PA, b.t), l = this.local(q.x, q.y);
+    saida.x = l.x; saida.y = l.y; saida.angulo = this.anguloTubo(v);
     return saida;
+  }
+  // MORTEIRO VIRADO PARA O ALVO: na arte ele aponta para trás. O jogo espelha cada tubo no pivô dele e o levanta até o
+  // ângulo do lançamento: a bomba sai da boca, na direção em que o tubo aponta.
+  // elevação = radianos acima da horizontal, para a FRENTE do chefe (mais de 90 graus = para trás).
+  anguloTubo(v) { return this.morteiro.fixo ? this.morteiro.tubos[0].elev0 : Math.PI - this.elevacao(v); }
+  elevacao(v) { const m = this.morteiro; return v && v.anim && v.anim.elevacao !== undefined ? v.anim.elevacao : m.descanso; }
+  // fixo (artes de reserva do laboratório, com o berço pintado no casco): fica como na pintura e a bomba sai dali.
+  get tuboGira() { return !!this.morteiro && !this.morteiro.fixo; }
+  giroMorteiro(v, t = 0) { return this.elevacao(v) - this.morteiro.tubos[t].elev0; }
+  pontoMorteiro(v, px, py, saida, t = 0) {
+    if (this.morteiro.fixo) { saida.x = px; saida.y = py; return saida; }
+    const { pivo: p, em } = this.morteiro.tubos[t], a = this.giroMorteiro(v, t), c = Math.cos(a), s = Math.sin(a), x = p[0] - px, y = py - p[1];
+    saida.x = em[0] + x * c - y * s; saida.y = em[1] + x * s + y * c; return saida;
+  }
+  parteMorteiro(ctx, v, folha, q, dx, dy, t) {
+    if (this.morteiro.fixo) { parte(ctx, this, folha, q, dx, dy); return; }
+    const { pivo: p, em } = this.morteiro.tubos[t]; ctx.save(); ctx.translate(em[0] + dx, em[1] + dy); ctx.rotate(this.giroMorteiro(v, t)); ctx.scale(-1, 1); ctx.translate(-p[0], -p[1]);
+    parte(ctx, this, folha, q, 0, 0); ctx.restore();
+  }
+  // Silhueta vermelha dos tubos já sem o que o casco repete (a cor não dobra). Só é refeita quando eles giram ou um se solta.
+  tintaDosTubos(v, fora) {
+    const M = this.morteiro, d = this.d.morteiro, k = this.k, q = this.q.tinta;
+    let T = this.tintaTubos;
+    if (!T) {
+      const r = Math.hypot(d.atlas[2], d.atlas[3]) + 4, xs = M.tubos.map((t) => t.em[0]), ys = M.tubos.map((t) => t.em[1]), x = Math.min(...xs) - r, y = Math.min(...ys) - r;
+      const c = document.createElement('canvas'); c.width = Math.ceil((Math.max(...xs) + r - x) * k); c.height = Math.ceil((Math.max(...ys) + r - y) * k);
+      T = this.tintaTubos = { canvas: c, g: c.getContext('2d'), x, y, w: c.width / k, h: c.height / k, el: NaN, solta: -1 };
+    }
+    const el = Math.round(this.elevacao(v) * 150); let solta = 0;
+    for (let i = 0; i < M.tubos.length; i++) if (fora['m' + i]) solta |= 1 << i;
+    if (el === T.el && solta === T.solta) return T;
+    T.el = el; T.solta = solta;
+    const g = T.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, T.canvas.width, T.canvas.height); g.setTransform(k, 0, 0, k, -T.x * k, -T.y * k);
+    for (let i = M.tubos.length - 1; i >= 0; i--) if (!(solta & 1 << i)) this.parteMorteiro(g, v, this.folha, q.tubos[i], 0, 0, i);
+    g.globalCompositeOperation = 'destination-out'; parte(g, this, this.folha, q.cima, 0, 0); g.globalCompositeOperation = 'source-over';
+    return T;
   }
 
   // v0.16.3: o jogo pede o escapamento por aqui (nos tanques pintados ele vem da arte)
@@ -470,7 +527,7 @@ class ArteImagem {
   // some do desenho (v.anim.fora).
   partesSoltas(cfg) {
     const grandes = this.canhoes.map((c) => 'c' + c.i), pequenas = [];
-    if (this.d.morteiro) grandes.push('m');
+    if (this.d.morteiro) this.morteiro.tubos.forEach((t, i) => grandes.push('m' + i));
     (this.d.nichos || []).forEach((n, i) => pequenas.push('n' + i));
     (this.d.rodas || []).slice(0, cfg.rodas).forEach((r, i) => pequenas.push('r' + i));
     const l = [], passo = Math.max(1, Math.round(pequenas.length / (grandes.length + 1)));
@@ -492,10 +549,16 @@ class ArteImagem {
   soltarParte(v, id) {
     if (!this.preparar()) return null;
     const d = this.d, q = this.q, i = +id.slice(1), l = [];
-    const qp = id[0] === 'c' ? q.canos[i] : id[0] === 'm' ? q.morteiro : id[0] === 'n' ? q.nichos[i] : q.rodas[i];
+    const qp = id[0] === 'c' ? q.canos[i] : id[0] === 'm' ? q.tubos[i] : id[0] === 'n' ? q.nichos[i] : q.rodas[i];
     const p = id[0] === 'c' ? this.canhoes[i] : id[0] === 'm' ? d.morteiro : id[0] === 'n' ? d.nichos[i] : d.rodas[i];
     const em = id[0] === 'r' ? [p.x - p.atlas[2] / 2, p.y - p.atlas[3] / 2] : p.em;
-    const c = this.pontoNoMundo(v, this.local(em[0] + p.atlas[2] / 2, em[1] + p.atlas[3] / 2), { x: 0, y: 0 });
+    const meio = [em[0] + p.atlas[2] / 2, em[1] + p.atlas[3] / 2];
+    if (id[0] === 'm' && this.tuboGira) {   // o tubo está espelhado e girado no pivô: cai do jeito que estava
+      const b = this.pontoMorteiro(v, qp.ox + qp.sw / 2, qp.oy + qp.sh / 2, PA, i), o = this.pontoNoMundo(v, this.local(b.x, b.y), { x: 0, y: 0 });
+      soltaDe(l, id, this.figuraParte(id, qp), o.x, o.y, v.angulo + v.direcao * this.giroMorteiro(v, i), v.direcao, 0);
+      return l[0] || null;
+    }
+    const c = this.pontoNoMundo(v, this.local(meio[0], meio[1]), { x: 0, y: 0 });
     // a imagem olha para a esquerda: o espelho é o contrário da direção
     const giro = id[0] === 'c' ? v.direcao * (this.anguloCano(v, p) - p.a0) : 0;
     soltaDe(l, id, this.figuraParte(id, qp), c.x, c.y, v.angulo + giro, -v.direcao, id[0] === 'r' ? REDONDO : 0);
@@ -567,7 +630,7 @@ class ArteImagem {
   tinta(ctx, v, bal) {
     const q = this.q.tinta, fora = v.anim.fora || NENHUMA;
     if (q.baixo) parte(ctx, this, this.folha, q.baixo, 0, 0);
-    if (q.morteiro && !fora.m) parte(ctx, this, this.folha, q.morteiro, 0, bal);
+    if (q.tubos.length) { const T = this.tintaDosTubos(v, fora); ctx.drawImage(T.canvas, T.x, T.y + bal, T.w, T.h); }
     for (let i = 0; i < this.canhoes.length; i++) {
       const c = this.canhoes[i], m = c.mantelete;
       if (fora['c' + i]) continue;
@@ -681,10 +744,10 @@ class ArteImagem {
     for (let i = 0; i < this.canhoes.length; i++) if (this.canhoes[i].porCima) continue; else if (s.fora && fora['c' + i]) this.toco(ctx, this.canhoes[i], folha, q.canos[i], q.fundos[i], bal); else { if (q.fundos[i]) parte(ctx, this, folha, q.fundos[i], 0, bal); this.cano(ctx, v, this.canhoes[i], folha, q.canos[i], bal); }
     const m = d.morteiro, meio = m && m.frente;   // frente: o tubo fica entre os dois suportes
     if (meio) parte(ctx, this, folha, q.cima, 0, bal);
-    if (m && !fora.m) {
+    if (m) {
       const k = s.morteiro || 0, coice = Math.sin(Math.min(1, k) * Math.PI) * this.an.coiceMorteiro / this.e;
-      const ux = m.pivo[0] - m.boca[0], uy = m.pivo[1] - m.boca[1], L = Math.hypot(ux, uy) || 1;
-      parte(ctx, this, folha, q.morteiro, ux / L * coice, uy / L * coice + bal);
+      const el = this.morteiro.fixo ? Math.PI - this.morteiro.tubos[0].elev0 : this.elevacao(v), M = this.morteiro, atira = M.bocas[(s.tubo || 0) % M.bocas.length].t;   // o coice é só do tubo que atirou
+      for (let i = M.tubos.length - 1; i >= 0; i--) { if (fora['m' + i]) continue; const r = i === atira ? coice : 0; this.parteMorteiro(ctx, v, folha, q.tubos[i], Math.cos(el) * r, Math.sin(el) * r + bal, i); }
     }
     parte(ctx, this, folha, meio ? q.suporte : q.cima, 0, bal);
     for (let i = 0; i < this.canhoes.length; i++) {   // canhão por fora do mantelete: o cano e, por cima, a luva
@@ -816,7 +879,8 @@ class ArteImagem {
     const m = this.d.morteiro;
     if (m && s.claraoMorteiro > 0) {
       const t = s.claraoMorteiro / (an.clarao * 1.5), b = this.morteiro.bocas[(s.tubo || 0) % this.morteiro.bocas.length];
-      clarao(ctx, b.px, b.py, Math.atan2(m.boca[1] - m.pivo[1], m.boca[0] - m.pivo[0]), raio * (0.7 + 0.7 * t), Math.min(1, t * 1.6));
+      const o = this.pontoMorteiro(v, b.px, b.py, PA, b.t);
+      clarao(ctx, o.x, o.y, this.morteiro.fixo ? -this.morteiro.tubos[0].elev0 : Math.PI + this.elevacao(v), raio * (0.7 + 0.7 * t), Math.min(1, t * 1.6));
     }
   }
 }

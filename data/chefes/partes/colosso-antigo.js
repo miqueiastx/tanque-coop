@@ -39,7 +39,7 @@ export default {
   // Morteiro (tubo que recua ao lançar a bomba gigante). As bombas saem da boca.
   morteiro: {
     remover: [1040, 262, 1138, 196, 1190, 210, 1198, 262, 1112, 326, 1066, 356, 1040, 332],
-    pivo: [998, 336], boca: [1165, 226]
+    pivo: [998, 336], boca: [1165, 226], fixo: true
   },
 
   // Rodas de apoio que giram (centro e raio). espelhar: a metade de cima está

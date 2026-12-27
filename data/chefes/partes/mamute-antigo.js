@@ -19,7 +19,7 @@ export default {
   // Morteiro duplo de bombas de gelo (os dois tubos; o suporte fica no casco).
   morteiro: {
     remover: [985, 292, 1014, 254, 1046, 246, 1096, 262, 1100, 288, 1082, 318, 1050, 324, 1020, 320],
-    pivo: [1000, 322], boca: [1060, 268]
+    pivo: [1000, 322], boca: [1060, 268], fixo: true
   },
 
   rodas: [

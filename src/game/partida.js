@@ -2131,7 +2131,7 @@ export class Partida {
     if (this.estado === 'preparando') {
       const c = this.f.ajustes.preparo;
       this.tela.modoTela();
-      ctx.drawImage(this.foto, 0, 0, this.tela.W, this.tela.H);
+      if (this.foto) ctx.drawImage(this.foto, 0, 0, this.tela.W, this.tela.H);   // some se a qualidade mudar no meio
       if (this.preparo.t > c.aviso) this.hud.telas.ui.texto(ctx, this.f.textos.cenaCarregando, this.tela.W / 2, this.tela.H - 90, 56);
       return;
     }
@@ -2139,7 +2139,7 @@ export class Partida {
     const pausado = this.estado === 'pausa' || this.estado === 'opcoes';
     if (pausado && this.fotoPronta) {
       this.tela.modoTela();
-      ctx.drawImage(this.foto, 0, 0, this.tela.W, this.tela.H);
+      if (this.foto) ctx.drawImage(this.foto, 0, 0, this.tela.W, this.tela.H);   // some se a qualidade mudar no meio
       this.hud.desenhar(ctx, this);
       return;
     }

@@ -47,7 +47,7 @@ export default {
   motor: { velocidade: 1, torque: 600 },
   canhao: {
     arma: 'canhao-fortaleza',
-    anguloMin: -5, anguloMax: 175,
+    anguloMin: -20, anguloMax: 175,
     anguloInicial: 25, velocidadeGiro: 80,
     comprimento: 4.2, espessura: 0.7,
     multiplicadorDano: 1
@@ -62,7 +62,7 @@ export default {
   visual: {
     imagem: imagens.fortaleza,
     animacao: {
-      balanco: 0, balancoParado: 0.006, giroCanhao: 7, coice: 0.4, coiceMorteiro: 0.3,
+      balanco: 0, balancoParado: 0.006, giroCanhao: [14, 22], coice: 0.4, coiceMorteiro: 0.3,
       furia: { cor: '#ff2a1a', tinta: 0.35, aura: 0.95, raioAura: 22, fumaca: 2.5 }
     },
     fumacaEscape: { intervalo: 0.4, vida: 1.4, tamanho: 0.55, cor: '#8a8078' }
