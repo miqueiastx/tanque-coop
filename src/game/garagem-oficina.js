@@ -457,7 +457,7 @@ export class Oficina {
   // ------------------------------------------------------------ a página
   desenhar(ctx, g, p, telas) {
     const ui = telas.ui, t = p.f.textos, u = p.f.ui, mg = u.margem, L = p.f.garagem.layout, C = p.f.garagem.oficina, pos = g.posicaoTroca(p), id = g.paginas(p)[pos.pagina];
-    g.fundo(ctx, p);
+    g.fundo(ctx, p, true);
     if (id !== this.id) g.desenharVitrine(ctx, p, ui, pos);
     else {
       if (this.aparece < 1) { const im = imagemVitrine(p, id); if (im && !im.erro) { ctx.save(); ctx.globalAlpha = 1 - this.aparece; g.desenharIlustracao(ctx, p, ui, id, im, pos); ctx.restore(); } }

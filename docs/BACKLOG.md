@@ -56,10 +56,10 @@ Tempo de quadro no PC, em ms:
 
 | | 0.37.0 | Página do Tatu | Bancada aberta |
 |---|---|---|---|
-| Garagem, Leve | 7,6 | 8,9 | 9,5 |
-| Garagem, Alta | 29,7 | 10,1 | 12,8 |
+| Garagem, Leve | 7,3 | 7,7 | 8,1 |
+| Garagem, Alta | 26,5 | 10,9 | 12,4 |
 
-Médias de três rodadas (duas na garagem da 0.37.0), Tatu no nível 5. As rodadas variam uns 3 ms entre si. Ao abrir a bancada há quadros isolados acima de 33 ms.
+Médias de três rodadas, Tatu no nível 5. As rodadas variam uns 3 ms entre si. Ao abrir a bancada há quadros isolados acima de 33 ms.
 
 **Drone Vaga-lume e Apagão (v0.37.0)**: pronto e testado no PC. **Falta ver no Xbox.** O raio salta em até 3 inimigos (dano 15, 70% e 50% nos
 saltos; 80% em chefes). O Apagão desliga os robôs a até 16 m por 2 s. A rajada da Arara agora espera ela terminar de virar.

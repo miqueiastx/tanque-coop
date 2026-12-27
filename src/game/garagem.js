@@ -464,10 +464,10 @@ export class Garagem {
     if (this.festa) this.desenharFesta(ctx, p, ui);
   }
 
-  fundo(ctx, p) {
+  fundo(ctx, p, guardado = false) {
     const g = p.f.garagem, cen = p.f.cenarios[g.fundo.cenario], info = cen.camadas[g.fundo.camada];
     const im = imagem(info.arquivo);
-    if (im.pronta && !this.aquecendo && !this.oficina.parada) this.oficina.fundo(ctx, p, im.img);   // a câmera da garagem nova ainda está voltando
+    if (im.pronta && !this.aquecendo && (guardado || !this.oficina.parada)) this.oficina.fundo(ctx, p, im.img);   // garagem nova, ou a câmera dela ainda voltando
     else if (im.pronta) {
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(im.img, 0, 0, W, H);
