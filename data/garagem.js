@@ -92,6 +92,20 @@ export default {
     }
   },
 
+  // GARAGEM NOVA (v0.38.0): tanque com "oficina" na ficha (src/game/garagem-oficina.js; peças em data/oficina/).
+  oficina: {
+    corContorno: '#ffd84a',      // contorno da parte escolhida (fixo: não pisca) e plaquinhas
+    camera: { seguir: 6, tanque: { x: 575, y: 400, zoom: 1.1 } },   // seguir = pressa da câmera; x, y na cena da oficina
+    selos: { x: 1560, y: 262 },                                     // peças de módulo equipadas (à direita, longe do piloto)
+    tanqueEquipar: { escala: 0.7, dx: -100 },                       // na tela Equipar ele encolhe para caber entre os cartões
+    // bancada: altura total; peca = altura das peças na prateleira; faixa = tira com nome, efeito e botões; vaga = largura de cada peça
+    bancada: { altura: 345, peca: 146, faixa: 74, vaga: 330, letra: 32 },
+    // segundos: peça velha saindo, nova entrando (entraPonta = a que rosqueia de lado), arma trocada inteira, espera até a
+    // demonstração, devolver; varias = quanto acelera quando se experimenta uma peça lá da frente (várias de uma vez)
+    tempos: { sai: 0.42, entra: 0.55, entraPonta: 0.85, armaSai: 0.45, armaEntra: 0.8, demonstrar: 0.3, devolver: 0.4, varias: 0.62 },
+    sons: { voar: 'garagem_troca', encaixar: 'mola_queda', missil: 'missil_lancamento', motor: 'nitro', bala: 'impacto_tanque' }
+  },
+
   // Barras de atributo (vida, ataque, velocidade): valores das fichas de 0 a "escala".
   // corGanho = pedaço da barra que a melhoria em foco vai acrescentar (v0.18.2).
   corGanho: '#fff6c9',

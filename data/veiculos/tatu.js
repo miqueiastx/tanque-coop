@@ -9,6 +9,7 @@
 import pecasPintadas from './pecas-pintadas-tatu.js';   // GERADO: Tatu pintado (v0.16.0)
 import evolucaoTatu from './evolucao-tatu.js';   // GERADO: peças que a garagem acopla (v0.38.0)
 
+import oficina from '../oficina/tatu.js';   // garagem nova: peças grandes (v0.38.0)
 import apoioPintado from '../apoio/pecas-pintadas-helicoptero.js';   // GERADO: helicoptero pintado (v0.23.0)
 
 export default {
@@ -167,6 +168,7 @@ export default {
     preco: 0,
     // v0.38.0: armas que este tanque aceita no tiro básico (a primeira vem com ele; preço e nome no bloco "loja" de cada
     // arma, em data/armas/). Com a lista, a melhoria "dano" vira o nível da arma equipada e a página usa a garagem nova.
+    oficina,               // a garagem nova (data/oficina/tatu.js); sem este campo, vale a de sempre
     armas: ['canhao-tatu', 'metralhadora-giratoria', 'canhao-raio'],
     atributos: { vida: 4.5, ataque: 4.5, velocidade: 5 },
     poder: 100,            // Poder sem melhorias (data/garagem.js, bloco "poder")

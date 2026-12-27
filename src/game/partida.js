@@ -242,7 +242,7 @@ export class Partida {
     this.destrocos.limpar();          // peças no ar apontam para os desenhos antigos
     this.hud.mudarEscala(this.tela.escala);
     this.hud.telas.soltarTudo();
-    this.menus.garagem.canvasLuz = null;
+    this.menus.garagem.canvasLuz = null; this.menus.garagem.oficina.guarda.clear();
     if (this.cena) { this.cena.pecasRetrato = null; if (this.cena.telas) this.cena.telas.clear(); }   // v0.34.0: as telas prontas de um filme também
     this.foto = null; this.fotoPronta = false;
     const antes = this.cenario;
@@ -266,8 +266,8 @@ export class Partida {
 
   // Memória dos desenhos guardados e das imagens abertas (bytes, estimativa para o diagnóstico).
   memoriaGraficos() {
-    const t = this.hud.telas, c = this.cenario, px = (x) => (x ? x.width * x.height : 0);
-    let n = t.ui.pixels + px(this.tela.ctx.canvas) + px(this.foto) + px(this.hud.camadaTopo);
+    const t = this.hud.telas, c = this.cenario, px = (x) => (x ? x.width * x.height : 0), of = this.menus.garagem.oficina;
+    let n = of.pixels + t.ui.pixels + px(this.tela.ctx.canvas) + px(this.foto) + px(this.hud.camadaTopo);
     for (const l of [canvasAtlas(), t.mapaPronto || [], t.fundos.values(), c.imagensObjetos.values(), c.camadas.map((q) => q.tela), [c.pilares && c.pilares.canvas], [...c.blocos.values()].map((b) => b.canvas), c.livres]) for (const q of l) n += px(q);
     if (this.base && this.base.arte) for (const q of this.base.arte.telas()) n += px(q);
     for (const id in this.f.chefes) { const a = this.artesChefes && this.artesChefes[id]; if (a && a.telas) for (const q of a.telas()) n += px(q); }

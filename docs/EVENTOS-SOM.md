@@ -294,5 +294,14 @@ o nome na linha `sons` da ficha da arma.
 | Canhão de raio carregando | `olhar_carregar` (da Coruja) | `data/armas/canhao-raio.js`, `carga` | zumbido subindo, com cerca de 0,45 s |
 | Canhão de raio disparando | `olhar_disparo` (da Coruja) | a mesma ficha, `tiro` | "fuuum" elétrico, sem susto |
 
-Na garagem nova: peça voando = `garagem_troca`, peça encaixando ou comprada = `garagem_melhoria`, arma comprada = `garagem_compra`,
-bala rebatendo na blindagem = `impacto_tanque`, motor soltando fumaça = `nitro`, mísseis = `missil_lancamento`.
+A garagem nova do Tatu também usa sons emprestados. Troque em `data/garagem.js`, bloco `oficina`, `sons`:
+
+| Momento | Evento usado agora | Nome na ficha | O que procurar |
+|---|---|---|---|
+| Peça voando da bancada | `garagem_troca` | `voar` | sopro curto com metal |
+| Peça encaixando no tanque | `mola_queda` | `encaixar` | "clac" de metal, seco |
+| Bala rebatendo na blindagem | `impacto_tanque` | `bala` | "tim" de bala na chapa |
+| Motor soltando fumaça | `nitro` | `motor` | acelerada curta |
+| Lançador soltando mísseis | `missil_lancamento` | `missil` | o de sempre serve |
+
+Comprar uma peça toca `garagem_melhoria` e comprar uma arma toca `garagem_compra`, como na garagem de sempre.

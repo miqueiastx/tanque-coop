@@ -28,6 +28,7 @@ export default {
     menu: 'Aperte JOGAR e vamos libertar o mapa!',
     fases: 'Vença uma fase para abrir a próxima!',
     garagem: 'Aqui você melhora seu tanque com diamantes!',
+    garagemOficina: 'Escolha uma parte do tanque e aperte A!',   // página do Tatu (v0.38.0)
     garagemDrone: 'Aqui você melhora seu drone com diamantes!',   // na página de um drone (v0.18.2)
     equipar: 'Escolha um encaixe e coloque uma peça!',
     opcoes: 'Deixe o jogo do seu jeito!'
@@ -113,6 +114,12 @@ export default {
   telaCheia: 'Tela cheia',
   // Garagem
   garagem: 'GARAGEM',
+  // Garagem nova do Tatu (v0.38.0)
+  oficina: {
+    pecas: 'Peças', ver: 'Ver', colocar: 'Colocar', devolver: 'Devolver', testar: 'Testar', sua: 'Sua', faltaCurto: 'Falta a anterior',
+    danoSegundo: 'Dano por segundo {a} → {b}', antesDepois: '{nome} {a} → {b}', misseis: 'Mísseis a cada {a} → {b} s', poderes: 'Poderes voltam {n}% mais rápido',
+    poder: 'Poder {a} → {b}', faltaAnterior: 'Falta a peça que vem antes!', maximo: 'No máximo!', tudo: 'Tudo montado nesta parte!'
+  },
   garagemSelecionadoAviso: '{nome} vai para a luta!',
   // v0.12.0: páginas dos drones
   garagemDroneEmUso: 'Drone {nome} vai junto!',

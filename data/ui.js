@@ -129,6 +129,7 @@ export default {
       fases:   { x: 1700, y: 300, lado: 'esquerda' },
       garagem: { x: 1240, y: 222, lado: 'esquerda', altura: 130 },
       melhorias: { x: 1240, y: 222, lado: 'esquerda', altura: 130, larguraTexto: 440 },   // explica a melhoria em foco (v0.18.2)
+      oficina: { x: 176, y: 236, lado: 'direita', altura: 130, larguraTexto: 420 },   // bancada da garagem nova (v0.38.0)
       equipar: { x: 1500, y: 106, lado: 'esquerda', altura: 124, larguraTexto: 380, tamanho: 32 },   // tela EQUIPAR da garagem
       opcoes:  { x: 1735, y: 112, lado: 'esquerda', altura: 124 }
     }

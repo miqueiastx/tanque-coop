@@ -157,7 +157,7 @@ export class Telas extends TelaMapa {
       for (const modo of ['pagina', 'melhorias', 'encaixes', 'pecas']) if (modo === 'pagina' || G.possui(p, id)) {
         // prateleira: a dos ativos (encaixe 0) e a dos módulos (primeiro módulo)
         const encs = modo === 'pecas' ? [0, G.listaEncaixes.call(Object.assign(Object.create(G), { pagina }), p).findIndex((e) => e.tipo === 'modulo')] : [0];
-        for (const encFoco of encs) l.push((c) => { const g = Object.assign(Object.create(G), { pagina, modo, encFoco, pecaFoco: 0, saldoMostrado: G.saldo(p), saldoT: 1 }); g.desenhar(c, falso([0, 1], { garagem: g }), this); });
+        for (const encFoco of encs) l.push((c) => { const g = Object.assign(Object.create(G), { pagina, modo, encFoco, pecaFoco: 0, aquecendo: true, saldoMostrado: G.saldo(p), saldoT: 1 }); g.desenhar(c, falso([0, 1], { garagem: g }), this); });
       }
     });
     for (let aba = 0; aba < ABAS_OPCOES.length; aba++) l.push((c) => this.opcoes(c, falso([0, 1], { aba, linha: 0, opcoesDe: 'menu' })));
@@ -197,6 +197,7 @@ export class Telas extends TelaMapa {
   desenhar(ctx, p) {
     const t = this.comecar(p, p.estado === 'fim' ? 'vitoria' : p.estado);
     if (p.f.ajustes.abertura.soltar && AQUECE_EM.includes(p.estado)) this.aquecer(ctx, p);
+    if (p.estado !== 'garagem') p.menus.garagem.oficina.soltar();   // v0.38.0: o atlas grande só vive com a garagem aberta
     switch (p.estado) {
       case 'titulo': this.telaTitulo(ctx, p, t); break;
       case 'inicio': this.telaEntrada(ctx, p, t); break;

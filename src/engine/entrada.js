@@ -247,6 +247,17 @@ export function criarEntrada(cfg) {
     // Verdadeiro se alguém usou as teclas do Jogador 2 recentemente.
     get tecladoJogador2Ativo() { return relogio - ultimoUsoJ2 < cfg.tempoTecladoJogador2; },
     // Algum jogador acabou de apertar a ação?
+    // Analógico esquerdo de quem estiver empurrando mais (vagas 1 e 2); y positivo = para baixo (v0.38.0, garagem).
+    analogico() {
+      let r = { x: 0, y: 0 }, m = 0;
+      for (const v of vagas) {
+        const pad = padConectado(v);
+        if (!pad) continue;
+        const x = pad.axes[cfg.eixos.esquerdoX] || 0, y = pad.axes[cfg.eixos.esquerdoY] || 0, q = Math.hypot(x, y);
+        if (q > m) { m = q; r = { x, y }; }
+      }
+      return r;
+    },
     alguemApertou: (acao) => jogadores[0].apertou[acao] || jogadores[1].apertou[acao],
 
     // --- Vagas ---
