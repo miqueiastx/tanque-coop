@@ -12,6 +12,8 @@ import { limitar } from './matematica.js';
 import { atualizarModificadores } from './modificadores.js';
 import './arte-chefe-arara.js';   // registra o desenho 'arara'
 
+export const VIRADA = 7;   // velocidade da virada do corpo (lado por segundo): de um lado ao outro leva 2 / 7 = 0,29 s
+
 export class ChefeVoador extends Voador {
   constructor(ficha, x, y, equipe) {
     super(ficha, x, y, equipe);
@@ -43,7 +45,7 @@ export class ChefeVoador extends Voador {
 
   atualizar(dt) {
     super.atualizar(dt);
-    this.lado = limitar(this.lado + Math.sign(this.direcao - this.lado) * dt * 7, -1, 1);
+    this.lado = limitar(this.lado + Math.sign(this.direcao - this.lado) * dt * VIRADA, -1, 1);
   }
   atualizarIA(dt, alvo, acoes) {
     if (!this.vivo) return;

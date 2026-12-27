@@ -7,7 +7,7 @@
 // Estados: chega, voo, cai, pousa, chao, levanta, sobe, morre. Todos os números estão na ficha (data/chefes/arara.js).
 // ============================================================================
 import { LutaChefe } from './luta-chefe.js';
-import { Turbina } from '../engine/chefe-voador.js';
+import { Turbina, VIRADA } from '../engine/chefe-voador.js';
 import { poseVoo, desenharPena, desenharBomba } from '../engine/arte-arara.js';
 import { grausParaRad, limitar, aleatorioEntre, anguloBalistico, suavizar } from '../engine/matematica.js';
 import { FUMACA, ESCURA } from '../engine/particulas.js';
@@ -172,12 +172,16 @@ export class LutaArara extends LutaChefe {
   fazer_bico(p, dt, a) {
     const c = this.c, d = a.def, t = p.tanque, K = c.ficha.bico, arma = p.f.armas[K.arma];
     this.voarAte(this.dentro(p, t.x - c.direcao * K.distancia), this.altura(p), dt, c.ficha.voo.velocidade);
-    if (a.t < d.preparo) this.olhar(t.x - c.x);
+    // v0.37.0: a virada leva 2 / VIRADA s. Ela só vira enquanto dá tempo de terminar antes do 1º tiro; depois, a rajada
+    // inteira sai para o mesmo lado (virando em cima da hora, o tiro nascia com o corpo no meio da virada).
+    if (a.t < d.preparo - 2 / VIRADA - 0.05) this.olhar(t.x - c.x);
     // o cano mira de verdade: a cabeça vira e o tiro sai da ponta, na direção em que o cano aponta (o erro entra na mira)
     c.arte.boca(c, tmp);
     if (a.errou !== a.feitos) { a.errou = a.feitos; a.erro = grausParaRad(aleatorioEntre(-d.imprecisao, d.imprecisao)); }
     a.cano = c.arte.cabecaPara(c, anguloBalistico(t.x - tmp.x, t.y - tmp.y, arma.velocidade, p.mapa.gravidade * arma.gravidadeMult) + a.erro);
-    if (a.feitos < d.tiros && a.t >= d.preparo + a.feitos * d.intervalo) {
+    // corpo ainda virando ou cabeça ainda girando: o relógio da rajada para (no máximo 0,5 s) e o tiro espera
+    if (a.feitos < d.tiros && (a.espera || 0) < 0.5 && (c.lado !== c.direcao || Math.abs(a.cano - c.pose.cabeca) > 0.05)) { a.espera = (a.espera || 0) + dt; a.t -= dt; }
+    else if (a.feitos < d.tiros && a.t >= d.preparo + a.feitos * d.intervalo) {
       a.feitos++;
       const ang = tmp.angulo;
       p.projeteis.disparar(arma, tmp.x, tmp.y, Math.cos(ang) * arma.velocidade, Math.sin(ang) * arma.velocidade, c.equipe, c.multDano * c.mult('dano'));
