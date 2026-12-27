@@ -1283,7 +1283,7 @@ function validarGaragem(f, exigir, faltando) {
     const s = f.suportes[id], vit = s && s.garagem && s.garagem.vitrine;
     if (vit) exigir(g.vitrine && g.vitrine.imagens[vit], `suporte "${id}", garagem.vitrine: "${vit}" não existe em data/garagem-vitrines.js`);
   }
-  for (const [id, v] of Object.entries(f.veiculos)) if (v.garagem) validarBlocoGaragem(montada(f, v, 'tanque'), `veículo "${id}", garagem`, true, g, exigir, faltando);
+  for (const [id, v] of Object.entries(f.veiculos)) if (v.garagem) validarBlocoGaragem(montada(f, v, 'tanque'), `veículo "${id}", garagem`, true, g, exigir, faltando, f.armas);
   for (const [id, s] of Object.entries(f.suportes)) if (s.garagem) validarBlocoGaragem(montada(f, s, 'drone'), `suporte "${id}", garagem`, false, g, exigir, faltando);
 }
 
@@ -1384,7 +1384,7 @@ function validarEquipamentos(f, exigir, faltando) {
   }
 }
 
-function validarBlocoGaragem(ficha, o, tanque, g, exigir, faltando) {
+function validarBlocoGaragem(ficha, o, tanque, g, exigir, faltando, armas) {
   const b = ficha.garagem;
   faltando(b, tanque ? ['nome', 'descricao', 'preco', 'atributos', 'melhorias'] : ['nome', 'descricao', 'melhorias'], o);
   if (tanque) {
@@ -1392,6 +1392,22 @@ function validarBlocoGaragem(ficha, o, tanque, g, exigir, faltando) {
     for (const k of ['vida', 'ataque', 'velocidade']) {
       const a = b.atributos && b.atributos[k];
       exigir(typeof a === 'number' && a >= 0 && a <= g.escalaAtributos, `${o}, atributos.${k}: precisa ser um número de 0 a ${g.escalaAtributos}`);
+    }
+    // v0.38.0: armas que o tanque aceita (a primeira vem com ele)
+    if (b.armas !== undefined) {
+      exigir(Array.isArray(b.armas) && b.armas.length > 0, `${o}: "armas" precisa ser uma lista com pelo menos uma arma (ou apague o campo)`);
+      for (const id of Array.isArray(b.armas) ? b.armas : []) {
+        const w = armas[id];
+        exigir(w, `${o}, armas: a arma "${id}" não existe em data/armas`);
+        if (w) exigir(w.loja, `${o}, armas: a arma "${id}" precisa do bloco "loja" (nome, preco, desenho, explica, pecas)`);
+        const ev = ficha.visual && ficha.visual.evolucao;
+        if (w && w.loja && ev) exigir(ev.armas ? ev.armas[w.loja.desenho] : true, `${o}, armas: a evolução do tanque não tem o desenho "${w.loja.desenho}" da arma "${id}"`);
+      }
+      const p0 = (b.armas || [])[0];
+      exigir(armas[p0] && armas[p0].loja && armas[p0].loja.preco === 0, `${o}, armas: a primeira arma vem com o tanque, então loja.preco dela precisa ser 0`);
+      exigir(ficha.canhao && ficha.canhao.arma === p0, `${o}, armas: a primeira da lista precisa ser a de canhao.arma ("${ficha.canhao && ficha.canhao.arma}")`);
+      exigir(new Set(b.armas).size === b.armas.length, `${o}, armas: há arma repetida`);
+      exigir(b.melhorias && b.melhorias.dano, `${o}, armas: a melhoria "dano" é o nível da arma e precisa existir`);
     }
   }
   for (const [id, m] of Object.entries(b.melhorias || {})) {

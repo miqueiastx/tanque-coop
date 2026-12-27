@@ -4,8 +4,8 @@
 // estrelas por fase, diamantes, dicas já vistas, volumes e a GARAGEM (tanques e drones
 // comprados, escolhidos e níveis das melhorias).
 //
-// Formato (versão 10):
-//   { versao: 10,  (v9: + metas por fase e bloco bonus, veja abaixo)
+// Formato (versão 11):
+//   { versao: 11,  (v9: + metas por fase e bloco bonus, veja abaixo)
 //     fases: { 'fase-1': { concluida: true, melhorPontos: 5200, metas: [true, true, false], estrelas: 2 } },
 //     diamantes: 340,
 //     dicasVistas: { especial: true },   // dica encerrada de vez
@@ -19,6 +19,10 @@
 //       possuidos: ['tatu', 'jabuti'],    // tanques comprados (o de preço 0 vale sempre)
 //       selecionado: 'jabuti',            // tanque usado na partida
 //       niveis: { jabuti: { vida: 2, dano: 1 } },   // nível de cada melhoria, por tanque
+//       armas: {                          // v0.38.0 (versão 11): armas do tiro básico
+//         possuidas: ['canhao-tatu', 'canhao-raio'],   // valem para todo tanque que as aceita (garagem.armas da ficha)
+//         niveis: { 'canhao-tatu': 3 },                // cada arma tem o seu nível
+//         escolhida: { tatu: 'canhao-raio' } },        // a arma equipada em cada tanque
 //       drones: {                         // v0.12.0 (versão 7): um bloco por drone, como os tanques
 //         possuidos: ['beija-flor', 'coruja'],      // drones comprados (o inicial vale sempre)
 //         selecionado: 'coruja',                    // drone usado na partida
@@ -62,6 +66,9 @@
 // Versão 10 (v0.28.0): o Titã dá punhos no tiro básico e a Salva do Ombro no LB. Quem tem o Titã ganha a peça
 // 'salva' (vem com ele); se o Soco-Foguete estava num encaixe do Titã, a 'salva' entra no lugar (outra peça não é
 // mexida); os níveis pagos do 'soco' são copiados para a 'salva'. O 'soco' e os níveis dele continuam do jogador.
+// Versão 11 (v0.38.0): armas do tiro básico (bloco garagem.armas). Só para tanque com "garagem.armas" na ficha: a melhoria
+// "dano" dele passa a ser o NÍVEL DA ARMA equipada. O nível de dano já pago vira o nível da primeira arma da lista (a que
+// vem com o tanque). Os outros tanques continuam com a melhoria de dano deles. Arma que não existe sai sozinha: volta a primeira.
 // Nos métodos abaixo, dono 'drone' (ou id null em niveis) = o drone escolhido.
 // Para mudar o formato no futuro: suba VERSAO e escreva a conversão em migrar().
 // ============================================================================
@@ -69,7 +76,7 @@ import { criarProgresso } from '../engine/progresso.js';
 
 const CHAVE = 'tanqueCoop.progresso';
 const CHAVE_VOLUMES_ANTIGA = 'tanqueCoop.volumes'; // até a v0.2.4 os volumes ficavam aqui
-const VERSAO = 10;
+const VERSAO = 11;
 
 // tanqueInicial: o tanque que todo jogador já tem (data/index.js, partida.tanque).
 // droneInicial: o drone que todo jogador já tem (data/index.js, partida.drone).
@@ -130,6 +137,23 @@ export function validarEquipamentos(d, eq) {
   }
   d.equipamentos = { possuidos: poss, niveis, encaixes, extras };
   return d;
+}
+
+// v11: armas do tiro básico. equip.armas = { tatu: ['canhao-tatu', ...] } (a primeira vem com o tanque). Mexe em "niveis":
+// o "dano" do tanque com armas vira o nível da primeira arma (fica o maior, então rodar de novo não tira nada).
+export function validarArmas(armas, niveis, equip) {
+  const de = (equip && equip.armas) || {}, max = (equip && equip.nivelMaximo) || 5, a = ehObjeto(armas) ? armas : {};
+  const todas = new Set(Object.values(de).flat()), r = { possuidas: [], niveis: {}, escolhida: {} };
+  for (const l of Object.values(de)) if (!r.possuidas.includes(l[0])) r.possuidas.push(l[0]);
+  if (Array.isArray(a.possuidas)) for (const id of a.possuidas) if (todas.has(id) && !r.possuidas.includes(id)) r.possuidas.push(id);
+  if (ehObjeto(a.niveis)) for (const id in a.niveis) if (todas.has(id)) r.niveis[id] = inteiro(a.niveis[id], 0, max, 0);
+  for (const t in de) {
+    const n = niveis[t];
+    if (n && n.dano !== undefined) { r.niveis[de[t][0]] = Math.max(r.niveis[de[t][0]] || 0, inteiro(n.dano, 0, max, 0)); delete n.dano; }
+    const q = ehObjeto(a.escolhida) ? a.escolhida[t] : null;
+    r.escolhida[t] = de[t].includes(q) && r.possuidas.includes(q) ? q : de[t][0];
+  }
+  return r;
 }
 
 // Confere o save inteiro, campo a campo. O que for inválido volta ao padrão; o resto fica como estava.
@@ -197,6 +221,7 @@ export function validarSave(d, inicial, escolhas = {}, equip = null, droneInicia
   const dNiv = {};
   if (ehObjeto(gd.niveis)) for (const id in gd.niveis) if (conhece(id)) dNiv[id] = niveisValidos(gd.niveis[id]);
   d.garagem = { possuidos, selecionado: possuidos.includes(g.selecionado) ? g.selecionado : inicial, niveis,
+    ...(equip && equip.armas ? { armas: validarArmas(g.armas, niveis, equip) } : g.armas ? { armas: g.armas } : {}),
     drones: { possuidos: dPoss, selecionado: dPoss.includes(gd.selecionado) ? gd.selecionado : droneInicial, niveis: dNiv } };
   return validarEquipamentos(d, equip);
 }
@@ -244,6 +269,7 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
         if (n.soco !== undefined) n.salva = Math.max(inteiro(n.salva, 0, 5, 0), inteiro(n.soco, 0, 5, 0));
         if (ehObjeto(enc)) for (const k in enc) if (enc[k] === 'soco') enc[k] = 'salva';
       }
+      // v11: o nível de "dano" do tanque com armas vira o nível da primeira arma (validarArmas, na conferência logo depois).
       // v8: nada a converter (a conferência dos ids de veículos fica em validarSave).
       if (ehObjeto(d.garagem)) delete d.garagem.drone;
       if (ehObjeto(d.equipamentos) && ehObjeto(d.equipamentos.encaixes)) delete d.equipamentos.encaixes.drone;
@@ -272,6 +298,8 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
     return d().garagem;
   };
   const drs = () => gar().drones;
+  const armasDe = (id) => (eqo && eqo.armas && eqo.armas[id]) || null;
+  const arm = () => { const g = gar(); return ehObjeto(g.armas) && Array.isArray(g.armas.possuidas) ? g.armas : (g.armas = validarArmas(null, g.niveis, eqo)); };
   // dono 'drone' = o drone escolhido; outro id = ele mesmo
   const idDono = (dono) => dono === 'drone' ? drs().selecionado : dono;
   const tipoDe = (dono) => dono === 'drone' || ehIdDrone(eqo, dono) ? 'drone' : 'tanque';
@@ -446,13 +474,34 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
         const n = drs().niveis, k = id === null || id === 'drone' ? drs().selecionado : id;
         return n[k] || (n[k] = {});
       }
-      return g.niveis[id] || (g.niveis[id] = {});
+      const n = g.niveis[id] || (g.niveis[id] = {});
+      return armasDe(id) ? { ...n, dano: this.nivelArma(this.armaDe(id)) } : n;   // v11: "dano" = nível da arma equipada
+    },
+    // ------------------------------------------------------------ armas do tiro básico (v0.38.0)
+    armasDe,                                         // ids que o tanque aceita, ou null (tanque sem escolha de arma)
+    armaDe(id) { return armasDe(id) ? arm().escolhida[id] || armasDe(id)[0] : null; },
+    possuiArma(arma) { return arm().possuidas.includes(arma); },
+    nivelArma(arma) { return arm().niveis[arma] || 0; },
+    equiparArma(id, arma) {
+      if (!armasDe(id) || !armasDe(id).includes(arma) || !this.possuiArma(arma)) return false;
+      arm().escolhida[id] = arma;
+      prog.salvar();
+      return true;
+    },
+    // Compra e já equipa no tanque.
+    comprarArma(id, arma, preco) {
+      if (!armasDe(id) || !armasDe(id).includes(arma) || this.possuiArma(arma) || !this.gastar(preco)) return false;
+      arm().possuidas.push(arma);
+      arm().escolhida[id] = arma;
+      prog.salvar();
+      return true;
     },
     // Sobe uma melhoria em 1 nível pagando "custo". maximo = número de níveis.
     melhorar(id, melhoria, custo, maximo) {
       const n = this.niveis(id), atual = n[melhoria] || 0;
       if (atual >= maximo || !this.gastar(custo)) return false;
-      n[melhoria] = atual + 1;
+      if (melhoria === 'dano' && armasDe(id)) arm().niveis[this.armaDe(id)] = atual + 1;   // v11: o nível é da arma
+      else (armasDe(id) ? gar().niveis[id] : n)[melhoria] = atual + 1;
       prog.salvar();
       return true;
     },
