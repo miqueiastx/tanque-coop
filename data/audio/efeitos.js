@@ -620,6 +620,46 @@ export default {
       { tipo: 'onda', onda: 'sine', freq: 170, freqFinal: 60, volume: 0.5, ataque: 0.005, duracao: 0.35 }
     ]
   },
+  // ---- Arara (v0.36.0): PROVISÓRIOS, sintetizados
+  arara_asa: {               // batida de asa grande e abafada, cerca de 0,4 s
+    volume: 0.42, prioridade: 2, intervaloMinimo: 0.3, maxSimultaneos: 2, variacao: { tom: 1.5, volume: 0.15 },
+    camadas: [
+      { tipo: 'ruido', volume: 0.9, ataque: 0.09, duracao: 0.3, filtro: { tipo: 'lowpass', freq: 620, freqFinal: 160, q: 0.7 } },
+      { tipo: 'onda', onda: 'sine', freq: 92, freqFinal: 48, volume: 0.6, ataque: 0.05, duracao: 0.28 }
+    ]
+  },
+  arara_grito: {             // grito de arara em metal, cerca de 1 s: rouco e médio, nada acima de 2 kHz (não pode ser estridente)
+    volume: 0.5, prioridade: 5, intervaloMinimo: 0.8, maxSimultaneos: 1, variacao: { tom: 0.8, volume: 0.05 },
+    camadas: [
+      { tipo: 'onda', onda: 'sawtooth', freq: 430, freqFinal: 610, volume: 0.45, ataque: 0.03, duracao: 0.3, filtro: { tipo: 'bandpass', freq: 1050, freqFinal: 1400, q: 1.6 } },
+      { tipo: 'onda', onda: 'sawtooth', freq: 640, freqFinal: 330, volume: 0.55, atraso: 0.27, ataque: 0.04, duracao: 0.72, filtro: { tipo: 'bandpass', freq: 1450, freqFinal: 720, q: 1.4 } },
+      { tipo: 'onda', onda: 'square', freq: 331, freqFinal: 172, volume: 0.22, atraso: 0.27, ataque: 0.04, duracao: 0.7, filtro: { tipo: 'lowpass', freq: 1500, freqFinal: 700 } },
+      { tipo: 'ruido', volume: 0.42, atraso: 0.02, ataque: 0.06, duracao: 0.9, filtro: { tipo: 'bandpass', freq: 1300, freqFinal: 800, q: 1.8 } }
+    ]
+  },
+  arara_rasante: {           // jato passando, cerca de 2 s: cresce, passa e vai embora mais grave
+    volume: 0.62, prioridade: 5, intervaloMinimo: 1, maxSimultaneos: 1,
+    camadas: [
+      { tipo: 'ruido', volume: 0.85, ataque: 0.95, duracao: 1.05, filtro: { tipo: 'bandpass', freq: 1500, freqFinal: 330, q: 0.8 } },
+      { tipo: 'onda', onda: 'sawtooth', freq: 210, freqFinal: 82, volume: 0.32, ataque: 0.95, duracao: 1.05, filtro: { tipo: 'lowpass', freq: 900, freqFinal: 260 } },
+      { tipo: 'onda', onda: 'sine', freq: 78, freqFinal: 42, volume: 0.5, ataque: 0.85, duracao: 0.9 }
+    ]
+  },
+  arara_turbina: {           // turbina quebrando: estouro, chapa solta e o motor morrendo
+    volume: 0.8, prioridade: 5, intervaloMinimo: 0.5, maxSimultaneos: 1,
+    camadas: [
+      { tipo: 'ruido', volume: 0.8, ataque: 0.002, duracao: 0.45, filtro: { tipo: 'lowpass', freq: 2200, freqFinal: 260, q: 0.8 } },
+      { tipo: 'onda', onda: 'square', freq: 290, freqFinal: 210, volume: 0.2, atraso: 0.05, ataque: 0.002, duracao: 0.35, filtro: { tipo: 'bandpass', freq: 1100, q: 3 } },
+      { tipo: 'onda', onda: 'sawtooth', freq: 420, freqFinal: 46, volume: 0.42, atraso: 0.08, ataque: 0.03, duracao: 1.15, filtro: { tipo: 'lowpass', freq: 1300, freqFinal: 240 } }
+    ]
+  },
+  arara_bomba: {             // bomba solta: assobio curto que desce
+    volume: 0.36, prioridade: 3, intervaloMinimo: 0.12, maxSimultaneos: 2,
+    camadas: [
+      { tipo: 'onda', onda: 'sine', freq: 1250, freqFinal: 420, volume: 0.6, ataque: 0.02, duracao: 0.6 },
+      { tipo: 'onda', onda: 'triangle', freq: 1262, freqFinal: 428, volume: 0.2, ataque: 0.02, duracao: 0.55 }
+    ]
+  },
   // ---- Filmes da fase 4 (v0.33.0): PROVISÓRIOS, sintetizados
   buzina_carro: {            // carro cumprimentando: "bi-bí", dois toques com duas notas juntas
     volume: 0.34, prioridade: 2, intervaloMinimo: 0.2, maxSimultaneos: 3, variacao: { tom: 2, volume: 0.15 },

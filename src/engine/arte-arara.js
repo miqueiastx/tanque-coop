@@ -3,6 +3,7 @@
 // Unidade: pixel da folha original; (0,0) = ombro. O corpo do pescoço à cauda tem uns 440.
 // ============================================================================
 import { imagem } from './imagens.js';
+import { preRenderizar } from './desenho.js';
 const A = 'assets/chefes/arara/';
 // peça: [largura, altura, pivô x, pivô y] dentro da imagem
 export const PECAS = {
@@ -11,19 +12,32 @@ export const PECAS = {
 };
 export const imagensDaArara = Object.keys(PECAS).map((n) => A + n + '.webp');
 
-// pose: { asa (radianos: negativo = para cima), asaLonge, bico 0..1, cabeca, cauda, perna, garraAberta, bomba (bool), giro, raio 0..1 (brilho do olho), turbina 0..1, luz (contorno da lua), t }
+// v0.36.0: as peças do lado de lá (asa e patas) são mais escuras. O filtro é caro demais para rodar a cada quadro:
+// cada uma é escurecida uma vez, na primeira vez que aparece, e fica guardada (soltarArara devolve a memória).
+const LONGE = 'brightness(0.62) saturate(0.85)', escuras = new Map();
+function pecaEscura(n, img) {
+  let e = escuras.get(n);
+  if (!e || e.img !== img) {
+    const q = PECAS[n];
+    escuras.set(n, e = { img, c: preRenderizar(q[0], q[1], (g) => { g.filter = LONGE; g.drawImage(img, 0, 0, q[0], q[1]); }) });
+  }
+  return e.c;
+}
+export function prepararArara() { for (const n of ['asa', 'pata-fechada', 'pata-aberta']) { const im = imagem(A + n + '.webp'); if (im.pronta) pecaEscura(n, im.img); } }
+export function soltarArara() { for (const e of escuras.values()) e.c.width = e.c.height = 0; escuras.clear(); }
+
+// pose: { asa (radianos: negativo = para cima), asaLonge, bico 0..1, cabeca, cauda, perna, garraAberta, bomba (bool), giro, raio 0..1 (brilho do olho), apagada (bool: nocaute), turbina 0..1, luz (contorno da lua), t }
 export function desenharArara(g, p) {
-  const peca = (n, x, y, ang, esc = 1, escY = esc, filtro) => {
+  const peca = (n, x, y, ang, esc = 1, escY = esc, longe) => {
     const im = imagem(A + n + '.webp'), q = PECAS[n]; if (!im.pronta) return;
-    g.save(); g.translate(x, y); g.rotate(ang); g.scale(esc, escY); if (filtro) g.filter = filtro; g.drawImage(im.img, -q[2], -q[3]); g.restore();
+    g.save(); g.translate(x, y); g.rotate(ang); g.scale(esc, escY); g.drawImage(longe ? pecaEscura(n, im.img) : im.img, -q[2], -q[3]); g.restore();
   };
   // a asa encurta no meio da batida (vista de lado, ela vem na direção da câmera)
   const asa = (x, y, a, esc, f) => peca('asa', x, y, a, esc, esc * (0.62 + 0.38 * Math.min(1, Math.abs(a + 0.1) * 1.6)), f);
-  const longe = 'brightness(0.62) saturate(0.85)';
   g.save(); g.rotate(p.giro || 0);
   const perna = p.perna || 0, pata = p.garraAberta ? 'pata-aberta' : 'pata-fechada';
-  asa(-34, -34, p.asaLonge - 0.32, 1.0, longe);
-  peca(pata, 62, 104, perna - 0.10, 0.42, 0.42, longe);
+  asa(-34, -34, p.asaLonge - 0.32, 1.0, true);
+  peca(pata, 62, 104, perna - 0.10, 0.42, 0.42, true);
   peca('cauda', 168, 92, p.cauda || 0);
   if (p.bomba) peca('bomba', 58 - Math.sin(perna) * 170, 104 + 200 * Math.cos(perna), perna * 0.6, 0.62);
   peca('corpo', 0, 0, 0);
@@ -32,7 +46,11 @@ export function desenharArara(g, p) {
   g.save(); g.translate(-150, -4); g.rotate(p.cabeca || 0);
   peca('bico', -34, 46, -0.42 * (p.bico || 0));
   peca('cabeca', 0, 0, 0);
-  const r = p.raio || 0; g.globalCompositeOperation = 'lighter'; const c = g.createRadialGradient(-81, -40, 4, -81, -40, 40 + 60 * r); c.addColorStop(0, `rgba(255,170,60,${0.35 + 0.6 * r})`); c.addColorStop(1, 'rgba(255,90,20,0)'); g.fillStyle = c; g.fillRect(-190, -150, 220, 220);
+  if (p.apagada) {   // nocaute: olho apagado, com um X
+    g.fillStyle = '#17141f'; g.beginPath(); g.arc(-81, -40, 24, 0, 7); g.fill(); g.lineWidth = 7; g.lineCap = 'round'; g.strokeStyle = '#8f8aa0';
+    for (const s of [1, -1]) { g.beginPath(); g.moveTo(-91, -40 - 10 * s); g.lineTo(-71, -40 + 10 * s); g.stroke(); }
+  }
+  const r = p.raio || 0; g.globalCompositeOperation = 'lighter'; if (!p.apagada) { const c = g.createRadialGradient(-81, -40, 4, -81, -40, 40 + 60 * r); c.addColorStop(0, `rgba(255,170,60,${0.35 + 0.6 * r})`); c.addColorStop(1, 'rgba(255,90,20,0)'); g.fillStyle = c; g.fillRect(-190, -150, 220, 220); }
   g.restore();
   // turbina presa na asa de perto, e a asa por cima
   const a = p.asa; g.save(); g.translate(40, 6 + 46 * Math.max(0, -a)); peca('turbina', 0, 0, a * 0.25, 0.74);

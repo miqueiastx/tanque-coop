@@ -10,6 +10,8 @@ export default {
   mapa: 'orla-do-rio',
   musica: 'canion',
   modo: 'ondas',
+  cenaAntes: 'abertura-rio',      // só na primeira vez (v0.36.0)
+  cenaVitoria: 'vitoria-arara',   // na primeira vitória
   // no máximo 5 inimigos vivos, contando os Mosquitos e o trio de Formigas (limiteTotal, v0.35.0); torres à parte
   ajustesModo: { maxSimultaneos: 5, limiteTotal: true },
   ondas: [

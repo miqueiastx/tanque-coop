@@ -12,6 +12,7 @@
 // ============================================================================
 import { ReprodutorCena } from '../engine/cenas.js';
 import { imagem, temImagem, soltarImagens } from '../engine/imagens.js';
+import { imagensDaArara, soltarArara } from '../engine/arte-arara.js';
 import { Chefe } from '../engine/chefe.js';
 import { Tentaculo } from '../engine/tentaculo.js';
 import { texto } from '../engine/desenho.js';
@@ -39,6 +40,7 @@ export function pedirDoFilme(p, urls) {
 }
 export function soltarDoFilme(p) {
   if (!p.imagensFilme) return;
+  if (p.imagensFilme.has(imagensDaArara[0])) soltarArara();   // v0.36.0: e as peças escurecidas, feitas a partir delas
   soltarImagens(p.imagensFilme); for (const u of p.imagensFilme) p.aquecidos.delete('img|' + u);
   p.imagensFilme = null;
 }

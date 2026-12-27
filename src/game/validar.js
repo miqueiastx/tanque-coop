@@ -513,7 +513,7 @@ function validarHistoria(f, exigir, faltando) {
   // v0.33.0: roteiros dos filmes (data/historia/filmes.js e filmes-fases.js): o que usam existe e os tempos estão em ordem
   const niveis = f.audio.mistura.musica.niveis, emOrdem = (l) => l.every((q, i) => q.t >= 0 && (!i || q.t >= l[i - 1].t));
   for (const [id, r] of Object.entries(h.filmes || {})) {
-    const onde = `filme "${id}" (data/historia/${r.classe ? 'filmes-fases' : 'filmes'}.js)`;
+    const onde = `filme "${id}" (data/historia/${r.mapa === 'orla-do-rio' ? 'filmes-rio' : r.classe ? 'filmes-fases' : 'filmes'}.js)`;
     faltando(r, ['id', 'titulo', 'duracao', 'imagens', 'mapa', 'palco', 'falas', 'sons', 'musica', 'planos'], onde);
     if (!r.falas || !r.sons || !r.musica || !r.planos) continue;
     exigir(r.id === id, `${onde}: "id" precisa ser "${id}"`);

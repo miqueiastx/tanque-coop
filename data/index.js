@@ -201,17 +201,20 @@ import cenaVitoriaFortaleza from './historia/vitoria-fortaleza.js';
 import cenaVitoriaMamute from './historia/vitoria-mamute.js';
 import cenaAberturaPonte from './historia/abertura-ponte.js';
 import cenaVitoriaPolvo from './historia/vitoria-polvo.js';
+import cenaAberturaRio from './historia/abertura-rio.js';
+import cenaVitoriaArara from './historia/vitoria-arara.js';
 import filmesPonte from './historia/filmes.js';        // v0.33.0: cenas animadas com as peças do jogo (fase 4)
 import filmesFases from './historia/filmes-fases.js';   // v0.34.0: abertura do jogo e vitórias das fases 1 a 3
+import filmesRio from './historia/filmes-rio.js';    // v0.36.0: abertura e vitória da fase 5
 export const historia = {
   arquivos: historiaArquivos,
   personagens: historiaPersonagens,
   reproducao: historiaReproducao,
   // roteiros: a cena de mesmo id vira filme (a cena parada fica de reserva)
-  filmes: { ...filmesFases, ...filmesPonte },
+  filmes: { ...filmesFases, ...filmesPonte, ...filmesRio },
   // NA ORDEM em que aparecem no menu "História"
-  cenas: porId([cenaAbertura, cenaVitoriaColosso, cenaVitoriaFortaleza, cenaVitoriaMamute, cenaAberturaPonte, cenaVitoriaPolvo]),
-  ordem: ['abertura', 'vitoria-colosso', 'vitoria-fortaleza', 'vitoria-mamute', 'abertura-ponte', 'vitoria-polvo']
+  cenas: porId([cenaAbertura, cenaVitoriaColosso, cenaVitoriaFortaleza, cenaVitoriaMamute, cenaAberturaPonte, cenaVitoriaPolvo, cenaAberturaRio, cenaVitoriaArara]),
+  ordem: ['abertura', 'vitoria-colosso', 'vitoria-fortaleza', 'vitoria-mamute', 'abertura-ponte', 'vitoria-polvo', 'abertura-rio', 'vitoria-arara']
 };
 
 export { ajustes, controles, textos };

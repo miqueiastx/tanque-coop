@@ -70,6 +70,11 @@
 | **Polvo: tiro na cabeça blindada, e as pálpebras fechando ("tinc")** `polvo_blindado` | polvo_blindado (**provisório sintetizado**) | data/chefes/polvo.js (sons.blindado, sons.olhoFecha) | (falta escolher) |
 | **Polvo: olho abrindo (três notas subindo)** `polvo_olho` | polvo_olho (**provisório sintetizado**) | data/chefes/polvo.js (sons.olhoAbre) | (falta escolher) |
 | **Polvo: tentáculo caindo na água** `polvo_agua` | polvo_agua (**provisório sintetizado**) | data/chefes/polvo.js (tentaculos.sons.agua) | (falta escolher) |
+| **Arara: batida das asas** `arara_asa` | arara_asa (**provisório sintetizado**) | data/chefes/arara.js (voo.sons.asa) | (falta escolher) |
+| **Arara: grito (chegada, rasante e fúria)** `arara_grito` | arara_grito (**provisório sintetizado**) | data/chefes/arara.js (sons.entrada, sons.invocar) | (falta escolher) |
+| **Arara: turbinas do rasante** `arara_rasante` | arara_rasante (**provisório sintetizado**) | data/chefes/arara.js (rasante.som) | (falta escolher) |
+| **Arara: turbina quebrando** `arara_turbina` | arara_turbina (**provisório sintetizado**) | data/chefes/arara.js (turbina.som) | (falta escolher) |
+| **Arara: bomba caindo da garra (assobio)** `arara_bomba` | arara_bomba (**provisório sintetizado**) | data/chefes/arara.js (bombas.som) | (falta escolher) |
 | **Investida do Jabuti (ronco subindo)** `investida` | investida | data/equipamentos/tanque-ativos.js | 1) AEROJet_Blast Off Clean_344 Audio_Air Designed; 2) VEHBy_Kawasaki Ninja ZX 10R Pass By Fast 04 mono; 3) VEHMoto_Honda CB500F Approach Fast Engine Stop 0; 4) VEHFrght_Freight Truck Pass By 22_SNDBTS_PB-TTC2 |
 | **Nitro (estouro + turbina subindo)** `nitro_turbina` | nitro_turbina | data/equipamentos/tanque-ativos.js | 1) AEROJet_Blast Off Clean_344 Audio_Air Designed; 2) thrusterFire_000; 3) AEROJet_Unidentified Encounter_344 Audio_Air Des; 4) DSGNBass_Bass Drop & Downer Fast 16_344 Audio_Ba; 5) forceField_001 |
 | **Chicletão saindo do cano ("plop")** `chiclete_lancar` | chiclete_lancar | data/armas/chiclete.js | 1) drop_003; 2) WATRMisc_Water, Liquid Impact, Bubble, Sci Fi, H; 3) slime_000; 4) pluck_002; 5) ANMLAmph_Animal Frog Echo Short Squished Frequen; 6) Interface Pop High Short; 7) Cartoon Bubbles Short |
@@ -216,6 +221,20 @@ Cinco eventos novos, todos provisórios, sintetizados e sem escolha: `polvo_avis
 `polvo_agua`. O `polvo_aviso` precisa **durar pelo menos 1,3 s**: é o tempo de sair da sombra. O `polvo_olho` é a hora de atirar: prefira
 um som alegre, que suba. O tentáculo derrubado usa o `explosao_inimigo`; o cano da frente, o `chefe_rajada`; a música é a de chefe que já
 existe. Ainda não estão na página de escuta.
+
+## Arara-robô (v0.36.0)
+
+Cinco eventos novos, sintetizados, **provisórios e sem escolha**, usados na luta e nos dois filmes do Rio (`data/historia/filmes-rio.js`):
+
+| Evento | Como é | Cuidado ao escolher |
+|---|---|---|
+| `arara_asa` | batida de asa grande e abafada, cerca de 0,4 s | toca o tempo todo no voo: curto e baixo |
+| `arara_grito` | grito de arara em metal, cerca de 1 s | nada agudo demais; é o aviso do rasante |
+| `arara_rasante` | jato que cresce, passa e vai embora, cerca de 2 s | o forte é no meio, quando ela passa |
+| `arara_turbina` | estouro, chapa solta e o motor morrendo | é a hora boa da criança: não pode dar medo |
+| `arara_bomba` | assobio curto que desce, cerca de 0,6 s | toca quando a bomba sai da garra, depois da sombra |
+
+O impacto da bomba, os tiros do bico e a música de chefe são os que já existiam. Ainda não estão na página de escuta.
 
 ## Filmes da Fase 4 (v0.33.0)
 

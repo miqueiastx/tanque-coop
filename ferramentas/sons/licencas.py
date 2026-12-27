@@ -36,6 +36,11 @@ Observações:
   é a prova de onde veio. A data abaixo é a do arquivo no disco (quando foi baixado/copiado).
 - Crédito é opcional nas três. Se quiser: "Sons: Kenney (kenney.nl), Sonniss GDC Game Audio Bundle; músicas: Pixabay".
 
+## Vozes da história (assets/falas/)
+
+As falas da história **não vêm destas bibliotecas**: são vozes geradas por IA para o jogo, com texto próprio. A lista (quem fala, texto e
+duração), as vozes usadas e o formato ficam em `falas/LEIAME.md`. Na v0.36.0 entraram nove, da fase 5 (Orla do Rio).
+
 """
 
 

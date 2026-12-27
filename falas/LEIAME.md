@@ -10,10 +10,10 @@ Formato dos originais: WAV, mono, 24 000 Hz, 16 bits.
 Cada fala vai em **dois formatos**, os dois feitos pelos codificadores do próprio Windows (Media
 Foundation, `ferramentas/converter_fala.ps1`, chamado pelo script — nada a instalar):
 
-| Arquivo | Formato | Tamanho (20 falas) | Papel |
+| Arquivo | Formato | Tamanho (29 falas) | Papel |
 |---|---|---|---|
-| `<nome>.mp3` | MP3, mono, 32 000 Hz, 48 kbit/s | ~781 KB | **principal**: o Edge/Chromium decodifica MP3 com decodificador próprio, em qualquer aparelho |
-| `<nome>.m4a` | AAC-LC, mono, 24 000 Hz, 48 kbit/s | ~552 KB | **reserva**: depende do decodificador AAC do sistema |
+| `<nome>.mp3` | MP3, mono, 32 000 Hz, 48 kbit/s | ~1231 KB | **principal**: o Edge/Chromium decodifica MP3 com decodificador próprio, em qualquer aparelho |
+| `<nome>.m4a` | AAC-LC, mono, 24 000 Hz, 48 kbit/s | ~868 KB | **reserva**: depende do decodificador AAC do sistema |
 
 O jogo pergunta ao navegador quais formatos ele toca (`canPlayType`), tenta na ordem da lista
 (`FORMATOS_FALA` no script) e, se baixar ou decodificar falhar, passa para o próximo. Se nenhum tocar,
@@ -59,7 +59,8 @@ Fala nova: use a voz do personagem, para ele não mudar de jeito no meio da hist
 ## Nome dos arquivos
 
 `<momento>-<nº, se houver mais de uma>-<personagem>.wav`. Momentos: `abertura`, `chefe-<chefe>` (quando o
-chefe chega), `dica-<chefe>` (Aurora, na primeira luta), `abertura-<lugar>` (antes de uma fase), `vitoria-<chefe>` (depois de vencê-lo).
+chefe chega), `dica-<chefe>` (Aurora, na primeira luta), `abertura-<lugar>` (antes de uma fase), `vitoria-<chefe>` (depois de vencê-lo),
+`<chefe>-caiu` (na primeira vez que ele cai).
 
 ## Roteiro
 
@@ -85,6 +86,15 @@ chefe chega), `dica-<chefe>` (Aurora, na primeira luta), `abertura-<lugar>` (ant
 | `vitoria-polvo-01-vortex.wav` | Vórtex | "Não, não, não! Meu polvo! Vocês sabem quanto custa um tentáculo?!" | 6,5 s |
 | `vitoria-polvo-02-aurora.wav` | Aurora | "A ponte está livre! Olhem só: a cidade inteira está buzinando pra vocês!" | 5,3 s |
 | `vitoria-polvo-03-narrador.wav` | Narrador | "E a baía voltou a dormir em paz. Mas, bem longe dali, o Vórtex já tinha outra ideia..." | 10,1 s |
+| `abertura-rio-01-narrador.wav` | Narrador | "Já era noite quando eles chegaram ao Rio de Janeiro. A lua estava cheia... e alguma coisa enorme voava lá em cima." | 13,4 s |
+| `abertura-rio-02-vortex.wav` | Vórtex | "Perderam o sono, é? Que peninha! Esta noite, quem manda no céu do Rio... sou eu! Ha, ha, ha!" | 11,7 s |
+| `abertura-rio-03-aurora.wav` | Aurora | "Pilotos, a cidade está toda acesa, mas os robôs tomaram a praia. Vamos devolver a noite para quem mora aqui!" | 7,6 s |
+| `chefe-arara-vortex.wav` | Vórtex | "Conheçam a minha arara! Ela não repete o que os outros falam... ela solta bomba!" | 8,8 s |
+| `dica-arara-aurora.wav` | Aurora | "Olhem a sombra no chão e saiam de baixo! Drone, mire nas turbinas!" | 4,5 s |
+| `arara-caiu-aurora.wav` | Aurora | "A turbina quebrou! Ela caiu! É agora, atirem!" | 3,9 s |
+| `vitoria-arara-01-vortex.wav` | Vórtex | "Não, não, não! Minha ararinha! Olha a bagunça de penas... e agora, quem é que vai varrer tudo isso?!" | 9,9 s |
+| `vitoria-arara-02-aurora.wav` | Aurora | "Conseguimos! Olhem para cima, pilotos: agora o céu é só da lua e das estrelas." | 6,1 s |
+| `vitoria-arara-03-narrador.wav` | Narrador | "E o Rio voltou a dormir ao som do mar. Só o Vórtex ficou acordado, com a vassoura na mão... e outra ideia na cabeça." | 11,3 s |
 
 Nomes originais (v0.7.1): `narrador 1`, `vortex`, `narrador 2`, `aurora`, `colosso`, `fortaleza`,
 `mamute`, `Colosso, AURORA`, `Fortaleza, AURORA`, `Mamute, VÓRTEX`, `AURORA 2` (nesta ordem da tabela).

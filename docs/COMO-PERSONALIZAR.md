@@ -1697,12 +1697,13 @@ cada quadro e uma legenda numa faixa embaixo, com o retrato de quem fala saindo 
 ### Como fazer um filme (v0.33.0)
 
 Um **filme** é uma cena animada com as peças do próprio jogo (tanque, drone, chefe, carros, pinturas) no lugar dos quadros parados.
-Não é vídeo: o jogo desenha tudo na hora. Hoje existem seis:
+Não é vídeo: o jogo desenha tudo na hora. Hoje existem oito:
 
 | Roteiro | Filmes | Reprodutor |
 |---|---|---|
 | `data/historia/filmes.js` | `abertura-ponte` e `vitoria-polvo` (fase 4) | `src/game/filme.js` |
 | `data/historia/filmes-fases.js` | `abertura`, `vitoria-colosso`, `vitoria-fortaleza` e `vitoria-mamute` | `src/game/filme-atores.js` (o mesmo, com os personagens) |
+| `data/historia/filmes-rio.js` | `abertura-rio` e `vitoria-arara` (fase 5) | `src/game/filme-atores.js` |
 
 **Quando toca:** a ficha da fase aponta uma cena (`cenaAntes`, `cenaVitoria`). Se houver um filme com o mesmo id, ele toca no lugar.
 A cena parada continua existindo como **reserva**, para o caso de o filme não montar. Se der erro no meio, ele acaba e a partida segue.

@@ -138,6 +138,41 @@ export default {
       },
       duracao: 3.37
     },
+    'abertura-rio-01-narrador': {
+      arquivos: {
+        mp3: 'assets/falas/abertura-rio-01-narrador.mp3',
+        m4a: 'assets/falas/abertura-rio-01-narrador.m4a'
+      },
+      duracao: 13.39
+    },
+    'abertura-rio-02-vortex': {
+      arquivos: {
+        mp3: 'assets/falas/abertura-rio-02-vortex.mp3',
+        m4a: 'assets/falas/abertura-rio-02-vortex.m4a'
+      },
+      duracao: 11.67
+    },
+    'abertura-rio-03-aurora': {
+      arquivos: {
+        mp3: 'assets/falas/abertura-rio-03-aurora.mp3',
+        m4a: 'assets/falas/abertura-rio-03-aurora.m4a'
+      },
+      duracao: 7.6
+    },
+    'arara-caiu-aurora': {
+      arquivos: {
+        mp3: 'assets/falas/arara-caiu-aurora.mp3',
+        m4a: 'assets/falas/arara-caiu-aurora.m4a'
+      },
+      duracao: 3.85
+    },
+    'chefe-arara-vortex': {
+      arquivos: {
+        mp3: 'assets/falas/chefe-arara-vortex.mp3',
+        m4a: 'assets/falas/chefe-arara-vortex.m4a'
+      },
+      duracao: 8.78
+    },
     'chefe-colosso-vortex': {
       arquivos: {
         mp3: 'assets/falas/chefe-colosso-vortex.mp3',
@@ -166,12 +201,40 @@ export default {
       },
       duracao: 6.88
     },
+    'dica-arara-aurora': {
+      arquivos: {
+        mp3: 'assets/falas/dica-arara-aurora.mp3',
+        m4a: 'assets/falas/dica-arara-aurora.m4a'
+      },
+      duracao: 4.54
+    },
     'dica-polvo-aurora': {
       arquivos: {
         mp3: 'assets/falas/dica-polvo-aurora.mp3',
         m4a: 'assets/falas/dica-polvo-aurora.m4a'
       },
       duracao: 2.37
+    },
+    'vitoria-arara-01-vortex': {
+      arquivos: {
+        mp3: 'assets/falas/vitoria-arara-01-vortex.mp3',
+        m4a: 'assets/falas/vitoria-arara-01-vortex.m4a'
+      },
+      duracao: 9.86
+    },
+    'vitoria-arara-02-aurora': {
+      arquivos: {
+        mp3: 'assets/falas/vitoria-arara-02-aurora.mp3',
+        m4a: 'assets/falas/vitoria-arara-02-aurora.m4a'
+      },
+      duracao: 6.11
+    },
+    'vitoria-arara-03-narrador': {
+      arquivos: {
+        mp3: 'assets/falas/vitoria-arara-03-narrador.mp3',
+        m4a: 'assets/falas/vitoria-arara-03-narrador.m4a'
+      },
+      duracao: 11.29
     },
     'vitoria-colosso-aurora': {
       arquivos: {
