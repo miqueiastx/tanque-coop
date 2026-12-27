@@ -15,7 +15,7 @@ export default {
 
   arma: 'raio-vaga-lume',  // raio saltador: sem projétil
   multiplicadorDano: 1,
-  danoChefe: 0.8,          // dano das armas do drone contra chefes (a Coruja: 1,4)
+  danoChefe: 1,            // dano das armas do drone contra chefes (a Coruja: 1,4). v0.38.0: era 0,8; medido com 60 lutas por chefe
 
   mira: {                  // os números do Beija-flor (o porquê está em beija-flor.js)
     velocidadeMaxima: 150, expoente: 2, limiarAnalogico: 0.3, aproximacao: 6, suavidade: 11,
