@@ -309,8 +309,18 @@ export class Oficina {
   // A câmera está no lugar da garagem de sempre? (aí o fundo é o dela, igual)
   get parada() { return this.cam.zoom === 1 && this.banc === 0; }
   fundo(ctx, p, img) {
-    const [x, y] = this.tela(p, HX, HY), s = BASE * this.cam.zoom;
-    ctx.imageSmoothingQuality = 'high'; ctx.drawImage(img, x, y, HL * s, HA * s); ctx.imageSmoothingQuality = 'low';
+    const [x, y] = this.tela(p, HX, HY), s = BASE * this.cam.zoom, c = ctx.canvas, k = [x, y, s * 1000].map(Math.round).join() + ',' + c.width;
+    let o = this.guarda.get('fundo');
+    if (k !== this.fundoAntes) {   // câmera andando: direto (redimensionar com qualidade alta a cada quadro pesa muito)
+      this.fundoAntes = k; ctx.drawImage(img, x, y, HL * s, HA * s);
+      return;
+    }
+    if (!o || o.chave !== k) {     // câmera parou: guarda o fundo pronto e só cola
+      if (!o || o.width !== c.width || o.height !== c.height) this.guarda.set('fundo', o = Object.assign(document.createElement('canvas'), { width: c.width, height: c.height }));
+      const q = o.getContext('2d'); q.setTransform(c.width / W, 0, 0, c.height / H, 0, 0); q.imageSmoothingQuality = 'high';
+      q.drawImage(img, x, y, HL * s, HA * s); o.chave = k;
+    }
+    ctx.drawImage(o, 0, 0, W, H);
   }
 
   // ------------------------------------------------------------ peças
