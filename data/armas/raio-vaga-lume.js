@@ -14,7 +14,7 @@ export default {
   dispersao: 0,
   recuo: 0,
 
-  dano: 12,                // no primeiro alvo (o Beija-flor: 6 a cada 0,12 s)
+  dano: 15,                // no primeiro alvo (o Beija-flor: 6 a cada 0,12 s)
 
   raio: {
     cone: 12,              // acerta o primeiro inimigo a até estes graus da mira, para cada lado

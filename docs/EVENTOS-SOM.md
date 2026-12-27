@@ -101,6 +101,9 @@
 | **Olhar de Coruja disparando ("fuuum")** `olhar_disparo` | olhar_disparo | data/equipamentos/drone-ativos.js | 1) laserLarge_001; 2) laserLarge_003; 3) ELECArc_ArcDesign15_InMotionAudio_Arc; 4) magic, action gesture, evil presence, onslaught-; 5) DSGNStngr_Action Deploy Units Sword Slice Specia |
 | **Mini-abelha picando ("zz-tic")** `abelha_picada` | abelha_picada | data/armas/ferrao-mini-abelha.js | 1) impactGlass_light_000; 2) ELECArc_ArcDesign15_InMotionAudio_Arc; 3) tick_004; 4) CREAInsc_Insectoid Creature Tremble Attack Long  |
 | **Enxame saindo (zumbido de abelhinhas)** `enxame` | enxame | data/equipamentos/drone-ativos.js | 1) AERORadio_Quadcopter, Toy, Flying Sustained Clos; 2) ELECBuzz_Buzz27_InMotionAudio_Arc; 3) CREAInsc_Insectoid Creature Tremble Attack Long ; 4) AMBTrop_Loop Ambience Jungle Night Humid Birds B; 5) spaceEngineSmall_002 |
+| **Vaga-lume: raio saltador (estalo elétrico curto; repete a cada 0,45 s)** `vaga_raio` | vaga_raio (**provisório sintetizado**) | data/armas/raio-vaga-lume.js (sons.tiro) | (falta escolher) |
+| **Apagão: a onda saindo (energia caindo)** `vaga_apagao` | vaga_apagao (**provisório sintetizado**) | data/equipamentos/drone-ativos.js (apagao, acao.som) | (falta escolher) |
+| **Apagão: robô religando (dois bipes baixinhos)** `vaga_acorda` | vaga_acorda (**provisório sintetizado**) | data/equipamentos/drone-ativos.js (apagao, acao.somAcorda) | (falta escolher) |
 
 ## Sons contínuos (laço)
 

@@ -933,8 +933,8 @@ tela de erro com o arquivo e o campo.
 Os drones que o Jogador 2 pode usar ficam na lista `drones` de `data/garagem.js` (as páginas vêm depois
 das dos tanques; troca com o direcional ou LB/RB). Cada drone é uma ficha em `data/suportes/` registrada
 em `data/index.js` (lista `suportes`). O drone que já vem com o jogo é `partida.drone` em `data/index.js`
-(preço 0). A melhor base é copiar uma das três fichas: `beija-flor.js` (equilibrado), `coruja.js`
-(atiradora de longe) ou `abelha.js` (curandeira).
+(preço 0). A melhor base é copiar uma das quatro fichas: `beija-flor.js` (equilibrado), `coruja.js`
+(atiradora de longe), `abelha.js` (curandeira) ou `vaga-lume.js` (especialista em grupos).
 
 | campo | o que faz |
 |---|---|
@@ -944,12 +944,13 @@ em `data/index.js` (lista `suportes`). O drone que já vem com o jogo é `partid
 | `equipamentos.inicial` | as 3 peças de fábrica (`a`, `b`, `x`); vêm junto na compra |
 | `equipamentos.reforco` | (opcional) multiplica campos das habilidades do drone, de qualquer peça, depois do nível: `{ 'efeito.curaPorSegundo': 1.2 }` = cura 20% a mais |
 | `ajudantes` | (opcional) mini-abelhas a partida toda: `quantidade`, `arma`, `alcance`, `intervalo`, `raio` |
-| `danoChefe` | (opcional, v0.12.1) multiplica o dano das armas do drone só contra chefes (a Coruja: 1,4; sem o campo = 1) |
+| `danoChefe` | (opcional, v0.12.1) multiplica o dano das armas do drone só contra chefes (a Coruja: 1,4; o Vaga-lume: 0,8; sem o campo = 1) |
 | `garagem.preco` | diamantes; 0 = já vem com o jogo |
 | `garagem.atributos` | `{ ataque, cura, energia }` de 0 a 10: só as barras da tela |
 | `garagem.feminino` | `true` escreve "B **da** Coruja" nos títulos |
 | `garagem.vitrine` | (opcional) chave da ilustração em `data/garagem-vitrines.js`; sem ela, o id do drone; sem ilustração, aparece o desenho do jogo |
 | `garagem.melhorias` | como as dos tanques; `atributo` pode ser `ataque`, `cura` ou `energia` |
+| `aparencia.lanterna` | (opcional, v0.37.0, só no modo pintado) luz da cauda: `centro` e `raio` em pixels da arte, `abertura` (tamanho da luz), `cor`, `ritmo` (pulsos por segundo), `fraca`, `forte` e `tiro` (0 a 1) |
 | `aparencia.desenho` | o desenho por partes: `'coruja'` ou `'abelha'` (`src/engine/arte-drones.js`); sem ele, o do Beija-flor. As cores vêm do mesmo bloco |
 
 Encaixes, níveis das melhorias e Poder são **de cada drone** (o save guarda um por drone). As peças
@@ -958,22 +959,34 @@ jogador deixar um drone **sem nenhuma cura**, a Aurora avisa na garagem (`garage
 `data/textos.js`). Ativos com `acao.tipo` `'carregado'` (tiro carregado que atravessa: `arma.perfura`) e
 `'enxame'` (mini-abelhas por um tempo) estão explicados no topo de `data/equipamentos/drone-ativos.js`.
 
-### Exemplo 18 — Um drone "Vagalume" para a garagem (testado e desfeito)
+### Raio saltador e Apagão (v0.37.0)
 
-Testado no navegador: apareceu como 7ª página da garagem, com cadeado e preço 1500 (no teste, 600: o
+**Raio saltador** (`data/armas/raio-vaga-lume.js`): arma de drone **sem projétil**. O bloco `raio` diz tudo: `cone`
+(graus para cada lado da mira), `alcance` (m), `salto` (m até o próximo alvo), `fracoes` (parte do `dano` no 1º, 2º e 3º
+alvo: o tamanho da lista é o máximo de alvos) e o desenho (`duracao`, `forma`, `largura`, `quebra`, `cor`, `miolo`,
+`clarao` até 1,5 m, `faisca`). Ele não atravessa morro nem a base, não acerta quem está fora da tela, e um chefe com
+as partes dele conta como um alvo só. Os prédios do fundo são só pintura: não param nada.
+
+**Apagão** (`data/equipamentos/drone-ativos.js`, `acao.tipo: 'apagao'`): `duracao` da habilidade = segundos desligado;
+`acao.alcance` e `acao.velocidade` = a onda; `acao.chefe` = velocidade e recarga dos chefes durante o efeito (0,6 = 40%
+mais devagar); `acao.som` e `acao.somAcorda`. No Mosquito, `voador.desligado` = quantos metros ele desce dormindo.
+
+### Exemplo 18 — Um drone "Joaninha" para a garagem (testado e desfeito)
+
+Testado no navegador na v0.12.0, com o nome antigo do exemplo ("Vagalume", que hoje existe de verdade): apareceu como 7ª página da garagem, com cadeado e preço 1500 (no teste, 600: o
 jogador já tinha o Enxame, que vem com ele), foi comprado, posto em uso e jogado na fase 1 com o desenho
 da Abelha em verde e uma mini-abelha; depois tudo foi desfeito.
 
-**1.** Copie `data/suportes/abelha.js` para `data/suportes/vagalume.js` e troque:
+**1.** Copie `data/suportes/abelha.js` para `data/suportes/joaninha.js` e troque:
 
 ```js
-  id: 'vagalume',
-  nome: 'Vagalume',
+  id: 'joaninha',
+  nome: 'Joaninha',
   ...
   ajudantes: { quantidade: 1, arma: 'ferrao-mini-abelha', alcance: 8, intervalo: 2, raio: 1.5 },
   ...
   garagem: {
-    nome: 'Vagalume',
+    nome: 'Joaninha',
     descricao: 'Treino: uma Abelha verde que brilha.',
     preco: 1500,
     atributos: { ataque: 4, cura: 7, energia: 6 },
@@ -988,13 +1001,13 @@ da Abelha em verde e uma mini-abelha; depois tudo foi desfeito.
   }
 ```
 
-e apague as linhas `feminino: true` (é "o" Vagalume) e `vitrine: 'abelha'` (sem ilustração própria, a
+e apague a linha `vitrine: 'abelha'` (sem ilustração própria, a
 garagem mostra o desenho do jogo, em verde).
 
-**2.** Em `data/index.js`: `import vagalume from './suportes/vagalume.js';` e ponha `vagalume` na lista
+**2.** Em `data/index.js`: `import joaninha from './suportes/joaninha.js';` e ponha `joaninha` na lista
 `suportes`.
 
-**3.** Em `data/garagem.js`: `drones: ['beija-flor', 'coruja', 'abelha', 'vagalume']`.
+**3.** Em `data/garagem.js`: `drones: ['beija-flor', 'coruja', 'abelha', 'vaga-lume', 'joaninha']`.
 
 Mantendo `vitrine: 'abelha'`, a página usa a ilustração (amarela) da Abelha. Um drone da lista sem bloco `garagem`, um `desenho` que não existe ou um campo de
 `reforco` errado aparecem na tela de erro com o arquivo e o campo.
