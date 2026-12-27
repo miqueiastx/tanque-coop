@@ -668,6 +668,55 @@ e, no bloco `visual.cores`, troque `casco: '#2f7fd1'` por `casco: '#e07aa8'` (e 
 Um tanque da lista sem bloco `garagem`, um campo de melhoria que não existe na ficha ou um ícone
 desconhecido aparecem na tela de erro com o arquivo e o campo.
 
+## Criar uma arma para o tiro básico (v0.38.0)
+
+O Tatu troca de arma na garagem: canhão, metralhadora giratória ou canhão de raio. Cada arma tem o próprio nível, de 0 a 5, e a
+melhoria "dano" dele é o nível da arma equipada. Arma comprada vale para todos os tanques que a aceitam.
+
+**1. A ficha.** Copie a mais parecida em `data/armas/` e mude o `id`:
+
+| Quero uma arma que... | Copie | O que manda |
+|---|---|---|
+| dá um tiro forte que explode | `canhao-tatu.js` | `dano`, `intervaloTiro`, `raioExplosao` |
+| dispara sem parar | `metralhadora-giratoria.js` | bloco `giro`: `subir` (segundos até a cadência cheia), `descer`, `minimo` (cadência com os canos parados) |
+| carrega e atravessa a fila | `canhao-raio.js` | bloco `feixe`: `carga`, `largura`, `alcance`, `cor`, `danoObjetos` e `turbo` |
+
+**2. O bloco `loja`** (é ele que põe a arma à venda): `nome`, `preco` (0 só na arma que vem com o tanque), `desenho` (começo do nome das
+peças na imagem: `canhao`, `metra` ou `raio`), `explica` (a frase da Aurora) e `pecas` (os 5 nomes, um por nível).
+
+**3. O Turbo do drone.** Na metralhadora é o bloco `turbo` (tiros colados, `multiplicadorDano`); no raio, `feixe.turbo` (carga e intervalo
+menores). As três armas ganham o mesmo: cerca de 2,1 vezes.
+
+**4. Registre** em `data/index.js` (o `import` e a lista `armas`) e na ficha do tanque: `garagem.armas: ['canhao-tatu', ..., 'sua-arma']`.
+A primeira da lista vem com o tanque e precisa ser a de `canhao.arma`.
+
+**5. O desenho.** Com um `desenho` que já existe, a arma nova usa aquelas peças. Desenho próprio pede peças novas nas duas imagens (abaixo).
+
+**6. Confira o equilíbrio.** Dano por segundo contra um alvo = `dano` ÷ `intervaloTiro`. As três de hoje ficam entre 53 e 59.
+Se faltar um campo, a tela vermelha diz qual. Se um progresso salvo tiver uma arma que você apagou, ele volta ao canhão sem perder o resto.
+
+## Dar evolução a outro tanque (v0.38.0)
+
+São duas partes separadas. Tanque sem elas continua como sempre foi.
+
+**Na partida, no menu e na tela de entrada:** `visual.evolucao` na ficha do tanque aponta para um arquivo como
+`data/veiculos/evolucao-tatu.js`: uma imagem com as peças e, para cada nível de 0 a 5, qual peça entra.
+
+| Lista | Muda com a melhoria | O que tem |
+|---|---|---|
+| `armas` | dano (nível da arma equipada) | `boca` (ponta do cano), `fixa` (o que fica parado) e `movel` (o cano que corre no tiro; `null` = não recua) |
+| `lanca` | recarga | o lançador no teto e a `boca` de onde sai o míssil |
+| `blindagem` | vida | `saia`, `placa` e `aba` |
+| `motor` | velocidade | `escape`, `rodas` e `esteira` |
+
+As peças ficam na mesma escala de `pecas-pintadas-<tanque>.js`. Elas só mudam o desenho e a ponta do cano: física e colisão não mudam.
+
+**Na garagem nova:** `garagem.oficina` na ficha do tanque aponta para um arquivo como `data/oficina/tatu.js`, com a imagem grande, as quatro
+partes, os nomes das peças, para onde a câmera vai e o que sai antes de a peça nova entrar. O começo do arquivo explica campo por campo.
+Tempos, câmera, bancada e sons valem para todos e ficam em `data/garagem.js`, bloco `oficina`. O tanque também precisa de `garagem.armas`.
+
+A imagem grande só é carregada ao entrar na garagem e é solta ao sair. Mantenha até 2000 x 2560 pixels (cerca de 20 MB de memória).
+
 ## Como criar um veículo novo (v0.13.0)
 
 "Veículo" é tudo que o Jogador 1 dirige: os tanques e o **Robô Titã** (`data/veiculos/tita.js`). Para
@@ -944,7 +993,7 @@ em `data/index.js` (lista `suportes`). O drone que já vem com o jogo é `partid
 | `equipamentos.inicial` | as 3 peças de fábrica (`a`, `b`, `x`); vêm junto na compra |
 | `equipamentos.reforco` | (opcional) multiplica campos das habilidades do drone, de qualquer peça, depois do nível: `{ 'efeito.curaPorSegundo': 1.2 }` = cura 20% a mais |
 | `ajudantes` | (opcional) mini-abelhas a partida toda: `quantidade`, `arma`, `alcance`, `intervalo`, `raio` |
-| `danoChefe` | (opcional, v0.12.1) multiplica o dano das armas do drone só contra chefes (a Coruja: 1,4; o Vaga-lume: 0,8; sem o campo = 1) |
+| `danoChefe` | (opcional, v0.12.1) multiplica o dano das armas do drone só contra chefes (a Coruja: 1,4; sem o campo = 1; o Vaga-lume tinha 0,8 até a v0.37.0) |
 | `garagem.preco` | diamantes; 0 = já vem com o jogo |
 | `garagem.atributos` | `{ ataque, cura, energia }` de 0 a 10: só as barras da tela |
 | `garagem.feminino` | `true` escreve "B **da** Coruja" nos títulos |
@@ -2189,6 +2238,8 @@ funciona normalmente e mostra "Progresso não será salvo". "Apagar progresso", 
 confirmação dupla), zera tudo menos os volumes (inclusive a garagem: volta só o tanque inicial). Estrelas: `data/ajustes.js`, bloco `progresso`. v0.14.0 (versão 9 do save): cada fase guarda os critérios
 já conseguidos (`metas`) e as fases bônus guardam partidas, recorde e vezes que a base aguentou; saves
 antigos viram critérios sem perder estrela (1 = vencer; 2 = vencer + vida; 3 = as três).
+v0.38.0 (versão 11 do save): guarda as armas compradas, o nível de cada uma e a escolhida em cada tanque. O nível de dano que o Tatu já
+tinha vira o nível do canhão dele; arma que não existe mais volta ao canhão sem derrubar o resto.
 
 ## Como mudar ou criar um som
 

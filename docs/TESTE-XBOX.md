@@ -21,6 +21,23 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 
 ---
 
+# Depois do 1080p (v0.38.0): a garagem nova do Tatu e as duas armas
+
+**Só foi testado no PC.** Uns 15 minutos, com dois controles.
+
+1. **Progresso:** abra a garagem. Diamantes, tanques, drones e o nível de dano do Tatu continuam lá?
+2. **Escolher a parte:** com o analógico, passe pelas quatro partes do Tatu. A criança entende sem ajuda que é para escolher no tanque?
+3. **Ver e comprar:** aperte A numa parte e A numa peça. A peça voa e encaixa sem engasgo? Aparece alguma peça cortada?
+4. **Devolver:** veja uma peça e aperte B. Ela volta para a bancada e nenhum diamante some?
+5. **Ler do sofá:** o nome, o "antes → depois" e as dicas de botões dão para ler? Alguma coisa sai pela borda da TV?
+6. **LB e RB:** passe do Tatu para o Jabuti e volte. A troca é suave?
+7. **Metralhadora giratória:** jogue uma fase. O embalo dos canos atrapalha? O som cansa?
+8. **Canhão de raio:** a criança entende que precisa segurar? A luz incomoda à noite (fase 5)?
+9. **Tatu no nível 5:** dá para reconhecer as peças na partida? O cano comprido atrapalha colado num morro?
+10. Entre e saia da garagem umas 10 vezes. Fica mais lenta ou a tela pisca?
+
+---
+
 # Depois do 1080p (v0.37.0): o drone Vaga-lume e o Apagão
 
 **Só foi testado no PC.** Uns 10 minutos, com dois controles.
