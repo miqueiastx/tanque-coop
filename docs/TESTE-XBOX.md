@@ -2,7 +2,7 @@
 
 A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testado.** Uns 10 minutos.
 
-1. Abra `https://miqueiastx.github.io/tanque-coop/` no Edge e confira **versão 0.35.0** no canto (se não for, recarregue).
+1. Abra `https://miqueiastx.github.io/tanque-coop/` no Edge e confira **versão 0.36.0** no canto (se não for, recarregue).
    A resolução é a mesma da 0.23.1; de novo, o desenho do **Colosso** (chefão da fase 1), do **Mamute** (chefão da fase 3) e das **explosões, do fogo e da fumaça**, e um
    dois inimigos novos, a **Formiga-bomba** e o **Mosquito-robô** (fases 2 e 3).
 2. **Opções > Tela** (RB troca de aba). **Qualidade** em **Automática (leve)**. Em **Resolução**, escolha **1080p** e aperte **B**.
@@ -21,20 +21,23 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 
 ---
 
-# Depois do 1080p (v0.35.0): a Orla do Rio, ainda escondida
+# Depois do 1080p (v0.36.0): a Orla do Rio aberta e a Arara-robô
 
-**Só foi testado no PC.** Uns 8 minutos. A fase 5 não aparece no mapa, não dá diamantes e não grava estrelas.
+**Só foi testado no PC.** Uns 15 minutos, com o som ligado e dois controles.
 
-1. No Edge do Xbox, abra **`https://miqueiastx.github.io/tanque-coop/?fase=5`**, confira **versão 0.35.0** e aperte **A** no título:
-   a partida abre direto na orla. (Outro jeito: numa partida, segure **RB** e **View** por 2 segundos, desça até
-   **Fase 5 (em construção)** e aperte para a direita.)
-2. **Leitura à noite, do sofá:** dá para ver os Mosquitos no céu, o dardo, os tiros e as barras de vida? A mancha clara atrás do
-   Mosquito parece luar ou chama atenção demais?
-3. As rodas do tanque aparecem inteiras em cima do piso? O desenho em ondas cansa a vista quando o tanque corre?
-4. Aparece alguma emenda, um degrau de cor na rua ou uma faixa cinza entre a praia e a mureta? **Fotografe.**
-5. Derrube um **poste** (a luz apaga?), um **coqueiro** e destrua o **quiosque** e o **posto salva-vidas**.
-6. Jogue as seis ondas, sozinho e em dupla. Ficou só um pouco mais difícil que a fase 4? Alguma onda travou?
-7. Engasgou? Anote a onda. Depois abra o jogo **sem** `?fase=5` e confira que o mapa continua com quatro fases.
+1. Menu > Jogar. Quem já venceu a fase 4 encontra a **fase 5 aberta**. Role o mapa até ela: aparece uma linha onde as duas pinturas se encontram?
+2. Entre na fase 5 e veja o **filme de abertura** até o fim. Engasgou? As vozes estão na hora certa?
+3. Jogue as seis ondas. Do sofá, dá para ver os Mosquitos no céu escuro? Aparece emenda ou faixa cinza? Se sim, **fotografe**.
+4. **A chegada da Arara:** ela aparece inteira? Dá para ler o nome e a legenda?
+5. **Turbina:** a criança entende sozinha que o drone deve atirar no anel amarelo?
+6. **Sombra da bomba e faixa do rasante:** dá tempo de sair? Dá para ver as duas no calçadão?
+7. Ela caiu: ficou claro que é a hora do tanque atirar? Sete segundos bastam?
+8. Fique **sem atirar uns 30 segundos**: ela deve pousar sozinha.
+9. A luta ficou fácil, boa ou difícil, sozinho e em dupla? Quanto tempo durou?
+10. Veja o **filme da vitória** e volte ao mapa. A imagem ou o som travou em algum momento? Anote onde.
+11. Vá até o **fim do calçadão** (dá para testar numa onda): o tanque para antes das barreiras?
+
+Para treinar só a Arara: numa partida, segure **RB** e **View** por 2 segundos, desça até **Começar na Arara** e aperte para a direita.
 
 ---
 

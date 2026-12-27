@@ -1592,6 +1592,30 @@ Desenho: `data/chefes/partes/polvo.js` (blocos `olho` e `tentaculo`; `cortes` = 
 
 Para treinar: laboratório, linha **Começar no Polvo** (não vale para o progresso).
 
+### A Arara-robô: chefe que voa (v0.36.0)
+
+Ficha com o bloco **`voo`** (`data/chefes/arara.js`) vira um chefe **sem corpo físico**, como o Mosquito: ele nunca prende nem empurra o
+tanque. Por isso não tem `rodas`, `motor`, `canhao` nem `movimento`. O corpo está em `src/engine/chefe-voador.js`, a luta em
+`src/game/arara.js` e o que ela divide com a do Polvo em `src/game/luta-chefe.js`. Voando, o corpo é blindado; a **turbina** é o ponto fraco.
+Turbina quebrada: ela cai à frente do tanque e leva dano cheio. (O tanque do jogador nunca vira; caída atrás dele, ninguém acertaria.)
+
+| Campo | O que muda |
+|---|---|
+| `blindagem` | fração do dano que entra no corpo voando (0,25 = um quarto) |
+| `acerto` | círculos `{ x, y, raio }` onde os tiros pegam (x para a frente dela, y para cima, a partir do ombro) |
+| `zoom`, `apresentacao.zoom` | câmera da luta e da apresentação `[começo, fim]` |
+| `voo` | `altura` (8 a 12), `adiante` e `alcance` (meio e tamanho do vai e vem), velocidades, `som` da asa |
+| `turbina` | `vida` (multiplicada pela da onda), `danoDrone`, `lugar`, `raio`, `mira` (cores do anel) |
+| `bombas` | `aviso` (**1,3 s no mínimo**; nunca encurta), `soltar`, `previsao`, `espaco` e `entre` (o par), `livre` (lugar de fuga), `sombra` |
+| `bico` | `arma`, `boca` e `distancia`; tiros, intervalo e `preparo` ficam no ataque |
+| `rasante` | `aviso` (**1,3 s no mínimo**), `largura` da faixa (até 12), `velocidade`, `dano`, `alturaAtinge` (pulou mais alto, escapou) |
+| `queda` | `tempo` no chão, `longe` (distância do tanque), `mensagem`, `fala` (só na primeira queda) |
+| `cansaco` | ninguém quebrou a turbina em `depois` segundos: ela pousa por `tempo` segundos. É o que impede a luta de travar |
+| `levantar` | `aviso` sacudindo no chão antes de decolar |
+| `ataques` | `bombas` (`quantidade` 1 ou 2), `bico`, `rasante`, `invocar`. Um por vez, sorteado pelo `peso` |
+
+Num **estágio**, `velocidade` e `cadencia` apressam o voo e as pausas, nunca os avisos. Para treinar: laboratório, linha **Começar na Arara**.
+
 ### Exemplo 5 — Um segundo chefe: "Ouriço"
 
 Este exemplo foi testado de verdade no navegador (apareceu na onda 5, atacou com rajada e invocar, entrou
@@ -1874,11 +1898,12 @@ console do navegador (F12) rode `tanqueCoop.jogar({ tipo: 'fase', id: 'fase-trei
 
 ### Fase escondida (em construção, v0.30.0)
 
-`escondida: true` na ficha da fase deixa o jogador comum sem ver nada dela. Hoje só a fase 5 (Orla do Rio, v0.35.0) está assim.
+`escondida: true` na ficha da fase deixa o jogador comum sem ver nada dela. Hoje nenhuma está assim: a fase 5 ficou
+escondida na v0.35.0 e abriu na v0.36.0.
 
 - Vai em `fasesEscondidas` (`data/index.js`), e **não** em `listaFases`. Para aparecer no mapa com cadeado e "Em breve",
   ponha o marcador e o id em `emBreve` (`data/mapa-fases.js`); sem isso ela não aparece.
-- Abre de dois jeitos: no **modo laboratório** (RB, depois View por 2 s; no teclado, F9), linha "Fase 5 (em construção)", direcional
+- Abre de dois jeitos: no **modo laboratório** (RB, depois View por 2 s; no teclado, F9), linha "Fase N (em construção)", direcional
   para a direita; ou com **`?fase=5`** no fim do endereço (o número é o do id: `fase-5`). Só fases escondidas abrem assim.
 - Não dá diamantes, não grava estrela, não conta dica nem apresentação como vista e não libera nada.
 - As imagens dela só são baixadas quando a fase abre.

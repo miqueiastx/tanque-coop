@@ -70,8 +70,8 @@
 | **Polvo: tiro na cabeça blindada, e as pálpebras fechando ("tinc")** `polvo_blindado` | polvo_blindado (**provisório sintetizado**) | data/chefes/polvo.js (sons.blindado, sons.olhoFecha) | (falta escolher) |
 | **Polvo: olho abrindo (três notas subindo)** `polvo_olho` | polvo_olho (**provisório sintetizado**) | data/chefes/polvo.js (sons.olhoAbre) | (falta escolher) |
 | **Polvo: tentáculo caindo na água** `polvo_agua` | polvo_agua (**provisório sintetizado**) | data/chefes/polvo.js (tentaculos.sons.agua) | (falta escolher) |
-| **Arara: batida das asas** `arara_asa` | arara_asa (**provisório sintetizado**) | data/chefes/arara.js (voo.sons.asa) | (falta escolher) |
-| **Arara: grito (chegada, rasante e fúria)** `arara_grito` | arara_grito (**provisório sintetizado**) | data/chefes/arara.js (sons.entrada, sons.invocar) | (falta escolher) |
+| **Arara: batida das asas** `arara_asa` | arara_asa (**provisório sintetizado**) | data/chefes/arara.js (voo.som) | (falta escolher) |
+| **Arara: grito (chegada, rasante e fúria)** `arara_grito` | arara_grito (**provisório sintetizado**) | data/chefes/arara.js (sons.entrada, sons.estagio, rasante.somAviso, levantar.som) | (falta escolher) |
 | **Arara: turbinas do rasante** `arara_rasante` | arara_rasante (**provisório sintetizado**) | data/chefes/arara.js (rasante.som) | (falta escolher) |
 | **Arara: turbina quebrando** `arara_turbina` | arara_turbina (**provisório sintetizado**) | data/chefes/arara.js (turbina.som) | (falta escolher) |
 | **Arara: bomba caindo da garra (assobio)** `arara_bomba` | arara_bomba (**provisório sintetizado**) | data/chefes/arara.js (bombas.som) | (falta escolher) |

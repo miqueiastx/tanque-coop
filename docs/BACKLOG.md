@@ -7,11 +7,28 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.34.0 (filmes da abertura e das vitórias das fases 1, 2 e 3).
+Última conferência: v0.36.0 (Arara-robô, filmes do Rio e segunda pintura do mapa).
 
 ---
 
 ## Em andamento
+
+**Arara-robô e Orla do Rio aberta (v0.36.0)**: pronto e testado no PC. **Falta ver no Xbox.** Chefão que voa: turbina como ponto fraco,
+bombas com sombra, canhão do bico, rasante, queda e pouso por cansaço. Abertura e vitória em filme, 9 falas, mapa com duas pinturas e
+fim da orla com barreiras.
+
+Só a luta da Arara, bots no PC, Poder 166 a 170 (a fase pede 175), 21 lutas por linha:
+
+| | Vitória | Duração média (menor a maior) | Quedas | Por cansaço |
+|---|---|---|---|---|
+| Tatu, sozinho | 100% | 78 s (70 a 89) | 4,1 | 0,0 |
+| Jabuti, sozinho | 100% | 121 s (109 a 133) | 5,7 | 0,0 |
+| Lebre, sozinha | 100% | 115 s (94 a 138) | 4,1 | 0,3 |
+| Tatu, dupla | 100% | 120 s (102 a 145) | 5,3 | 0,1 |
+
+O bot venceu todas começando com a vida cheia. Só jogando dá para saber se ficou fácil.
+
+Tempo de quadro no PC, em ms (média das duas rodadas), contra a luta do Polvo na mesma rodada: Leve 6,9 contra 6,5; Alta 9,3 contra 9,8.
 
 **Abertura e vitórias das fases 1, 2 e 3 em filme (v0.34.0)**: pronto e testado no PC. **Falta ver no Xbox.** Abertura (46 s), Colosso (16 s),
 Fortaleza (14,5 s) e Mamute (25,2 s), com robôs, Aurora, nave e o boneco do Vórtex, e a viagem do tanque pelo mapa. Agora toda cena da história
@@ -347,7 +364,7 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 | Avisos de bomba do Mamute têm quase a cor do Escudo (#3fb6ff × #5fd3ff): dois círculos azuis grandes no chão (círculo + anel que fecha) que parecem uma bolha | **pendente** (sugestão) | v0.13.1 | Visto na captura `partida-chefe-chuva.jpg` da v0.13.0: não era o Escudo. Fora do escopo fechado da v0.13.1; trocar a cor em `data/chefes/mamute.js` (aviso.cor) resolve. |
 | **Destruição** (ideia da família): peças voando ao destruir tanques, crateras e rachaduras no chão, casas desabando, árvores caindo | **feito** | — | Peças voando (v0.10.0); casas desabando, árvores tombando, cercas e bonecos de neve quebrando, crateras e rachaduras (v0.10.1). Tudo em `data/destruicao.js`. |
 | **Voz própria por personagem** (regerar as falas mantendo os nomes) | **feito** | v0.8.0 (falas da história) | v0.33.0: 20 falas, Charon (narrador), Algenib (Vórtex) e Leda (Aurora). `falas/LEIAME.md`. |
-| **Mais fases** e continuação da história; mapa de fases como mapa dos países a recuperar | **pendente** | — | Existem 4 fases (campos, cânion, neve, ponte) e um mapa de fases com caminho. A fase 4 (Terceira Ponte) entrou na v0.32.0. Próxima: fase 5. Não há mapa de países. |
+| **Mais fases** e continuação da história; mapa de fases como mapa dos países a recuperar | **pendente** | — | Existem 5 fases (campos, cânion, neve, ponte e orla do Rio) e um mapa de fases com caminho. A fase 5 abriu na v0.36.0. Não há mapa de países. |
 
 ---
 
@@ -389,7 +406,12 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 | Uma só ordem de desenho do mundo para a partida e para o filme | **pendente** (sugestão) | v0.33.0: o filme tem a dele (`desenharMundo`), porque põe carros entre as camadas. |
 | Polvo: escolher os sons `polvo_aviso`, `polvo_pancada`, `polvo_blindado`, `polvo_olho` e `polvo_agua` | **pendente** | Provisórios sintetizados. |
 | **Tela "Escolha a fase" (v0.31.0) na TV**: leitura do rodapé do sofá, margens, nitidez da pintura no perfil Leve | **pendente** | Testado só no PC. |
-| Segunda pintura do mapa, à direita (fase 5) | **pendente** | O mapa já aceita uma lista de pinturas e rola. |
+| Segunda pintura do mapa, à direita (fase 5) | **feito** | v0.36.0: uma tela guardada por pintura; emenda conferida em 80 posições por perfil. |
+| **Arara-robô, filmes do Rio e mapa com duas pinturas (v0.36.0) na TV**: turbina, tempo de sair da sombra e da faixa, dificuldade, engasgos | **pendente** | Testado só no PC. |
+| Escolher os sons `arara_asa`, `arara_grito`, `arara_rasante`, `arara_turbina` e `arara_bomba` | **pendente** | v0.36.0: provisórios, sintetizados. |
+| Arara: o bot vence 100% das lutas. Apertar? | **pendente** (decisão) | v0.36.0: decidir depois de jogar na TV. |
+| Escolher uma música só da Orla do Rio | **pendente** | Usa a do Cânion. |
+| Fase 4 com limite total de 6 inimigos: a Lebre ficou mais difícil | **pendente** (sugestão) | v0.36.0, só as ondas, Poder 150: Lebre de 90% (30 partidas) para 77% (35), mesmo com a vida das ondas 4 e 6 menor (1,62 e 1,65; eram 1,7 e 1,75). Jabuti de 45% para 50%; Tatu e Titã seguem em 100%. Baixar mais a vida (1,55 e 1,58) não ajudou. Antes eram 5 no chão mais os que voam; agora podem ser 6 no chão. |
 | Mosquito com o drone automático: cai antes de avisar. Deixar assim ou fazer o drone automático esperar o aviso? | **pendente** (decisão) | v0.29.0: 200 partidas, nenhum aviso. |
 | Mosquito: escolher os sons `mosquito_chega`, `mosquito_aviso`, `mosquito_dardo` e `drone_atingido` | **pendente** | Provisórios sintetizados. |
 | **Titã (v0.28.0) na TV**: corpo em pé na ladeira, punhos legíveis indo e voltando, ícone da Salva diferente do da Chuva de Mísseis, passos sem cansar | **pendente** | Testado só no PC. |
