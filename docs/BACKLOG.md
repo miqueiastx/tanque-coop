@@ -7,11 +7,25 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.33.0 (filmes da Fase 4 e vozes novas).
+Última conferência: v0.34.0 (filmes da abertura e das vitórias das fases 1, 2 e 3).
 
 ---
 
 ## Em andamento
+
+**Abertura e vitórias das fases 1, 2 e 3 em filme (v0.34.0)**: pronto e testado no PC. **Falta ver no Xbox.** Abertura (46 s), Colosso (16 s),
+Fortaleza (14,5 s) e Mamute (25,2 s), com robôs, Aurora, nave e o boneco do Vórtex, e a viagem do tanque pelo mapa. Agora toda cena da história
+é filme; as paradas ficam de reserva.
+
+Tempo de quadro no PC, em ms (média do plano mais pesado de cada filme), contra a luta do Mamute medida na mesma rodada:
+
+| | Abertura | Colosso | Fortaleza | Mamute (filme) | Luta do Mamute |
+|---|---|---|---|---|---|
+| Leve 720p | 8,0 | 5,1 | 7,5 | 5,7 | 5,9 |
+| Alta | 9,2 | 6,3 | 7,8 | 6,1 | 9,7 |
+
+Quadros isolados ainda passam de 33 ms: na Alta, até 46 ms na abertura (o pior primeiro quadro de plano levou 41 ms, na marcha do exército);
+na Leve, até 47 ms (pior primeiro quadro: 39 ms).
 
 **Filmes da Fase 4 e vozes novas (v0.33.0)**: pronto e testado no PC. **Falta ver no Xbox.** A abertura (41,5 s) e a vitória (29,5 s) são
 animadas com as peças do jogo, num palco separado da partida. Todas as 20 falas têm voz própria por personagem. Opções > Jogo > Rever filmes.
@@ -368,6 +382,9 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 | Vozes da Fase 4, da apresentação do Polvo e da dica da Aurora | **feito** | v0.33.0: 9 falas novas. |
 | **Filmes da Fase 4 (v0.33.0) na TV**: engasgos, vozes na hora certa, música por baixo | **pendente** | Testado só no PC. |
 | Escolher os sons `buzina_carro`, `buzina_onibus`, `fogos` e `fundo_do_mar` | **pendente** | v0.33.0: provisórios, sintetizados. |
+| **Filmes da abertura e das vitórias 1 a 3 (v0.34.0) na TV**: engasgos, boca do Vórtex, viagem no mapa, volume do motor e da música | **pendente** | Testado só no PC. |
+| Escolher os sons `sinal_mau` e `onda_azul` | **pendente** | v0.34.0: provisórios, sintetizados. |
+| Aviso "A imagem voltou", visto uma vez na 0.33.0 | **pendente** (sem causa) | v0.34.0: não apareceu em 46 filmes seguidos no PC. Com a perda forçada no meio da abertura, o filme se refaz e continua. Sem correção inventada. |
 | Uma só ordem de desenho do mundo para a partida e para o filme | **pendente** (sugestão) | v0.33.0: o filme tem a dele (`desenharMundo`), porque põe carros entre as camadas. |
 | Polvo: escolher os sons `polvo_aviso`, `polvo_pancada`, `polvo_blindado`, `polvo_olho` e `polvo_agua` | **pendente** | Provisórios sintetizados. |
 | **Tela "Escolha a fase" (v0.31.0) na TV**: leitura do rodapé do sofá, margens, nitidez da pintura no perfil Leve | **pendente** | Testado só no PC. |
@@ -439,6 +456,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.34.0: **filmes da abertura e das vitórias das fases 1, 2 e 3** (`src/game/filme-atores.js`, `data/historia/filmes-fases.js`). Palco fixo por mapa, sem as marcas da luta, e a partida volta igual. A viagem no mapa usa a física do tanque e chega antes do título com os quatro veículos, a 30 e a 60 quadros. **Boca do Vórtex** calculada da voz (`ferramentas/boca_do_vortex.py`); o validador avisa quando não combina. Dois sons novos. A música da vitória entra junto com o filme, sem buraco. As telas prontas dos filmes são refeitas se a imagem se perder.
 - v0.33.0: **filmes da Fase 4** (`src/game/filme.js`, `data/historia/filmes.js`) no lugar das cenas paradas, que ficam de reserva se o filme falhar. O filme usa um palco próprio: começo de fase e resultado saem iguais com filme, pulando ou sem ele. **Vozes próprias** nas 20 falas, com a do Polvo e a dica da Aurora na primeira luta. Quatro sons novos. **Rever filmes** em Opções > Jogo. O validador confere os roteiros. Uma fala pedida e ainda não decodificada também para quando a cena é pulada.
 - v0.32.0: **Polvo-robô**, chefe da fase 4 (`src/game/tentaculos.js`, `src/engine/tentaculo.js`, `data/chefes/polvo.js`): olho blindado que abre quando os tentáculos caem; dano do drone em dobro neles. **Fase 4 aberta no mapa**, com cenas sobre as duas pinturas. Falas sem voz com legenda sempre visível. Recorde da fase bônus na tela de resultado dela. Laboratório: "Começar no Polvo". Colosso, Fortaleza e Mamute iguais aos da 0.31.0 (ficha, áreas de acerto, dano recebido e desenho pixel a pixel).
 - v0.31.0: **tela "Escolha a fase" nova**: pintura única no lugar do mapa montado por código, marcadores pequenos, rodapé no lugar do painel, fase 4 com "Em breve", analógico andando no mapa. O recorde da fase bônus deixou de aparecer nesta tela. Torres da Terceira Ponte afastadas de postes, carros e ônibus.
