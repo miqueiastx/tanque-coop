@@ -93,7 +93,10 @@ export class ControleOndas {
     let i = 0;
     if (voa(this.fila[0]) && noAr >= fi(this.fila[0]).voador.maximoVivos) i = this.fila.findIndex((q) => !voa(q));
     const quem = this.fila[i];
-    if (quem && (voa(quem) || vivos - noAr < m.maxSimultaneos + (quem.segue ? gr.folga : 0)) && this.timer <= 0) {
+    // v0.35.0: com "limiteTotal", maxSimultaneos conta todo mundo (também quem voa) e o grupo só começa a surgir se couber inteiro
+    const junto = () => { let n = 1; while (this.fila[i + n] && this.fila[i + n].segue) n++; return n; };
+    const cabe = () => (m.limiteTotal ? vivos + (quem.segue ? 1 : junto()) <= m.maxSimultaneos : voa(quem) || vivos - noAr < m.maxSimultaneos + (quem.segue ? gr.folga : 0));
+    if (quem && this.timer <= 0 && cabe()) {
       const prox = this.fila.splice(i, 1)[0];
       if (prox.chefe) partida.surgirChefe(prox.chefe, this.multVida, this.multDano);
       else partida.surgirInimigo(prox.tipo, this.multVida, this.multDano);

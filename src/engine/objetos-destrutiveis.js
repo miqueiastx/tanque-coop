@@ -2,7 +2,7 @@
 // OBJETOS DESTRUTÍVEIS (motor) — casas, árvores, cercas... do cenário levam dano
 // das explosões próximas e, quando a resistência acaba:
 //   'trocar'  vira outra imagem (casa -> casa destruída), soltando pedaços e poeira;
-//   'tombar'  gira em volta do pé, bate no chão, quica e some;
+//   'tombar'  gira em volta do pé, bate no chão, quica e some (com "para": cai com outra imagem);
 //   'quebrar' parte-se em cacos que voam (src/engine/destrocos.js);
 //   'bolas'   desmancha em bolas redondas (boneco de neve).
 // Só visual: não tem corpo físico e não bloqueia ninguém.
@@ -32,7 +32,7 @@ export class ObjetosDestrutiveis {
     for (const o of cenario.objetos) {
       if (!this.regras.has(o.objeto)) this.regras.set(o.objeto, doCenario[o.objeto] ? { ...cfg.objetos.padrao, ...doCenario[o.objeto] } : null);
       const r = o.regra = this.regras.get(o.objeto);
-      if (r && r.acao === 'trocar' && cenario.paisagem.objetos[r.para]) o.troca = cenario.versaoTrocada(o, r.para);
+      if (r && r.para && cenario.paisagem.objetos[r.para]) o.troca = cenario.versaoTrocada(o, r.para);
     }
     this.restaurar();
   }

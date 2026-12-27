@@ -15,7 +15,8 @@ export default {
   modo: 'ondas',             // tempos das ondas (pausas, distância de surgimento...) vêm desta ficha de data/modos/
   cenaAntes: 'abertura',      // cena da história antes da fase, só na primeira vez (data/historia/)
   cenaVitoria: 'vitoria-colosso',  // cena da história na primeira vitória (antes da tela de resultado)
-  // (opcional) ajustesModo: { maxSimultaneos: 5 } troca só alguns números do modo nesta fase.
+  // (opcional) ajustesModo: { maxSimultaneos: 5 } troca só alguns números do modo nesta fase. Com limiteTotal: true,
+  //   o máximo conta todo mundo (sem ele, quem voa não conta e o grupo de Formigas pode passar um pouco).
 
   // Ondas, na ordem (mesmo formato de data/modos/ondas.js). A última costuma ser o chefe:
   // vencer a última onda conclui a fase.

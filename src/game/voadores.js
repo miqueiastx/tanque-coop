@@ -7,8 +7,24 @@ import { Voador } from '../engine/voador.js';
 import { multiplicador } from '../engine/modificadores.js';
 import { grausParaRad, limitar } from '../engine/matematica.js';
 import { FAISCA, ESCURA } from '../engine/particulas.js';
+import { preRenderizar } from '../engine/desenho.js';
 
 const tmp = { x: 0, y: 0 };
+
+// v0.35.0: mancha clara e macia atrás do bicho, para o corpo escuro aparecer no céu da noite. Só nos mapas que
+// têm "voadores.halo". Uma imagem pequena, pintada uma vez por cor.
+let mancha = null, corDaMancha = '';
+function manchaClara(cor) {
+  if (corDaMancha !== cor) {
+    corDaMancha = cor;
+    mancha = preRenderizar(128, 128, (g) => {
+      const d = g.createRadialGradient(64, 64, 6, 64, 64, 64);
+      d.addColorStop(0, cor); d.addColorStop(0.45, cor + 'b0'); d.addColorStop(1, cor + '00');
+      g.fillStyle = d; g.fillRect(0, 0, 128, 128);
+    });
+  }
+  return mancha;
+}
 
 export class Voadores {
   constructor() {
@@ -187,10 +203,11 @@ export class Voadores {
 
   // ------------------------------------------------------------ desenho
   desenhar(ctx, p, corDano, marcas) {
-    const c = p.camera, lim = c.meiaLargura + 3;
+    const c = p.camera, lim = c.meiaLargura + 3, h = p.mapa.voadores && p.mapa.voadores.halo;
     for (const q of this.quedas) if (Math.abs(q.e.x - c.x) < lim) q.e.desenhar(ctx, p.tempo, corDano);
     for (const e of p.inimigos) {
       if (!e.voador || !e.vivo || Math.abs(e.x - c.x) > lim) continue;
+      if (h) { ctx.globalAlpha = h.forca; ctx.drawImage(manchaClara(h.cor), e.x - h.largura / 2, e.y - h.altura / 2, h.largura, h.altura); ctx.globalAlpha = 1; }
       e.desenhar(ctx, p.tempo, corDano);
       if (marcas && e.mods.length) marcas(ctx, e, p.tempo);
     }

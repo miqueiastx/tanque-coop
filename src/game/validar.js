@@ -398,6 +398,7 @@ function validarMapas(f, exigir, faltando) {
     if (m.cores) faltando(m.cores, ['ceuTopo', 'ceuBase'], onde + ' (bloco cores)');
     const c = m.chao;
     if (c) {
+      if (m.voadores) { const h = m.voadores.halo || {}; exigir(/^#[0-9a-f]{6}$/i.test(h.cor) && h.forca > 0 && h.forca <= 1 && h.largura > 0 && h.altura > 0, `${onde}: "voadores.halo" precisa de cor '#rrggbb', forca (0 a 1), largura e altura (m)`); }
       if (c.ponte || (m.terreno && m.terreno.ponte)) validarPonte(f, m, onde, exigir, faltando);
       else faltando(c, ['profundidade', 'grama', 'camadas', 'tufos'], onde + ' (bloco chao)');
       if (c.grama) faltando(c.grama, ['cor', 'corClara', 'corEscura', 'espessura', 'brilho', 'gomo', 'gomoFundo'], onde + ' (chao.grama)');
@@ -438,6 +439,8 @@ function validarPonte(f, m, onde, exigir, faltando) {
   exigir(r.rampa > 0 && r.rampa <= 15, `${onde}, terreno.ponte: "rampa" em graus, maior que 0 e no máximo 15`);
   exigir(r.junta >= 5, `${onde}, terreno.ponte: "junta" precisa ser 5 metros ou mais`);
   exigir(num(r.ondulacao) && r.ondulacao >= 0 && r.ondulacao <= 0.1, `${onde}, terreno.ponte: "ondulacao" vai de 0 a 0,1 metro`);
+  // v0.35.0: lombadas largas (a inclinação mais forte de uma lombada é altura x pi / comprimento)
+  if (r.ondas !== undefined) exigir(r.ondas && r.ondas.altura > 0 && r.ondas.comprimento >= 20 && Math.atan(r.ondas.altura * Math.PI / r.ondas.comprimento) * 180 / Math.PI <= 15, `${onde}, terreno.ponte.ondas: precisa de "altura" (m, maior que 0) e "comprimento" (m, 20 ou mais), sem passar de 15 graus`);
   faltando(c, ['espessura', 'asfalto', 'faixa', 'concreto', 'mureta', 'junta'], `${onde}, chao.ponte`);
   const bloco = (k, cores, medidas) => {
     if (!c[k]) return;
@@ -449,6 +452,18 @@ function validarPonte(f, m, onde, exigir, faltando) {
   bloco('concreto', ['cor', 'corClara', 'corEscura'], ['aba']);
   bloco('mureta', ['cor', 'corClara', 'corEscura'], ['altura', 'placa']);
   bloco('junta', ['cor', 'metal'], ['cada']);
+  // v0.35.0: calçadão (src/engine/chao-orla.js)
+  exigir(c.estilo === undefined || c.estilo === 'orla', `${onde}, chao.ponte: "estilo" só aceita 'orla' (sem o campo, é a ponte de concreto)`);
+  exigir(c.abaixo === undefined || cor(c.abaixo), `${onde}, chao.ponte: "abaixo" precisa ser uma cor '#rrggbb'`);
+  if (c.estilo === 'orla') {
+    faltando(c, ['abaixo', 'mosaico', 'rua'], `${onde}, chao.ponte (estilo 'orla')`);
+    faltando(r, ['ondas'], `${onde}, terreno.ponte (estilo 'orla')`);
+    bloco('mosaico', ['clara', 'escura'], ['altura', 'onda', 'meioFio']);
+    bloco('rua', ['cor', 'corEscura', 'faixa'], []);
+    if (c.rua && c.abaixo) exigir(c.abaixo === c.rua.cor, `${onde}, chao.ponte: "abaixo" precisa ser igual a "rua.cor" (senão aparece um degrau de cor embaixo da rua)`);
+    if (c.asfalto && c.mosaico) exigir(c.espessura >= c.asfalto.frente + c.mosaico.altura + c.mosaico.meioFio + 1.6, `${onde}, chao.ponte: "espessura" fina demais (precisa caber o piso, o mosaico, o meio-fio e a rua com a faixa)`);
+    exigir(!c.pilar, `${onde}, chao.ponte: a orla não tem "pilar" (não há nada embaixo dela)`);
+  } else for (const n of ['mosaico', 'rua']) exigir(c[n] === undefined, `${onde}, chao.ponte: "${n}" só vale com estilo: 'orla'`);
   if (c.asfalto && c.concreto) exigir(c.espessura >= c.asfalto.frente + c.concreto.aba + 0.6, `${onde}, chao.ponte: "espessura" fina demais (precisa caber o asfalto, a aba e a viga)`);
   if (m.chao.poeiraQuanto !== undefined) exigir(m.chao.poeiraQuanto > 0, `${onde}, chao: "poeiraQuanto" precisa ser maior que 0`);
   const cen = m.paisagem && f.cenarios[m.paisagem.cenario], q = c.pilar;
@@ -556,6 +571,10 @@ function validarFases(f, exigir, faltando) {
     exigir(mapa, `${onde}: o mapa "${fase.mapa}" não existe em data/mapas`);
     exigir(f.modos[fase.modo], `${onde}: o modo "${fase.modo}" não existe em data/modos`);
     validarOndas(f, fase.ondas, onde, exigir);
+    // v0.35.0: com limiteTotal, um grupo maior que o limite nunca surgiria (a onda não acabaria)
+    const aj = fase.ajustesModo || {}, lim = aj.maxSimultaneos || (f.modos[fase.modo] || {}).maxSimultaneos;
+    exigir(aj.limiteTotal === undefined || typeof aj.limiteTotal === 'boolean', `${onde}, ajustesModo: "limiteTotal" é true ou false`);
+    if (aj.limiteTotal) (fase.ondas || []).forEach((o, i) => { for (const g of o.inimigos || []) exigir(!(g.grupo > lim), `${onde}, onda ${i + 1}: o "grupo" de "${g.tipo}" não cabe em maxSimultaneos (${lim}) com limiteTotal`); });
     // v0.32.0: chefe preso no chão não pode cair em cima do tanque no fim do mapa
     const preso = mapa && (fase.ondas || []).some((o) => o.chefe && f.chefes[o.chefe] && f.chefes[o.chefe].movimento.preso), fim = mapa && mapa.terreno.fimDoTanque;
     if (preso) exigir(fim && fim.onda >= 40 && fim.chefe >= 20 && fim.chefe <= fim.onda, `${onde}: chefe preso no chão pede "terreno.fimDoTanque" no mapa (onda: 40 metros ou mais; chefe: de 20 até o valor de onda)`);
@@ -1050,6 +1069,7 @@ function validarDestruicao(f, exigir, faltando) {
       exigir(ACOES_OBJETO.includes(r.acao), `${onde}: acao "${r.acao}" não existe (use ${ACOES_OBJETO.join(', ')})`);
       exigir(r.resistencia > 0, `${onde}: resistencia precisa ser maior que 0`);
       if (r.acao === 'trocar') exigir(c.objetos[r.para], `${onde}: a imagem "${r.para}" (campo para) não existe em data/cenarios/${cen}.js`);
+      if (r.acao === 'tombar' && r.para !== undefined) { const a = c.objetos[r.para], b = c.objetos[nome]; exigir(a && b && a.largura === b.largura && a.altura === b.altura && a.peX === b.peX, `${onde}: a imagem "${r.para}" (campo para) precisa existir em data/cenarios/${cen}.js com o mesmo tamanho e o mesmo pé`); }
       if (r.acao === 'bolas') exigir(Array.isArray(r.bolas) && r.bolas.length, `${onde}: faltou a lista "bolas"`);
       if (r.fogo) exigir(r.fogo.raio > 0 && r.fogo.particulas >= 0 && r.fogo.tamanho > 0 && Array.isArray(r.fogo.cores) && (!r.fogo.som || f.audio.efeitos[r.fogo.som]), `${onde}: "fogo" precisa de raio, particulas, tamanho, cores e um som que exista`);
       for (const s of [r.som, r.somQueda]) exigir(!s || f.audio.efeitos[s], `${onde}: o som "${s}" não existe em data/audio/efeitos.js`);

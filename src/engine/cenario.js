@@ -13,6 +13,7 @@ import { criarAleatorio } from './matematica.js';
 import { imagem } from './imagens.js';
 import { preRenderizar } from './desenho.js';
 import { ObjetosDestrutiveis, TROCADO, TOMBANDO, SUMIU } from './objetos-destrutiveis.js';
+import { pintarOrla } from './chao-orla.js';
 import { sorteioFixo, pintarPonte, pintarMarcas, Pilares } from './chao-ponte.js';
 
 const DEGRAU_ALTURA = 128;     // a altura dos blocos de chão sobe em degraus (px): os canvases servem uns aos outros
@@ -66,6 +67,7 @@ export class Cenario {
     const pais = mapa.paisagem;
     this.paisagem = pais ? opcoes.cenarios[pais.cenario] : null;
     this.ponte = mapa.chao.ponte || null;   // v0.30.0: tabuleiro de ponte no lugar da terra (src/engine/chao-ponte.js)
+    this.vazado = this.ponte && !this.ponte.abaixo;   // v0.35.0: ponte = paisagem embaixo; orla = a rua até o fim da tela (chao.ponte.abaixo)
     this.pilares = this.ponte && this.ponte.pilar && this.paisagem ? new Pilares(this, this.ponte.pilar) : null;
 
     // Partículas do clima: posições fixas numa "faixa" que se repete (sem alocar por quadro).
@@ -230,7 +232,7 @@ export class Cenario {
       const tomba = o.estado === TOMBANDO, alem = tomba ? o.hPx / this.ppm : 0;
       if (o.dir + alem < x0 || o.esq - alem > x1) continue;
       if (o.estado === TROCADO) o = o.troca;
-      const c = this.imagemObjeto(o);
+      const c = (tomba && o.troca && this.imagemObjeto(o.troca)) || this.imagemObjeto(o);   // o poste cai apagado
       if (!c) continue;
       if (tomba) { this.destrutiveis.desenharTombando(ctx, o, c, camera.telaX(o.x) * k, camera.telaY(o.y) * k, z, k); continue; }
       const sx = (camera.telaX(o.x) - o.peXPx * z) * k, sy = (camera.telaY(o.y) - o.hPx * z) * k;
@@ -296,7 +298,7 @@ export class Cenario {
 
   // Linha da tela (px internos) abaixo da qual só há terra, em toda a largura visível.
   linhaDoChao(camera) {
-    if (this.ponte) return this.tela.H * this.tela.escala;   // embaixo do tabuleiro aparece a paisagem
+    if (this.vazado) return this.tela.H * this.tela.escala;   // embaixo do tabuleiro aparece a paisagem
     const t = this.relevo(), a = t.amostras;
     const i0 = Math.max(0, Math.floor((camera.x - camera.meiaLargura) / t.passo) - 1);
     const i1 = Math.min(a.length - 1, Math.ceil((camera.x + camera.meiaLargura) / t.passo) + 1);
@@ -423,7 +425,7 @@ export class Cenario {
     const b0 = Math.floor(x0 / LARGURA_BLOCO), b1 = Math.floor(x1 / LARGURA_BLOCO);
     const z = camera.ppm / this.ppm;   // zoom atual em relação ao pré-renderizado
     const W = this.tela.W * k, H = this.tela.H * k;
-    if (!this.ponte) ctx.fillStyle = ch.camadas[ch.camadas.length - 1].cor;
+    if (!this.vazado) ctx.fillStyle = this.ponte ? this.ponte.abaixo : ch.camadas[ch.camadas.length - 1].cor;
     if (!this.emCache) { this.chaoDireto(ctx, camera, b0, b1, x0, x1); return; }
     for (let b = b0; b <= b1; b++) {
       const bl = this.bloco(b), sx = camera.telaX(b * LARGURA_BLOCO) * k, sy = camera.telaY(bl.topo) * k;
@@ -432,7 +434,7 @@ export class Cenario {
       const dw = solto ? bw * z + 1 : bw, dh = solto ? bh * z : bh;   // +1 px: sem fresta entre blocos
       if (dx >= W || dx + dw <= 0) continue;
       const y1 = Math.floor(dy + dh) - 2, xa = Math.max(0, Math.floor(dx)), xb = Math.min(W, Math.ceil(dx + dw));
-      if (y1 < H && !this.ponte) ctx.fillRect(xa, y1, xb - xa, H - y1);
+      if (y1 < H && !this.vazado) ctx.fillRect(xa, y1, xb - xa, H - y1);
       ctx.drawImage(bl.canvas, dx, dy, dw, dh);
     }
     // Prepara com antecedência (um bloco por quadro, o mais perto primeiro) todo o
@@ -539,9 +541,9 @@ export class Cenario {
       ctx.beginPath(); ctx.rect(0, 0, L * ppm, H); ctx.clip();
       this.pintarChao(ctx, b, bl.topo, H, x0, x1);
       ctx.restore();
-      if (this.ponte) continue;
+      if (this.vazado) continue;
       const y1 = Math.floor(dy + H * z) - 2;
-      ctx.fillStyle = this.chao.camadas[this.chao.camadas.length - 1].cor;
+      ctx.fillStyle = this.ponte ? this.ponte.abaixo : this.chao.camadas[this.chao.camadas.length - 1].cor;
       ctx.fillRect(dx, y1, L * ppm * z + 1, this.tela.H * k - y1);
     }
     camera.aplicar(ctx, k);
@@ -566,8 +568,8 @@ export class Cenario {
     const semente = this.mapa.terreno.semente, cr = ch.cratera;
     const marcas = cr && this.marcar ? t.crateras.filter((c) => c.x + c.raio + 2 > xi && c.x - c.raio - 2 < xf) : [];
     if (this.ponte) {
-      const o = { t, c: this.ponte, est, px, py, ppm, passo: PASSO_DESENHO, xi, xf, semente };
-      pintarPonte(g, o);
+      const o = { t, c: this.ponte, est, px, py, ppm, passo: PASSO_DESENHO, xi, xf, semente, H };
+      (this.ponte.estilo === 'orla' ? pintarOrla : pintarPonte)(g, o);
       if (marcas.length) pintarMarcas(g, o, marcas, cr);
       return;
     }

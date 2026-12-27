@@ -1,0 +1,48 @@
+// ============================================================================
+// ARTE DA ARARA-ROBÔ (chefão da fase 5) — boneco de 9 peças pintadas, de lado, virado para a ESQUERDA.
+// Unidade: pixel da folha original; (0,0) = ombro. O corpo do pescoço à cauda tem uns 440.
+// ============================================================================
+import { imagem } from './imagens.js';
+const A = 'assets/chefes/arara/';
+// peça: [largura, altura, pivô x, pivô y] dentro da imagem
+export const PECAS = {
+  corpo: [439, 275, 211, 98], cabeca: [274, 314, 232, 208], bico: [185, 110, 158, 38], cauda: [456, 224, 14, 62],
+  asa: [625, 371, 46, 250], turbina: [230, 219, 88, 14], 'pata-fechada': [238, 443, 177, 69], 'pata-aberta': [294, 488, 223, 69], bomba: [262, 317, 131, 186]
+};
+export const imagensDaArara = Object.keys(PECAS).map((n) => A + n + '.webp');
+
+// pose: { asa (radianos: negativo = para cima), asaLonge, bico 0..1, cabeca, cauda, perna, garraAberta, bomba (bool), giro, raio 0..1 (brilho do olho), turbina 0..1, luz (contorno da lua), t }
+export function desenharArara(g, p) {
+  const peca = (n, x, y, ang, esc = 1, escY = esc, filtro) => {
+    const im = imagem(A + n + '.webp'), q = PECAS[n]; if (!im.pronta) return;
+    g.save(); g.translate(x, y); g.rotate(ang); g.scale(esc, escY); if (filtro) g.filter = filtro; g.drawImage(im.img, -q[2], -q[3]); g.restore();
+  };
+  // a asa encurta no meio da batida (vista de lado, ela vem na direção da câmera)
+  const asa = (x, y, a, esc, f) => peca('asa', x, y, a, esc, esc * (0.62 + 0.38 * Math.min(1, Math.abs(a + 0.1) * 1.6)), f);
+  const longe = 'brightness(0.62) saturate(0.85)';
+  g.save(); g.rotate(p.giro || 0);
+  const perna = p.perna || 0, pata = p.garraAberta ? 'pata-aberta' : 'pata-fechada';
+  asa(-34, -34, p.asaLonge - 0.32, 1.0, longe);
+  peca(pata, 62, 104, perna - 0.10, 0.42, 0.42, longe);
+  peca('cauda', 168, 92, p.cauda || 0);
+  if (p.bomba) peca('bomba', 58 - Math.sin(perna) * 170, 104 + 200 * Math.cos(perna), perna * 0.6, 0.62);
+  peca('corpo', 0, 0, 0);
+  peca(pata, 96, 117, perna + 0.05, 0.45);
+  // cabeça: o bico de baixo gira na dobradiça e fica atrás do de cima
+  g.save(); g.translate(-150, -4); g.rotate(p.cabeca || 0);
+  peca('bico', -34, 46, -0.42 * (p.bico || 0));
+  peca('cabeca', 0, 0, 0);
+  const r = p.raio || 0; g.globalCompositeOperation = 'lighter'; const c = g.createRadialGradient(-81, -40, 4, -81, -40, 40 + 60 * r); c.addColorStop(0, `rgba(255,170,60,${0.35 + 0.6 * r})`); c.addColorStop(1, 'rgba(255,90,20,0)'); g.fillStyle = c; g.fillRect(-190, -150, 220, 220);
+  g.restore();
+  // turbina presa na asa de perto, e a asa por cima
+  const a = p.asa; g.save(); g.translate(40, 6 + 46 * Math.max(0, -a)); peca('turbina', 0, 0, a * 0.25, 0.74);
+  const j = p.turbina === undefined ? 0.6 : p.turbina; if (j > 0) { g.globalCompositeOperation = 'lighter'; const L = 120 + 90 * j + 18 * Math.sin((p.t || 0) * 47); const d = g.createLinearGradient(100, 0, 100 + L, 0); d.addColorStop(0, 'rgba(150,200,255,0.85)'); d.addColorStop(0.35, 'rgba(255,170,80,0.6)'); d.addColorStop(1, 'rgba(255,90,30,0)'); g.fillStyle = d; g.rotate(a * 0.25); g.beginPath(); g.moveTo(98, 72); g.quadraticCurveTo(100 + L * 0.5, 66, 100 + L, 96); g.quadraticCurveTo(100 + L * 0.5, 126, 98, 122); g.fill(); }
+  g.restore();
+  asa(0, 0, a, 1.1);
+  g.restore();
+}
+// voo batendo asas: quase tudo sai de uma fase só
+export function poseVoo(t, ritmo = 5.2) {
+  const f = t * ritmo, s = Math.sin(f);
+  return { t, asa: -0.22 - 0.62 * s, asaLonge: -0.22 - 0.62 * Math.sin(f - 0.25), cauda: 0.05 * Math.sin(f - 1.2), cabeca: 0.03 * Math.sin(f - 0.6), perna: 0.05 * Math.sin(f - 0.9), sobe: -20 * Math.cos(f), bomba: true, bico: 0.1 };
+}

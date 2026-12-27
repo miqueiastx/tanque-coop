@@ -1,0 +1,32 @@
+// ============================================================================
+// FICHA DE FASE — Fase 5: "Orla do Rio" (v0.35.0). Campos explicados em data/fases/fase-1.js.
+// Parte 1: seis ondas, sem chefão e escondida. A Arara-robô entra na parte 2.
+// ============================================================================
+export default {
+  id: 'fase-5',
+  nome: 'Orla do Rio',
+  descricao: 'Calçadão à noite, com perigo vindo do céu.',
+  escondida: true,
+  mapa: 'orla-do-rio',
+  musica: 'canion',
+  modo: 'ondas',
+  // no máximo 5 inimigos vivos, contando os Mosquitos e o trio de Formigas (limiteTotal, v0.35.0); torres à parte
+  ajustesModo: { maxSimultaneos: 5, limiteTotal: true },
+  ondas: [
+    { inimigos: [{ tipo: 'besouro', quantidade: 5 }], multiplicadorVida: 1.8, multiplicadorDano: 2.2 },
+    { inimigos: [{ tipo: 'besouro', quantidade: 3 }, { tipo: 'mosquito', quantidade: 2 }], multiplicadorVida: 1.85, multiplicadorDano: 2.3 },
+    { inimigos: [{ tipo: 'formiga', quantidade: 6, grupo: 3 }, { tipo: 'mosquito', quantidade: 2 }], multiplicadorVida: 1.9, multiplicadorDano: 2.4 },
+    { inimigos: [{ tipo: 'rinoceronte', quantidade: 4 }, { tipo: 'mosquito', quantidade: 2 }], multiplicadorVida: 1.8, multiplicadorDano: 2.35 },
+    { inimigos: [{ tipo: 'besouro', quantidade: 4 }, { tipo: 'formiga', quantidade: 3, grupo: 3 }, { tipo: 'mosquito', quantidade: 4 }], multiplicadorVida: 1.95, multiplicadorDano: 2.6 },
+    { inimigos: [{ tipo: 'besouro', quantidade: 6 }, { tipo: 'rinoceronte', quantidade: 4 }, { tipo: 'formiga', quantidade: 3, grupo: 3 }, { tipo: 'mosquito', quantidade: 3 }], multiplicadorVida: 1.8, multiplicadorDano: 2.6 }
+  ],
+  torres: [
+    { tipo: 'torre-metralhadora', x: 136 },
+    { tipo: 'torre-metralhadora', x: 244 },
+    { tipo: 'torre-metralhadora', x: 376 },
+    { tipo: 'torre-metralhadora', x: 500 },
+    { tipo: 'torre-metralhadora', x: 644 }
+  ],
+  poderRecomendado: 175,
+  recompensa: { diamantes: 2000, inimigos: 8 }
+};

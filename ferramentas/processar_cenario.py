@@ -552,8 +552,18 @@ def js(v, ind='  '):
     return repr(v)
 
 
+# v0.35.0: cenários com as imagens prontas e a ficha escrita à mão: nenhuma etapa daqui pode gravar neles.
+FEITOS_A_MAO = ('rio',)
+
+
+def recusar_feito_a_mao(ident):
+    if ident in FEITOS_A_MAO:
+        sys.exit('O cenário "%s" é feito à mão (assets/cenarios/%s/ e data/cenarios/%s.js): este script não mexe nele. Nada foi gravado.' % (ident, ident, ident))
+
+
 def escrever_manifesto(ident, manifesto, extra=None):
     """data/cenarios/<id>.js: tamanhos e pés (lido pelas fichas de mapa)."""
+    recusar_feito_a_mao(ident)
     caminho = os.path.join(RAIZ, 'data', 'cenarios', ident + '.js')
     os.makedirs(os.path.dirname(caminho), exist_ok=True)
     with open(caminho, 'w', encoding='utf-8', newline='\n') as f:
@@ -841,6 +851,7 @@ def prova_emenda(tira, x, caminho, fundo=None):
 
 
 def processar_padrao(ident, cfg):
+    recusar_feito_a_mao(ident)
     entrada = os.path.join(RAIZ, 'imagens', 'cenarios', ident)
     saida = os.path.join(RAIZ, 'assets', 'cenarios', ident)
     provas = os.path.join(CAPTURAS, ident)
@@ -1220,6 +1231,8 @@ def main():
             repintar_pecas(veiculo, teste='--teste' in sys.argv)
         return
     pedidos = [a for a in sys.argv[1:] if not a.startswith('--')] or ['campos'] + list(CENARIOS) + ['mapa', 'garagem', 'historia', 'chefes', 'base', 'logo']
+    for ident in pedidos:   # antes de gravar qualquer coisa
+        recusar_feito_a_mao(ident)
     for ident in pedidos:
         if ident == 'chefes':
             # Chefões a partir das imagens (ferramentas/processar_chefes.py)

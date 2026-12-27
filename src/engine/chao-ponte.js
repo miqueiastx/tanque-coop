@@ -25,7 +25,9 @@ export function alturaDaPonte(p, x, comprimento) {
   const vao = comprimento - p.inicio - p.fim, u = Math.max(0, Math.min(1, (x - p.inicio) / vao));
   const altura = Math.tan(p.rampa * Math.PI / 180) * vao / Math.PI, s = Math.sin(Math.PI * u);
   const d = Math.abs(x - Math.round(x / p.junta) * p.junta);
-  return altura * s * s + p.ondulacao * Math.max(0, 1 - d);
+  // v0.35.0: ondas largas e baixas (a orla): { altura (m), comprimento (m) }, sumindo nas pontas
+  const o = p.ondas, w = o ? o.altura * (0.5 - 0.5 * Math.cos((x - p.inicio) / o.comprimento * Math.PI * 2)) * Math.min(1, u * vao / 30, (1 - u) * vao / 30) : 0;
+  return w + altura * s * s + p.ondulacao * Math.max(0, 1 - d);
 }
 
 // Pinta o tabuleiro entre xi e xf (metros). o = { t: relevo, c: chao.ponte, est: estilo, px, py, ppm, passo, xi, xf, semente }

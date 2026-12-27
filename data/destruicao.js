@@ -60,11 +60,12 @@ export default {
   //   pontosPorMetro  = detalhe do contorno (a física tem 2 por metro; mais que 4 não se nota)
   chao: { larguraBloco: 12, blocosGuardados: 12, pontosPorMetro: 4 },
 
-  // OBJETOS DO CENÁRIO. Uma tabela por cenário (campos, canion, neve, ponte = nomes de
+  // OBJETOS DO CENÁRIO. Uma tabela por cenário (campos, canion, neve, ponte, rio = nomes de
   // data/cenarios/). Objeto que não está na tabela é indestrutível (as pedras).
   //   acao = o que acontece quando a resistência acaba:
   //     'trocar'  vira a imagem "para" (outro objeto do mesmo cenário) e solta pedaços
-  //     'tombar'  cai girando em volta do pé, quica e some
+  //     'tombar'  cai girando em volta do pé, quica e some. Com "para", cai já com essa outra imagem, do
+  //               mesmo tamanho (v0.35.0: o poste da orla cai apagado)
   //     'quebrar' parte-se em "pedacos" [colunas, linhas]; voam até "pecas" deles
   //     'bolas'   desmancha em bolas: lista de [x, y, raio] em frações da imagem
   //   resistencia = quanto aguenta. Um tiro do Tatu bem em cima tira 40; a bomba
@@ -117,6 +118,16 @@ export default {
       'cristal-gelo': { acao: 'quebrar', resistencia: 30, pedacos: [4, 3], pecas: 10, particulas: 24, som: 'estilhaco', cores: ['#e8fbff', '#8fe0f5', '#5cc4e8'] },
       treno:    { acao: 'quebrar', resistencia: 18, pedacos: [4, 1], pecas: 4 },
       cerca:    { acao: 'quebrar', resistencia: 16, pedacos: [5, 2], pecas: 8, cores: ['#ffffff', '#8e5f35', '#dfeaf6'] }
+    },
+    rio: {   // v0.35.0
+      quiosque: { acao: 'trocar', para: 'quiosque-destruido', resistencia: 80, pedacos: [4, 3], pecas: 7, particulas: 30, som: 'desmorona', cores: ['#b59a62', '#6b4a34', '#4f7a3a'] },
+      'posto-salva-vidas': { acao: 'trocar', para: 'posto-destruido', resistencia: 80, pedacos: [4, 3], pecas: 7, particulas: 28, som: 'desmorona', cores: ['#7a5540', '#5c3f30', '#c9522e'] },
+      poste:    { acao: 'tombar', para: 'poste-apagado', resistencia: 40, particulas: 10, som: 'estilhaco', somQueda: 'investida_impacto', cores: ['#3f4650', '#ffe2a0', '#2c323a'] },
+      coqueiro: { acao: 'tombar', resistencia: 34, particulas: 16, som: 'quebra_madeira', somQueda: 'queda_arvore', cores: ['#4c7a3c', '#35592f', '#7a5d45'] },
+      'guarda-sol': { acao: 'quebrar', resistencia: 12, pedacos: [3, 2], pecas: 6, particulas: 14, cores: ['#4f74b0', '#d8dbe2', '#6b4a34'] },
+      pranchas: { acao: 'quebrar', resistencia: 16, pedacos: [4, 2], pecas: 7, particulas: 14, cores: ['#c9a63f', '#b04432', '#3f77b0'] },
+      barco:    { acao: 'quebrar', resistencia: 30, pedacos: [4, 2], pecas: 7, particulas: 18, som: 'quebra_madeira', cores: ['#cfd0c4', '#3f8078', '#6b4a34'] },
+      banco:    { acao: 'quebrar', resistencia: 30, pedacos: [4, 1], pecas: 5, particulas: 16, som: 'desmorona', cores: ['#a39c93', '#6b4a34', '#66626a'] }
     },
     ponte: {   // v0.30.0 (o morro do convento é paisagem: nada chega nele)
       carro:    { acao: 'trocar', para: 'carro-destruido', resistencia: 70, pedacos: [4, 2], pecas: 5, particulas: 26, som: 'estilhaco', cores: ['#6a6462', '#c0452f', '#a9d3df'] },
