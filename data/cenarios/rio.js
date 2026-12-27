@@ -23,6 +23,8 @@ export default {
     'poste': { arquivo: 'assets/cenarios/rio/objetos/poste.webp', largura: 222, altura: 358, peX: 0.500, peY: 1 },
     'poste-apagado': { arquivo: 'assets/cenarios/rio/objetos/poste-apagado.webp', largura: 222, altura: 358, peX: 0.500, peY: 1 },
     'quiosque-destruido': { arquivo: 'assets/cenarios/rio/objetos/quiosque-destruido.webp', largura: 319, altura: 281, peX: 0.495, peY: 1 },
-    'posto-destruido': { arquivo: 'assets/cenarios/rio/objetos/posto-destruido.webp', largura: 228, altura: 276, peX: 0.333, peY: 1 }
+    'posto-destruido': { arquivo: 'assets/cenarios/rio/objetos/posto-destruido.webp', largura: 228, altura: 276, peX: 0.333, peY: 1 },
+    // v0.36.0: a barreira da ponte com a luz da noite (vermelho 66%, verde 70%, azul 86%)
+    'barreira': { arquivo: 'assets/cenarios/rio/objetos/barreira.webp', largura: 190, altura: 120, peX: 0.24, peY: 1 }
   }
 };

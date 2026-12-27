@@ -13,7 +13,7 @@ export default {
   modo: 'ondas',
   cenaAntes: 'abertura-ponte',    // cena da história antes da fase, só na primeira vez
   cenaVitoria: 'vitoria-polvo',   // na primeira vitória (antes da tela de resultado)
-  ajustesModo: { maxSimultaneos: 5 },   // igual à fase 3
+  ajustesModo: { maxSimultaneos: 6, limiteTotal: true },   // 6 inimigos vivos no máximo, contando os que voam (v0.36.0; como a fase 5)
 
   ondas: [
     // 1: só Besouros, para conhecer a pista
@@ -23,11 +23,11 @@ export default {
     // 3: dois Mosquitos
     { inimigos: [{ tipo: 'besouro', quantidade: 4 }, { tipo: 'mosquito', quantidade: 2 }], multiplicadorVida: 1.75, multiplicadorDano: 2.25 },
     // 4: Rinocerontes com um Mosquito por cima (v0.32.0: eram 5, com vida 1,8; o Jabuti gastava um tiro a mais em cada um)
-    { inimigos: [{ tipo: 'rinoceronte', quantidade: 4 }, { tipo: 'besouro', quantidade: 1 }, { tipo: 'mosquito', quantidade: 1 }], multiplicadorVida: 1.7, multiplicadorDano: 2.25 },
+    { inimigos: [{ tipo: 'rinoceronte', quantidade: 4 }, { tipo: 'besouro', quantidade: 1 }, { tipo: 'mosquito', quantidade: 1 }], multiplicadorVida: 1.62, multiplicadorDano: 2.25 },
     // 5: perigo no chão e no céu
     { inimigos: [{ tipo: 'besouro', quantidade: 3 }, { tipo: 'formiga', quantidade: 6, grupo: 3 }, { tipo: 'mosquito', quantidade: 3 }], multiplicadorVida: 1.9, multiplicadorDano: 2.45 },
     // 6: tudo junto (v0.32.0: eram 5 Rinocerontes, com vida 2)
-    { inimigos: [{ tipo: 'besouro', quantidade: 7 }, { tipo: 'rinoceronte', quantidade: 3 }, { tipo: 'formiga', quantidade: 3, grupo: 3 }, { tipo: 'mosquito', quantidade: 3 }], multiplicadorVida: 1.75, multiplicadorDano: 2.6 },
+    { inimigos: [{ tipo: 'besouro', quantidade: 7 }, { tipo: 'rinoceronte', quantidade: 3 }, { tipo: 'formiga', quantidade: 3, grupo: 3 }, { tipo: 'mosquito', quantidade: 3 }], multiplicadorVida: 1.65, multiplicadorDano: 2.6 },
     { chefe: 'polvo' }
   ],
 

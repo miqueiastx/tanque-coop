@@ -127,7 +127,8 @@ export default {
       'guarda-sol': { acao: 'quebrar', resistencia: 12, pedacos: [3, 2], pecas: 6, particulas: 14, cores: ['#4f74b0', '#d8dbe2', '#6b4a34'] },
       pranchas: { acao: 'quebrar', resistencia: 16, pedacos: [4, 2], pecas: 7, particulas: 14, cores: ['#c9a63f', '#b04432', '#3f77b0'] },
       barco:    { acao: 'quebrar', resistencia: 30, pedacos: [4, 2], pecas: 7, particulas: 18, som: 'quebra_madeira', cores: ['#cfd0c4', '#3f8078', '#6b4a34'] },
-      banco:    { acao: 'quebrar', resistencia: 30, pedacos: [4, 1], pecas: 5, particulas: 16, som: 'desmorona', cores: ['#a39c93', '#6b4a34', '#66626a'] }
+      banco:    { acao: 'quebrar', resistencia: 30, pedacos: [4, 1], pecas: 5, particulas: 16, som: 'desmorona', cores: ['#a39c93', '#6b4a34', '#66626a'] },
+      barreira: { acao: 'quebrar', resistencia: 45, pedacos: [4, 2], pecas: 7, particulas: 22, som: 'desmorona', cores: ['#8b8c99', '#787e90', '#8a4038'] }
     },
     ponte: {   // v0.30.0 (o morro do convento é paisagem: nada chega nele)
       carro:    { acao: 'trocar', para: 'carro-destruido', resistencia: 70, pedacos: [4, 2], pecas: 5, particulas: 26, som: 'estilhaco', cores: ['#6a6462', '#c0452f', '#a9d3df'] },

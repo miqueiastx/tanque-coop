@@ -52,7 +52,7 @@ export default {
     ],
     objetos: {
       afundar: 0, ppmReferencia: 42,
-      naPista: { atras: 0.34, frente: -0.42, inclinar: ['banco', 'barco', 'pranchas', 'guarda-sol'] },
+      naPista: { atras: 0.34, frente: -0.42, inclinar: ['barreira', 'banco', 'barco', 'pranchas', 'guarda-sol'] },
       frente: { alturaMaxima: 0.75 },
       ritmo: [{ objeto: 'poste', inicio: 8, fim: 892, cada: 24, escala: 0.76, camada: 'atras' }],
       lista: [
@@ -62,10 +62,18 @@ export default {
         { objeto: 'guarda-sol', x: 48, escala: 0.5, camada: 'atras' },
         { objeto: 'posto-salva-vidas', x: 62, escala: 0.76, camada: 'atras' },
         { objeto: 'pranchas', x: 74, escala: 0.44, camada: 'atras' },
-        { objeto: 'barco', x: 86, escala: 0.58, camada: 'atras' }
+        { objeto: 'barco', x: 86, escala: 0.58, camada: 'atras' },
+        // v0.36.0: calçadão em obras: fecham a pista onde o tanque para nas ondas e no chefe (terreno.fimDoTanque) e no fim do mapa
+        { objeto: 'barreira', x: 857.2, escala: 0.44, camada: 'atras' },
+        { objeto: 'barreira', x: 859.5, escala: 0.44, camada: 'atras' },
+        { objeto: 'barreira', x: 877.5, escala: 0.44, camada: 'atras' },
+        { objeto: 'barreira', x: 879.8, escala: 0.44, camada: 'atras' },
+        { objeto: 'barreira', x: 893, escala: 0.44, camada: 'atras' },
+        { objeto: 'barreira', x: 895.3, escala: 0.44, camada: 'atras' },
+        { objeto: 'barreira', x: 897.6, escala: 0.44, camada: 'atras' }
       ],
       espalhar: {
-        semente: 58, inicio: 96, fim: 880, distancia: [7, 20],
+        semente: 58, inicio: 96, fim: 846, distancia: [7, 20],
         opcoes: [
           { objeto: 'coqueiro', peso: 3.4, escala: [0.8, 0.98], camada: 'atras', espelhar: true },
           { objeto: 'guarda-sol', peso: 2, escala: [0.48, 0.52], camada: 'atras', espelhar: true },
