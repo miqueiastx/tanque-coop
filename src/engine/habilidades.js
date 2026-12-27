@@ -317,12 +317,21 @@ function massaTotal(v) {
   return m;
 }
 
+// De onde sai: míssil de tanque com lançador (v0.38.0, peças acopladas) sai da boca do lançador; o resto, do cano.
+// acoes.desimpedir: morro, prédio ou inimigo encostado no caminho -> sai do ponto do bloqueio.
+function boca(v, arma, acoes) {
+  const p = { x: 0, y: 0 };
+  if (!(arma.projetil && arma.projetil.forma === 'missil' && v.arte && v.arte.bocaMissil && v.arte.bocaMissil(v, p))) v.pontaCano(p);
+  if (acoes.desimpedir) acoes.desimpedir(v, p);
+  return p;
+}
+
 // Míssil teleguiado: sai do cano e persegue o inimigo mais próximo dentro do
 // cone à frente do cano (alcance em metros, cone em graus para cada lado).
 // Sem alvo, segue reto na direção do cano.
 function lancarMissil(v, d, acoes) {
   const arma = acoes.arma(d.arma);
-  const p = v.pontaCano({ x: 0, y: 0 });
+  const p = boca(v, arma, acoes);
   let ang = v.anguloMundoCano(), alvo = null;
   // v0.28.0 (salva do Titã): "acerto" = chance de perseguir; os outros vão reto, com desvio de até "erro" graus
   if (d.acerto === undefined || Math.random() < d.acerto) alvo = acoes.alvoNoCone(p.x, p.y, ang, grausParaRad(d.cone), d.alcance);
@@ -339,7 +348,7 @@ function lancarMissil(v, d, acoes) {
 // do cano (abertura = ângulo total do leque, em graus). Não é teleguiado.
 function lancarFoguete(v, d, i, acoes) {
   const arma = armaDe(d, acoes);
-  const p = v.pontaCano({ x: 0, y: 0 });
+  const p = boca(v, arma, acoes);
   const n = d.quantidade || 1, ab = grausParaRad(d.abertura || 0);
   const frac = n > 1 ? i / (n - 1) - 0.5 : 0;
   const ang = v.anguloMundoCano() + frac * ab * (v.direcao === 1 ? 1 : -1) + grausParaRad((Math.random() - 0.5) * (d.dispersao || 0));

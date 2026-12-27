@@ -811,6 +811,9 @@ class ArteVeiculo {
   }
   // Boca do cano no mundo quando o desenho tem a dele (pintado); senão null (veiculo.js usa a ficha).
   bocaArte(v, saida) { const o = this.outra(); return o ? o.bocaArte(v, saida) : null; }
+  // v0.38.0: peças acopladas na garagem: ponta do lançador e pivô do cano no mundo; null = tanque sem evolução.
+  bocaMissil(v, saida) { const o = this.outra(); return o && o.bocaMissil ? o.bocaMissil(v, saida) : null; }
+  pivoCano(v, saida) { const o = this.outra(); return o && o.pivoCano ? o.pivoCano(v, saida) : null; }
   preaquecer() { const o = this.outra(); return o && o.preaquecer ? o.preaquecer() : []; }
   // v0.20.0: de onde sai a próxima fumacinha (com dois escapamentos, um de cada vez)
   escapeFumaca() { const o = this.outra(); return o && o.proximoEscape ? o.proximoEscape() : this.escapeAtual(); }

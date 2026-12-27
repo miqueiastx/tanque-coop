@@ -4,7 +4,7 @@
 import { arteDe, novoEstadoAnimacao, resolucaoArte } from '../engine/arte-veiculo.js';
 import { Suporte } from '../engine/suporte.js';
 import { imagem } from '../engine/imagens.js';
-import { idDrone } from './equipar.js';
+import { idDrone, montar } from './equipar.js';
 
 // Imagem da vitrine de "id" (tanque, id de drone ou 'drone' = o escolhido): { img, pronta } ou
 // null se não há arquivo. Drone: a imagem é a do campo garagem.vitrine da ficha (ou o próprio id).
@@ -30,6 +30,8 @@ export function veiculoParado(ficha) {
 
 // Desenha o veículo com o centro da base em (x, y) e "larg" px de largura.
 export function figuraVeiculo(ctx, p, ui, id, x, y, larg) {
+  const base = p.f.veiculos[id];
+  if (base && base.visual.evolucao && figuraEvoluida(ctx, p, ui, id, x, y, larg)) return;   // v0.38.0
   const im = imagemVitrine(p, id);
   const drone = id === 'drone' || !!p.f.suportes[id], fd = drone ? p.f.suportes[idDrone(p.f, p.progresso, id)] : null;
   if (im && !im.erro) { if (im.pronta) ui.figura(ctx, 'vit-' + (fd ? fd.id : id), im.img, x, y, larg); return; }
@@ -56,4 +58,24 @@ export function figuraVeiculo(ctx, p, ui, id, x, y, larg) {
     resolucaoArte(antes);
   });
   ui.colar(ctx, pc, x - larg / 2, y - alt);
+}
+
+// v0.38.0: tanque com peças que evoluem: o mesmo desenho da partida, com o que está montado nele. false = a arte ainda
+// está baixando (vale a ilustração da vitrine). "larg" é a largura do casco com o canhão do nível 0: os canos compridos
+// passam um pouco dela, sem encolher o tanque.
+function figuraEvoluida(ctx, p, ui, id, x, y, larg) {
+  const ficha = montar(p.f, p.progresso, id).ficha, a = arteDe(ficha, 0), o = a.outra();
+  if (!o) return false;
+  const c = p.f.veiculos[id].visual.pintado.caixa, M = ficha.visual.montagem, k0 = o.P.juntas.boca[0], frente = Math.max(c[2], k0 + 0.15);
+  const ppm = larg / Math.max(c[2] - c[0], (frente - c[0]) * 0.88), w = (frente - c[0] + 0.3) * ppm, topo = o.caixa().y1 + 0.35, alt = (topo - c[1]) * ppm;
+  const pc = ui.peca('evo-' + id + '|' + larg + '|' + Object.values(M).join('-'), w, alt, 12, (g) => {
+    const antes = resolucaoArte(ppm * ui.k), v = veiculoParado(ficha);
+    v.anguloCano = 0.06;
+    a.atualizar(v, 1 / 60);
+    g.translate((0.15 - c[0]) * ppm, alt); g.scale(ppm, -ppm); g.translate(0, -c[1]);
+    a.desenhar(g, v, 0, '#ff3b30');
+    resolucaoArte(antes);
+  });
+  ui.colar(ctx, pc, x - (0.15 + (c[2] - c[0]) / 2) * ppm, y - alt);
+  return true;
 }

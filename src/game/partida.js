@@ -135,6 +135,7 @@ export class Partida {
         this.efeitoDisparo(x, y, Math.atan2(vy, vx), arma);
       },
       alvoNoCone: (x, y, ang, cone, alcance) => this.alvoNoCone(x, y, ang, cone, alcance),
+      desimpedir: (v, p) => this.desimpedir(v, p),
       alvosNaTela: (lista) => this.alvosNaTela(lista),
       chamarApoio: (def, v) => this.chamarApoio(def, v),
       som: (id, x) => this.sons.tocar(id, x),
@@ -1293,9 +1294,31 @@ export class Partida {
     pt.poeira(x, this.terreno.alturaEm(x), 1, P.rodas, cor, 0.3, 1);
   }
 
+  // v0.38.0: os canos evoluídos são compridos. Se houver morro, prédio (base) ou inimigo entre o centro da torre e a
+  // boca "p", o tiro nasce onde o caminho foi bloqueado (nunca do outro lado). Só tanque com peças acopladas.
+  desimpedir(v, p) {
+    const q = this.tmpPivo || (this.tmpPivo = { x: 0, y: 0 }), t = v.ficha.torre;
+    if (!v.arte.pivoCano || !v.arte.pivoCano(v, q)) return p;
+    const px = q.x, py = q.y, c = v.corpo(), s = Math.sin(c.angulo), k = Math.cos(c.angulo), b = this.base && this.base.vivo ? this.base : null;
+    let x0 = c.x + t.x * v.direcao * k - t.y * s, y0 = c.y + t.x * v.direcao * s + t.y * k;
+    const naBase = b && b.contem(x0, y0, 0);   // o tanque pode passar na frente da base: aí ela não bloqueia
+    const preso = (x, y) => y <= this.terreno.alturaEm(x) || (b && !naBase && b.contem(x, y, 0))
+      || this.veiculos.some((e) => e.vivo && e.equipe !== v.equipe && e.contem && e.contem(x, y, 0.1));
+    for (const [x1, y1] of [[px, py], [p.x, p.y]]) {
+      const ax = x0, ay = y0, n = Math.max(1, Math.ceil(Math.hypot(x1 - ax, y1 - ay) / 0.08));
+      for (let i = 1; i <= n; i++) {
+        const x = ax + (x1 - ax) * i / n, y = ay + (y1 - ay) * i / n;
+        if (preso(x, y)) { p.x = x0; p.y = y0; return p; }
+        x0 = x; y0 = y;
+      }
+    }
+    return p;
+  }
+
   dispararCanhao(v, k) {
     const a = v.arma;
     v.pontaCano(tmp);
+    if (v === this.tanque) this.desimpedir(v, tmp);
     let ang = v.anguloMundoCano() + grausParaRad(aleatorioEntre(-a.dispersao, a.dispersao));
     const mult = k * (v.ficha.canhao.multiplicadorDano || 1) * v.multDano * multiplicador(v, 'danoCausadoMult');
     // v0.13.0: arma principal teleguiada (mísseis do Titã). "acerto" = chance de perseguir o

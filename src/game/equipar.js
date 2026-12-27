@@ -40,6 +40,12 @@ export function escolhaDe(f, pr, dono) {
   return r;
 }
 
+// v0.38.0: o que está montado no desenho do tanque (src/engine/arte-tanque-pintado.js), pelos níveis comprados.
+function montagemDe(ficha, nm) {
+  const q = ficha.visual.evolui, n = (k) => (nm && nm[q[k]]) || 0;
+  return { arma: 'canhao', nivel: n('arma'), blindagem: n('blindagem'), motor: n('motor'), lanca: n('lanca') };
+}
+
 const cache = new Map();
 // Ficha pronta para a luta: peças dos encaixes + melhorias + módulos (somados).
 //   dono = id do tanque, id do drone ou 'drone' (o escolhido); escolha/niveisPecas (opcionais) trocam o que está salvo
@@ -53,6 +59,7 @@ export function montar(f, pr, dono, escolha, niveisPecas) {
   if (!r) {
     const m = montarEquipamentos(base, encaixesDe(f, id), esc, f.equipamentos, np);
     r = { ficha: aplicarMelhorias(m.ficha, nm, m.extras, f.garagem.equipamentos.tetos), efeitos: m.efeitos, sinais: m.sinais, poder: m.poder };
+    if (base.visual && base.visual.evolucao) Object.assign(r.ficha.visual, { evolucao: base.visual.evolucao, montagem: montagemDe(base, nm) });
     if (cache.size > 200) cache.clear();
     cache.set(chave, r);
   }

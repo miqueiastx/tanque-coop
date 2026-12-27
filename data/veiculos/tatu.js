@@ -7,6 +7,7 @@
 // (e em data/garagem.js, lista "tanques", para ele aparecer na garagem).
 // ============================================================================
 import pecasPintadas from './pecas-pintadas-tatu.js';   // GERADO: Tatu pintado (v0.16.0)
+import evolucaoTatu from './evolucao-tatu.js';   // GERADO: peças que a garagem acopla (v0.38.0)
 
 import apoioPintado from '../apoio/pecas-pintadas-helicoptero.js';   // GERADO: helicoptero pintado (v0.23.0)
 
@@ -229,6 +230,10 @@ export default {
     //   a partir de data/veiculos/partes/tatu-pintado.js (passo a passo em imagens/LEIAME.md).
     modo: 'pintado',
     pintado: pecasPintadas,
+    // v0.38.0: PEÇAS QUE EVOLUEM. evolucao = atlas e lugares (GERADO); evolui = qual melhoria (nível 0 a 5) manda em
+    //   cada parte do desenho. Só o desenho e a ponta do cano mudam. Sem estes dois campos, o tanque é desenhado como antes.
+    evolucao: evolucaoTatu,
+    evolui: { arma: 'dano', blindagem: 'vida', motor: 'velocidade', lanca: 'recarga' },
     estilo: 'amigavel',     // verde, arredondado, robô de cabeça redonda e olhos ciano
     // v0.5.1: mais perto de imagens/referencias/tanque-jogador.jpg — verde oliva,
     // esteira mais grossa e rodagem completa.
