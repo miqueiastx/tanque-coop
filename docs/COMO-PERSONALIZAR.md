@@ -2153,8 +2153,8 @@ desliga o desenho da base e da fala.
 
 Sem as imagens, aparece o castelinho por código (bloco `cores`).
 
-**Barra em cima da base**: `barraBase` em `data/ajustes.js` (tamanho, cores por fração de vida, marcas, a partir de
-quanto pisca, tremor ao levar golpe, e por quanto tempo a barra do topo avisa quando a base está fora da tela).
+**Barra em cima da base**: `barraBase` em `data/ajustes.js` (tamanho, a partir de
+quanto pisca, tremor ao levar golpe, e por quanto tempo a barra do topo avisa quando a base está fora da tela). As cores são as de `hud.vida`.
 
 ## Diamantes
 
@@ -2450,7 +2450,12 @@ não esperar a rede.
     Vem **desligado** (`reticula: null`); o exemplo para religar está comentado na ficha. A assistência
     de mira continua funcionando sem a retícula.
 - **Interface (HUD):** `data/ajustes.js`, bloco `hud`:
-  - `vidaBaixa`: fração da vida (0.3 = 30%) abaixo da qual a barra fica vermelha e a borda da tela pulsa;
+  - `vidaBaixa`: fração da vida (0.3 = 30%) abaixo da qual a borda da tela pulsa em vermelho;
+  - `vida`: `cores` da barra do tanque e da base por fração de vida (da maior para a menor, terminando em 0), `passagem`
+    (quanto de vida leva a troca de cor), `rastroEspera` e `rastroEncolhe` (segundos do pedaço creme que acabou de sair)
+    e `claraoEstagio` (segundos do brilho da barra do chefe ao mudar de estágio);
+  - `barraChefe`: tamanho e `cores` da barra do chefão. A cor conta o estágio: a primeira é o começo, a última é o fim
+    (chefe de dois estágios usa só essas duas). Não há mais riscos;
   - `vinheta: { cor, intensidade, pulsosPorSegundo }`: a borda vermelha (`intensidade: 0` desliga);
   - `barraTanque` / `barraInimigo`: tamanho e altura das barras de vida que flutuam sobre os veículos (a
     dos inimigos só aparece depois de levarem dano);

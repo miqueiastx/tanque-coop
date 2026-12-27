@@ -198,19 +198,27 @@ export default {
       pulsosPorSegundo: 1.2
     },
     // BARRA EM CIMA DA BASE (fase bônus, v0.19.0). acima = m acima do topo da ilustração (fica livre do rosto
-    // da cúpula); topoMinimo = nunca sobe mais que isto na tela (o topo é do HUD). Cores por fração de vida,
-    // da maior para a menor; marcas = pinos; abaixo de "piscaAbaixo" ela pisca (piscaVezes por segundo).
+    // da cúpula); topoMinimo = nunca sobe mais que isto na tela (o topo é do HUD). Cores: hud.vida.cores;
+    // abaixo de "piscaAbaixo" ela pisca (piscaVezes por segundo).
     // golpe: ao levar dano, treme "tremor" px por "duracao" s. Com a base fora da tela, um golpe faz a barra
     // do TOPO piscar por "avisoTopo" s. Some enquanto alguém fala com balão.
     barraBase: {
       largura: 440, altura: 40, alturaBase: 8.1, acima: 0.25, topoMinimo: 215, margem: 24, texto: 30,
-      cores: [{ acimaDe: 0.5, cor: '#6fd24a' }, { acimaDe: 0.25, cor: '#ffd23f' }, { acimaDe: 0, cor: '#ff5a3c' }],
-      marcas: [0.75, 0.5, 0.25], piscaAbaixo: 0.25, piscaVezes: 2, corPisca: '#ffd9cf',
+      piscaAbaixo: 0.25, piscaVezes: 2, corPisca: '#ffd9cf',
       golpe: { duracao: 0.3, tremor: 8 }, avisoTopo: 1.2
+    },
+    // VIDA DO TANQUE, DA BASE E DO CHEFE (v0.36.1). cores = verde acima de 50%, amarelo até 25%, vermelho abaixo; a troca
+    // é aos poucos, em "passagem" da vida. O que acabou de perder fica creme por rastroEspera s e encolhe em
+    // rastroEncolhe s. Ao mudar de estágio, a barra do chefe clareia uma vez, por claraoEstagio s.
+    vida: {
+      cores: [{ acimaDe: 0.5, cor: '#6fd24a' }, { acimaDe: 0.25, cor: '#ffd23f' }, { acimaDe: 0, cor: '#ff5a3c' }],
+      passagem: 0.06, rastroEspera: 0.35, rastroEncolhe: 0.5, claraoEstagio: 0.4
     },
     barraTanque: { largura: 170, altura: 18, acima: 165 }, // barra flutuando sobre o tanque (acima do piloto)
     barraInimigo: { largura: 110, altura: 12, acima: 120 },// só aparece depois do inimigo levar dano
-    barraChefe: { largura: 420, altura: 34 },              // barra do chefão no topo (cabe entre os cantos)
+    // Barra do chefão no topo (cabe entre os cantos). A COR conta o estágio: a primeira é o começo e a última, o fim
+    // (chefe de dois estágios usa a primeira e a última).
+    barraChefe: { largura: 420, altura: 34, cores: ['#f6b52c', '#f47a22', '#dc2f34'] },
     // TOPO COMPACTO (v0.5.0): tudo cabe em ~14% da altura (150 de 1080 px).
     // Rótulos ("TANQUE", "DRONE", "ESPECIAL 40%") vão DENTRO das barras.
     topo: {
@@ -268,7 +276,6 @@ export default {
       vida: '#6fd24a',
       vidaBaixa: '#ff5a3c',
       vidaInimigo: '#f2865f',
-      vidaChefe: '#e0533a',     // barra grande do chefão
       especial: '#ffc23a',      // carga do especial do tanque
       energia: '#41b8f0',
       progressoOnda: '#f6a53a',

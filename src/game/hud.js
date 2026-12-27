@@ -7,6 +7,7 @@ import { desenharIcone } from './icones.js';
 import { ESTADOS_MENU } from './menus.js';
 
 const W = 1920, H = 1080;
+import { Rastro, Paleta, Assinatura } from './barra-vida.js';
 
 export class Hud {
   constructor(textos, controles, cfg, estilo, fichas) {
@@ -27,6 +28,7 @@ export class Hud {
     this.dicaTempo = 0;
     this.cache = {};
     this.camadaVinheta = null;
+    this.paletaVida = new Paleta(cfg.vida.cores, cfg.vida.passagem);
     this.telas = new Telas(this, fichas);   // menus, pausa e resultado (src/game/telas.js)
   }
 
@@ -40,7 +42,8 @@ export class Hud {
     this.filaMsg.push(m);
   }
   dica(linhas, tempo) { this.dicaLinhas = linhas; this.dicaTempo = tempo; }
-  atualizar(dt) {
+  atualizar(dt, p) {
+    this.atualizarVidas(p, dt);
     if (this.msgTempo > 0) this.msgTempo -= dt;
     if (!(this.msgTempo > 0) && this.filaMsg.length) {
       const m = this.filaMsg.shift();
@@ -142,7 +145,7 @@ export class Hud {
   }
 
   // Barra arredondada com contorno marrom e brilho chapado (src/engine/desenho.js).
-  barra(ctx, x, y, w, h, frac, cor) { barraEstilo(ctx, this.estilo, x, y, w, h, frac, cor); }
+  barra(ctx, x, y, w, h, frac, cor, rastro, clarao) { barraEstilo(ctx, this.estilo, x, y, w, h, frac, cor, rastro, clarao); }
 
   // Diamantes ganhos: "+N" sobe onde o inimigo caiu e depois voa até o contador
   // (posição gravada quando o contador é desenhado). Desenhado depois do contador.
@@ -177,7 +180,23 @@ export class Hud {
     this.alvoDiamantes.x = c.x; this.alvoDiamantes.y = c.y;
   }
 
-  corVida(frac) { return frac > this.cfg.vidaBaixa ? this.cores.vida : this.cores.vidaBaixa; }
+  corVida(frac) { return this.paletaVida.cor(frac); }
+
+  // Rastro de quem tem barra (v0.36.1). Os inimigos comuns só ganham o deles depois do primeiro dano.
+  atualizarVidas(p, dt) {
+    const V = this.cfg.vida, c = p.chefe;
+    this.rastroDe(p.tanque, true).atualizar(dt, p.tanque.vida / p.tanque.vidaMax, V);
+    if (p.base) this.rastroDe(p.base, true).atualizar(dt, p.base.vida / p.base.vidaMax, V);
+    if (c) {
+      const r = this.rastroDe(c, true);
+      r.atualizar(dt, c.vida / c.vidaMax, V);
+      if (c.estagio > r.estagio) { r.estagio = c.estagio; r.clarao = 1; }
+    }
+    this.rastrosDe(p.inimigos, dt, V); this.rastrosDe(p.torres, dt, V); this.rastrosDe(p.luta.lista, dt, V);
+  }
+  rastrosDe(lista, dt, V) { for (let i = 0; i < lista.length; i++) { const e = lista[i]; if (e.tomouDano && e.vivo && !e.chefe) this.rastroDe(e, false).atualizar(dt, e.vida / e.vidaMax, V); } }
+  rastroDe(e, atual) { return e.rastroVida || (e.rastroVida = new Rastro(atual ? e.vida / e.vidaMax : 1)); }
+  vRastro(e) { return e.rastroVida ? e.rastroVida.v : 0; }
 
   // Alguém está falando com balão na tela? (Aurora na fase bônus, apresentação do chefão)
   temFala(p) {
@@ -209,7 +228,7 @@ export class Hud {
       const b = cfg.barraTanque;
       const x = cam.telaX(t.x), y = cam.telaY(t.y) - b.acima;
       const f = t.vida / t.vidaMax;
-      this.barra(ctx, x - b.largura / 2, y, b.largura, b.altura, f, this.corVida(f));
+      this.barra(ctx, x - b.largura / 2, y, b.largura, b.altura, f, this.corVida(f), this.vRastro(t));
     }
     const bi = cfg.barraInimigo;
     for (let i = 0; i < p.inimigos.length; i++) {
@@ -217,19 +236,19 @@ export class Hud {
       if (!e.vivo || !e.tomouDano || e.chefe) continue; // o chefe usa a barra grande do topo
       const x = cam.telaX(e.x);
       if (x < -100 || x > W + 100) continue;
-      this.barra(ctx, x - bi.largura / 2, cam.telaY(e.y) - bi.acima, bi.largura, bi.altura, e.vida / e.vidaMax, this.cores.vidaInimigo);
+      this.barra(ctx, x - bi.largura / 2, cam.telaY(e.y) - bi.acima, bi.largura, bi.altura, e.vida / e.vidaMax, this.cores.vidaInimigo, this.vRastro(e));
     }
     for (let i = 0; i < p.torres.length; i++) {
       const tr = p.torres[i];
       if (!tr.vivo || !tr.tomouDano) continue;
       const x = cam.telaX(tr.x);
       if (x < -100 || x > W + 100) continue;
-      this.barra(ctx, x - bi.largura / 2, cam.telaY(tr.topo) - bi.acima, bi.largura, bi.altura, tr.vida / tr.vidaMax, this.cores.vidaInimigo);
+      this.barra(ctx, x - bi.largura / 2, cam.telaY(tr.topo) - bi.acima, bi.largura, bi.altura, tr.vida / tr.vidaMax, this.cores.vidaInimigo, this.vRastro(tr));
     }
     for (const q of p.luta.lista) {
       if (!q.vivo || q.estado === 'chega' || p.estado === 'apresentacao') continue;
       const x = cam.telaX(q.x);
-      if (x > -100 && x < W + 100) this.barra(ctx, x - bi.largura / 2, cam.telaY(q.y) - bi.acima, bi.largura, bi.altura, q.vida / q.vidaMax, this.cores.vidaInimigo);
+      if (x > -100 && x < W + 100) this.barra(ctx, x - bi.largura / 2, cam.telaY(q.y) - bi.acima, bi.largura, bi.altura, q.vida / q.vidaMax, this.cores.vidaInimigo, this.vRastro(q));
     }
     if (t.vivo && t.precisaDesvirar && !(t.progressoDesvirar > 0)) this.avisoDesvirar(ctx, p, t);
     if (p.dicaChefe) this.falaDoChefe(ctx, p);
@@ -310,11 +329,12 @@ export class Hud {
     const nova = (x0, x1, assinatura, pintar) => r.push({ x0, x1, assinatura, pintar, ultima: NaN, p: null });
     const px = (f) => Math.round(Math.max(0, Math.min(1, f)) * L.larguraBarra);
     // barras do Jogador 1
+    const s1 = new Assinatura();
     nova(0, x0 - meio, (p) => {
       const t = p.tanque, hab = p.habTanque, fv = t.vida / t.vidaMax;
-      let a = px(fv) * 2 + (fv > self.cfg.vidaBaixa ? 1 : 0);
-      if (hab.tem('especial')) a = a * 1000 + px(hab.prontidao('especial')) + (hab.especialPronto ? 400 + self.degrau(0.5 + 0.5 * Math.sin(p.tempo * 8)) * self.passosPulso : 0);
-      return a;
+      s1.de(px(fv)).de(px(self.vRastro(t))).de(self.paletaVida.indice(fv));
+      if (hab.tem('especial')) s1.de(px(hab.prontidao('especial'))).de(hab.especialPronto ? 1 + self.degrau(0.5 + 0.5 * Math.sin(p.tempo * 8)) * self.passosPulso : 0);
+      return s1.fim;
     }, (g, p) => self.barrasTanque(g, p));
     // botões LB / RB / Y
     const encs = ['lb', 'rb', 'especial'];
@@ -365,18 +385,23 @@ export class Hud {
     const c = p.chefe, o = p.ondas, b = this.cfg.barraChefe;
     // pulso do contador em 8 degraus; números inteiros pequenos viram um número só (exato até 2^53)
     const pulso = this.pulsoDiamante > 0 ? Math.ceil(this.pulsoDiamante / this.cfg.diamantesVoando.pulso * 8) : 0;
-    if (this.chefeTopo !== c || this.ondaTopo !== o.numero || this.pontosTopo !== p.pontos) {
-      this.chefeTopo = c; this.ondaTopo = o.numero; this.pontosTopo = p.pontos; this.versaoTopo = (this.versaoTopo || 0) + 1;
-    }
-    const corpo = c ? Math.round(c.vida / c.vidaMax * b.largura) * 2 + (c.estagio > 0 ? 1 : 0)
-      : (o.bonusModo ? Math.ceil(o.falta) * 1000 + Math.round((p.base ? p.base.vida / p.base.vidaMax : 0) * 400) + (this.piscaBase(p) ? 500 : 0) : o.derrotados * 200 + o.restantes);
-    return ((this.versaoTopo % 100000) * 10 + pulso) * 1e9 + (p.diamantesPartida % 10000) * 1e5 + corpo % 1e5;
+    const s = this.sCentro || (this.sCentro = new Assinatura(14));
+    if (this.chefeTopo !== c) { this.chefeTopo = c; s.mudou = true; }
+    s.de(o.numero).de(p.pontos).de(p.diamantesPartida).de(pulso);
+    if (c) {
+      const r = c.rastroVida;
+      s.de(Math.round(c.vida / c.vidaMax * b.largura)).de(Math.round(this.vRastro(c) * b.largura)).de(c.estagio).de(r ? Math.round(r.brilho * 10) + (r.corNova ? 100 : 0) : 0);
+    } else if (o.bonusModo) {
+      const fb = p.base ? p.base.vida / p.base.vidaMax : 0;
+      s.de(Math.ceil(o.falta)).de(Math.round(fb * 400)).de(p.base ? Math.round(this.vRastro(p.base) * 400) : 0).de(this.piscaBase(p) ? 1 : 0).de(this.paletaVida.indice(fb));
+    } else s.de(o.derrotados).de(o.restantes).de(o.totalNaOnda);
+    return s.fim;
   }
 
   // Barras do Jogador 1 (tanque): vida e carga do especial.
   barrasTanque(ctx, p) {
     const t = p.tanque, L = this.cfg.topo, bx = L.margem, fv = t.vida / t.vidaMax, hab = p.habTanque;
-    this.barra(ctx, bx, L.linha1 - L.alturaVida / 2, L.larguraBarra, L.alturaVida, fv, this.corVida(fv));
+    this.barra(ctx, bx, L.linha1 - L.alturaVida / 2, L.larguraBarra, L.alturaVida, fv, this.corVida(fv), this.vRastro(t));
     const n = this.nomeVeiculo(ctx, t.ficha, L);
     this.escrever(ctx, n.s, bx + L.larguraBarra / 2, L.linha1 + 1, n.tam, 'center');
     if (!hab.tem('especial')) return;
@@ -443,20 +468,14 @@ export class Hud {
     this.escrever(ctx, this.texto('bonusT', this.t.bonusNome + '  ' + relogio, null, s), W / 2, C.linha1, C.titulo, 'center');
     const bw = C.larguraBarra, bx = W / 2 - bw / 2, b = p.base;
     const frac = b ? b.vida / b.vidaMax : 0, by = C.linha2 - C.alturaBarra / 2, claro = this.piscaBase(p);
-    this.barra(ctx, bx, by, bw, C.alturaBarra, frac, this.corBase(frac, claro));
-    this.marcasBase(ctx, bx, by, bw, C.alturaBarra, 3);
+    this.barra(ctx, bx, by, bw, C.alturaBarra, frac, this.corBase(frac, claro), b ? this.vRastro(b) : 0);
     if (claro) { caminhoRetanguloArredondado(ctx, bx - 5, by - 5, bw + 10, C.alturaBarra + 10, 12); ctx.lineWidth = 5; ctx.strokeStyle = this.cores.vidaBaixa; ctx.stroke(); }
     this.escrever(ctx, this.t.bonusBase, W / 2, C.linha2 + 1, C.textoBarra, 'center');
     this.escrever(ctx, this.texto('pontos', this.t.pontos, { n: p.pontos }, p.pontos), W / 2 - 16, C.linha3, C.texto, 'right', this.cores.destaque);
     this.contadorDiamantes(ctx, p.diamantesPartida, W / 2 + 16, C.linha3, C.texto);
   }
   // ---- barra da base (v0.19.0; números e cores: ajustes.hud.barraBase) ----
-  corBase(frac, claro) {
-    const B = this.cfg.barraBase;
-    if (claro) return B.corPisca;
-    for (const c of B.cores) if (frac > c.acimaDe) return c.cor;
-    return B.cores[B.cores.length - 1].cor;
-  }
+  corBase(frac, claro) { return claro ? this.cfg.barraBase.corPisca : this.corVida(frac); }
   baseNaTela(p) { const x = p.camera.telaX(p.base.x + p.base.hw * 0.4); return x > 0 && p.camera.telaX(p.base.x - p.base.hw) < W; }
   // Agora é a vez "clara" do pisca? Vida muito baixa, ou levou um golpe fora da tela (só a barra do topo usa).
   piscaBase(p) {
@@ -464,10 +483,6 @@ export class Hud {
     if (!b || !b.vivo) return false;
     const critica = b.vida / b.vidaMax <= B.piscaAbaixo, longe = b.desdeGolpe < B.avisoTopo && !this.baseNaTela(p);
     return (critica || longe) && (p.tempo * B.piscaVezes * (longe ? 2 : 1)) % 1 < 0.4;
-  }
-  marcasBase(ctx, x, y, w, h, lado) {
-    ctx.fillStyle = this.estilo.paleta.contorno;
-    for (const m of this.cfg.barraBase.marcas) ctx.fillRect(x + w * m - lado / 2, y, lado, h);
   }
   // A barra grande em cima do prédio.
   barraDaBase(ctx, p) {
@@ -477,8 +492,7 @@ export class Hud {
     const x = Math.max(B.margem, cam.telaX(b.x) - B.largura / 2) + Math.sin(b.desdeGolpe * 70) * g.tremor * k;
     const y = Math.max(B.topoMinimo, cam.telaY(b.base + B.alturaBase + B.acima) - B.altura) + Math.cos(b.desdeGolpe * 55) * g.tremor * 0.4 * k;
     const claro = frac <= B.piscaAbaixo && (p.tempo * B.piscaVezes) % 1 < 0.4;
-    this.barra(ctx, x, y, B.largura, B.altura, frac, this.corBase(frac, claro));
-    this.marcasBase(ctx, x, y, B.largura, B.altura, 5);
+    this.barra(ctx, x, y, B.largura, B.altura, frac, this.corBase(frac, claro), this.vRastro(b));
     this.escrever(ctx, this.t.bonusBase, x + B.largura / 2, y + B.altura / 2 + 1, B.texto, 'center');
   }
   // Fase bônus, primeira vez: a Aurora explica em uma fala curta (some sozinha em ~7 s).
@@ -495,22 +509,19 @@ export class Hud {
     this.telas.ui.balao(ctx, p.guia.retrato('bonus'), d.texto, 330, 330, this.telas.u.aurora, 'direita', Math.max(0, Math.min(1, d.t * 3, (T - d.t) * 2)));
   }
 
-  // Barra grande do chefe: nome, vida e marcas dos limiares de estágio.
+  // Cor da barra do chefe: conta o estágio (a última é sempre a do fim). Durante o clarão, a nova só entra no ponto mais claro.
+  corChefe(c) {
+    const l = this.cfg.barraChefe.cores, n = (c.ficha.estagios || []).length, r = c.rastroVida, e = Math.max(0, c.estagio - (r && !r.corNova ? 1 : 0));
+    return l[n ? Math.round(e * (l.length - 1) / n) : 0];
+  }
+  // Barra grande do chefe: nome e vida. O estágio aparece na cor, sem riscos (v0.36.1).
   barraChefe(ctx, p) {
     const c = p.chefe;
     const cfg = this.cfg.barraChefe;
     const C = this.cfg.topo.centro;
     const bw = cfg.largura, bh = cfg.altura, bx = W / 2 - bw / 2, by = C.linha2 - bh / 2;
     this.escrever(ctx, c.ficha.nome, W / 2, C.linha1, C.titulo, 'center', c.estagio > 0 ? this.cores.derrota : this.cores.destaque);
-    this.barra(ctx, bx, by, bw, bh, c.vida / c.vidaMax, this.cores.vidaChefe);
-    const est = c.ficha.estagios || [];
-    // marcas dos estágios: pinos creme com contorno
-    for (let i = 0; i < est.length; i++) {
-      const x = bx + bw * est[i].vidaAbaixo;
-      caminhoRetanguloArredondado(ctx, x - 5, by - 10, 10, bh + 20, 5);
-      ctx.fillStyle = this.estilo.ui.painel; ctx.fill();
-      ctx.lineWidth = 3; ctx.strokeStyle = this.estilo.paleta.contorno; ctx.stroke();
-    }
+    this.barra(ctx, bx, by, bw, bh, c.vida / c.vidaMax, this.corChefe(c), this.vRastro(c), c.rastroVida ? c.rastroVida.brilho : 0);
     this.escrever(ctx, this.texto('pontos', this.t.pontos, { n: p.pontos }, p.pontos), W / 2 - 16, C.linha3, C.texto, 'right', this.cores.destaque);
     this.contadorDiamantes(ctx, p.diamantesPartida, W / 2 + 16, C.linha3, C.texto);
   }

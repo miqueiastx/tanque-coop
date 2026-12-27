@@ -1102,7 +1102,7 @@ export class Partida {
       dt2.folga, dt2.folga + dt2.topo * 2 * cam.meiaAltura);
     this.voadores.manterNaTela(this);
     if (this.dicaChefe && (this.dicaChefe.t += dt) > this.f.ajustes.hud.tempoDicaChefe) this.dicaChefe = null;
-    this.hud.atualizar(dt);
+    this.hud.atualizar(dt, this);
   }
 
   // Desvira quando a barra enche (jogador) ou quando ninguém agiu a tempo (automático).

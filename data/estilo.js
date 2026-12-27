@@ -78,6 +78,8 @@ export default {
     especial: '#ffc23a',
     chefe: '#e0533a',
     fundoBarra: '#3a2416',
+    rastroBarra: '#fff0c9',     // o que a barra de vida acabou de perder (v0.36.1)
+    sombraBarra: 'rgba(70, 20, 10, 0.2)',   // sombra leve na parte de baixo das barras
     cobrir: 'rgba(40, 24, 14, 0.62)', // véu atrás de menus sobre o jogo
     // Diamante (dinheiro do jogo): azul/ciano brilhante
     diamante: { base: '#38c9f5', claro: '#b6f1ff', escuro: '#1279b8', brilho: '#ffffff' }

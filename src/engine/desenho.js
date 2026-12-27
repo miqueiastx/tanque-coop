@@ -144,17 +144,28 @@ export function botao(ctx, estilo, s, cx, cy, w, h, op) {
 }
 
 // Barra (vida, energia...): trilho escuro arredondado com contorno e brilho chapado.
-export function barra(ctx, estilo, x, y, w, h, frac, cor) {
+// v0.36.1: rastro = até onde vai o creme do que acabou de perder; clarao (0 a 1) clareia a parte cheia.
+export function barra(ctx, estilo, x, y, w, h, frac, cor, rastro = 0, clarao = 0) {
   const u = estilo.ui, r = Math.min(estilo.raios.barra, h / 2);
   const f = Math.max(0, Math.min(1, frac));
   caminhoRetanguloArredondado(ctx, x, y, w, h, r);
   ctx.fillStyle = u.fundoBarra;
   ctx.fill();
+  if (rastro > f) {
+    caminhoRetanguloArredondado(ctx, x, y, Math.max(h * 0.6, w * Math.min(1, rastro)), h, r);
+    ctx.fillStyle = u.rastroBarra;
+    ctx.fill();
+  }
   if (f > 0) {
-    const pw = Math.max(h * 0.6, w * f);
+    const pw = Math.max(h * 0.6, w * f), hs = h * 0.4;
     caminhoRetanguloArredondado(ctx, x, y, pw, h, r);
     ctx.fillStyle = cor;
     ctx.fill();
+    if (clarao > 0) { const a = ctx.globalAlpha; ctx.globalAlpha = a * clarao * 0.85; ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.globalAlpha = a; }
+    ctx.beginPath();   // sombra leve embaixo, com os mesmos cantos
+    ctx.moveTo(x, y + h - hs); ctx.lineTo(x + pw, y + h - hs);
+    ctx.arcTo(x + pw, y + h, x + pw - r, y + h, Math.min(r, hs, pw / 2)); ctx.arcTo(x, y + h, x, y + h - hs, Math.min(r, hs, pw / 2));
+    ctx.closePath(); ctx.fillStyle = u.sombraBarra; ctx.fill();
     caminhoRetanguloArredondado(ctx, x + h * 0.25, y + h * 0.16, Math.max(0, pw - h * 0.5), h * 0.22, h * 0.11);
     ctx.fillStyle = estilo.paleta.brilho;
     ctx.fill();

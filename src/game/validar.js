@@ -152,6 +152,7 @@ export function validarFichas(f) {
   validarGaragem(f, exigir, faltando);
   validarEquipamentos(f, exigir, faltando);
   validarInterface(f, exigir, faltando);
+  validarBarras(f, exigir);
 
   for (const [id, m] of Object.entries(f.modos)) validarOndas(f, m.ondas, `modo "${id}"`, exigir);
   validarTorres(f, exigir, faltando);
@@ -1157,6 +1158,20 @@ function validarDestruicao(f, exigir, faltando) {
 
 // ---------------------------------------------------------------- interface dos menus
 // data/ui.js: cores, fundos, posições das telas e a Aurora guia.
+// Barras de vida (v0.36.1): cores por fração de vida e cores dos estágios do chefe.
+function validarBarras(f, exigir) {
+  const h = f.ajustes.hud, V = h.vida, o = 'data/ajustes.js, hud.vida', cor = /^#[0-9a-f]{6}$/i;
+  exigir(V, `${o}: falta o bloco`);
+  if (V) {
+    const l = V.cores;
+    exigir(Array.isArray(l) && l.length && l.every((c) => cor.test(c.cor) && c.acimaDe >= 0 && c.acimaDe < 1), `${o}.cores: cada uma precisa de "acimaDe" (0 a 1) e "cor" no formato #rrggbb`);
+    if (Array.isArray(l) && l.length) exigir(l.every((c, i) => !i || c.acimaDe < l[i - 1].acimaDe) && l[l.length - 1].acimaDe === 0, `${o}.cores: vá da maior para a menor vida, terminando em acimaDe 0`);
+    for (const k of ['passagem', 'rastroEspera', 'rastroEncolhe', 'claraoEstagio']) exigir(V[k] > 0, `${o}.${k}: precisa ser maior que zero`);
+  }
+  const c = h.barraChefe && h.barraChefe.cores;
+  exigir(Array.isArray(c) && c.length >= 2 && c.every((x) => cor.test(x)), 'data/ajustes.js, hud.barraChefe.cores: precisa de pelo menos duas cores no formato #rrggbb (começo e fim)');
+}
+
 function validarInterface(f, exigir, faltando) {
   const u = f.ui, o = 'data/ui.js';
   exigir(u, `${o} não foi encontrado`);
