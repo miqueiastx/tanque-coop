@@ -2,7 +2,7 @@
 
 A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testado.** Uns 10 minutos.
 
-1. Abra `https://miqueiastx.github.io/tanque-coop/` no Edge e confira **versão 0.36.0** no canto (se não for, recarregue).
+1. Abra `https://miqueiastx.github.io/tanque-coop/` no Edge e confira **versão 0.36.1** no canto (se não for, recarregue).
    A resolução é a mesma da 0.23.1; de novo, o desenho do **Colosso** (chefão da fase 1), do **Mamute** (chefão da fase 3) e das **explosões, do fogo e da fumaça**, e um
    dois inimigos novos, a **Formiga-bomba** e o **Mosquito-robô** (fases 2 e 3).
 2. **Opções > Tela** (RB troca de aba). **Qualidade** em **Automática (leve)**. Em **Resolução**, escolha **1080p** e aperte **B**.
@@ -18,6 +18,22 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 | "O jogo não abriu bem em 1080p" ou "A imagem parou em 1080p" | O jogo já voltou para 720p. Foto do diagnóstico e fique em 720p. |
 | "O jogo está lento em 1080p" | Anote em que momento. Em Opções > Tela, volte para **Automática**. |
 | Tela preta | Recarregue. Na segunda vez que não abrir, ele volta sozinho para 720p. |
+
+---
+
+# Depois do 1080p (v0.36.1): barras de vida, tiros dos chefões e mira do drone
+
+**Só foi testado no PC.** Uns 10 minutos, com dois controles.
+
+1. **Barra do chefão:** ela muda de cor quando ele muda de estágio? O pedaço creme que fica para trás ajuda a ver o dano?
+   As barras do tanque e da base ficam verde, amarela e vermelha na hora certa?
+2. **Colosso, Fortaleza e Mamute:** o canhão de trás vira para o seu lado **antes** da bomba sair? A bomba sai da boca do tubo?
+3. Passe para **trás** de um chefão. Ele aponta para o lado certo antes de atirar?
+4. **Arara:** o tiro sai da ponta da arma do bico, com ela olhando para os dois lados? A bomba cai da garra?
+5. **Mira do drone:** jogue uma fase com cada drone. A mira treme menos? Com dois inimigos perto, dá para trocar de um para o outro?
+6. **Opções > Jogo > Sensibilidade da mira:** no meio da partida (Menu > Opções), teste **Baixa**, **Média** e **Alta**.
+   Qual ficou melhor para a criança? E para o adulto?
+7. Feche o navegador, abra de novo e confira se a escolha ficou guardada.
 
 ---
 

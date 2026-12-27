@@ -7,11 +7,38 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.36.0 (Arara-robô, filmes do Rio e segunda pintura do mapa).
+Última conferência: v0.36.1 (barras de vida, tiros dos chefões e mira do drone).
 
 ---
 
 ## Em andamento
+
+**Barras de vida, tiros dos chefões e mira do drone (v0.36.1)**: pronto e testado no PC. **Falta ver no Xbox.** A cor da barra do chefe conta o
+estágio e o dano deixa um rastro; o canhão de trás do Colosso, da Fortaleza e do Mamute vira para o alvo antes da bomba, que sai do seu tubo;
+o tiro da Arara sai da ponta da arma do bico; a mira do drone treme menos e tem a opção Sensibilidade da mira.
+
+Boca desenhada contra o tiro, no PC, o pior caso (chão plano e ladeira, alvo na frente e atrás):
+
+| | Antes | Agora |
+|---|---|---|
+| Canhão de trás (os três) | 0,13 m e 101 graus | 0,05 m e 0,1 grau |
+| Arara, arma do bico | 2,57 m e 12,4 graus | 0,13 m e 2,7 graus |
+| Canhão da frente, alvo atrás | 180 graus | 17,9 graus (ladeira, 12 m); até 7,5 no plano |
+
+Mira com mão simulada, tempo no alvo com tremor de 5 e de 12 graus: Beija-flor 84% para 99% e 44% para 67%; Abelha 87% para 99% e 47% para 68%;
+Coruja 95% para 99% e 63% para 77%. Virar 120 graus: 0,82 s para 0,93 a 0,95 s.
+
+Só a luta do chefe, bots no PC, vitórias antes e depois (21 lutas por linha; 42 nas fases 1 e 3):
+
+| | Sozinho | Dupla |
+|---|---|---|
+| Fase 1, Poder 100 | 83% e 85% | 9% e 2% |
+| Fase 2, Poder 107 | 100% e 95% | 42% e 47% |
+| Fase 3, Poder 136 | 61% e 69% | 9% e 2% |
+| Fase 4, Poder 120 | 100% e 100% | 100% e 100% |
+| Fase 5, Poder 142 | 100% e 100% | 100% e 100% |
+
+Tempo de quadro no PC com o chefe na tela: igual ao da 0.36.0, dentro da variação entre rodadas.
 
 **Arara-robô e Orla do Rio aberta (v0.36.0)**: pronto e testado no PC. **Falta ver no Xbox.** Chefão que voa: turbina como ponto fraco,
 bombas com sombra, canhão do bico, rasante, queda e pouso por cansaço. Abertura e vitória em filme, 9 falas, mapa com duas pinturas e
@@ -409,6 +436,8 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 | Segunda pintura do mapa, à direita (fase 5) | **feito** | v0.36.0: uma tela guardada por pintura; emenda conferida em 80 posições por perfil. |
 | **Arara-robô, filmes do Rio e mapa com duas pinturas (v0.36.0) na TV**: turbina, tempo de sair da sombra e da faixa, dificuldade, engasgos | **pendente** | Testado só no PC. |
 | Escolher os sons `arara_asa`, `arara_grito`, `arara_rasante`, `arara_turbina` e `arara_bomba` | **pendente** | v0.36.0: provisórios, sintetizados. |
+| **Barras, canhão de trás, tiro da Arara e mira do drone (v0.36.1) na TV** | **pendente** | Testado só no PC. Roteiro em `docs/TESTE-XBOX.md`. |
+| Canhão da frente dos chefões: em ladeira, com o alvo a 12 m, o tiro ainda sai até 18 graus fora do cano | **pendente** (sugestão) | v0.36.1: o giro é limitado para a arte não quebrar. Uns 5 graus são a dispersão do próprio tiro. |
 | Arara: o bot vence 100% das lutas. Apertar? | **pendente** (decisão) | v0.36.0: decidir depois de jogar na TV. |
 | Escolher uma música só da Orla do Rio | **pendente** | Usa a do Cânion. |
 | Fase 4 com limite total de 6 inimigos: a Lebre ficou mais difícil | **pendente** (sugestão) | v0.36.0, só as ondas, Poder 150: Lebre de 90% (30 partidas) para 77% (35), mesmo com a vida das ondas 4 e 6 menor (1,62 e 1,65; eram 1,7 e 1,75). Jabuti de 45% para 50%; Tatu e Titã seguem em 100%. Baixar mais a vida (1,55 e 1,58) não ajudou. Antes eram 5 no chão mais os que voam; agora podem ser 6 no chão. |
@@ -479,6 +508,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.36.1: **barras de vida** com cor por estágio e rastro (`src/game/barra-vida.js`); **canhão de trás** dos chefões com um pivô por tubo (`morteiro.tubos`), virando para o alvo antes de lançar; os chefões antigos do laboratório ficam com o tubo parado (`fixo`); **tiro da Arara** na ponta da arma e bomba caindo da garra; **mira do drone** mais firme, ajuda escolhendo o inimigo mais perto de onde a pessoa aponta (a Coruja prendia no primeiro de dois a 20 graus) e a opção **Sensibilidade da mira**. Trocar a qualidade durante o "preparando" não quebra mais o desenho.
 - v0.34.0: **filmes da abertura e das vitórias das fases 1, 2 e 3** (`src/game/filme-atores.js`, `data/historia/filmes-fases.js`). Palco fixo por mapa, sem as marcas da luta, e a partida volta igual. A viagem no mapa usa a física do tanque e chega antes do título com os quatro veículos, a 30 e a 60 quadros. **Boca do Vórtex** calculada da voz (`ferramentas/boca_do_vortex.py`); o validador avisa quando não combina. Dois sons novos. A música da vitória entra junto com o filme, sem buraco. As telas prontas dos filmes são refeitas se a imagem se perder.
 - v0.33.0: **filmes da Fase 4** (`src/game/filme.js`, `data/historia/filmes.js`) no lugar das cenas paradas, que ficam de reserva se o filme falhar. O filme usa um palco próprio: começo de fase e resultado saem iguais com filme, pulando ou sem ele. **Vozes próprias** nas 20 falas, com a do Polvo e a dica da Aurora na primeira luta. Quatro sons novos. **Rever filmes** em Opções > Jogo. O validador confere os roteiros. Uma fala pedida e ainda não decodificada também para quando a cena é pulada.
 - v0.32.0: **Polvo-robô**, chefe da fase 4 (`src/game/tentaculos.js`, `src/engine/tentaculo.js`, `data/chefes/polvo.js`): olho blindado que abre quando os tentáculos caem; dano do drone em dobro neles. **Fase 4 aberta no mapa**, com cenas sobre as duas pinturas. Falas sem voz com legenda sempre visível. Recorde da fase bônus na tela de resultado dela. Laboratório: "Começar no Polvo". Colosso, Fortaleza e Mamute iguais aos da 0.31.0 (ficha, áreas de acerto, dano recebido e desenho pixel a pixel).
