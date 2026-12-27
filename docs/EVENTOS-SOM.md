@@ -226,6 +226,19 @@ Quatro eventos novos, sintetizados, provisórios e sem escolha:
 O resto reaproveita o que existe: `motor_tanque`, `polvo_agua`, `polvo_pancada`, `polvo_olho` e outros. Os tempos ficam em
 `data/historia/filmes.js`, lista `sons`. Ainda não estão na página de escuta.
 
+## Filmes das fases 1 a 3 (v0.34.0)
+
+Dois eventos novos, sintetizados, provisórios e sem escolha:
+
+| Evento | Onde toca | Observação |
+|---|---|---|
+| `sinal_mau` | abertura, quando o Vórtex toma conta dos robôs (duas vezes) | grave e ameaçador, cerca de 1,5 s; sem susto |
+| `onda_azul` | abertura (a Aurora nasce) e as três vitórias (os robôs voltam ao normal) | subida brilhante e alegre, cerca de 1 s |
+
+O resto reaproveita o que existe: `chefe_entrada`, `canhao_pesado`, `explosao`, `missil_voo`, `garagem_melhoria`, `mola_queda`, `polvo_agua`
+e `fogos`. Durante a viagem no mapa ouve-se o motor do tanque a 35% do volume (`MOTOR`, em `data/historia/filmes-fases.js`).
+Ainda não estão na página de escuta.
+
 ## Titã na v0.28.0: que som cada coisa usa
 
 | Coisa | Evento | Situação |

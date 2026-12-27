@@ -2,7 +2,7 @@
 
 A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testado.** Uns 10 minutos.
 
-1. Abra `https://miqueiastx.github.io/tanque-coop/` no Edge e confira **versão 0.33.0** no canto (se não for, recarregue).
+1. Abra `https://miqueiastx.github.io/tanque-coop/` no Edge e confira **versão 0.34.0** no canto (se não for, recarregue).
    A resolução é a mesma da 0.23.1; de novo, o desenho do **Colosso** (chefão da fase 1), do **Mamute** (chefão da fase 3) e das **explosões, do fogo e da fumaça**, e um
    dois inimigos novos, a **Formiga-bomba** e o **Mosquito-robô** (fases 2 e 3).
 2. **Opções > Tela** (RB troca de aba). **Qualidade** em **Automática (leve)**. Em **Resolução**, escolha **1080p** e aperte **B**.
@@ -18,6 +18,23 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 | "O jogo não abriu bem em 1080p" ou "A imagem parou em 1080p" | O jogo já voltou para 720p. Foto do diagnóstico e fique em 720p. |
 | "O jogo está lento em 1080p" | Anote em que momento. Em Opções > Tela, volte para **Automática**. |
 | Tela preta | Recarregue. Na segunda vez que não abrir, ele volta sozinho para 720p. |
+
+---
+
+# Depois do 1080p (v0.34.0): a abertura do jogo e as vitórias das fases 1, 2 e 3
+
+**Só foi testado no PC.** Uns 10 minutos, com o som da TV ligado.
+
+1. Menu > Jogar > **fase 1**. A abertura agora é um filme de 46 segundos. Na primeira vez ele vai até o fim; depois, **A** pula.
+2. Engasgou? Anote **onde**: nos robôs regando, no covil do Vórtex, no exército, na Base Esperança ou no logotipo.
+3. No covil: a boca do Vórtex acompanha a voz? A criança entende que ele tomou conta dos robôs?
+4. Vença a **fase 1**. No filme: a onda azul da Aurora devolve os olhos azuis aos robôs? Depois, no mapa, o tanque chega ao Cânion
+   antes do nome aparecer?
+5. Vença as **fases 2 e 3** e olhe a mesma viagem. Na fase 3, a Aurora e o drone continuam na tela quando o tanque passa atrás das árvores?
+6. A música some em algum momento, ou atrapalha alguma fala? O motor do tanque no mapa está baixo o bastante?
+7. Depois de cada filme, a tela de resultado mostra os pontos e as estrelas?
+8. **Opções > Jogo > Rever filmes**: agora são seis. Pule no meio de um: algum som continua tocando?
+9. Se aparecer o aviso **"A imagem voltou"** no meio de um filme, **fotografe** e anote qual filme e em que parte.
 
 ---
 

@@ -30,7 +30,9 @@ codificador Opus embutido.
 2. Rode `python ferramentas/processar_cenario.py historia` (converte a fala nos dois formatos e atualiza as
    durações em `data/historia/arquivos.js`; só reconverte WAV mais novo que a saída, `--falas-todas` força).
 3. Faça commit de `assets/falas/` e `data/historia/arquivos.js`.
-4. Se o TEXTO mudou, atualize a legenda na ficha da cena (`data/historia/*.js`) ou, nas falas dos chefes,
+4. Fala do **Vórtex** em filme (`abertura-02-vortex`, `vitoria-mamute-01-vortex`): rode também
+   `python ferramentas/boca_do_vortex.py`, para a boca dele acompanhar a voz nova.
+5. Se o TEXTO mudou, atualize a legenda na ficha da cena (`data/historia/*.js`) ou, nas falas dos chefes,
    no bloco `apresentacao` da ficha do chefe (`data/chefes/*.js`), e a tabela abaixo.
 
 Fala nova (outro nome): coloque o WAV aqui, rode o script e use o nome na ficha da cena.

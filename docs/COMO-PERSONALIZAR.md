@@ -1680,8 +1680,12 @@ cada quadro e uma legenda numa faixa embaixo, com o retrato de quem fala saindo 
 ### Como fazer um filme (v0.33.0)
 
 Um **filme** é uma cena animada com as peças do próprio jogo (tanque, drone, chefe, carros, pinturas) no lugar dos quadros parados.
-Não é vídeo: o jogo desenha tudo na hora. Roteiro em `data/historia/filmes.js`, reprodutor em `src/game/filme.js`. Hoje existem dois:
-`abertura-ponte` e `vitoria-polvo`.
+Não é vídeo: o jogo desenha tudo na hora. Hoje existem seis:
+
+| Roteiro | Filmes | Reprodutor |
+|---|---|---|
+| `data/historia/filmes.js` | `abertura-ponte` e `vitoria-polvo` (fase 4) | `src/game/filme.js` |
+| `data/historia/filmes-fases.js` | `abertura`, `vitoria-colosso`, `vitoria-fortaleza` e `vitoria-mamute` | `src/game/filme-atores.js` (o mesmo, com os personagens) |
 
 **Quando toca:** a ficha da fase aponta uma cena (`cenaAntes`, `cenaVitoria`). Se houver um filme com o mesmo id, ele toca no lugar.
 A cena parada continua existindo como **reserva**, para o caso de o filme não montar. Se der erro no meio, ele acaba e a partida segue.
@@ -1694,7 +1698,7 @@ A cena parada continua existindo como **reserva**, para o caso de o filme não m
 | `falas` | `t` (começo), `fala` (arquivo de voz), `quem`, `expressao`, `legenda`. Uma só começa depois que a outra acabou |
 | `sons` | `t`, `som` (evento de `data/audio/efeitos.js`), `lado` (metros à esquerda ou à direita) |
 | `musica` | `t`, `faixa` (`fase`, `chefe` ou `vitoria`), `nivel` (`baixinho`, `fundo`...). Peça a faixa nova alguns segundos antes |
-| `planos` | as tomadas, uma emendada na outra: `de`, `ate`, `corte` (`'escuro'` ou `'seco'`), `montar`, `passo`, `desenhar` |
+| `planos` | as tomadas, uma emendada na outra: `de`, `ate`, `corte` (`'escuro'` ou `'seco'`), `comMotor` (ouve-se o tanque: `true`, ou de 0 a 1 = volume), `montar`, `passo`, `desenhar` |
 | `aquecer` | o que pintar com a tela ainda preta, para não engasgar na estreia |
 
 Em cada plano, `montar(f)` roda uma vez e arruma o palco; `passo(f, dt, t)` roda a cada passo e mexe as coisas; `desenhar(f, ctx, t)`
@@ -1711,6 +1715,57 @@ trás do tanque, `'frente'` passa na frente dele).
 **Filme novo:** escreva o roteiro, ponha-o no `export default`, crie a cena de reserva com o mesmo id em `data/historia/`, dê um nome em
 `data/textos.js` (`opcoes.filmes_`) e recarregue. A faixa vermelha avisa se faltar uma voz, se duas falas se atropelarem ou se um tempo
 estiver fora de ordem.
+
+### Os personagens dos filmes (v0.34.0)
+
+Um roteiro com `classe: 'atores'` ganha os personagens da história. As figuras ficam em `assets/historia/atores/`. Para trocar uma,
+salve outra com o mesmo nome, o mesmo tamanho e fundo transparente.
+
+**Robôs ajudantes.** Três tipos: `regador`, `caixa` e `alegre`. Cada um tem duas figuras no mesmo desenho: a normal (olhos azuis) e a
+`-mau` (olhos vermelhos). No `montar` do plano: `f.robo('caixa', X + 4, { dir: -1, mau: 1, faixa: 'atras' })`.
+
+| Campo | O que faz |
+|---|---|
+| `alvo` | velocidade que ele procura, em metros por segundo (negativo = para a esquerda) |
+| `mau` | 0 = bonzinho, 1 = olhos vermelhos; valores no meio misturam os dois |
+| `danca`, `treme`, `rega` | pula de alegria; treme; joga água do regador |
+| `faixa` | `'frente'` ou `'atras'` do tanque |
+| `alto`, `dir` | altura em metros; lado para onde olha (1 ou -1) |
+
+Outros atores: `f.aurora = { x, y, esc, cara }`, `f.nave = { x, y, dir, esc, ang, pane, fumaca }`, `f.onda(x, y, cor, velocidade, até, efeito)`
+(o `efeito` roda em cada robô quando a onda chega nele) e `f.inimigo('besouro', x)` (inimigo de verdade, com `gas` de -1 a 1; ponha o tipo
+na lista `inimigos` do roteiro). Nada disso conta pontos: o mundo do filme é separado.
+
+**O boneco do Vórtex.** `f.vortex(ctx, x, y, tamanho, { rindo, humor, inclina, bracos })` junta cinco pedaços: corpo, cabeça, braço,
+antebraço (os dois últimos servem para os dois lados) e a cara, desenhada em luz vermelha. `humor`: `'rindo'`, `'bravo'` ou `'zonzo'`.
+`bracos` = `[ombro E, cotovelo E, ombro D, cotovelo D]`, em radianos. Se trocar uma figura, os pontos de encaixe (pescoço, ombro, cotovelo)
+precisam ficar no mesmo pixel; eles estão na função `vortex` de `src/game/filme-atores.js`.
+
+**A boca.** Na fala do Vórtex, o campo `boca` tem 15 números por segundo, de 0 (fechada) a 9 (aberta), tirados do volume da voz.
+**Trocou a voz dele? Rode `python ferramentas/boca_do_vortex.py`** (com `--conferir`, só mostra o que mudaria). Se esquecer, a faixa
+vermelha avisa quando o tamanho não combina com a duração da voz. Fala nova: escreva `boca: ''` e rode o script.
+
+**A viagem no mapa.** O tanque anda de verdade no palco (motor, rodas e freio), e os metros que ele anda viram avanço na estrada da pintura
+do mapa de fases. No `montar`: `f.iniciarViagem({ rota, dur, zoom, zoomFim, nave, dx, extra })`; no `passo`: `f.passoViagem(dt, t)`; no
+`desenhar`: `f.desenharViagem(ctx, t)`.
+
+| Campo | O que faz |
+|---|---|
+| `rota` | `'campos-canion'`, `'canion-neve'` ou `'neve-ponte'` (lista `ROTAS`, em `src/game/filme-atores.js`) |
+| `dur` | segundos até chegar. Deixe o título entrar depois disso |
+| `nave` | segundo em que o Vórtex cruza a tela (sem o campo, ele não aparece) |
+| `zoom`, `zoomFim`, `dx` | aproximação no começo e no fim; quanto a câmera se desloca no fim |
+| `extra` | função que desenha algo a mais na pintura (o tentáculo na baía) |
+
+Rota nova: os `pontos` são pixels da pintura de 1920 x 1080, seguindo a estrada. `tras: [a, b]` marca o trecho que passa por trás das
+árvores, e `oculta` é o contorno do que fica na frente do tanque. Um tanque lento demais para a viagem (Robô Titã) avança mais por metro, para
+chegar antes do título.
+
+**O lugar do palco.** `palco` é o metro mais plano da pista. Num mapa novo, ponha qualquer valor, reveja o filme e rode no console
+`tanqueCoop.cena.lugarPlano(150, 420, 32)`: grave o número que sair. O filme sempre mostra a pista inteira, sem crateras, e devolve tudo no fim.
+
+**Engasgo na estreia.** `aquecer` pinta antes, com a tela preta: `f.aquecerFigura`, `f.aquecerInimigo`, `f.ensaiar(ctx, plano, t)` (desenha um
+instante de um plano) e `f.ensaiarViagem`. Gradiente e traço que se repetem ficam prontos com `f.clarao` e `f.caminho`.
 
 ## Como criar uma fase
 
