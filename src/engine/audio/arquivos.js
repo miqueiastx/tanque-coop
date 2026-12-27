@@ -64,17 +64,18 @@ export function criarContinuoArquivo(mixer, def, buf, laco) {
   let ligadoAntes = false, kAntes = -1;
   return {
     vozes: 1,
-    definir(intensidade, ligado) {
+    // volume (v0.34.0): 0 a 1, por cima da ficha (ex.: o motor mais baixo nos filmes)
+    definir(intensidade, ligado, volume = 1) {
       const t = ctx.currentTime;
       const k = Math.max(0, Math.min(1, intensidade));
       if (ligado !== ligadoAntes) {
-        saida.gain.setTargetAtTime(ligado ? laco.nivel * (vol.min + (vol.max - vol.min) * Math.max(0, kAntes)) : 0, t, ligado ? (def.entrar || 0.15) : (def.soltar || 0.08));
+        saida.gain.setTargetAtTime(ligado ? volume * laco.nivel * (vol.min + (vol.max - vol.min) * Math.max(0, kAntes)) : 0, t, ligado ? (def.entrar || 0.15) : (def.soltar || 0.08));
         ligadoAntes = ligado;
       }
       if (!ligado || Math.abs(k - kAntes) < 0.03) return;
       kAntes = k;
       fonte.playbackRate.setTargetAtTime(vel.min + (vel.max - vel.min) * k, t, 0.1);
-      saida.gain.setTargetAtTime(laco.nivel * (vol.min + (vol.max - vol.min) * k), t, 0.1);
+      saida.gain.setTargetAtTime(volume * laco.nivel * (vol.min + (vol.max - vol.min) * k), t, 0.1);
     },
     parar() { try { fonte.stop(); } catch (e) { /* já parou */ } }
   };
@@ -97,6 +98,7 @@ export function criarTocadorArquivos(mixer, arquivos, mistura, reserva, opcoes =
   const bytes = Object.create(null);    // id -> Promise<ArrayBuffer> (adiantado)
   const falhou = Object.create(null);   // id -> motivo
   const registro = [];
+  let semEspera = false;                // a faixa pedida entra assim que estiver pronta
   let primeira = null;                  // promessa da primeira faixa decodificada
   let nivelG = null, filtro = null, ctxDe = null, ultimoDecodificar = 0;
   const anotar = (o) => { registro.push({ t: +mixer.agora().toFixed(2), ...o }); if (registro.length > 60) registro.shift(); };
@@ -142,7 +144,7 @@ export function criarTocadorArquivos(mixer, arquivos, mistura, reserva, opcoes =
 
   function iniciar(id, buf) {
     if (!montar()) return;
-    const ctx = mixer.ctx, m = musicas[id], ent = (M.entrada && M.entrada[id]) || {};
+    const ctx = mixer.ctx, m = musicas[id], ent = (!semEspera && M.entrada && M.entrada[id]) || {};
     const fonte = ctx.createBufferSource();
     fonte.buffer = buf;
     fonte.loop = true;
@@ -204,10 +206,10 @@ export function criarTocadorArquivos(mixer, arquivos, mistura, reserva, opcoes =
   }
 
   const api = {
-    tocar(id, idReserva) {
+    tocar(id, idReserva, jaEntra) {
       idReserva = idReserva || null;   // v0.18.1: undefined e null valiam como pedidos diferentes, e a música do menu era decodificada duas vezes ao liberar o som
       if (id === pedido && idReserva === pedidoReserva) return;
-      pedido = id; pedidoReserva = idReserva;
+      pedido = id; pedidoReserva = idReserva; semEspera = !!jaEntra;
       const g = ++geracao;
       if (!temArquivo(id)) {
         if (atual) { soltar(atual, M.troca); atual = null; }

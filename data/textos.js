@@ -159,7 +159,7 @@ export default {
     musica: 'Música', efeitos: 'Efeitos', vozes: 'Vozes',
     testar: 'Testar som', religar: 'Religar som', saidas: { direta: 'Saída 1', folgada: 'Saída 2', elemento: 'Saída 3' },
     legendas: 'Legendas', apagar: 'Apagar progresso',
-    filmes: 'Rever filmes', filmes_: { 'abertura-ponte': 'Fase 4: abertura', 'vitoria-polvo': 'Fase 4: vitória' },
+    filmes: 'Rever filmes', filmes_: { abertura: 'Abertura do jogo', 'vitoria-colosso': 'Fase 1: vitória', 'vitoria-fortaleza': 'Fase 2: vitória', 'vitoria-mamute': 'Fase 3: vitória', 'abertura-ponte': 'Fase 4: abertura', 'vitoria-polvo': 'Fase 4: vitória' },
     qualidade: 'Qualidade', resolucao: 'Resolução', taxa: 'Quadros', desempenho: 'Medidor', medir: 'Testar desempenho',
     sim: 'SIM', nao: 'NÃO',
     valores: {

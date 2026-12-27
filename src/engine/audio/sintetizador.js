@@ -182,11 +182,11 @@ export function criarContinuo(mixer, def, destino) {
       for (const p of partes) { try { p.fonte.stop(t + 0.15); } catch (e) { /* já parou */ } }
     },
     // intensidade 0..1; ligado = false silencia (pausa, tanque destruído).
-    definir(intensidade, ligado) {
+    definir(intensidade, ligado, volume = 1) {
       const t = ctx.currentTime;
       const k = Math.max(0, Math.min(1, intensidade));
       if (ligado !== ligadoAntes) {
-        saida.gain.setTargetAtTime(ligado ? def.volume : 0, t, ligado ? (def.entrar || 0.15) : (def.soltar || 0.08));
+        saida.gain.setTargetAtTime(ligado ? def.volume * volume : 0, t, ligado ? (def.entrar || 0.15) : (def.soltar || 0.08));
         ligadoAntes = ligado;
       }
       if (!ligado) { kAntes = -1; return; }

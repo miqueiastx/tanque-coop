@@ -149,11 +149,11 @@ export function criarSons(audio, opcoes = {}) {
     get ultimaFala() { return falas.ultimo; },
     definirOuvinte(x, meia) { ouvinteX = x; meiaLargura = meia; },
 
-    // Motor contínuo: id da ficha do veículo, intensidade 0..1, ligado sim/não.
-    motor(id, intensidade, ligado) {
+    // Motor contínuo: id da ficha do veículo, intensidade 0..1, ligado sim/não, volume 0..1 (filmes).
+    motor(id, intensidade, ligado, volume) {
       if (!efeitos) return;
       if (id !== idMotor) { if (motor) motor.definir(0, false); motor = id ? efeitos.continuo(id) : null; idMotor = id; }
-      if (motor) motor.definir(intensidade, ligado);
+      if (motor) motor.definir(intensidade, ligado, volume);
     },
 
     // Outros sons contínuos (ex.: rotor do helicóptero). "chave" separa cada um;
@@ -176,9 +176,10 @@ export function criarSons(audio, opcoes = {}) {
     },
     // Faixa de data/audio/musica.js (faixas). A mesma faixa não reinicia.
     // reserva (v0.18.0): faixa sintetizada a tocar se "id" não tiver arquivo (ex.: 'chefe').
-    faixaMusica(id, reserva) {
+    // jaEntra (v0.34.0): no filme não há vinheta antes da faixa de vitória, então ela não espera.
+    faixaMusica(id, reserva, jaEntra) {
       faixaPedida = id; reservaPedida = reserva || null;
-      if (musica) musica.tocar(id, reserva);
+      if (musica) musica.tocar(id, reserva, jaEntra);
     },
     // Baixa já os bytes de uma faixa em arquivo (ex.: a do chefão), sem decodificar.
     adiantarMusica(id) { if (musica && musica.adiantar) musica.adiantar(id); },

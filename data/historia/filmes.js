@@ -5,7 +5,7 @@
 //   musica  faixa ('fase' = a da fase, 'chefe' ou 'vitoria') e nível (data/audio/mistura.js, musica.niveis) a partir de t.
 //           Peça a faixa nova uns segundos antes, num nível baixinho: ela leva um tempo para ficar pronta
 //   planos  tomadas: de, ate, corte ('escuro' = passa pelo preto), montar, passo e desenhar;
-//           mar = som do mar (0 = na superfície, 1 = no fundo); comMotor = ouve-se o tanque;
+//           mar = som do mar (0 = na superfície, 1 = no fundo); comMotor = ouve-se o tanque (true, ou 0 a 1 = volume);
 //           adiantar = enquanto este plano é só pintura, prepara o chão da ponte em volta desse metro
 //   mapa    mapa que serve de palco; palco = metro da pista onde a história acontece; carros = usa os carros da ponte
 // Como fazer um filme: docs/COMO-PERSONALIZAR.md

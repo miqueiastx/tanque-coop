@@ -495,14 +495,16 @@ function validarHistoria(f, exigir, faltando) {
       exigir(expressaoOk(q), `${oq}: a expressão "${q.expressao}" não existe nos retratos de "${q.quem}" (data/historia/personagens.js)`);
     });
   }
-  // v0.33.0: roteiros dos filmes (data/historia/filmes.js): o que usam existe e os tempos estão em ordem
+  // v0.33.0: roteiros dos filmes (data/historia/filmes.js e filmes-fases.js): o que usam existe e os tempos estão em ordem
   const niveis = f.audio.mistura.musica.niveis, emOrdem = (l) => l.every((q, i) => q.t >= 0 && (!i || q.t >= l[i - 1].t));
   for (const [id, r] of Object.entries(h.filmes || {})) {
-    const onde = `filme "${id}" (data/historia/filmes.js)`;
+    const onde = `filme "${id}" (data/historia/${r.classe ? 'filmes-fases' : 'filmes'}.js)`;
     faltando(r, ['id', 'titulo', 'duracao', 'imagens', 'mapa', 'palco', 'falas', 'sons', 'musica', 'planos'], onde);
     if (!r.falas || !r.sons || !r.musica || !r.planos) continue;
     exigir(r.id === id, `${onde}: "id" precisa ser "${id}"`);
     exigir(h.cenas[id], `${onde}: falta a cena parada de reserva "${id}" em data/historia`);
+    exigir(!r.classe || r.classe === 'atores', `${onde}: "classe" só aceita 'atores'`);
+    for (const v of r.inimigos || []) exigir(f.veiculos[v], `${onde}, inimigos: o veículo "${v}" não existe`);
     exigir(f.mapas[r.mapa], `${onde}: o mapa "${r.mapa}" não existe`);
     exigir((f.textos.opcoes.filmes_ || {})[id], `${onde}: falta o nome dele em data/textos.js, opcoes.filmes_`);
     r.falas.forEach((q, i) => {
@@ -511,6 +513,8 @@ function validarHistoria(f, exigir, faltando) {
       exigir(h.personagens[q.quem] && expressaoOk(q), `${oq}: "quem" ou "expressao" não existe em data/historia/personagens.js`);
       exigir(q.legenda, `${oq}: falta "legenda"`);
       const dura = a ? a.duracao : q.dura;
+      // v0.34.0: "boca" = 15 números por segundo da gravação; voz nova com boca velha só avisa (o filme toca igual)
+      if (q.boca !== undefined && (!/^[0-9]*$/.test(q.boca) || Math.abs(q.boca.length - dura * 15) > 1.5)) console.warn(`${oq}: "boca" tem ${q.boca.length} números e a voz "${q.fala}" dura ${dura} s (o certo é ${Math.floor(dura * 15)}): rode "python ferramentas/boca_do_vortex.py"`);
       exigir(q.t >= 0 && q.t + dura <= r.duracao, `${oq}: a voz (${dura} s) passa do fim do filme`);
       exigir(!prox || q.t + dura <= prox.t, `${oq}: a voz ainda não acabou quando a fala ${i + 2} começa`);
     });

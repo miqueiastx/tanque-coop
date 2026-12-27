@@ -11,7 +11,7 @@
 // resultado, torres, câmera e chefe da partida nunca mudam, mesmo pulando no meio ou se der erro.
 // ============================================================================
 import { ReprodutorCena } from '../engine/cenas.js';
-import { imagem } from '../engine/imagens.js';
+import { imagem, temImagem, soltarImagens } from '../engine/imagens.js';
 import { Chefe } from '../engine/chefe.js';
 import { Tentaculo } from '../engine/tentaculo.js';
 import { texto } from '../engine/desenho.js';
@@ -25,12 +25,23 @@ const lim = (v, a, b) => Math.max(a, Math.min(b, v));
 export const suave = (k) => { k = lim(k, 0, 1); return k * k * (3 - 2 * k); };
 export const mist = (a, b, k) => a + (b - a) * k;
 // Aproximação por quadro escrita para 30 quadros por segundo, valendo em qualquer passo (o jogo roda a 60).
-const passo30 = (k, dt) => 1 - Math.pow(1 - k, dt * 30);
+export const passo30 = (k, dt) => 1 - Math.pow(1 - k, dt * 30);
 const CARROS = { carro: 4.3, van: 5.2, onibus: 9.6 };   // comprimento em metros
 const DO_OBJETO = ['estado', 'alfa', 'ang', 'resistencia', 'y', 'yAlvo', 'descendo', 'vy', 'lado', 'vang', 't'];
 
 // Imagens que um filme usa além das peças da partida (o preparo da fase baixa antes).
-export const imagensDoFilme = (roteiro, fichas) => [...roteiro.imagens, ...(roteiro.carros ? Object.keys(CARROS).map((o) => fichas.cenarios.ponte.objetos[o].arquivo) : [])];
+export const imagensDoFilme = (roteiro, fichas) => [...roteiro.imagens, ...(roteiro.inimigos || []).map((id) => fichas.veiculos[id].visual).filter((v) => v.modo === 'pintado').map((v) => v.pintado.arquivo), ...(roteiro.carros ? Object.keys(CARROS).map((o) => fichas.cenarios.ponte.objetos[o].arquivo) : [])];
+
+// As imagens que só o filme usa saem da memória quando ele acaba (ou quando outra coisa vai ser jogada).
+export function pedirDoFilme(p, urls) {
+  const s = p.imagensFilme || (p.imagensFilme = new Set());
+  for (const u of urls) { if (!temImagem(u)) s.add(u); imagem(u); }
+}
+export function soltarDoFilme(p) {
+  if (!p.imagensFilme) return;
+  soltarImagens(p.imagensFilme); for (const u of p.imagensFilme) p.aquecidos.delete('img|' + u);
+  p.imagensFilme = null;
+}
 
 export class Filme extends ReprodutorCena {
   constructor(roteiro, partida, rec) {
@@ -42,7 +53,7 @@ export class Filme extends ReprodutorCena {
     // a duração de cada fala vem do arquivo de voz: trocar a gravação não corta nada
     this.dura = roteiro.falas.map((q) => this.duracaoFala(q) || q.dura);
     this.imagens = imagensDoFilme(roteiro, partida.f);
-    for (const u of this.imagens) imagem(u);
+    pedirDoFilme(partida, this.imagens);
     this.montarPalco(partida);
   }
 
@@ -52,6 +63,7 @@ export class Filme extends ReprodutorCena {
     const objetos = q.cenario.objetos;
     this.guardado = { crateras: q.terreno.crateras.map((c) => ({ ...c })), blocos: q.cenario.maxBlocos,
       objetos: objetos.map((o) => { const g = {}; for (const k of DO_OBJETO) g[k] = o[k]; return g; }), ativos: q.cenario.destrutiveis.ativos.slice() };
+    if (this.limparChao) this.limparChao(q);
     q.cenario.maxBlocos += 6;   // o chão do filme não expulsa o da partida
     p.mundo = criarMundo(q.mapa.gravidade); p.chao = criarChao(p.mundo, q.terreno, q.mapa.atritoChao);
     p.tanque = new Veiculo(p.mundo, ft, q.f.armas[ft.canhao.arma], x, this.altura(x) + 1.5, 1, q.tanque.equipe);
@@ -70,7 +82,8 @@ export class Filme extends ReprodutorCena {
     const q = this.partida, g = this.guardado, cen = q.cenario, s = this.r.sons;
     s.pararFalas(); this.calarContinuos(); s.calarEfeitos();
     if (g) {
-      const marcas = q.terreno.crateras, tinha = JSON.stringify(marcas) !== JSON.stringify(g.crateras) ? marcas.slice() : [];
+      const marcas = q.terreno.crateras, tinha = JSON.stringify(marcas) !== JSON.stringify(g.crateras) ? [...marcas, ...g.crateras] : [];
+      if (g.amostras) q.terreno.amostras.set(g.amostras);
       if (tinha.length) { marcas.length = 0; marcas.push(...g.crateras); for (const c of tinha) cen.terrenoMudou(c.x - c.raio - 1, c.x + c.raio + 1); while (cen.sujos.length) cen.repintar(cen.sujos.shift()); }
       cen.objetos.forEach((o, i) => Object.assign(o, g.objetos[i]));
       cen.destrutiveis.ativos.length = 0; cen.destrutiveis.ativos.push(...g.ativos);
@@ -79,6 +92,7 @@ export class Filme extends ReprodutorCena {
     for (const c of q.particulas.camadas) c.cheia = false;
     for (const c of this.telas.values()) c.width = c.height = 0;
     this.telas.clear();
+    soltarDoFilme(q);
     if (this.pecasRetrato) { for (const c of this.pecasRetrato.values()) c.width = c.height = 0; this.pecasRetrato = null; }
     this.tent = []; this.carros = []; this.gotas = []; this.polvo = null;
   }
@@ -95,15 +109,17 @@ export class Filme extends ReprodutorCena {
   // (um item de roteiro.aquecer por quadro). Devolve true quando acabou.
   aquecer() {
     const l = this.rot.aquecer || [], i = this.aquecido = (this.aquecido ?? -1) + 1, ctx = this.p.tela.ctx;
-    if (!i) { this.chamarPolvo(this.rot.palco); this.mexerPolvo(this.rot.palco, -60); return false; }
+    if (!i) { if (this.rot.polvo === false) return false; this.chamarPolvo(this.rot.palco); this.mexerPolvo(this.rot.palco, -60); return false; }
     if (i > l.length) return true;
     ctx.save(); ctx.globalAlpha = 0.01;
     try { ctx.setTransform(0.001, 0, 0, 0.001, 0, 0); l[i - 1](this, ctx); } finally { ctx.restore(); this.p.tela.modoTela(); }
     return false;
   }
-  // Música e motor deste instante (partida.atualizarSom).
+  // Música e motor deste instante (partida.atualizarSom). comMotor pode ser um número: 0.35 = motor mais baixo.
   get musica() { let m = this.rot.musica[0]; for (const q of this.rot.musica) if (this.T >= q.t) m = q; return m; }
-  get comMotor() { return this.estado === 'tocando' && this.plano >= 0 && !!this.rot.planos[this.plano].comMotor; }
+  get comMotor() { return this.estado === 'tocando' && this.plano >= 0 && this.rot.planos[this.plano].comMotor; }
+  // A música do chefe ainda vai entrar neste filme?
+  get faltaChefe() { return this.rot.musica.some((q) => q.faixa === 'chefe' && q.t > this.T); }
   // Acontece ou não neste quadro, "vezes" por segundo em média, com qualquer passo.
   chance(dt, vezes) { return Math.random() < dt * vezes; }
   get terminou() { return this.estado === 'fim'; }
@@ -145,7 +161,7 @@ export class Filme extends ReprodutorCena {
   }
   // Enquanto a cena é só uma pintura, deixa pronto o chão do próximo plano do mundo (um pedaço por vez).
   adiantarPalco(x) {
-    if (!this.adianta) { const c = new Camera(this.p.camera.cfg, this.p.camera.W, this.p.camera.H); c.ppmBase = this.p.camera.ppmBase; c.x = x; this.adianta = this.p.cenario.passosPreparar(c); }
+    if (this.adiantaX !== x) { this.adiantaX = x; const c = new Camera(this.p.camera.cfg, this.p.camera.W, this.p.camera.H); c.ppmBase = this.p.camera.ppmBase; c.x = x; this.adianta = this.p.cenario.passosPreparar(c); }
     this.adianta.next();
   }
 

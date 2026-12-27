@@ -647,6 +647,24 @@ export default {
       { tipo: 'onda', onda: 'sine', freqMin: 58, freqMax: 46, volumeMin: 0.0, volumeMax: 0.34, modulacao: { freq: 0.4, profundidade: 0.4 } }
     ]
   },
+  // ---- Filmes das fases 1 a 3 (v0.34.0): PROVISÓRIOS, sintetizados
+  sinal_mau: {               // o Vórtex manda o sinal: grave, desafinado e ameaçador (~1,5 s)
+    volume: 0.55, prioridade: 3, intervaloMinimo: 0.4, maxSimultaneos: 2,
+    camadas: [
+      { tipo: 'onda', onda: 'sawtooth', freq: 98, freqFinal: 62, volume: 0.42, ataque: 0.08, duracao: 1.5, filtro: { tipo: 'lowpass', freq: 900, freqFinal: 260, q: 2 } },
+      { tipo: 'onda', onda: 'sawtooth', freq: 139, freqFinal: 86, volume: 0.32, ataque: 0.08, duracao: 1.45, filtro: { tipo: 'lowpass', freq: 800, freqFinal: 240, q: 2 } },
+      { tipo: 'onda', onda: 'square', freq: 466, freqFinal: 330, volume: 0.1, ataque: 0.02, duracao: 0.5, filtro: { tipo: 'lowpass', freq: 1500 } },
+      { tipo: 'onda', onda: 'sine', freq: 49, freqFinal: 34, volume: 0.6, ataque: 0.05, duracao: 1.5 }
+    ]
+  },
+  onda_azul: {               // a onda da Aurora: notas subindo, brilhante e alegre (~1 s)
+    volume: 0.45, prioridade: 3, intervaloMinimo: 0.3, maxSimultaneos: 2,
+    camadas: [
+      ...[523, 659, 784, 1047, 1319].map((freq, i) => ({ tipo: 'onda', onda: 'triangle', freq, freqFinal: freq * 1.01, volume: 0.34, ataque: 0.012, duracao: 0.36, atraso: i * 0.11 })),
+      { tipo: 'onda', onda: 'sine', freq: 1568, freqFinal: 2093, volume: 0.14, ataque: 0.05, duracao: 0.5, atraso: 0.5 },
+      { tipo: 'ruido', volume: 0.12, ataque: 0.25, duracao: 0.95, filtro: { tipo: 'bandpass', freq: 1800, freqFinal: 6500, q: 1.2 } }
+    ]
+  },
   drone_atingido: {          // drone perdendo energia: choque curto e tom descendo
     volume: 0.5, prioridade: 3, intervaloMinimo: 0.15, maxSimultaneos: 2,
     camadas: [

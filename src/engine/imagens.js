@@ -16,6 +16,9 @@ export function imagem(url) {
   return r;
 }
 
+// A imagem já foi pedida e está na memória?
+export const temImagem = (url) => cache.has(url);
+
 // Começa a baixar todas as imagens de um cenário (data/cenarios/*.js).
 export function preCarregarCenario(cenario) {
   for (const k in cenario.camadas) imagem(cenario.camadas[k].arquivo);
