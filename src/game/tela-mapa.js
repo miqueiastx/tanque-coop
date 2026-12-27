@@ -1,6 +1,7 @@
 // ============================================================================
 // MAPA DE FASES (tela "Escolha a fase", v0.31.0): pintura de tela cheia, marcadores pequenos em
 // cima da estrada e um rodapé discreto. Pinturas, marcadores, medidas e cores: data/mapa-fases.js.
+// v0.36.0: um canvas por pintura (as duas juntas passariam dos 4096 px de textura); só entram na tela as que aparecem.
 // ============================================================================
 import {
   diamante as desenharDiamante, fonteCss, estrela, forma,
@@ -19,7 +20,7 @@ export class TelaMapa {
     this.cores = hud.cores;
     this.e = hud.estilo;
     this.centroIcone = { x: 0, y: 0 };
-    this.mapaPronto = null;    // pinturas do mapa de fases, lado a lado, na resolução da tela (canvas feito uma vez)
+    this.mapaPronto = null;    // pinturas do mapa de fases na resolução da tela: um canvas para cada (feitos uma vez)
     this.rolagem = null;       // rolagem horizontal do mapa de fases (px)
   }
 
@@ -49,19 +50,27 @@ export class TelaMapa {
   }
 
   // ------------------------------------------------------------ mapa de fases
-  larguraMapa(p) { return p.f.mapaFases.pinturas.length * W; }
+  // [{ arquivo, largura, x }]: um texto simples na ficha vale 1920 px; x = onde a pintura começa no mapa
+  pinturasMapa(p) {
+    if (this.pinturas) return this.pinturas;
+    let x = 0;
+    return (this.pinturas = p.f.mapaFases.pinturas.map((q) => { const o = { arquivo: q.arquivo || q, largura: q.largura || W, x }; x += o.largura; return o; }));
+  }
+  larguraMapa(p) { const l = this.pinturasMapa(p), u = l[l.length - 1]; return u.x + u.largura; }
 
-  // As pinturas lado a lado, copiadas uma vez na resolução da tela. Até elas chegarem: null (só o céu).
+
+  // Os canvases das pinturas, copiadas uma vez na resolução da tela. Até elas chegarem: null (só o céu).
+  // Cada um começa e acaba num pixel inteiro da tela: é o que deixa a emenda sem linha em qualquer escala.
   pinturaMapa(p) {
     if (this.mapaPronto) return this.mapaPronto;
-    const mf = p.f.mapaFases, ims = mf.pinturas.map(imagem), k = this.ui.k;
+    const mf = p.f.mapaFases, l = this.pinturasMapa(p), ims = l.map((q) => imagem(q.arquivo)), k = this.ui.k, px = (v) => Math.round(v * k);
     if (ims.some((im) => !im.pronta && !im.erro)) return null;   // com erro: fica a cor do céu no lugar
-    this.mapaPronto = preRenderizar(this.larguraMapa(p) * k, H * k, (g, w, h) => {
+    this.mapaPronto = ims.map((im, i) => preRenderizar(px(l[i].x + l[i].largura) - px(l[i].x), H * k, (g, w, h) => {
       g.imageSmoothingQuality = 'high';
       g.fillStyle = mf.ceu; g.fillRect(0, 0, w, h);
-      ims.forEach((im, i) => { if (im.pronta) g.drawImage(im.img, i * W * k, 0, W * k, H * k); });
-    }, true);
-    soltarImagens(mf.pinturas);   // já copiadas: a memória fica só com o canvas
+      if (im.pronta) g.drawImage(im.img, 0, 0, w, h);
+    }, true));
+    soltarImagens(l.map((q) => q.arquivo));   // já copiadas: a memória fica só com o canvas
     return this.mapaPronto;
   }
 
@@ -72,10 +81,13 @@ export class TelaMapa {
     // mapa mais largo que a tela: rola até a fase escolhida, sem passar das bordas
     const alvo = Math.max(0, Math.min(L - W, pos(sel).x - W / 2));
     this.rolagem = this.rolagem === null ? alvo : this.rolagem + (alvo - this.rolagem) * 0.18;
-    const ox = -Math.round(this.rolagem);
+    const k = ui.k, desliza = Math.round(this.rolagem * k), ox = -desliza / k;   // pixels inteiros da tela
 
     const pintura = this.pinturaMapa(p);
-    if (pintura) ctx.drawImage(pintura, ox, 0, L, H);
+    if (pintura) this.pinturasMapa(p).forEach((q, i) => {
+      const c = pintura[i], x = Math.round(q.x * k) - desliza;
+      if (x < W * k && x + c.width > 0) ctx.drawImage(c, x / k, 0, c.width / k, H);
+    });
     else { ctx.fillStyle = mf.ceu; ctx.fillRect(0, 0, W, H); }
 
     for (let i = 0; i < ordem.length; i++) if (i !== sel) this.marcador(ctx, p, i, pos(i).x + ox, pos(i).y, false);

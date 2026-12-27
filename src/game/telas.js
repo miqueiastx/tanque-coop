@@ -96,7 +96,7 @@ export class Telas extends TelaMapa {
     if (!this.mapaPronto) {
       const m = this.pinturaMapa(p);
       if (!m) return;
-      this.ui.assentar(m);
+      for (const c of m) this.ui.assentar(c);
       if (ab.soltar) this.soltarCenarios(p);
       return;
     }

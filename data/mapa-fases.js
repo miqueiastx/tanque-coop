@@ -4,12 +4,13 @@
 // ----------------------------------------------------------------------------
 // Coordenadas em pixels da tela 1920x1080 (x para a direita, y para baixo).
 // FASE NOVA: 1) a ficha em data/fases/ e em listaFases (data/index.js); 2) o marcador aqui.
-// MAPA MAIS LARGO: acrescente outra pintura em "pinturas". Elas ficam lado a lado, cada uma
-// com 1920 px, e a tela rola sozinha até a fase escolhida (x da segunda pintura: de 1920 a 3840).
+// MAPA MAIS LARGO: acrescente outra pintura em "pinturas". Elas ficam lado a lado e a tela rola sozinha até a
+// fase escolhida. Um texto simples vale 1920 px; se for mais larga: { arquivo, largura } (1920 a 4096 px).
+// O x dos marcadores conta o mapa inteiro: a segunda pintura vai de 1920 a 4454.
 // ============================================================================
 export default {
   // Geradas de imagens/cenarios/mapa/ por: python ferramentas/processar_cenario.py mapa
-  pinturas: ['assets/cenarios/mapa/panorama.webp'],
+  pinturas: ['assets/cenarios/mapa/panorama.webp', { arquivo: 'assets/cenarios/mapa/panorama-2.webp', largura: 2534 }],
   ceu: '#a9cbd8',           // só esta cor aparece enquanto a pintura não chega
 
   // Um marcador por fase (id da fase -> centro do marcador).
@@ -17,7 +18,8 @@ export default {
     'fase-1': { x: 262, y: 782 },
     'fase-2': { x: 761, y: 705 },
     'fase-3': { x: 1078, y: 556 },
-    'fase-4': { x: 1385, y: 668 }
+    'fase-4': { x: 1385, y: 668 },
+    'fase-5': { x: 3400, y: 740 }
   },
   // Fases ainda ESCONDIDAS ("escondida: true" na ficha) que já aparecem no fim do mapa, com cadeado e
   // "Em breve". Não podem ser jogadas por aqui e não contam no progresso.

@@ -197,7 +197,9 @@ export function validarFichas(f) {
   exigir(mf, 'data/mapa-fases.js não foi encontrado');
   if (mf) {
     const breve = mf.emBreve || [], pint = mf.pinturas || [];
-    exigir(pint.length > 0 && pint.every((x) => typeof x === 'string'), 'data/mapa-fases.js: "pinturas" precisa ter pelo menos um arquivo de imagem');
+    exigir(pint.length > 0 && pint.every((x) => typeof x === 'string' || (x && typeof x.arquivo === 'string')), 'data/mapa-fases.js: "pinturas" precisa ter pelo menos um arquivo de imagem');
+    pint.forEach((x, i) => exigir(typeof x === 'string' || !x || (Number.isInteger(x.largura) && x.largura >= 1920 && x.largura <= 4096), `data/mapa-fases.js, pintura ${i + 1}: "largura" precisa ser um número inteiro de 1920 a 4096 px (texto simples = 1920)`));
+    const larguraMapa = pint.reduce((s, x) => s + ((x && x.largura) || 1920), 0);
     exigir(/^#[0-9a-f]{6}$/i.test(mf.ceu || ''), 'data/mapa-fases.js: "ceu" precisa ser uma cor \'#rrggbb\'');
     exigir(mf.rodape && mf.rodape.altura > 0 && mf.rodape.altura <= 190, 'data/mapa-fases.js: rodape.altura vai até 190 px (o mapa precisa aparecer)');
     for (const q of ['linha', 'botoes']) exigir(mf.rodape && mf.rodape[q] && mf.rodape[q].tamanho >= 26, `data/mapa-fases.js: rodape.${q}.tamanho precisa ser 26 ou mais (é lido de longe, na TV)`);
@@ -205,7 +207,7 @@ export function validarFichas(f) {
     for (const id of [...(f.ordemFases || []), ...breve]) {
       const mk = mf.marcadores && mf.marcadores[id];
       exigir(mk && typeof mk.x === 'number' && typeof mk.y === 'number', `data/mapa-fases.js: falta o marcador da fase "${id}" ({ x, y })`);
-      if (mk) exigir(mk.x >= 0 && mk.x <= pint.length * 1920 && mk.y >= 0 && mk.y <= 1080 - (mf.rodape ? mf.rodape.altura : 0), `data/mapa-fases.js: o marcador da fase "${id}" sai das pinturas (1920 px cada uma) ou fica embaixo do rodapé`);
+      if (mk) exigir(mk.x >= 0 && mk.x <= larguraMapa && mk.y >= 0 && mk.y <= 1080 - (mf.rodape ? mf.rodape.altura : 0), `data/mapa-fases.js: o marcador da fase "${id}" sai das pinturas (${larguraMapa} px no total) ou fica embaixo do rodapé`);
     }
   }
   const diamantes = (v, onde) => { if (v !== undefined) exigir(Number.isInteger(v) && v >= 0, `${onde}: "diamantes" precisa ser um número inteiro (0 ou mais)`); };

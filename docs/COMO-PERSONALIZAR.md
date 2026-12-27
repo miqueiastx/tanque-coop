@@ -1891,7 +1891,7 @@ A tela "Escolha a fase" é uma pintura de tela cheia com marcadores pequenos e u
 
 | Campo | O que é |
 |---|---|
-| `pinturas` | lista de imagens lado a lado, 1920x1080 cada uma. Com mais de uma, o mapa rola até a fase escolhida |
+| `pinturas` | lista de imagens lado a lado, 1080 de altura. Um texto simples vale 1920 px de largura; mais larga: `{ arquivo, largura }`, de 1920 a 4096. O mapa rola até a fase escolhida |
 | `ceu` | a cor que aparece enquanto a pintura não chega |
 | `marcadores` | centro `{ x, y }` do marcador de cada fase, em cima da estrada pintada, acima do rodapé (`y` até 890) |
 | `emBreve` | fases com `escondida: true` que já aparecem no fim do mapa, com cadeado e o texto "Em breve". Não abrem por aqui e não contam no progresso |
@@ -1901,9 +1901,10 @@ A tela "Escolha a fase" é uma pintura de tela cheia com marcadores pequenos e u
 **Acrescentar uma fase no mapa:** a ficha em `data/fases/`, a fase em `listaFases` (`data/index.js`) e um marcador aqui. Mais nada: o
 rodapé lê chefe, Poder, prêmio e estrelas da ficha. Se a linha não couber, somem primeiro o prêmio e depois o recorde.
 
-**Acrescentar uma pintura à direita:** salve a imagem 16:9 em `imagens/cenarios/mapa/panorama-2.png`, rode
-`python ferramentas/processar_cenario.py mapa` e ponha `'assets/cenarios/mapa/panorama-2.webp'` no fim de `pinturas`. O `x` dos
-marcadores dela vai de 1920 a 3840. A borda esquerda precisa continuar o desenho da borda direita da primeira.
+**Acrescentar uma pintura à direita:** ponha o WebP pronto (1080 de altura) em `assets/cenarios/mapa/` e no fim de `pinturas`, com a
+`largura` dele. O `x` dos marcadores conta o mapa inteiro: a segunda pintura vai de 1920 a 4454. A borda esquerda precisa continuar o
+desenho da borda direita da anterior. **Cuidado:** as duas pinturas de hoje já vieram prontas e emendadas (v0.36.0). Não rode
+`python ferramentas/processar_cenario.py mapa`: ele refaz a primeira a partir do PNG antigo e a emenda volta a aparecer.
 
 ## Como criar uma torre
 
