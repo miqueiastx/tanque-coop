@@ -55,6 +55,8 @@ import { EfeitosTita } from './efeitos-tita.js';
 import { MiniAbelhas, configurarMiniAbelhas } from './mini-abelhas.js';
 import { Voadores } from './voadores.js';
 import { Tentaculos } from './tentaculos.js';
+import { LutaArara } from './arara.js';
+import { ChefeVoador } from '../engine/chefe-voador.js';
 import { borraoDasAsas } from '../engine/arte-voador.js';
 
 export const EQUIPE_JOGADOR = 0;
@@ -150,7 +152,9 @@ export class Partida {
     };
     this.tita = new EfeitosTita();
     this.voadores = new Voadores();
-    this.tentaculos = new Tentaculos();
+    // v0.36.0: lutas especiais de chefe (mesma forma: src/game/luta-chefe.js); surgirChefe escolhe pela ficha
+    this.lutas = { tentaculos: new Tentaculos(), voo: new LutaArara() };
+    this.luta = this.lutas.tentaculos;
     // v0.14.2: a ilustração da Base Esperança (fase bônus) começa a baixar já na abertura do jogo
     // (v0.18.1: no perfil leve, só ao entrar na fase bônus)
     if (fichas.ajustes.abertura.chefes) for (const k in fichas.bases || {}) { const im = fichas.bases[k].imagem; if (im) for (const e of im.estagios) imagem(im.vistas[e.vista].arquivo); }
@@ -563,7 +567,7 @@ export class Partida {
     this.abelhas.preparar(this.fichaDrone, this.f.armas);
     this.tita.limpar();
     this.voadores.limpar();
-    this.tentaculos.limpar(); this.dicaChefe = null; this.ultimoImpacto = null;
+    this.luta.limpar(); this.dicaChefe = null; this.ultimoImpacto = null;
     this.habTanque = new Habilidades(ft.habilidades);
     // sinais dos módulos (Dedo Ligeiro, Reloginho): LB/RB ou A/B/X acabaram de recarregar
     this.habTanque.aoPronta = this.sinaisModulos.pronta ? () => this.sinalizar('pronta', this.tanque.x, this.tanque.y + 0.4) : null;
@@ -912,9 +916,9 @@ export class Partida {
     al.length = 0;
     for (let i = 0; i < this.inimigos.length; i++) if (this.inimigos[i].vivo) al.push(this.inimigos[i]);
     for (let i = 0; i < this.torres.length; i++) if (this.torres[i].vivo) al.push(this.torres[i]);
-    // Polvo: os tentáculos também; com o olho fechado, a cabeça só é alvo se não houver mais ninguém
-    if (this.tentaculos.ativo) {
-      for (const q of this.tentaculos.lista) if (q.vivo && q.estado !== 'chega') al.push(q);
+    // Polvo: os tentáculos também; com o olho fechado, a cabeça só é alvo se não houver mais ninguém (Arara no ar: a turbina)
+    if (this.luta.ativo) {
+      for (const q of this.luta.lista) if (q.vivo && q.estado !== 'chega') al.push(q);
       if (this.chefe && this.chefe.fechado && al.length > 1) { const i = al.indexOf(this.chefe); if (i >= 0) al.splice(i, 1); }
     }
 
@@ -992,7 +996,7 @@ export class Partida {
       e.atualizar(dt, 0);
       this.verificarDesvirar(e);
     }
-    this.tentaculos.atualizar(this, dt, jogando && this.estado === 'jogando');
+    this.luta.atualizar(this, dt, jogando && this.estado === 'jogando');
     // Torres: só acordam com o tanque no alcance (e só enquanto se joga).
     for (let i = 0; i < this.torres.length; i++) this.torres[i].atualizar(dt, jogando ? t : null, this.acoesChefe);
     if (this.base) this.base.atualizar(dt, this.particulas, this.efeitosBase);
@@ -1034,24 +1038,24 @@ export class Partida {
     const cc = this.f.ajustes.camera.chefe, cam = this.camera;
     if (this.chefe && this.chefe.chassi && this.chefe.vivo) {
       // Luta de chefe: afasta um pouco (suave) e mantém os dois na tela.
-      const ch = this.chefe, dist = Math.abs(ch.x - this.focoX) + 2 * ch.hw + cc.margem;
+      const ch = this.chefe, chx = ch.xCamera ?? ch.x, dist = Math.abs(chx - this.focoX) + 2 * ch.hw + cc.margem;
       const caber = cam.W / (dist * cam.ppmBase);
-      cam.definirZoom(Math.max(cc.zoomMinimo, Math.min(cc.zoom, caber)));
+      cam.definirZoom(Math.max(cc.zoomMinimo, Math.min(ch.ficha.zoom || cc.zoom, caber)));
       if (this.focoChefe > 0) this.focoChefe -= dt;
       if (this.apres) {
         // apresentação: a câmera desliza até o chefe (kCamera 0 -> 1) e volta no fim
         const ra = this.f.historia.reproducao.apresentacao, k = this.apres.kCamera;
-        const za = ra.zoom + ((ra.zoomFinal ?? ra.zoom) - ra.zoom) * this.apres.avanco;
+        const [z0, z1] = (ch.ficha.apresentacao || {}).zoom || [ra.zoom, ra.zoomFinal ?? ra.zoom], za = z0 + (z1 - z0) * this.apres.avanco;   // v0.36.0: a ficha do chefe pode pedir outro
         cam.definirZoom(cam.zoomAlvo + (za - cam.zoomAlvo) * k);
         // o chefe fica em "posicaoChefe" da largura da tela (sobra o lado esquerdo para o cartão)
         const alvoX = ch.x - ((ra.posicaoChefe || 0.5) - 0.5) * 2 * cam.meiaLargura;
-        const normalX = this.focoX + (ch.x - this.focoX) * cc.seguirMeio;
+        const normalX = this.focoX + (chx - this.focoX) * cc.seguirMeio;
         // e o chão embaixo dele em "pisoChefe" da altura (a esteira não fica atrás da faixa)
         const alvoY = ra.pisoChefe ? this.alturaChao(ch.x) + (ra.pisoChefe - 0.5) * 2 * cam.meiaAltura - cam.acimaDoAlvo : ch.y;
         cam.seguir(normalX + (alvoX - normalX) * k, this.focoY + (alvoY - this.focoY) * k, 0, dt, k > 0.2 ? null : this.alturaChao, k > 0.2 ? null : (t.vivo ? t : null));
       } else {
         const meio = this.focoChefe > 0 ? 0.5 : cc.seguirMeio;
-        cam.seguir(this.focoX + (ch.x - this.focoX) * meio, this.focoY, 0, dt, this.alturaChao, t.vivo ? t : null);
+        cam.seguir(this.focoX + (chx - this.focoX) * meio, this.focoY, 0, dt, this.alturaChao, t.vivo ? t : null);
       }
     } else {
       // Combate comum: puxa o foco para o alvo mais próximo e afasta um pouco se precisar.
@@ -1732,7 +1736,7 @@ export class Partida {
   atualizarPassagemChefe() {
     this.segurarNoFim();
     const c = this.chefe, t = this.tanque, cfg = this.f.ajustes.fisica.passagemChefe;
-    if (!c || !cfg) return;
+    if (!c || !cfg || c.semCorpo) return;   // sem corpo físico não há parede nem o que atravessar
     if (!c.vivo || !c.chassi || !t.chassi) { c.passagem = false; return; }
     const dx = t.x - c.x;
     if (dx * c.ladoJogador < 0) c.passagem = true;                     // do outro lado
@@ -1759,7 +1763,7 @@ export class Partida {
     const borda = this.mapa.terreno.paredeBorda + ficha.chassi.largura + 2;
     const x = Math.min(this.focoX + en.distancia, this.terreno.comprimento - borda);
     const y = this.alturaMaxima(x, ficha.chassi.largura / 2) + en.alturaQueda;
-    const c = new Chefe(this.mundo, ficha, this.f.armas, x, y, -1, EQUIPE_INIMIGA);
+    const c = ficha.voo ? new ChefeVoador(ficha, x, y, EQUIPE_INIMIGA) : new Chefe(this.mundo, ficha, this.f.armas, x, y, -1, EQUIPE_INIMIGA);
     c.vidaMax = c.vida = ficha.vida * multVida;
     c.multDano = multDano;
     this.inimigos.push(c);
@@ -1767,7 +1771,9 @@ export class Partida {
     this.chefe = c;
     c.ladoJogador = Math.sign(this.tanque.x - c.x) || c.direcao;   // ver atualizarPassagemChefe
     c.anguloInicialPose = c.anguloAlvo;
-    this.tentaculos.iniciar(this, c);
+    this.luta.limpar();
+    this.luta = ficha.voo ? this.lutas.voo : this.lutas.tentaculos;
+    this.luta.iniciar(this, c);
     // Apresentação: toda vez que o chefe chega. Chefe sem o bloco na ficha: entrada curta.
     if (ficha.apresentacao && this.estado === 'jogando') {
       const voz = this.f.historia.arquivos.falas[ficha.apresentacao.dicaFala];
@@ -1849,11 +1855,11 @@ export class Partida {
     this.focoChefe = 0;
     // partes que se soltam uma a uma durante as explosões (data/destruicao.js, chefes)
     const cfg = this.cfgDestruicao(c);
-    c.anim.fora = {};
+    if (c.anim) c.anim.fora = {};
     this.soltarChefe = this.f.destruicao.ligada && c.arte.partesSoltas ? c.arte.partesSoltas(cfg) : [];
     this.soltarCada = this.chefeMorrendo * cfg.soltarAte / (this.soltarChefe.length + 1);
     this.proximaParte = this.soltarCada;
-    this.tentaculos.derrubarTodos(this);
+    this.luta.derrubarTodos(this);
     // Ajudantes caem junto (sem pontos).
     for (const e of this.inimigos) if (e.dados.invocado) { e.dados.semPontos = true; e.vida = 0; e.vivo = false; }
     for (const tr of this.torres) if (tr.dados.invocado) { tr.dados.semPontos = true; tr.vida = 0; tr.vivo = false; }
@@ -2148,7 +2154,7 @@ export class Partida {
     const ponte = !!this.mapa.chao.ponte;   // na ponte os objetos de trás ficam EM CIMA da pista, na frente da mureta
     if (pin.objetos && !ponte) this.cenario.desenharObjetos(ctx, cam, 'atras');
     cam.aplicar(ctx, this.tela.escala);
-    const tent = pin.chefe && this.tentaculos.lista.length ? this.tentaculos : null;
+    const tent = pin.chefe && this.luta.visivel ? this.luta : null;
     if (tent) tent.desenharAtras(ctx, this);
     if (pin.terreno) this.cenario.desenharChao(ctx, cam);
     if (pin.objetos && ponte) { this.cenario.desenharObjetos(ctx, cam, 'atras'); cam.aplicar(ctx, this.tela.escala); }
@@ -2223,7 +2229,7 @@ export class Partida {
       if (i >= n) { frente++; i = -1; continue; }
       const v = this.veiculos[i];
       if (!v.ficha.passaPorInimigos === !!frente) continue;
-      if (!v.chassi || v.torre || v.voador || v.tentaculo || Math.abs(v.x - cam.x) > limite || !(v.chefe ? pin.chefe : pin.veiculos)) continue;
+      if (!v.chassi || v.torre || v.voador || v.tentaculo || v.desenhoProprio || Math.abs(v.x - cam.x) > limite || !(v.chefe ? pin.chefe : pin.veiculos)) continue;
       if (efeitos && v.chefe && v.estagio > 0 && v.vivo) this.desenharAura(ctx, v);
       if (novas && v === this.tanque && this.habTanque.mola) desenharMola(ctx, v, this.habTanque.mola);
       v.desenhar(ctx, this.tempo, v.equipe === EQUIPE_JOGADOR ? this.hud.cores.danoJogador : this.hud.cores.dano);

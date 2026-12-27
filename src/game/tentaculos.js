@@ -9,31 +9,21 @@
 // ============================================================================
 import { Tentaculo } from '../engine/tentaculo.js';
 import { grausParaRad, limitar, aleatorioEntre } from '../engine/matematica.js';
-import { FAISCA, FUMACA } from '../engine/particulas.js';
+import { FUMACA } from '../engine/particulas.js';
+import { LutaChefe } from './luta-chefe.js';
 
-export class Tentaculos {
-  constructor() { this.lista = []; this.limpar(); }
+export class Tentaculos extends LutaChefe {
   limpar() {
-    this.lista.length = 0; this.c = null;
-    this.fechadoHa = 0; this.abertoResta = 0; this.ultimaPancada = -99; this.faisca = 0; this.relogio = 0;
+    super.limpar();
+    this.fechadoHa = 0; this.abertoResta = 0; this.ultimaPancada = -99;
     this.conta = { avisos: 0, pancadas: 0, acertos: 0, derrubados: 0, aberturas: 0, seguranca: 0, menorAviso: 99, menorIntervalo: 99 };   // para os testes
   }
-  get ativo() { return !!this.c; }
-  get vivos() { let n = 0; for (const t of this.lista) if (t.vivo) n++; return n; }
-
   iniciar(p, c) {
     this.limpar();
     if (!c.ficha.tentaculos) return;
     this.c = c;
     this.livrarLugar(p, c);
     this.chamar(p, true);
-  }
-
-  // Valor do estágio atual (o mais recente que tiver o campo) ou o da ficha.
-  valor(nome, padrao) {
-    const c = this.c, e = c.ficha.estagios || [];
-    for (let i = c.estagio; i > 0; i--) if (e[i - 1][nome] !== undefined) return e[i - 1][nome];
-    return padrao;
   }
 
   // O que está no lugar do chefe sai antes de ele cair (ele chega fora da tela).
@@ -121,16 +111,6 @@ export class Tentaculos {
     p.sons.tocar(c.ficha.sons.olhoAbre, c.x);
     p.particulas.anel(c.x, c.y + 2, c.hw + 1, '#ffd23f');
   }
-  // Tiro no chefe fechado: faísca e som de metal onde bateu (p.ultimoImpacto = lugar da última explosão).
-  blindado(p, c) {
-    c.bateuNaBlindagem = false;
-    if (this.relogio - this.faisca < 0.12) return;
-    this.faisca = this.relogio;
-    const q = p.ultimoImpacto || c;
-    this.faiscas(p, q.x, q.y, 9, '#fff3b0', 8);
-    p.sons.tocar(c.ficha.sons.blindado, q.x);
-  }
-
   // ---------------------------------------------------------------- pancada
   // Quem está pronto há mais tempo avisa, se a pancada dele cair longe o bastante da anterior.
   escolherPancada(p) {
@@ -180,13 +160,6 @@ export class Tentaculos {
   // O chefe caiu: todos amolecem.
   derrubarTodos(p) { for (const t of this.lista) if (t.vivo) { t.vida = 0; this.derrubar(p, t); } this.c = null; }
 
-  faiscas(p, x, y, n, cor, vel) {
-    n = Math.ceil(n * p.particulas.densidade);
-    for (let k = 0; k < n; k++) {
-      const a = Math.random() * Math.PI, v = vel * (0.4 + Math.random());
-      p.particulas.emitir(x, y, Math.cos(a) * v, Math.sin(a) * v, 0.3 + Math.random() * 0.35, 0.1, k % 3 ? cor : '#ffffff', -12, FAISCA);
-    }
-  }
   // Água espirrando por trás da mureta.
   respingo(p, t, forca) {
     const F = t.ficha, y = p.terreno.alturaEm(t.bx) + F.mureta, n = Math.ceil(26 * forca * p.particulas.densidade);

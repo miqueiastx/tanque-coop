@@ -1,12 +1,11 @@
 // ============================================================================
 // FICHA DE FASE — Fase 5: "Orla do Rio" (v0.35.0). Campos explicados em data/fases/fase-1.js.
-// Parte 1: seis ondas, sem chefão e escondida. A Arara-robô entra na parte 2.
+// Seis ondas e a Arara-robô (data/chefes/arara.js, v0.36.0). Não tem fase bônus: o mapa não mostra o selo nem o botão Y nela.
 // ============================================================================
 export default {
   id: 'fase-5',
   nome: 'Orla do Rio',
-  descricao: 'Calçadão à noite, com perigo vindo do céu.',
-  escondida: true,
+  descricao: 'Calçadão à noite, com perigo vindo do céu, e a Arara-robô.',
   mapa: 'orla-do-rio',
   musica: 'canion',
   modo: 'ondas',
@@ -20,7 +19,8 @@ export default {
     { inimigos: [{ tipo: 'formiga', quantidade: 6, grupo: 3 }, { tipo: 'mosquito', quantidade: 2 }], multiplicadorVida: 1.9, multiplicadorDano: 2.4 },
     { inimigos: [{ tipo: 'rinoceronte', quantidade: 4 }, { tipo: 'mosquito', quantidade: 2 }], multiplicadorVida: 1.8, multiplicadorDano: 2.45 },
     { inimigos: [{ tipo: 'besouro', quantidade: 4 }, { tipo: 'formiga', quantidade: 3, grupo: 3 }, { tipo: 'mosquito', quantidade: 4 }], multiplicadorVida: 1.95, multiplicadorDano: 2.6 },
-    { inimigos: [{ tipo: 'besouro', quantidade: 6 }, { tipo: 'rinoceronte', quantidade: 3 }, { tipo: 'formiga', quantidade: 3, grupo: 3 }, { tipo: 'mosquito', quantidade: 3 }], multiplicadorVida: 1.85, multiplicadorDano: 2.65 }
+    { inimigos: [{ tipo: 'besouro', quantidade: 6 }, { tipo: 'rinoceronte', quantidade: 3 }, { tipo: 'formiga', quantidade: 3, grupo: 3 }, { tipo: 'mosquito', quantidade: 3 }], multiplicadorVida: 1.85, multiplicadorDano: 2.65 },
+    { chefe: 'arara' }
   ],
   torres: [
     { tipo: 'torre-metralhadora', x: 136 },

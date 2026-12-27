@@ -550,6 +550,7 @@ function validarHistoria(f, exigir, faltando) {
     const ap = ch.apresentacao;
     if (!ap) continue;
     exigir(!ap.quem || h.personagens[ap.quem], `chefe "${id}" (data/chefes), apresentacao: o personagem "${ap.quem}" não existe em data/historia/personagens.js`);
+    exigir(ap.zoom === undefined || (Array.isArray(ap.zoom) && ap.zoom.length === 2 && ap.zoom.every((z) => z >= 0.6 && z <= 1.5)), `chefe "${id}" (data/chefes), apresentacao: "zoom" precisa ser [começo, fim], de 0.6 a 1.5`);
     exigir(expressaoOk(ap), `chefe "${id}" (data/chefes), apresentacao: a expressão "${ap.expressao}" não existe nos retratos de "${ap.quem}"`);
     if (ap.dicaFala && !(arq.falas || {})[ap.dicaFala]) console.warn(`chefe "${id}", apresentacao: a fala "${ap.dicaFala}" não está em data/historia/arquivos.js (rode o script)`);
     if (ap.fala && !(arq.falas || {})[ap.fala]) console.warn(`chefe "${id}", apresentacao: a fala "${ap.fala}" não está em data/historia/arquivos.js (rode o script)`);
@@ -578,7 +579,7 @@ function validarFases(f, exigir, faltando) {
     exigir(aj.limiteTotal === undefined || typeof aj.limiteTotal === 'boolean', `${onde}, ajustesModo: "limiteTotal" é true ou false`);
     if (aj.limiteTotal) (fase.ondas || []).forEach((o, i) => { for (const g of o.inimigos || []) exigir(!(g.grupo > lim), `${onde}, onda ${i + 1}: o "grupo" de "${g.tipo}" não cabe em maxSimultaneos (${lim}) com limiteTotal`); });
     // v0.32.0: chefe preso no chão não pode cair em cima do tanque no fim do mapa
-    const preso = mapa && (fase.ondas || []).some((o) => o.chefe && f.chefes[o.chefe] && f.chefes[o.chefe].movimento.preso), fim = mapa && mapa.terreno.fimDoTanque;
+    const preso = mapa && (fase.ondas || []).some((o) => o.chefe && f.chefes[o.chefe] && (f.chefes[o.chefe].movimento || {}).preso), fim = mapa && mapa.terreno.fimDoTanque;
     if (preso) exigir(fim && fim.onda >= 40 && fim.chefe >= 20 && fim.chefe <= fim.onda, `${onde}: chefe preso no chão pede "terreno.fimDoTanque" no mapa (onda: 40 metros ou mais; chefe: de 20 até o valor de onda)`);
     exigir(fase.torres === undefined || Array.isArray(fase.torres), `${onde}: "torres" precisa ser uma lista`);
     (fase.torres || []).forEach((t, i) => {
@@ -744,6 +745,7 @@ function validarChefes(f, exigir, faltando) {
   };
   for (const [id, c] of Object.entries(f.chefes || {})) {
     const onde = `chefe "${id}" (data/chefes)`;
+    if (c.voo) { validarChefeVoador(f, c, onde, exigir, faltando, som, arma); continue; }
     faltando(c, CAMPOS_VEICULO.filter((k) => k !== 'aparencia' || !(c.visual && c.visual.imagem)), onde);   // por imagem: sem "aparencia"
     faltando(c, CAMPOS_CHEFE, onde);
     if (c.canhao) arma(c.canhao.arma, onde);
@@ -763,6 +765,80 @@ function validarChefes(f, exigir, faltando) {
     if (c.sons) for (const [k, v] of Object.entries(c.sons)) som(v, `${onde}, sons.${k}`);
     validarTentaculos(f, c, onde, exigir, faltando, som);
   }
+}
+
+// v0.36.0: chefe que voa (bloco "voo"; Arara): sem corpo físico, com turbina, bombas, bico, rasante, queda e cansaço.
+export const ATAQUES_VOADOR = ['bombas', 'bico', 'rasante', 'invocar'];
+function validarChefeVoador(f, c, onde, exigir, faltando, som, arma) {
+  const num = (v) => typeof v === 'number' && Number.isFinite(v), ponto = (v) => Array.isArray(v) && v.length === 2 && v.every(num), cor = (v) => /^#[0-9a-f]{6}$/i.test(v || '');
+  const maiores = (o, l, nome) => { faltando(o || {}, l, nome); for (const k of l) if (o && o[k] !== undefined) exigir(o[k] > 0, `${nome}: "${k}" precisa ser maior que 0`); };
+  faltando(c, ['nome', 'vida', 'chassi', 'blindagem', 'acerto', 'voo', 'turbina', 'bombas', 'bico', 'rasante', 'queda', 'cansaco', 'levantar', 'visual', 'explosaoMorte', 'comportamento', 'entrada', 'ataques'], onde);
+  exigir(c.vida > 0 && c.chassi && c.chassi.largura > 0 && c.chassi.altura > 0, `${onde}: "vida", chassi.largura e chassi.altura precisam ser maiores que 0`);
+  exigir(c.blindagem > 0 && c.blindagem < 1, `${onde}: "blindagem" é a fração do dano que entra no corpo voando: entre 0 e 1`);
+  exigir(c.zoom === undefined || (c.zoom >= 0.6 && c.zoom <= 1), `${onde}: "zoom" da câmera precisa ficar entre 0.6 e 1`);
+  exigir(Array.isArray(c.acerto) && c.acerto.length > 0 && c.acerto.every((a) => num(a.x) && num(a.y) && a.raio > 0), `${onde}: "acerto" precisa de círculos { x, y, raio }`);
+  maiores(c.voo, ['altura', 'ondula', 'adiante', 'alcance', 'ritmo', 'velocidade', 'velocidadeAtaque', 'chegada', 'velocidadeChegada', 'margem', 'camera', 'batida'], `${onde}, bloco voo`);
+  if (c.voo) { exigir(c.voo.altura >= 8 && c.voo.altura <= 12, `${onde}, bloco voo: "altura" vai de 8 a 12 m (mais alto, ela some da tela; mais baixo, encosta no drone)`); som(c.voo.som, `${onde}, voo.som`); }
+  const T = c.turbina;
+  if (T) {
+    maiores(T, ['vida', 'danoDrone', 'raio'], `${onde}, bloco turbina`);
+    exigir(ponto(T.lugar), `${onde}, bloco turbina: "lugar" precisa ser [x, y]`);
+    exigir(T.mira && cor(T.mira.cor) && cor(T.mira.contorno), `${onde}, bloco turbina: "mira" precisa de cor e contorno '#rrggbb' (é o que mostra onde atirar)`);
+    exigir(T.explosao && Array.isArray(T.explosao.cores), `${onde}, bloco turbina: falta "explosao"`);
+    som(T.som, `${onde}, turbina.som`);
+  }
+  const B = c.bombas;
+  if (B) {
+    const o = `${onde}, bloco bombas`;
+    arma(B.arma, o); maiores(B, ['aviso', 'soltar', 'previsaoMaxima', 'alcance', 'espaco', 'entre', 'livre'], o);
+    exigir(B.aviso >= 1.3, `${o}: "aviso" precisa ter pelo menos 1,3 s (tempo de a criança e o tanque saírem da sombra)`);
+    exigir(B.soltar < B.aviso - 0.3, `${o}: "soltar" acontece dentro do aviso (a bomba leva o resto para cair)`);
+    exigir(num(B.previsao) && B.previsao >= 0, `${o}: "previsao" precisa ser um número (0 = mira onde o tanque está)`);
+    exigir(ponto(B.garra), `${o}: "garra" precisa ser [x, y]`);
+    if (f.armas[B.arma]) exigir(B.livre > 2 * f.armas[B.arma].raioExplosao + 4, `${o}: "livre" precisa deixar lugar para fugir (mais que o dobro do raio da bomba, com 4 m de folga)`);
+    faltando(B.sombra || {}, ['altura', 'comeco', 'alfa', 'cor', 'corBorda', 'seta'], `${o}, sombra`);
+    if (B.sombra) exigir(corDePerigo(B.sombra.corBorda), `${o}, sombra: "corBorda" precisa ser vermelho, laranja ou amarelo (cor de perigo)`);
+    som(B.som, `${o}, som`); som(B.somAviso, `${o}, somAviso`);
+  }
+  if (c.bico) { arma(c.bico.arma, `${onde}, bloco bico`); exigir(ponto(c.bico.boca) && c.bico.distancia > 0, `${onde}, bloco bico: precisa de "boca" [x, y] e "distancia" maior que 0`); }
+  const R = c.rasante;
+  if (R) {
+    const o = `${onde}, bloco rasante`;
+    maiores(R, ['aviso', 'largura', 'longe', 'sobe', 'baixo', 'velocidade', 'corpo', 'miolo', 'alturaAtinge', 'dano', 'tremor', 'antecipaSom'], o);
+    exigir(R.aviso >= 1.3, `${o}: "aviso" precisa ter pelo menos 1,3 s`);
+    exigir(R.largura <= 12, `${o}: "largura" até 12 m (mais que isso o tanque lento não sai a tempo)`);
+    exigir(R.longe > R.largura / 2 + 6, `${o}: "longe" precisa passar da faixa em mais de 6 m (ela desce fora dela)`);
+    som(R.som, `${o}, som`); som(R.somAviso, `${o}, somAviso`);
+  }
+  if (c.queda) { maiores(c.queda, ['cair', 'tempo', 'longe', 'deitada', 'empurrao', 'tempoMensagem'], `${onde}, bloco queda`); faltando(c.queda, ['mensagem'], `${onde}, bloco queda`); exigir(c.queda.longe >= 5, `${onde}, bloco queda: "longe" precisa ter 5 m ou mais (ela não cai em cima do tanque)`); som(c.queda.som, `${onde}, queda.som`); }
+  if (c.cansaco) { maiores(c.cansaco, ['depois', 'pousar', 'tempo'], `${onde}, bloco cansaco`); faltando(c.cansaco, ['mensagem'], `${onde}, bloco cansaco`); exigir(c.cansaco.depois <= 60, `${onde}, bloco cansaco: "depois" até 60 s (sem isto a luta pode travar)`); }
+  if (c.levantar) { maiores(c.levantar, ['aviso', 'subir', 'pausa'], `${onde}, bloco levantar`); som(c.levantar.som, `${onde}, levantar.som`); }
+  exigir(c.visual && c.visual.escala > 0 && c.visual.desenho, `${onde}: "visual" precisa de "desenho" e "escala" (metros por pixel)`);
+  if (c.comportamento) faltando(c.comportamento, ['primeiroAtaque', 'pausaEntreAtaques'], `${onde} (bloco comportamento)`);
+  if (c.entrada) faltando(c.entrada, ['distancia', 'alturaQueda', 'tempoCamera'], `${onde} (bloco entrada)`);
+  if (c.sons) for (const [k, v] of Object.entries(c.sons)) som(v, `${onde}, sons.${k}`);
+  const ataques = (l, o) => {
+    exigir(Array.isArray(l) && l.length > 0, `${o}: "ataques" precisa ser uma lista com pelo menos um ataque`);
+    (l || []).forEach((a, i) => {
+      const n = `${o}, ataque ${i + 1}`;
+      exigir(ATAQUES_VOADOR.includes(a.tipo), `${n}: tipo "${a.tipo}" não existe (use ${ATAQUES_VOADOR.join(', ')})`);
+      exigir(a.peso > 0 && a.recarga >= 0, `${n}: "peso" maior que 0 e "recarga" 0 ou mais`);
+      if (a.tipo === 'bombas') exigir(a.quantidade === 1 || a.quantidade === 2, `${n} (bombas): "quantidade" é 1 ou 2 (nunca mais de duas no ar)`);
+      if (a.tipo === 'bico') exigir(a.tiros > 0 && a.intervalo > 0 && a.preparo >= 0.4 && a.imprecisao >= 0, `${n} (bico): precisa de tiros, intervalo, imprecisao e preparo (0,4 s ou mais: é o bico abrindo)`);
+      if (a.tipo === 'invocar') { exigir(f.veiculos[a.inimigo] && f.veiculos[a.inimigo].ia, `${n} (invocar): o inimigo "${a.inimigo}" não existe em data/veiculos`); exigir(a.limiteVivos > 0, `${n} (invocar): "limiteVivos" precisa ser maior que 0`); som(a.som, n); }
+    });
+  };
+  ataques(c.ataques, onde);
+  let antes = 1;
+  (c.estagios || []).forEach((e, i) => {
+    const o = `${onde}, estágio ${i + 1}`;
+    exigir(e.vidaAbaixo > 0 && e.vidaAbaixo < antes, `${o}: "vidaAbaixo" precisa ficar entre 0 e ${antes} (estágios em ordem, do maior para o menor)`);
+    antes = e.vidaAbaixo || antes;
+    for (const k of ['cadencia', 'dano', 'velocidade']) if (e[k] !== undefined) exigir(e[k] > 0, `${o}: "${k}" precisa ser maior que 0`);
+    if (e.ataques) ataques(e.ataques, o);
+  });
+  const dica = c.apresentacao && c.apresentacao.dica;
+  if (dica) exigir(f.textos[dica], `${onde}, apresentacao: o texto da dica "${dica}" não existe em data/textos.js`);
 }
 
 // v0.32.0: luta do Polvo (blocos "olho", "tentaculos" e "lugar" da ficha do chefe).

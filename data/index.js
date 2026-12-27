@@ -22,6 +22,7 @@ import colosso from './chefes/colosso.js';
 import fortaleza from './chefes/fortaleza.js';
 import mamute from './chefes/mamute.js';
 import polvo from './chefes/polvo.js';
+import arara from './chefes/arara.js';
 
 // --- Suportes (drone) ---
 import beijaFlor from './suportes/beija-flor.js';
@@ -62,6 +63,8 @@ import morteiroFortaleza from './armas/morteiro-fortaleza.js';
 import canhaoMamute from './armas/canhao-mamute.js';
 import bombaMamute from './armas/bomba-mamute.js';
 import canhaoPolvo from './armas/canhao-polvo.js';
+import canhaoArara from './armas/canhao-arara.js';
+import bombaArara from './armas/bomba-arara.js';
 
 // --- Torres (inimigos parados na estrada) ---
 import torreMetralhadora from './torres/torre-metralhadora.js';
@@ -114,7 +117,7 @@ function porId(lista) {
 export const versao = '0.35.0';
 
 export const veiculos = porId([tatu, jabuti, lebre, tita, besouro, rinoceronte, formiga, mosquito]);
-export const chefes = porId([colosso, fortaleza, mamute, polvo]);
+export const chefes = porId([colosso, fortaleza, mamute, polvo, arara]);
 export const suportes = porId([beijaFlor, coruja, abelha]);
 
 // --- Equipamentos (v0.11.0): peças da garagem (ativos e módulos, do tanque e do drone) ---
@@ -132,7 +135,7 @@ export const equipamentos = catalogo([[tanqueAtivos, 'ativo', 'tanque'], [tanque
   [droneAtivos, 'ativo', 'drone'], [droneModulos, 'modulo', 'drone']]);
 export const armas = porId([canhaoTatu, metralhadoraBeijaFlor, canhaoInimigo, canhaoColosso, bombaColosso,
   missilTatu, missilHelicoptero, missilBeijaFlor, metralhadoraTorre, canhaoTorre,
-  canhaoFortaleza, morteiroFortaleza, canhaoMamute, bombaMamute, canhaoPolvo, canhaoJabuti, minaJabuti, bombaFormiga, quedaMosquito, bombaBombardeiro,
+  canhaoFortaleza, morteiroFortaleza, canhaoMamute, bombaMamute, canhaoPolvo, canhaoArara, bombaArara, canhaoJabuti, minaJabuti, bombaFormiga, quedaMosquito, bombaBombardeiro,
   metralhadoraDupla, fogueteLebre, tiroJato, chiclete, estalinho, bexigaTinta,
   lunetaCoruja, olharCoruja, ferraoAbelha, ferraoMiniAbelha, missilTita, missilChuvaTita, punhoTita]);
 export const torres = porId([torreMetralhadora, torreCanhao]);
@@ -140,9 +143,9 @@ export const mapas = porId([camposOndulados, canionDourado, picosGelados, tercei
 export const modos = porId([ondas, semFim]);
 
 // Fases, NA ORDEM em que liberam (concluir uma libera a próxima).
-const listaFases = [fase1, fase2, fase3, fase4];
+const listaFases = [fase1, fase2, fase3, fase4, fase5];
 // v0.30.0: fases escondidas (campo "escondida" na ficha): existem no jogo, mas ficam fora do mapa e do progresso.
-const fasesEscondidas = [fase5];
+const fasesEscondidas = [];
 export const fases = porId([...listaFases, ...fasesEscondidas]);
 export const ordemFases = listaFases.map((f) => f.id);
 // Fases bônus: por id e "qual bônus é de qual fase" (o mapa mostra o selo ao lado da fase).

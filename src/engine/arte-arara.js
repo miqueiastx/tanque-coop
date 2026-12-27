@@ -24,14 +24,17 @@ function pecaEscura(n, img) {
   return e.c;
 }
 export function prepararArara() { for (const n of ['asa', 'pata-fechada', 'pata-aberta']) { const im = imagem(A + n + '.webp'); if (im.pronta) pecaEscura(n, im.img); } }
+export const telasDaArara = () => [...escuras.values()].map((e) => e.c);
 export function soltarArara() { for (const e of escuras.values()) e.c.width = e.c.height = 0; escuras.clear(); }
 
-// pose: { asa (radianos: negativo = para cima), asaLonge, bico 0..1, cabeca, cauda, perna, garraAberta, bomba (bool), giro, raio 0..1 (brilho do olho), apagada (bool: nocaute), turbina 0..1, luz (contorno da lua), t }
+// pose: { asa (radianos: negativo = para cima), asaLonge, bico 0..1, cabeca, cauda, perna, garraAberta, bomba (bool), giro, raio 0..1 (brilho do olho), apagada (bool: nocaute), turbina 0..1, luz (contorno da lua), clarao 0..1 (levou dano: corpo e cabeça mais claros), t }
 export function desenharArara(g, p) {
   const peca = (n, x, y, ang, esc = 1, escY = esc, longe) => {
     const im = imagem(A + n + '.webp'), q = PECAS[n]; if (!im.pronta) return;
     g.save(); g.translate(x, y); g.rotate(ang); g.scale(esc, escY); g.drawImage(longe ? pecaEscura(n, im.img) : im.img, -q[2], -q[3]); g.restore();
   };
+  // v0.36.0: piscada de dano: a mesma peça somada por cima, sem cópias tingidas na memória
+  const clara = (...a) => { peca(...a); if (p.clarao > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = p.clarao; peca(...a); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } };
   // a asa encurta no meio da batida (vista de lado, ela vem na direção da câmera)
   const asa = (x, y, a, esc, f) => peca('asa', x, y, a, esc, esc * (0.62 + 0.38 * Math.min(1, Math.abs(a + 0.1) * 1.6)), f);
   g.save(); g.rotate(p.giro || 0);
@@ -40,12 +43,12 @@ export function desenharArara(g, p) {
   peca(pata, 62, 104, perna - 0.10, 0.42, 0.42, true);
   peca('cauda', 168, 92, p.cauda || 0);
   if (p.bomba) peca('bomba', 58 - Math.sin(perna) * 170, 104 + 200 * Math.cos(perna), perna * 0.6, 0.62);
-  peca('corpo', 0, 0, 0);
+  clara('corpo', 0, 0, 0);
   peca(pata, 96, 117, perna + 0.05, 0.45);
   // cabeça: o bico de baixo gira na dobradiça e fica atrás do de cima
   g.save(); g.translate(-150, -4); g.rotate(p.cabeca || 0);
   peca('bico', -34, 46, -0.42 * (p.bico || 0));
-  peca('cabeca', 0, 0, 0);
+  clara('cabeca', 0, 0, 0);
   if (p.apagada) {   // nocaute: olho apagado, com um X
     g.fillStyle = '#17141f'; g.beginPath(); g.arc(-81, -40, 24, 0, 7); g.fill(); g.lineWidth = 7; g.lineCap = 'round'; g.strokeStyle = '#8f8aa0';
     for (const s of [1, -1]) { g.beginPath(); g.moveTo(-91, -40 - 10 * s); g.lineTo(-71, -40 + 10 * s); g.stroke(); }
@@ -58,6 +61,18 @@ export function desenharArara(g, p) {
   g.restore();
   asa(0, 0, a, 1.1);
   g.restore();
+}
+// Pena de aço solta no mundo (metros, y para cima): q = { x, y, a, w, cor }.
+export function desenharPena(ctx, q) {
+  ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.a); ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(-q.w / 2, 0); ctx.quadraticCurveTo(-q.w * 0.1, 0.24, q.w / 2, 0.05); ctx.quadraticCurveTo(0, -0.18, -q.w / 2, 0);
+  ctx.fillStyle = q.cor; ctx.fill(); ctx.strokeStyle = '#1d1a26'; ctx.lineWidth = 0.05; ctx.stroke();
+  ctx.restore();
+}
+// A bomba da garra, solta no mundo: (x, y) = meio dela, esc = metros por pixel.
+export function desenharBomba(ctx, x, y, esc, ang) {
+  const im = imagem(A + 'bomba.webp'), q = PECAS.bomba; if (!im.pronta) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(esc, -esc); ctx.rotate(ang); ctx.drawImage(im.img, -q[2], -q[3]); ctx.restore();
 }
 // voo batendo asas: quase tudo sai de uma fase só
 export function poseVoo(t, ritmo = 5.2) {
