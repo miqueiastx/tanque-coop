@@ -16,9 +16,9 @@ export default {
     { inimigos: [{ tipo: 'besouro', quantidade: 5 }], multiplicadorVida: 1.8, multiplicadorDano: 2.2 },
     { inimigos: [{ tipo: 'besouro', quantidade: 3 }, { tipo: 'mosquito', quantidade: 2 }], multiplicadorVida: 1.85, multiplicadorDano: 2.3 },
     { inimigos: [{ tipo: 'formiga', quantidade: 6, grupo: 3 }, { tipo: 'mosquito', quantidade: 2 }], multiplicadorVida: 1.9, multiplicadorDano: 2.4 },
-    { inimigos: [{ tipo: 'rinoceronte', quantidade: 4 }, { tipo: 'mosquito', quantidade: 2 }], multiplicadorVida: 1.8, multiplicadorDano: 2.35 },
+    { inimigos: [{ tipo: 'rinoceronte', quantidade: 4 }, { tipo: 'mosquito', quantidade: 2 }], multiplicadorVida: 1.8, multiplicadorDano: 2.45 },
     { inimigos: [{ tipo: 'besouro', quantidade: 4 }, { tipo: 'formiga', quantidade: 3, grupo: 3 }, { tipo: 'mosquito', quantidade: 4 }], multiplicadorVida: 1.95, multiplicadorDano: 2.6 },
-    { inimigos: [{ tipo: 'besouro', quantidade: 6 }, { tipo: 'rinoceronte', quantidade: 4 }, { tipo: 'formiga', quantidade: 3, grupo: 3 }, { tipo: 'mosquito', quantidade: 3 }], multiplicadorVida: 1.8, multiplicadorDano: 2.6 }
+    { inimigos: [{ tipo: 'besouro', quantidade: 6 }, { tipo: 'rinoceronte', quantidade: 3 }, { tipo: 'formiga', quantidade: 3, grupo: 3 }, { tipo: 'mosquito', quantidade: 3 }], multiplicadorVida: 1.85, multiplicadorDano: 2.65 }
   ],
   torres: [
     { tipo: 'torre-metralhadora', x: 136 },
