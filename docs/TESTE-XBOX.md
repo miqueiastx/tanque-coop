@@ -2,7 +2,7 @@
 
 A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testado.** Uns 10 minutos.
 
-1. Abra `https://miqueiastx.github.io/tanque-coop/` no Edge e confira **versão 0.36.1** no canto (se não for, recarregue).
+1. Abra `https://miqueiastx.github.io/tanque-coop/` no Edge e confira **versão 0.37.0** no canto (se não for, recarregue).
    A resolução é a mesma da 0.23.1; de novo, o desenho do **Colosso** (chefão da fase 1), do **Mamute** (chefão da fase 3) e das **explosões, do fogo e da fumaça**, e um
    dois inimigos novos, a **Formiga-bomba** e o **Mosquito-robô** (fases 2 e 3).
 2. **Opções > Tela** (RB troca de aba). **Qualidade** em **Automática (leve)**. Em **Resolução**, escolha **1080p** e aperte **B**.
@@ -18,6 +18,22 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 | "O jogo não abriu bem em 1080p" ou "A imagem parou em 1080p" | O jogo já voltou para 720p. Foto do diagnóstico e fique em 720p. |
 | "O jogo está lento em 1080p" | Anote em que momento. Em Opções > Tela, volte para **Automática**. |
 | Tela preta | Recarregue. Na segunda vez que não abrir, ele volta sozinho para 720p. |
+
+---
+
+# Depois do 1080p (v0.37.0): o drone Vaga-lume e o Apagão
+
+**Só foi testado no PC.** Uns 10 minutos, com dois controles.
+
+1. **Garagem:** passe até a última página. O **Vaga-lume** aparece inteiro? Compre (2.800) e aperte **Usar**.
+   Confira se tanques, drones e diamantes de antes continuam lá.
+2. **Raio:** jogue as ondas da fase 3 ou 4. Dá para ver o raio saltar de um inimigo para o outro? A mira é boa no analógico?
+3. **Som do raio:** ele repete muito. Cansa depois de uma fase inteira?
+4. **Apagão (X):** use com vários inimigos perto. Dá para entender que eles dormiram ("z z z")? 2 segundos é pouco ou bom?
+5. Use o Apagão num **chefão**. Ele só fica mais lento, sem "z z z". A criança entende isso?
+6. Fase 5, à noite: a onda e a luz da cauda incomodam os olhos?
+7. O jogo engasga quando o raio pega três inimigos ou quando a onda sai?
+8. Ponha o Apagão em **outro drone** (Garagem > Equipar > X). Feche o navegador, abra de novo: continua lá?
 
 ---
 

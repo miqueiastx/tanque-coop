@@ -7,11 +7,40 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.36.1 (barras de vida, tiros dos chefões e mira do drone).
+Última conferência: v0.37.0 (drone Vaga-lume e Apagão).
 
 ---
 
 ## Em andamento
+
+**Drone Vaga-lume e Apagão (v0.37.0)**: pronto e testado no PC. **Falta ver no Xbox.** O raio salta em até 3 inimigos (dano 15, 70% e 50% nos
+saltos; 80% em chefes). O Apagão desliga os robôs a até 16 m por 2 s. A rajada da Arara agora espera ela terminar de virar.
+
+Dano por segundo no PC, sem melhorias, com mira perfeita:
+
+| | 1 alvo | 2 alvos | 3 alvos | Chefe (Colosso) |
+|---|---|---|---|---|
+| Vaga-lume | 32,3 | 54,8 | 71,0 | 24,0 |
+| Beija-flor | 44,4 | 44,4 | 44,4 | 44,1 |
+| Coruja | 44,6 | 44,6 | 44,6 | 54,8 |
+| Abelha | 27,7 | 27,7 | 27,7 | 26,3 |
+
+Vitórias dos bots no PC (Tatu, drone automático, Poder recomendado, 20 partidas por linha; 21 no Vaga-lume contra o Mamute):
+
+| | Vaga-lume | Beija-flor | Coruja | Abelha |
+|---|---|---|---|---|
+| Colosso | 50% | 85% | 75% | 90% |
+| Fortaleza | 95% | 95% | 95% | 100% |
+| Mamute | 28% | 45% | 75% | 65% |
+| Polvo e Arara | 100% | 100% | 100% | 100% |
+| Ondas da fase 3 | 100% | 100% | 100% | 100% |
+| Ondas da fase 4 | 95% | 90% | 100% | 100% |
+| Ondas da fase 5 | 100% | 85% | 100% | 95% |
+
+Nas ondas, os bots não mostram vantagem clara do Vaga-lume: quem dita o tempo é a chegada dos inimigos.
+
+Tempo de quadro no PC (média de três rodadas), seis inimigos dormindo com o raio em 3, contra o Beija-flor na mesma cena: Leve 9,4 contra
+9,0 ms; Alta 13,9 contra 12,4 ms.
 
 **Barras de vida, tiros dos chefões e mira do drone (v0.36.1)**: pronto e testado no PC. **Falta ver no Xbox.** A cor da barra do chefe conta o
 estágio e o dano deixa um rastro; o canhão de trás do Colosso, da Fortaleza e do Mamute vira para o alvo antes da bomba, que sai do seu tubo;
@@ -373,11 +402,13 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 | Conserto quase obrigatório na fase 3 (bots sem Conserto perdem mesmo no máximo) | **pendente** | v0.11.2 | Visto nos bots da v0.11.2 (drone com A e B vazios: 0/6). Decidir se é para ser assim. |
 | Drones compráveis **Coruja** (atiradora de longe) e **Abelha** (curandeira), com melhorias próprias | **feito** | — | v0.12.0: fichas em `data/suportes/`, desenho por partes em `src/engine/arte-drones.js`, mini-abelhas em `src/game/mini-abelhas.js`, garagem com uma página por drone, save v7. Bots e números em `docs/PROPOSTA-EQUIPAMENTOS.md` (seção 0c). Falta ver no Xbox real. |
 | Versão **pintada** da Abelha (corpo, arma, hélices, mini-abelhas) | **feito** | v0.19.0 | `pintado-drone abelha`; o desenho por código fica de reserva (ficha ou chave "Drones por código"). |
+| Drone **Vaga-lume** (grupos) e poder **Apagão** | **feito** | v0.37.0 | Quarto drone da garagem, 2.800; Apagão avulso por 900. Falta ver na TV. |
+| Vaga-lume contra o Colosso e o Mamute: bots vencem 50% e 28% | **pendente** (decisão) | v0.37.0 | É o mais fraco contra chefes, como combinado. Ver na TV se frustra. |
 | **Rinoceronte e Besouro pintados** (inimigos) | **feito** | v0.20.0 | `pintado-tanque rinoceronte` e `besouro`; o desenho por código fica de reserva (ficha ou chave "Tanques por código"). |
 | **Beija-flor e Coruja pintados** | **feito** | v0.21.0 | `pintado-drone beija-flor` e `coruja`; asas, chamas dos jatinhos e olho que acompanha a mira são campos opcionais do motor. O desenho por código fica de reserva (ficha ou chave "Drones por código"). |
 | Tiro da mira manual que bate na lombada (Abelha a 22 m: 0 de 38, igual na v0.18.2) | **não é defeito** | v0.19.0 | O tiro acerta o chão antes do alvo; explica o "0 acertos" sem causa anotado na v0.18.2. |
 | Coruja e Abelha **mais lentas** contra o chefe que o Beija-flor com Turbo (bots no máximo: 51 e 64,5 s × 39 s no Tatu) | **feito** (Coruja) | v0.12.0 | v0.12.1: a Coruja é a especialista em chefes (`danoChefe` ×1,4): 39,5 s no Tatu. A Abelha continua mais lenta (64,5 s), de propósito: o papel dela é segurar o tanque vivo. |
-| Desenho por código dos drones na garagem (só aparece se faltar a ilustração) é grande e simples | **pendente** | v0.12.0 | Visto no exemplo "Vagalume" do COMO-PERSONALIZAR. Os 3 drones do jogo têm ilustração. |
+| Desenho por código dos drones na garagem (só aparece se faltar a ilustração) é grande e simples | **pendente** | v0.12.0 | Visto no exemplo 18 do COMO-PERSONALIZAR (hoje "Joaninha"). Os 4 drones do jogo têm ilustração. |
 | **Robô Titã**: mísseis (~60% de acerto), soco-foguete, salto com jato, chuva de mísseis, ~4000 diamantes | **feito** | — | v0.13.0: ficha `data/veiculos/tita.js`, desenho por partes `src/engine/arte-tita.js` (pernas andam, jatos, punho voa), efeitos `src/game/efeitos-tita.js`, Soco-Foguete e Pulo a Jato como peças de qualquer tanque, vitrine processada, save v8. Bots na PROPOSTA-EQUIPAMENTOS (0d). Falta ver no Xbox real. |
 | Bots quase não usam o Pulo a Jato em combate | **pendente** | v0.13.0 | O equilíbrio do pulo foi visto à mão; o bot só pula para fugir. |
 | Ajustes do Titã: nome do veículo no HUD, bolha do Escudo do tamanho de cada veículo, lançador com as pontas dos mísseis, Titã 25% maior | **feito** | v0.13.1 | `src/game/hud.js` (nomeVeiculo), `src/engine/veiculo.js` (bolha e caixaDesenho), `src/engine/arte-tita.js` (pecaLancador, escala), `data/veiculos/tita.js`. Bots na PROPOSTA-EQUIPAMENTOS (0d). |
@@ -438,6 +469,9 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 | Escolher os sons `arara_asa`, `arara_grito`, `arara_rasante`, `arara_turbina` e `arara_bomba` | **pendente** | v0.36.0: provisórios, sintetizados. |
 | **Barras, canhão de trás, tiro da Arara e mira do drone (v0.36.1) na TV** | **pendente** | Testado só no PC. Roteiro em `docs/TESTE-XBOX.md`. |
 | Canhão da frente dos chefões: em ladeira, com o alvo a 12 m, o tiro ainda sai até 18 graus fora do cano | **pendente** (sugestão) | v0.36.1: o giro é limitado para a arte não quebrar. Uns 5 graus são a dispersão do próprio tiro. |
+| **Vaga-lume e Apagão (v0.37.0) na TV**: mira, som do raio, 2 s do Apagão, luz à noite, engasgos | **pendente** | Testado só no PC. Roteiro em `docs/TESTE-XBOX.md`. |
+| Escolher os sons `vaga_raio`, `vaga_apagao` e `vaga_acorda` | **pendente** | v0.37.0: provisórios, sintetizados. |
+| Garagem nova (`tatu-evolucao-0.38.0.zip`) | **pendente** | Combinada para a versão 0.38.0. |
 | Arara: o bot vence 100% das lutas. Apertar? | **pendente** (decisão) | v0.36.0: decidir depois de jogar na TV. |
 | Escolher uma música só da Orla do Rio | **pendente** | Usa a do Cânion. |
 | Fase 4 com limite total de 6 inimigos: a Lebre ficou mais difícil | **pendente** (sugestão) | v0.36.0, só as ondas, Poder 150: Lebre de 90% (30 partidas) para 77% (35), mesmo com a vida das ondas 4 e 6 menor (1,62 e 1,65; eram 1,7 e 1,75). Jabuti de 45% para 50%; Tatu e Titã seguem em 100%. Baixar mais a vida (1,55 e 1,58) não ajudou. Antes eram 5 no chão mais os que voam; agora podem ser 6 no chão. |
@@ -508,6 +542,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.37.0: **drone Vaga-lume** (`data/suportes/vaga-lume.js`) com o **Raio saltador** (`src/game/raio.js`), arma sem projétil que não atravessa morro nem a base e não acerta fora da tela; chefe e partes contam como um alvo. **Apagão** (`src/game/apagao.js`), poder do X que qualquer drone pode usar. O pavio da Formiga para e continua; chefes só ficam 40% mais lentos. **Arara**: a rajada do bico espera a virada do corpo e da cabeça (`src/engine/chefe-voador.js`, `src/game/arara.js`).
 - v0.36.1: **barras de vida** com cor por estágio e rastro (`src/game/barra-vida.js`); **canhão de trás** dos chefões com um pivô por tubo (`morteiro.tubos`), virando para o alvo antes de lançar; os chefões antigos do laboratório ficam com o tubo parado (`fixo`); **tiro da Arara** na ponta da arma e bomba caindo da garra; **mira do drone** mais firme, ajuda escolhendo o inimigo mais perto de onde a pessoa aponta (a Coruja prendia no primeiro de dois a 20 graus) e a opção **Sensibilidade da mira**. Trocar a qualidade durante o "preparando" não quebra mais o desenho.
 - v0.34.0: **filmes da abertura e das vitórias das fases 1, 2 e 3** (`src/game/filme-atores.js`, `data/historia/filmes-fases.js`). Palco fixo por mapa, sem as marcas da luta, e a partida volta igual. A viagem no mapa usa a física do tanque e chega antes do título com os quatro veículos, a 30 e a 60 quadros. **Boca do Vórtex** calculada da voz (`ferramentas/boca_do_vortex.py`); o validador avisa quando não combina. Dois sons novos. A música da vitória entra junto com o filme, sem buraco. As telas prontas dos filmes são refeitas se a imagem se perder.
 - v0.33.0: **filmes da Fase 4** (`src/game/filme.js`, `data/historia/filmes.js`) no lugar das cenas paradas, que ficam de reserva se o filme falhar. O filme usa um palco próprio: começo de fase e resultado saem iguais com filme, pulando ou sem ele. **Vozes próprias** nas 20 falas, com a do Polvo e a dica da Aurora na primeira luta. Quatro sons novos. **Rever filmes** em Opções > Jogo. O validador confere os roteiros. Uma fala pedida e ainda não decodificada também para quando a cena é pulada.
