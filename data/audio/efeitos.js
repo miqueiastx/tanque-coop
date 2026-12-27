@@ -913,6 +913,33 @@ export default {
     ]
   },
 
+  // ------------------------------------------------------------ drone Vaga-lume (v0.37.0; provisórios)
+  vaga_raio: {               // raio saltador: estalo elétrico curto e macio (repete a cada 0,45 s)
+    volume: 0.34, prioridade: 1, intervaloMinimo: 0.2, maxSimultaneos: 2,
+    variacao: { tom: 2.5, volume: 0.2 },
+    camadas: [
+      { tipo: 'ruido', volume: 0.45, ataque: 0.001, duracao: 0.045, filtro: { tipo: 'bandpass', freq: 3200, freqFinal: 1800, q: 1.2 } },
+      { tipo: 'onda', onda: 'triangle', freq: 1500, freqFinal: 620, volume: 0.4, ataque: 0.001, duracao: 0.09 },
+      { tipo: 'ruido', volume: 0.22, atraso: 0.05, ataque: 0.001, duracao: 0.03, filtro: { tipo: 'bandpass', freq: 2400, q: 2 } }
+    ]
+  },
+  vaga_apagao: {             // Apagão: energia caindo, "viuuum"
+    volume: 0.65, prioridade: 3, intervaloMinimo: 0.3,
+    camadas: [
+      { tipo: 'onda', onda: 'triangle', freq: 760, freqFinal: 70, volume: 0.55, ataque: 0.01, duracao: 0.8 },
+      { tipo: 'onda', onda: 'sine', freq: 380, freqFinal: 45, volume: 0.4, ataque: 0.02, duracao: 0.9 },
+      { tipo: 'ruido', volume: 0.25, ataque: 0.02, duracao: 0.35, filtro: { tipo: 'lowpass', freq: 1500, freqFinal: 200, q: 1 } }
+    ]
+  },
+  vaga_acorda: {             // robô religando: dois bipes baixinhos subindo
+    volume: 0.22, prioridade: 1, intervaloMinimo: 0.15, maxSimultaneos: 2,
+    variacao: { tom: 1.5, volume: 0.15 },
+    camadas: [
+      { tipo: 'onda', onda: 'triangle', freq: 330, freqFinal: 440, volume: 0.5, ataque: 0.005, duracao: 0.08 },
+      { tipo: 'onda', onda: 'triangle', freq: 495, freqFinal: 660, volume: 0.5, atraso: 0.1, ataque: 0.005, duracao: 0.1 }
+    ]
+  },
+
   // ---------------------------------------------------------- v0.13.0: Robô Titã
   soco_foguete: {            // punho saindo: estalo de trava + chiado de foguete subindo
     volume: 0.75, prioridade: 2, intervaloMinimo: 0.2,

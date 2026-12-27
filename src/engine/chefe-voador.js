@@ -9,7 +9,7 @@
 import { Voador } from './voador.js';
 import { Chefe } from './chefe.js';
 import { limitar } from './matematica.js';
-import { atualizarModificadores } from './modificadores.js';
+import { atualizarModificadores, multiplicador } from './modificadores.js';
 import './arte-chefe-arara.js';   // registra o desenho 'arara'
 
 export const VIRADA = 7;   // velocidade da virada do corpo (lado por segundo): de um lado ao outro leva 2 / 7 = 0,29 s
@@ -49,7 +49,8 @@ export class ChefeVoador extends Voador {
   }
   atualizarIA(dt, alvo, acoes) {
     if (!this.vivo) return;
-    for (const k in this.recargas) this.recargas[k] -= dt;
+    const dr = this.mods.length ? dt * multiplicador(this, 'recargaMult') : dt;   // Apagão (v0.37.0)
+    for (const k in this.recargas) this.recargas[k] -= dr;
     this.verificarEstagio(acoes);
   }
 

@@ -74,6 +74,18 @@ export function validarFichas(f) {
       exigir(a.velocidade > 0 && a.intervaloTiro > 0 && a.dano >= 0, `arma "${id}": velocidade e intervaloTiro maiores que 0, dano 0 ou mais`);
       exigir(u.turbo && u.turbo.velocidade >= 1 && u.turbo.intervalo > 0 && u.turbo.intervalo <= 1, `${op}, turbo: "velocidade" 1 ou mais e "intervalo" entre 0 e 1`);
       exigir(Array.isArray(u.cores) && u.cores.length > 0, `${op}: "cores" precisa ter pelo menos uma cor`);
+    } else if (a.raio) {
+      // v0.37.0: arma "raio" (Vaga-lume): sem projétil
+      const or = `arma "${id}", bloco raio`, u = a.raio, cor = (c) => /^#[0-9a-f]{6}$/i.test(c);
+      faltando(a, CAMPOS_ARMA.filter((c) => !['projetil', 'explosao', 'raioExplosao', 'impulso', 'tempoVida'].includes(c)), `arma "${id}"`);
+      exigir(a.intervaloTiro > 0 && a.dano >= 0 && a.velocidade > 0, `arma "${id}": intervaloTiro e velocidade maiores que 0, dano 0 ou mais`);
+      exigir(u.cone > 0 && u.cone <= 45, `${or}: "cone" vai de 0 a 45 graus (para cada lado da mira)`);
+      for (const c of ['alcance', 'salto', 'duracao', 'forma', 'largura', 'clarao', 'faisca']) exigir(u[c] > 0, `${or}: "${c}" precisa ser maior que 0`);
+      exigir(u.quebra >= 0, `${or}: "quebra" precisa ser 0 ou mais (m)`);
+      exigir(u.clarao <= 1.5, `${or}: "clarao" até 1,5 m (nada de clarão grande: criança joga)`);
+      exigir(Array.isArray(u.fracoes) && u.fracoes.length >= 1 && u.fracoes.every((q, i) => q > 0 && q <= 1 && (!i || q <= u.fracoes[i - 1])), `${or}: "fracoes" precisa ser uma lista de 0 a 1, sem subir (dano no 1º, 2º, 3º alvo)`);
+      exigir(cor(u.cor) && cor(u.miolo), `${or}: "cor" e "miolo" precisam ser #rrggbb`);
+      exigir(a.disparo && a.disparo.tamanho > 0, `arma "${id}", disparo: precisa de "tamanho" (sem projétil, ele não tem de onde tirar)`);
     } else faltando(a, CAMPOS_ARMA, `arma "${id}"`);
     if (a.turbo) {
       exigir(a.turbo.rajada >= 1 && a.turbo.intervalo > 0 && a.turbo.multiplicadorDano > 0,
@@ -120,6 +132,10 @@ export function validarFichas(f) {
       }
       if (pt && pt.asas) exigir(ap.batidaAsas > 0 && ap.amplitudeAsas > 0 && ap.amplitudeAsas <= 30, `${onde}, aparencia: drone com asas precisa de batidaAsas (batidas por segundo) e amplitudeAsas (graus, até 30)`);
       if (pt && pt.olhoMira) exigir(par(pt.olhoMira.centro) && pt.olhoMira.raio > 0 && pt.olhoMira.anda >= 0 && /^#[0-9a-f]{6}$/i.test(pt.olhoMira.cor), `${onde}, olhoMira: precisa de centro [x, y], raio, anda e cor #rrggbb`);
+      // v0.37.0: lanterna da cauda (Vaga-lume)
+      const lt = ap.lanterna;
+      if (lt) exigir(par(lt.centro) && lt.raio > 0 && lt.abertura >= 1 && lt.abertura <= 3 && lt.ritmo > 0 && lt.ritmo <= 3 && /^#[0-9a-f]{6}$/i.test(lt.cor) && ['fraca', 'forte', 'tiro'].every((n) => lt[n] >= 0 && lt[n] <= 1),
+        `${onde}, aparencia.lanterna: precisa de centro [x, y], raio, abertura (1 a 3), cor #rrggbb, ritmo (até 3 por segundo) e fraca, forte e tiro (0 a 1)`);
       exigir(!ap.piscarComTanque || (ap.piscar && ap.piscar.duracao > 0), `${onde}, aparencia.piscarComTanque precisa do bloco "piscar" (cor, alfa, duracao)`);
     }
     if (s.danoChefe !== undefined) exigir(s.danoChefe > 0, `${onde}: danoChefe precisa ser maior que 0 (1 = sem bônus contra chefes)`);
@@ -346,6 +362,7 @@ function validarVoador(f, v, onde, exigir) {
   exigir(cor(d.cor) && cor(d.corRastro), `${o}, dardo: cor e corRastro precisam ser '#rrggbb'`);
   exigir(F.cansaco && pos(F.cansaco.depois) && num(F.cansaco.altura) && pos(F.cansaco.pairar), `${o}: cansaco precisa de depois, altura e pairar (sem isso a onda pode travar)`);
   const q = F.queda || {};
+  exigir(v.voador.desligado >= 0 && v.voador.desligado <= 3, `${o}: "desligado" (m que desce no Apagão) vai de 0 a 3`);
   exigir(f.armas[q.arma], `${o}, queda: a arma "${q.arma}" não existe em data/armas`);
   exigir(pos(q.gravidade) && num(q.giro) && pos(q.tempoMaximo), `${o}, queda: precisa de gravidade, giro e tempoMaximo`);
   const V = v.visual || {}, p = V.voador;
@@ -627,7 +644,7 @@ const CAMPOS_TIPO_HAB = {
   pulo_jato: ['altura', 'controle', 'velocidadeAr', 'alturaMaxima', 'dano', 'raio'],
   chuva_misseis: ['arma', 'quantidade', 'intervalo', 'inicio', 'area', 'altura']
 };
-const TIPOS_ACAO_DRONE = ['chuva', 'arremesso', 'carregado', 'enxame'];      // habilidade.acao do drone (v0.11.2; v0.12.0)
+const TIPOS_ACAO_DRONE = ['chuva', 'arremesso', 'carregado', 'enxame', 'apagao'];      // habilidade.acao do drone (v0.11.2; v0.12.0)
 const TIPOS_VISUAL_ATIVO = ['guardachuva', 'chiclete', 'tinta', 'mola'];
 // efeitoAlvo (chiclete, tinta): efeito que fica em quem a arma acerta.
 function validarEfeitoAlvo(ef, o, exigir) {
@@ -1311,10 +1328,16 @@ function validarEquipamentos(f, exigir, faltando) {
         const ac = p.habilidade.acao;
         if (ac) {
           exigir(TIPOS_ACAO_DRONE.includes(ac.tipo), `${o}, acao: tipo "${ac.tipo}" não existe (use ${TIPOS_ACAO_DRONE.join(', ')})`);
-          exigir(f.armas[ac.arma], `${o}, acao: a arma "${ac.arma}" não existe em data/armas`);
+          if (ac.tipo !== 'apagao') exigir(f.armas[ac.arma], `${o}, acao: a arma "${ac.arma}" não existe em data/armas`);
           if (ac.tipo === 'chuva' || ac.tipo === 'arremesso') exigir(ac.alcance > 0 && ac.tempoVoo > 0, `${o}, acao: "alcance" (m) e "tempoVoo" (s) maiores que 0`);
           if (ac.tipo === 'carregado') exigir(ac.alcance > 0 && ac.carga >= 0 && ac.cone > 0, `${o}, acao: "alcance" (m), "cone" (graus) e "carga" (s) precisam existir`);
           if (ac.tipo === 'enxame') exigir(ac.alcance > 0 && ac.intervalo > 0 && Number.isInteger(ac.quantidade) && ac.quantidade >= 1, `${o}, acao: "quantidade" inteira, "alcance" (m) e "intervalo" (s) maiores que 0`);
+          if (ac.tipo === 'apagao') {
+            exigir(ac.alcance > 0 && ac.velocidade > 0, `${o}, acao: "alcance" (m) e "velocidade" da onda (m/s) maiores que 0`);
+            exigir(ac.chefe > 0 && ac.chefe <= 1, `${o}, acao: "chefe" vai de 0 a 1 (0,6 = o chefe fica 40% mais lento)`);
+            exigir(p.habilidade.duracao > 0 && p.habilidade.duracao < p.habilidade.recarga / 2, `${o}: "duracao" (s desligado) precisa ser menor que metade da recarga`);
+            exigir(f.audio.efeitos[ac.somAcorda], `${o}, acao: o som "${ac.somAcorda}" não existe em data/audio/efeitos.js`);
+          }
           if (ac.somCarga) exigir(f.audio.efeitos[ac.somCarga], `${o}, acao: o som "${ac.somCarga}" não existe em data/audio/efeitos.js`);
           if (ac.tipo === 'chuva') exigir(Number.isInteger(ac.quantidade) && ac.quantidade >= 1, `${o}, acao: "quantidade" inteira (1 ou mais)`);
           if (ac.efeitoAlvo) validarEfeitoAlvo(ac.efeitoAlvo, `${o}, acao`, exigir);

@@ -93,6 +93,7 @@ export class Torre {
     this.recarga -= this.mods.length ? dt * multiplicador(this, 'ritmoMult') : dt;
     if (this.mods.length) atualizarModificadores(this, dt);   // tinta/chiclete dos ativos (v0.11.2)
     if (!this.vivo) return;
+    if (this.desligado > 0) { this.ativa = false; this.tirosRajada = 0; return; }   // Apagão (v0.37.0): apaga; religada, dá o alerta de novo
     const f = this.ficha, mira = f.mira;
     const dentro = !!(alvo && alvo.vivo && Math.hypot(alvo.x - this.x, alvo.y - this.topo) <= f.alcance);
     if (dentro && !this.ativa) {

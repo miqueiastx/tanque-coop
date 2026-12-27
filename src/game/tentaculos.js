@@ -10,6 +10,7 @@
 import { Tentaculo } from '../engine/tentaculo.js';
 import { grausParaRad, limitar, aleatorioEntre } from '../engine/matematica.js';
 import { FUMACA } from '../engine/particulas.js';
+import { multiplicador } from '../engine/modificadores.js';
 import { LutaChefe } from './luta-chefe.js';
 
 export class Tentaculos extends LutaChefe {
@@ -72,7 +73,7 @@ export class Tentaculos extends LutaChefe {
       if (!t.vivo && t.estado !== 'morto') this.derrubar(p, t);
       if (t.estado === 'aviso' && !jogando) t.mudar('sobe');           // acabou a partida: ninguém bate
       if (t.vivo && (t.estado === 'alto' || t.estado === 'sobe') && jogando) {   // a base persegue, devagar, por trás da ponte
-        const d = this.lugar(p, t) - t.bx, v = t.ficha.deslizar * dt;
+        const d = this.lugar(p, t) - t.bx, v = t.ficha.deslizar * dt * multiplicador(t, 'velocidadeMult');
         t.bx += limitar(d, -v, v);
       }
       const ev = t.atualizar(dt, ritmo, altura);

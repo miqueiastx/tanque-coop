@@ -12,6 +12,8 @@ export const ICONES = ['foguete', 'chama', 'helice', 'escudo', 'chave', 'raio', 
   'chiclete', 'mola', 'guardachuva', 'estalinho', 'bexiga',
   // v0.12.0: drones Coruja e Abelha
   'olho', 'abelha',
+  // v0.37.0: Vaga-lume
+  'apagao',
   // v0.13.0: Robô Titã (Soco-Foguete, Pulo a Jato, Chuva de Mísseis)
   'soco', 'jato', 'chuva', 'salva'];   // salva: v0.28.0
 
@@ -310,6 +312,14 @@ export function desenharIcone(ctx, nome, x, y, s, cor) {
       ctx.fill('evenodd');
       ctx.beginPath(); ctx.arc(x - s * 0.2, y + s * 0.05, s * 0.14, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.moveTo(x + s * 0.3, y - s * 0.16); ctx.lineTo(x + s * 1.05, y - s * 0.32); ctx.lineTo(x + s * 1.05, y + s * 0.32); ctx.lineTo(x + s * 0.3, y + s * 0.16); ctx.closePath(); ctx.fill();
+      break;
+    case 'apagao':
+      // botão de desligar (anel aberto com o traço no meio) e um "z" saindo
+      ctx.lineWidth = s * 0.26;
+      ctx.arc(x - s * 0.18, y + s * 0.2, s * 0.62, -Math.PI * 0.28, Math.PI * 1.28); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x - s * 0.18, y - s * 0.62); ctx.lineTo(x - s * 0.18, y + s * 0.1); ctx.stroke();
+      ctx.lineWidth = s * 0.18;
+      ctx.beginPath(); ctx.moveTo(x + s * 0.5, y - s * 0.92); ctx.lineTo(x + s * 0.94, y - s * 0.92); ctx.lineTo(x + s * 0.5, y - s * 0.42); ctx.lineTo(x + s * 0.94, y - s * 0.42); ctx.stroke();
       break;
     case 'abelha':
       // abelhinha de lado: corpo em 3 gomos (as listras são os vãos), asas e ferrão

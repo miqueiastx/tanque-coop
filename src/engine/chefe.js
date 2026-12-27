@@ -21,6 +21,7 @@
 // ============================================================================
 import { Veiculo } from './veiculo.js';
 import { grausParaRad, aleatorioEntre, anguloBalistico } from './matematica.js';
+import { multiplicador } from './modificadores.js';
 
 export const TIPOS_ATAQUE = ['rajada', 'bomba_gigante', 'invocar'];
 
@@ -133,10 +134,11 @@ export class Chefe extends Veiculo {
     if (!this.vivo) return;
     this.verificarEstagio(acoes);
     this.mover(dt, alvo);
-    for (const k in this.recargas) this.recargas[k] -= dt;
+    const dr = this.mods.length ? dt * multiplicador(this, 'recargaMult') : dt;   // Apagão (v0.37.0): só o descanso entre ataques fica mais lento
+    for (const k in this.recargas) this.recargas[k] -= dr;
     if (this.olhoAlvo === 1) { this.ataque = null; this.pausa = Math.max(this.pausa, 1); return; }   // olho aberto: não ataca
     if (this.ataque) { this.continuarAtaque(dt, alvo, acoes); return; }
-    this.pausa -= dt;
+    this.pausa -= dr;
     if (this.pausa > 0 || !alvo.vivo) return;
     const def = this.escolherAtaque(alvo);
     if (def) {

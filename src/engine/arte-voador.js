@@ -55,14 +55,14 @@ export class ArteVoador {
     ctx.translate(v.x, v.y + (v.semAsas ? 0 : V.balanco * Math.sin(tempo * 3.1 + v.fase)));
     ctx.scale(v.direcao * v.k, v.k);
     ctx.rotate(v.angulo);
-    const bate = Math.sin(tempo * W.bate + v.fase), meio = W.meio * RAD, amp = W.abre * RAD;
+    const bate = Math.sin(tempo * W.bate * (v.desligado > 0 ? 0.35 : 1) + v.fase), meio = W.meio * RAD, amp = W.abre * RAD;
     if (!v.semAsas) this.asa(ctx, this.pecaTras, T, meio - bate * amp, meio + bate * amp, flash);
     desenharPeca(ctx, this.pecaCorpoV, 0, 0, 0, flash);
     if (!v.semAsas) {
       this.asa(ctx, this.pecaFrente, F, meio + bate * amp, meio - bate * amp, flash);
       desenharPeca(ctx, this.pecaDisco, F[0], F[1], 0, flash);
     }
-    if (v.vivo) {
+    if (v.vivo && !(v.desligado > 0)) {
       ctx.globalCompositeOperation = 'lighter';
       const o = V.olho, r = b > 0 ? o.raio + (o.raioAviso - o.raio) * b * (pisca ? 1 : 0.8) : o.raio, luz = brilho(o.cor, true);
       ctx.globalAlpha = b > 0 ? 1 : 0.7;

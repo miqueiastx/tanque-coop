@@ -93,7 +93,7 @@ export default {
   // nenhuma lista vai para "tiros" (o validador avisa).
   grupos: {
     tiros: ['canhao_pesado', 'canhao_inimigo', 'canhao_jabuti', 'metralhadora_leve', 'metralhadora_dupla', 'luneta_tiro',
-      'abelha_tiro', 'tiro_jato', 'chefe_rajada', 'bomba_lancamento', 'missil_lancamento', 'missil_voo', 'missil_drone',
+      'abelha_tiro', 'vaga_raio', 'vaga_apagao', 'vaga_acorda', 'tiro_jato', 'chefe_rajada', 'bomba_lancamento', 'missil_lancamento', 'missil_voo', 'missil_drone',
       'missil_helicoptero', 'foguetes_leque', 'chuva_misseis', 'turbo_misseis', 'nitro', 'nitro_turbina', 'mina_soltar',
       'mina_armada', 'investida', 'chiclete_lancar', 'chiclete_ploft', 'mola_boing', 'guardachuva_abre', 'soco_foguete',
       'pulo_jato', 'passos_tita', 'escudo_liga', 'escudo_desliga', 'conserto', 'turbo', 'estalinho', 'estalinhos_jogar', 'bexiga_jogar',

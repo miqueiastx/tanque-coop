@@ -2,6 +2,7 @@
 // O motor só sabe aplicar campos genéricos; o que cada efeito faz vem da ficha:
 //   efeito.danoRecebidoMult, efeito.danoCausadoMult, efeito.curaPorSegundo,
 //   efeito.velocidadeMult (rodas), efeito.ritmoMult (recarga do canhão)  (v0.11.2)
+//   efeito.recargaMult (v0.37.0): descanso entre ataques dos chefes (Apagão); ataque começado e avisos não mudam
 //   efeito.grupo (v0.11.2): efeitos do mesmo grupo NÃO se multiplicam; vale só o
 //   mais forte (o menor multiplicador). Ex.: Escudo do drone e Guarda-chuva de Aço.
 

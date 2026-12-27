@@ -89,7 +89,7 @@ export class Tentaculo {
     if (this.mods.length) atualizarModificadores(this, dt);
     if (this.mods.length) ritmo *= multiplicador(this, 'ritmoMult');
     this.tempo += dt * (this.vivo ? 1 : 1.6);
-    this.t += dt;
+    this.t += this.estado === 'alto' && this.mods.length ? dt * multiplicador(this, 'recargaMult') : dt;   // Apagão (v0.37.0): só a espera fica mais lenta
     let evento = null, tremida = 0;
     switch (this.estado) {
       case 'chega':

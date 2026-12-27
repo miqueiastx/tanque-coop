@@ -28,6 +28,7 @@ export class Suporte {
     this.curando = 0;   // s de brilho na arma depois de uma habilidade que cura
     this.piscar = 0;    // s piscando (aparencia.piscarComTanque)
     // v0.29.0: atingido por um dardo (levarChoque): s sem recuperar energia, s da barra piscando e s de tremida
+    this.lampejo = 0;   // s de lanterna forte (Apagão; aparencia.lanterna, v0.37.0)
     this.semRecarga = 0; this.barraPisca = 0; this.choque = 0;
     this.artes = new ArtesDrone(ficha); // desenhos (aparencia.desenho e aparencia.modo)
   }
@@ -109,6 +110,7 @@ export class Suporte {
     }
     if (this.usouAgora > 0) this.usouAgora -= dt;
     if (this.curando > 0) this.curando -= dt;
+    if (this.lampejo > 0) this.lampejo -= dt;
     if (this.piscar > 0) this.piscar -= dt;
     this.arte.atualizar(this, dt);
   }

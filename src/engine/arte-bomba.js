@@ -41,7 +41,7 @@ export class ArteBomba extends ArteVeiculo {
   desenhar(ctx, v, tempo, corDano) {
     if (!this.img.pronta) return;
     const V = this.vis, J = this.P.juntas, am = configVisual().animacao, dir = v.direcao, ang = v.angulo;
-    const acesa = v.dados.acesa !== undefined, luz = acesa && v.dados.luz;
+    const acesa = v.dados.acesa !== undefined && !(v.desligado > 0), luz = acesa && v.dados.luz;
     const flash = v.piscar > 0 ? corDano : luz ? this.tinta : null;
     ctx.save();
     ctx.translate(v.x, v.y);
@@ -57,7 +57,8 @@ export class ArteBomba extends ArteVeiculo {
       const dy = Math.max(-V.curso, Math.min(V.curso, ly - c[1]));
       desenharPeca(ctx, this.pecaRodaB, c[0], c[1] + dy, (v.rodas[i].getAngle() - ang) * dir, flash);
     }
-    // brilhos: olho sempre; lâmpada piscando
+    // brilhos: olho sempre; lâmpada piscando (desligada pelo Apagão: nenhum)
+    if (v.desligado > 0) { ctx.restore(); return; }
     ctx.globalCompositeOperation = 'lighter';
     this.brilhar(ctx, V.olho.cor, J.olho[0], J.olho[1] + bal, V.olho.raio, 0.8);
     const k = acesa ? (luz ? 1 : 0) : Math.max(0, Math.sin(tempo * 6 + this.fase(v)));

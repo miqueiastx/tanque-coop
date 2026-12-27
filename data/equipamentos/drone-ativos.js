@@ -152,5 +152,23 @@ export default {
     },
     niveis: [{ 'efeito.curaPorSegundo': 4.3 }, { 'efeito.curaPorSegundo': 4.6 }, { 'efeito.curaPorSegundo': 4.9 },
       { 'efeito.curaPorSegundo': 5.2 }, { 'efeito.curaPorSegundo': 5.5 }]
+  },
+
+  // Apagão (v0.37.0): vem com o Vaga-lume; avulso por 900. Uma onda sai do drone e desliga quem alcança por
+  // "duracao" s (src/game/apagao.js). acao: alcance em m; velocidade da onda em m/s; chefe = velocidade e
+  // recarga dos chefes durante o efeito (0,6 = 40% mais devagar: eles não desligam).
+  apagao: {
+    nome: 'Apagão', icone: 'apagao', preco: 900,
+    descricao: 'Uma onda desliga os robôs em volta. Chefes só ficam mais lentos.',
+    explica: 'Desliga os robôs em volta por 2 segundos!',
+    mostrar: { texto: '{n} s desligados', valores: [2, 2.1, 2.2, 2.3, 2.4, 2.5] },
+    poder: [0, 1, 2, 3, 4, 5],
+    habilidade: {
+      nome: 'Apagão', custo: 40, duracao: 2, recarga: 14,
+      efeito: {},
+      acao: { tipo: 'apagao', alcance: 16, velocidade: 34, chefe: 0.6, som: 'vaga_apagao', somAcorda: 'vaga_acorda' },
+      visual: { tipo: 'apagao', cor: '#8fdcff' }
+    },
+    niveis: [{ duracao: 2.1 }, { duracao: 2.2 }, { duracao: 2.3 }, { duracao: 2.4 }, { duracao: 2.5 }]
   }
 };

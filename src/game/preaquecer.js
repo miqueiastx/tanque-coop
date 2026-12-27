@@ -29,6 +29,7 @@ import { imagem, urlsCenario } from '../engine/imagens.js';
 import { arteDe } from '../engine/arte-veiculo.js';
 import { corViva, pedirEfeitos, soltarExplosoes } from '../engine/figuras-efeitos.js';
 import { prepararFigurasAtivos } from './efeitos-ativos.js';
+import { usaApagao, pintar } from './apagao.js';
 
 // Ids de veículos, chefes e torres que podem aparecer nesta partida.
 export function idsDaPartida(p) {
@@ -167,6 +168,13 @@ export function* passosPreaquecer(p, equipeInimiga) {
     const a = apoioPintado(d);
     if (a) prepararPintado(a, nome);
     yield;
+  }
+  // v0.37.0: Apagão equipado: os inimigos desligados (peças escurecidas) e o "z"
+  if (usaApagao(p.fichaDrone)) {
+    if (fazer('apagao', () => p.apagao.preaquecer(ctx))) yield;
+    const uma = (nome, criar) => fazer(nome, (temp) => { const e = criar(); if (!e.torre) temp.push(e); e.desligado = 1; pintar(ctx, e, 0, corDano); const a = e.arte; if (a && ((a.img && !a.img.pronta && !a.img.erro) || (a.vis && a.vis.modo === 'pintado' && a.outra && !a.outra()))) prontos.delete(nome); });
+    for (const id of veiculos) { const fi = f.veiculos[id]; if (uma('apagado|' + id, () => (fi.voador ? new Voador(fi, 0, 0, equipeInimiga) : new Veiculo(mundo, fi, fi.canhao ? f.armas[fi.canhao.arma] : null, 0, 0, -1, equipeInimiga)))) yield; }
+    for (const id of torres) if (uma('apagado|torre|' + id, () => new Torre(f.torres[id], f.armas[f.torres[id].arma], 0, 0, equipeInimiga))) yield;
   }
   // Formas de todos os projéteis.
   if (fazer('projeteis', () => {

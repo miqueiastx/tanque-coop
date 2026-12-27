@@ -53,6 +53,8 @@ import { configurarEfeitosAtivos, marcarAlvo, respingo, atualizarPocas, protecao
   quedaMola, acaoDrone, atualizarCarga, desenharMarcasVeiculo, desenharMola, desenharPocas } from './efeitos-ativos.js';
 import { EfeitosTita } from './efeitos-tita.js';
 import { MiniAbelhas, configurarMiniAbelhas } from './mini-abelhas.js';
+import { Raios } from './raio.js';
+import { Apagao, pintar as pintarInimigo } from './apagao.js';
 import { Voadores } from './voadores.js';
 import { Tentaculos } from './tentaculos.js';
 import { LutaArara } from './arara.js';
@@ -160,6 +162,7 @@ export class Partida {
     if (fichas.ajustes.abertura.chefes) for (const k in fichas.bases || {}) { const im = fichas.bases[k].imagem; if (im) for (const e of im.estagios) imagem(im.vistas[e.vista].arquivo); }
     this.pocas = [];             // poças de chiclete no chão (v0.11.2)
     configurarEfeitosAtivos(fichas.estilo);
+    this.raios = new Raios(); this.apagao = new Apagao();   // Vaga-lume (v0.37.0)
     this.abelhas = new MiniAbelhas();   // mini-abelhas do drone Abelha e do Enxame (v0.12.0)
     configurarMiniAbelhas(fichas.estilo, Object.values(fichas.suportes).find((s) => s.aparencia.miniAbelha));
     // Minas do jogador no chão (habilidade 'mina').
@@ -563,6 +566,7 @@ export class Partida {
     this.inimigos = [];
     this.drone = new Suporte(this.fichaDrone, this.f.armas[this.fichaDrone.arma]);
     this.drone.armaTurbo = this.fichaDrone.armaTurbo ? this.f.armas[this.fichaDrone.armaTurbo] : null;
+    this.raios.limpar(); this.apagao.limpar();
     this.drone.carga = null;    // Olhar de Coruja carregando (v0.12.0)
     this.abelhas.preparar(this.fichaDrone, this.f.armas);
     this.tita.limpar();
@@ -987,11 +991,13 @@ export class Partida {
         }
       }
     }
+    this.apagao.atualizar(this, dt);
     for (let i = 0; i < this.inimigos.length; i++) {
       const e = this.inimigos[i];
       if (!e.vivo) continue;
       if (e.voador) { this.voadores.controlar(this, e, dt, jogando && this.estado === 'jogando'); e.atualizar(dt); continue; }
-      if (!jogando) e.acelerar(0);
+      if (e.desligado > 0) this.apagao.segurar(e, dt);
+      else if (!jogando) e.acelerar(0);
       else if (e.chefe) e.atualizarIA(dt, t, this.acoesChefe);
       else controlarInimigo(e, this.base ? this.alvoNoBonus(e, t) : t, dt, g, this);
       e.atualizar(dt, 0);
@@ -1006,6 +1012,7 @@ export class Partida {
     if (pd.piscarComTanque && t.piscar > 0 && !this.tanquePiscava) d.piscar = pd.piscar.duracao;
     this.tanquePiscava = t.piscar > 0;
     d.atualizar(dt);
+    this.raios.atualizar(dt);
     if (d.carga) atualizarCarga(this, dt, EQUIPE_JOGADOR, this.pintar.dronesNovos);
     if (this.abelhas.lista.length) this.abelhas.atualizar(this, dt, jogando);
     if (this.tita.ativo) this.tita.atualizar(this, dt, EQUIPE_JOGADOR, this.pintar.tita);
@@ -1316,10 +1323,11 @@ export class Partida {
     const a = d.armaTurbo && temEfeito(this.tanque, 'armasTurbo') ? d.armaTurbo : d.arma;
     d.pontaArma(tmp);
     const ang = d.angulo + grausParaRad(aleatorioEntre(-a.dispersao, a.dispersao));
-    const g = a.guiado;
+    const mult = d.ficha.multiplicadorDano || 1, g = a.guiado;
     const alvo = g ? this.alvoNoCone(tmp.x, tmp.y, ang, grausParaRad(g.cone), g.alcance) : null;
-    this.projeteis.disparar(a, tmp.x, tmp.y, Math.cos(ang) * a.velocidade, Math.sin(ang) * a.velocidade, EQUIPE_JOGADOR,
-      d.ficha.multiplicadorDano || 1, alvo, g ? grausParaRad(g.curvaMaxima) : 0);
+    if (a.raio) { this.raios.disparar(this, a, EQUIPE_JOGADOR, mult); d.pontaArma(tmp); }   // v0.37.0: sem projétil
+    else this.projeteis.disparar(a, tmp.x, tmp.y, Math.cos(ang) * a.velocidade, Math.sin(ang) * a.velocidade, EQUIPE_JOGADOR,
+      mult, alvo, g ? grausParaRad(g.curvaMaxima) : 0);
     d.registrarTiro(a);
     this.sons.tocar(som(a, 'tiro'), tmp.x);
     d.arte.marcarTiro(a);   // clarão na boca e recuo do cano (só visual)
@@ -1551,23 +1559,30 @@ export class Partida {
       if (v.equipe !== equipe && this.estado !== 'vitoria') {
         if (efAlvo) marcarAlvo(this, v, efAlvo);
         if (!(arma.dano > 0)) continue;
-        // v0.12.1: bônus do drone contra chefes (ficha do drone, campo danoChefe; a Coruja)
-        const bonus = v.chefe && equipe === EQUIPE_JOGADOR && this.fichaDrone.danoChefe && this.armaDoDrone(arma) ? this.fichaDrone.danoChefe : 1;
-        // v0.32.0: o drone vale mais em quem tem "danoDrone" na ficha (tentáculos do Polvo)
-        const doDrone = v.ficha.danoDrone && equipe === EQUIPE_JOGADOR && this.armaDoDrone(arma) ? v.ficha.danoDrone : 1;
-        // v0.13.0: arma.fracaoChefe = fração do dano no chefe (mísseis da Chuva de Mísseis)
-        const noChefe = v.chefe && arma.fracaoChefe !== undefined ? arma.fracaoChefe : 1;
         const cru = v === this.base && arma.danoBase !== undefined ? arma.danoBase : danoArma;
-        // v0.27.1: arma.maximoTanque = teto de uma explosão no tanque, em fração da vida cheia
-        const teto = v === this.tanque && arma.maximoTanque ? v.vidaMax * arma.maximoTanque : Infinity;
-        const real = v.receberDano(Math.min(teto, cru * mult * frac * bonus * doDrone * noChefe));
-        if (equipe === EQUIPE_JOGADOR && real > 0) this.carregarEspecial(arma, real, v);
+        const real = this.ferir(arma, v, cru * mult * frac, equipe);
         if (v === this.tanque && real > 0) {
           if (ex.vibracao) this.entrada.vibrar(0, ex.vibracao, 200);
           this.sons.tocar(som(v.ficha, 'dano'), v.x);
         }
       }
     }
+  }
+
+  // Dano de uma arma em um alvo, com as regras de cada um (explosões e, desde a v0.37.0, o raio do Vaga-lume).
+  ferir(arma, v, dano, equipe) {
+    if (this.estado === 'vitoria') return 0;
+    // v0.12.1: bônus do drone contra chefes (ficha do drone, campo danoChefe; a Coruja)
+    const bonus = v.chefe && equipe === EQUIPE_JOGADOR && this.fichaDrone.danoChefe && this.armaDoDrone(arma) ? this.fichaDrone.danoChefe : 1;
+    // v0.32.0: o drone vale mais em quem tem "danoDrone" na ficha (tentáculos do Polvo)
+    const doDrone = v.ficha.danoDrone && equipe === EQUIPE_JOGADOR && this.armaDoDrone(arma) ? v.ficha.danoDrone : 1;
+    // v0.13.0: arma.fracaoChefe = fração do dano no chefe (mísseis da Chuva de Mísseis)
+    const noChefe = v.chefe && arma.fracaoChefe !== undefined ? arma.fracaoChefe : 1;
+    // v0.27.1: arma.maximoTanque = teto de uma explosão no tanque, em fração da vida cheia
+    const teto = v === this.tanque && arma.maximoTanque ? v.vidaMax * arma.maximoTanque : Infinity;
+    const real = v.receberDano(Math.min(teto, dano) * bonus * doDrone * noChefe);
+    if (equipe === EQUIPE_JOGADOR && real > 0) this.carregarEspecial(arma, real, v);
+    return real;
   }
 
   // INIMIGO-BOMBA (v0.27.0, bloco "bomba" da ficha). Chamada uma vez só por bicho, na hora de tirá-lo da partida.
@@ -2182,6 +2197,7 @@ export class Partida {
       if (this.estado !== 'inicio' && this.tanque.vivo) this.drone.desenharReticula(ctx);
     }
     if (pin.projeteis) { this.projeteis.desenhar(ctx); this.voadores.desenharDardos(ctx); }
+    if (pin.dronesNovos) { this.raios.desenhar(ctx, this); this.apagao.desenhar(ctx, this); }
     if (pin.particulas && antigos) this.particulas.desenhar(ctx, cam, this.tela.escala);
     this.tela.modoTela();
     if (pin.clima) this.cenario.desenharClima(ctx, cam, this.tempo);
@@ -2223,7 +2239,7 @@ export class Partida {
     for (let i = 0; i < this.torres.length; i++) {
       const tr = this.torres[i];
       if (pin.veiculos && tr.chassi && Math.abs(tr.x - cam.x) <= limite) {
-        tr.desenhar(ctx, this.tempo, this.hud.cores.dano);
+        pintarInimigo(ctx, tr, this.tempo, this.hud.cores.dano);
         if (novas && tr.mods.length) desenharMarcasVeiculo(ctx, tr, this.tempo);
       }
     }
@@ -2235,7 +2251,7 @@ export class Partida {
       if (!v.chassi || v.torre || v.voador || v.tentaculo || v.desenhoProprio || Math.abs(v.x - cam.x) > limite || !(v.chefe ? pin.chefe : pin.veiculos)) continue;
       if (efeitos && v.chefe && v.estagio > 0 && v.vivo) this.desenharAura(ctx, v);
       if (novas && v === this.tanque && this.habTanque.mola) desenharMola(ctx, v, this.habTanque.mola);
-      v.desenhar(ctx, this.tempo, v.equipe === EQUIPE_JOGADOR ? this.hud.cores.danoJogador : this.hud.cores.dano);
+      pintarInimigo(ctx, v, this.tempo, v.equipe === EQUIPE_JOGADOR ? this.hud.cores.danoJogador : this.hud.cores.dano);
       if (novas && v.mods.length) desenharMarcasVeiculo(ctx, v, this.tempo);
       if (v === this.tanque) v.desenharLinhaMira(ctx, this.mapa.gravidade);
     }

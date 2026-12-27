@@ -4,6 +4,7 @@
 // O alvo é sempre o DRONE: o dardo atravessa o tanque e o que mais houver no caminho.
 // ============================================================================
 import { Voador } from '../engine/voador.js';
+import { pintar } from './apagao.js';
 import { multiplicador } from '../engine/modificadores.js';
 import { grausParaRad, limitar } from '../engine/matematica.js';
 import { FAISCA, ESCURA } from '../engine/particulas.js';
@@ -51,6 +52,7 @@ export class Voadores {
 
   controlar(p, e, dt, jogando) {
     const F = e.ficha.voador, q = e.dados, d = p.drone, t = p.tanque, som = e.ficha.sons || {};
+    if (e.desligado > 0) { p.apagao.segurarVoador(p, e, dt, this.pisoEm(p, e, e.x), F.desligado); return; }   // v0.37.0
     const ritmo = dt * (e.mods.length ? multiplicador(e, 'ritmoMult') : 1);
     if (jogando && q.entrou) q.idade += dt;
     if (!q.cansado && q.idade >= F.cansaco.depois) { q.cansado = true; this.conta.cansados++; }
@@ -208,7 +210,7 @@ export class Voadores {
     for (const e of p.inimigos) {
       if (!e.voador || !e.vivo || Math.abs(e.x - c.x) > lim) continue;
       if (h) { ctx.globalAlpha = h.forca; ctx.drawImage(manchaClara(h.cor), e.x - h.largura / 2, e.y - h.altura / 2, h.largura, h.altura); ctx.globalAlpha = 1; }
-      e.desenhar(ctx, p.tempo, corDano);
+      pintar(ctx, e, p.tempo, corDano);
       if (marcas && e.mods.length) marcas(ctx, e, p.tempo);
     }
   }

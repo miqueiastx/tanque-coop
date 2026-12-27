@@ -63,6 +63,8 @@ export default {
     // canhão) e espera "pairar" entre os dardos. Assim a onda não trava com quem tem a mira ruim.
     cansaco: { depois: 35, altura: 1.6, pairar: 6 },
 
+    desligado: 1.2,            // Apagão do Vaga-lume: quantos metros desce, macio, enquanto está desligado
+
     // Derrotado: solta as asas, cai girando e explode no chão (só machuca inimigos: data/armas/queda-mosquito.js).
     queda: { arma: 'queda-mosquito', gravidade: 0.8, giro: 380, tempoMaximo: 4 }
   },

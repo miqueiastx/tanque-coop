@@ -252,6 +252,7 @@ export function acaoDrone(p, def, equipeJogador) {
     if (ac.somCarga) p.sons.tocar(ac.somCarga, d.x);
     return;
   }
+  if (ac.tipo === 'apagao') { p.apagao.soltar(p, def); return; }   // v0.37.0
   if (ac.tipo === 'enxame') {
     p.abelhas.adicionar(ac.quantidade, base, ac, def.duracao);
     if (ac.som) p.sons.tocar(ac.som, t.x);
