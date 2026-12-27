@@ -198,6 +198,11 @@ A fase 4 **reaproveita a música do Cânion** (`canion`): é a de aventura, e co
 escolher uma faixa só dela. Para trocar: `musica` em `data/fases/fase-4.js`. Os objetos da ponte usam sons que já existiam; nenhum
 som novo entrou nesta versão.
 
+### Orla do Rio (fase 5, v0.35.0)
+
+A fase 5 também **usa a música do Cânion** (`canion`), **provisória**: falta escolher uma faixa só dela. Para trocar: `musica` em
+`data/fases/fase-5.js`. Os objetos da orla usam sons que já existiam.
+
 ## Mosquito-robô (v0.29.0)
 
 Quatro eventos novos, todos provisórios e sem escolha: `mosquito_chega`, `mosquito_aviso`, `mosquito_dardo` e `drone_atingido`.

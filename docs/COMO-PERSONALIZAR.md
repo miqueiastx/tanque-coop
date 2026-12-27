@@ -314,6 +314,23 @@ Precisa dos dois blocos juntos; sem eles o mapa é o de sempre.
 - A cor de `preencherAbaixo` das camadas é a da água na última linha da imagem do meio. Se trocar a imagem, copie a cor nova.
 - Se diminuir `pilar.visivel`, o corte do pilar pode aparecer na tela com a câmera afastada. Com 14 aparecia; com 16, não.
 
+#### Calçadão: o chão da orla (v0.35.0)
+
+`chao.ponte.estilo: 'orla'` troca o tabuleiro por piso liso, mureta, faixa de mosaico em ondas, meio-fio e rua. Exemplo:
+`data/mapas/orla-do-rio.js`; quem pinta é `src/engine/chao-orla.js`. A explosão continua só marcando. O validador cobra todos os campos.
+
+| Campo | O que é |
+|---|---|
+| `terreno.ponte.ondas` | lombadas largas: `altura` e `comprimento` em metros (até 15 graus). Vale também na ponte comum |
+| `chao.ponte.abaixo` | cor da rua até o fim da tela. Tem de ser **igual a `rua.cor`**, senão aparece um degrau com a câmera longe |
+| `chao.ponte.mosaico` | `altura` da faixa, `onda` (metros de cada onda), `meioFio` (metros), cores `clara` e `escura`. O mosaico fica **abaixo** do piso, para não esconder as rodas |
+| `chao.ponte.rua` | `cor`, `corEscura` (sombra do meio-fio) e `faixa` (o tracejado) |
+| `voadores.halo` | mancha clara atrás de quem voa, para mapas de noite: `cor`, `forca` (0 a 1), `largura` e `altura` em metros |
+
+- A pintura do meio acaba num piso cinza. O `topo` das camadas foi escolhido para a mureta esconder esse piso; se mexer nele, olhe a pista inteira.
+- As imagens do cenário `rio` vieram prontas e `data/cenarios/rio.js` é **escrito à mão**. O `processar_cenario.py` se recusa a mexer nele.
+- `poste-apagado.webp` (sem o halo) sai de `python ferramentas/apagar_poste.py`. Trocou o `poste.webp`? Rode de novo.
+
 #### Exemplo 13 — Neve mais escura na fase 3 (testado e desfeito)
 
 Em `data/mapas/picos-gelados.js`, no bloco `paisagem`, aumente o `alfa` dos véus das duas camadas:
@@ -1786,7 +1803,7 @@ tempos entre ondas), a **lista de ondas** (a última costuma ser o chefe), as **
 | `mapa` | id de uma ficha de `data/mapas/` |
 | `modo` | id de uma ficha de `data/modos/` (use `'ondas'`) |
 | `musica` | id de uma faixa de `data/audio/musica.js` (`faixas`): a música da fase |
-| `ajustesModo` | (opcional) troca só alguns números do modo nesta fase, ex.: `{ maxSimultaneos: 5 }` |
+| `ajustesModo` | (opcional) troca só alguns números do modo nesta fase, ex.: `{ maxSimultaneos: 5 }`. Com `limiteTotal: true` (v0.35.0) o máximo conta todos; sem ele, quem voa não conta e o trio de Formigas pode passar um pouco |
 | `ondas` | lista de ondas; cada uma tem `inimigos` (tipo + quantidade) **ou** `chefe` (id de `data/chefes/`). `multiplicadorVida` e `multiplicadorDano` deixam a onda mais forte. `grupo` (v0.27.0, opcional) faz o tipo surgir junto: `{ tipo: 'formiga', quantidade: 6, grupo: 3 }` são dois trios; a quantidade precisa ser múltipla do grupo. Tempo entre eles e quantos podem passar do limite: `grupo` em `data/ajustes.js` |
 | `torres` | lista de `{ tipo, x }`: id de `data/torres/` e posição em metros desde o começo do mapa |
 | `recompensa` | `{ diamantes: N }`: bônus ao concluir a fase (número inteiro, 0 ou mais) |
@@ -1856,12 +1873,12 @@ console do navegador (F12) rode `tanqueCoop.jogar({ tipo: 'fase', id: 'fase-trei
 
 ### Fase escondida (em construção, v0.30.0)
 
-`escondida: true` na ficha da fase deixa o jogador comum sem ver nada dela. Hoje nenhuma fase está assim: a fase 4 foi aberta na v0.32.0.
+`escondida: true` na ficha da fase deixa o jogador comum sem ver nada dela. Hoje só a fase 5 (Orla do Rio, v0.35.0) está assim.
 
 - Vai em `fasesEscondidas` (`data/index.js`), e **não** em `listaFases`. Para aparecer no mapa com cadeado e "Em breve",
   ponha o marcador e o id em `emBreve` (`data/mapa-fases.js`); sem isso ela não aparece.
-- Abre de dois jeitos: no **modo laboratório** (RB, depois View por 2 s; no teclado, F9), linha "Fase 4 (em construção)", direcional
-  para a direita; ou com **`?fase=4`** no fim do endereço (o número é o do id: `fase-4`). Só fases escondidas abrem assim.
+- Abre de dois jeitos: no **modo laboratório** (RB, depois View por 2 s; no teclado, F9), linha "Fase 5 (em construção)", direcional
+  para a direita; ou com **`?fase=5`** no fim do endereço (o número é o do id: `fase-5`). Só fases escondidas abrem assim.
 - Não dá diamantes, não grava estrela, não conta dica nem apresentação como vista e não libera nada.
 - As imagens dela só são baixadas quando a fase abre.
 
@@ -1968,7 +1985,8 @@ Nos primeiros e últimos metros do mapa (a subida da borda) nada é cavado. O ch
 ### Objetos do cenário
 
 `acao` diz o que acontece quando a `resistencia` acaba: `'trocar'` (vira a imagem `para`), `'tombar'`,
-`'quebrar'` (em `pedacos: [colunas, linhas]`) ou `'bolas'`. Objeto sem linha na tabela é indestrutível,
+`'quebrar'` (em `pedacos: [colunas, linhas]`) ou `'bolas'`. No `'tombar'`, `para` (opcional, v0.35.0) é a imagem que cai no lugar:
+mesmo tamanho e mesmo pé (o poste da orla cai apagado). Objeto sem linha na tabela é indestrutível,
 como as pedras. `diamantes` é o prêmio da dupla quando o objeto é destruído (não importa por quem); o padrão é 0.
 
 `fogo` (opcional, v0.30.0) solta uma bola de fogo **sem dano** quando o objeto quebra: `raio`, `particulas`, `tamanho`, `cores` e

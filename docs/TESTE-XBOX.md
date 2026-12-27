@@ -2,7 +2,7 @@
 
 A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testado.** Uns 10 minutos.
 
-1. Abra `https://miqueiastx.github.io/tanque-coop/` no Edge e confira **versão 0.34.0** no canto (se não for, recarregue).
+1. Abra `https://miqueiastx.github.io/tanque-coop/` no Edge e confira **versão 0.35.0** no canto (se não for, recarregue).
    A resolução é a mesma da 0.23.1; de novo, o desenho do **Colosso** (chefão da fase 1), do **Mamute** (chefão da fase 3) e das **explosões, do fogo e da fumaça**, e um
    dois inimigos novos, a **Formiga-bomba** e o **Mosquito-robô** (fases 2 e 3).
 2. **Opções > Tela** (RB troca de aba). **Qualidade** em **Automática (leve)**. Em **Resolução**, escolha **1080p** e aperte **B**.
@@ -18,6 +18,23 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 | "O jogo não abriu bem em 1080p" ou "A imagem parou em 1080p" | O jogo já voltou para 720p. Foto do diagnóstico e fique em 720p. |
 | "O jogo está lento em 1080p" | Anote em que momento. Em Opções > Tela, volte para **Automática**. |
 | Tela preta | Recarregue. Na segunda vez que não abrir, ele volta sozinho para 720p. |
+
+---
+
+# Depois do 1080p (v0.35.0): a Orla do Rio, ainda escondida
+
+**Só foi testado no PC.** Uns 8 minutos. A fase 5 não aparece no mapa, não dá diamantes e não grava estrelas.
+
+1. No Edge do Xbox, abra **`https://miqueiastx.github.io/tanque-coop/?fase=5`**, confira **versão 0.35.0** e aperte **A** no título:
+   a partida abre direto na orla. (Outro jeito: numa partida, segure **RB** e **View** por 2 segundos, desça até
+   **Fase 5 (em construção)** e aperte para a direita.)
+2. **Leitura à noite, do sofá:** dá para ver os Mosquitos no céu, o dardo, os tiros e as barras de vida? A mancha clara atrás do
+   Mosquito parece luar ou chama atenção demais?
+3. As rodas do tanque aparecem inteiras em cima do piso? O desenho em ondas cansa a vista quando o tanque corre?
+4. Aparece alguma emenda, um degrau de cor na rua ou uma faixa cinza entre a praia e a mureta? **Fotografe.**
+5. Derrube um **poste** (a luz apaga?), um **coqueiro** e destrua o **quiosque** e o **posto salva-vidas**.
+6. Jogue as seis ondas, sozinho e em dupla. Ficou só um pouco mais difícil que a fase 4? Alguma onda travou?
+7. Engasgou? Anote a onda. Depois abra o jogo **sem** `?fase=5` e confira que o mapa continua com quatro fases.
 
 ---
 
