@@ -19,7 +19,7 @@
 // ============================================================================
 import { criarArteImagem } from './arte-imagem.js';
 import { preRenderizar } from './desenho.js';
-import { guardar, limparAtlas } from './atlas.js';
+import { guardar, limparAtlas, trocarFolhas } from './atlas.js';
 import { aoLimparGraficos } from './graficos.js';
 import { figuraDaPeca, quebrar, REDONDO, ROBO } from './destrocos.js';
 
@@ -29,7 +29,7 @@ let VISUAIS = null;           // data/visuais.js
 let CONTORNO = '#4e3020';     // cor do contorno (data/estilo.js)
 let EQUIPE_JOGADOR = 0;
 let VOLUME = null;            // data/visuais.js → volume (luz, meio-tom, brilho, sombra de contato)
-const pecas = new Map();      // chave@resolução -> { canvas, x, y, w, h (lugar no atlas), ox, oy, flash, corFlash }
+let pecas = new Map();      // chave@resolução -> { canvas, x, y, w, h (lugar no atlas), ox, oy, flash, corFlash }
 let VERSAO = 0;               // muda quando as peças são jogadas fora (resolução nova)
 const artes = new Map();      // id da ficha -> ArteVeiculo
 aoLimparGraficos(() => { pecas.clear(); limparAtlas(); VERSAO++; });
@@ -77,6 +77,12 @@ export function guardarPecas(Classe) {
 // Troca a resolução das peças (pixels por metro) e devolve a anterior. A garagem
 // desenha os veículos bem maiores: com isto as peças são feitas na resolução
 // certa (sem borrar) e as da partida continuam guardadas para a volta.
+// Desenha com peças próprias, na resolução pedida, e larga tudo no fim: para uma foto grande que se faz uma vez (v0.42.0).
+export function comPecasAvulsas(res, fn) {
+  const p = pecas, f = trocarFolhas([]), r = RES;
+  pecas = new Map(); RES = res;
+  try { fn(); } finally { pecas = p; trocarFolhas(f); RES = r; }
+}
 export function resolucaoArte(res) {
   const antes = RES;
   RES = res;

@@ -20,7 +20,7 @@ import { validarFichas } from './game/validar.js';
 import { criarAtivacao } from './game/ativacao.js';
 import { criarSons } from './game/sons.js';
 import { criarProgressoJogo } from './game/progresso-jogo.js';
-import { configurarRobo, usarVisual, visualRobo, pedirRobo, soltarRobo } from './engine/robo.js';
+import { configurarRobo, usarVisual, visualRobo, pedirFiguras } from './engine/robo.js';
 import { opcoesEquipamentos } from './game/equipar.js';
 import { preCarregarCenario, imagem, segurarImagens, liberarImagens } from './engine/imagens.js';
 import { imagensDaTela, urlsDaTela } from './game/espera.js';
@@ -54,7 +54,7 @@ abertura.etapa('Progresso salvo e qualidade');
 // opções), já migrado e conferido aqui. Sem localStorage, o jogo segue sem salvar.
 const progresso = criarProgressoJogo(fichas.ordemFases || [], { tanqueInicial: fichas.partida.tanque, droneInicial: fichas.partida.drone, escolhas: ESCOLHAS_OPCOES,
   equipamentos: opcoesEquipamentos(fichas), robo: fichas.robo.opcoes });
-configurarRobo(fichas.robo); usarVisual(progresso.visualRobo || visualRobo()); pedirRobo().then(() => {}); soltarRobo();   // o robô do jogador (v0.39.0)
+configurarRobo(fichas.robo, () => fichas.ajustes.escalaRender); usarVisual(progresso.visualRobo || visualRobo());   // o robô do jogador: as figuras dele só são feitas depois do título
 const sinais = lerSinais(fichas.qualidade.auto);
 const qualidade = escolherPerfil(fichas.qualidade, progresso.opcao('qualidade', fichas.qualidade.padroes.qualidade), sinais, progresso.aparelho);
 // Resolução (v0.23.1): a opção vale por cima do perfil. "acima" = perfil Leve numa resolução maior que a dele:
@@ -243,8 +243,8 @@ if (erros.length) {
       desempenho.desenhar(tela.ctx, agora, tela.escala);
       // a tela de carregamento só sai depois de quadros de verdade (com a ilustração do título)
       if (!pronto) pronto = abertura.quadro(titulo.pronta || titulo.erro || agora - nasceu > fichas.ajustes.abertura.esperaTitulo * 1000, tela.ctx);
-      else if (!logo) { logoEm = agora; logo = fichas.ajustes.abertura.chefes ? [...imagensDaTela(partida, 'inicio'), ...imagensDaTela(partida, 'fases')] : []; liberarImagens([fichas.robo.arte.imagem, ...urlsDaTela(logo)]); }
-      else if (!adiantou && chegouLogo()) { adiantou = true; liberarImagens(); adiantarImagens(partida); partida.menus.garagem.trazerOficinaRobo(); desempenho.trazer(); }
+      else if (!logo) { logoEm = agora; logo = fichas.ajustes.abertura.chefes ? [...imagensDaTela(partida, 'inicio'), ...imagensDaTela(partida, 'fases')] : []; liberarImagens(urlsDaTela(logo)); }
+      else if (!adiantou && chegouLogo()) { adiantou = true; liberarImagens(); adiantarImagens(partida); pedirFiguras(); partida.menus.garagem.trazerOficinaRobo(); desempenho.trazer(); }
       else if (!sinais.placa && !abertura.seguro && partida.estado === 'menu' && partida.hud.telas.aquecido && vezLivre()) { usouVez(); lerPlaca(sinais); sinais.placa = sinais.placa || '?'; abertura.dados({ placa: sinais.placa }); if (pareceXbox(cfgQ.auto, sinais)) toque.proibir(); }
       if (agora - ultimoSinal > 5000) {
         ultimoSinal = agora;

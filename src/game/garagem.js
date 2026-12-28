@@ -27,8 +27,7 @@ import { metodosEquipar } from './garagem-equipar.js';
 import { montar, escolhaDe, idDrone, poderTotal } from './equipar.js';
 import { Oficina } from './garagem-oficina.js';
 // v0.41.0: a oficina do robô (10 KB) só é baixada depois que o título aparece; até lá, esta não faz nada.
-const SEM_OFICINA_ROBO = { saida: null, soltar() {}, veuSaida() {}, abrir(g) { g.trazerOficinaRobo(); } };
-import { pedirRobo } from '../engine/robo.js';
+const SEM_OFICINA_ROBO = { saida: null, soltar() {}, veuSaida() {}, largar() {}, abrir(g) { g.trazerOficinaRobo(); } };
 
 const W = 1920, H = 1080;
 const ENCAIXES = ['lb', 'rb', 'especial'];
@@ -148,7 +147,7 @@ export class Garagem {
     this.pagina = Math.max(0, ids.indexOf(sel));
     this.modo = 'pagina'; this.foco = 0; this.focoLista = 0; this.encFoco = 0; this.pecaFoco = 0;
     this.tTroca = Infinity; this.poeira.length = 0; this.festa = null; this.faiscas.length = 0; this.gasto = null; this.avisoTempo = 0;
-    this.saldoMostrado = this.saldo(p); this.saldoT = 1; this.alerta = null; this.oficina.abrir(p); this.oficinaRobo.soltar(); this.oficinaRobo.saida = null; pedirRobo();
+    this.saldoMostrado = this.saldo(p); this.saldoT = 1; this.alerta = null; this.oficina.abrir(p); this.oficinaRobo.soltar(); this.oficinaRobo.saida = null;
     this.curaAntes = {};
     for (const id of p.f.garagem.drones) this.curaAntes[id] = this.droneComCura(p, id);
   }

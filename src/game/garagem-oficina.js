@@ -14,7 +14,8 @@
 import { formatar } from '../engine/matematica.js';
 import { imagem, temImagem, soltarImagens } from '../engine/imagens.js';
 import { caminhoRetanguloArredondado, caminhoCirculo, diamante } from '../engine/desenho.js';
-import { roboMontado, olhosRobo, visualRobo, versaoRobo, FOLHA_ROBO } from '../engine/robo.js';
+import { pintarRobo, caixaRobo, roboPronto, versaoRobo, BASE_ROBO } from '../engine/robo.js';
+import { OlharRobo } from './olhar-robo.js';
 import { imagemVitrine } from './figuras.js';
 import { montar, poderTotal, escolhaDe, armaDaCasa } from './equipar.js';
 
@@ -334,6 +335,7 @@ export class Oficina {
 
   // ------------------------------------------------------------ animação (passo fixo do jogo)
   animar(g, p, dt, dentro) {
+    (this.olhar || (this.olhar = new OlharRobo(p.f.robo.olhar))).sozinho(dt);
     const na = g.paginas(p)[g.posicaoTroca(p).pagina];
     if (na !== this.id && this.fichaDe(p, na) && g.possui(p, na)) this.mostrar(p, na);
     else if (dentro === false && this.fichaDe(p, g.idPagina(p)) && g.possui(p, g.idPagina(p))) imagem(this.fichaDe(p, g.idPagina(p)).arquivo);   // já vai baixando enquanto o outro sai
@@ -524,17 +526,16 @@ export class Oficina {
     const v = versaoRobo(), q = this.o.robo;
     if (this.vRobo === v || !q) return;
     this.vRobo = v; this.guarda.forEach((x, k) => { if (k.includes('robo')) this.guarda.delete(k); });
-    const m = roboMontado('l', visualRobo()), D = FOLHA_ROBO, e = q.escala;
-    if (!m) { delete this.P.robo; return; }
-    const c = Object.assign(document.createElement('canvas'), { width: Math.ceil(D.largura * e), height: Math.ceil(D.base * e) }), g = c.getContext('2d');
-    g.imageSmoothingQuality = 'high'; g.drawImage(m, 0, 0, D.largura * e, D.altura * e);
-    this.P.robo = [0, 0, c.width, c.height, q.x - D.x0 * e, q.base - D.base * e, c];
+    if (!roboPronto()) { delete this.P.robo; return; }
+    const B = caixaRobo(), e = q.escala, c = Object.assign(document.createElement('canvas'), { width: Math.ceil(B.w * e), height: Math.ceil((BASE_ROBO - B.y) * e) }), g = c.getContext('2d');
+    g.scale(e, e); g.translate(-B.x, -B.y); pintarRobo(g);
+    this.P.robo = [0, 0, c.width, c.height, q.x + B.x * e, q.base - (BASE_ROBO - B.y) * e, c];
   }
   desenharRobo(ctx, pisca) {
-    const q = this.o.robo, m = this.P.robo && roboMontado('l', visualRobo());
-    if (!m) return;
-    ctx.save(); ctx.translate(q.x, q.base); ctx.scale(q.escala, q.escala); ctx.translate(0, -FOLHA_ROBO.base);
-    ctx.drawImage(m, 0, 0, FOLHA_ROBO.largura, FOLHA_ROBO.base, -FOLHA_ROBO.x0, 0, FOLHA_ROBO.largura, FOLHA_ROBO.base); olhosRobo(ctx, true, visualRobo(), pisca); ctx.restore();
+    const q = this.o.robo, o = this.olhar ? this.olhar.estado : { vira: 0 };
+    if (!this.P.robo || !roboPronto()) return;
+    ctx.save(); ctx.translate(q.x, q.base); ctx.scale(q.escala, q.escala); ctx.translate(0, -BASE_ROBO); ctx.beginPath(); ctx.rect(-600, -400, 1800, BASE_ROBO + 400); ctx.clip();
+    pintarRobo(ctx, o.vira, o.sorri ? 'feliz' : pisca > 0.5 ? 'fechado' : 'aberto'); ctx.restore();
   }
   // O tanque montado e parado, sem o robô (atrás da oficina do robô).
   empilhar(ctx) { const c = this.cena; for (const n of [this.o.fundo, ...(this.o.escapeNaFrente ? ['corpo', c.escape] : [c.escape, 'corpo']), c.esteira, c.blindagem, c.lanca, this.o.anel, c.arma]) if (n) this.peca(ctx, n); }

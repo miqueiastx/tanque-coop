@@ -54,7 +54,7 @@ export default {
   // Botões do controle (desenhados por código, genéricos).
   botoesControle: { A: '#4fae3a', B: '#e2483a', X: '#2f8fe0', Y: '#f2bd1d', neutro: '#5d6872' },
   // Quem joga no teclado vê a tecla no lugar do botão.
-  teclas: { A: 'Enter', B: '⌫', X: 'C', Y: 'R', LB: 'Q', RB: 'E', MENU: 'Esc', VIEW: 'F', DIR: '↕↔' },
+  teclas: { A: 'Enter', B: '⌫', X: 'C', Y: 'R', LB: 'Q', RB: 'E', MENU: 'Esc', VIEW: 'F', DIR: '↕↔', MOUSE: 'Mouse' },
 
   // ------------------------------------------------------------ PÍLULA DE DIAMANTES (canto de cima)
   pilula: { altura: 72, tamanho: 42, fundo: 'rgba(42, 26, 16, 0.84)' },
@@ -132,7 +132,6 @@ export default {
       garagemOficina: { x: 1790, y: 222, lado: 'esquerda', altura: 130, larguraTexto: 385 },   // página do Tatu: o balão não cobre o robô (v0.39.0)
       melhorias: { x: 1240, y: 222, lado: 'esquerda', altura: 130, larguraTexto: 440 },   // explica a melhoria em foco (v0.18.2)
       oficina: { x: 176, y: 236, lado: 'direita', altura: 130, larguraTexto: 420 },   // bancada da garagem nova (v0.38.0)
-      oficinaRobo: { x: 176, y: 250, lado: 'direita', altura: 130, larguraTexto: 250, tamanho: 32 },   // oficina do robô (v0.39.0)
       equipar: { x: 1500, y: 106, lado: 'esquerda', altura: 124, larguraTexto: 380, tamanho: 32 },   // tela EQUIPAR da garagem
       opcoes:  { x: 1735, y: 112, lado: 'esquerda', altura: 124 }
     }
@@ -147,7 +146,8 @@ export default {
     garagem: { x: 350, y: 590, w: 480, h: 134 },
     opcoes:  { x: 180, y: 765, w: 136, h: 136 },
     // cartões dos jogadores no rodapé
-    jogadores: { x: 1234, y: 856, w: 280, h: 92, espaco: 24 }
+    // robo = o robô do jogador no cartão do J1: meio (px da borda esquerda), altura dele e quanto dele fica escondido embaixo
+    jogadores: { x: 1234, y: 856, w: 280, h: 92, espaco: 24, robo: { x: 88, alto: 270, baixo: 132 } }
   },
   ativacao: { logo: { x: 400, y: 118, largura: 620 } },
   entrada: {
@@ -162,6 +162,7 @@ export default {
   pausa: { painel: { w: 720, h: 640, y: 170 }, botao: { w: 560, h: 132, espaco: 26 }, escurecer: 0.6 },
   resultado: {
     painel: { w: 1120, h: 572, y: 210 },
+    robo: { x: 205, y: 800, alto: 430, pulo: 70 },      // o robô do jogador ao lado do painel (v0.42.0): meio, chão, altura e pulo
     estrelas: { inicio: 0.35, cada: 0.38, raio: 92 },   // entram uma a uma, com som
     contar: { inicio: 0.5, duracao: 1.1, somCada: 0.09 }, // diamantes somando
     // os 3 critérios das estrelas (v0.19.0): sempre em até duas linhas e com a mesma letra (diminui para os

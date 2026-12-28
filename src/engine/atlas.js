@@ -15,6 +15,7 @@ const VAO = 2;           // px vazios entre figuras (o filtro da GPU lê o vizin
 let folhas = [];         // { canvas, g, prateleiras: [{ y, h, x }], fim }
 
 export function limparAtlas() { folhas = []; }
+export function trocarFolhas(novas) { const f = folhas; folhas = novas; return f; }   // devolve as de antes
 export function folhasAtlas() { return folhas.length; }
 export function canvasAtlas() { return folhas.map((f) => f.canvas); }
 

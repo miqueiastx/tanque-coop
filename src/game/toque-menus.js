@@ -42,11 +42,13 @@ export class ToqueMenus {
     if (!d.arrastou || d.estado !== this.p.estado) return;
     if (d.z && d.z.arrastar) this.deslizar(d.z, x);
     else if (this.p.estado === 'fases') T.arrastarMapa(this.p, -dx);
+    else if (this.p.estado === 'garagem' && this.p.menus.garagem.modo === 'robo') this.p.menus.garagem.oficinaRobo.puxar(dx);   // gira o robô (v0.42.0)
   }
   acabou(id, cancelado) {
     const d = this.dedo, p = this.p;
     if (!d || d.id !== id) return;
     this.dedo = null;
+    if (d.arrastou && p.estado === 'garagem') p.menus.garagem.oficinaRobo.largar();
     if (cancelado || d.estado !== p.estado || (d.z && d.z.arrastar)) return;
     if (!d.arrastou) { this.tocar(d.x, d.y); return; }
     // garagem: arrastar para o lado troca de página

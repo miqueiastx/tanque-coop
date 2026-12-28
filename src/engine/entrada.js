@@ -276,6 +276,12 @@ export function criarEntrada(cfg) {
       }
       return r;
     },
+    // Analógico direito, para os lados: gira o robô na oficina dele (v0.42.0). Sem a folga do meio.
+    girar() {
+      let r = 0;
+      for (const v of vagas) { const pad = padConectado(v), x = pad ? pad.axes[cfg.eixos.direitoX] || 0 : 0; if (Math.abs(x) > 0.18 && Math.abs(x) > Math.abs(r)) r = x; }
+      return r;
+    },
     alguemApertou: (acao) => jogadores[0].apertou[acao] || jogadores[1].apertou[acao],
 
     // --- Vagas ---

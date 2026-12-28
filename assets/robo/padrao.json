@@ -1,0 +1,20 @@
+{
+ "lado": {
+  "larg": 306,
+  "alt": 389,
+  "colunas": 4,
+  "x": 24,
+  "y": 12,
+  "escala": 0.5
+ },
+ "corpo": {
+  "larg": 360,
+  "alt": 462,
+  "escala": 0.6
+ },
+ "voltas": {
+  "larg": 480,
+  "alt": 616,
+  "escala": 0.8
+ }
+}

@@ -1,5 +1,7 @@
-robo-3d.min.js = o boneco do Steel Fauna (modelo próprio) com o three.js r170 embutido.
-O final do arquivo tem uma segunda saída, gerarFolhaEmPartes(visual, pausa): a mesma folha, com uma pausa entre as 16 direções.
+robo-3d.min.js = o boneco do Steel Fauna (modelo próprio) com o three.js r170 embutido. É a única cópia do three.js no projeto.
+A fonte está em fonte/. Só para quem for mexer no modelo: npm ci e depois
+  npx esbuild pacote.js --bundle --minify --format=esm --outfile=../robo-3d.min.js
+O jogo não precisa disso. Os sons de fonte/sons.js têm uma versão ligada à mesa de som do jogo: src/engine/audio/sons-robo.js.
 three.js: https://threejs.org
 
 The MIT License

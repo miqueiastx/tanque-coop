@@ -29,6 +29,8 @@ import { Particulas, FUMACA, FOGO, FAISCA, BRASA, ESCURA } from '../engine/parti
 import { configurarEfeitos, corNeutra } from '../engine/figuras-efeitos.js';
 import { Projeteis } from '../engine/projeteis.js';
 import { Destrocos, ROBO } from '../engine/destrocos.js';
+import { pausarObras, obrasPausadas } from '../engine/robo-obra.js';
+import { OlharRobo } from './olhar-robo.js';
 import { Veiculo } from '../engine/veiculo.js';
 import { Suporte } from '../engine/suporte.js';
 import { Chefe } from '../engine/chefe.js';
@@ -77,6 +79,7 @@ const ARTE_SEM_EFEITOS = { tinta: false, aura: false };
 // Controle sem nada apertado (teste automático de desempenho: tanque e drone parados).
 const CONTROLE_SOLTO = { mover: 0, miraX: 0, miraY: 0, miraLivreX: 0, miraLivreY: 0, girarMira: 0, seg: {}, apertou: {} };
 
+const NA_LUTA = ['jogando', 'pausa', 'apresentacao', 'vitoria', 'fim'];
 export class Partida {
   constructor(fichas, tela, entrada, sons, progresso) {
     this.f = fichas;
@@ -104,6 +107,7 @@ export class Partida {
     this.projeteis.particulas = this.particulas;   // rastros de fumaça dos mísseis
     this.avisos = new AvisosSolo(lim.avisos);
     this.hud = new Hud(fichas.textos, fichas.controles, fichas.ajustes.hud, fichas.estilo, fichas);
+    this.olharRobo = new OlharRobo(fichas.robo.olhar);   // o robô se vira e sorri (v0.42.0)
     this.guia = new Guia(fichas);          // balões da Aurora (data/ui.js, aurora)
     this.hud.mudarEscala(tela.escala);
     configurarVez(fichas.ajustes.abertura.respiro);
@@ -658,6 +662,7 @@ export class Partida {
     ent.atualizar(dt);
     if (this.desempenho) this.desempenho.passo(dt);
     this.tempo += dt;
+    const luta = NA_LUTA.includes(this.estado); if (luta !== obrasPausadas()) pausarObras(luta);   // robô 3D: nada é gerado durante a luta
     this.droneManual = ent.vagaAtiva(1) || ent.tecladoJogador2Ativo;
     // (segurando LB, o View é do atalho do medidor de desempenho: não troca a tela cheia)
     if (ent.alguemApertou('telaCheia') && !(this.desempenho && this.desempenho.atalhoArmado)) this.tela.alternarTelaCheia();
@@ -1056,6 +1061,7 @@ export class Partida {
     this.verificarMortes();
     this.atualizarChefe(dt);
     if (jogando) { this.ondas.atualizar(dt, this); this.dicaDeInimigo(); }
+    this.olharRobo.atualizar(this, dt);
     this.fumacasVeiculos(dt);
     this.particulas.atualizar(dt);
     this.destrocos.atualizar(dt, g, this.terreno, this.particulas);
@@ -1558,6 +1564,7 @@ export class Partida {
 
   // Fim de uma onda vencida (src/game/ondas.js): Kit Remendo conserta o tanque.
   ondaVencida() {
+    this.olharRobo.festejar();
     const cura = this.efeitosModulos.curaFimOnda, t = this.tanque;
     if (!cura || !t.vivo || this.estado !== 'jogando') return;
     const antes = t.vida;
@@ -2083,6 +2090,7 @@ export class Partida {
   }
 
   vencer() {
+    if (this.chefe) this.olharRobo.festejar();
     this.estado = 'vitoria';
     this.tempoFim = 0;
     this.sons.interface('vitoria');

@@ -26,14 +26,15 @@ import { Rodagem } from './rodagem.js';
 import { imagem } from './imagens.js';
 import { guardaGraficos } from './graficos.js';
 import { figuraDaPeca, quebrar, REDONDO, ROBO } from './destrocos.js';
-import { pilotoDe, pintarRobo, visualRobo, chaveVisual, versaoRobo, FRENTE_ROBO } from './robo.js';
+import { pilotoDe, pintarRobo, pintarCorpo, caixaRobo, versaoRobo, CAIXA_CORPO } from './robo.js';
+import { QUADROS_LADO } from './robo-gerar.js';
 
 const DOIS_PI = Math.PI * 2;
 
 // O robô do jogador inteiro, de frente (âncora no meio do corpo). k = metros por px do desenho.
 export function roboSolto(k) {
-  const L = visualRobo(), [x0, y0, x1, y1] = FRENTE_ROBO, mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
-  return peca('robo-solto|' + chaveVisual(L) + k.toFixed(6), { x0: (x0 - mx) * k, y0: (my - y1) * k, x1: (x1 - mx) * k, y1: (my - y0) * k }, (g) => { g.save(); g.scale(k, -k); g.translate(-mx, -my); pintarRobo(g, 'f', L); g.restore(); });
+  const C = CAIXA_CORPO, my = -370;
+  return peca('robo-solto|' + versaoRobo() + '|' + k.toFixed(6), { x0: C.x * k, y0: (my - C.y - C.h) * k, x1: (C.x + C.w) * k, y1: (my - C.y) * k }, (g) => { g.save(); g.scale(k, -k); g.translate(0, -my); pintarCorpo(g, 'normal'); g.restore(); });
 }
 
 // Tangente de fora entre dois círculos (esteira por fora, sentido horário com y para cima).
@@ -223,12 +224,13 @@ export class ArteTanquePintado extends ArteVeiculo {
 
   // ---------------------------------------------------------- peças da arte
   // Peça do atlas com a âncora no pixel (ax, ay) da imagem.
-  pa(nome, r, ax, ay, de = this.img) {
+  pa(nome, r, ax, ay, de = this.img, apagar = null) {
     const k = this.k, [x, y, w, h] = r.atlas, [ox, oy] = r.origem;
     const cx = { x0: (ox - ax) * k, x1: (ox + w - ax) * k, y0: -(oy + h - ay) * k, y1: -(oy - ay) * k };
     return peca(this.chave + nome, cx, (g) => {
       g.save(); g.scale(k, -k); g.translate(-ax, -ay);
       g.drawImage(de.img, x, y, w, h, ox, oy, w, h);
+      if (apagar) g.clearRect(...apagar);
       g.restore();
     });
   }
@@ -237,20 +239,24 @@ export class ArteTanquePintado extends ArteVeiculo {
   get pecaTorreP() { return this.fixa('torre'); }
   get pecaPilotoP() { return this.fixa('piloto'); }
   // v0.39.0: o robô do jogador no lugar do piloto da pintura (data/robo.js, "piloto"). null = este tanque não troca.
-  roboP(fechado) {
+  // Lugar do robô na torre, em metros: { k (metros por px do desenho dele), x, y (canto) }, para quem o desenha por conta própria.
+  lugarRobo() { const C = pilotoDe(this.id), o = this.P.origem; return C && { k: C.escala * this.k, x: (C.x - o[0]) * this.k, y: -(C.y - o[1]) * this.k }; }
+  // olhar (0..5) e olhos ('aberto', 'fechado', 'feliz'): src/game/olhar-robo.js diz quando ele se vira para quem joga.
+  roboP(olhar, olhos) {
     const v = versaoRobo() + '|' + versaoArte();
     if (this.vRobo !== v) {
       this.vRobo = v; this.robos = null;
       const C = pilotoDe(this.id);
       if (C) {
-        const k = this.k, o = this.P.origem, s = C.escala, L = visualRobo(), m = (u, w) => [(C.x + u * s - o[0]) * k, -(C.y + w * s - o[1]) * k], [x0, y1] = m(-220, 55), [x1, y0] = m(655, 740);
-        this.robos = [false, true].map((f) => peca(this.chave + 'robo|' + chaveVisual(L) + f, { x0, y0, x1, y1 }, (g) => {
-          g.save(); g.scale(k, -k); g.translate(C.x - o[0], C.y - o[1]); g.scale(s, s); pintarRobo(g, 'l', L, f); g.restore();
+        const k = this.k, o = this.P.origem, s = C.escala, B = caixaRobo(), m = (u, w) => [(C.x + u * s - o[0]) * k, -(C.y + w * s - o[1]) * k], [x0, y1] = m(B.x, B.y), [x1, y0] = m(B.x + B.w, B.y + B.h);
+        this.robos = new Map();
+        for (const [a, e] of QUADROS_LADO) this.robos.set(a + e, peca(this.chave + 'robo|' + v + a + e, { x0, y0, x1, y1 }, (g) => {
+          g.save(); g.scale(k, -k); g.translate(C.x - o[0], C.y - o[1]); g.scale(s, s); pintarRobo(g, a, e); g.restore();
         }));
-        this.alturaRobo = (this.P.juntas.px.escotilha[1] + 3 - C.y - 60 * s + 4) * k;
+        this.alturaRobo = (this.P.juntas.px.escotilha[1] + 3 - C.y - B.y * s + 4) * k;
       }
     }
-    return this.robos && this.robos[fechado ? 1 : 0];
+    return this.robos && (this.robos.get(olhar + olhos) || this.robos.get(olhar + 'aberto'));
   }
   get pecaAntenaP() { const j = this.P.juntas.px.antena; return this.P.pecas.antena && j ? this.pa('antena', this.P.pecas.antena, j[0], j[1]) : null; }
   // v0.16.2: saia blindada (Jabuti) — por cima das rodas e da esteira
@@ -260,7 +266,7 @@ export class ArteTanquePintado extends ArteVeiculo {
   get pecaCanoP() { const j = this.P.juntas.px.cano; return this.pa('cano', this.P.pecas.cano, j[0], j[1]); }
   // v0.38.0: o começo do cano da arte (o colar redondo), parado na torre: fecha a frente dela atrás da arma acoplada.
   get pecaColarP() { const o = this.P.origem, r = this.P.pecas.cano, w = Math.round((this.P.pecas.torre.origem[0] + this.P.pecas.torre.atlas[2] - r.origem[0]) - 2); return this.pa('colar', { atlas: [r.atlas[0], r.atlas[1], w, r.atlas[3]], origem: r.origem }, o[0], o[1]); }
-  get pecaEscotilhaP() { const j = this.P.juntas.px.escotilha, e = this.P.pecas.escotilha; return e && j ? this.pa('escotilha', e, j[0], j[1]) : null; }
+  get pecaEscotilhaP() { const j = this.P.juntas.px.escotilha, e = this.P.pecas.escotilha; const q = pilotoDe(this.id), a = q && q.apagar; return e && j ? this.pa(a ? 'escotilha-limpa' : 'escotilha', e, j[0], j[1], this.img, a) : null; }   // apagar: sobra do piloto pintado
   pecaRodaP(nome) { const r = this.P.rodas[nome], m = this.ac && this.ac.motor, n = m && m.rodas && m.rodas[r.tipo]; if (n) return this.acoplada(n.peca, n.px[0], n.px[1]); return this.pa(nome, r, r.px[0], r.px[1]); }
 
   // ---------------------------------------------------------- desenho
@@ -330,9 +336,9 @@ export class ArteTanquePintado extends ArteVeiculo {
     if (this.pecaAntenaP) desenharPeca(ctx, this.pecaAntenaP, J.antena[0], J.antena[1], s.antA * 0.5, null);
     // piloto: abaixa no dano; capotado (esconder 0..1) desce para dentro da torre, cortado na borda
     const esc = s.esconder || 0, abaixa = s.abaixar > 0 ? Math.min(1, s.abaixar / 0.15) : 0;
-    const robo = this.roboP(s.piscar < 0);
+    const ol = v.olharRobo, robo = v.semPiloto ? null : this.roboP(ol ? ol.vira : 0, ol && ol.sorri ? 'feliz' : s.piscar < 0 ? 'fechado' : 'aberto');
     const dyP = -abaixa * 0.3 - esc * (robo ? this.alturaRobo : this.alturaPiloto);
-    if (esc < 1 && !v.semPiloto) {   // semPiloto: escotilha vazia (oficina do robô)
+    if (esc < 1 && !v.semPiloto) {   // semPiloto: escotilha vazia
       if (esc > 0) { ctx.save(); ctx.beginPath(); ctx.rect(-50, this.yBorda, 100, 50); ctx.clip(); }
       desenharPeca(ctx, robo || this.pecaPilotoP, 0, dyP, 0, null);
       if (s.piscar < 0 && !robo) this.palpebra(ctx, dyP);
@@ -461,7 +467,7 @@ export class ArteTanquePintado extends ArteVeiculo {
   }
 
   preaquecer() {
-    const l = [this.pecaClarao, this.pecaTorreP, ...(this.roboP(false) ? this.robos : [this.pecaPilotoP]), ...(this.ac ? [this.pecaColarP, ...this.canosAcoplados(), ...this.montadas().map((n) => this.acoplada(n))] : [this.pecaCanoP])];
+    const l = [this.pecaClarao, this.pecaTorreP, ...(this.roboP(0, 'aberto') ? this.robos.values() : [this.pecaPilotoP]), ...(this.ac ? [this.pecaColarP, ...this.canosAcoplados(), ...this.montadas().map((n) => this.acoplada(n))] : [this.pecaCanoP])];
     if (this.pecaEscotilhaP) l.push(this.pecaEscotilhaP);
     if (this.pecaAsaP) l.push(this.pecaAsaP);
     for (let f = 0; f < this.fases; f++) l.push(this.pecaCima(f));

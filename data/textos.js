@@ -127,7 +127,8 @@ export default {
     casa: 'Arma da casa: +{n}%', maximo: 'No máximo!', tudo: 'Tudo montado nesta parte!'
   },
   // Oficina do robô (v0.39.0): nomes das partes e das opções em data/robo.js
-  oficinaRobo: { titulo: 'SEU ROBÔ', parte: 'Robô piloto', emUso: 'Em uso', seu: 'Seu', gratis: 'Grátis', experimentar: 'Experimentar', ficouBom: 'Ficou bom?', noRobo: 'Já está no robô' },
+  oficinaRobo: { parte: 'Robô piloto', surpresa: 'Surpresa', verTanque: 'Ver no tanque', verOficina: 'Voltar à oficina', trocar: 'Trocar', outroTanque: 'Outro tanque', cor: 'Cor', gira: 'Girar', arraste: 'Arraste para girar',
+    semFoto: 'Este aparelho só mostra o robô de sempre' },
   garagemSelecionadoAviso: '{nome} vai para a luta!',
   // v0.12.0: páginas dos drones
   garagemDroneEmUso: 'Drone {nome} vai junto!',

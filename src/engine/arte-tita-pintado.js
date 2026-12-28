@@ -22,7 +22,8 @@ import { imagem } from './imagens.js';
 import { registrarPintado } from './arte-tita.js';
 import { ArteTitaNovo } from './arte-tita-novo.js';
 import { roboSolto } from './arte-tanque-pintado.js';
-import { pilotoDe, pintarRobo, visualRobo, chaveVisual, versaoRobo } from './robo.js';
+import { pilotoDe, pintarRobo, versaoRobo } from './robo.js';
+import { QUADROS_LADO } from './robo-gerar.js';
 
 const VAZIO = { x0: -0.01, y0: -0.01, x1: 0.01, y1: 0.01 };
 const xy = (a) => ({ x: a[0], y: a[1] });
@@ -102,28 +103,29 @@ export class ArteTitaPintado extends ArteTitaNovo {
   // v0.39.0: o piloto da pintura sai (a cabine fica vazia) e o robô do jogador entra no lugar, só dentro do vidro.
   get pecaTronco() { return this.pp('tronco', 'tronco', 0, (g) => this.pintarCabine(g, null)); }
   get pecaPilotoSolto() { const C = pilotoDe(this.id); return C ? roboSolto(C.escala * this.P.escala * this.S) : super.pecaPilotoSolto; }
-  roboP(fechado) {
+  roboP(olhar, olhos) {
     const v = versaoRobo() + '|' + versaoArte();
     if (this.vRobo !== v) {
       this.vRobo = v; this.robos = null;
       const C = pilotoDe(this.id);
       if (C) {
-        const k = this.P.escala, piv = this.P.pecas.tronco.pivo, L = visualRobo(), xs = C.janela.filter((q, i) => i % 2 === 0), ys = C.janela.filter((q, i) => i % 2);
+        const k = this.P.escala, piv = this.P.pecas.tronco.pivo, xs = C.janela.filter((q, i) => i % 2 === 0), ys = C.janela.filter((q, i) => i % 2);
         const cx = { x0: (Math.min(...xs) - piv[0]) * k, x1: (Math.max(...xs) - piv[0]) * k, y0: (piv[1] - Math.max(...ys)) * k, y1: (piv[1] - Math.min(...ys)) * k };
-        this.robos = [false, true].map((f) => this.pc('cabine|' + chaveVisual(L) + f, cx, (g) => this.pintarCabine(g, L, f)));
+        this.robos = new Map();
+        for (const [a, e] of QUADROS_LADO) this.robos.set(a + e, this.pc('cabine|' + versaoRobo() + '|' + a + e, cx, (g) => this.pintarCabine(g, [a, e])));
       }
     }
-    return this.robos && this.robos[fechado ? 1 : 0];
+    return this.robos && (this.robos.get(olhar + olhos) || this.robos.get(olhar + 'aberto'));
   }
-  // Vidro da cabine por dentro (px da pintura): fundo, robô (look), painel na frente dele e o reflexo.
-  pintarCabine(g, look, fechado) {
+  // Vidro da cabine por dentro (px da pintura): fundo, robô (quadro = [olhar, olhos]), painel na frente dele e o reflexo.
+  pintarCabine(g, quadro) {
     const F = this.P.pecas.tronco.pivo, k = this.P.escala, C = pilotoDe(this.id), J = C && C.janela;
     if (!J) return;
     g.save(); g.scale(k, -k); g.translate(-F[0], -F[1]);
     g.beginPath(); for (let i = 0; i < J.length; i += 2) g.lineTo(J[i], J[i + 1]); g.closePath(); g.clip();
     const f = g.createLinearGradient(762, 300, 822, 235); f.addColorStop(0, '#3f6b7a'); f.addColorStop(0.55, '#7fabb9'); f.addColorStop(1, '#c2e0e8');
     g.fillStyle = f; g.fillRect(755, 210, 75, 120);
-    if (look) { g.save(); g.translate(C.x, C.y); g.scale(C.escala, C.escala); pintarRobo(g, 'l', look, fechado); g.restore(); }
+    if (quadro) { g.save(); g.translate(C.x, C.y); g.scale(C.escala, C.escala); pintarRobo(g, ...quadro); g.restore(); }
     g.beginPath(); g.moveTo(755, 294); g.lineTo(800, 294); g.lineTo(806, 290); g.lineTo(830, 290); g.lineTo(830, 330); g.lineTo(755, 330); g.closePath();   // painel: cobre o corte do busto
     g.fillStyle = '#4c5358'; g.fill(); g.lineWidth = 2.2; g.strokeStyle = '#2b1c14'; g.stroke();
     g.fillStyle = '#6f787d'; g.fillRect(768, 296.5, 32, 2.6);
@@ -191,10 +193,10 @@ export class ArteTitaPintado extends ArteTitaNovo {
   brilhoVisor() {}    // o visor pintado já tem brilho
 
   // O piloto pisca: pálpebra por cima do olho pintado.
-  desenharRobo(ctx, v, tempo, corDano) { this.vazia = !!v.semPiloto; super.desenharRobo(ctx, v, tempo, corDano); }
+  desenharRobo(ctx, v, tempo, corDano) { this.vazia = !!v.semPiloto; this.olhar = v.olharRobo; super.desenharRobo(ctx, v, tempo, corDano); }
   olhos(ctx, fechado, ac, flash) {
     if (this.vazia) return;
-    const r = this.roboP(fechado);
+    const ol = this.olhar, r = this.roboP(ol ? ol.vira : 0, ol && ol.sorri ? 'feliz' : fechado ? 'fechado' : 'aberto');
     if (r) { this.dp(ctx, r, 0, 0, 0, flash); return; }
     if (!fechado) return;
     const [x, y, rx, ry] = this.E.olho;
@@ -203,7 +205,7 @@ export class ArteTitaPintado extends ArteTitaNovo {
   }
 
   preaquecer() {
-    const l = [this.pecaChama, this.pecaPunho, this.pecaClarao]; for (let i = 0; i <= 4; i++) l.push(this.pecaLancador(i)); l.push(this.pecaMao(1));
+    const l = [this.pecaChama, this.pecaPunho, this.pecaClarao]; for (let i = 0; i <= 4; i++) l.push(this.pecaLancador(i)); l.push(this.pecaMao(1)); if (this.roboP(0, 'aberto')) l.push(...this.robos.values());
     return l;
   }
 }

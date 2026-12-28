@@ -7,11 +7,11 @@
 // ============================================================================
 import { desenharControleCaiu } from './controle-caiu.js';
 import { pararFolha } from './robo-mapa.js';
-import { soltarRobo } from '../engine/robo.js';
 import { TelaMapa, milhar } from './tela-mapa.js';
 import { ITENS_PRINCIPAL, ITENS_PAUSA, itensOpcoes, ABAS_OPCOES } from './menus.js';
 import { desenharIcone } from './icones.js';
 import { figuraVeiculo } from './figuras.js';
+import { pintarCorpo, roboPronto } from '../engine/robo.js';
 import { idDrone } from './equipar.js';
 import { Interface, prepararFundo } from '../engine/ui/componentes.js';
 import { pontosControle } from '../engine/ui/icones.js';
@@ -202,7 +202,7 @@ export class Telas extends TelaMapa {
     const t = this.comecar(p, p.estado === 'fim' ? 'vitoria' : p.estado);
     if (p.f.ajustes.abertura.soltar && AQUECE_EM.includes(p.estado)) this.aquecer(ctx, p);
     if (p.estado !== 'fases') { pararFolha(); if (this.robo) this.robo.soltar(); }   // a figura 3D do mapa só é feita com ele aberto
-    if (p.estado !== 'garagem') { p.menus.garagem.oficina.soltar(); p.menus.garagem.oficinaRobo.soltar(); p.menus.garagem.oficinaRobo.saida = null; soltarRobo(); }   // v0.38.0: o atlas grande só vive com a garagem aberta
+    if (p.estado !== 'garagem') { p.menus.garagem.oficina.soltar(); p.menus.garagem.oficinaRobo.soltar(); p.menus.garagem.oficinaRobo.saida = null; }   // v0.38.0: o atlas grande só vive com a garagem aberta
     switch (p.estado) {
       case 'titulo': this.telaTitulo(ctx, p, t); break;
       case 'inicio': this.telaEntrada(ctx, p, t); break;
@@ -327,7 +327,12 @@ export class Telas extends TelaMapa {
   cartaoJogador(ctx, p, j, c) {
     const ui = this.ui, x = c.x + j * (c.w + c.espaco), ativo = j === 0 ? p.entrada.vaga(0) !== null : p.droneManual || p.entrada.vaga(1) !== null;
     ui.painel(ctx, x, c.y - c.h / 2, c.w, c.h, j === 0 ? 'verde' : ativo ? 'azul' : 'creme', 26);
-    figuraVeiculo(ctx, p, ui, j === 0 ? p.tanqueEscolhido() : 'drone', x + 80, c.y + c.h / 2 - 20, j === 0 ? 106 : 96);
+    // v0.42.0: o J1 é o robô do jogador, com o visual dele, do peito para cima e saindo por cima do cartão
+    if (j === 0 && roboPronto()) {
+      const R = c.robo;
+      ctx.save(); ctx.beginPath(); ctx.rect(x, c.y - c.h * 2, c.w, c.h * 2.5 - 5); ctx.clip();
+      ctx.translate(x + R.x, c.y + c.h / 2 + R.baixo); ctx.scale(R.alto / 640, R.alto / 640); pintarCorpo(ctx, 'normal'); ctx.restore();
+    } else figuraVeiculo(ctx, p, ui, j === 0 ? p.tanqueEscolhido() : 'drone', x + 80, c.y + c.h / 2 - 20, j === 0 ? 106 : 96);
     ui.texto(ctx, j === 0 ? this.t.j1 : ativo ? this.t.j2 : this.t.auto, x + c.w - 72, c.y - 4, 42, { cor: '#fff' });
   }
 
@@ -475,6 +480,7 @@ export class Telas extends TelaMapa {
     ctx.globalAlpha = 0.6 * k; ctx.fillStyle = '#20130b'; ctx.fillRect(-SOBRA, 0, W + 2 * SOBRA, H);
     ctx.globalAlpha = k;
     ui.painel(ctx, x, P.y, P.w, P.h, r.venceu ? 'creme' : 'vermelho');
+    this.roboResultado(ctx, p, r.venceu, tr);
     // título: cai com um quique
     const q = limita(tr / 0.3), sobe = (1 - q) * -60 + (tr < 0.5 ? Math.sin(limita((tr - 0.3) / 0.2) * PI) * -12 : 0);
     ui.faixa(ctx, r.venceu ? t.vitoria : t.fimDeJogo, W / 2, P.y - 22 + sobe, 110, r.venceu ? 'verde' : 'vermelho');
@@ -521,6 +527,15 @@ export class Telas extends TelaMapa {
     }
     this.h.avisoProgresso(ctx, p);
   }
+  // v0.42.0: o robô do jogador ao lado do painel: comemora na vitória e fica triste na derrota.
+  roboResultado(ctx, p, feliz, tr) {
+    if (!roboPronto()) return;
+    const R = this.u.resultado.robo, u = limita((tr - 0.15) / 0.35), s = R.alto / 640, pulo = feliz ? Math.abs(Math.sin(Math.max(0, tr - 0.5) * PI * 1.6)) * R.pulo * Math.max(0.25, 1 - tr / 5) : 0;
+    if (u <= 0) return;
+    ctx.save(); ctx.translate(R.x - (1 - u) * (1 - u) * 420, R.y);
+    ctx.fillStyle = 'rgba(12,7,4,.4)'; ctx.beginPath(); ctx.ellipse(0, 0, R.alto * (0.24 - pulo * 0.0008), R.alto * 0.04, 0, 0, PI * 2); ctx.fill();
+    ctx.translate(0, -pulo); ctx.scale(s, s); pintarCorpo(ctx, feliz ? 'feliz' : 'triste'); ctx.restore();
+  }
   // Linha com os 3 critérios: estrela + ícone + frase. Conseguido = estrela cheia e texto escuro.
   // v0.19.0: letra grande e do MESMO tamanho nos três, em duas linhas; estrela em cima do ícone.
   criteriosEstrelas(ctx, p, r, x, y, w) {
@@ -547,6 +562,7 @@ export class Telas extends TelaMapa {
     ctx.globalAlpha = 0.6 * k; ctx.fillStyle = '#20130b'; ctx.fillRect(-SOBRA, 0, W + 2 * SOBRA, H);
     ctx.globalAlpha = k;
     ui.painel(ctx, x, P.y, P.w, P.h, 'creme');
+    this.roboResultado(ctx, p, r.salvou, tr);
     const q = limita(tr / 0.3), sobe = (1 - q) * -60;
     const titulo = r.salvou ? t.bonusBaseSalva : (r.motivo === 'base' ? t.bonusBaseCaiu : t.bonusTanqueCaiu);
     ui.faixa(ctx, titulo, W / 2, P.y - 22 + sobe, 96, r.salvou ? 'verde' : 'laranja', 'forte');

@@ -34,7 +34,8 @@
 //                   'beija-flor': { a: 'escudo', b: 'conserto', x: 'turbo', m1: null, m2: null } },
 //       extras: { tanque: false, drone: false } },   // 2º encaixe de módulo comprado
 //     robo: {                             // v0.39.0 (versão 12): o robô do jogador (data/robo.js)
-//       visual: { cabeca: 'bone', costas: 'nada', olho: 'redondos', luz: 'azul', cor: 'marfim' },   // ids das opções
+//       visual: { cabeca: 'bone', corCabeca: 0, olho: 'redondos', luz: 'azul', pad: 'liso', cor: 'marfim', ades: 'nada', corAdes: 0,
+//                 costas: 'nada', corCostas: 0 },   // ids das opções; cor de peça = posição na lista "cores" dela
 //       comprados: ['cabeca-bone'] } }    // campo-id do que foi comprado (o que é grátis não entra)
 // Versão 1 (até a v0.3.x) guardava "moedas": a migração passa o saldo para
 // "diamantes", sem perder nada. Versão 2 (v0.4 a v0.5.2) não tinha "garagem":
@@ -77,6 +78,8 @@
 // Versão 13 (v0.41.0): armas compartilhadas. Lebre e Jabuti também têm armas: a melhoria "dano" já paga em cada um vira o
 // nível da arma dele (se a arma já tiver nível, fica o maior). A arma característica (loja.origem) é de quem tem o tanque:
 // não se compra, e não aparece em "possuidas" sem ele. O formato é o mesmo.
+// Versão 14 (v0.42.0): robô em 3D. O visual ganha pintura (pad), adesivo (ades) e as cores das peças, tudo no padrão. O que o jogador
+// usava e comprou continua com os mesmos ids; peça ou adesivo que não existe vira o primeiro da lista. Nenhum diamante muda.
 // Nos métodos abaixo, dono 'drone' (ou id null em niveis) = o drone escolhido.
 // Para mudar o formato no futuro: suba VERSAO e escreva a conversão em migrar().
 // ============================================================================
@@ -84,7 +87,7 @@ import { criarProgresso } from '../engine/progresso.js';
 
 const CHAVE = 'tanqueCoop.progresso';
 const CHAVE_VOLUMES_ANTIGA = 'tanqueCoop.volumes'; // até a v0.2.4 os volumes ficavam aqui
-const VERSAO = 13;
+const VERSAO = 14;
 
 // tanqueInicial: o tanque que todo jogador já tem (data/index.js, partida.tanque).
 // droneInicial: o drone que todo jogador já tem (data/index.js, partida.drone).
@@ -166,13 +169,17 @@ export function validarArmas(armas, niveis, equip, possuidos = []) {
   return r;
 }
 
-// v12: o robô do jogador. opcoes = data/robo.js, "opcoes": { cabeca: [{ id, preco }, ...], ... }.
+// v12: o robô do jogador. opcoes = data/robo.js, "opcoes": { cabeca: [{ id, preco, cores }, ...], ... }.
+const COR_PECA = { cabeca: 'corCabeca', ades: 'corAdes', costas: 'corCostas' };          // v14: cor = posição na lista da peça
+const COR_ITEM = { ...COR_PECA, olho: 'luz', pad: 'cor' };                              // a cor que acompanha cada parte
 export function validarRobo(robo, opcoes) {
   const r = ehObjeto(robo) ? robo : {}, vis = ehObjeto(r.visual) ? r.visual : {}, comprados = [], visual = {};
   for (const c in opcoes) for (const o of opcoes[c]) if (o.preco > 0 && Array.isArray(r.comprados) && r.comprados.includes(c + '-' + o.id)) comprados.push(c + '-' + o.id);
   for (const c in opcoes) {
     const o = opcoes[c].find((q) => q.id === vis[c]);
-    visual[c] = o && (!o.preco || comprados.includes(c + '-' + o.id)) ? o.id : opcoes[c][0].id;
+    const usa = o && (!o.preco || comprados.includes(c + '-' + o.id)) ? o : opcoes[c][0];
+    visual[c] = usa.id;
+    if (COR_PECA[c]) visual[COR_PECA[c]] = usa === o && usa.cores ? inteiro(vis[COR_PECA[c]], 0, usa.cores.length - 1, 0) : 0;
   }
   return { visual, comprados };
 }
@@ -293,7 +300,7 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
         if (ehObjeto(enc)) for (const k in enc) if (enc[k] === 'soco') enc[k] = 'salva';
       }
       // v11: o nível de "dano" do tanque com armas vira o nível da primeira arma (validarArmas, na conferência logo depois).
-      // v12: o robô novo entra sozinho na conferência (validarRobo).
+      // v12 e v14: o robô e os campos novos dele entram sozinhos na conferência (validarRobo).
       // v8: nada a converter (a conferência dos ids de veículos fica em validarSave).
       if (ehObjeto(d.garagem)) delete d.garagem.drone;
       if (ehObjeto(d.equipamentos) && ehObjeto(d.equipamentos.encaixes)) delete d.equipamentos.encaixes.drone;
@@ -535,6 +542,12 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
       d().robo.visual[campo] = id;
       prog.salvar();
       return true;
+    },
+    // Guarda o visual que está na tela: só as partes que o jogador tem; as que estão só de prova ficam como estavam (v0.42.0).
+    vestirRobo(v) {
+      const V = d().robo.visual, antes = JSON.stringify(V);
+      for (const c in COR_ITEM) if (this.temRobo(c, v[c])) { V[c] = v[c]; V[COR_ITEM[c]] = v[COR_ITEM[c]]; }
+      if (JSON.stringify(V) !== antes) prog.salvar();
     },
     // Compra uma opção (o preço é o da ficha) e já põe no robô.
     comprarRobo(campo, id) {

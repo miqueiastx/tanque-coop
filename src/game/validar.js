@@ -80,46 +80,64 @@ function validarToque(f, exigir) {
   const t = f.textos.toque || {};
   for (const k in t) exigir(k in f.textos, `data/textos.js, toque.${k}: não existe texto com esse nome`);
 }
-// v0.39.0: o robô do jogador (data/robo.js).
-const FORMAS_OLHO = ['redondo', 'serio', 'arregalado', 'feliz', 'bravo'];
+// v0.42.0: o robô do jogador, em 3D (data/robo.js). As peças que o modelo sabe fazer (vendor/robo-3d/fonte/modelo.js):
+const MODELO_ROBO = {
+  cabeca: ['antena', 'bone', 'fones', 'gato', 'palha', 'capacete', 'moicano', 'cartola', 'viking', 'coroa'],
+  olho: ['redondos', 'serios', 'grandes', 'felizes', 'bravos', 'pisca', 'coracao', 'estrela'],
+  pad: ['liso', 'duas', 'listras', 'camuflado', 'onca', 'raios', 'estrelas', 'chamas'],
+  ades: ['nada', 'estrela', 'raio', 'coracao', 'pata', 'sete', 'foguete', 'dino', 'brasil'],
+  costas: ['nada', 'cachecol', 'gravata', 'mochila', 'capa', 'asas', 'jato']
+};
+const COR_PARTE = { cabeca: 'corCabeca', olho: 'luz', pad: 'cor', ades: 'corAdes', costas: 'corCostas' };
 function validarRoboFicha(f, exigir) {
+  const jm = (f.ui.menu.jogadores || {}).robo || {}, jr = (f.ui.resultado || {}).robo || {};
+  exigir(['x', 'alto', 'baixo'].every((k) => Number.isFinite(jm[k])) && jm.alto > 0, 'data/ui.js, menu.jogadores.robo: precisa de x, alto e baixo (números)');
+  exigir(['x', 'y', 'alto', 'pulo'].every((k) => Number.isFinite(jr[k])) && jr.alto > 0, 'data/ui.js, resultado.robo: precisa de x, y, alto e pulo (números)');
   const r = f.robo, o = 'data/robo.js';
-  exigir(r && r.arte && r.partes && r.opcoes && r.tempos && r.sons && r.mapa, `${o}: precisa dos blocos arte, partes, opcoes, tempos, sons e mapa`);
-  if (!r || !r.opcoes || !r.partes) return;
+  const blocos = ['padrao', 'partes', 'opcoes', 'figuras', 'olhar', 'piloto', 'mapa'];
+  exigir(r && blocos.every((k) => r[k]), `${o}: precisa dos blocos ${blocos.join(', ')}`);
+  if (!r || !blocos.every((k) => r[k])) return;
   const num = (x) => typeof x === 'number' && Number.isFinite(x), hex = (c) => /^#[0-9a-f]{6}$/i.test(c || '');
-  for (const k of ['imagem', 'pecas']) exigir(r.arte && typeof r.arte[k] === 'string' && r.arte[k], `${o}, arte: falta "${k}" (o caminho do arquivo)`);
-  for (const c of ['cabeca', 'costas', 'olho', 'luz', 'cor']) {
-    const l = r.opcoes[c], oc = `${o}, opcoes.${c}`;
+  for (const k of ['ficha', 'lado', 'corpo', 'voltas']) exigir(typeof r.padrao[k] === 'string' && r.padrao[k], `${o}, padrao: falta "${k}" (o caminho do arquivo)`);
+  for (const c of [...Object.keys(MODELO_ROBO), 'luz', 'cor']) {
+    const l = r.opcoes[c], oc = `${o}, opcoes.${c}`, corSo = c === 'luz' || c === 'cor';
     exigir(Array.isArray(l) && l.length > 0, `${oc}: precisa ser uma lista com pelo menos uma opção`);
-    if (!Array.isArray(l)) continue;
+    if (!Array.isArray(l) || !l.length) continue;
     exigir(new Set(l.map((q) => q.id)).size === l.length, `${oc}: há dois itens com o mesmo id`);
-    exigir(l[0] && l[0].preco === 0, `${oc}: a primeira opção é a do robô novo, então o preço dela precisa ser 0`);
+    exigir(l[0].preco === 0, `${oc}: a primeira opção é a do robô novo, então o preço dela precisa ser 0`);
     l.forEach((q, i) => {
       const oi = `${oc}, item ${i + 1} ("${q.id}")`;
       exigir(/^[a-z0-9_]+$/.test(q.id || ''), `${oi}: "id" só pode ter letras minúsculas sem acento, números e _`);
       exigir(typeof q.nome === 'string' && q.nome, `${oi}: falta "nome"`);
       exigir(Number.isInteger(q.preco) && q.preco >= 0, `${oi}: "preco" precisa ser um número inteiro (0 = grátis)`);
-      if (c === 'cabeca' || c === 'costas') exigir(q.desenho === null || (typeof q.desenho === 'string' && q.desenho), `${oi}: "desenho" é o nome da peça em robo.json, ou null`);
-      if (c === 'luz' || c === 'cor') exigir(hex(q.cor), `${oi}: "cor" precisa ser como '#5aa0eb'`);
-      if (c === 'olho') exigir(FORMAS_OLHO.includes(q.forma), `${oi}: "forma" precisa ser ${FORMAS_OLHO.join(', ')}`);
+      if (corSo) { exigir(hex(q.cor), `${oi}: "cor" precisa ser como '#5aa0eb'`); exigir(q.preco === 0, `${oi}: cor é sempre grátis, então o preço precisa ser 0`); return; }
+      exigir(MODELO_ROBO[c].includes(q.modelo || q.id), `${oi}: o modelo 3D não tem a peça "${q.modelo || q.id}" (tem: ${MODELO_ROBO[c].join(', ')}). Use uma delas em "modelo"`);
+      if (q.cores) exigir(['cabeca', 'ades', 'costas'].includes(c) && Array.isArray(q.cores) && q.cores.length > 0 && q.cores.every(hex), `${oi}: "cores" precisa ser uma lista de cores como '#5aa0eb', ou null (olhos e pintura usam as listas luz e cor)`);
     });
   }
-  const campos = Object.values(r.partes).flatMap((p) => p.campos || []);
+  for (const c in r.opcoes) exigir(MODELO_ROBO[c] || c === 'luz' || c === 'cor', `${o}, opcoes.${c}: lista desconhecida`);
+  exigir(r.opcoes.ades && r.opcoes.ades.some((q) => q.cores), `${o}, opcoes.ades: pelo menos um adesivo precisa ter "cores"`);
+  const itens = Object.values(r.partes).map((p) => p.item);
   for (const [id, p] of Object.entries(r.partes)) {
-    exigir(p.nome && p.explica && Array.isArray(p.mira) && p.mira.length === 2 && p.mira.every(num), `${o}, partes.${id}: precisa de nome, explica e mira [x, y]`);
-    for (const c of p.campos || []) exigir(r.opcoes[c], `${o}, partes.${id}: a lista "${c}" não existe em opcoes`);
+    exigir(p.nome && ['y', 'd', 'gira'].every((k) => num(p[k])) && p.d > 8 && p.d < 60, `${o}, partes.${id}: precisa de nome, y, d (8 a 60) e gira`);
+    exigir(MODELO_ROBO[p.item] && p.cor === COR_PARTE[p.item], `${o}, partes.${id}: "item" precisa ser ${Object.keys(MODELO_ROBO).join(', ')}, com "cor" igual a ${COR_PARTE[p.item] || 'o campo da cor dele'}`);
   }
-  for (const c in r.opcoes) exigir(campos.filter((q) => q === c).length === 1, `${o}: a lista "${c}" precisa aparecer em uma (e só uma) das partes`);
-  for (const k of ['voa', 'volta', 'sai', 'pinta', 'olho', 'chega', 'pressa']) exigir(r.tempos && num(r.tempos[k]) && r.tempos[k] > 0 && r.tempos[k] <= 5, `${o}, tempos.${k}: precisa ser maior que 0 e até 5`);
-  for (const k of ['voar', 'encaixar']) exigir(r.sons && f.audio.efeitos[r.sons[k]], `${o}, sons.${k}: o som "${r.sons && r.sons[k]}" não existe em data/audio/efeitos.js`);
-  for (const k of ['altura', 'velocidade', 'velocidadeLonge', 'passo', 'espera']) exigir(r.mapa && num(r.mapa[k]) && r.mapa[k] > 0, `${o}, mapa.${k}: precisa ser maior que 0`);
-  for (const id in r.piloto || {}) {
+  for (const c in MODELO_ROBO) exigir(itens.filter((q) => q === c).length === 1, `${o}: a lista "${c}" precisa aparecer em uma (e só uma) das partes`);
+  for (const k of ['lado', 'corpo', 'mapa', 'voltas']) exigir(num(r.figuras[k]) && r.figuras[k] >= 0.2 && r.figuras[k] <= 2, `${o}, figuras.${k}: precisa ficar entre 0,2 e 2`);
+  exigir(num(r.figuras.espera) && r.figuras.espera >= 5 && r.figuras.espera <= 60, `${o}, figuras.espera: de 5 a 60 segundos`);
+  const h = r.olhar;
+  exigir(Array.isArray(h.cada) && h.cada.length === 2 && h.cada.every(num) && h.cada[0] > 0 && h.cada[1] >= h.cada[0], `${o}, olhar.cada: precisa ser [mínimo, máximo] em segundos`);
+  for (const k of ['vira', 'fica', 'projetil']) exigir(num(h[k]) && h[k] > 0, `${o}, olhar.${k}: precisa ser maior que 0`);
+  for (const k of ['depoisDoDano', 'comecoDoChefe']) exigir(num(h[k]) && h[k] >= 0, `${o}, olhar.${k}: precisa ser 0 ou mais`);
+  exigir(num(h.vidaMinima) && h.vidaMinima >= 0 && h.vidaMinima <= 1, `${o}, olhar.vidaMinima: fica entre 0 e 1 (0.4 = 40%)`);
+  for (const k of ['altura', 'velocidade', 'velocidadeLonge', 'passo']) exigir(num(r.mapa[k]) && r.mapa[k] > 0, `${o}, mapa.${k}: precisa ser maior que 0`);
+  for (const id in r.piloto) {
     const q = r.piloto[id], op = `${o}, piloto.${id}`;
     exigir(f.veiculos[id], `${op}: o tanque "${id}" não existe`);
     exigir(['escala', 'x', 'y'].every((k) => num(q[k])) && q.escala > 0 && q.escala < 2, `${op}: precisa de escala (maior que 0), x e y`);
+    if (q.apagar) exigir(Array.isArray(q.apagar) && q.apagar.length === 4 && q.apagar.every(num), `${op}, apagar: precisa ser [x, y, largura, altura]`);
     if (q.janela) exigir(Array.isArray(q.janela) && q.janela.length >= 6 && q.janela.length % 2 === 0 && q.janela.every(num), `${op}, janela: precisa ser uma lista de pares x, y (3 pontos ou mais)`);
   }
-  exigir(r.mapa && hex(r.mapa.corDetalhe), `${o}, mapa.corDetalhe: precisa ser uma cor como '#7f7a6e'`);
 }
 
 export function validarFichas(f) {

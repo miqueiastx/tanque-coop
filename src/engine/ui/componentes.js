@@ -300,8 +300,9 @@ export class Interface {
         }
       });
     }
-    this.colar(ctx, p, pos ? W - pos.direita - p.w : W / 2 - p.w / 2, (pos ? pos.y : d.y) - d.altura / 2);
-    return pos ? W - pos.direita - p.w : W / 2 - p.w / 2;
+    const x0 = pos && pos.direita !== undefined ? W - pos.direita - p.w : W / 2 - p.w / 2;   // sem "direita": no meio
+    this.colar(ctx, p, x0, (pos ? pos.y : d.y) - d.altura / 2);
+    return x0;
   }
 
   // Modo toque: em vez da barra de dicas, só o Voltar e o que não tem outro botão na tela (Sem fim, Testar, Equipar...).

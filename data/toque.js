@@ -47,7 +47,7 @@ export default {
       A: { acao: 'confirmar', icone: 'certo', cor: 'verde' }, B: { acao: 'sair', icone: 'voltar', cor: 'cinza' },
       X: { acao: 'turbo', icone: 'proximo', cor: 'azul' }, Y: { acao: 'especial', icone: 'engrenagem', cor: 'laranja' } } },
     opcoes: { painel: { y: 130, h: 800 }, linha: { altura: 122 } },
-    aurora: { posicoes: { entrada: { larguraTexto: 300 }, opcoes: { y: 985 }, oficinaRobo: { y: 625, larguraTexto: 300 } } }   // os balões não cobrem botões nem abas
+    aurora: { posicoes: { entrada: { larguraTexto: 300 }, opcoes: { y: 985 } } }   // os balões não cobrem botões nem abas
   },
   garagem: { layout: { linhaMelhoria: 132, equipar: { especialY: 900, aviso: 905, grade: { altura: 320 } } } },
   // Câmera com os botões de toque: o tanque fica depois da alavanca, e o chefe ou o inimigo mais perto, antes dos botões da

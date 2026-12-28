@@ -1,133 +1,110 @@
 // ============================================================================
-// ROBÔ DO JOGADOR EM CAMADAS (motor, v0.39.0) — monta o robô escolhido (data/robo.js) com os
-// desenhos de assets/robo/. Duas vistas: 'f' = de frente, corpo inteiro; 'l' = de lado, busto.
-//
-//   lataria (multiplicada pela cor) + resto + peça da cabeça + peça das costas; os olhos são por código.
-// Cada montagem é feita UMA vez, num canvas, e reaproveitada até o visual mudar.
-// Desenho que não existir em robo.json não aparece e não dá erro.
-// Um VISUAL é { cabeca, costas, olho, luz, cor } com os ids de data/robo.js.
+// ROBÔ DO JOGADOR (motor, v0.42.0). O boneco é 3D, mas o jogo só desenha figuras prontas, feitas uma vez por visual
+// (robo-obra.js manda fazer; robo-gerar.js faz). Este arquivo guarda as do visual atual e sabe desenhá-las:
+//   de lado, na escotilha (pintarRobo), no sistema de px do desenho dos tanques: cabeça em (302, 363), borda da escotilha em 735;
+//   de corpo inteiro, de frente (pintarCorpo).
+// O robô marfim de sempre já vem em fotos (assets/robo/padrao*): não espera o 3D e fica onde não há WebGL.
+// Um VISUAL é { cabeca, corCabeca, olho, luz, pad, cor, ades, corAdes, costas, corCostas }: ids de data/robo.js; as cores
+// das peças são a posição na lista "cores" delas.
 // ============================================================================
-import { imagem, soltarImagens } from './imagens.js';
 import { aoLimparGraficos } from './graficos.js';
+import { QUADROS_LADO, POSES, CAIXA_CORPO } from './robo-gerar.js';
+import { fazerFiguras, soltarFigura, obrasPausadas } from './robo-obra.js';
 
-const LARG = 1050, ALT = 760, DX = 300;      // folha da montagem: a capa passa 300 px para a esquerda do desenho
-export const FOLHA_ROBO = { largura: LARG, altura: ALT, x0: DX, base: 735 };   // base = corte reto do busto de lado
-let F = null, pecas = null, pedido = null, atual = null, versao = 0;
-const MAX = 6, cache = new Map();
+export const BASE_ROBO = 735;
+let F = null, atual = null, versao = 0, fig = null, obra = null, medida = () => 1, desistiu = null;
+// Campo do visual com a cor de cada peça que tem cores próprias.
+export const COR_DE = { cabeca: 'corCabeca', ades: 'corAdes', costas: 'corCostas' };
 
-export const FRENTE_ROBO = [0, 0, 744, 756];   // caixa do desenho de frente
-export function configurarRobo(ficha) { F = ficha; atual = visualPadrao(); }
-// A folha de peças é grande: só fica na memória com a garagem aberta. Fora dela bastam as duas montagens
-// do visual atual (de lado e de frente). pedirRobo() traz a folha; soltarRobo() guarda as montagens e devolve a memória.
-let quer = false;
-export function pedirRobo() {
-  quer = true;
-  if (!pedido && F) {
-    const im = imagem(F.arte.imagem);
-    const p = pedido = Promise.all([
-      pecas || fetch(F.arte.pecas).then((r) => (r.ok ? r.json() : null)).then((j) => { pecas = j; }).catch(() => { console.warn('Não carregou: ' + F.arte.pecas); }),
-      im.pronta || im.erro ? null : new Promise((ok) => { im.img.addEventListener('load', ok); im.img.addEventListener('error', ok); })
-    ]).then(() => { if (pedido !== p) return; chegou = true; versao++; if (!quer) soltarRobo(); });
-  }
-  return pedido || Promise.resolve();
-}
-let chegou = false;                          // a primeira carga acabou (com arte ou com erro)
-const temFolha = () => !!pedido && !!pecas && imagem(F.arte.imagem).pronta;
-export function soltarRobo() {
-  quer = false;
-  if (!temFolha()) return;                   // ainda chegando: solta sozinha quando chegar
-  const l = ['l', 'f'].map((v) => [v + false + chaveVisual(atual), roboMontado(v, atual)]);
-  cache.clear(); for (const [k, c] of l) cache.set(k, c);
-  pedido = null; soltarImagens([F.arte.imagem]);
-}
-export const roboPronto = () => temFolha() || (!!atual && cache.has('lfalse' + chaveVisual(atual)));
-export const roboChegou = () => ({ pronta: chegou || !F });
-
-export function visualPadrao() { const r = {}; for (const k in F.opcoes) r[k] = F.opcoes[k][0].id; return r; }
+export function configurarRobo(ficha, tamanho) { F = ficha; atual = visualPadrao(); if (tamanho) medida = tamanho; }
+export function visualPadrao() { const r = {}; for (const k in F.opcoes) { r[k] = F.opcoes[k][0].id; if (COR_DE[k]) r[COR_DE[k]] = 0; } return r; }
 export function opcaoRobo(campo, id) { return F.opcoes[campo].find((o) => o.id === id) || F.opcoes[campo][0]; }
-export const chaveVisual = (v) => [v.cor, v.luz, v.olho, v.cabeca, v.costas].join('.');
-// O visual que todos os desenhos usam (o do progresso salvo). versaoRobo muda quando ele (ou a arte) muda.
-export function usarVisual(v) {
-  if (atual && chaveVisual(v) === chaveVisual(atual)) return;
-  atual = { ...v }; versao++;
-  if (chegou && !roboPronto()) { pedirRobo(); quer = false; }   // visual trocado com a garagem fechada (apagar progresso): busca a folha, monta e solta
+const CAMPOS = ['cabeca', 'corCabeca', 'olho', 'luz', 'pad', 'cor', 'ades', 'corAdes', 'costas', 'corCostas'];
+export const chaveVisual = (v) => CAMPOS.map((k) => v[k] ?? 0).join('.');
+
+// O visual e as listas como o modelo 3D entende (posições e nomes dele).
+const nome = (campo, id) => { const o = opcaoRobo(campo, id); return o.modelo || o.id; };
+const lugar = (campo, id) => Math.max(0, F.opcoes[campo].findIndex((o) => o.id === id));
+export function fichaVisual(v) { return { ...v, cabeca: nome('cabeca', v.cabeca), olho: nome('olho', v.olho), pad: nome('pad', v.pad), ades: nome('ades', v.ades), costas: nome('costas', v.costas), luz: lugar('luz', v.luz), cor: lugar('cor', v.cor) }; }
+export function listasRobo() {
+  const O = F.opcoes, peca = (l) => l.map((o) => [o.modelo || o.id, o.nome, o.preco, o.cores || null]), cor = (l) => l.map((o) => [o.nome, o.cor]);
+  return { CABECA: peca(O.cabeca), COSTAS: peca(O.costas), ADES: peca(O.ades), CORES: cor(O.cor), LUZES: cor(O.luz), V_: [...O.ades.find((o) => o.cores).cores] };
 }
+export function mandarFazer(v, quais) {
+  const k = medida(), q = {};
+  for (const n of quais) q[n] = Math.max(0.2, F.figuras[n] * k);
+  return fazerFiguras({ v: fichaVisual(v), listas: listasRobo(), quais: q }, F.figuras.espera);
+}
+
+// O visual que todos os desenhos usam (o do progresso salvo). versaoRobo muda quando ele chega pronto.
+export function usarVisual(v) { atual = { ...visualPadrao(), ...v }; }
 export const visualRobo = () => atual;
 export const versaoRobo = () => versao;
+const padrao = () => chaveVisual(atual) === chaveVisual(visualPadrao());
 
-export const pecaRobo = (nome) => (pecas && pecas[nome]) || null;   // [x, y, largura, altura, posX, posY]
-export const imagemRobo = () => imagem(F.arte.imagem).img;
-
-function folha() { const c = document.createElement('canvas'); c.width = LARG; c.height = ALT; return c; }
-function monta(vista, look, comOlhos) {
-  const C = folha(), c = C.getContext('2d'), L = folha(), l = L.getContext('2d'), im = imagemRobo(), cor = opcaoRobo('cor', look.cor).cor;
-  const de = (g, n) => { const p = pecas[n]; if (p) g.drawImage(im, p[0], p[1], p[2], p[3], p[4] + DX, p[5], p[2], p[3]); };
-  const modo = (g, m) => { g.globalCompositeOperation = m; };
-  const lata = (n) => {
-    if (!pecas[n]) return;
-    modo(l, 'source-over'); l.clearRect(0, 0, LARG, ALT); de(l, n);
-    modo(l, 'multiply'); l.fillStyle = cor; l.fillRect(0, 0, LARG, ALT);
-    modo(l, 'destination-in'); de(l, n);
-    modo(c, 'lighter'); c.drawImage(L, 0, 0); modo(c, 'source-over');
+// Faz (ou espera) as figuras do visual atual. Pode chamar à vontade: só trabalha quando elas faltam.
+export function pedirFiguras() {
+  if (!F) return Promise.resolve();
+  const chave = chaveVisual(atual);
+  if (fig && fig.chave === chave) return Promise.resolve();
+  if (obra && obra.chave === chave) return obra.fim;
+  if (obra && obra.parar) obra.parar();
+  const esta = obra = { chave };
+  desistiu = null;
+  const guardar = (r, reserva) => {
+    if (obra !== esta) { if (r && !reserva) for (const k in r) soltarFigura(r[k]); return; }
+    obra = null; if (!r) return;
+    const velha = fig; fig = { chave, lado: r.lado, corpo: r.corpo, reserva }; versao++;
+    if (velha && !velha.arquivo) { soltarFigura(velha.lado); soltarFigura(velha.corpo); }
+    fig.arquivo = !!r.arquivo;
   };
-  lata(vista + '-lata'); modo(c, 'lighter'); de(c, vista + '-resto'); modo(c, 'source-over');
-  for (const campo of ['cabeca', 'costas']) {
-    const n = vista + '-' + opcaoRobo(campo, look[campo]).desenho;
-    if (!pecas[n]) continue;
-    modo(c, 'destination-out'); de(c, n + '-m'); modo(c, 'lighter'); de(c, n); modo(c, 'source-over'); lata(n + '-lata');
+  if (padrao()) return (esta.fim = fotosPadrao().then((r) => { if (r) guardar(r, false); else if (obra === esta) return peloModelo(); }));
+  const peloModelo = () => {
+    const o = mandarFazer(atual, ['lado', 'corpo']); esta.parar = o.parar;
+    return o.pronto.then((r) => { if (r) guardar(r, false); else if (o.parado || obrasPausadas()) guardar(null); else return fotosPadrao().then((p) => { if (!p) desistiu = chave; guardar(p, true); }); });
+  };
+  return (esta.fim = peloModelo());
+}
+// As fotos do robô de sempre (uma vez só). null = não carregaram.
+let fotos = null;
+export function fotosPadrao(voltas) {
+  const foto = (u) => new Promise((ok, nao) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => nao(new Error(u)); i.src = u; });
+  if (!fotos) {
+    const p = fotos = fetch(F.padrao.ficha).then((r) => { if (!r.ok) throw new Error(F.padrao.ficha); return r.json(); })
+      .then((j) => Promise.all([foto(F.padrao.lado), foto(F.padrao.corpo)]).then(([a, b]) => ({ arquivo: true, ficha: j, lado: { ...j.lado, canvas: a }, corpo: { ...j.corpo, canvas: b } })))
+      .catch((e) => { console.warn('Robô sem fotos: ' + e); if (fotos === p) fotos = null; return null; });
   }
-  if (comOlhos) { c.translate(DX, 0); olhosRobo(c, vista === 'l', look, 0, 0, 0); }
-  L.width = L.height = 0;
-  return C;
+  if (!voltas) return fotos;
+  return fotos.then((r) => r && (r.voltas || foto(F.padrao.voltas).then((i) => (r.voltas = { ...r.ficha.voltas, canvas: i })))).catch(() => null);
 }
-// Canvas pronto (1050 x 760; o x 0 do desenho fica em 300) ou null, se a arte ainda não chegou.
-export function roboMontado(vista, look, comOlhos = false) {
-  const k = vista + comOlhos + chaveVisual(look);
-  let c = cache.get(k);
-  if (c) { cache.delete(k); cache.set(k, c); return c; }   // o usado agora vai para o fim da fila
-  if (!temFolha()) return null;
-  while (cache.size >= MAX) cache.delete(cache.keys().next().value);
-  cache.set(k, c = monta(vista, look, comOlhos));
-  return c;
+export const roboPronto = () => !!fig;
+// Para as telas de espera: o robô certo já está pronto (ou não vai chegar).
+export const roboChegou = () => { if (F && !obra && desistiu !== chaveVisual(atual)) pedirFiguras(); return { pronta: !F || !obra }; };
+export const semModelo3d = () => !!fig && fig.reserva === true;
+
+// ------------------------------------------------------------ desenhar
+// O quadro de lado mais parecido com o pedido (robo-gerar.js, QUADROS_LADO).
+function quadroLado(olhar, olhos) {
+  let i = QUADROS_LADO.findIndex((q) => q[0] === olhar && q[1] === olhos);
+  if (i < 0) i = QUADROS_LADO.findIndex((q) => q[0] === olhar);
+  return Math.max(0, i);
 }
-// Pinta o robô no contexto (px do desenho), com os olhos abertos ou fechados.
-export function pintarRobo(g, vista, look, fechado = false) {
-  g.imageSmoothingQuality = 'high'; g.drawImage(roboMontado(vista, look), -DX, 0); olhosRobo(g, vista === 'l', look, fechado ? 1 : 0);
+// Caixa do busto, em px do desenho.
+export const caixaRobo = () => fig && { x: fig.lado.x, y: fig.lado.y, w: fig.lado.larg / fig.lado.escala, h: fig.lado.alt / fig.lado.escala };
+export function pintarRobo(g, olhar = 0, olhos = 'aberto') {
+  const f = fig.lado, i = quadroLado(olhar, olhos);
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(f.canvas, i % f.colunas * f.larg, Math.floor(i / f.colunas) * f.alt, f.larg, f.alt, f.x, f.y, f.larg / f.escala, f.alt / f.escala);
+}
+// De corpo inteiro, em px do desenho de frente (100 por unidade): chão em y 0, meio em x 0. pose: normal, feliz ou triste.
+export { CAIXA_CORPO };
+export function pintarCorpo(g, pose = 'normal') {
+  const f = fig.corpo, C = CAIXA_CORPO;
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(f.canvas, Math.max(0, POSES.indexOf(pose)) * f.larg, 0, f.larg, f.alt, C.x, C.y, C.w, C.h);
 }
 // Onde o busto do robô fica na pintura deste veículo ({ escala, x, y }), ou null: aí vale o piloto da pintura.
-export function pilotoDe(id) { return (F && F.piloto && F.piloto[id] && roboPronto() && F.piloto[id]) || null; }
-// Desenhos perdidos (a placa de vídeo reiniciou): monta de novo.
-aoLimparGraficos(() => { cache.clear(); if (F && !temFolha()) { const q = quer; pedirRobo(); quer = q; } });
-
-// Olhos acesos dentro do visor, no mesmo sistema de px do desenho. pisca 0..1 (1 = fechado); dx, dy = para onde olha.
-const VISTAS = {
-  f: { visor: [262, 212, 222, 128, 46], olhos: [[311, 279, 22, 35], [433, 279, 22, 35]] },
-  l: { visor: [368, 334, 130, 176, 40], olhos: [[429, 424, 22, 48], [490, 421, 9, 36]] }
-};
-export function olhosRobo(c, lado, look, pisca = 0, dx = 0, dy = 0) {
-  const V = VISTAS[lado ? 'l' : 'f'], forma = opcaoRobo('olho', look.olho).forma, cor = opcaoRobo('luz', look.luz).cor;
-  c.save(); c.beginPath(); c.roundRect(...V.visor); c.clip();
-  V.olhos.forEach(([ex, ey, a, b0], i) => {
-    const x = ex + dx, y = ey + dy, s = i ? 1 : -1, b = Math.max(3, b0 * (1 - pisca)), fino = lado && i;
-    const h = c.createRadialGradient(x, y, 4, x, y, b * 1.55 + 10);
-    h.addColorStop(0, cor + '99'); h.addColorStop(1, cor + '00'); c.fillStyle = h; c.fillRect(x - 90, y - 100, 180, 200);
-    c.save(); c.fillStyle = cor;
-    if (forma === 'feliz') {
-      c.strokeStyle = cor; c.lineWidth = fino ? 6 : 13; c.lineCap = 'round'; c.beginPath();
-      c.ellipse(x, y + b * 0.35, a * 1.05, b * 0.75 * (1 - pisca * 0.8), 0, Math.PI * 1.08, Math.PI * 1.92); c.stroke(); c.restore();
-      return;
-    }
-    const corta = forma === 'serio' ? 0.12 : forma === 'bravo' ? 0.5 : 0;
-    if (corta) {   // pálpebra reta (sério) ou caída para dentro (bravo)
-      const t = y - b * 0.15;
-      c.beginPath(); c.moveTo(x - a * 1.6, t - (s > 0 ? -1 : 1) * b * corta); c.lineTo(x + a * 1.6, t + (s > 0 ? -1 : 1) * b * corta);
-      c.lineTo(x + a * 1.6, y + b * 2); c.lineTo(x - a * 1.6, y + b * 2); c.clip();
-    }
-    c.beginPath();
-    if (forma === 'arregalado') c.ellipse(x, y, a * (fino ? 1 : 1.45), b * 1.12, 0, 0, 7); else c.ellipse(x, y, a, b, 0, 0, 7);
-    c.fill();
-    if (b > 12 && !fino) { c.fillStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.ellipse(x - a * 0.25, y - b * (corta ? -0.1 : 0.45), a * 0.38, b * 0.22, 0, 0, 7); c.fill(); }
-    c.restore();
-  });
-  c.restore();
-}
+export function pilotoDe(id) { return (F && F.piloto && F.piloto[id] && fig && F.piloto[id]) || null; }
+export const memoriaRobo = () => (fig ? [fig.lado, fig.corpo].reduce((s, f) => s + f.canvas.width * f.canvas.height * 4, 0) : 0);
+// A placa de vídeo reiniciou: as figuras feitas se perderam.
+aoLimparGraficos(() => { if (!F || !fig || fig.arquivo) return; fig = null; versao++; pedirFiguras(); });

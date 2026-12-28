@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Fotos do robô de sempre</title>
+<style>body{font:16px system-ui;margin:24px;background:#776655;color:#fff}a{color:#ffe08a;display:block;margin:8px 0}canvas{max-width:100%;display:block;margin:8px 0}</style></head>
+<body><h1>Fotos do robô de sempre</h1>
+<p>Gera as fotos do primeiro robô (a primeira opção de cada lista de data/robo.js). Salve os quatro arquivos em assets/robo/.</p><div id="saida">Gerando…</div>
+<script type="module">
+// Abra pelo servidor local (iniciar.bat): http://127.0.0.1:8123/ferramentas/robo-padrao.html
+import cfg from '../data/robo.js';
+import { configurarRobo, mandarFazer, visualRobo } from '../src/engine/robo.js';
+window.gerarPadrao = async () => {
+  configurarRobo(cfg);
+  const r = await mandarFazer(visualRobo(), ['lado', 'corpo', 'voltas']).pronto, ficha = {}, arquivos = {};
+  if (!r) throw new Error('sem WebGL neste navegador');
+  for (const k in r) {
+    const { canvas, ...f } = r[k], c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height; c.getContext('2d').drawImage(canvas, 0, 0);
+    ficha[k] = f; arquivos['padrao-' + k + '.webp'] = { c, url: c.toDataURL('image/webp', 0.9) };
+  }
+  return { ficha: JSON.stringify(ficha, null, 1), arquivos };
+};
+const s = document.getElementById('saida');
+gerarPadrao().then(({ ficha, arquivos }) => {
+  s.textContent = '';
+  const link = (nome, url) => { const a = document.createElement('a'); a.download = nome; a.href = url; a.textContent = 'Salvar ' + nome; s.append(a); };
+  link('padrao.json', 'data:application/json,' + encodeURIComponent(ficha));
+  for (const n in arquivos) { link(n, arquivos[n].url); s.append(arquivos[n].c); }
+}).catch((e) => { s.textContent = 'Não deu certo: ' + e.message; });
+</script></body></html>
