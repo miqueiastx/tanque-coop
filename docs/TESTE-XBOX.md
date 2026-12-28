@@ -21,6 +21,13 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 
 ---
 
+# Depois do 1080p (v0.42.2): arte das peças corrigida
+
+1. Confira **versão 0.42.2** no título.
+2. Garagem, Blindagem 5 nos três tanques: a pá da frente tem braço e está presa ao casco?
+3. Garagem, Canhão pesado do Jabuti, do nível 1 ao 5: alguma sobra, risco ou fresta durante a troca?
+4. Na partida, com tudo no nível 5: mire para cima e para baixo e vire para a esquerda. O tiro sai da ponta do cano?
+
 # Depois do 1080p (v0.42.1): Lebre e Jabuti reforçados
 
 **Só foi testado com os robôs de teste, no PC.** Uns 20 minutos.
@@ -33,7 +40,7 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 
 **Só foi testado no PC.** Uns 15 minutos. Faça tudo uma vez em 720p e repita os itens 3, 4 e 8 em 1080p.
 
-1. Confira **versão 0.42.1** no título. Diamantes, compras e o visual do robô continuam os mesmos?
+1. Confira **versão 0.42.1** ou mais nova no título. Diamantes, compras e o visual do robô continuam os mesmos?
 2. Entre na oficina do robô. Em quantos segundos o boneco 3D aparece? Se ele ficar parado, só em fotos, **anote: o 3D não funcionou no Xbox**.
 3. Gire com o **analógico direito**. Ele gira liso ou engasga?
 4. Troque 10 peças seguidas, bem depressa. Alguma trava? Aperte **X** (surpresa) cinco vezes.

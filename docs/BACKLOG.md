@@ -7,11 +7,18 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.42.1 (Lebre e Jabuti reforçados).
+Última conferência: v0.42.2 (arte das peças corrigida).
 
 ---
 
 ## Em andamento
+
+**Arte das peças corrigida (v0.42.2)**: pronto e conferido no PC, em imagem. **Falta ver na TV.** Os 16 defeitos de recorte da v0.41.0 saíram, na
+garagem e na partida, e as pás do nível 5 ganharam braço nos três tanques. Só mudou arte: a ponta de cada cano e o tamanho das peças são os mesmos.
+
+- Conferido: as 120 trocas da garagem (45 de blindagem, motor e lançador; 75 de armas), quadro a quadro; mira para cima e para baixo; tanque virado.
+- **Achado, não remendado**: na garagem, o encaixe da giratória e do raio é verde na Lebre e no Jabuti; na partida ele sai na cor do tanque. Já era
+  assim na 0.41.0. Imagem: `capturas/v0.42.2/perto-d.jpg` (só no PC).
 
 **Lebre e Jabuti reforçados (v0.42.1)**: pronto e medido com os robôs de teste. **Falta jogar com gente de verdade.**
 
@@ -83,7 +90,7 @@ comparar uma arma com a outra, não para dizer a chance de um jogador. Diferenç
 
 Primeira carga (visita nova, pela rede): 1,35 MB antes do título na 0.40.0 → 1,32 MB.
 
-**Defeitos de arte da v0.41.0** (folha com imagens em `capturas/v0.41.0/defeitos-arte-0.41.0-revisao4.jpg`, só no PC):
+**Defeitos de arte da v0.41.0, corrigidos na v0.42.2** (folha com imagens em `capturas/v0.41.0/defeitos-arte-0.41.0-revisao4.jpg`, só no PC):
 
 1. Jabuti, canhão pesado 5: fresta entre o cilindro do escudo e a flange.
 2. Canhão pesado 2 (peça nova, velha e da vitrine): risco curvo solto na rosca.
@@ -676,7 +683,8 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 | Metralhadora e raio: reforçar ou não | **feito** (v0.41.0) | Raio: carga de 0,45 para 0,2 s, mesmo dano (67% → 72%; canhão 75%, 100 partidas de cada). Metralhadora sem mexer. |
 | Garagem nova para a Lebre e o Jabuti | **feito** (v0.41.0) | `data/oficina/lebre.js`, `jabuti.js` e `armas.js`. |
 | **Garagem nova para o Titã e os drones** | **pendente** | Precisa das peças de cada um. Como fazer: `docs/COMO-PERSONALIZAR.md`, "Dar evolução a outro tanque". |
-| **Arte: 16 defeitos de recorte da garagem e da partida** | **pendente** (arte) | v0.41.0: lista abaixo, em "Defeitos de arte da v0.41.0". Não foram remendados. |
+| **Arte: 16 defeitos de recorte da garagem e da partida** | **feito** (v0.42.2) | Arte nova. Lista em "Defeitos de arte da v0.41.0". |
+| **Arte: encaixe verde da giratória e do raio na garagem da Lebre e do Jabuti** | **pendente** (arte) | v0.42.2: na partida já sai na cor do tanque. |
 | **Reforçar a Lebre e o Jabuti na fase 4** | **feito** (v0.42.1) | Só as fichas deles: `data/veiculos/lebre.js` e `jabuti.js`. |
 | **Jabuti forte demais nas fases 1 e 3, e na 4 com giratória ou raio?** | **pendente** (decisão) | v0.42.1: números em "Em andamento". |
 | **Mina do Jabuti: quase nunca acerta** | **pendente** (decisão) | v0.42.1: 6% das minas acertam alguém. |
@@ -755,6 +763,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.42.2: **arte das peças corrigida**: 16 defeitos de recorte a menos e braço nas pás do nível 5.
 - v0.42.1: **Lebre e Jabuti reforçados** (dano da Lebre x1,3; vida do Jabuti 760 e dano x1,15) e as barras deles na garagem.
 - v0.42.0: **robô 3D** (`src/engine/robo-gerar.js`, `robo-obra.js` e `robo-worker.js` fazem as folhas; `src/game/robo-vivo.js` é o boneco ao vivo), **oficina 3D** (`src/game/oficina-robo.js`), **ele olha para quem joga** (`src/game/olhar-robo.js`), progresso na versão 14, 42 peças e 18 cores (`data/robo.js`). Corrigido: o título criava 19 workers à toa ao adiantar o mapa.
 - v0.41.0: **garagem nova da Lebre e do Jabuti** (`data/oficina/`), **evolução deles na partida** (`data/veiculos/evolucao-lebre.js`, `evolucao-jabuti.js`), **armas compartilhadas** com nível próprio, cadeado e +10% no tanque de origem (`armaDaCasa`, em `data/garagem.js`), canhão de raio mais rápido, **aviso de controle desligado** (`src/game/controle-caiu.js`), câmera do celular que tira o chefe de trás dos botões (`src/game/camera-toque.js`) e primeira carga menor.
