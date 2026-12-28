@@ -762,6 +762,18 @@ se ela passar atrás de um morro, o contorno dele em `morros`. Fase sem trecho f
 **Arte da oficina de um tanque:** `python -I ferramentas/processar_oficina.py <pasta com as peças> <tanque>` monta
 `assets/garagem/oficina-<tanque>.webp` e reescreve o bloco `pecas` de `data/oficina/<tanque>.js`.
 
+## A viagem pelo mapa (v0.43.0)
+
+O veículo do jogador anda pela estrada pintada, nos filmes de vitória e ao escolher **PRÓXIMA**. Os números ficam em `data/viagem.js`:
+
+- `trechos`: de que fase para que fase, por qual estrada. Fase nova sem trecho começa direto, sem viagem.
+- `folhas`: a imagem de cada veículo, em `assets/viagem/`. Veículo novo na garagem **precisa** de uma folha aqui.
+- `velocidade`, `tamanho` e `tela` (aproximação da câmera, faixas pretas, segundos com o nome da fase).
+- No Titã, `porVolta` é quanto ele anda a cada dois passos. Se mudar, o pé passa a escorregar.
+
+As estradas ficam em `data/mapa-fases.js`, bloco `estradas`. `pontos` é o caminho, e `morro` são os dois pontos onde o veículo some e onde volta.
+Nos filmes, o campo `viagem` do roteiro diz a estrada. A duração do plano não muda: se a estrada não cabe no tempo, ele começa mais adiante.
+
 ## Como criar um veículo novo (v0.13.0)
 
 "Veículo" é tudo que o Jogador 1 dirige: os tanques e o **Robô Titã** (`data/veiculos/tita.js`). Para

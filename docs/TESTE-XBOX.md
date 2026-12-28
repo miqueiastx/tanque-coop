@@ -21,6 +21,18 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 
 ---
 
+# Depois do 1080p (v0.43.0): a viagem pelo mapa
+
+**Só foi testado no PC.** Uns 15 minutos. Faça em 720p e repita os itens 2 e 5 em 1080p.
+
+1. Confira **versão 0.43.0** no título. No cartão J1 do menu e em "QUEM VAI JOGAR?" aparece o tanque escolhido, com o seu robô? Troque para o Titã e olhe de novo.
+2. Vença a **fase 1**. No filme, o seu tanque anda pela estrada, virado para onde vai? A fala da Aurora continua no tempo certo?
+3. Vença a fase 1 de novo e aperte **A** no filme, antes da viagem. No resultado, escolha **PRÓXIMA**: a viagem toca inteira e depois começa a fase 2?
+4. Na viagem, aperte **A**. A fase começa na hora?
+5. Faça o mesmo da fase 3 para a 4: ele some atrás do morro e reaparece? Anda liso ou engasga?
+6. Com o **Titã**: os pés parecem firmes no chão ou patinam? O tremor dos passos incomoda?
+7. O som do motor e dos passos está alto demais?
+
 # Depois do 1080p (v0.42.2): arte das peças corrigida
 
 1. Confira **versão 0.42.2** no título.

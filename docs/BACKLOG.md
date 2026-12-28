@@ -7,11 +7,19 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.42.2 (arte das peças corrigida).
+Última conferência: v0.43.0 (viagem 3D pelo mapa).
 
 ---
 
 ## Em andamento
+
+**Viagem 3D pelo mapa (v0.43.0)**: pronto e conferido no PC. **Falta ver na TV e no S25.** O veículo do jogador anda pela estrada pintada, virado para
+onde vai, nos filmes de vitória e ao escolher PRÓXIMA (uma viagem só). Os cartões do jogador 1 mostram o tanque escolhido com o robô dele, também no Titã.
+
+- Folhas em `assets/viagem/` (1,1 a 1,8 MB): só a do veículo em uso, baixada quando a fase começa. Aberta só na viagem: 28 a 30 MB (7 a 9 MB no Leve).
+- **O pé do Titã**: segue o chão, mas a folha tem 8 poses por ciclo. Sobra um tranco de até 9 px (tela de 1080p) a cada pose. Só some com mais poses.
+- **Decisão pendente**: na primeira vez, o filme vai até o fim (regra da v0.10.3), e a viagem dentro dele também. Só dá para pular a partir da segunda.
+- Da fase 4 para a 5, a viagem é sempre a do filme de abertura do Rio, que toca toda vez.
 
 **Arte das peças corrigida (v0.42.2)**: pronto e conferido no PC, em imagem. **Falta ver na TV.** Os 16 defeitos de recorte da v0.41.0 saíram, na
 garagem e na partida, e as pás do nível 5 ganharam braço nos três tanques. Só mudou arte: a ponta de cada cano e o tamanho das peças são os mesmos.
@@ -687,6 +695,8 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 | **Arte: encaixe verde da giratória e do raio na garagem da Lebre e do Jabuti** | **pendente** (arte) | v0.42.2: na partida já sai na cor do tanque. |
 | **Reforçar a Lebre e o Jabuti na fase 4** | **feito** (v0.42.1) | Só as fichas deles: `data/veiculos/lebre.js` e `jabuti.js`. |
 | **Jabuti forte demais nas fases 1 e 3, e na 4 com giratória ou raio?** | **pendente** (decisão) | v0.42.1: números em "Em andamento". |
+| **Viagem 3D pelo mapa com o veículo do jogador** | **feito** (v0.43.0) | `data/viagem.js`, `src/game/viagem.js`. |
+| **Viagem: deixar pular já na primeira vez?** | **pendente** (decisão) | v0.43.0: hoje o filme inédito vai até o fim. |
 | **Mina do Jabuti: quase nunca acerta** | **pendente** (decisão) | v0.42.1: 6% das minas acertam alguém. |
 | **Oficina do robô em 3D** | **feito** (v0.42.0) | `src/game/oficina-robo.js`, `src/game/robo-vivo.js`. |
 | **Conferir a 0.42.0 no Xbox e no celular** | **pendente** | Roteiros em `docs/TESTE-XBOX.md` e `docs/TESTE-CELULAR.md` (S25). |
@@ -763,6 +773,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.43.0: **viagem 3D pelo mapa** nos filmes e no PRÓXIMA; cartões do jogador 1 com o tanque e o robô dele.
 - v0.42.2: **arte das peças corrigida**: 16 defeitos de recorte a menos e braço nas pás do nível 5.
 - v0.42.1: **Lebre e Jabuti reforçados** (dano da Lebre x1,3; vida do Jabuti 760 e dano x1,15) e as barras deles na garagem.
 - v0.42.0: **robô 3D** (`src/engine/robo-gerar.js`, `robo-obra.js` e `robo-worker.js` fazem as folhas; `src/game/robo-vivo.js` é o boneco ao vivo), **oficina 3D** (`src/game/oficina-robo.js`), **ele olha para quem joga** (`src/game/olhar-robo.js`), progresso na versão 14, 42 peças e 18 cores (`data/robo.js`). Corrigido: o título criava 19 workers à toa ao adiantar o mapa.

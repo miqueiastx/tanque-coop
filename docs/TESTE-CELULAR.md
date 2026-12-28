@@ -1,8 +1,8 @@
-# Teste no celular (v0.42.2)
+# Teste no celular (v0.43.0)
 
 O jogo no celular foi testado **só em simulação, no PC**. Nada aqui foi visto num aparelho de verdade. Uns 10 minutos.
 
-Abra `https://miqueiastx.github.io/tanque-coop/` no Chrome (Android) ou no Safari (iPhone) e confira **versão 0.42.2** no canto do título.
+Abra `https://miqueiastx.github.io/tanque-coop/` no Chrome (Android) ou no Safari (iPhone) e confira **versão 0.43.0** no canto do título.
 Marque o que deu certo; no que der errado, tire uma foto da tela.
 
 ## 1. Abrir e instalar
@@ -28,6 +28,14 @@ Marque o que deu certo; no que der errado, tire uma foto da tela.
 - [ ] Entre e saia da oficina 10 vezes. O celular esquenta ou o jogo fica lento?
 - [ ] Na luta, o robô olha para você e sorri de vez em quando?
 - [ ] Com **Remover animações** ligado no Android (Acessibilidade), a compra é mais calma e sem confete?
+
+## 2c. A viagem pelo mapa (v0.43.0, no S25)
+- [ ] Vença a fase 1. No filme, o seu tanque anda pela estrada do mapa e vira nas curvas?
+- [ ] Vença de novo e, no filme, toque na tela durante a viagem: ele pula? Depois toque em **PRÓXIMA**: a viagem inteira aparece antes da fase 2?
+- [ ] Na viagem, toque em qualquer lugar: a fase começa na hora?
+- [ ] A viagem anda lisa ou engasga? O celular esquenta?
+- [ ] Repita com o Titã: os pés parecem firmes no chão?
+- [ ] Desligue a internet depois de abrir o jogo e vença uma fase. O jogo segue sem travar?
 
 ## 3. Fase 1
 - [ ] Alavanca à esquerda: anda devagar e depressa?
