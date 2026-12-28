@@ -15,6 +15,7 @@
 // Não há números nem conteúdo aqui: a lista sai das fichas (modo/fase, chefes,
 // armas, habilidades).
 // ============================================================================
+import { roboChegou } from '../engine/robo.js';
 import { imagensDoFilme, pedirDoFilme } from './filme.js';
 import { criarMundo } from '../engine/fisica.js';
 import { Veiculo } from '../engine/veiculo.js';
@@ -244,6 +245,7 @@ export function* passosImagens(p, espera) {
   soltarApoios(apoiosDe(p));
   for (const d of apoiosDe(p)) { const a = apoioPintado(d); if (a) l.push(() => a.img); }
   if (temAbelhas(p)) l.push(() => ({ pronta: !p.abelhas.esperando() }));
+  l.push(roboChegou);                                      // v0.39.0: o robô do jogador (piloto)
   l.push(pedirEfeitos);                                    // v0.25.0: explosões, fogo e fumaça
   if (p.base) l.push(() => ({ pronta: p.base.preparar() }));
   const t0 = performance.now();

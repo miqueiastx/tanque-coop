@@ -879,7 +879,7 @@ export class ArteTitaNovo extends ArteTita {
     this.dp(ctx, this.pecaTronco, 0, 0, 0, flash);
     if (!this.cabecaAtras) this.dp(ctx, this.pecaCabeca, P0.x, P0.y, aCab, flash);
     this.brilhoVisor(ctx, P0, aCab, tempo);
-    this.olhos(ctx, s.piscar < 0, ac);
+    this.olhos(ctx, s.piscar < 0, ac, flash);
     if (this.lancadorNaFrente) lancador();
     ctx.restore();
 

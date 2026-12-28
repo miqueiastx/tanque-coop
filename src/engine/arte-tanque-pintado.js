@@ -26,8 +26,15 @@ import { Rodagem } from './rodagem.js';
 import { imagem } from './imagens.js';
 import { guardaGraficos } from './graficos.js';
 import { figuraDaPeca, quebrar, REDONDO, ROBO } from './destrocos.js';
+import { pilotoDe, pintarRobo, visualRobo, chaveVisual, versaoRobo, FRENTE_ROBO } from './robo.js';
 
 const DOIS_PI = Math.PI * 2;
+
+// O robô do jogador inteiro, de frente (âncora no meio do corpo). k = metros por px do desenho.
+export function roboSolto(k) {
+  const L = visualRobo(), [x0, y0, x1, y1] = FRENTE_ROBO, mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+  return peca('robo-solto|' + chaveVisual(L) + k.toFixed(6), { x0: (x0 - mx) * k, y0: (my - y1) * k, x1: (x1 - mx) * k, y1: (my - y0) * k }, (g) => { g.save(); g.scale(k, -k); g.translate(-mx, -my); pintarRobo(g, 'f', L); g.restore(); });
+}
 
 // Tangente de fora entre dois círculos (esteira por fora, sentido horário com y para cima).
 // Escreve os pontos em c1 e c2 em "o" = [x1, y1, x2, y2]. Raio 0 = ponto.
@@ -228,6 +235,22 @@ export class ArteTanquePintado extends ArteVeiculo {
   get pecaCascoP() { return this.fixa('casco'); }
   get pecaTorreP() { return this.fixa('torre'); }
   get pecaPilotoP() { return this.fixa('piloto'); }
+  // v0.39.0: o robô do jogador no lugar do piloto da pintura (data/robo.js, "piloto"). null = este tanque não troca.
+  roboP(fechado) {
+    const v = versaoRobo() + '|' + versaoArte();
+    if (this.vRobo !== v) {
+      this.vRobo = v; this.robos = null;
+      const C = pilotoDe(this.id);
+      if (C) {
+        const k = this.k, o = this.P.origem, s = C.escala, L = visualRobo(), m = (u, w) => [(C.x + u * s - o[0]) * k, -(C.y + w * s - o[1]) * k], [x0, y1] = m(-220, 55), [x1, y0] = m(655, 740);
+        this.robos = [false, true].map((f) => peca(this.chave + 'robo|' + chaveVisual(L) + f, { x0, y0, x1, y1 }, (g) => {
+          g.save(); g.scale(k, -k); g.translate(C.x - o[0], C.y - o[1]); g.scale(s, s); pintarRobo(g, 'l', L, f); g.restore();
+        }));
+        this.alturaRobo = (this.P.juntas.px.escotilha[1] + 3 - C.y - 60 * s + 4) * k;
+      }
+    }
+    return this.robos && this.robos[fechado ? 1 : 0];
+  }
   get pecaAntenaP() { const j = this.P.juntas.px.antena; return this.P.pecas.antena && j ? this.pa('antena', this.P.pecas.antena, j[0], j[1]) : null; }
   // v0.16.2: saia blindada (Jabuti) — por cima das rodas e da esteira
   get pecaSaiaP() { return this.P.pecas.saia ? this.fixa('saia') : null; }
@@ -305,11 +328,12 @@ export class ArteTanquePintado extends ArteVeiculo {
     if (this.pecaAntenaP) desenharPeca(ctx, this.pecaAntenaP, J.antena[0], J.antena[1], s.antA * 0.5, null);
     // piloto: abaixa no dano; capotado (esconder 0..1) desce para dentro da torre, cortado na borda
     const esc = s.esconder || 0, abaixa = s.abaixar > 0 ? Math.min(1, s.abaixar / 0.15) : 0;
-    const dyP = -abaixa * 0.3 - esc * this.alturaPiloto;
-    if (esc < 1) {
+    const robo = this.roboP(s.piscar < 0);
+    const dyP = -abaixa * 0.3 - esc * (robo ? this.alturaRobo : this.alturaPiloto);
+    if (esc < 1 && !v.semPiloto) {   // semPiloto: escotilha vazia (oficina do robô)
       if (esc > 0) { ctx.save(); ctx.beginPath(); ctx.rect(-50, this.yBorda, 100, 50); ctx.clip(); }
-      desenharPeca(ctx, this.pecaPilotoP, 0, dyP, 0, null);
-      if (s.piscar < 0) this.palpebra(ctx, dyP);
+      desenharPeca(ctx, robo || this.pecaPilotoP, 0, dyP, 0, null);
+      if (s.piscar < 0 && !robo) this.palpebra(ctx, dyP);
       if (esc > 0) ctx.restore();
     }
     const anim = this.vis.animacao || this.anim0();
@@ -431,7 +455,7 @@ export class ArteTanquePintado extends ArteVeiculo {
   }
 
   preaquecer() {
-    const l = [this.pecaClarao, this.pecaTorreP, this.pecaPilotoP, ...(this.ac ? [this.pecaColarP, ...this.canosAcoplados(), ...this.montadas().map((n) => this.acoplada(n))] : [this.pecaCanoP])];
+    const l = [this.pecaClarao, this.pecaTorreP, ...(this.roboP(false) ? this.robos : [this.pecaPilotoP]), ...(this.ac ? [this.pecaColarP, ...this.canosAcoplados(), ...this.montadas().map((n) => this.acoplada(n))] : [this.pecaCanoP])];
     if (this.pecaEscotilhaP) l.push(this.pecaEscotilhaP);
     if (this.pecaAsaP) l.push(this.pecaAsaP);
     for (let f = 0; f < this.fases; f++) l.push(this.pecaCima(f));
@@ -458,7 +482,9 @@ export class ArteTanquePintado extends ArteVeiculo {
       const r = this.apoio[Math.round(i * (this.apoio.length - 1) / Math.max(1, n - 1))];
       por('roda', this.pecaRodaP(r.nome), r.centro[0], r.centro[1], a, REDONDO);
     }
-    if (cfg.piloto) por('piloto', this.pecaPilotoP, 0, 0, a, ROBO);
+    const C = cfg.piloto && pilotoDe(this.id), og = this.P.origem;   // v0.39.0: o robô do jogador pula fora de corpo inteiro
+    if (C) por('piloto', roboSolto(C.escala * this.k), (C.x + 302 * C.escala - og[0]) * this.k, (og[1] - C.y - 500 * C.escala) * this.k, a, ROBO);
+    else if (cfg.piloto) por('piloto', this.pecaPilotoP, 0, 0, a, ROBO);
     return l;
   }
 }

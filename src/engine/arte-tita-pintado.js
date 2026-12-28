@@ -17,10 +17,12 @@
 // encaixe da arte e os mísseis saem da boca; caminhada própria (visual.robo.pintado).
 // A física e a caixa de colisão são as mesmas.
 // ============================================================================
-import { guardarPecas, circulo } from './arte-veiculo.js';
+import { guardarPecas, circulo, versaoArte } from './arte-veiculo.js';
 import { imagem } from './imagens.js';
 import { registrarPintado } from './arte-tita.js';
 import { ArteTitaNovo } from './arte-tita-novo.js';
+import { roboSolto } from './arte-tanque-pintado.js';
+import { pilotoDe, pintarRobo, visualRobo, chaveVisual, versaoRobo } from './robo.js';
 
 const VAZIO = { x0: -0.01, y0: -0.01, x1: 0.01, y1: 0.01 };
 const xy = (a) => ({ x: a[0], y: a[1] });
@@ -97,7 +99,39 @@ export class ArteTitaPintado extends ArteTitaNovo {
   }
   vazio(nome) { return this.pc(nome, VAZIO, () => {}); }
 
-  get pecaTronco() { return this.pp('tronco', 'tronco'); }
+  // v0.39.0: o piloto da pintura sai (a cabine fica vazia) e o robô do jogador entra no lugar, só dentro do vidro.
+  get pecaTronco() { return this.pp('tronco', 'tronco', 0, (g) => this.pintarCabine(g, null)); }
+  get pecaPilotoSolto() { const C = pilotoDe(this.id); return C ? roboSolto(C.escala * this.P.escala * this.S) : super.pecaPilotoSolto; }
+  roboP(fechado) {
+    const v = versaoRobo() + '|' + versaoArte();
+    if (this.vRobo !== v) {
+      this.vRobo = v; this.robos = null;
+      const C = pilotoDe(this.id);
+      if (C) {
+        const k = this.P.escala, piv = this.P.pecas.tronco.pivo, L = visualRobo(), xs = C.janela.filter((q, i) => i % 2 === 0), ys = C.janela.filter((q, i) => i % 2);
+        const cx = { x0: (Math.min(...xs) - piv[0]) * k, x1: (Math.max(...xs) - piv[0]) * k, y0: (piv[1] - Math.max(...ys)) * k, y1: (piv[1] - Math.min(...ys)) * k };
+        this.robos = [false, true].map((f) => this.pc('cabine|' + chaveVisual(L) + f, cx, (g) => this.pintarCabine(g, L, f)));
+      }
+    }
+    return this.robos && this.robos[fechado ? 1 : 0];
+  }
+  // Vidro da cabine por dentro (px da pintura): fundo, robô (look), painel na frente dele e o reflexo.
+  pintarCabine(g, look, fechado) {
+    const F = this.P.pecas.tronco.pivo, k = this.P.escala, C = pilotoDe(this.id), J = C && C.janela;
+    if (!J) return;
+    g.save(); g.scale(k, -k); g.translate(-F[0], -F[1]);
+    g.beginPath(); for (let i = 0; i < J.length; i += 2) g.lineTo(J[i], J[i + 1]); g.closePath(); g.clip();
+    const f = g.createLinearGradient(762, 300, 822, 235); f.addColorStop(0, '#3f6b7a'); f.addColorStop(0.55, '#7fabb9'); f.addColorStop(1, '#c2e0e8');
+    g.fillStyle = f; g.fillRect(755, 210, 75, 120);
+    if (look) { g.save(); g.translate(C.x, C.y); g.scale(C.escala, C.escala); pintarRobo(g, 'l', look, fechado); g.restore(); }
+    g.beginPath(); g.moveTo(755, 294); g.lineTo(800, 294); g.lineTo(806, 290); g.lineTo(830, 290); g.lineTo(830, 330); g.lineTo(755, 330); g.closePath();   // painel: cobre o corte do busto
+    g.fillStyle = '#4c5358'; g.fill(); g.lineWidth = 2.2; g.strokeStyle = '#2b1c14'; g.stroke();
+    g.fillStyle = '#6f787d'; g.fillRect(768, 296.5, 32, 2.6);
+    for (const [x, cor] of [[790, '#ffb13d'], [797, '#5cf0ff']]) { g.fillStyle = cor; g.beginPath(); g.arc(x, 304, 1.9, 0, 7); g.fill(); }
+    g.beginPath(); g.moveTo(797, 216); g.quadraticCurveTo(815, 236, 816, 285); g.lineTo(823, 285); g.lineTo(823, 216); g.closePath(); g.fillStyle = 'rgba(255,255,255,.55)'; g.fill();
+    g.beginPath(); g.moveTo(783, 216); g.lineTo(792, 216); g.lineTo(770, 262); g.lineTo(764, 256); g.closePath(); g.fillStyle = 'rgba(255,255,255,.16)'; g.fill();
+    g.restore();
+  }
   get pecaMochila() { return this.vazio('mochila'); }        // a mochila está no tronco
   get pecaQuadril() { return this.vazio('quadril'); }        // a cintura está no tronco
   pecaSaia(n) { return n === 1 ? this.vazio('saia1') : this.pp('saia' + n, 'saia', n === 2 ? this.escuro : 0); }
@@ -157,7 +191,11 @@ export class ArteTitaPintado extends ArteTitaNovo {
   brilhoVisor() {}    // o visor pintado já tem brilho
 
   // O piloto pisca: pálpebra por cima do olho pintado.
-  olhos(ctx, fechado) {
+  desenharRobo(ctx, v, tempo, corDano) { this.vazia = !!v.semPiloto; super.desenharRobo(ctx, v, tempo, corDano); }
+  olhos(ctx, fechado, ac, flash) {
+    if (this.vazia) return;
+    const r = this.roboP(fechado);
+    if (r) { this.dp(ctx, r, 0, 0, 0, flash); return; }
     if (!fechado) return;
     const [x, y, rx, ry] = this.E.olho;
     ctx.fillStyle = '#2b3338'; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
