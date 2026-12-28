@@ -1,4 +1,5 @@
 // Ponto de entrada: confere as fichas, cria tela, entrada e partida, e liga o laço.
+import { controleCaiu } from './game/controle-caiu.js';
 import { escolherPerfil, aplicarQualidade, aplicarSeguro, lerSinais, lerPlaca, pareceXbox, criarVigiaQuadros, escalaDoPerfil, escalaEscolhida } from './game/qualidade.js';
 import { criarDesempenho } from './game/desempenho.js';
 import { arteDe } from './engine/arte-veiculo.js';
@@ -121,10 +122,13 @@ if (erros.length) {
   partida.qualidade = qualidade;
   partida.sinais = sinais;
   criarDedos(partida);
+  let tinhaControle = false;
   toque.aoMudar(() => {
+    const caiu = tinhaControle && !toque.controle && toque.botoes; tinhaControle = toque.controle;
     if (!trocarFichas(fichas)) return;
     partida.hud.refazer(); usarDedo(partida); partida.toque.soltar();
-    if (toque.controle || !toque.botoes) partida.pausar();   // ligou ou desligou um controle no meio da partida
+    if (toque.controle || !toque.botoes) partida.pausar();   // ligou um controle no meio da partida (ou uma tecla, no notebook com toque)
+    if (caiu) controleCaiu(partida, 0);   // o controle apagou: pausa com o aviso (v0.41.0)
   });
   // o que a Automática escolheria neste aparelho agora (v0.23.0: o texto das Opções mostra isto, não o perfil em uso)
   partida.perfilAutomatico = () => escolherPerfil(fichas.qualidade, 'auto', sinais, progresso.aparelho).perfil;

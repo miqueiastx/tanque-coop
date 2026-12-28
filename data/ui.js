@@ -158,6 +158,7 @@ export default {
     painel: { x: 270, y: 260, w: 1380, h: 660 },
     linha: { altura: 106, espaco: 12, explica: 62 }, aba: { w: 300, h: 92, y: 200 }
   },
+  controleCaiu: { painel: { w: 1160, h: 560, y: 210 }, botao: { w: 960, h: 132 } },   // aviso "Controle desligado" (v0.41.0)
   pausa: { painel: { w: 720, h: 640, y: 170 }, botao: { w: 560, h: 132, espaco: 26 }, escurecer: 0.6 },
   resultado: {
     painel: { w: 1120, h: 572, y: 210 },

@@ -52,7 +52,9 @@ export function criarAtivacao(textos, entrada, partida, sons, tela) {
     if (n > 0) { modoTeclado = false; teclasNoUltimoControle = entrada.contadorTeclas; }
     // No PC, apertar uma tecla já libera; no Xbox, só o botão (o controle pode gerar teclas).
     const usouTeclado = !xbox && entrada.contadorTeclas > teclasNoUltimoControle;
-    const mostrar = n === 0 && !modoTeclado && !usouTeclado;
+    // no meio da partida quem avisa é o "Controle desligado" (controle-caiu.js, v0.41.0)
+    const emJogo = partida.caiu || (partida.estado === 'jogando' && !partida.semControle && typeof entrada.vaga(0) === 'number');
+    const mostrar = n === 0 && !modoTeclado && !usouTeclado && !emJogo;
     estado.xbox = xbox;
     if (mostrar !== visivel) {
       visivel = mostrar; quadros = 0;

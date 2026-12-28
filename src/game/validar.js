@@ -74,6 +74,9 @@ function validarToque(f, exigir) {
   exigir(Array.isArray(tt) && tt.every((l) => { try { new RegExp(l[0]); return l.length === 2 && typeof l[1] === 'string'; } catch (_) { return false; } }), 'data/textos.js, toqueTroca: cada linha é [procura, troca]');
   exigir(['andar', 'atirar', 'poderes', 'especial', 'drone', 'pausa'].every((k) => f.textos.controlesToque && f.textos.controlesToque[k]), 'data/textos.js, controlesToque: falta um dos textos');
   exigir(['trancada', 'trancadaO', 'trancadaA', 'casa'].every((k) => f.textos.oficina && f.textos.oficina[k]), 'data/textos.js, oficina: falta trancada, trancadaO, trancadaA ou casa (v0.41.0)');
+  const cc = f.textos.controleCaiu;
+  exigir(cc && ['titulo', 'religar', 'xbox', 'toque', 'teclado', 'outro', 'semDrone'].every((k) => cc[k]) && Array.isArray(cc.jogador) && cc.jogador.length === 2, 'data/textos.js, controleCaiu: falta um dos textos (e "jogador" tem dois)');
+  exigir(f.ui.controleCaiu && f.ui.controleCaiu.painel && f.ui.controleCaiu.botao, 'data/ui.js, controleCaiu: precisa de painel e botao');
   const t = f.textos.toque || {};
   for (const k in t) exigir(k in f.textos, `data/textos.js, toque.${k}: não existe texto com esse nome`);
 }

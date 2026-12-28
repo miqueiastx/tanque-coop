@@ -56,6 +56,11 @@ export default {
   // Progresso salvo
   progressoNaoSalvo: 'Progresso não será salvo',
   pausado: 'PAUSA',
+  // v0.41.0: um controle apagou no meio da partida. toque, teclado, outro e semDrone = o botão, conforme o que dá para fazer
+  controleCaiu: {
+    titulo: 'CONTROLE DESLIGADO', jogador: ['Jogador 1 (tanque)', 'Jogador 2 (drone)'], religar: 'Ligue o controle de novo e aperte A.', xbox: 'Não voltou? Escolha “Usar os controles do jogo”.',
+    toque: 'CONTINUAR PELO TOQUE', teclado: 'TECLADO: APERTE ENTER', outro: 'SEGUIR COM O OUTRO', semDrone: 'CONTINUAR SEM O JOGADOR 2'
+  },
   somDesativado: 'Som desativado',
   fimDeJogo: 'DERROTA',
   vitoria: 'VITÓRIA!',

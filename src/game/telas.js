@@ -5,6 +5,7 @@
 // src/engine/ui/ (folha: data/ui.js); os textos vêm de data/textos.js.
 // Tela lógica 1920x1080. Nada de texto longo: ícone + palavra curta.
 // ============================================================================
+import { desenharControleCaiu } from './controle-caiu.js';
 import { pararFolha } from './robo-mapa.js';
 import { soltarRobo } from '../engine/robo.js';
 import { TelaMapa, milhar } from './tela-mapa.js';
@@ -210,7 +211,7 @@ export class Telas extends TelaMapa {
       case 'garagem': p.menus.garagem.desenhar(ctx, p, this); break;
       case 'opcoes': this.opcoes(ctx, p); break;
       case 'apagar': this.apagar(ctx, p); break;
-      case 'pausa': this.pausa(ctx, p); break;
+      case 'pausa': if (p.caiu) desenharControleCaiu(ctx, this, p, W); else this.pausa(ctx, p); break;
       case 'fim': case 'vitoria': this.resultado(ctx, p); break;
     }
     const m = p.menus;

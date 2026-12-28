@@ -58,12 +58,12 @@ export function criarDedos(p) {
     for (const id of [...p.toque.dedos.keys()]) if (!vivos.has(id) && !p.toque.dedos.get(id).solto) p.toque.acabou(id, true);
     if (p.dedos.dedo && !vivos.has(p.dedos.dedo.id)) p.dedos.dedo = null;
     for (const t of e.changedTouches) { const q = onde(t); if (p.toque.vale()) p.toque.comecou(t.identifier, q.x, q.y); else if (p.dedos.vale()) p.dedos.comecou(t.identifier, q.x, q.y); }
-    e.preventDefault();
+    if (e.cancelable) e.preventDefault();   // a página já está rolando: o navegador não deixa mais, e avisava erro
   }
   function move(e) {
     if (!toque.botoes) return;
     for (const t of e.changedTouches) { const q = onde(t); p.toque.moveu(t.identifier, q.x, q.y); p.dedos.moveu(t.identifier, q.x, q.y); }
-    e.preventDefault();
+    if (e.cancelable) e.preventDefault();
   }
   function fim(e) {
     if (e.type === 'touchend') { if (toque.principal && toque.ligado) p.tela.pedirCheia(); saiu(false); }
@@ -82,7 +82,7 @@ export function criarDedos(p) {
   addEventListener('touchstart', inicio, op); addEventListener('touchmove', move, op);
   addEventListener('touchend', fim, op); addEventListener('touchcancel', fim, op);
   // sem menu de "segurar", e nada fica preso quando a página perde o foco
-  addEventListener('contextmenu', (e) => { if (toque.ligado) e.preventDefault(); });
+  addEventListener('contextmenu', (e) => { if (toque.ligado && e.cancelable) e.preventDefault(); });
   addEventListener('blur', () => saiu(true)); addEventListener('focus', () => saiu(document.hidden));
   addEventListener('pagehide', () => saiu(true)); addEventListener('pageshow', () => saiu(document.hidden));
   document.addEventListener('visibilitychange', () => saiu(document.hidden));

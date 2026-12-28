@@ -49,6 +49,7 @@ import { controlarInimigo, controlarDroneAutomatico, anguloBalistico } from './i
 import { Hud } from './hud.js';
 import { Guia } from './guia.js';
 import { Menus, ESTADOS_MENU } from './menus.js';
+import { vigiarControles, atualizarControleCaiu } from './controle-caiu.js';
 import { sonsMudos } from './sons.js';
 import { TECLADO } from '../engine/entrada.js';
 import { ReprodutorCena } from '../engine/cenas.js';
@@ -649,7 +650,7 @@ export class Partida {
   // Modo solo: sem Jogador 2 e com as habilidades do drone no controle do Jogador 1.
   modoSolo() { return !this.droneManual && !!this.f.controles.soloHabilidadesNoJogador1; }
 
-  pausar() { if (this.estado === 'jogando') { this.estado = 'pausa'; this.menu.indice = 0; } }
+  pausar() { if (this.estado === 'jogando') { this.estado = 'pausa'; this.menu.indice = 0; this.caiu = null; } }
 
   atualizar(dt) {
     const ent = this.entrada;
@@ -673,10 +674,11 @@ export class Partida {
         // semControle: o teste automático de desempenho (laboratório) deixa tanque e drone parados
         // (os controles leem como soltos; o chefe e o resto seguem normalmente)
         if (ent.alguemApertou('pausa') && !this.semControle) { this.pausar(); this.sons.interface('menuConfirmar'); break; }
+        if (!this.semControle) { vigiarControles(this, dt); if (this.caiu) break; }   // v0.41.0: controle desligado no meio da partida
         this.simular(dt, true);
         break;
       case 'pausa':
-        this.menus.atualizarPausa(this);
+        if (this.caiu) atualizarControleCaiu(this); else this.menus.atualizarPausa(this);
         break;
       case 'preparando':
         this.atualizarPreparo(dt);
