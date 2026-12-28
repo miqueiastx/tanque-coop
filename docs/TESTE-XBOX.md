@@ -21,6 +21,18 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 
 ---
 
+# Depois do 1080p (v0.46.0): a garagem do Titã em 3D
+
+**Só foi testado no PC.** Uns 10 minutos.
+
+1. Confira **versão 0.46.0** no título. Garagem, página do **Titã**. Se ele ainda não for seu, deve aparecer girando, com o cadeado e o preço.
+2. Gire com o **analógico direito**. Escolha as partes com o **direcional**: dá para ver o contorno dourado do sofá?
+3. **A** abre a bancada. **A** de novo experimenta: a peça voa, encaixa e mostra o que faz? O contorno some?
+4. **A** mais uma vez compra. Tente comprar fora de ordem e sem diamantes: aparece o aviso?
+5. Compre várias peças seguidas e entre numa fase. A espera é curta? As peças estão nele?
+6. A página do Titã está tão lisa quanto a do Tatu? Se travar ou ficar borrada, tire uma foto.
+7. Entre e saia da garagem umas 10 vezes. Continua tudo normal?
+
 # Depois do 1080p (v0.45.0): o Titã 3D na partida
 
 **Só foi testado no PC.** Uns 10 minutos.

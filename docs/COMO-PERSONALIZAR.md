@@ -762,6 +762,15 @@ se ela passar atrás de um morro, o contorno dele em `morros`. Fase sem trecho f
 **Arte da oficina de um tanque:** `python -I ferramentas/processar_oficina.py <pasta com as peças> <tanque>` monta
 `assets/garagem/oficina-<tanque>.webp` e reescreve o bloco `pecas` de `data/oficina/<tanque>.js`.
 
+## A garagem do Titã em 3D (v0.46.0)
+
+Tudo fica em `data/oficina/tita.js`: câmeras, nomes das 20 peças, sons, e o quanto ele gira. A ficha do Titã aponta para lá em `garagem.oficina3d`.
+
+- `alto` da câmera: menos = mais perto. `giro`: para que lado ele está virado, em radianos (0 = de frente; 3,14 = de costas).
+- **Preços e efeitos não ficam ali.** São os das melhorias, em `data/veiculos/tita.js` e `data/garagem.js`.
+- Tire a linha `oficina3d` da ficha e a página volta a ser a de antes. Isso também acontece sozinho em aparelho sem 3D.
+- O desenho das peças é o modelo `vendor/robo-3d/fonte/tita.js`, o mesmo da partida.
+
 ## O robô do jogador nas pinturas (v0.44.0)
 
 O título, quatro pinturas da história e as quatro vitrines dos tanques têm a **escotilha vazia** no arquivo. O jogo cola o robô do jogador por cima quando a

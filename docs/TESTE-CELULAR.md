@@ -1,8 +1,8 @@
-# Teste no celular (v0.45.0)
+# Teste no celular (v0.46.0)
 
 O jogo no celular foi testado **só em simulação, no PC**. Nada aqui foi visto num aparelho de verdade. Uns 10 minutos.
 
-Abra `https://miqueiastx.github.io/tanque-coop/` no Chrome (Android) ou no Safari (iPhone) e confira **versão 0.45.0** no canto do título.
+Abra `https://miqueiastx.github.io/tanque-coop/` no Chrome (Android) ou no Safari (iPhone) e confira **versão 0.46.0** no canto do título.
 Marque o que deu certo; no que der errado, tire uma foto da tela.
 
 ## 1. Abrir e instalar
@@ -46,6 +46,13 @@ Marque o que deu certo; no que der errado, tire uma foto da tela.
 - [ ] Jogue uma fase com o Titã: os dois braços atiram, um de cada vez, com o tiro saindo da ponta do canhão?
 - [ ] Compre uma melhoria e entre numa fase: a peça nova aparece nele? A espera antes da fase ficou maior?
 - [ ] A luta com o Titã está tão lisa quanto com o Tatu?
+
+## 2f. A garagem do Titã em 3D (v0.46.0, no S25)
+- [ ] Garagem, página do Titã: em quantos segundos o boneco 3D aparece?
+- [ ] **Arraste o dedo** de lado: ele gira junto? A página continua a mesma?
+- [ ] Toque numa parte: ela ganha um contorno dourado. Toque de novo: abre a bancada?
+- [ ] Toque numa peça: ela voa, encaixa e mostra o que faz? O contorno some?
+- [ ] Está liso? O celular esquenta?
 
 ## 3. Fase 1
 - [ ] Alavanca à esquerda: anda devagar e depressa?

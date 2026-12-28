@@ -7,18 +7,25 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.45.0 (Titã 3D na partida).
+Última conferência: v0.46.0 (garagem do Titã em 3D).
 
 ---
 
 ## Em andamento
+
+**Garagem do Titã em 3D (v0.46.0)**: pronta e conferida no PC. **Falta ver na TV e no S25.** A página dele é uma cena 3D: gira com o analógico direito, o
+mouse ou o dedo, e as 20 peças voam da bancada, encaixam e mostram o que fazem.
+
+- Preços, níveis e efeitos são os do jogo. Sem 3D, vale a página de antes.
+- No PC (vídeo Intel, 1080p): 60 quadros por segundo sem melhorias e 50 com tudo comprado, com a foto do Titã em 60% da nitidez. A página do Tatu faz 60.
+- As peças da luta são refeitas ainda na garagem, uns segundos depois da última compra.
 
 **Titã 3D na partida (v0.45.0)**: pronto e conferido no PC. **Falta ver na TV e no S25.** O Titã da luta é feito do modelo 3D da garagem, com as peças
 compradas e o robô do jogador na cabine. O punho-foguete saiu: os dois canhões de antebraço se revezam.
 
 - As peças são feitas uma vez por montagem, em 3 a 4 s no PC, fora da luta. Até lá, e sem 3D, vale a reserva sem melhorias. Quadros por segundo iguais aos da 0.44.0.
 - **Dano medido, não o do pacote**: 22 por tiro e 47% no chefão (era 36 e 80%, com o qual ele vencia bem mais que com o punho).
-- **Falta**: a garagem dele em 3D (0.46.0) e o Titã novo na viagem pelo mapa (0.47.2). Nesses dois lugares ainda aparece o antigo.
+- **Falta**: o Titã novo na viagem pelo mapa (0.47.2). Lá ainda aparece o antigo.
 
 **Robô do jogador nas pinturas (v0.44.0)**: pronto e conferido no PC. **Falta ver na TV e no S25.** As nove artes perderam o piloto antigo e mostram o robô
 com o visual do jogador: título, abertura, vitórias do Colosso, da Fortaleza e do Mamute, e as quatro vitrines.
@@ -787,6 +794,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.46.0: **garagem do Titã em 3D** (`src/game/garagem-tita.js`, `src/game/tita-vivo.js`, `data/oficina/tita.js`).
 - v0.45.0: **Titã 3D na partida** com as peças compradas; canhões de antebraço no lugar do punho-foguete.
 - v0.44.0: **robô do jogador nas pinturas** (título, história e vitrines); título guardado no aparelho (`src/engine/foto-titulo.js`).
 - v0.43.0: **viagem 3D pelo mapa** nos filmes e no PRÓXIMA; cartões do jogador 1 com o tanque e o robô dele.
