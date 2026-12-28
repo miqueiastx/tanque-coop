@@ -7,11 +7,18 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.44.0 (robô do jogador nas pinturas).
+Última conferência: v0.45.0 (Titã 3D na partida).
 
 ---
 
 ## Em andamento
+
+**Titã 3D na partida (v0.45.0)**: pronto e conferido no PC. **Falta ver na TV e no S25.** O Titã da luta é feito do modelo 3D da garagem, com as peças
+compradas e o robô do jogador na cabine. O punho-foguete saiu: os dois canhões de antebraço se revezam.
+
+- As peças são feitas uma vez por montagem, em 3 a 4 s no PC, fora da luta. Até lá, e sem 3D, vale a reserva sem melhorias. Quadros por segundo iguais aos da 0.44.0.
+- **Dano medido, não o do pacote**: 22 por tiro e 47% no chefão (era 36 e 80%, com o qual ele vencia bem mais que com o punho).
+- **Falta**: a garagem dele em 3D (0.46.0) e o Titã novo na viagem pelo mapa (0.47.2). Nesses dois lugares ainda aparece o antigo.
 
 **Robô do jogador nas pinturas (v0.44.0)**: pronto e conferido no PC. **Falta ver na TV e no S25.** As nove artes perderam o piloto antigo e mostram o robô
 com o visual do jogador: título, abertura, vitórias do Colosso, da Fortaleza e do Mamute, e as quatro vitrines.
@@ -693,7 +700,7 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 | Celular: jogar sem internet (service worker) | **pendente** (sugestão) | Ficou de fora da v0.40.0 de propósito. |
 | **Viagem do tanque depois da vitória**, com a pintura em vários ângulos | **pendente** (arte) | Combinado na v0.39.0. A arte ainda está sendo feita. |
 | Armas de um tanque em outro, com cadeado e 10% a mais de dano no tanque de origem | **feito** (v0.41.0) | Tatu, Lebre e Jabuti. O Titã ficou fora por enquanto. |
-| Titã com canhões nos antebraços no lugar do punho | **pendente** | Combinado na v0.39.0. |
+| Titã com canhões nos antebraços no lugar do punho | **feito** (v0.45.0) | `data/armas/canhoes-tita.js`; `src/engine/arte-tita-3d.js`. |
 | Trocar o piloto antigo nas vitrines, na história e no fundo do menu | **feito** (v0.44.0) | `data/robo.js`, "pinturas"; `src/engine/robo-pinturas.js`. |
 | Metralhadora e raio: reforçar ou não | **feito** (v0.41.0) | Raio: carga de 0,45 para 0,2 s, mesmo dano (67% → 72%; canhão 75%, 100 partidas de cada). Metralhadora sem mexer. |
 | Garagem nova para a Lebre e o Jabuti | **feito** (v0.41.0) | `data/oficina/lebre.js`, `jabuti.js` e `armas.js`. |
@@ -780,6 +787,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.45.0: **Titã 3D na partida** com as peças compradas; canhões de antebraço no lugar do punho-foguete.
 - v0.44.0: **robô do jogador nas pinturas** (título, história e vitrines); título guardado no aparelho (`src/engine/foto-titulo.js`).
 - v0.43.0: **viagem 3D pelo mapa** nos filmes e no PRÓXIMA; cartões do jogador 1 com o tanque e o robô dele.
 - v0.42.2: **arte das peças corrigida**: 16 defeitos de recorte a menos e braço nas pás do nível 5.

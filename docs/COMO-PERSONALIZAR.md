@@ -875,26 +875,24 @@ O canhão do Titã é o **lançador do ombro**: `torre.x`/`torre.y` é a articul
 mira) e `canhao.comprimento` vai dela até a face da frente da caixa. `canhao.saidaY` (v0.13.1, vale
 para qualquer veículo) sobe a boca acima do eixo do cano: no Titã a caixa fica um pouco acima da
 articulação e os mísseis saem da face, onde estão as 6 pontas (cada tiro tira uma, que volta na
-recarga). Desde a v0.28.0 ele só atira com a peça **Salva do Ombro**; o tiro básico são os punhos (abaixo).
+recarga). Desde a v0.28.0 ele só atira com a peça **Salva do Ombro**; o tiro básico são os canhões dos braços (abaixo).
 A arma principal de um tanque pode ser **teleguiada com erro de propósito**: bloco `guiado` na ficha da
 arma: `acerto` 0,6 = 6 de cada 10 mísseis perseguem o inimigo; os outros saem com um desvio extra de até
 `erro` graus. Uma arma com `fracaoChefe` (ex.: `missil-chuva-tita.js`) faz só essa fração do dano no chefe.
 
-**Punho-foguete com mira (`data/armas/punho-tita.js`, v0.28.0)**, o tiro básico do Titã. O bloco `punho` diz ao motor que
-a arma não é um projétil: o punho sai da mão, voa reto, acerta a primeira coisa no caminho e volta. As mãos se revezam e
-cada uma só dispara de novo quando o punho dela voltou.
+**Canhões de antebraço (`data/armas/canhoes-tita.js`, v0.45.0)**, o tiro básico do Titã, no lugar do punho-foguete. É uma arma de
+projétil como a dos tanques (`velocidade`, `dano`, `raioExplosao`, `intervaloTiro`, `turbo`...). O que ela tem de seu:
 
 | campo | o que faz |
 |---|---|
-| `velocidade`, `punho.volta` | m/s na ida e na volta |
-| `punho.alcance` | sem acertar nada, volta depois destes metros |
-| `intervaloTiro` | segundos entre um punho e outro (alvo longe demora mais: a mão espera o punho voltar) |
-| `dano`, `punho.raio` | dano de cada punho e o tamanho da área que acerta (m) |
-| `fracaoChefe` | no chefão, cada punho faz só esta fração do dano (0,7 = 70%) |
-| `punho.empurrao`, `punho.tremor`, `punho.vibracao` | empurrão no inimigo, tremor da câmera e vibração quando acerta |
-| `punho.danoObjetos` | quanto tira da resistência de casas, cercas e árvores |
-| `punho.turbo` | com o Turbo do drone: `velocidade` multiplica a ida e `intervalo` encolhe a espera |
-| `punho.chama`, `punho.cores` | tamanho do fogo atrás do punho e as cores |
+| `antebraco: true` | o tiro sai da boca do canhão de cada braço, um de cada vez (também na rajada do Turbo). A ficha do veículo precisa de `visual.robo.mira` |
+| sem o bloco `loja` | a arma é só do Titã: não aparece nos outros tanques |
+
+**Titã 3D na partida (v0.45.0).** `visual.robo3d: true` na ficha: as peças do Titã são fotos do modelo 3D da garagem
+(`vendor/robo-3d/fonte/tita.js`), com o que foi comprado montado nele e o robô do jogador na cabine. `visual.evolui` diz qual melhoria
+troca cada peça (`arma`, `blindagem`, `motor`, `lanca`). As fotos são feitas uma vez por montagem, fora da luta
+(`src/engine/tita-figuras.js`). Sem WebGL, ou enquanto elas não chegam, valem as de reserva, sem melhorias
+(`assets/veiculos/tita-3d.webp`, feitas por `ferramentas/tita-reserva.html`). `robo3d: false` volta ao Titã pintado de antes.
 
 A pose dos braços fica em `visual.robo.mira`, em `data/veiculos/tita.js`: `frente` e `tras` são tabelas de
 `[ângulo da mira, ângulo do braço]` em graus (o antebraço sempre aponta para a mira; a tabela decide onde fica o cotovelo);
@@ -913,7 +911,7 @@ Habilidades do Titã (tipos novos, explicados no topo de cada ficha):
 - `chuva_misseis` (o especial Y do Titã, bloco `habilidades.especial` da ficha): `quantidade` mísseis caem
   do alto sobre a área à frente (de `inicio` até `inicio + area` m), `guiados` deles nos inimigos da área.
 
-A chave **"Titã"** do modo laboratório desliga a chama do soco e dos punhos (e as do estoque comum de partículas
+A chave **"Titã"** do modo laboratório desliga a chama do soco (e as do estoque comum de partículas
 continuam valendo para o resto).
 
 **Titã com peças em imagem (v0.14.1, TESTE).** `visual.modo` escolhe o desenho: `'codigo'` (padrão, o
@@ -930,7 +928,7 @@ por código repintadas fora do jogo, na mesma forma e no mesmo lugar. Quando exi
 lugar das peças do Nano Banana. Fluxo completo (exportar a folha, repintar, voltar): `imagens/LEIAME.md`,
 "Repintar peças de veículo".
 
-**Titã pintado (v0.15.0; PADRÃO desde a v0.15.1).** `visual.modo: 'pintado'` = o Titã montado com peças
+**Titã pintado (v0.15.0; reserva do 3D desde a v0.45.0).** `visual.modo: 'pintado'` = o Titã montado com peças
 recortadas das vistas laterais da arte (estilo da vitrine), no esqueleto do design novo (chamas do pulo, clarão do
 tiro, punho voando, pontas do lançador sumindo e voltando, olhos do piloto piscando). Mesma caixa física e mesmos
 números. O desenho por código fica de reserva: `visual.modo: 'codigo'` na ficha, ou a chave "Titã por código" do

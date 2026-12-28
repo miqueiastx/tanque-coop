@@ -21,6 +21,17 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 
 ---
 
+# Depois do 1080p (v0.45.0): o Titã 3D na partida
+
+**Só foi testado no PC.** Uns 10 minutos.
+
+1. Confira **versão 0.45.0** no título. Escolha o **Titã** e jogue a **fase 1**.
+2. **RT**: cada braço atira uma vez, e o tiro sai da ponta do canhão? Mire para cima, para baixo e para trás.
+3. Compre uma melhoria de cada tipo e volte à luta. As peças novas aparecem nele? Em quantos segundos a fase abre?
+4. **LB** (salva do ombro), **RB** (pulo a jato) e **Turbo** do drone: os três saem do lugar certo?
+5. Ele ficou mais fácil ou mais difícil que antes? No PC, medi quase igual.
+6. A luta trava em algum momento? Se travar, anote qual.
+
 # Depois do 1080p (v0.44.0): o seu robô nas pinturas
 
 **Só foi testado no PC.** Uns 10 minutos.
@@ -291,7 +302,7 @@ Para treinar só a Arara: numa partida, segure **RB** e **View** por 2 segundos,
 **Só foi testado no PC.** Uns 5 minutos.
 
 1. Escolha o **Titã** e jogue a **fase 2**. Nas ladeiras, o corpo fica em pé e os dois pés encostam no chão?
-2. **Tiro básico (RT)**: os punhos vão para onde você mira e voltam, uma mão de cada vez. Dá para entender só de olhar? A
+2. **Tiro básico (RT)** (canhões desde a v0.45.0): os dois braços atiram para onde você mira, um de cada vez. Dá para entender só de olhar? A
    mira fica firme andando em terreno irregular?
 3. **LB**: quatro mísseis saem do ombro. O desenho do botão é fácil de separar do da Chuva de Mísseis (Y)?
 4. **RB**: pule e pouse. Algum tranco no corpo?
