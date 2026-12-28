@@ -184,7 +184,7 @@ export class Oficina {
     }
     if (ap('sair') || rato === 'voltar') this.voltar(p);
     else if (rato === 'parte') this.abrirBancada(p, this.sobre);
-    else if (rato && rato.item) this.escolher(g, p, rato.item);
+    else if (rato && rato.item) { if (rato.toque) this.tocarItem(g, p, rato.item); else this.escolher(g, p, rato.item); }
     else if (dir === 'esquerda' || dir === 'direita') this.mover(p, dir);
     else if (ap('turbo')) this.testar(p);
     else if (ap('confirmar') || rato === 'confirmar') this.confirmar(g, p);
@@ -210,6 +210,14 @@ export class Oficina {
     this.foco = (this.foco + (dir === 'direita' ? 1 : n - 1)) % n; this.recado = null; p.sons.interface('menuNavegar');
   }
   testar(p) { if (this.ocupado) this.guardar(() => this.testar(p)); else { this.fila.length = 0; this.demonstrar(p, this.parte); } }
+  // Toque numa peça da bancada (v0.40.0): o primeiro escolhe; na já escolhida, o mesmo que A. Comprar, só no botão.
+  tocarItem(g, p, chave) {
+    if (this.ocupado) return this.guardar(() => this.tocarItem(g, p, chave));
+    if (this.prova) { if (this.chave(this.prova) !== chave) { this.devolver(p); this.guardar(() => this.tocarItem(g, p, chave)); } return; }
+    const i = this.itens(p).findIndex((q) => this.chave(q) === chave);
+    if (i === this.foco) return this.confirmar(g, p);
+    if (i >= 0) { this.foco = i; this.recado = null; p.sons.interface('menuNavegar'); }
+  }
   // Clique numa peça da bancada (nome dela em chave()).
   escolher(g, p, chave) {
     const de = () => this.escolher(g, p, chave), a = this.prova;
@@ -607,7 +615,10 @@ export class Oficina {
     ui.faixa(ctx, t.garagem, mg.x + (ui.largura(t.garagem, L.titulo) + L.titulo * 2.65) / 2, mg.y + 46, L.titulo, 'laranja', 'garagem');
     const meia = g.paginas(p).length * L.pontos * 2.2 + 44, semBanca = this.banc < 0.3;   // com a bancada aberta, o tanque chega até lá
     if (semBanca) g.pontosPagina(ctx, p, ui, L.pontos);
-    if (semBanca) for (const [lado, ic] of [[-1, 'anterior'], [1, 'jogar']]) ui.icone(ctx, ic, W / 2 + lado * meia, L.pontosY, 24, { cor: u.foco.cor });
+    if (semBanca) for (const [lado, ic] of [[-1, 'anterior'], [1, 'jogar']]) {
+      ui.icone(ctx, ic, W / 2 + lado * meia, L.pontosY, ui.dedo ? 38 : 24, { cor: u.foco.cor });
+      ui.zonaBotao(W / 2 + lado * meia, L.pontosY, 90, 90, { acao: lado > 0 ? 'habilidadeRb' : 'habilidadeLb' });
+    }
     ui.pilula(ctx, g.saldoMostrado, W - mg.x, mg.y + u.pilula.altura / 2, { muda: g.saldoT < 1 });
     if (this.modo === 'tanque' && this.banc < 0.3) {
       const alto = g.painelFicha(ctx, p, telas, g.fichaPagina(p, this.id), false);
@@ -630,7 +641,7 @@ export class Oficina {
       if (!this.cfgFala) this.cfgFala = { ...u.aurora, ...q };
       ui.balao(ctx, p.guia.retrato('melhorias'), fala, q.x, q.y, this.cfgFala, q.lado, Math.min(1, 0.4 + Math.abs(p.tempo - g.tFala) / 0.16));
     }
-    ui.dicas(ctx, this.dicas(g, p), W);
+    ui.dicas(ctx, this.dicas(g, p), W, ui.dedo && this.modo !== 'tanque' ? { comA: true } : undefined);
   }
   dicas(g, p) {
     const d = p.f.textos.dicas, o = p.f.textos.oficina;
@@ -726,7 +737,7 @@ export class Oficina {
       const e = q ? this.efeito(g, p, q) : null, tr = q && this.travada(p, q), caro = q && this.preco(g, p, q) > saldo;
       const nome = q ? this.nome(p, q) : this.o.partes[this.parte].nome;
       const meio = this.recado ? [[this.recado.s, '#b3261e']] : q ? [[e.texto, '#1f5d0c'], ...(e.poder[0] !== e.poder[1] ? [[formatar(o.poder, { a: e.poder[0], b: e.poder[1] }), '#a3480f']] : [])] : [[o.maximo, '#1f5d0c']];
-      const bts = [...(q ? [['A', this.prova ? (tr ? o.faltaCurto : d.comprar) : q.tem ? o.colocar : o.ver, this.prova && (tr || caro) ? '#c9b68c' : '#8fdc6a', 'confirmar']] : []), ['B', this.prova ? o.devolver : d.voltar, '#e8d3a6', 'voltar']];
+      const bts = ui.dedo ? [] : [...(q ? [['A', this.prova ? (tr ? o.faltaCurto : d.comprar) : q.tem ? o.colocar : o.ver, this.prova && (tr || caro) ? '#c9b68c' : '#8fdc6a', 'confirmar']] : []), ['B', this.prova ? o.devolver : d.voltar, '#e8d3a6', 'voltar']];
       // cabe na largura segura: se for comprido, a letra diminui (nunca abaixo da mínima)
       let tam = 36, larg;
       const conta = () => 28 + ui.largura(nome, tam) + 30 + meio.reduce((s, x) => s + ui.largura(x[0], tam - 4) + 30, 0) + bts.reduce((s, x) => s + ui.largura(x[1], tam - 4) + 84 + 12, 0) + 4;
@@ -793,7 +804,7 @@ export class Oficina {
     const m = this.mouse, n = p.entrada.contadorBotoes;
     if (n !== this.botoesAntes) { this.botoesAntes = n; this.tBotao = this.t; }
     this.mouse = null;
-    return !m || this.t - (this.tBotao ?? -9) < 0.6 ? null : m;
+    return !m || (!m.toque && this.t - (this.tBotao ?? -9) < 0.6) ? null : m;
   }
   lerMouse(g, p) {
     const m = this.pegarMouse(p);
@@ -803,7 +814,7 @@ export class Oficina {
       if (m.y > H - p.f.garagem.oficina.bancada.altura) {
         const l = this.itens(p), i = l.findIndex((q, k) => { const r = this.caixa(p, k, l.length); return m.x >= r.x && m.x < r.x + r.w; });
         if (i < 0) return null;
-        if (m.clique) return { item: this.chave(l[i]) };
+        if (m.clique) return { item: this.chave(l[i]), toque: m.toque };
         if (!this.prova && !this.fila.length && i !== this.foco) { this.foco = i; this.recado = null; }
         return null;
       }
@@ -811,7 +822,7 @@ export class Oficina {
     }
     const s = BASE * this.cam.zoom, q = this.parteEm((m.x - W / 2) / s + this.cam.x, (m.y - this.meioY(p)) / s + this.cam.y);
     if (!q) return null;
-    if (this.modo === 'tanque' && q !== this.sobre) { this.sobre = q; if (!m.clique) p.sons.interface('menuNavegar'); }
+    if (this.modo === 'tanque' && q !== this.sobre) { this.sobre = q; if (!m.clique || m.toque) p.sons.interface('menuNavegar'); if (m.toque) return null; }   // toque: o primeiro só escolhe a parte
     if (!m.clique) return null;
     if (this.modo !== 'tanque' && q === this.parte) { this.testar(p); return null; }
     this.sobre = q;

@@ -27,6 +27,9 @@ export class Interface {
     this.idFoco = null; this.tFoco = -9;
     this.idApertado = null; this.tApertado = -9;
     this.logos = new Map();
+    // Modo toque (v0.40.0): dedo = desenha para o dedo; zonas = onde a tela pode ser tocada (src/game/toque-menus.js);
+    // dx = quanto a tela está deslocada (menus por cima da partida larga); minimo = menor letra.
+    this.dedo = false; this.zonas = []; this.dx = 0; this.minimo = 0;
     this.medidor = document.createElement('canvas').getContext('2d');
   }
 
@@ -36,6 +39,14 @@ export class Interface {
 
   // Chamado uma vez por quadro, antes de desenhar a tela.
   quadro(t) { this.t = t; this.quadroN++; }
+
+  // Anota um lugar tocável. foco: true = já selecionado (o toque confirma), false = o toque só seleciona (escolher()),
+  // sem foco = vale na hora. acao = botão do controle que o toque aperta (padrão: confirmar).
+  zona(x, y, w, h, op = {}) { if (this.dedo && !this.limite) this.zonas.push({ ...op, x: x + this.dx, y, w, h }); }
+  // Zona de um botão (x, y = centro).
+  zonaBotao(x, y, w, h, op) { this.zona(x - w / 2, y - h / 2, w, h, op); }
+  // O que veio antes fica atrás de uma janela: não pode mais ser tocado.
+  semZonas() { if (!this.limite) this.zonas.length = 0; }
 
   // O botão "id" foi apertado: a face afunda por um instante.
   apertar(id) { this.idApertado = id; this.tApertado = this.t; }
@@ -97,7 +108,7 @@ export class Interface {
   }
 
   // ------------------------------------------------------------ texto
-  largura(s, tam) { this.medidor.font = fonteCss(this.e, tam, true); return this.medidor.measureText(s).width; }
+  largura(s, tam) { if (tam < this.minimo) tam = this.minimo; this.medidor.font = fonteCss(this.e, tam, true); return this.medidor.measureText(s).width; }
 
   // Quebra cada texto em até duas linhas (as mais parelhas possíveis) e acha UMA letra que serve para
   // todos: a pedida ou, se a linha mais comprida não couber em "larg", a maior que couber.
@@ -117,6 +128,7 @@ export class Interface {
   }
 
   escrita(g, s, x, y, tam, cor, contorno, alinhar = 'center', grossura) {
+    if (tam < this.minimo) tam = this.minimo;
     g.font = fonteCss(this.e, tam, true); g.textAlign = alinhar; g.textBaseline = 'middle'; g.lineJoin = 'round';
     if (contorno) { g.strokeStyle = contorno; g.lineWidth = grossura || Math.max(5, tam * 0.2); g.strokeText(s, x, y); }
     g.fillStyle = cor; g.fillText(s, x, y);
@@ -124,7 +136,7 @@ export class Interface {
 
   // Texto pronto (peça). op: { cor, contorno (null = sem), alinhar, esc, muda: true para números que mudam todo quadro }
   texto(ctx, s, x, y, tam, op = {}) {
-    s = String(s);
+    s = String(s); if (tam < this.minimo) tam = this.minimo;
     const cor = op.cor || '#ffffff', ct = op.contorno === undefined ? this.e.paleta.contorno : op.contorno, al = op.alinhar || 'center';
     if (op.muda) { this.escrita(ctx, s, x, y, tam, cor, ct, al); return; }
     const chave = 't|' + s + '|' + tam + '|' + cor + '|' + ct, pronta = this.pecas.get(chave);
@@ -136,6 +148,7 @@ export class Interface {
   // Cabe na caixa (v0.18.2): quebra em até "linhas" linhas e só depois diminui a letra, nunca abaixo
   // de "min". cabe = false: nem assim coube (ferramentas/textos-garagem.html acusa).
   caber(s, tam, min, larg, linhas = 2) {
+    tam = Math.max(tam, this.minimo); min = Math.max(min, this.minimo);
     for (let t = tam; ; t -= 1) {
       const l = this.quebrar(s, t, larg), cabe = l.length <= linhas && l.every((x) => this.largura(x, t) <= larg);
       if (cabe || t <= min) return { linhas: l, tam: t, cabe };
@@ -260,6 +273,7 @@ export class Interface {
   // pos (opcional) = { direita, y }: encostada na borda direita (cenas, onde embaixo fica a legenda).
   // pos.limpa = { tamanho, raio, espaco }: sem o fundo escuro e do tamanho pedido (mapa de fases). Devolve o x onde começa.
   dicas(ctx, lista, W, pos) {
+    if (this.dedo) return this.dicasDedo(ctx, lista, W, pos);
     const lp = pos && pos.limpa, d = lp ? { ...this.u.dicas, tamanho: lp.tamanho, raioBotao: lp.raio, espaco: lp.espaco } : this.u.dicas, tc = this.teclado, r = d.raioBotao, K = this.e.paleta.contorno;
     let chave = 'd|' + tc + (lp ? '|limpa' : '');
     for (let i = 0; i < lista.length; i++) chave += '|' + lista[i][0] + ':' + lista[i][1];
@@ -290,11 +304,29 @@ export class Interface {
     return pos ? W - pos.direita - p.w : W / 2 - p.w / 2;
   }
 
+  // Modo toque: em vez da barra de dicas, só o Voltar e o que não tem outro botão na tela (Sem fim, Testar, Equipar...).
+  // pos.comA: a ação principal também vira botão (onde a tela não tem um).
+  dicasDedo(ctx, lista, W, pos) {
+    const d = this.u.dedo, l = lista.filter(([b]) => d.botoes[b] && (b !== 'A' || (pos && pos.comA)));
+    const w = l.map(([, s]) => this.largura(s, d.letra) + d.altura * 1.05 + 34), total = w.reduce((a, b) => a + b + d.espaco, -d.espaco);
+    let x = pos && pos.direita !== undefined ? W - pos.direita - total : W / 2 - total / 2;
+    const x0 = x, y = pos && pos.direita !== undefined ? Math.min(pos.y, d.y) : d.y;
+    l.forEach(([b, s], i) => {
+      const q = d.botoes[b];
+      this.botao(ctx, 'dedo-' + b, x + w[i] / 2, y, w[i], d.altura, { texto: s, icone: q.icone, cor: q.cor, tam: d.letra });
+      this.zona(x, y - d.altura / 2, w[i], d.altura, { acao: q.acao });
+      x += w[i] + d.espaco;
+    });
+    return x0;
+  }
+
   pintarBotaoControle(g, b, x, y, r) {
+    if (this.dedo) { if (b.length > 2) this.escrita(g, b, x - r, y + 2, r, '#fff', this.e.paleta.contorno, 'left'); return; }   // toque: o nome do poder, no lugar do botão
     desenharBotaoControle(g, b, x, y, r, this.u.botoesControle, this.e.paleta.contorno, (c, l, a, e, t) => this.escrita(c, l, a, e, t, '#fff', null));
   }
   // Um botão do controle solto (ícone grande).
   botaoControle(ctx, b, x, y, r, esc = 1) {
+    if (this.dedo) return;
     const w = larguraBotaoControle(b, r);
     const p = this.peca('c|' + b + '|' + r, w, r * 2, 10, (g) => this.pintarBotaoControle(g, b, w / 2, r, r));
     this.colar(ctx, p, x - w / 2, y - r, esc);

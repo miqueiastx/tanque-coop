@@ -10,7 +10,7 @@ import './engine/arte-voador.js';   // v0.29.0: registra o desenho 'voador' (o M
 import * as fichas from '../data/index.js';
 import { criarTela } from './engine/tela.js';
 import { toque } from './engine/toque.js';
-import { criarDedos, trocarFichas } from './game/modo-toque.js';
+import { criarDedos, trocarFichas, usarDedo } from './game/modo-toque.js';
 import { criarEntrada } from './engine/entrada.js';
 import { iniciarLoop } from './engine/loop.js';
 import { Partida } from './game/partida.js';
@@ -121,7 +121,7 @@ if (erros.length) {
   criarDedos(partida);
   toque.aoMudar(() => {
     if (!trocarFichas(fichas)) return;
-    partida.hud.refazer(); partida.toque.soltar();
+    partida.hud.refazer(); usarDedo(partida); partida.toque.soltar();
     if (toque.controle || !toque.botoes) partida.pausar();   // ligou ou desligou um controle no meio da partida
   });
   // o que a Automática escolheria neste aparelho agora (v0.23.0: o texto das Opções mostra isto, não o perfil em uso)

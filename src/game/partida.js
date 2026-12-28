@@ -4,6 +4,7 @@
 // tiros, explosões, pontos, diamantes, ondas e torres.
 // ============================================================================
 import { toque } from '../engine/toque.js';
+import { ToqueMenus } from './toque-menus.js';
 import { ToquePartida } from './toque-partida.js';
 import { configurarArteImagem, chefesAntigos } from '../engine/arte-imagem.js';
 import { criarMundo, criarChao, planck } from '../engine/fisica.js';
@@ -90,7 +91,7 @@ export class Partida {
     this.modo = null;
     this.fase = null;
     this.camera = new Camera(fichas.ajustes.camera, tela.larga, tela.H);
-    this.toque = new ToquePartida(this);   // botões na tela do celular (v0.40.0)
+    this.dedos = new ToqueMenus(this); this.toque = new ToquePartida(this);   // botões na tela do celular (v0.40.0)
     // Desenho em partes dos veículos: peças pré-renderizadas no zoom normal da câmera.
     this.configurarPecas();
     const lim = fichas.ajustes.limites;
@@ -432,7 +433,7 @@ export class Partida {
         const ctx = this.tela.ctx;
         ui.teclado = this.entrada.usandoTeclado;
         ctx.globalAlpha = alfa;
-        ui.dicas(ctx, [[botao, texto]], this.tela.W, pos);
+        ui.dicas(ctx, [[botao, texto]], this.tela.W, ui.dedo ? { ...pos, comA: true } : pos);
         ctx.globalAlpha = 1;
       }
     };
@@ -2172,6 +2173,7 @@ export class Partida {
     const cam = this.camera;
     if (this.estado !== 'preparando') this.tela.usarLarga(!this.hud.telas.telaPropria(this) && this.estado !== 'cena');   // celular: a partida ocupa a tela toda
     cam.W = this.tela.larga;
+    if (toque.botoes) this.hud.telas.ui.zonas = [];   // cada quadro anota de novo o que pode ser tocado
     // v0.22.0: na tela do jogo a suavização "alta" custa caro em cada desenho; nenhuma tela pode deixá-la
     // ligada para a seguinte. (Chave "suaveAlta" do laboratório: religa, para comparar.)
     ctx.imageSmoothingQuality = this.pintar.suaveAlta ? 'high' : 'low';

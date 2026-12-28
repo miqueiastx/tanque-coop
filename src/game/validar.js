@@ -63,8 +63,16 @@ function validarToque(f, exigir) {
   exigir(c.margemEsquerda > 0 && c.margemEsquerda < 0.89 && fracao(c.posicaoVertical) && fracao(c.larguraUtil), `${o}, camera: margemEsquerda (0 a 0,89), posicaoVertical e larguraUtil (0 a 1)`);
   exigir(p.alavanca && c.margemEsquerda * R.altura >= p.alavanca.x + p.alavanca.raio, `${o}, camera.margemEsquerda: menor que o fim da alavanca (o tanque ficaria embaixo dela)`);
   for (const k of ['chefe', 'combate']) exigir(c[k] && fracao(c[k].zoomMinimo) && num(c[k].livre), `${o}, camera.${k}: zoomMinimo (0 a 1) e livre`);
-  const igual = (a, b, onde) => { for (const k in a) { if (k === 'textoMinimo') continue; exigir(b && k in b, `${o}, ${onde}.${k}: não existe em data/ajustes.js`); if (a[k] && typeof a[k] === 'object' && b && b[k]) igual(a[k], b[k], onde + '.' + k); else exigir(num(a[k]), `${o}, ${onde}.${k}: precisa ser um número`); } };
+  const igual = (a, b, onde, ficha = 'data/ajustes.js') => { for (const k in a) { if (k === 'textoMinimo' || k === 'dedo') continue; exigir(b && k in b, `${o}, ${onde}.${k}: não existe em ${ficha}`); if (a[k] && typeof a[k] === 'object' && b && b[k]) igual(a[k], b[k], onde + '.' + k); else exigir(num(a[k]), `${o}, ${onde}.${k}: precisa ser um número`); } };
   igual(q.hud || {}, f.ajustes.hud, 'hud');
+  // menus no toque: troca só o que existe em data/ui.js e data/garagem.js; os botões do rodapé apertam ações que existem
+  igual(q.ui || {}, f.ui, 'ui', 'data/ui.js'); igual(q.garagem || {}, f.garagem, 'garagem', 'data/garagem.js');
+  const dd = (q.ui && q.ui.dedo) || {}, h12 = 1080 * p.minimo / 480;   // 480 = celular alto; em telas menores a área do toque é aumentada
+  exigir(dd.altura >= Math.min(96, h12) - 1 && dd.letra >= 36 && dd.espaco >= 0 && dd.y + dd.altura / 2 <= 1080, `${o}, ui.dedo: altura (96 ou mais), letra (36 ou mais), espaco e y (dentro da tela)`);
+  for (const b of ['A', 'B', 'X', 'Y']) { const u = dd.botoes && dd.botoes[b]; exigir(u && f.controles.botoes[u.acao] && u.icone && f.ui.cores[u.cor], `${o}, ui.dedo.botoes.${b}: acao (data/controles.js), icone e cor (data/ui.js)`); }
+  const tt = f.textos.toqueTroca;
+  exigir(Array.isArray(tt) && tt.every((l) => { try { new RegExp(l[0]); return l.length === 2 && typeof l[1] === 'string'; } catch (_) { return false; } }), 'data/textos.js, toqueTroca: cada linha é [procura, troca]');
+  exigir(['andar', 'atirar', 'poderes', 'especial', 'drone', 'pausa'].every((k) => f.textos.controlesToque && f.textos.controlesToque[k]), 'data/textos.js, controlesToque: falta um dos textos');
   const t = f.textos.toque || {};
   for (const k in t) exigir(k in f.textos, `data/textos.js, toque.${k}: não existe texto com esse nome`);
 }

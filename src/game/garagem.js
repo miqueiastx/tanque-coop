@@ -390,6 +390,7 @@ export class Garagem {
     if (!equipando) {
       const bal = Math.sin(p.tempo * 4) * 5;
       ui.icone(ctx, 'anterior', L.setas.x[0] - bal, L.setas.y, L.setas.tamanho, { cor: u.foco.cor });
+      for (const k of [0, 1]) ui.zonaBotao(L.setas.x[k], L.setas.y, 90, 90, { acao: k ? 'habilidadeRb' : 'habilidadeLb' });
       ui.icone(ctx, 'jogar', L.setas.x[1] + bal, L.setas.y, L.setas.tamanho, { cor: u.foco.cor });
     }
 
@@ -434,7 +435,10 @@ export class Garagem {
       const acao = this.modo === 'melhorias' ? d.melhorar : b === 'comprar' ? d.comprar : b === 'melhorar' ? d.melhorar : b === 'equipar' ? d.equipar : b === 'robo' ? d.abrir : d.usar;
       dicas = [['DIR', d.trocar], ['A', acao], ['B', d.voltar]];
     }
-    ui.dicas(ctx, dicas, W);
+    if (ui.dedo && this.modo === 'confirmar') dicas = [];   // os dois botões da janela bastam
+    const lista = ui.dedo && this.modo === 'melhorias';     // toque: a lista só escolhe; quem compra é o botão
+    if (lista) dicas[1][1] = d.comprar;
+    ui.dicas(ctx, dicas, W, lista ? { comA: true } : undefined);
   }
 
   // O veículo da página (ou o que está saindo, na troca).
@@ -715,7 +719,7 @@ export class Garagem {
   // Uma peça só, refeita quando algo muda (página, compra, nível, peças).
   // v0.11.0: as habilidades vêm da ficha MONTADA (peças dos encaixes).
   painelFicha(ctx, p, telas, f, drone) {
-    const ui = telas.ui, t = p.f.textos, g = p.f.garagem, L = g.layout, P = L.painelEsquerdo, gb = f.garagem, K = p.f.estilo.paleta.contorno;
+    const ui = telas.ui, t = p.f.textos, g = p.f.garagem, L = g.layout, P = L.painelEsquerdo, dedo = ui.dedo, gb = f.garagem, K = p.f.estilo.paleta.contorno;
     const dono = f.id, fm = montar(p.f, p.progresso, dono).ficha;
     const habs = drone ? Object.keys(fm.habilidades) : ENCAIXES.filter((e) => fm.habilidades && fm.habilidades[e]);
     const niv = this.niveis(p, f.id), poder = this.poderPagina(p), esc = JSON.stringify(escolhaDe(p.f, p.progresso, dono));
@@ -741,10 +745,11 @@ export class Garagem {
       });
       habs.forEach((nome, i) => {
         const y = yh + (i + 0.5) * L.linhaHabilidade, h2 = fm.habilidades[nome], r = L.raioIcone, b = p.f.controles.rotulos[nome];
-        ui.pintarBotaoControle(c, b, pad + r * 1.35, y, r);
-        caminhoCirculo(c, pad + r * 4, y, r); c.fillStyle = '#f0dcb4'; c.fill(); c.lineWidth = 4; c.strokeStyle = K; c.stroke();
-        desenharIcone(c, h2.icone || p.f.ajustes.hud.icones[drone ? nome : h2.tipo], pad + r * 4, y, r * 0.62, K);
-        ui.escrita(c, h2.nome, pad + r * 5.5, y + 2, L.habilidade, K, null, 'left');
+        const xi = pad + r * (dedo ? 1 : 4);
+        if (!dedo) ui.pintarBotaoControle(c, b, pad + r * 1.35, y, r);
+        caminhoCirculo(c, xi, y, r); c.fillStyle = '#f0dcb4'; c.fill(); c.lineWidth = 4; c.strokeStyle = K; c.stroke();
+        desenharIcone(c, h2.icone || p.f.ajustes.hud.icones[drone ? nome : h2.tipo], xi, y, r * 0.62, K);
+        ui.escrita(c, h2.nome, xi + r * 1.5, y + 2, L.habilidade, K, null, 'left');
       });
     }), P.x, P.y);
     return h;
@@ -757,6 +762,7 @@ export class Garagem {
       const sel = this.emUso(p, id), bts = this.botoes(p);
       for (let i = 0; i < bts.length; i++) {
         const k = bts[i], usar = k === 'selecionar';
+        ui.zonaBotao(cx, P.y + L.alturaBotao / 2 + i * L.linhaBotao, wb, L.alturaBotao, { foco: i === this.foco, escolher: () => { this.foco = i; } });
         ui.botao(ctx, 'gar-' + k, cx, P.y + L.alturaBotao / 2 + i * L.linhaBotao, wb, L.alturaBotao, {
           texto: usar ? (sel ? b.emUso : b.selecionar) : b[k], icone: usar ? (sel ? 'certo' : 'controle') : k === 'equipar' ? 'engrenagem' : k === 'robo' ? 'robo' : 'mais',
           cor: usar ? (sel ? 'cinza' : 'verde') : k === 'equipar' ? 'azul' : k === 'robo' ? 'roxo' : 'laranja', foco: this.modo === 'pagina' && i === this.foco, tam: 48
@@ -768,6 +774,8 @@ export class Garagem {
     ui.painel(ctx, P.x, P.y, P.largura, falta > 0 ? 372 : 300);
     this.preco(ctx, ui, preco, cx, P.y + 74, 64);
     ui.botao(ctx, 'gar-comprar', cx, P.y + 202, wb - 56, L.alturaBotao, { texto: b.comprar, icone: 'carrinho', cor: 'azul', ativo: falta <= 0, foco: this.modo !== 'melhorias' && this.foco === 0, tam: 46 });
+    ui.zonaBotao(cx, P.y + 202, wb - 56, L.alturaBotao, { foco: this.foco === 0, escolher: () => { this.foco = 0; } });
+    if (this.botoes(p)[1]) ui.zonaBotao(cx, P.y + (falta > 0 ? 372 : 300) + 30 + L.alturaBotao / 2, wb, L.alturaBotao, { foco: this.foco === 1, escolher: () => { this.foco = 1; } });
     if (this.botoes(p)[1]) ui.botao(ctx, 'gar-robo', cx, P.y + (falta > 0 ? 372 : 300) + 30 + L.alturaBotao / 2, wb, L.alturaBotao, { texto: b.robo, icone: 'robo', cor: 'roxo', foco: this.modo === 'pagina' && this.foco === 1, tam: 48 });
     if (falta > 0) {
       const w1 = ui.largura(b.faltam, 32), w2 = ui.largura(String(falta), 38), x0 = cx - (w1 + 64 + w2) / 2;
@@ -798,6 +806,7 @@ export class Garagem {
     for (const q of falas) hf += q.linhas.length * q.tam * 1.22 + 10;
     ui.painel(ctx, P.x, P.y, P.largura, 62 + n * alt + Math.max(74, hf + 26));
     ui.faixa(ctx, t.garagemMelhorias, P.x + P.largura / 2, P.y + 4, 36, 'laranja', 'mais');
+    for (let i = 0; i < n; i++) ui.zona(P.x + 18, P.y + 54 + i * alt, w, hl, { foco: i === this.focoLista, escolher: () => { this.focoLista = i; }, fazer: () => {} });   // toque: comprar, só no botão
     for (let i = 0; i < n; i++) {
       const m = mel[linhas[i]], nivel = niv[linhas[i]] || 0, max = m.niveis.length, cheio = nivel >= max, foco = i === this.focoLista && this.modo !== 'confirmar';
       const custo = cheio ? 0 : this.custo(p, m, nivel), pode = custo <= saldo, x = P.x + 18;
@@ -831,7 +840,8 @@ export class Garagem {
 
   confirmar(ctx, p, telas) {
     const ui = telas.ui, t = p.f.textos, b = t.botoes, c = this.compra, x = W / 2 - 470;
-    telas.veu(ctx, 0.75);
+    telas.veu(ctx, 0.75); ui.semZonas();
+    for (const sim of [false, true]) ui.zonaBotao(W / 2 + (sim ? 222 : -222), 634, 410, 128, { foco: this.confirmarSim === sim, escolher: () => { this.confirmarSim = sim; } });
     ui.painel(ctx, x, 330, 940, 420);
     const frase = formatar(c.tipo === 'tanque' ? (c.drone ? t.garagemConfirmarDrone : t.garagemConfirmarCompra) : t.garagemConfirmarPeca, { nome: c.nome });
     ui.faixa(ctx, frase, W / 2, 332, Math.min(56, Math.floor(56 * 820 / ui.largura(frase, 56))), 'azul');

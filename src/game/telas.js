@@ -227,6 +227,7 @@ export class Telas extends TelaMapa {
   }
 
   botaoMenu(ctx, id, nome, r, foco, op = {}) {
+    if (op.escolher) this.ui.zonaBotao(r.x, r.y, r.w, r.h, { foco, escolher: op.escolher });
     const [icone, cor] = BOTOES[nome];
     return this.ui.botao(ctx, id, r.x, r.y, r.w, r.h, { icone: op.icone || icone, ativo: op.ativo, cor, foco, texto: op.soIcone ? '' : this.t.botoes[nome], redondo: op.redondo, tam: op.tam });
   }
@@ -242,8 +243,9 @@ export class Telas extends TelaMapa {
     this.fundo(ctx, 'titulo');
     ui.logo(ctx, c.logo.x, c.logo.y, c.logo.largura, t);
     if (t < 0.5) return;
+    ui.zona(0, 0, W, H);
     // "Aperte A": o botão A desenhado no meio da frase, pulsando devagar
-    const u = (p.tempo * c.aperteA.pulsos) % 1, k = 1 + 0.05 * Math.sin(u * PI * 2), tam = c.aperteA.tamanho, r = tam * 0.56;
+    const u = (p.tempo * c.aperteA.pulsos) % 1, k = 1 + 0.05 * Math.sin(u * PI * 2), tam = c.aperteA.tamanho, r = ui.dedo ? -11 : tam * 0.56;
     const a = this.t.aperte, la = ui.largura(a, tam), x0 = W / 2 - (la + 22 + r * 2) / 2, y = c.aperteA.y;
     ctx.globalAlpha = 0.88 + 0.12 * Math.sin(u * PI * 2);
     ui.texto(ctx, a, x0, y, tam, { alinhar: 'left' });
@@ -259,7 +261,8 @@ export class Telas extends TelaMapa {
     ui.texto(ctx, t.quemJoga, W / 2, c.titulo.y, c.titulo.tamanho);
     for (let j = 0; j < 2; j++) this.boxe(ctx, p, j, c.cartao.x[j], c.cartao.y, c.cartao.w, c.cartao.h);
     const pronto = ent.vaga(0) !== null;
-    ui.dicas(ctx, pronto ? [['A', t.dicas.continuar], ['B', t.dicas.sair]] : [['A', t.dicas.entrar], ['B', t.dicas.voltar]], W);
+    ui.zonaBotao(c.cartao.x[0], c.cartao.y, c.cartao.w, c.cartao.h);
+    ui.dicas(ctx, pronto ? [['A', t.dicas.continuar], ['B', t.dicas.sair]] : [['A', t.dicas.entrar], ['B', t.dicas.voltar]], W, ui.dedo ? { comA: true } : undefined);
   }
 
   boxe(ctx, p, j, cx, cy, w, h) {
@@ -279,8 +282,8 @@ export class Telas extends TelaMapa {
       this.boxeVazio(ctx, x, y, w, h);
       const k = 1 + 0.08 * Math.sin(p.tempo * 5);
       ui.botaoControle(ctx, 'A', cx, cy - 10, 74, k);
-      ui.texto(ctx, ui.teclado ? t.entrar + ' (' + t.teclaEntrar[j] + ')' : t.entrar, cx, cy + 118, 64);
-      if (j === 1) ui.texto(ctx, t.droneSozinho, cx, y + h - 66, 32, { cor: '#ffe9c4' });
+      if (!ui.dedo || j === 0) ui.texto(ctx, ui.teclado ? t.entrar + ' (' + t.teclaEntrar[j] + ')' : t.entrar, cx, cy + (ui.dedo ? 0 : 118), 64);
+      if (j === 1) ui.texto(ctx, t.droneSozinho, cx, ui.dedo ? cy : y + h - 66, ui.dedo ? 48 : 32, { cor: '#ffe9c4' });
     }
     ui.faixa(ctx, j === 0 ? t.jogador1 : t.jogador2, cx, y - 2, 44, ocupada ? 'verde' : 'cinza', j === 0 ? 'jogar' : 'helice');
   }
@@ -311,7 +314,7 @@ export class Telas extends TelaMapa {
     this.pilulaSaldo(ctx, p);
     for (let i = 0; i < ITENS_PRINCIPAL.length; i++) {
       const it = ITENS_PRINCIPAL[i];
-      this.botaoMenu(ctx, 'menu-' + it, it, c[it], i === m.principal, { redondo: it === 'opcoes', soIcone: it === 'opcoes' });
+      this.botaoMenu(ctx, 'menu-' + it, it, c[it], i === m.principal, { redondo: it === 'opcoes', soIcone: it === 'opcoes', escolher: () => { m.principal = i; } });
     }
     for (let j = 0; j < 2; j++) this.cartaoJogador(ctx, p, j, c.jogadores);
     ui.dicas(ctx, [['A', d.confirmar], ['B', d.voltar]], W);
@@ -332,11 +335,12 @@ export class Telas extends TelaMapa {
   opcoes(ctx, p) {
     const c = this.u.opcoes, t = this.t, m = p.menus, ui = this.ui, P = c.painel, o = t.opcoes;
     this.fundoOpcoes(ctx, p);
-    ui.faixa(ctx, t.botoes.opcoes, W / 2, 104, 56, 'cinza', 'engrenagem');
+    if (!ui.dedo) ui.faixa(ctx, t.botoes.opcoes, W / 2, 104, 56, 'cinza', 'engrenagem');
     const n = ABAS_OPCOES.length, esp = 14, x0 = W / 2 - (n * c.aba.w + (n - 1) * esp) / 2, ya = P.y - c.aba.h + 6;
     ui.painel(ctx, P.x, P.y, P.w, P.h);
+    for (let i = 0; i < n; i++) ui.zona(x0 + i * (c.aba.w + esp), ya, c.aba.w, c.aba.h, { foco: i === m.aba ? undefined : false, fazer: () => {}, escolher: () => { m.aba = i; m.linha = 0; } });
     for (let i = 0; i < n; i++) ui.aba(ctx, o.abas[ABAS_OPCOES[i].id], ICONES_ABA[ABAS_OPCOES[i].id], x0 + i * (c.aba.w + esp), ya, c.aba.w, c.aba.h, i === m.aba);
-    if (ui.teclado) { ui.texto(ctx, this.u.teclas.LB, x0 - 46, ya + c.aba.h / 2, 44); ui.texto(ctx, this.u.teclas.RB, x0 + n * (c.aba.w + esp) + 32, ya + c.aba.h / 2, 44); }
+    if (ui.dedo) { /* as abas já são botões */ } else if (ui.teclado) { ui.texto(ctx, this.u.teclas.LB, x0 - 46, ya + c.aba.h / 2, 44); ui.texto(ctx, this.u.teclas.RB, x0 + n * (c.aba.w + esp) + 32, ya + c.aba.h / 2, 44); }
     else { ui.botaoControle(ctx, 'LB', x0 - 52, ya + c.aba.h / 2, 28); ui.botaoControle(ctx, 'RB', x0 + n * (c.aba.w + esp) + 38, ya + c.aba.h / 2, 28); }
 
     const itens = itensOpcoes(m), L = c.linha, x = P.x + 56, w = P.w - 112, xd = x + w - 40;
@@ -346,16 +350,20 @@ export class Telas extends TelaMapa {
     const altura = Math.min(L.altura, Math.floor((P.h - 76 - exp - (itens.length - 1) * L.espaco) / itens.length));
     const alt = itens.length * altura + (itens.length - 1) * L.espaco + exp;
     let y = P.y + (P.h - alt) / 2 - 4;
+    // toque: metade esquerda da escolha = anterior; metade direita = próxima
+    const setas = (lw, yz, foco, escolher) => { ui.zona(xd - lw, yz, lw / 2, altura, { foco, escolher, acao: 'menuEsquerda' }); ui.zona(xd - lw / 2, yz, lw / 2, altura, { foco, escolher, acao: 'menuDireita' }); };
     for (let i = 0; i < itens.length; i++) {
-      const it = itens[i], foco = i === m.linha;
+      const it = itens[i], foco = i === m.linha, escolher = () => { m.linha = i; };
+      ui.zona(x, y, w, altura, { foco, escolher });
       const yl = ui.linha(ctx, 'op-' + it, o[it], ICONES_OPCAO[it], x, y, w, altura, foco, it === 'apagar' ? 'vermelho' : 'laranja') + altura / 2;
       if (it === 'musica' || it === 'efeitos' || it === 'vozes') {
         const v = p.sons.volume(it);
+        ui.zona(xd - 620, y, 500, altura, { arrastar: (u) => { m.linha = i; return p.sons.mudarVolume(it, Math.round(u * 10) - p.sons.volume(it)); } });
         ui.deslizante(ctx, v, 10, xd - 620, yl, 500);
         ui.texto(ctx, v, xd - 30, yl + 2, 48);
       } else if (it === 'legendas' || it === 'desempenho') ui.chave(ctx, !!p.opcaoHistoria(it), o.sim, o.nao, xd, yl);
       else if (it === 'testar') { if (p.sons.estadoTeste === 'bloqueado') ui.texto(ctx, t.ativacao.somBloqueado, xd, yl + 2, 32, { alinhar: 'right' }); else ui.icone(ctx, 'proximo', xd - 30, yl, 22); }
-      else if (it === 'filmes') ui.escolha(ctx, o.filmes_[m.filmesVistos[m.filme]], xd, yl, 560, foco);
+      else if (it === 'filmes') { ui.escolha(ctx, o.filmes_[m.filmesVistos[m.filme]], xd, yl, 560, foco); setas(560, y, foco, escolher); }
       else if (it === 'religar') ui.texto(ctx, o.saidas[p.sons.mixer ? p.sons.mixer.saida : 'direta'], xd - 110, yl + 2, 40);
       else if (it === 'apagar' || it === 'medir') ui.icone(ctx, 'proximo', xd - 30, yl, 22);
       else {
@@ -363,7 +371,7 @@ export class Telas extends TelaMapa {
         let s = o.valores[it][v];
         if (it === 'qualidade' && v === 'auto') s += ' (' + o.valores.qualidade[p.perfilAutomatico ? p.perfilAutomatico() : p.qualidade.perfil].toLowerCase() + ')';
         if (it === 'resolucao' && v === 'auto' && p.resolucaoAutomatica) s += ' (' + p.resolucaoAutomatica() + ')';
-        ui.escolha(ctx, s, xd, yl, 420, foco);
+        ui.escolha(ctx, s, xd, yl, 420, foco); setas(420, y, foco, escolher);
       }
       y += altura + L.espaco;
       if (foco && exp) {
@@ -373,12 +381,25 @@ export class Telas extends TelaMapa {
         y += exp;
       }
     }
-    if (ABAS_OPCOES[m.aba].id === 'controles') this.desenhoControles(ctx, p, P);
+    if (ABAS_OPCOES[m.aba].id === 'controles') { if (ui.dedo) this.desenhoToque(ctx, p, P); else this.desenhoControles(ctx, p, P); }
     const d = t.dicas, lista = [['LB', ''], ['RB', d.aba]];
     if (itens.length) lista.push(['DIR', d.mudar]);
     if (itens[m.linha] === 'filmes') lista.push(['A', d.assistir]);
     lista.push(['B', d.voltar]);
     ui.dicas(ctx, lista, W);
+  }
+
+  // Aba "Controles" no celular: cada botão da tela e o que ele faz.
+  desenhoToque(ctx, p, P) {
+    const ui = this.ui, c = this.t.controlesToque, q = p.toque, C = p.f.toque.partida.cores, n = 6, r = 48, lh = (P.h - 90) / n;
+    [['andar', null], ['atirar', null], ['poderes', 'foguete', C.lb], ['especial', 'raio', C.especial], ['drone', 'escudo', C.escudo], ['pausa', 'pausa']].forEach(([k, ic, cor], i) => {
+      const x = P.x + 130, y = P.y + 40 + lh * (i + 0.5);
+      q.disco(ctx, x, y, r);
+      if (k === 'andar') for (const s of [-1, 1]) { ctx.fillStyle = C.claro; ctx.beginPath(); ctx.moveTo(x + s * 34, y); ctx.lineTo(x + s * 12, y - 17); ctx.lineTo(x + s * 12, y + 17); ctx.fill(); }
+      else if (k === 'atirar') q.bala(ctx, x, y, r * 0.58, C.bala);
+      else if (k === 'pausa') { ctx.fillStyle = '#e9d9ad'; for (const s of [-1, 1]) ctx.fillRect(x + s * 11 - 5, y - 19, 10, 38); } else desenharIcone(ctx, ic, x, y, r * 0.5, cor);
+      ui.texto(ctx, c[k], x + 90, y + 2, 44, { alinhar: 'left', cor: this.e.paleta.contorno, contorno: null });
+    });
   }
 
   // Aba "Controles": o controle desenhado com o que cada botão faz (J1 à esquerda, drone à direita).
@@ -418,8 +439,8 @@ export class Telas extends TelaMapa {
     ui.painel(ctx, x, 270, 1120, 540, 'vermelho');
     ui.faixa(ctx, a.etapa === 1 ? t.apagarPergunta1 : t.apagarPergunta2, W / 2, 272, 60, 'vermelho', 'lixeira');
     ui.texto(ctx, a.etapa === 1 ? t.apagarDetalhe1 : t.apagarDetalhe2, W / 2, 440, 42, { cor: this.e.paleta.contorno, contorno: null });
-    this.botaoMenu(ctx, 'ap-nao', 'nao', { x: W / 2 - 260, y: 630, w: 440, h: 138 }, !a.sim);
-    this.botaoMenu(ctx, 'ap-sim', 'apagar', { x: W / 2 + 260, y: 630, w: 440, h: 138 }, a.sim);
+    this.botaoMenu(ctx, 'ap-nao', 'nao', { x: W / 2 - 260, y: 630, w: 440, h: 138 }, !a.sim, { escolher: () => { a.sim = false; } });
+    this.botaoMenu(ctx, 'ap-sim', 'apagar', { x: W / 2 + 260, y: 630, w: 440, h: 138 }, a.sim, { escolher: () => { a.sim = true; } });
     ui.dicas(ctx, [['A', d.confirmar], ['B', d.voltar]], W);
   }
 
@@ -430,10 +451,10 @@ export class Telas extends TelaMapa {
     ui.faixa(ctx, this.t.pausado, W / 2, P.y + 4, 72, 'laranja');
     let y = P.y + 170;
     for (let i = 0; i < ITENS_PAUSA.length; i++) {
-      this.botaoMenu(ctx, 'pausa-' + ITENS_PAUSA[i], ITENS_PAUSA[i], { x: W / 2, y, w: c.botao.w, h: c.botao.h }, i === p.menu.indice);
+      this.botaoMenu(ctx, 'pausa-' + ITENS_PAUSA[i], ITENS_PAUSA[i], { x: W / 2, y, w: c.botao.w, h: c.botao.h }, i === p.menu.indice, { escolher: () => { p.menu.indice = i; } });
       y += c.botao.h + c.botao.espaco + 14;
     }
-    ui.dicas(ctx, [['A', d.confirmar], ['B', d.continuar]], W);
+    if (!ui.dedo) ui.dicas(ctx, [['A', d.confirmar], ['B', d.continuar]], W);   // no toque, os três botões bastam
   }
 
   // ------------------------------------------------------------ RESULTADO
@@ -494,7 +515,7 @@ export class Telas extends TelaMapa {
     ctx.globalAlpha = 1;
     if (p.menus.resultadoPronto(p)) {
       this.botoesResultado(ctx, p, r);
-      ui.dicas(ctx, [['A', t.dicas.confirmar], ['B', t.dicas.menu]], W);
+      if (!ui.dedo) ui.dicas(ctx, [['A', t.dicas.confirmar], ['B', t.dicas.menu]], W);
     }
     this.h.avisoProgresso(ctx, p);
   }
@@ -553,7 +574,7 @@ export class Telas extends TelaMapa {
     ctx.globalAlpha = 1;
     if (p.menus.resultadoPronto(p)) {
       this.botoesResultado(ctx, p, r);
-      ui.dicas(ctx, [['A', t.dicas.confirmar], ['B', t.dicas.menu]], W);
+      if (!ui.dedo) ui.dicas(ctx, [['A', t.dicas.confirmar], ['B', t.dicas.menu]], W);
     }
     this.h.avisoProgresso(ctx, p);
   }
@@ -570,7 +591,7 @@ export class Telas extends TelaMapa {
     const x0 = W / 2 - (m * w + (m - 1) * vao) / 2 + w / 2;
     for (let i = 0; i < m; i++) {
       const o = r.opcoes[i], x = x0 + i * (w + vao), preso = o === 'extra' && !r.extra.livre, novo = o === 'extra' && r.extra.novo;
-      this.botaoMenu(ctx, 'res-' + o, o, { x, y: b.y - (novo && i !== r.indice ? Math.abs(Math.sin(p.tempo * 4)) * 9 : 0), w, h: b.h }, i === r.indice, { tam, ativo: !preso, icone: preso ? 'cadeado' : undefined });
+      this.botaoMenu(ctx, 'res-' + o, o, { x, y: b.y - (novo && i !== r.indice ? Math.abs(Math.sin(p.tempo * 4)) * 9 : 0), w, h: b.h }, i === r.indice, { tam, ativo: !preso, icone: preso ? 'cadeado' : undefined, escolher: () => { r.indice = i; } });
       if (novo) ui.faixa(ctx, this.t.extraNovo, x, b.y + b.h / 2 + 24, 34, 'verde', 'estrela');
     }
   }

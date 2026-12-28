@@ -40,6 +40,16 @@ export default {
   // Partida em tela inteira: largura lógica máxima (a altura é sempre 1080; 16:9 = 1920).
   tela: { lados: { cada: 400, escuro: 0.4 },   // menus: laterais borradas; refaz a cada tantos ms; quanto escurece
     larguraMaxima: 2980 },
+  // Menus: entra por cima de data/ui.js e data/garagem.js (linhas mais altas: cabe o dedo).
+  ui: {
+    // botões que ficam no lugar da barra de dicas (Voltar, Sem fim, Testar...)
+    dedo: { y: 1002, altura: 96, letra: 42, espaco: 26, botoes: {
+      A: { acao: 'confirmar', icone: 'certo', cor: 'verde' }, B: { acao: 'sair', icone: 'voltar', cor: 'cinza' },
+      X: { acao: 'turbo', icone: 'proximo', cor: 'azul' }, Y: { acao: 'especial', icone: 'engrenagem', cor: 'laranja' } } },
+    opcoes: { painel: { y: 130, h: 800 }, linha: { altura: 122 } },
+    aurora: { posicoes: { entrada: { larguraTexto: 300 }, opcoes: { y: 985 }, oficinaRobo: { y: 625, larguraTexto: 300 } } }   // os balões não cobrem botões nem abas
+  },
+  garagem: { layout: { linhaMelhoria: 132, equipar: { especialY: 900, aviso: 905, grade: { altura: 320 } } } },
   // Câmera com os botões de toque: o tanque fica depois da alavanca e a ação, fora dos botões da direita.
   camera: {
     margemEsquerda: 0.55,   // em alturas de tela, até o fim da alavanca

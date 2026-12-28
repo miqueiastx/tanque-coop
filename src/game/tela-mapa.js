@@ -83,7 +83,8 @@ export class TelaMapa {
     const sel = Math.max(0, Math.min(m.fase, ordem.length - 1)), pos = (i) => mf.marcadores[ordem[i]];
     // mapa mais largo que a tela: rola até a fase escolhida, sem passar das bordas
     this.robo.andar(p, sel);
-    const alvo = this.robo.camera(pos(sel).x - W / 2, L);   // sem perder o robô de vista
+    if (this.mapaDe !== sel) { this.mapaDe = sel; this.mapaLivre = null; }   // toque: arrastado, fica onde o dedo deixou até escolher outra fase
+    const alvo = this.mapaLivre ?? this.robo.camera(pos(sel).x - W / 2, L);   // sem perder o robô de vista
     this.rolagem = this.rolagem === null ? alvo : this.rolagem + (alvo - this.rolagem) * 0.18;
     const k = ui.k, desliza = Math.round(this.rolagem * k), ox = -desliza / k;   // pixels inteiros da tela
 
@@ -94,6 +95,7 @@ export class TelaMapa {
     });
     else { ctx.fillStyle = mf.ceu; ctx.fillRect(0, 0, W, H); }
 
+    for (let i = 0; i < ordem.length; i++) { const r = mf.marcador.raio, x = pos(i).x + ox; if (x > 0 && x < W) ui.zonaBotao(x, pos(i).y, r * 2, r * 2, { foco: i === sel, escolher: () => { m.fase = i; } }); }
     this.robo.linhas(ctx, (id) => this.faseAberta(p, id), sel, ox);
     for (let i = 0; i < ordem.length; i++) if (i !== sel) this.marcador(ctx, p, i, pos(i).x + ox, pos(i).y, false);
     this.marcador(ctx, p, sel, pos(sel).x + ox, pos(sel).y, true);
@@ -109,9 +111,12 @@ export class TelaMapa {
     if (pr) this.pilulaMapa(ctx, pr.diamantes, W - mg.x, mg.y, mf.diamantes);
     if (this.rolagem > 4) ui.icone(ctx, 'voltar', mg.x + 30, 600, 30);
     if (this.rolagem < L - W - 4) ui.icone(ctx, 'proximo', W - mg.x - 30, 600, 30);
+    for (const s of [-1, 1]) if (s < 0 ? this.rolagem > 4 : this.rolagem < L - W - 4) ui.zonaBotao(s < 0 ? mg.x + 30 : W - mg.x - 30, 600, 90, 90, { fazer: () => this.arrastarMapa(p, s * W * 0.6) });
     this.rodapeMapa(ctx, p, sel);
     this.h.avisoProgresso(ctx, p, mg.y + 86);
   }
+
+  arrastarMapa(p, dx) { const L = this.larguraMapa(p); this.rolagem = this.mapaLivre = Math.max(0, Math.min(L - W, (this.rolagem || 0) + dx)); }
 
   // O morro que passa na frente da estrada, copiado da pintura por cima do robô (cada um recortado uma vez).
   morroMapa(ctx, p, m, desliza) {
@@ -220,7 +225,7 @@ export class TelaMapa {
     if (bonus) botoes.push(['Y', t.dicas.bonusCurto]);
     if (!breve) botoes.push(['X', t.dicas.semFim]);
     botoes.push(['B', t.dicas.voltar]);
-    const xb = ui.dicas(ctx, botoes, W, { direita: mg.x, y: R.linha.y, limpa: R.botoes });
+    const xb = ui.dicas(ctx, botoes, W, { direita: mg.x, y: R.linha.y, limpa: R.botoes, comA: true });
 
     ui.texto(ctx, p.f.fases[id].nome, mg.x, R.nome.y, R.nome.tamanho, { alinhar: 'left', cor: '#fff6dc', contorno: null });
     const itens = breve ? [{ texto: t.emBreve }] : !aberta ? [{ texto: t.faseBloqueadaDica }] : this.itensRodape(p, id);
@@ -245,7 +250,7 @@ export class TelaMapa {
   }
 
   linhaRodape(ctx, itens, x0, x1, R) {
-    const ui = this.ui, L = R.linha, tam = L.tamanho, meio = tam * 0.34, fonte = fonteCss(this.e, tam);   // meio = espaço entre as palavras
+    const ui = this.ui, L = R.linha, tam = Math.max(L.tamanho, ui.minimo), meio = tam * 0.34, fonte = fonteCss(this.e, tam);   // meio = espaço entre as palavras
     const lt = (s) => { ui.medidor.font = fonte; return ui.medidor.measureText(s).width; };
     const larg = (o) => (o.texto ? lt(o.texto) : 0) + (o.icone ? tam * 1.05 : 0) + (o.valor ? lt(o.valor) : 0) + meio * ((o.texto ? 1 : 0) + (o.icone ? 1 : 0) + (o.valor ? 1 : 0) - 1);
     const total = (l) => l.reduce((s, o) => s + larg(o), 0) + L.espaco * (l.length - 1);

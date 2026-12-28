@@ -175,15 +175,16 @@ export const metodosEquipar = {
         if (t0 < pu.duracao) y -= Math.sin(t0 / pu.duracao * Math.PI) * 7;
         ui.anelFoco(ctx, x, y, C.largura, C.altura, 28);
       }
+      ui.zona(x, L.y + k * (C.altura + C.espaco), C.largura, C.altura, { foco: i === this.encFoco, escolher: () => { this.encFoco = i; } });
       const id = esc[enc.id], trav = this.travado(p, enc), nv = id ? this.nivelPeca(p, id) : 0;
       ui.colar(ctx, this.pecaCartao(p, ui, enc, id, nv, trav, foco), x, y);
     }));
     // Y (especial): só mostra, não troca
     const f = p.f.veiculos[this.dono(p)];
     if (f && f.habilidades && f.habilidades.especial) {
-      const h = f.habilidades.especial, b = p.f.controles.rotulos.especial, y = L.especialY, w = ui.largura(h.nome, 34) + 80;
-      ui.pintarBotaoControle(ctx, b, W / 2 - w / 2 + 22, y, 22);
-      ui.texto(ctx, h.nome, W / 2 - w / 2 + 58, y + 2, 34, { alinhar: 'left', cor: '#fff' });
+      const h = f.habilidades.especial, b = p.f.controles.rotulos.especial, y = L.especialY, w = ui.largura(h.nome, 34) + (ui.dedo ? 0 : 80);
+      if (!ui.dedo) ui.pintarBotaoControle(ctx, b, W / 2 - w / 2 + 22, y, 22);
+      ui.texto(ctx, h.nome, W / 2 - w / 2 + (ui.dedo ? 0 : 58), y + 2, 34, { alinhar: 'left', cor: '#fff' });
     }
   },
 
@@ -230,6 +231,7 @@ export const metodosEquipar = {
         if (t0 < pu.duracao) y -= Math.sin(t0 / pu.duracao * Math.PI) * 7;
         ui.anelFoco(ctx, x, y, G.largura, G.altura, 26);
       }
+      ui.zona(x, G.y + Math.floor(i / G.colunas) * (G.altura + G.espaco), G.largura, G.altura, { foco: i === this.pecaFoco, escolher: () => { this.pecaFoco = i; }, fazer: ['comprar', 'melhorar'].includes(this.acaoPeca(p, enc, id)) ? () => {} : undefined });   // toque: comprar, só no botão
       const possui = this.possuiPeca(p, id), nv = possui ? this.nivelPeca(p, id) : 0, onde = this.ondeEsta(p, id);
       const preco = p.f.equipamentos[id].preco, pode = possui || preco <= saldo;
       ui.colar(ctx, this.pecaPrateleira(p, ui, enc, id, possui, nv, onde, pode, foco), x, y);
@@ -250,8 +252,8 @@ export const metodosEquipar = {
       if (onde === enc.id) ui.iconeContornado(g, 'certo', cx, yb, 22, '#6fd24a', 4);
       else if (encOutro) {
         // está no outro encaixe: botão do controle (LB, A...) ou engrenagem + "Módulo 2"
-        const s = encOutro.botao ? '' : p.f.textos.garagemModuloN.replace('{n}', encOutro.id.slice(1)), ls = s ? ui.largura(s, 28) : 0, x0 = cx - (ls + 44) / 2;
-        if (encOutro.botao) ui.pintarBotaoControle(g, encOutro.botao, cx, yb, 20);
+        const s = encOutro.botao ? (ui.dedo ? encOutro.botao : '') : p.f.textos.garagemModuloN.replace('{n}', encOutro.id.slice(1)), ls = s ? ui.largura(s, 28) : 0, x0 = cx - (ls + 44) / 2;
+        if (encOutro.botao && !ui.dedo) ui.pintarBotaoControle(g, encOutro.botao, cx, yb, 20);
         else { ui.iconeContornado(g, 'engrenagem', x0 + 16, yb, 15, '#8a7556', 3); ui.escrita(g, s, x0 + 42, yb + 1, 28, '#8a7556', null, 'left'); }
       }
       else if (!possui) {
@@ -297,12 +299,13 @@ export const metodosEquipar = {
     const icone = { comprar: 'carrinho', equipar: 'certo', melhorar: 'mais', maximo: 'estrela' }[acao];
     const texto = acao === 'maximo' ? t.garagemMaximo : b[acao];
     const yb = P.y + 500 + mais;
+    ui.zonaBotao(cx, yb, P.largura - 56, L.alturaBotao);
     ui.botao(ctx, 'peca-acao', cx, yb, P.largura - 56, L.alturaBotao, { texto, icone, cor, ativo: acao !== 'maximo' && falta <= 0, foco: this.modo === 'pecas', tam: 44,
       chave: custo ? custo : '', direita: null });
     if (custo && falta <= 0) {
-      const sc = String(custo), lc = ui.largura(sc, 30);
-      ui.diamante(ctx, cx - lc / 2 - 20, yb + 90, 28);
-      ui.texto(ctx, sc, cx - lc / 2 + 6, yb + 92, 30, { alinhar: 'left', cor: ui.e.ui.diamante.claro });
+      const dy = ui.dedo ? 8 : 0, sc = String(custo), lc = ui.largura(sc, 30);
+      ui.diamante(ctx, cx - lc / 2 - 20, yb + 90 + dy, 28);
+      ui.texto(ctx, sc, cx - lc / 2 + 6, yb + 92 + dy, 30, { alinhar: 'left', cor: ui.e.ui.diamante.claro });
     }
     if (falta > 0) {
       const w1 = ui.largura(b.faltam, 32), w2 = ui.largura(String(falta), 38), x0 = cx - (w1 + 64 + w2) / 2;

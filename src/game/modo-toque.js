@@ -23,28 +23,51 @@ export function trocarFichas(f) {
   sobrepor(f.ajustes.hud, f.toque.hud, volta);
   sobrepor(f.ajustes.camera, { posicaoVertical: c.posicaoVertical, manterNaTela: { margemEsquerda: c.margemEsquerda } }, volta);
   sobrepor(f.textos, f.textos.toque, volta);
+  sobrepor(f.ui, f.toque.ui, volta);
+  sobrepor(f.garagem, f.toque.garagem, volta);
+  // textos das fichas que citam os botões do controle (LB, RB, Y): entram os nomes dos botões da tela
+  trocarTextos([f.veiculos, f.equipamentos, f.garagem.equipamentos], f.textos.toqueTroca.map(([de, para]) => [new RegExp(de, 'g'), para]), volta);
   return true;
+}
+function trocarTextos(alvo, trocas, volta) {
+  for (const k in alvo) {
+    const v = alvo[k];
+    if (v && typeof v === 'object') trocarTextos(v, trocas, volta);
+    else if (typeof v === 'string') {
+      let s = v;
+      for (const [de, para] of trocas) s = s.replace(de, para);
+      if (s !== v) { alvo[k] = s; volta.push(() => { alvo[k] = v; }); }
+    }
+  }
+}
+// Os desenhos prontos têm os tamanhos e textos de antes: jogados fora.
+export function usarDedo(p) {
+  const T = p.hud.telas, ui = T.ui;
+  ui.dedo = toque.botoes; ui.minimo = toque.botoes ? p.f.toque.hud.textoMinimo : 0; ui.zonas = [];
+  ui.soltar(); T.listaAquecer = null; T.aquecido = false; p.menus.garagem.oficina.chaveFaixa = null;
+  p.dedos.dedo = null;
 }
 
 export function criarDedos(p) {
   const onde = (t) => posicaoNaTela(t);
+  usarDedo(p);
   function inicio(e) {
     if (!toque.botoes) return;
-    let meu = false;
     // dedo que sumiu sem avisar (o aparelho pode engolir o "soltou"): solta o que ele segurava
     const vivos = new Set(Array.from(e.touches, (t) => t.identifier));
     for (const id of [...p.toque.dedos.keys()]) if (!vivos.has(id) && !p.toque.dedos.get(id).solto) p.toque.acabou(id, true);
-    for (const t of e.changedTouches) { const q = onde(t); if (p.toque.vale()) meu = p.toque.comecou(t.identifier, q.x, q.y) || meu; }
-    if (meu || p.toque.vale()) e.preventDefault();
+    if (p.dedos.dedo && !vivos.has(p.dedos.dedo.id)) p.dedos.dedo = null;
+    for (const t of e.changedTouches) { const q = onde(t); if (p.toque.vale()) p.toque.comecou(t.identifier, q.x, q.y); else if (p.dedos.vale()) p.dedos.comecou(t.identifier, q.x, q.y); }
+    e.preventDefault();
   }
   function move(e) {
     if (!toque.botoes) return;
-    for (const t of e.changedTouches) { const q = onde(t); p.toque.moveu(t.identifier, q.x, q.y); }
+    for (const t of e.changedTouches) { const q = onde(t); p.toque.moveu(t.identifier, q.x, q.y); p.dedos.moveu(t.identifier, q.x, q.y); }
     e.preventDefault();
   }
   function fim(e) {
     if (!toque.botoes) return;
-    for (const t of e.changedTouches) { const q = onde(t); p.toque.moveu(t.identifier, q.x, q.y); p.toque.acabou(t.identifier, e.type === 'touchcancel'); }
+    for (const t of e.changedTouches) { const q = onde(t); p.toque.moveu(t.identifier, q.x, q.y); p.toque.acabou(t.identifier, e.type === 'touchcancel'); p.dedos.acabou(t.identifier, e.type === 'touchcancel'); }
   }
   const op = { passive: false };
   addEventListener('touchstart', inicio, op); addEventListener('touchmove', move, op);

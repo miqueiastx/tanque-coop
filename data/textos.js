@@ -211,10 +211,19 @@ export default {
     especialPronto: 'ESPECIAL PRONTO!',
     especialCarregar: 'Especial: cause dano para carregar',
     dicaEspecial: ['DICA: barra dourada = ESPECIAL', 'Ela enche com o dano que tanque e drone causam.', 'Cheia? Toque no botão amarelo!'],
-    droneSolo: 'DRONE', desvirar: 'Segure o especial para desvirar',
-    guia: { menu: 'Toque em JOGAR e vamos libertar o mapa!', garagemOficina: 'Toque em uma parte do tanque!' },
+    droneSolo: 'DRONE', desvirar: 'Segure o especial para desvirar', droneSozinho: 'O drone voa sozinho',
+    guia: { entrada: 'Você pilota o tanque e eu ajudo com o drone!', menu: 'Toque em JOGAR e vamos libertar o mapa!', garagemOficina: 'Toque em uma parte do tanque!' },
     garagemEncaixeVazio: 'Encaixe vazio! Toque nele e escolha uma peça.'
   },
+
+  // Opções > Controles, no celular
+  controlesToque: {
+    andar: 'Arraste para os lados: o tanque anda', atirar: 'Toque: atira. Arraste: escolhe a mira',
+    poderes: 'Poderes: segure, mire e solte', especial: 'Especial: segure, mire e solte', drone: 'Poderes do drone: só tocar', pausa: 'Pausa'
+  },
+  // No celular, textos das fichas que citam botões do controle: [procura (expressão), troca]
+  toqueTroca: [['^LB e RB voltam', 'Os poderes voltam'], ['Os poderes LB e RB', 'Os poderes'], [' \\(LB RB( Y)?\\)', ''], ['Espera do LB', 'Espera do poder'],
+    ['^LB$', 'Poder 1'], ['^RB$', 'Poder 2'], ['^A$', 'Poder 1'], ['^B$', 'Poder 2'], ['^X$', 'Poder 3']],
 
   // História (v0.8.0): cenas
   cenaCarregando: 'Carregando…',

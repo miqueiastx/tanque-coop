@@ -64,7 +64,7 @@ export class OficinaRobo {
     const dir = ap('menuEsquerda') ? 'esquerda' : ap('menuDireita') ? 'direita' : ap('menuCima') ? 'cima' : ap('menuBaixo') ? 'baixo' : an;
     if (ap('sair') || rato === 'voltar') this.voltar(g, p);
     else if (rato && rato.parte) this.irParte(p, rato.parte);
-    else if (rato && rato.item !== undefined) this.escolher(g, p, rato.item);
+    else if (rato && rato.item !== undefined) { if (rato.toque) g.oficina.tocarItem.call(this, g, p, rato.item); else this.escolher(g, p, rato.item); }
     else if (dir === 'cima' || dir === 'baixo') { const q = ORDEM[ORDEM.indexOf(this.parte) + (dir === 'cima' ? -1 : 1)]; if (q) this.irParte(p, q); } else if (dir) this.mover(p, dir === 'direita' ? 1 : -1);
     else if (ap('confirmar') || rato === 'confirmar') this.confirmar(g, p);
   }
@@ -272,7 +272,7 @@ export class OficinaRobo {
       ui.balao(ctx, p.guia.retrato('melhorias'), fala, q.x, q.y, this.cfgFala, q.lado, Math.min(1, 0.4 + Math.abs(this.t - this.tFala) / 0.16));
     }
     const d = t.dicas;
-    ui.dicas(ctx, this.prova ? [['A', d.comprar], ['B', t.oficina.devolver]] : [['DIR', d.escolher], ['A', this.acaoA(p, t)], ['B', d.voltar]], W);
+    ui.dicas(ctx, this.prova ? [['A', d.comprar], ['B', t.oficina.devolver]] : [['DIR', d.escolher], ['A', this.acaoA(p, t)], ['B', d.voltar]], W, ui.dedo ? { comA: true } : undefined);
     if (this.antes) { ctx.globalAlpha = 1 - macio(Math.min(1, this.u * 1.6)); ctx.drawImage(this.antes, 0, 0, W, H); ctx.globalAlpha = 1; }
   }
   acaoA(p, t) { const q = this.itens()[this.foco]; return this.emUso(p, q) || p.progresso.temRobo(q.campo, q.id) ? t.dicas.usar : t.oficinaRobo.experimentar; }
@@ -354,7 +354,7 @@ export class OficinaRobo {
   faixa(ctx, g, p, ui, l, y) {
     const t = p.f.textos, o = t.oficinaRobo, d = t.dicas, K = p.f.estilo.paleta.contorno, h = this.bancadaDe(p).faixa, q = this.prova || l[this.foco], usa = !this.prova && this.emUso(p, q), tem = p.progresso.temRobo(q.campo, q.id);
     const caro = !tem && g.saldo(p) < q.preco, meio = this.recado ? [this.recado.s, '#b3261e'] : this.prova ? [o.ficouBom, '#1f5d0c'] : usa ? [o.noRobo, '#1f5d0c'] : null;
-    const bts = [...(usa ? [] : [['A', this.prova ? d.comprar : tem ? d.usar : o.experimentar, this.prova && caro ? '#c9b68c' : '#8fdc6a', 'confirmar']]), ['B', this.prova ? t.oficina.devolver : d.voltar, '#e8d3a6', 'voltar']];
+    const bts = ui.dedo ? [] : [...(usa ? [] : [['A', this.prova ? d.comprar : tem ? d.usar : o.experimentar, this.prova && caro ? '#c9b68c' : '#8fdc6a', 'confirmar']]), ['B', this.prova ? t.oficina.devolver : d.voltar, '#e8d3a6', 'voltar']];
     const tam = 36, lb = (s) => ui.largura(s, tam - 4) + 84, larg = Math.ceil(28 + ui.largura(q.nome, tam) + 30 + (meio ? ui.largura(meio[0], tam - 4) + 30 : 0) + bts.reduce((s, x) => s + lb(x[1]) + 12, 0) + 4), x0 = Math.round((W - larg) / 2);
     this.zonas = [];
     ui.colar(ctx, ui.peca('ofr-faixa|' + [q.nome, meio, bts, ui.teclado].join('|'), larg, h, 6, (c) => {
@@ -382,7 +382,7 @@ export class OficinaRobo {
     if (m.y > H - this.bancadaDe(p).altura) {
       const l = this.itens(), i = l.findIndex((q, k) => { const r = this.caixa(p, k, l.length); return m.x >= r.x && m.x < r.x + r.w; });
       if (i < 0) return null;
-      if (m.clique) return { item: this.chave(l[i]) };
+      if (m.clique) return { item: this.chave(l[i]), toque: m.toque };
       if (!this.prova && !this.ocupado && !this.guardado) { this.foco = i; }
       return null;
     }

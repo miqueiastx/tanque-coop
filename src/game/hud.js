@@ -219,7 +219,7 @@ export class Hud {
     if (p.estado === 'fim' && p.tempoFim < p.esperaResultado) { this.avisoSom(ctx, p); return; }
     if (p.estado === 'titulo' || p.estado === 'inicio' || p.estado === 'pausa' || p.estado === 'fim' || p.estado === 'vitoria' || ESTADOS_MENU.includes(p.estado)) {
       if (W === 1920) this.telas.desenhar(ctx, p);
-      else { ctx.save(); ctx.translate((W - 1920) / 2, 0); this.telas.desenhar(ctx, p); ctx.restore(); }
+      else { const ui = this.telas.ui; ui.dx = (W - 1920) / 2; ctx.save(); ctx.translate(ui.dx, 0); this.telas.desenhar(ctx, p); ctx.restore(); ui.dx = 0; }
       this.avisoSom(ctx, p);
       return;
     }

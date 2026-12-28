@@ -40,6 +40,9 @@ export class Guia {
     if (a.fim && a.t - a.fim > 0.15) this.atual = null;
   }
 
+  // Toque na tela: fecha o balão, como A ou B.
+  tocou() { const a = this.atual; if (a && !a.fim && a.t > this.f.ui.aurora.atraso + MINIMO) a.fim = a.t; }
+
   desenhar(ctx, ui) {
     const a = this.atual, c = this.f.ui.aurora;
     if (!a) return;
