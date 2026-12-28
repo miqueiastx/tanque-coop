@@ -1422,6 +1422,9 @@ function validarBlocoGaragem(ficha, o, tanque, g, exigir, faltando, armas) {
     for (const c of m.campos || []) exigir(typeof lerCampo(ficha, c) === 'number', `${om}: o campo "${c}" não existe na ficha (ou não é um número)`);
     const n = Array.isArray(m.niveis) ? m.niveis.length : 0;
     exigir(n > 0 && m.niveis.every((k) => typeof k === 'number' && k > 0), `${om}: "niveis" precisa ser uma lista de multiplicadores maiores que 0`);
+    // v0.38.1: totais acumulados, sempre para o mesmo lado (todos sobem ou todos descem) e cada um maior que o anterior
+    exigir(n > 0 && m.niveis.every((k, i) => (k - 1) * (m.niveis[0] - 1) > 0 && (!i || Math.abs(k - 1) > Math.abs(m.niveis[i - 1] - 1))),
+      `${om}: "niveis" são totais acumulados, então cada nível precisa render mais que o anterior (ex.: 1.15, 1.28, 1.4 ou 0.9, 0.82, 0.75)`);
     if (m.custos !== undefined) exigir(Array.isArray(m.custos) && m.custos.length === n && m.custos.every((c) => Number.isInteger(c) && c > 0),
       `${om}: "custos" precisa ter um preço (inteiro maior que 0) para cada nível`);
     else exigir(Array.isArray(g.custosPadrao) && g.custosPadrao.length >= n, `${om}: tem ${n} níveis, mas data/garagem.js, custosPadrao, só tem ${g.custosPadrao && g.custosPadrao.length} preços`);

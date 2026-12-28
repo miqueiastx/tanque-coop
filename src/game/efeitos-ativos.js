@@ -12,6 +12,7 @@
 //  - grupo "Habilidades novas" do modo laboratório desliga estes desenhos.
 // ============================================================================
 import { preRenderizar } from '../engine/desenho.js';
+import { multPoderes } from '../engine/melhorias.js';
 import { guardar } from '../engine/atlas.js';
 import { aoLimparGraficos } from '../engine/graficos.js';
 import { aplicarModificador, multiplicador } from '../engine/modificadores.js';
@@ -212,7 +213,7 @@ export function faiscasProtecao(p, v) {
 // Mola Maluca: pousou. Machuca e empurra quem estiver perto, poeira e tranco.
 export function quedaMola(p, v, d, queda, equipeJogador) {
   const raio = d.raio, x = v.x, base = v.y - v.hh;
-  const mult = (v.ficha.canhao.multiplicadorDano || 1) * v.multDano * multiplicador(v, 'danoCausadoMult') * (d.multDano || 1);
+  const mult = multPoderes(v) * v.multDano * multiplicador(v, 'danoCausadoMult') * (d.multDano || 1);
   const forte = Math.min(1, Math.max(0.5, queda / (d.quedaCheia || 7)));   // pulinho baixo bate mais fraco
   for (let i = 0; i < p.alvos.length; i++) {
     const e = p.alvos[i];

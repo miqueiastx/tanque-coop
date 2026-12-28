@@ -34,7 +34,7 @@ import { ApoioAereo } from '../engine/apoio.js';
 import { Minas } from '../engine/minas.js';
 import { Torre } from '../engine/torre.js';
 import { aplicarModificador, multiplicador, temEfeito } from '../engine/modificadores.js';
-import { faixaPoder } from '../engine/melhorias.js';
+import { faixaPoder, multPoderes } from '../engine/melhorias.js';
 import { montar as montarEquipado, poderTotal } from './equipar.js';
 import { grausParaRad, aleatorioEntre, normalizarAngulo, formatar, limitar } from '../engine/matematica.js';
 import { ControleOndas } from './ondas.js';
@@ -1403,7 +1403,7 @@ export class Partida {
   // Mina: cai atrás do tanque (distanciaAtras metros depois da traseira), no chão.
   soltarMina(v, d) {
     const x = v.x - v.direcao * (v.hw + (d.distanciaAtras || 0));
-    const mult = (v.ficha.canhao.multiplicadorDano || 1) * v.multDano * (d.multDano || 1);   // multDano: nível da peça
+    const mult = multPoderes(v) * v.multDano * (d.multDano || 1);   // multDano: nível da peça
     this.minas.soltar(d, x, this.terreno.alturaEm(x), mult, this.acoesMinas);
     this.particulas.anel(x, this.terreno.alturaEm(x) + 0.2, 0.8, '#ffd23f');
   }
@@ -1418,7 +1418,7 @@ export class Partida {
       const dx = (e.x - v.x) * dir;
       if (dx < 0 || dx > v.hw + e.hw + (d.alcance || 0.3) || Math.abs(e.y - v.y) > v.hh + e.hh + 1) continue;
       atingidos.push(e);
-      const mult = (v.ficha.canhao.multiplicadorDano || 1) * v.multDano * multiplicador(v, 'danoCausadoMult');
+      const mult = multPoderes(v) * v.multDano * multiplicador(v, 'danoCausadoMult');
       const real = this.estado === 'vitoria' ? 0 : e.receberDano(d.dano * mult);
       if (real > 0) this.carregarEspecial(d, real, e);
       e.aplicarImpulso(dir * d.empurrao, d.empurraoVertical || 0);

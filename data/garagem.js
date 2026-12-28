@@ -111,7 +111,7 @@ export default {
   // corGanho = pedaço da barra que a melhoria em foco vai acrescentar (v0.18.2).
   corGanho: '#fff6c9',
   // v0.18.2: era 10 e as barras mais altas enchiam antes da última melhoria (o Titã chega a 13,5).
-  escalaAtributos: 14,
+  escalaAtributos: 15,
 
   // Preço padrão de cada nível das melhorias (1 → 5), em diamantes.
   // Uma melhoria pode ter "custos" próprios na ficha para trocar estes.
@@ -152,8 +152,9 @@ export default {
     // no máximo o conjunto não fica muito mais forte que na v0.10.3. Só pesa no fim
     // (melhoria alta + módulo); no começo o módulo vale inteiro. "*" = qualquer nome.
     tetos: {
-      'vida': 0.6, 'canhao.multiplicadorDano': 0.5, 'multiplicadorDano': 0.5,
-      'motor.velocidade': 0.32, 'motor.torque': 0.32, 'habilidades.*.recarga': 0.36
+      // v0.38.1: subiram junto com as melhorias (a mesma folga de antes por cima do nível 5)
+      'vida': 0.7, 'canhao.multiplicadorDano': 0.65, 'multiplicadorDano': 0.65,
+      'motor.velocidade': 0.36, 'motor.torque': 0.36, 'habilidades.*.recarga': 0.44
     },
     encaixes: {
       tanque: [

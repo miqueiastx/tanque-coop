@@ -15,6 +15,7 @@
 //   soco(veiculo, def), chuvaMisseis(veiculo, def), tetoPulo(veiculo, def)  (v0.13.0)
 // E o estado do controle de quem usa: op = { eixoX } (analógico esquerdo, -1..1).
 // ============================================================================
+import { multPoderes } from './melhorias.js';
 import { grausParaRad, limitar, normalizarAngulo } from './matematica.js';
 
 export const TIPOS_HABILIDADE = ['missil_teleguiado', 'impulso', 'apoio_aereo', 'mina', 'investida', 'leque', 'mola', 'protecao',
@@ -337,7 +338,7 @@ function lancarMissil(v, d, acoes) {
   if (d.acerto === undefined || Math.random() < d.acerto) alvo = acoes.alvoNoCone(p.x, p.y, ang, grausParaRad(d.cone), d.alcance);
   else ang += grausParaRad((Math.random() * 2 - 1) * (d.erro || 0));
   if (d.ombro && v.arte && v.arte.bocaLancador) v.marcarTiro();   // tranco e clarão no lançador do ombro
-  const mult = (v.ficha.canhao.multiplicadorDano || 1) * v.multDano * (d.multDano || 1);   // multDano: nível da peça
+  const mult = multPoderes(v) * v.multDano * (d.multDano || 1);   // multDano: nível da peça
   acoes.disparar(arma, p.x, p.y, Math.cos(ang) * arma.velocidade, Math.sin(ang) * arma.velocidade, mult,
     alvo, grausParaRad(d.curvaMaxima));
   acoes.som(d.som, v.x);                          // lançamento
@@ -352,7 +353,7 @@ function lancarFoguete(v, d, i, acoes) {
   const n = d.quantidade || 1, ab = grausParaRad(d.abertura || 0);
   const frac = n > 1 ? i / (n - 1) - 0.5 : 0;
   const ang = v.anguloMundoCano() + frac * ab * (v.direcao === 1 ? 1 : -1) + grausParaRad((Math.random() - 0.5) * (d.dispersao || 0));
-  const mult = (v.ficha.canhao.multiplicadorDano || 1) * v.multDano * (d.multDano || 1);
+  const mult = multPoderes(v) * v.multDano * (d.multDano || 1);
   acoes.disparar(arma, p.x, p.y, Math.cos(ang) * arma.velocidade, Math.sin(ang) * arma.velocidade, mult, null, 0);
   acoes.som(d.som || (arma.sons && arma.sons.tiro), v.x);
   if (d.recuo) v.aplicarImpulso(-Math.cos(ang) * d.recuo, -Math.sin(ang) * d.recuo);

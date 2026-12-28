@@ -68,7 +68,7 @@ export default {
       dano: { nome: 'Mira', icone: 'dano', atributo: 'ataque', texto: '+{n}% de dano do drone',
         explica: 'Os tiros do drone ficam mais fortes!',
         valor: { rotulo: 'Dano do tiro', campo: 'multiplicadorDano', vezes: 'arma.dano' },
-        campos: ['multiplicadorDano'], niveis: [1.08, 1.16, 1.25, 1.35, 1.45] }
+        campos: ['multiplicadorDano'], niveis: [1.15, 1.27, 1.38, 1.49, 1.6] }
     }
   },
 

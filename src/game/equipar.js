@@ -56,12 +56,14 @@ export function montar(f, pr, dono, escolha, niveisPecas) {
   const esc = escolha || escolhaDe(f, pr, id), np = niveisPecas || (pr ? pr.equipamentos.niveis : {});
   const nm = pr ? pr.niveis(id) : null;
   const arma = !ehDrone(f, id) && pr && pr.armaDe ? pr.armaDe(id) : null;   // v0.38.0: a arma escolhida na garagem
-  const chave = id + '|' + arma + '|' + JSON.stringify(esc) + '|' + JSON.stringify(np) + '|' + JSON.stringify(nm || {});
+  const np0 = arma ? Math.max(pr.nivelPoderes(id), (nm && nm.dano) || 0) : 0;   // v0.38.1: os poderes usam a melhor arma que o jogador tem
+  const chave = id + '|' + arma + '|' + np0 + '|' + JSON.stringify(esc) + '|' + JSON.stringify(np) + '|' + JSON.stringify(nm || {});
   let r = cache.get(chave);
   if (!r) {
     const m = montarEquipamentos(base, encaixesDe(f, id), esc, f.equipamentos, np);
     r = { ficha: aplicarMelhorias(m.ficha, nm, m.extras, f.garagem.equipamentos.tetos), efeitos: m.efeitos, sinais: m.sinais, poder: m.poder };
     if (arma && f.armas[arma]) r.ficha.canhao.arma = arma;
+    if (arma && np0 !== ((nm && nm.dano) || 0)) r.ficha.canhao.multiplicadorPoderes = aplicarMelhorias(m.ficha, { ...nm, dano: np0 }, m.extras, f.garagem.equipamentos.tetos).canhao.multiplicadorDano;
     if (base.visual && base.visual.evolucao) Object.assign(r.ficha.visual, { evolucao: base.visual.evolucao, montagem: montagemDe(base, nm, f.armas[r.ficha.canhao.arma]) });
     if (cache.size > 200) cache.clear();
     cache.set(chave, r);

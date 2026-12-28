@@ -482,6 +482,8 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
     armaDe(id) { return armasDe(id) ? arm().escolhida[id] || armasDe(id)[0] : null; },
     possuiArma(arma) { return arm().possuidas.includes(arma); },
     nivelArma(arma) { return arm().niveis[arma] || 0; },
+    // v0.38.1: nível de dano dos poderes = o da melhor arma que o jogador tem para este tanque.
+    nivelPoderes(id) { return armasDe(id) ? Math.max(0, ...armasDe(id).filter((a) => this.possuiArma(a)).map((a) => this.nivelArma(a))) : this.niveis(id).dano || 0; },
     equiparArma(id, arma) {
       if (!armasDe(id) || !armasDe(id).includes(arma) || !this.possuiArma(arma)) return false;
       arm().escolhida[id] = arma;

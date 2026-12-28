@@ -86,20 +86,20 @@ export default {
       vida: { nome: 'Blindagem', icone: 'vida', atributo: 'vida', texto: '+{n}% de vida',
         explica: 'O tanque ganha mais vida e aguenta mais pancada!',
         valor: { rotulo: 'Vida', campo: 'vida' },
-        campos: ['vida'], niveis: [1.1, 1.2, 1.3, 1.4, 1.5] },
+        campos: ['vida'], niveis: [1.15, 1.28, 1.4, 1.5, 1.6] },
       dano: { nome: 'Munição', icone: 'dano', atributo: 'ataque', texto: '+{n}% de dano',
         explica: 'O tiro e os poderes de ataque ficam mais fortes!',
         valor: { rotulo: 'Dano do tiro', campo: 'canhao.multiplicadorDano', vezes: 'arma.dano' },
-        campos: ['canhao.multiplicadorDano'], niveis: [1.08, 1.16, 1.25, 1.35, 1.45] },
+        campos: ['canhao.multiplicadorDano'], niveis: [1.15, 1.27, 1.38, 1.49, 1.6] },
       velocidade: { nome: 'Motor', icone: 'velocidade', atributo: 'velocidade', texto: '+{n}% de velocidade',
         explica: 'O tanque corre mais e arranca com mais força!',
         valor: { rotulo: 'Velocidade', campo: 'motor.velocidade', vezes: 'rodas.raio' },
-        campos: ['motor.velocidade', 'motor.torque'], niveis: [1.04, 1.08, 1.12, 1.17, 1.22] },
+        campos: ['motor.velocidade', 'motor.torque'], niveis: [1.06, 1.11, 1.16, 1.21, 1.26] },
       recarga: { nome: 'Oficina', icone: 'recarga', texto: '-{n}% de recarga (LB RB Y)',
         explica: 'LB e RB voltam mais cedo e o especial enche mais rápido!',
         valor: { rotulo: 'Espera do LB', campo: 'habilidades.lb.recarga', unidade: ' s' },
         campos: ['habilidades.lb.recarga', 'habilidades.rb.recarga', 'habilidades.especial.carga'],
-        niveis: [0.94, 0.88, 0.82, 0.76, 0.7] }
+        niveis: [0.9, 0.82, 0.75, 0.68, 0.62] }
     }
   },
 

@@ -4,7 +4,8 @@
 // (bloco garagem.melhorias) diz QUAIS campos multiplicar e por quanto em cada
 // nível:
 //   campos: ['vida'] ou ['habilidades.lb.recarga', ...]  (caminhos dentro da ficha)
-//   niveis: [1.1, 1.2, ...]   multiplicador TOTAL no nível 1, 2, ... (nível 0 = 1)
+//   niveis: [1.15, 1.28, ...] multiplicador TOTAL no nível 1, 2, ... (nível 0 = 1);
+//                             cada nível precisa render mais que o anterior (o validador confere)
 // A ficha original nunca é alterada: a partida usa a cópia.
 // ============================================================================
 
@@ -61,6 +62,10 @@ export function fatorMelhoria(def, nivel) {
   if (!def || !nivel) return 1;
   return def.niveis[Math.min(nivel, def.niveis.length) - 1];
 }
+
+// Dano dos PODERES (v0.38.1): usa a melhor arma que o jogador tem para aquele tanque (src/game/equipar.js),
+// para que comprar uma arma nova, no nível 0, não enfraqueça os mísseis. O tiro básico usa canhao.multiplicadorDano.
+export function multPoderes(v) { const c = v.ficha.canhao; return c.multiplicadorPoderes || c.multiplicadorDano || 1; }
 
 // Percentual mostrado na tela ("+10%", "-7%"): diferença do multiplicador para 1.
 export function percentualMelhoria(def, nivel) {

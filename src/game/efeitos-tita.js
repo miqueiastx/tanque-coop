@@ -10,6 +10,7 @@
 // do Titã (ou um círculo simples); a chama e a poeira saem do estoque comum de
 // partículas; nada de tela cheia. A chave "Titã" do laboratório desliga a chama.
 // ============================================================================
+import { multPoderes } from '../engine/melhorias.js';
 import { multiplicador } from '../engine/modificadores.js';
 import { FOGO, BRASA } from '../engine/particulas.js';
 
@@ -167,7 +168,7 @@ export class EfeitosTita {
 
   acertar(p, s, e) {
     const d = s.d, v = s.v;
-    const mult = (v.ficha.canhao.multiplicadorDano || 1) * v.multDano * multiplicador(v, 'danoCausadoMult') * (d.multDano || 1);
+    const mult = multPoderes(v) * v.multDano * multiplicador(v, 'danoCausadoMult') * (d.multDano || 1);
     const k = e.chefe && d.chefe !== undefined ? d.chefe : 1;
     const real = p.estado === 'vitoria' ? 0 : e.receberDano(d.dano * mult * k);
     if (real > 0) p.carregarEspecial(d, real, e);
@@ -206,7 +207,7 @@ export class EfeitosTita {
       const x = alvo ? alvo.x + (Math.random() - 0.5) * 2 : lo + Math.random() * (hi - lo);
       const cam = p.camera, chao = p.terreno.alturaEm(x);
       const y = Math.max(chao + d.altura, cam.y + cam.meiaAltura + 1);
-      const mult = v.chassi ? (v.ficha.canhao.multiplicadorDano || 1) * v.multDano * multiplicador(v, 'danoCausadoMult') * (d.multDano || 1) : 1;
+      const mult = v.chassi ? multPoderes(v) * v.multDano * multiplicador(v, 'danoCausadoMult') * (d.multDano || 1) : 1;
       const vx = -c.dir * arma.velocidade * 0.15, vy = -arma.velocidade;
       p.projeteis.disparar(arma, x, y, vx, vy, equipeJogador, mult, alvo, alvo ? (d.curvaMaxima || 120) * Math.PI / 180 : 0);
       if (c.i % 3 === 0) p.sons.tocar(arma.sons && arma.sons.tiro, x);
