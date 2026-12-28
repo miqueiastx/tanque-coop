@@ -50,11 +50,14 @@ export default {
     aurora: { posicoes: { entrada: { larguraTexto: 300 }, opcoes: { y: 985 }, oficinaRobo: { y: 625, larguraTexto: 300 } } }   // os balões não cobrem botões nem abas
   },
   garagem: { layout: { linhaMelhoria: 132, equipar: { especialY: 900, aviso: 905, grade: { altura: 320 } } } },
-  // Câmera com os botões de toque: o tanque fica depois da alavanca e a ação, fora dos botões da direita.
+  // Câmera com os botões de toque: o tanque fica depois da alavanca, e o chefe ou o inimigo mais perto, antes dos botões da
+  // direita (v0.41.0, src/game/camera-toque.js). folga = metros em volta dos dois; zoomMinimo = até onde pode afastar (x o de ajustes.js).
   camera: {
     margemEsquerda: 0.55,   // em alturas de tela, até o fim da alavanca
-    posicaoVertical: 0.73, larguraUtil: 0.7,
-    chefe: { zoomMinimo: 0.85, livre: 0.13 }, combate: { zoomMinimo: 0.86, livre: 0.1 }
+    margemDireita: 0.64,    // em alturas de tela, da borda direita até o começo dos botões do meio (RB e drone)
+    posicaoVertical: 0.73,
+    piso: 0.79, descer: 0.22,   // o chão de quem está mais baixo fica até "piso" da altura (acima dos botões de baixo); a tela desce no máximo "descer" alturas
+    chefe: { zoomMinimo: 0.85, folga: 0.5 }, combate: { zoomMinimo: 0.86, folga: 0.5 }
   },
   // HUD: letras e barras maiores (a tela é pequena). Entra por cima de data/ajustes.js, bloco hud.
   hud: {

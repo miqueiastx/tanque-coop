@@ -49,6 +49,7 @@ import { controlarInimigo, controlarDroneAutomatico, anguloBalistico } from './i
 import { Hud } from './hud.js';
 import { Guia } from './guia.js';
 import { Menus, ESTADOS_MENU } from './menus.js';
+import { enquadrarNoToque, alturaNoToque } from './camera-toque.js';
 import { vigiarControles, atualizarControleCaiu } from './controle-caiu.js';
 import { sonsMudos } from './sons.js';
 import { TECLADO } from '../engine/entrada.js';
@@ -74,7 +75,6 @@ const som = (obj, chave) => (obj && obj.sons ? obj.sons[chave] : undefined);
 
 const ARTE_SEM_EFEITOS = { tinta: false, aura: false };
 // Controle sem nada apertado (teste automático de desempenho: tanque e drone parados).
-const SEM_TOQUE = { larguraUtil: 1, chefe: { zoomMinimo: 1, livre: 0 }, combate: { zoomMinimo: 1, livre: 0 } };
 const CONTROLE_SOLTO = { mover: 0, miraX: 0, miraY: 0, miraLivreX: 0, miraLivreY: 0, girarMira: 0, seg: {}, apertou: {} };
 
 export class Partida {
@@ -1063,12 +1063,13 @@ export class Partida {
     // Chegada do chefe: a câmera mostra o chefe e o tanque juntos por um instante
     // (os jogadores continuam no controle o tempo todo).
     const cc = this.f.ajustes.camera.chefe, cam = this.camera;
-    const tq = toque.botoes ? this.f.toque.camera : SEM_TOQUE;   // celular: a ação fica fora da área dos botões
+    const tq = toque.botoes ? this.f.toque.camera : null;   // celular: a ação fica fora da área dos botões (camera-toque.js)
     if (this.chefe && this.chefe.chassi && this.chefe.vivo) {
       // Luta de chefe: afasta um pouco (suave) e mantém os dois na tela.
       const ch = this.chefe, chx = ch.xCamera ?? ch.x, dist = Math.abs(chx - this.focoX) + 2 * ch.hw + cc.margem;
-      const caber = cam.W * tq.larguraUtil / (dist * cam.ppmBase);
-      cam.definirZoom(Math.max(cc.zoomMinimo * tq.chefe.zoomMinimo, Math.min(ch.ficha.zoom || cc.zoom, caber)));
+      const caber = cam.W / (dist * cam.ppmBase), zMax = ch.ficha.zoom || cc.zoom;
+      const eq = tq && enquadrarNoToque(cam, tq, this.focoX, t.hw, chx, ch.hw, tq.chefe.folga, cc.zoomMinimo * tq.chefe.zoomMinimo, zMax);
+      cam.definirZoom(eq ? eq.zoom : Math.max(cc.zoomMinimo, Math.min(zMax, caber)));
       if (this.focoChefe > 0) this.focoChefe -= dt;
       if (this.apres) {
         // apresentação: a câmera desliza até o chefe (kCamera 0 -> 1) e volta no fim
@@ -1083,7 +1084,7 @@ export class Partida {
         cam.seguir(normalX + (alvoX - normalX) * k, this.focoY + (alvoY - this.focoY) * k, 0, dt, k > 0.2 ? null : this.alturaChao, k > 0.2 ? null : (t.vivo ? t : null));
       } else {
         const meio = this.focoChefe > 0 ? 0.5 : cc.seguirMeio;
-        cam.seguir(this.focoX + (chx - this.focoX) * meio + cam.meiaLargura * tq.chefe.livre, this.focoY, 0, dt, this.alturaChao, t.vivo ? t : null);
+        cam.seguir(eq ? eq.x : this.focoX + (chx - this.focoX) * meio, eq ? alturaNoToque(cam, tq, this.focoY, this.alturaChao(this.focoX), this.alturaChao(chx)) : this.focoY, 0, dt, eq ? null : this.alturaChao, t.vivo ? t : null);
       }
     } else {
       // Combate comum: puxa o foco para o alvo mais próximo e afasta um pouco se precisar.
@@ -1099,13 +1100,14 @@ export class Partida {
       }
       // Com alvo, o "olhar à frente" da câmera é anulado (recuando, ele empurraria o
       // inimigo para fora). O tanque nunca sai da tela: deslocamento ≤ meia tela - margem.
+      const eq = tq && alvo && enquadrarNoToque(cam, tq, this.focoX, t.hw, alvo.x, alvo.hw || 2, tq.combate.folga, cb.zoomMinimo * tq.combate.zoomMinimo, 1);
       const lim = Math.max(0, cam.W / (2 * cam.ppm) - cb.margem);
-      const desloc = alvo ? limitar((alvo.x - this.focoX) * cb.seguirMeio, -lim, lim) - cam.antecipacao : 0;
+      const desloc = eq ? eq.x - this.focoX - cam.antecipacao : alvo ? limitar((alvo.x - this.focoX) * cb.seguirMeio, -lim, lim) - cam.antecipacao : 0;
       this.deslocCombate = (this.deslocCombate || 0) + (desloc - (this.deslocCombate || 0)) * Math.min(1, cb.suavidade * dt);
       let zoom = 1;
       if (alvo) {
         const precisa = melhor + 2 * cb.margem;
-        zoom = Math.max(cb.zoomMinimo * tq.combate.zoomMinimo, Math.min(1, cam.W * tq.larguraUtil / (precisa * cam.ppmBase)));
+        zoom = eq ? eq.zoom : Math.max(cb.zoomMinimo, Math.min(1, cam.W / (precisa * cam.ppmBase)));
       }
       if (!this.chefe) cam.definirZoom(zoom);
       // fase bônus: com o tanque perto da base, a câmera mostra a base inteira (sem esconder o tanque).
@@ -1122,7 +1124,7 @@ export class Partida {
         const u = limitar(sobra / cbs.faixa, 0, 1);
         cam.segurarEm(limite, u * u * (3 - 2 * u), cbs.suavidade, dt);
       } else cam.segurarEm(null);
-      if (!verRuina) cam.seguir(this.focoX + this.deslocCombate + (alvo && alvo.x > this.focoX ? cam.meiaLargura * tq.combate.livre : 0), this.focoY, t.vivo ? t.vx : 0, dt, this.alturaChao, t.vivo ? t : null);
+      if (!verRuina) cam.seguir(this.focoX + this.deslocCombate, eq ? alturaNoToque(cam, tq, this.focoY, this.alturaChao(this.focoX), this.alturaChao(alvo.x)) : this.focoY, t.vivo ? t.vx : 0, dt, eq ? null : this.alturaChao, t.vivo ? t : null);
     }
     // o drone nunca sai da tela (folgas em ajustes.camera.droneNaTela; o topo desconta o HUD)
     const dt2 = this.f.ajustes.camera.droneNaTela;

@@ -60,9 +60,9 @@ function validarToque(f, exigir) {
   exigir(q.tela && q.tela.larguraMaxima >= 1920, `${o}, tela.larguraMaxima: 1920 ou mais`);
   exigir(q.tela && q.tela.lados && q.tela.lados.cada >= 50 && q.tela.lados.escuro >= 0 && q.tela.lados.escuro <= 1, `${o}, tela.lados: cada (ms, 50 ou mais) e escuro (0 a 1)`);
   const c = q.camera || {};
-  exigir(c.margemEsquerda > 0 && c.margemEsquerda < 0.89 && fracao(c.posicaoVertical) && fracao(c.larguraUtil), `${o}, camera: margemEsquerda (0 a 0,89), posicaoVertical e larguraUtil (0 a 1)`);
+  exigir(c.margemEsquerda > 0 && c.margemEsquerda < 0.89 && c.margemDireita >= 0 && c.margemEsquerda + c.margemDireita < 1.6 && fracao(c.posicaoVertical) && fracao(c.piso) && c.descer >= 0 && c.descer < 0.5, `${o}, camera: margemEsquerda (0 a 0,89), margemDireita (as duas somadas, menos de 1,6), posicaoVertical e piso (0 a 1) e descer (0 a 0,5)`);
   exigir(p.alavanca && c.margemEsquerda * R.altura >= p.alavanca.x + p.alavanca.raio, `${o}, camera.margemEsquerda: menor que o fim da alavanca (o tanque ficaria embaixo dela)`);
-  for (const k of ['chefe', 'combate']) exigir(c[k] && fracao(c[k].zoomMinimo) && num(c[k].livre), `${o}, camera.${k}: zoomMinimo (0 a 1) e livre`);
+  for (const k of ['chefe', 'combate']) exigir(c[k] && fracao(c[k].zoomMinimo) && c[k].folga >= 0, `${o}, camera.${k}: zoomMinimo (0 a 1) e folga (0 ou mais)`);
   const igual = (a, b, onde, ficha = 'data/ajustes.js') => { for (const k in a) { if (k === 'textoMinimo' || k === 'dedo') continue; exigir(b && k in b, `${o}, ${onde}.${k}: não existe em ${ficha}`); if (a[k] && typeof a[k] === 'object' && b && b[k]) igual(a[k], b[k], onde + '.' + k); else exigir(num(a[k]), `${o}, ${onde}.${k}: precisa ser um número`); } };
   igual(q.hud || {}, f.ajustes.hud, 'hud');
   // menus no toque: troca só o que existe em data/ui.js e data/garagem.js; os botões do rodapé apertam ações que existem
