@@ -7,11 +7,56 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.40.0 (o jogo no celular).
+Última conferência: v0.41.0 (garagem da Lebre e do Jabuti, armas compartilhadas).
 
 ---
 
 ## Em andamento
+
+**Garagem da Lebre e do Jabuti, e armas compartilhadas (v0.41.0)**: pronto e testado no PC. **Falta ver no Xbox e num celular de verdade.** A
+Lebre e o Jabuti têm garagem nova, com troca de peças, e evoluem na partida. Comprar um tanque libera a arma dele para os três, com o mesmo
+nível. No tanque de origem a arma causa +10% no tiro básico. Progresso salvo na versão 13.
+
+Vitórias dos robôs de teste e tempo médio das vitórias, com as mesmas melhorias (vida 3, velocidade 2, recarga 2, dano 3) e as mesmas sementes:
+
+| Fase 2 | Canhão | Metr. dupla | Canhão pesado | Giratória | Raio |
+|---|---|---|---|---|---|
+| Tatu | 95%, 215 s | 92%, 244 s | 95%, 226 s | 88%, 231 s | 100%, 228 s |
+| Lebre | 90%, 242 s | 95%, 257 s | 98%, 234 s | 92%, 237 s | 98%, 248 s |
+| Jabuti | 100%, 241 s | 98%, 252 s | 100%, 239 s | 100%, 244 s | 100%, 234 s |
+
+| Fase 4 | Canhão | Metr. dupla | Canhão pesado | Giratória | Raio |
+|---|---|---|---|---|---|
+| Tatu | 80%, 223 s | 75%, 235 s | 85%, 226 s | 78%, 226 s | 72%, 230 s |
+| Lebre | 28%, 241 s | 50%, 240 s | 42%, 244 s | 45%, 236 s | 25%, 242 s |
+| Jabuti | 10%, 267 s | 20%, 282 s | *29%, 263 s | *41%, 272 s | *35%, 275 s |
+
+40 partidas por casa (* = 100), 1.380 no total. Na fase 4 a Lebre e o Jabuti vencem bem menos que o Tatu com qualquer arma. Já era assim na
+0.40.0, com a arma de cada um e 40 partidas: Tatu 70%, Lebre 35%, Jabuti 25%. Nenhuma arma passou de 10 pontos acima da segunda.
+
+Os robôs não jogam como gente: seguem sempre as mesmas regras, não aprendem e não inventam jogada. A tabela serve para
+comparar uma arma com a outra, não para dizer a chance de um jogador. Diferença pequena é empate.
+
+Primeira carga (visita nova, pela rede): 1,35 MB antes do título na 0.40.0 → 1,32 MB.
+
+**Defeitos de arte da v0.41.0** (folha com imagens em `capturas/v0.41.0/defeitos-arte-0.41.0-revisao4.jpg`, só no PC):
+
+1. Jabuti, canhão pesado 5: fresta entre o cilindro do escudo e a flange.
+2. Canhão pesado 2 (peça nova, velha e da vitrine): risco curvo solto na rosca.
+3. Canhão pesado 5, peça velha saindo: risco curvo e vão depois da rosca.
+4. Canhão pesado 3, peça nova: sobra do cano entre as braçadeiras.
+5. Canhão pesado 4 e 5: riscos e pedaços da torre debaixo do escudo.
+6. Jabuti, blindagem 2 a 5: pontas lisas, sem textura.
+7. Jabuti, blindagem 5: pedaço do casco preso na pá.
+8. Lebre, blindagem 5: ponta da pá cortada reta.
+9. Lebre, escape 4: cano de trás em degrau, topo cortado reto.
+10. Lebre, blindagem 1: borda cinza serrilhada sobre a roda.
+11. Lebre, blindagem 3 a 5: restos azuis e brancos em degrau.
+12. Lebre, blindagem 4 e 5: risco preto solto.
+13. Lebre, tampa da escotilha: borda direita serrilhada.
+14. Tatu, esteira 3 e 5: ponta da frente cortada.
+15. Tatu, esteira 3 e 5: emenda vertical na quarta roda.
+16. Tatu, blindagem 5: pedaço verde do casco preso na pá.
 
 **O jogo no celular (v0.40.0)**: pronto e testado **só em simulação de celular, no PC**. **Falta ver num aparelho de verdade** (roteiro em
 `docs/TESTE-CELULAR.md`) **e conferir no Xbox que nada mudou.** Botões na tela, partida em tela inteira, menus com o dedo, tela cheia, ícone para
@@ -581,11 +626,15 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 | **Conferir a 0.40.0 no Xbox**: igual à 0.39.0, sem botões de toque | **pendente** | Roteiro em `docs/TESTE-XBOX.md`. |
 | Celular: jogar sem internet (service worker) | **pendente** (sugestão) | Ficou de fora da v0.40.0 de propósito. |
 | **Viagem do tanque depois da vitória**, com a pintura em vários ângulos | **pendente** (arte) | Combinado na v0.39.0. A arte ainda está sendo feita. |
-| Armas de um tanque em outro, com cadeado "Compre a Lebre para liberar" e 10% a mais de dano no tanque de origem | **pendente** | Combinado na v0.39.0. |
+| Armas de um tanque em outro, com cadeado e 10% a mais de dano no tanque de origem | **feito** (v0.41.0) | Tatu, Lebre e Jabuti. O Titã ficou fora por enquanto. |
 | Titã com canhões nos antebraços no lugar do punho | **pendente** | Combinado na v0.39.0. |
 | Trocar o piloto antigo nas vitrines, na história e no fundo do menu | **pendente** (decisão) | v0.39.0: está na pintura; não foi mexido de propósito. |
-| Metralhadora e raio: reforçar ou não | **pendente** (decisão) | Sem mexer. Raio na fase 4: 55% em 20 partidas (v0.38.1); **63% em 60 partidas** (v0.40.0). Canhão: 82% em 40. |
-| **Garagem nova para Lebre, Jabuti, Titã e drones** | **pendente** | Precisa das peças de cada um. Como fazer: `docs/COMO-PERSONALIZAR.md`, "Dar evolução a outro tanque". |
+| Metralhadora e raio: reforçar ou não | **feito** (v0.41.0) | Raio: carga de 0,45 para 0,2 s, mesmo dano (67% → 72%; canhão 75%, 100 partidas de cada). Metralhadora sem mexer. |
+| Garagem nova para a Lebre e o Jabuti | **feito** (v0.41.0) | `data/oficina/lebre.js`, `jabuti.js` e `armas.js`. |
+| **Garagem nova para o Titã e os drones** | **pendente** | Precisa das peças de cada um. Como fazer: `docs/COMO-PERSONALIZAR.md`, "Dar evolução a outro tanque". |
+| **Arte: 16 defeitos de recorte da garagem e da partida** | **pendente** (arte) | v0.41.0: lista abaixo, em "Defeitos de arte da v0.41.0". Não foram remendados. |
+| **Oficina do robô em 3D** | **pendente** | Combinado na v0.41.0: a oficina atual continua como está até lá. |
+| **Conferir a 0.41.0 no Xbox e no celular** | **pendente** | Roteiros em `docs/TESTE-XBOX.md` e `docs/TESTE-CELULAR.md`. |
 | **Ajustes finos da garagem nova** | **pendente** | O dono do projeto vai listar depois de jogar. |
 | Escolher os sons próprios das duas armas e da garagem nova | **pendente** | v0.38.0: usam sons que já existem. Lista em `docs/EVENTOS-SOM.md`. |
 | Arara: o bot vence 100% das lutas. Apertar? | **pendente** (decisão) | v0.36.0: decidir depois de jogar na TV. |
@@ -658,6 +707,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.41.0: **garagem nova da Lebre e do Jabuti** (`data/oficina/`), **evolução deles na partida** (`data/veiculos/evolucao-lebre.js`, `evolucao-jabuti.js`), **armas compartilhadas** com nível próprio, cadeado e +10% no tanque de origem (`armaDaCasa`, em `data/garagem.js`), canhão de raio mais rápido, **aviso de controle desligado** (`src/game/controle-caiu.js`), câmera do celular que tira o chefe de trás dos botões (`src/game/camera-toque.js`) e primeira carga menor.
 - v0.40.0: **o jogo no celular**: toque (`src/engine/toque.js`, `src/game/toque-partida.js`, `src/game/toque-menus.js`, `src/game/modo-toque.js`; ficha `data/toque.js`), aplicativo instalável (`manifesto.webmanifest`, `ferramentas/icones.py`), pausa ao sair e primeira carga em ordem (`src/game/espera.js`). Cachecol e mochila a jato de lado.
 - v0.39.0: **robô personalizado** (`data/robo.js`, `src/engine/robo.js`: camadas montadas uma vez por visual), **oficina do robô** (`src/game/oficina-robo.js`), robô no comando de todos os tanques do jogador, **robô andando no mapa** (`src/game/robo-mapa.js`, figura 3D feita num worker com `vendor/robo-3d`), torre inteira na garagem do Tatu e save na versão 12.
 - v0.38.1: **diamante novo** (`src/engine/gema.js`: pedra pintada em três tamanhos, pronta uma vez por tamanho, com brilho só no saldo e nos prêmios); **troca de peças sem piscar** (o comando espera a animação, que acelera; a arma devolvida volta antes de a antiga entrar; a bancada desliza); **melhorias mais fortes** em tanques e drones; bônus dos **poderes** pela melhor arma que o jogador tem para aquele tanque; fases 4 e 5 com +20% de vida e Poder recomendado refeito.

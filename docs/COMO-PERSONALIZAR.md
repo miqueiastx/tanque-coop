@@ -670,8 +670,14 @@ desconhecido aparecem na tela de erro com o arquivo e o campo.
 
 ## Criar uma arma para o tiro básico (v0.38.0)
 
-O Tatu troca de arma na garagem: canhão, metralhadora giratória ou canhão de raio. Cada arma tem o próprio nível, de 0 a 5, e a
-melhoria "dano" dele é o nível da arma equipada. Arma comprada vale para todos os tanques que a aceitam.
+Tatu, Lebre e Jabuti trocam de arma na garagem (v0.41.0): canhão, metralhadora dupla, canhão pesado, metralhadora giratória ou canhão de
+raio. Cada **arma** tem o próprio nível, de 0 a 5, e a melhoria "dano" é o nível da arma equipada: melhorou uma vez, vale nos três tanques.
+
+- **Arma que vem com um tanque:** `loja.origem: 'jabuti'` e `preco: 0`. Comprar o tanque libera a arma para os outros. Sem o tanque, ela
+  aparece trancada na bancada ("Compre o Jabuti para liberar essa arma": `trancada`, em `data/textos.js`, `oficina`).
+- **Arma da casa:** no tanque de origem ela causa mais dano no tiro básico. O valor fica em `data/garagem.js`, `armaDaCasa: { dano: 1.1 }`
+  (1.1 = +10%; 1 = sem bônus). Poderes, mísseis e especial não mudam.
+- **Arma comprada com diamantes** (`preco` maior que 0, sem `origem`): serve nos três e não tem casa.
 
 **1. A ficha.** Copie a mais parecida em `data/armas/` e mude o `id`:
 
@@ -682,10 +688,10 @@ melhoria "dano" dele é o nível da arma equipada. Arma comprada vale para todos
 | carrega e atravessa a fila | `canhao-raio.js` | bloco `feixe`: `carga`, `largura`, `alcance`, `cor`, `danoObjetos` e `turbo` |
 
 **2. O bloco `loja`** (é ele que põe a arma à venda): `nome`, `preco` (0 só na arma que vem com o tanque), `desenho` (começo do nome das
-peças na imagem: `canhao`, `metra` ou `raio`), `explica` (a frase da Aurora) e `pecas` (os 5 nomes, um por nível).
+peças na imagem: `canhao`, `dupla`, `pesado`, `metra` ou `raio`), `explica` (a frase da Aurora) e `pecas` (os 5 nomes, um por nível).
 
 **3. O Turbo do drone.** Na metralhadora é o bloco `turbo` (tiros colados, `multiplicadorDano`); no raio, `feixe.turbo` (carga e intervalo
-menores). As três armas ganham o mesmo: cerca de 2,1 vezes.
+menores). As armas à venda ganham o mesmo que o canhão: cerca de 2,1 vezes.
 
 **4. Registre** em `data/index.js` (o `import` e a lista `armas`) e na ficha do tanque: `garagem.armas: ['canhao-tatu', ..., 'sua-arma']`.
 A primeira da lista vem com o tanque e precisa ser a de `canhao.arma`.
@@ -700,20 +706,25 @@ Se faltar um campo, a tela vermelha diz qual. Se um progresso salvo tiver uma ar
 São duas partes separadas. Tanque sem elas continua como sempre foi.
 
 **Na partida, no menu e na tela de entrada:** `visual.evolucao` na ficha do tanque aponta para um arquivo como
-`data/veiculos/evolucao-tatu.js`: uma imagem com as peças e, para cada nível de 0 a 5, qual peça entra.
+`data/veiculos/evolucao-tatu.js` (a Lebre e o Jabuti têm os deles, v0.41.0): uma imagem com as peças e, para cada nível de 0 a 5, qual peça entra.
 
 | Lista | Muda com a melhoria | O que tem |
 |---|---|---|
-| `armas` | dano (nível da arma equipada) | `boca` (ponta do cano), `fixa` (o que fica parado) e `movel` (o cano que corre no tiro; `null` = não recua) |
+| `armas` | dano (nível da arma equipada) | `boca` (ponta do cano), `bocas` (dois canos: a altura de cada um; o clarão alterna), `fixa` (o que fica parado) e `movel` (o cano que corre no tiro; `null` = não recua) |
 | `lanca` | recarga | o lançador no teto e a `boca` de onde sai o míssil |
 | `blindagem` | vida | `saia`, `placa` e `aba` |
-| `motor` | velocidade | `escape`, `rodas` e `esteira` |
+| `motor` | velocidade | `escape`, `rodas`, `esteira`, `saia` (saia curta no lugar da que vem no desenho do tanque) e `molas` (sobre o casco, atrás das rodas) |
 
 As peças ficam na mesma escala de `pecas-pintadas-<tanque>.js`. Elas só mudam o desenho e a ponta do cano: física e colisão não mudam.
 
-**Na garagem nova:** `garagem.oficina` na ficha do tanque aponta para um arquivo como `data/oficina/tatu.js`, com a imagem grande, as quatro
+**Na garagem nova:** `garagem.oficina` na ficha do tanque aponta para um arquivo como `data/oficina/tatu.js` (ou `lebre.js` e `jabuti.js`),
+com a imagem grande, as quatro
 partes, os nomes das peças, para onde a câmera vai e o que sai antes de a peça nova entrar. O começo do arquivo explica campo por campo.
 Tempos, câmera, bancada e sons valem para todos e ficam em `data/garagem.js`, bloco `oficina`. O tanque também precisa de `garagem.armas`.
+
+As armas ficam numa folha só, para os três (`data/oficina/armas.js`): o ponto de encaixe e o desenho de cada uma. `bocal` = [x, largura, altura]
+da elipse da borda do bocal: a peça que chega some dentro dela, em vez de passar por cima da torre. As imagens e as fichas de
+peças saem de `ferramentas/processar_oficina.py`.
 
 A imagem grande só é carregada ao entrar na garagem e é solta ao sair. Mantenha até 2000 x 2560 pixels (cerca de 20 MB de memória).
 
@@ -2276,7 +2287,7 @@ Tudo fica em `data/toque.js`. Sem tela de toque (PC, Xbox), nada desse arquivo �
 | `partida.segurar` | quanto dura um toque curtíssimo |
 | `partida.vibrar` | vibração ao encostar num botão (0 desliga) |
 | `tela.larguraMaxima`, `tela.lados` | até onde a partida se alarga; laterais borradas dos menus |
-| `camera` | onde o tanque fica na tela, para a alavanca não tapar |
+| `camera` | parte livre da tela, entre a alavanca (`margemEsquerda`) e os botões (`margemDireita`): o tanque e o chefe ou inimigo mais perto ficam nela. `piso` e `descer`: quanto a tela desce para os botões de baixo não taparem quem está no fundo de um vale (v0.41.0) |
 | `hud` | letras e barras da partida no celular |
 | `ui`, `garagem` | o que muda nos menus (entra por cima de `data/ui.js` e `data/garagem.js`) |
 
@@ -2285,9 +2296,14 @@ Os textos que falam de botões têm versão de toque em `data/textos.js`: `toque
 **Quem decide se é toque** é `src/engine/toque.js`: liga quando o dedo é o ponteiro principal do aparelho ou depois do primeiro toque real. No Xbox,
 nunca. Com um controle ligado, os botões somem.
 
+**Controle desligado no meio da partida (v0.41.0)**: ela pausa e avisa, no celular, no PC e no Xbox. Com dois controles, diz qual jogador caiu.
+Religar volta para a pausa. Sem religar: pelo toque (celular), pelo teclado (PC), com o outro controle, ou sem o Jogador 2 (o drone voa
+sozinho). Textos em `data/textos.js`, `controleCaiu`; tamanho do quadro em `data/ui.js`; a regra em `src/game/controle-caiu.js`.
+
 **Ícones do aplicativo**: `python ferramentas/icones.py` refaz os quatro a partir do logo. Nome e cores ficam em `manifesto.webmanifest`.
 
-**Primeira carga**: antes do título só baixam o código, a pintura do título e o logo. Depois vêm as imagens da entrada, do menu e do mapa, e por último o
+**Primeira carga**: antes do título só baixam o código, a pintura do título e o logo do tamanho da tela (a oficina do robô e o teste de
+desempenho vêm logo depois, v0.41.0). Depois vêm as imagens da entrada, do menu e do mapa, e por último o
 resto. Quem aperta antes da hora vê "Carregando… 40%" até a tela estar completa. Em `data/ajustes.js`, bloco `preparo`: `aviso` (segundos até o texto
 aparecer) e `esperaImagens` (limite; passou disso, abre assim mesmo). A lista de cada tela fica em `src/game/espera.js`.
 

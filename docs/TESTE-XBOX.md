@@ -21,6 +21,22 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 
 ---
 
+# Depois do 1080p (v0.41.0): garagem da Lebre e do Jabuti, armas trocadas
+
+**Só foi testado no PC.** Uns 15 minutos, com dois controles.
+
+1. Confira **versão 0.41.0** no título. Diamantes, tanques, armas e níveis continuam iguais?
+2. **Garagem da Lebre e do Jabuti:** escolha as partes, experimente uma peça de cada e volte com B. Alguma troca pisca, pula ou engasga?
+3. O robô que você montou aparece na escotilha dos dois?
+4. **Arma trancada:** sem um dos tanques, abra a arma dele. Dá para entender o cadeado e o texto do sofá?
+5. **Arma trocada:** ponha o canhão pesado na Lebre e a metralhadora dupla no Tatu. Jogue: o tiro sai da ponta do cano? A dupla pisca nos dois canos?
+6. **"Arma da casa: +10%":** a criança entende o selo?
+7. **Canhão de raio na fase 4:** ele ficou mais forte. Agora empata com o canhão, ou passou do ponto?
+8. **Desligue o controle no meio da partida** (segure o botão Xbox dele). Aparece "CONTROLE DESLIGADO"? Religue e aperte A.
+   Se a setinha do Edge aparecer, escolha "Usar os controles do jogo".
+9. Com dois jogadores, desligue o 2 e depois o 1. O aviso diz o jogador certo?
+10. A luta do Jabuti com tudo no nível 5 continua lisa?
+
 # Depois do 1080p (v0.40.0): conferir que nada mudou
 
 Esta versão é a do celular. No Xbox o jogo deve estar **igual à 0.39.0**. Uns 3 minutos.

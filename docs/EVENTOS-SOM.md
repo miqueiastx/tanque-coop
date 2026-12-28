@@ -291,7 +291,7 @@ o nome na linha `sons` da ficha da arma.
 |---|---|---|---|
 | Metralhadora giratória atirando | `metralhadora_dupla` (da Lebre) | `data/armas/metralhadora-giratoria.js`, `tiro` | rajada grossa e curta; toca um tiro sim, um não |
 | Bala da metralhadora batendo | `impacto_bala` | a mesma ficha, `explosao` | estalinho curto |
-| Canhão de raio carregando | `olhar_carregar` (da Coruja) | `data/armas/canhao-raio.js`, `carga` | zumbido subindo, com cerca de 0,45 s |
+| Canhão de raio carregando | `olhar_carregar` (da Coruja) | `data/armas/canhao-raio.js`, `carga` | zumbido subindo, com cerca de 0,2 s (0,1 s no Turbo); o de hoje foi feito para 0,45 s |
 | Canhão de raio disparando | `olhar_disparo` (da Coruja) | a mesma ficha, `tiro` | "fuuum" elétrico, sem susto |
 
 A garagem nova do Tatu também usa sons emprestados. Troque em `data/garagem.js`, bloco `oficina`, `sons`:
