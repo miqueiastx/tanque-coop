@@ -13,7 +13,8 @@
 // ============================================================================
 export default {
   id: 'jabuti',
-  imagens: { original: 'jabuti-turnaround', semTorre: 'jabuti-sem-torre', casco: 'jabuti-casco-puro' },
+  // v0.41.0: folha de giro sem o pivô no teto da torre (a base do lança-mísseis pousa direto no teto)
+  imagens: { original: 'jabuti-turnaround-sem-pivo', semTorre: 'jabuti-sem-torre', casco: 'jabuti-casco-puro' },
   // casco acima da saia: igual nas três; rodagem: igual na folha de giro e na vista sem torre
   alinhar: { original: [[450, 420, 900, 470], [480, 560, 860, 590]], semTorre: [[450, 420, 900, 470]] },
   vista: [395, 200, 1000, 600],   // só a vista do meio da folha de giro

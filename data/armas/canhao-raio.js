@@ -26,8 +26,8 @@ export default {
 
   dano: 75,
   impulso: 5,
-  feixe: { carga: 0.45, largura: 0.16, alcance: 60, duracao: 0.26, cor: '#38d8ff', miolo: '#e8fcff', danoObjetos: 0.9,
-    turbo: { carga: 0.22, intervalo: 0.67 } },   // 2,1 vezes, o mesmo ganho das outras
+  feixe: { carga: 0.2, largura: 0.16, alcance: 60, duracao: 0.26, cor: '#38d8ff', miolo: '#e8fcff', danoObjetos: 0.9,
+    turbo: { carga: 0.1, intervalo: 0.67 } },   // 2,1 vezes, o mesmo ganho das outras. v0.41.0: a carga era 0,45 (turbo 0,22)
 
   disparo: { particulas: 4, cor: '#7fe9ff', tamanho: 0.2, vibracao: 0.4, recuoCano: 0, escalaClarao: 0 }
 };

@@ -565,8 +565,11 @@ export class Oficina {
       vai(c[k], 1);
       if (pas && pas.camadas[k] && pas.camadas[k] !== c[k]) vai(pas.camadas[k], pas.al);
       if (!f || !f.ini || f.camada !== k) return;
-      const n = f.sai || f.chega, u = Math.min(1, f.t / f.d), q = Math.pow(f.sai ? u : 1 - u, 2);
-      ctx.save(); ctx.translate(k === 'arma' ? q * 260 : -q * 170, k === 'esteira' ? q * 150 : -q * 150); vai(this.P['a-' + n] ? 'a-' + n : n, 1 - q); ctx.restore();
+      const n = f.sai || f.chega, u = Math.min(1, f.t / f.d), v = f.sai ? u : 1 - u, q = v * v;
+      ctx.save();
+      if (k === 'arma') { ctx.translate(q * (3 - 2 * v) * 230, -90 * Math.pow(Math.max(0, (v - 0.4) / 0.6), 2)); vai(n, f.sai ? 1 - Math.max(0, (v - 0.55) / 0.45) : Math.min(1, (1 - v) * 2.2)); }   // reto para a frente, saindo do bocal; só depois sobe
+      else { ctx.translate(-q * 170, k === 'esteira' ? q * 150 : -q * 150); vai(n, 1 - q); }
+      ctx.restore();
     };
     if (this.o.fundo) this.peca(ctx, this.o.fundo);
     this.desenharRobo(ctx, this.piscaRobo());
@@ -836,7 +839,14 @@ export class Oficina {
     if (this.P[nv]) {   // peça de ponta: chega de lado e desliza até rosquear
       const l = this.P[nv], k = Math.min(1, i / 0.55), q = lento(k), s = i < 0.55 ? 1 : 1 - lento((i - 0.55) / 0.45), [x1, y1] = this.noTanque(p, l[4] + s * 130, l[5]), w = l[2] * S, h = l[3] * S;
       const x = cx + (x1 + w / 2 - cx) * q, y = cy + (y1 + h / 2 - cy) * q - Math.sin(q * Math.PI) * H * 0.06, m = Math.max(0, Math.min(1, (k - 0.45) / 0.4)), z = 1 + (Math.max(w, h) / Math.max(b.w, b.h) - 1) * q * 0.6;
+      const B = this.parte === 'arma' && i > 0.55 && this.A.bocal[n.slice(2)];
+      ctx.save();
+      if (B) {   // só aparece o que está na frente da borda do bocal: a rosca some dentro dele
+        const [bx, by] = this.noTanque(p, this.o.eixo[0] + B[0], this.o.eixo[1]);
+        ctx.beginPath(); ctx.ellipse(bx, by, B[1] * S, B[2] * S, 0, Math.PI / 2, Math.PI * 1.5); ctx.lineTo(bx, -9); ctx.lineTo(W + 9, -9); ctx.lineTo(W + 9, H + 9); ctx.lineTo(bx, H + 9); ctx.clip();
+      }
       icone(x - b.w * z / 2, y - b.h * z / 2, b.w * z, b.h * z, 1 - m); this.solta(ctx, nv, x - w / 2 + (this.parte === 'arma' ? this.recuo * S * q : 0), y - h / 2, w, h, m);
+      ctx.restore();
       return;
     }
     const a = this.alvo[n.slice(2)], k = lento(Math.min(1, i / 0.9)), [x1, y1] = this.noTanque(p, a[0], a[1]), w = b.w * (1 - k) + Math.min(b.w, 130 * S) * k, h = w * b.h / b.w;

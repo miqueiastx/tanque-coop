@@ -1626,7 +1626,7 @@ function validarOficina(b, o, g, exigir, armas) {
 function validarOficinaArmas(A, exigir) {
   const o = 'data/oficina/armas.js', num = (x) => typeof x === 'number' && Number.isFinite(x), tem = (n) => A.pecas && Array.isArray(A.pecas[n]) && A.pecas[n].length === 6 && A.pecas[n].every(num);
   exigir(typeof A.arquivo === 'string' && A.arquivo, `${o}: falta "arquivo" (a imagem com as armas)`);
-  if (!A.pecas || !A.alvo || !A.troca || !A.canoDe || !A.recuo || !A.bocas) { exigir(false, `${o}: faltam blocos (troca, canoDe, recuo, bocas, alvo, pecas)`); return; }
+  if (!A.pecas || !A.alvo || !A.troca || !A.canoDe || !A.recuo || !A.bocas || !A.bocal) { exigir(false, `${o}: faltam blocos (troca, canoDe, recuo, bocas, bocal, alvo, pecas)`); return; }
   for (const d of new Set(Object.keys(A.pecas).map((n) => (/^([a-z]{3,})-\d$/.exec(n) || [])[1]).filter(Boolean))) {
     for (let i = 0; i <= 5; i++) {
       exigir(tem(`${d}-${i}`), `${o}, pecas: falta o desenho "${d}-${i}" (seis números)`);
@@ -1635,6 +1635,7 @@ function validarOficinaArmas(A, exigir) {
     if (A.recuo[d] !== undefined) exigir(num(A.recuo[d]) && A.recuo[d] >= 0 && Array.isArray(A.canoDe[d]) && A.canoDe[d].length === 6 && A.canoDe[d].every(num), `${o}: "${d}" recua, então precisa de recuo (0 ou mais) e de 6 números em canoDe`);
   }
   for (const [k, v] of Object.entries(A.troca)) { exigir(Array.isArray(v) && v.length === 3 && v[0] === 'arma', `${o}, troca.${k}: precisa ser ['arma', desenho que sai, o que fica]`); if (Array.isArray(v)) for (const n of v.slice(1)) if (n) exigir(tem(n), `${o}, troca.${k}: o desenho "${n}" não existe em "pecas"`); }
+  for (const k in A.bocal) exigir(tem('n-' + k) && Array.isArray(A.bocal[k]) && A.bocal[k].length === 3 && A.bocal[k].every(num) && A.bocal[k][1] > 0 && A.bocal[k][2] > 0, `${o}, bocal.${k}: precisa de [x da borda, meia largura, meia altura] e do desenho "n-${k}"`);
   for (const k in A.bocas) exigir(Array.isArray(A.bocas[k]) && A.bocas[k].length >= 2 && A.bocas[k].every(num), `${o}, bocas.${k}: precisa da altura de cada cano (2 ou mais)`);
 }
 
