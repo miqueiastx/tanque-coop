@@ -31,7 +31,7 @@ export class Guia {
     const a = this.atual;
     if (!a) return;
     // na garagem a frase acompanha a página: tanque ou drone (v0.18.2)
-    if (a.tela === 'garagem') { const g = p.menus.garagem; a.frase = this.f.textos.guia[g.ehDrone(p) ? 'garagemDrone' : g.oficina.ativa(g, p) ? 'garagemOficina' : 'garagem']; }
+    if (a.tela === 'garagem') { const g = p.menus.garagem; const k = g.ehDrone(p) ? 'garagemDrone' : g.oficina.ativa(g, p) ? 'garagemOficina' : 'garagem'; a.frase = this.f.textos.guia[k]; if (a.onde !== k) { a.onde = k; a.cfg = null; } }
     const antes = a.t;
     a.t += dt;
     if (antes < c.atraso && a.t >= c.atraso) p.progresso.marcarDica('guia-' + a.tela);   // só conta como vista se apareceu mesmo
@@ -43,7 +43,7 @@ export class Guia {
   desenhar(ctx, ui) {
     const a = this.atual, c = this.f.ui.aurora;
     if (!a) return;
-    const u = a.fim ? 1 - (a.t - a.fim) / 0.15 : Math.min(1, (a.t - c.atraso) / 0.22), q = c.posicoes[a.tela];
+    const u = a.fim ? 1 - (a.t - a.fim) / 0.15 : Math.min(1, (a.t - c.atraso) / 0.22), q = c.posicoes[a.onde] || c.posicoes[a.tela];
     if (!a.cfg) a.cfg = { ...c, ...q };
     ui.balao(ctx, q.retrato === false ? null : this.retrato(q.expressao), a.frase, q.x, q.y, a.cfg, q.lado, u);
   }

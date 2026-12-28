@@ -129,6 +129,7 @@ export default {
       menu:    { x: 1406, y: 175, lado: 'esquerda', retrato: false, altura: 300, larguraTexto: 400 },
       fases:   { x: 1700, y: 300, lado: 'esquerda' },
       garagem: { x: 1240, y: 222, lado: 'esquerda', altura: 130 },
+      garagemOficina: { x: 1790, y: 222, lado: 'esquerda', altura: 130, larguraTexto: 385 },   // página do Tatu: o balão não cobre o robô (v0.39.0)
       melhorias: { x: 1240, y: 222, lado: 'esquerda', altura: 130, larguraTexto: 440 },   // explica a melhoria em foco (v0.18.2)
       oficina: { x: 176, y: 236, lado: 'direita', altura: 130, larguraTexto: 420 },   // bancada da garagem nova (v0.38.0)
       oficinaRobo: { x: 176, y: 250, lado: 'direita', altura: 130, larguraTexto: 250, tamanho: 32 },   // oficina do robô (v0.39.0)
