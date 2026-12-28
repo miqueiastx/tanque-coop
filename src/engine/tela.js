@@ -74,8 +74,20 @@ export function criarTela(canvas, ajustes, cfgToque = {}) {
     } catch (e) { /* navegador recusou: segue sem tela cheia */ }
   }
 
+  // Celular (v0.40.0): tela cheia e deitada. Chamar ao SOLTAR o dedo (ao encostar, o Chrome recusa). Recusou ou o
+  // aparelho não tem? Segue o jogo; o próximo toque tenta de novo.
+  let pedindo = 0;   // hora do último pedido: enquanto ele não responde, espera até 1,5 s antes de pedir outro
+  const deitar = () => { try { const o = screen.orientation, r = o && o.lock && o.lock('landscape'); if (r && r.catch) r.catch(() => {}); } catch (_) { /* sem suporte */ } };
+  function pedirCheia() {
+    const d = document, el = d.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen;
+    if ((pedindo && performance.now() - pedindo < 1500) || !f || d.fullscreenElement || d.webkitFullscreenElement || (window.matchMedia && matchMedia('(display-mode: fullscreen)').matches)) return;
+    pedindo = performance.now();
+    const fim = () => { pedindo = 0; };
+    try { const r = f.call(el, { navigationUI: 'hide' }); if (r && r.then) r.then(() => { fim(); deitar(); }, fim); else { fim(); deitar(); } } catch (_) { fim(); }
+  }
+
   return {
-    ctx, H, alternarTelaCheia, pintarLados, definirEscala,
+    pedirCheia, ctx, H, alternarTelaCheia, pintarLados, definirEscala,
     get W() { return W; },
     get larga() { return larga; },   // largura da partida (sem toque: igual a W)
     usarLarga(sim) { if (sim !== emLarga) { emLarga = sim; if (larga !== W0) ajustar(); } },

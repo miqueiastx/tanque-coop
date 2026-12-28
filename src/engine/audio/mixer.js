@@ -188,6 +188,12 @@ export function criarMixer(cfg, opcoes = {}) {
     } catch (e) { /* navegador recusou: tentamos no próximo gesto */ }
   }
 
+  // Celular (v0.40.0): saiu do jogo = tudo parado no ponto em que estava; voltou = continua dali.
+  function silenciar(sim) {
+    if (!ctx || opcoes.contexto) return;
+    try { const p = sim ? ctx.suspend() : ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* o próximo toque libera */ }
+  }
+
   function agora() { return opcoes.relogio ? opcoes.relogio() : (ctx ? ctx.currentTime : 0); }
   function ativo() { return !!ctx && (opcoes.offline || ctx.state === 'running'); }
 
@@ -361,7 +367,7 @@ export function criarMixer(cfg, opcoes = {}) {
     canal,
     canalSimples,
     get canaisCriados() { return canaisCriados; },
-    refazer, conferirRelogio, pico,
+    refazer, conferirRelogio, silenciar, pico,
     aoRefazer(f) { aoRefazerLista.push(f); },
     get saida() { return saida; },
     get refeitos() { return refeitos; },

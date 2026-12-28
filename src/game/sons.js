@@ -13,7 +13,7 @@ import { criarTocadorArquivos } from '../engine/audio/arquivos.js';
 
 // Substituto silencioso (testes e partidas sem áudio).
 export const sonsMudos = {
-  tocar() {}, interface() {}, motor() {}, sonsNovos() {}, adiantarMusica() {}, carregarFala() {}, falar() { return { terminou: true, comSom: false, parar() {} }; }, pararFalas() {}, calarEfeitos() {}, testar() {}, estadoTeste: 'nao', continuo() {}, nivelMusica() {}, faixaMusica() {}, definirOuvinte() {}, liberar() {}, conferir() {}, religar() { return 'direta'; },
+  silenciar() {}, tocar() {}, interface() {}, motor() {}, sonsNovos() {}, adiantarMusica() {}, carregarFala() {}, falar() { return { terminou: true, comSom: false, parar() {} }; }, pararFalas() {}, calarEfeitos() {}, testar() {}, estadoTeste: 'nao', continuo() {}, nivelMusica() {}, faixaMusica() {}, definirOuvinte() {}, liberar() {}, conferir() {}, religar() { return 'direta'; },
   volume() { return 0; }, mudarVolume() {}, alternarMudo() {}, get somBloqueado() { return false; }
 };
 
@@ -100,6 +100,7 @@ export function criarSons(audio, opcoes = {}) {
     get efeitos() { return efeitos; },
     get musica() { return musica; },
     liberar: (de) => mixer.liberar(de),
+    silenciar: (sim) => mixer.silenciar(sim),   // celular fora do jogo (v0.40.0)
     conferir: (agoraMs) => mixer.conferirRelogio(agoraMs),
     // Som do zero, dentro do gesto. outraSaida = passa para o próximo caminho de cfg.saidas.
     // Toca um efeito de confirmação quando ligar. Devolve o caminho em uso.

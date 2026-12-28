@@ -66,14 +66,24 @@ export function criarDedos(p) {
     e.preventDefault();
   }
   function fim(e) {
+    if (e.type === 'touchend') { if (toque.principal && toque.ligado) p.tela.pedirCheia(); saiu(false); }
     if (!toque.botoes) return;
     for (const t of e.changedTouches) { const q = onde(t); p.toque.moveu(t.identifier, q.x, q.y); p.toque.acabou(t.identifier, e.type === 'touchcancel'); p.dedos.acabou(t.identifier, e.type === 'touchcancel'); }
+  }
+  // Saiu do jogo ou chegou uma ligação: pausa e fica mudo. Voltou: o som volta, a pausa fica.
+  let fora = false;
+  function saiu(sim) {
+    if (sim === fora || (sim && !toque.ligado)) return;
+    fora = sim;
+    if (sim) { p.toque.soltar(); p.dedos.dedo = null; p.pausar(); }
+    p.sons.silenciar(sim);
   }
   const op = { passive: false };
   addEventListener('touchstart', inicio, op); addEventListener('touchmove', move, op);
   addEventListener('touchend', fim, op); addEventListener('touchcancel', fim, op);
   // sem menu de "segurar", e nada fica preso quando a página perde o foco
   addEventListener('contextmenu', (e) => { if (toque.ligado) e.preventDefault(); });
-  addEventListener('blur', () => p.toque.soltar());
-  document.addEventListener('visibilitychange', () => { if (document.hidden) p.toque.soltar(); });
+  addEventListener('blur', () => saiu(true)); addEventListener('focus', () => saiu(document.hidden));
+  addEventListener('pagehide', () => saiu(true)); addEventListener('pageshow', () => saiu(document.hidden));
+  document.addEventListener('visibilitychange', () => saiu(document.hidden));
 }
