@@ -33,7 +33,7 @@ export default {
 
   // Poder recomendado (v0.7.0): mostrado no mapa em verde (seu Poder alcança),
   // amarelo (perto) ou vermelho (abaixo). Derrota com Poder abaixo = dica da garagem.
-  poderRecomendado: 105,
+  poderRecomendado: 110,
   // Bônus de vitória: cheio na 1ª vitória; repetida paga 50% (data/ajustes.js).
   recompensa: {
     diamantes: 800,     // 1ª vitória (v0.14.0: era 250); repetida paga ajustes.progresso.bonusRepetido
