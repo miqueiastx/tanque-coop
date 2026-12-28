@@ -594,8 +594,8 @@ export class ArteTitaNovo extends ArteTita {
     if (s.noArAntes && !d.noAr) s.tPouso = 0;            // acabou de pousar
     else if (s.tPouso !== undefined) s.tPouso += dt;
     s.noArAntes = !!d.noAr;
-    // v0.28.0: braços na linha da mira quando a arma é o punho-foguete; golpe = recuo de cada braço
-    const pu = v.arma && v.arma.punho;
+    // v0.28.0: braços na linha da mira quando a arma atira por eles (antebraco); golpe = recuo de cada braço
+    const pu = v.arma && v.arma.antebraco;
     s.guarda = pu ? 1 : 0;
     if (pu) { const gp = s.golpe || (s.golpe = [0, 0]); for (let n = 0; n < 2; n++) gp[n] = Math.max(0, gp[n] - dt / (this.rb.mira ? this.rb.mira.tempoRecuo : 0.2)); }
     // pé tocando o chão: a cada meia passada (s.pisadas conta; o som é do jogo)
@@ -666,7 +666,7 @@ export class ArteTitaNovo extends ArteTita {
   }
 
   // Ângulos dos dois braços (0 = frente, 1 = trás), em m.a1 (braço), m.a2 (antebraço) e m.rec (recuo).
-  // v0.28.0: com o punho-foguete como arma (s.guarda = 1), o antebraço fica na linha da mira.
+  // v0.28.0: com os canhões de antebraço (s.guarda = 1), o antebraço fica na linha da mira.
   bracos(v, m) {
     const s = v.anim, d = v.dados || {}, B = this.mov.bracos || {}, E = this.E, anda = m.anda, g = s.guarda || 0;
     const soco = s.soco ?? (d.punhoFora > 0 ? 1 : 0), cot = (B.cotovelo || 0) * anda;
@@ -694,7 +694,7 @@ export class ArteTitaNovo extends ArteTita {
     const c = Math.cos(m.giro), s = Math.sin(m.giro);
     o.x = G.x + x * c - y * s; o.y = G.y + m.dy + x * s + y * c; return o;
   }
-  // Mão n no mundo: de onde o punho sai e para onde ele volta (src/game/efeitos-tita.js).
+  // Mão n no mundo: de onde sai o tiro do canhão daquele braço.
   maoNoMundo(v, n, saida) {
     const o = this.outra(); if (o && o !== this) return o.maoNoMundo(v, n, saida);
     this.movimento(v);
@@ -827,8 +827,8 @@ export class ArteTitaNovo extends ArteTita {
     const pF = this.pernas[0], pT = this.pernas[1];
     const jato = s.jato || 0;
 
-    // ombreiras e saias acompanham o braço e a coxa; punhos fora (o da peça Soco ou os da arma)
-    const O = M.ombreira || {}, Sa = M.saia || {}, fora = d.punhos, vazioF = d.punhoFora > 0 || !!(fora && fora[0]), vazioT = !!(fora && fora[1]);
+    // ombreiras e saias acompanham o braço e a coxa; punho fora (peça Soco-Foguete)
+    const O = M.ombreira || {}, Sa = M.saia || {}, vazioF = d.punhoFora > 0;
     const aOF = (a1[0] - this.E.bracoF) * (O.acompanha || 0) + (O.giro || 0) * onda(O.atraso || 0) - sacode * 0.5 + 0.08 * ar;
     const aOT = (a1[1] - this.E.bracoT) * (O.acompanha || 0) + (O.giro || 0) * onda((O.atraso || 0) + 0.4) - sacode * 0.5 + 0.08 * ar;
     const turbo = v.visualAtivo('brilho');
@@ -850,7 +850,7 @@ export class ArteTitaNovo extends ArteTita {
     if (jato > 0) this.chama(ctx, pT.bx, pT.by, pT.ba, jato * 0.9, tempo, 1.3);
     ctx.save();
     ctx.translate(G.x, G.y + dy); ctx.rotate(giro); ctx.translate(-G.x, -G.y);
-    braco(1, aOT, vazioT);
+    braco(1, aOT, false);
     if (jato > 0) for (const b of this.E.bocaisMochila) this.chama(ctx, b.x, b.y, -Math.PI / 2 - 0.2, jato * 1.1, tempo, b.x * 7);
     this.dp(ctx, this.pecaMochila, 0, 0, 0, flash);
     const am = this.vis.animacao || configVisual().animacao;
@@ -925,6 +925,7 @@ export class ArteTitaNovo extends ArteTita {
 
   preaquecer() {
     const o = this.outra(), a = o || this;
+    if (o && o !== this && o.preaquecer) return o.preaquecer();
     const l = [a.pecaChama, a.pecaPunho, a.pecaClarao]; for (let i = 0; i <= 4; i++) l.push(a.pecaLancador(i)); if (a.pecaMao) l.push(a.pecaMao(1));
     return l;
   }

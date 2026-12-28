@@ -25,6 +25,7 @@ import { figuraDaPeca, quebrar, REDONDO, ROBO } from './destrocos.js';
 
 // ----------------------------------------------------------------- configuração
 let RES = 63;                 // pixels por metro das peças pré-renderizadas
+let RES_PARTIDA = 63;         // a da partida (RES muda por um instante quando um menu desenha um veículo)
 let VISUAIS = null;           // data/visuais.js
 let CONTORNO = '#4e3020';     // cor do contorno (data/estilo.js)
 let EQUIPE_JOGADOR = 0;
@@ -40,7 +41,7 @@ export function configurarArte(op) {
   CONTORNO = op.estilo.paleta.contorno;
   VOLUME = op.visuais.volume || null;
   EQUIPE_JOGADOR = op.equipeJogador;
-  const res = op.ppm * (op.escala || 1);
+  const res = RES_PARTIDA = op.ppm * (op.escala || 1);
   if (Math.abs(res - RES) > 0.01) { RES = res; pecas.clear(); limparAtlas(); VERSAO++; }
 }
 
@@ -83,6 +84,9 @@ export function comPecasAvulsas(res, fn) {
   pecas = new Map(); RES = res;
   try { fn(); } finally { pecas = p; trocarFolhas(f); RES = r; }
 }
+export const resolucaoPartida = () => RES_PARTIDA;
+// Joga fora as peças prontas (uma figura grande foi trocada): cada uma é pintada de novo quando for usada.
+export function refazerPecas() { pecas.clear(); limparAtlas(); VERSAO++; }
 export function resolucaoArte(res) {
   const antes = RES;
   RES = res;

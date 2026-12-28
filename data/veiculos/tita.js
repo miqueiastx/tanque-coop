@@ -1,11 +1,11 @@
 // ============================================================================
 // FICHA DE VEÍCULO — "Robô Titã" (veículo do Jogador 1, alternativa aos tanques; v0.13.0)
 // ----------------------------------------------------------------------------
-// Papel: o PESADÃO caro. Muita vida, punhos-foguete que vão e voltam (v0.28.0), sobe
+// Papel: o PESADÃO caro. Muita vida, canhões de antebraço (v0.45.0), sobe
 // rampas íngremes melhor que os tanques — mas é LENTO. Não é o melhor em tudo.
 // Referência de desenho: imagens/garagem/vitrine-tita.jpeg (verde-oliva e areia com
 // camuflagem, cabine de vidro com o robozinho piloto, cabeça de visor ciano e antena,
-// lançador de mísseis no ombro, punho-foguete, propulsores nas costas e nas pernas).
+// lançador de mísseis no ombro, canhões nos braços, propulsores nas costas e nas pernas).
 //
 // FÍSICA: igual à dos tanques (um casco com rodas e mola), só que as rodas ficam
 // ESCONDIDAS: as pernas são só desenho e acompanham o chão (src/engine/arte-tita.js).
@@ -51,7 +51,7 @@ export default {
   motor: { velocidade: 11.2, torque: 150 },   // ~6,3 m/s; rampa: ver PROPOSTA-EQUIPAMENTOS 0d
 
   canhao: {
-    arma: 'punho-tita',    // v0.28.0: punho-foguete com mira (data/armas/punho-tita.js); os mísseis do ombro são a peça 'salva'
+    arma: 'canhoes-tita',  // canhões de antebraço, só dele (data/armas/canhoes-tita.js); os mísseis do ombro são a peça 'salva'
     anguloMin: -20, anguloMax: 75, anguloInicial: 12,
     velocidadeGiro: 70, expoenteGiro: 1.6,
     linhaMira: null,
@@ -80,14 +80,14 @@ export default {
 
   // Salva do Ombro no LB e Pulo a Jato no RB (comprados junto com o Titã; trocáveis
   // por qualquer peça e usáveis em qualquer tanque).
-  //   bloqueadas (v0.28.0): peças que este veículo não oferece nem equipa. O Soco-Foguete disputaria as mãos
+  //   bloqueadas (v0.28.0): peças que este veículo não oferece nem equipa. O Soco-Foguete disputaria os braços
   //   com o tiro básico; ele continua à venda para os outros tanques.
   //   desconto: quem já tem o 'soco' avulso paga menos pelo Titã, como antes (ele vale no lugar da 'salva').
   equipamentos: { inicial: { lb: 'salva', rb: 'pulo' }, bloqueadas: ['soco'], desconto: { salva: 'soco' } },
 
   garagem: {
     nome: 'Titã',
-    descricao: 'Robô pesadão: punhos-foguete, salva de mísseis e pulo a jato. Lento.',
+    descricao: 'Robô pesadão: canhões nos braços, salva de mísseis e pulo a jato. Lento.',
     preco: 4000,
     atributos: { vida: 9, ataque: 6.5, velocidade: 2 },
     poder: 106,            // Poder sem melhorias (data/garagem.js, bloco "poder")
@@ -98,7 +98,7 @@ export default {
         campos: ['vida'], niveis: [1.15, 1.28, 1.4, 1.5, 1.6] },
       dano: { nome: 'Força', icone: 'dano', atributo: 'ataque', texto: '+{n}% de dano',
         explica: 'O tiro e os poderes de ataque ficam mais fortes!',
-        valor: { rotulo: 'Dano do punho', campo: 'canhao.multiplicadorDano', vezes: 'arma.dano' },
+        valor: { rotulo: 'Dano do tiro', campo: 'canhao.multiplicadorDano', vezes: 'arma.dano' },
         campos: ['canhao.multiplicadorDano'], niveis: [1.15, 1.27, 1.38, 1.49, 1.6] },
       velocidade: { nome: 'Motor', icone: 'velocidade', atributo: 'velocidade', texto: '+{n}% de velocidade',
         explica: 'O robô corre mais e arranca com mais força!',
@@ -154,6 +154,8 @@ export default {
     estilo: 'amigavel',
     desenho: 'tita',
     modo: 'pintado',
+    robo3d: true,           // as peças vêm do modelo 3D da garagem (src/engine/arte-tita-3d.js); false = o pintado de antes
+    evolui: { arma: 'dano', blindagem: 'vida', motor: 'velocidade', lanca: 'recarga' },
     pecasIA: { atlas: pecasImagens.tita, partes: partesTita.pecas, escurecerTras: 0.28 },
     repintura: pecasRepintadas.tita || null,
     pintado: pecasPintadas.tita || null,
@@ -172,14 +174,14 @@ export default {
         escurecerTras: 0.24
       },
       passo: 1.3, alturaPasso: 0.3, coxa: 0.74, canela: 0.72,
-      // v0.28.0: BRAÇOS NA MIRA (arma punho-tita). O antebraço fica na linha da mira; a tabela diz para onde o
+      // v0.28.0: BRAÇOS NA MIRA (arma canhoes-tita). O antebraço fica na linha da mira; a tabela diz para onde o
       // braço (ombro -> cotovelo) aponta em cada ângulo de mira: [mira, braço] em graus (0 = frente, -90 = para baixo).
       //   frente = braço da frente (cotovelo para trás, para não tapar a cabine); tras = braço de trás (esticado, para
       //   aparecer adiante do corpo); balanco: quanto do balanço da caminhada sobra; recuo (m), recuoBraco (rad) e
-      //   tempoRecuo (s): o tranco de cada punho que sai.
+      //   tempoRecuo (s): o tranco do braço a cada tiro.
       mira: {
-        frente: [[-20, -100], [12, -108], [30, -125], [50, -115], [75, -80]],
-        tras: [[-20, -40], [12, -35], [45, -25], [75, -15]],
+        frente: [[-20, -106], [12, -110], [30, -96], [50, -78], [75, -62]],
+        tras: [[-20, -84], [12, -84], [45, -76], [75, -62]],
         balanco: 0.25, recuo: 0.2, recuoBraco: 0.3, tempoRecuo: 0.22
       },
       // v0.15.1: caminhada do Titã PINTADO (visual.modo 'pintado'): por cima dos números acima.

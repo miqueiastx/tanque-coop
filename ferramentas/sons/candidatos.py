@@ -236,7 +236,7 @@ EVENTOS = [
         K('impact', 'impactMetal_heavy_002'),
         S(PUNCH, r=0),
         S(GEOFON, max=1.0)], alvo=-18),
-    E('soco_impacto', 'Punho do Titã acertando (tiro básico e Soco-Foguete)', 'impactos', ARMAS + 'punho-tita.js, ' + ATIVOS_T, 'soco_impacto', [
+    E('soco_impacto', 'Punho do Titã acertando (Soco-Foguete)', 'impactos', ATIVOS_T, 'soco_impacto', [
         S(PUNCH, r=1), S(PUNCH, r=3),
         K('impact', 'impactPunch_heavy_004'),
         K('impact', 'impactPlate_heavy_004'),
@@ -323,7 +323,7 @@ EVENTOS = [
         S('ClothMovement24', max=1.2),
         S('Wrapping Paper, Opening Present', r=1),
         K('interface', 'open_001')], max=1.3),
-    E('soco_foguete', 'Punho do Titã saindo (tiro básico e Soco-Foguete)', 'habilidades', ARMAS + 'punho-tita.js, ' + ATIVOS_T, 'soco_foguete', [
+    E('soco_foguete', 'Punho do Titã saindo (Soco-Foguete)', 'habilidades', ATIVOS_T, 'soco_foguete', [
         S(BLAST, t=(0.1, 1.4), max=1.2, mais=[dict(f='S:' + LATCH, ganho=-2)]),
         S('Sword Slice Special Move Layered Swish', max=1.2),
         S('Tower Deploy Hitech Robot Motor'),

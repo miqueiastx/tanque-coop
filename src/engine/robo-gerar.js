@@ -132,6 +132,12 @@ async function pose(P, b, escala, folga, nome) {
   return { canvas, larg: L, alt: A, escala };
 }
 
+// Peças soltas do Titã 3D (tita-figuras.js), só com o que foi comprado montado nele.
+async function tita(P, b, q, folga, m) {
+  if (!m.PELE.value) m.usaPele(await createImageBitmap(await (await fetch(new URL('../../assets/veiculos/tita-pele.webp', import.meta.url))).blob()));
+  return m.pecasTita(P.E, { v: b, niveis: q.niveis, ppm: q.ppm, quadros: q.quadros, olhares: OLHARES }, folga, (w, h) => lona(w, h)[0]);
+}
+
 const FAZ = { lado, corpo, voltas, mapa, giro };
 // As listas do modelo passam a ser as da ficha (data/robo.js): preço, ordem, nomes e cores moram num lugar só.
 export function usarListas(m, l) { for (const k in l) m[k].splice(0, m[k].length, ...l[k]); }
@@ -140,6 +146,7 @@ export async function gerarFiguras(m, { v, listas, quais }, folga) {
   usarListas(m, listas);
   const P = palco(m), r = {};
   try {
+    if (quais.tita) return { tita: await tita(P, v, quais.tita, folga, m) };
     const b = m.robo(v);
     for (const k in quais) { r[k] = await (k.startsWith('pose-') ? pose(P, b, quais[k], folga, k.slice(5)) : FAZ[k](P, b, quais[k], folga, m)); if (P.E.r.getContext().isContextLost()) throw new Error('a placa de vídeo caiu'); }
   } finally { P.soltar(); }

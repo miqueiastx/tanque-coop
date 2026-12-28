@@ -40,7 +40,7 @@ import canhaoColosso from './armas/canhao-colosso.js';
 import bombaColosso from './armas/bomba-colosso.js';
 import missilTatu from './armas/missil-tatu.js';
 import missilTita from './armas/missil-tita.js';
-import punhoTita from './armas/punho-tita.js';
+import canhoesTita from './armas/canhoes-tita.js';
 import missilChuvaTita from './armas/missil-chuva-tita.js';
 import missilHelicoptero from './armas/missil-helicoptero.js';
 import canhaoJabuti from './armas/canhao-jabuti.js';
@@ -118,7 +118,7 @@ function porId(lista) {
 }
 
 // Versão do jogo. Ao publicar, mude também em versao.json e no começo do carregador (index.html).
-export const versao = '0.44.0';
+export const versao = '0.45.0';
 
 export const veiculos = porId([tatu, jabuti, lebre, tita, besouro, rinoceronte, formiga, mosquito]);
 export const chefes = porId([colosso, fortaleza, mamute, polvo, arara]);
@@ -141,7 +141,7 @@ export const armas = porId([canhaoTatu, metralhadoraGiratoria, canhaoRaio, metra
   missilTatu, missilHelicoptero, missilBeijaFlor, metralhadoraTorre, canhaoTorre,
   canhaoFortaleza, morteiroFortaleza, canhaoMamute, bombaMamute, canhaoPolvo, canhaoArara, bombaArara, canhaoJabuti, minaJabuti, bombaFormiga, quedaMosquito, bombaBombardeiro,
   metralhadoraDupla, fogueteLebre, tiroJato, chiclete, estalinho, bexigaTinta,
-  lunetaCoruja, olharCoruja, ferraoAbelha, ferraoMiniAbelha, raioVagaLume, missilTita, missilChuvaTita, punhoTita]);
+  lunetaCoruja, olharCoruja, ferraoAbelha, ferraoMiniAbelha, raioVagaLume, missilTita, missilChuvaTita, canhoesTita]);
 export const torres = porId([torreMetralhadora, torreCanhao]);
 export const mapas = porId([camposOndulados, canionDourado, picosGelados, terceiraPonte, orlaDoRio]);
 export const modos = porId([ondas, semFim]);

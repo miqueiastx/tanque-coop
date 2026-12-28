@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>Peças de reserva do Titã 3D</title>
+<!-- Gera assets/veiculos/tita-3d.webp e data/veiculos/pecas-tita-3d.js (Titã sem melhorias, robô marfim). window.saida = { webp, ficha } -->
+<script type="module">
+import * as m from '../vendor/robo-3d/robo-3d.min.js';
+import { gerarFiguras } from '../src/engine/robo-gerar.js';
+const Q = [[0, 'aberto'], [1, 'aberto'], [2, 'aberto'], [3, 'aberto'], [4, 'aberto'], [5, 'aberto'], [0, 'fechado'], [5, 'fechado'], [5, 'feliz']];
+const r = await gerarFiguras(m, { v: {}, listas: {}, quais: { tita: { ppm: 90, niveis: {}, quadros: Q } } }, async () => {});
+document.body.append(r.tita.canvas); window.saida = { webp: r.tita.canvas.toDataURL('image/webp', 0.92), ficha: r.tita.ficha };
+</script>

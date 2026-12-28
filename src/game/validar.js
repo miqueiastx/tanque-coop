@@ -223,16 +223,7 @@ export function validarFichas(f) {
     exigir(vis.modo !== 'pintado' || vis.pintado, `${onde}: visual.modo 'pintado' precisa de visual.pintado`);
   }
   for (const [id, a] of Object.entries(f.armas)) {
-    // v0.28.0: arma "punho" (Titã): não é projétil, então não tem projetil, explosao nem raioExplosao
-    if (a.punho) {
-      const op = `arma "${id}", bloco punho`, u = a.punho;
-      faltando(a, CAMPOS_ARMA.filter((c) => !['projetil', 'explosao', 'raioExplosao', 'impulso', 'tempoVida'].includes(c)), `arma "${id}"`);
-      faltando(u, ['alcance', 'volta', 'raio', 'empurrao', 'danoObjetos', 'turbo', 'cores'], op);
-      for (const c of ['alcance', 'volta', 'raio']) exigir(u[c] > 0, `${op}: "${c}" precisa ser maior que 0`);
-      exigir(a.velocidade > 0 && a.intervaloTiro > 0 && a.dano >= 0, `arma "${id}": velocidade e intervaloTiro maiores que 0, dano 0 ou mais`);
-      exigir(u.turbo && u.turbo.velocidade >= 1 && u.turbo.intervalo > 0 && u.turbo.intervalo <= 1, `${op}, turbo: "velocidade" 1 ou mais e "intervalo" entre 0 e 1`);
-      exigir(Array.isArray(u.cores) && u.cores.length > 0, `${op}: "cores" precisa ter pelo menos uma cor`);
-    } else if (a.raio) {
+    if (a.raio) {
       // v0.37.0: arma "raio" (Vaga-lume): sem projétil
       const or = `arma "${id}", bloco raio`, u = a.raio, cor = (c) => /^#[0-9a-f]{6}$/i.test(c);
       faltando(a, CAMPOS_ARMA.filter((c) => !['projetil', 'explosao', 'raioExplosao', 'impulso', 'tempoVida'].includes(c)), `arma "${id}"`);
@@ -276,6 +267,7 @@ export function validarFichas(f) {
         exigir(u.preco === 0, `${ol}: arma com "origem" não se compra (vem com o tanque), então "preco" precisa ser 0`);
       }
     }
+    if (a.antebraco !== undefined) exigir(a.antebraco === true && !a.loja && a.projetil, `arma "${id}": "antebraco" é true, só em arma de projétil e sem o bloco "loja" (ela é só do robô)`);
     if (a.turbo) {
       exigir(a.turbo.rajada >= 1 && a.turbo.intervalo > 0 && a.turbo.multiplicadorDano > 0,
         `arma "${id}", bloco turbo: precisa de rajada (1 ou mais), intervalo e multiplicadorDano maiores que 0`);
@@ -430,7 +422,7 @@ export function validarFichas(f) {
   const diamantes = (v, onde) => { if (v !== undefined) exigir(Number.isInteger(v) && v >= 0, `${onde}: "diamantes" precisa ser um número inteiro (0 ou mais)`); };
   for (const [id, v] of Object.entries(f.veiculos)) diamantes(v.diamantes, `veículo "${id}"`);
   for (const [id, v] of Object.entries(f.veiculos)) validarPiscarDano(v, `veículo "${id}"`, exigir);
-  // v0.28.0: corpo em pé na ladeira e pose dos braços com o punho-foguete (Titã)
+  // v0.28.0: corpo em pé na ladeira e pose dos braços na mira (Titã)
   for (const [id, v] of Object.entries(f.veiculos)) {
     const o = `veículo "${id}"`, num = Number.isFinite, q = v.chassi && v.chassi.postura, m = v.visual && v.visual.robo && v.visual.robo.mira;
     if (q) {
@@ -446,7 +438,14 @@ export function validarFichas(f) {
       exigir(m.tempoRecuo > 0, `${o}, visual.robo.mira: "tempoRecuo" precisa ser maior que 0`);
     }
     const arma = v.canhao && f.armas[v.canhao.arma];
-    if (arma && arma.punho) exigir(m, `${o}: a arma "${v.canhao.arma}" dispara punhos, mas a ficha não tem visual.robo.mira`);
+    // v0.45.0: canhões de antebraço (o tiro sai do braço) e peças do modelo 3D (Titã)
+    if (arma && arma.antebraco) exigir(m, `${o}: a arma "${v.canhao.arma}" atira pelos braços (antebraco), mas a ficha não tem visual.robo.mira`);
+    const vi = v.visual || {}, me = v.garagem && v.garagem.melhorias;
+    exigir(vi.robo3d === undefined || typeof vi.robo3d === 'boolean', `${o}: visual.robo3d é true ou false`);
+    if (vi.robo3d) {
+      exigir(vi.desenho === 'tita' && vi.modo === 'pintado' && vi.pintado, `${o}: visual.robo3d só vale com desenho 'tita', modo 'pintado' e visual.pintado (a reserva)`);
+      for (const k of ['arma', 'blindagem', 'motor', 'lanca']) exigir(vi.evolui && me && me[vi.evolui[k]], `${o}: visual.evolui.${k} precisa ser uma melhoria do veículo (é ela que troca a peça 3D)`);
+    }
   }
   for (const [id, v] of Object.entries(f.chefes || {})) validarPiscarDano(v, `chefe "${id}"`, exigir);
   for (const [id, c] of Object.entries(f.chefes || {})) diamantes(c.diamantes, `chefe "${id}"`);

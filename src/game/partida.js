@@ -1216,7 +1216,6 @@ export class Partida {
   atirarVeiculo(v) {
     if (!v.pronto()) return;
     const a = v.arma;
-    if (a.punho) return this.atirarPunho(v, a);   // v0.28.0: Titã
     if (a.feixe) { v.registrarTiro(); this.armasTanque.disparar(this, v, a); return; }   // v0.38.0
     // Turbo do drone: o aperto vira uma rajada (bloco "turbo" da arma).
     let k = 1;
@@ -1227,22 +1226,6 @@ export class Partida {
     }
     this.dispararCanhao(v, k);
     v.registrarTiro();
-  }
-
-  // Punho-foguete (v0.28.0): sai a mão da vez, se o punho dela já voltou. Turbo do drone: vai e volta mais rápido.
-  atirarPunho(v, a) {
-    if (!this.tita.maoPronta(v)) return;
-    const turbo = temEfeito(v, 'armasTurbo'), ang = v.anguloMundoCano();
-    const mult = (v.ficha.canhao.multiplicadorDano || 1) * v.multDano * multiplicador(v, 'danoCausadoMult');
-    const b = this.tita.punho(this, v, mult, turbo), x = b.x, y = b.y;
-    v.registrarTiro();
-    if (turbo) v.recarga *= a.punho.turbo.intervalo;
-    this.sons.tocar(som(a, 'tiro'), v.x);
-    this.efeitoDisparo(x, y, ang, a);
-    if (v === this.tanque) {
-      if (this.sinaisModulos.tiro) this.sinalizar('tiro', x, y, ang);
-      this.entrada.vibrar(0, a.disparo.vibracao, 120);
-    }
   }
 
   // Tiros restantes de uma rajada (não esperam a recarga do canhão).
@@ -1399,7 +1382,8 @@ export class Partida {
     if (a.recuo) v.aplicarImpulso(-Math.cos(ang) * a.recuo, -Math.sin(ang) * a.recuo);
     this.efeitoDisparo(tmp.x, tmp.y, ang, a);
     if (v === this.tanque && this.sinaisModulos.tiro) this.sinalizar('tiro', tmp.x, tmp.y, ang);
-    v.marcarTiro();
+    if (a.antebraco) { const n = v.dados.mao || 0, g = v.anim.golpe || (v.anim.golpe = [0, 0]); g[n] = 1; v.dados.mao = 1 - n; }   // Titã: os braços se revezam
+    else v.marcarTiro();
     if (v === this.tanque) this.entrada.vibrar(0, a.disparo.vibracao, 120);
   }
 
@@ -2284,7 +2268,7 @@ export class Partida {
       this.voadores.desenhar(ctx, this, this.hud.cores.dano, pin.habilidadesNovas ? desenharMarcasVeiculo : null);
       this.drone.desenhar(ctx, this.tempo);
       if (pin.dronesNovos && this.abelhas.lista.length) this.abelhas.desenhar(ctx, this.tempo);
-      if (this.tita.socos.length || this.tita.punhos.length) this.tita.desenhar(ctx, this);
+      if (this.tita.socos.length) this.tita.desenhar(ctx, this);
       for (let i = 0; i < this.apoios.length; i++) this.apoios[i].desenhar(ctx, this.tempo);
       if (this.estado !== 'inicio' && this.tanque.vivo) this.drone.desenharReticula(ctx);
     }

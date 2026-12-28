@@ -72,6 +72,7 @@ export function montar(f, pr, dono, escolha, niveisPecas) {
     const c = r.ficha.canhao, casa = c && armaDaCasa(f, id, c.arma);
     if (casa) { c.multiplicadorPoderes = c.multiplicadorPoderes || c.multiplicadorDano || 1; c.multiplicadorDano = (c.multiplicadorDano || 1) * casa; }
     if (base.visual && base.visual.evolucao) Object.assign(r.ficha.visual, { evolucao: base.visual.evolucao, montagem: montagemDe(base, nm, f.armas[r.ficha.canhao.arma]) });
+    if (base.visual && base.visual.robo3d) r.ficha.visual.montagem = montagemDe(base, nm, null);   // Titã 3D: as peças compradas aparecem na partida
     if (cache.size > 200) cache.clear();
     cache.set(chave, r);
   }

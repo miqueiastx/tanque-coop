@@ -35,6 +35,8 @@ export function titaPintado(sim) { MODO_PINTADO = !!sim; }
 // v0.15.1: o pintado é o padrão; a chave "Titã por código" do laboratório volta ao desenho por código.
 export function titaPorCodigo(sim) { MODO_CODIGO = !!sim; }
 export function registrarPintado(criar) { criarPintado = criar; }
+let criar3d = null;
+export function registrarTita3d(criar) { criar3d = criar; }   // peças do modelo 3D (src/engine/arte-tita-3d.js)
 
 // Pontos do robô (metros, x para a frente, y para cima, origem no centro do casco).
 const OMBRO_F = { x: -0.2, y: 0.38 }, OMBRO_T = { x: -0.42, y: 0.44 };
@@ -98,6 +100,8 @@ export class ArteTita extends ArteVeiculo {
   // sem ela, as peças do Nano Banana (visual.pecasIA, teste da v0.14.1).
   outra() {
     if (this.usaPintado()) {
+      const t3 = this.vis.robo3d && criar3d ? criar3d(this.fichaOrig, this.estiloOrig, this.t3, this.S) : null;
+      if (t3) return (this.t3 = t3);
       if (!criarPintado || !this.vis.pintado) return null;
       const a = this.pin || (this.pin = criarPintado(this.fichaOrig, this.estiloOrig));
       return a.pronta() ? a : null;      // enquanto a imagem carrega: desenho por código
@@ -475,7 +479,7 @@ export class ArteTita extends ArteVeiculo {
     ctx.translate(0, bob);
     ctx.translate(OMBRO_F.x, OMBRO_F.y); ctx.rotate(-balanco * 0.6); ctx.translate(-OMBRO_F.x, -OMBRO_F.y);
     this.dp(ctx, this.pecaBraco(0), OMBRO_F.x, OMBRO_F.y, 0, flash);
-    if (v.dados && (v.dados.punhoFora > 0 || (v.dados.punhos && v.dados.punhos[0]))) {
+    if (v.dados && v.dados.punhoFora > 0) {
       // punho voando: no pulso fica o bocal aceso
       circulo(ctx, PUNHO.x - 0.2, PUNHO.y, 0.1, '#2e2e2e', this.esp);
       ctx.globalAlpha = 0.6 + 0.3 * Math.sin(tempo * 40); circulo(ctx, PUNHO.x - 0.2, PUNHO.y, 0.06, rb.corChama[0], 0); ctx.globalAlpha = 1;
@@ -517,7 +521,8 @@ export class ArteTita extends ArteVeiculo {
 
   // v0.15.1: boca do lançador no mundo quando o desenho tem a dele (Titã pintado); senão null
   // (src/engine/veiculo.js usa a "torre" e o canhão da ficha).
-  bocaLancador(v, saida) { const o = this.outra(); return o && o !== this && o.bocaLancador ? o.bocaLancador(v, saida) : null; }
+  // Com os canhões de antebraço, o tiro sai da mão da vez.
+  bocaLancador(v, saida) { const o = this.outra(); if (o && o !== this && v.arma && v.arma.antebraco && o.maoNoMundo) return o.maoNoMundo(v, v.dados.mao || 0, saida); return o && o !== this && o.bocaLancador ? o.bocaLancador(v, saida) : null; }
 
   // v0.28.0: mão n no mundo (o design novo e o pintado calculam pelo braço; aqui, a mão fixa da frente).
   maoNoMundo(v, n, saida) { return this.pontoNoMundo(v, this.punho, saida); }

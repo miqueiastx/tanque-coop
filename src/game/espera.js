@@ -8,6 +8,8 @@ import { roboChegou } from '../engine/robo.js';
 import { arteDe } from '../engine/arte-veiculo.js';
 import { imagemVitrine } from './figuras.js';
 import { montar } from './equipar.js';
+import { titaChegou } from '../engine/tita-figuras.js';
+import { ppmTita } from '../engine/arte-tita-3d.js';
 
 // O que cada tela precisa (pedir já começa a baixar): lista de { pronta, erro }.
 export function imagensDaTela(p, tela) {
@@ -16,6 +18,7 @@ export function imagensDaTela(p, tela) {
   l.push(hangar(), imagemVitrine(p, 'drone'), { get pronta() { return roboChegou().pronta; }, erro: false });
   const v = p.f.veiculos[id].visual, a = v.evolucao ? arteDe(montar(p.f, p.progresso, id).ficha, 0) : null;
   if (a && a.outra) { a.outra(); l.push({ get pronta() { return !!a.outra(); }, erro: false, urls: [v.pintado.arquivo, v.evolucao.arquivo] }); } else l.push(imagemVitrine(p, id));
+  if (v.robo3d) { const M = montar(p.f, p.progresso, id).ficha.visual.montagem; l.push({ get pronta() { return titaChegou(M, ppmTita(v.robo.escala)); }, erro: false }); }
   return l.filter(Boolean);
 }
 

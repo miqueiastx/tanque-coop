@@ -32,10 +32,11 @@ export function veiculoParado(ficha) {
 // v0.43.0: cartões do jogador 1. Sempre com o robô dele: o Titã sai do desenho da partida (a ilustração da vitrine tem o
 // robô de sempre na cabine; vale só enquanto a arte da partida não chegou).
 export function figuraJogador(ctx, p, ui, id, x, y, larg) {
-  const base = p.f.veiculos[id], a = base.visual.robo ? arteDe(base, 0) : null, o = a && a.outra(), ca = o && (o.caixa || a.caixa) && (o.caixa ? o.caixa() : a.caixa());
+  const cru = p.f.veiculos[id], base = cru.visual.robo3d ? montar(p.f, p.progresso, id).ficha : cru;   // v0.45.0: o Titã com o que foi comprado
+  const a = base.visual.robo ? arteDe(base, 0) : null, o = a && a.outra(), ca = o && (o.caixa || a.caixa) && (o.caixa ? o.caixa() : a.caixa());
   if (!ca || o === a) { figuraVeiculo(ctx, p, ui, id, x, y, larg); return; }
   const lx = ca.x1 - ca.x0, ppm = larg / lx, w = larg, alt = (ca.y1 - ca.y0) * ppm;
-  const pc = ui.peca('jog-' + id + '|' + larg + '|' + versaoRobo(), w, alt, 12, (g) => {
+  const pc = ui.peca('jog-' + id + '|' + larg + '|' + versaoRobo() + (o.fig ? o.fig.chave : ''), w, alt, 12, (g) => {
     const antes = resolucaoArte(ppm * ui.k), v = veiculoParado(base);
     a.atualizar(v, 1 / 60);
     g.translate(-ca.x0 * ppm, alt); g.scale(ppm, -ppm); g.translate(0, -ca.y0);

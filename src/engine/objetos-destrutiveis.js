@@ -101,20 +101,6 @@ export class ObjetosDestrutiveis {
     }
   }
 
-  // v0.28.0 (punho-foguete): o primeiro objeto inteiro que contém o ponto (com folga m), ou null.
-  tocar(x, y, m = 0) {
-    const lista = this.c.objetos;
-    for (let i = 0; i < lista.length; i++) {
-      const o = lista[i];
-      if (!o.regra || o.estado !== INTEIRO || x < o.esq || x > o.dir) continue;
-      const folga = (o.dir - o.esq) * 0.2 - m;
-      if (x > o.esq + folga && x < o.dir - folga && y > o.y - m && y < o.y + o.hPx / this.c.ppm * 0.92 + m) return o;
-    }
-    return null;
-  }
-  // Pancada direta em um objeto.
-  bater(o, dano, x, y, acoes) { o.resistencia -= dano; if (o.resistencia <= 0) this.destruir(o, x, y, acoes); }
-
   destruir(o, x, y, acoes) {
     const r = o.regra, ppm = this.c.ppm, w = o.wPx / ppm, h = o.hPx / ppm, meio = (o.esq + o.dir) / 2;
     acoes.som(r.som, meio);
