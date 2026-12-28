@@ -16,7 +16,7 @@ export default {
     aviso: 0.5,    // segundos até aparecer "Carregando…"
     nosMenus: 0.15, // nos menus: um pedaço adiantado a cada tantos segundos
     esperaCena: 5,  // s: espera das imagens da cena de antes da fase (abertura) para já subi-las à GPU
-    esperaImagens: 12, // s: espera das imagens do cenário e do chefão da fase, se ainda não chegaram
+    esperaImagens: 45, // s: espera das imagens da tela ou da fase, se ainda não chegaram (aparece "Carregando… 40%")
     estados: ['titulo', 'inicio', 'menu', 'fases', 'garagem', 'opcoes', 'apagar']   // telas em que a fase é adiantada
   },
 

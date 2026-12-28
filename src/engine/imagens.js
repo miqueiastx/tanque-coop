@@ -2,15 +2,26 @@
 // enquanto a imagem não chega, quem desenha usa uma cor de reserva.
 const cache = new Map();
 
+// v0.40.0: até o título aparecer, só baixam as imagens dele; as outras ficam anotadas (para quem pediu, é como
+// uma rede lenta). liberarImagens(urls) solta só essas; sem lista, solta todas e para de segurar.
+let presas = null, livres = null;
+export function segurarImagens(urls) { presas = []; livres = new Set(urls); }
+export function liberarImagens(urls) {
+  if (!presas) return;
+  if (urls) { for (const u of urls) livres.add(u); const vao = presas.filter((q) => livres.has(q.url)); presas = presas.filter((q) => !livres.has(q.url)); for (const q of vao) q.img.src = q.url; return; }
+  const l = presas; presas = null;
+  for (const q of l) q.img.src = q.url;
+}
+
 // Devolve { img, pronta, erro } para a URL (carrega só uma vez).
 export function imagem(url) {
   let r = cache.get(url);
   if (!r) {
     const img = new Image();
-    r = { img, pronta: false, erro: false };
+    r = { img, url, pronta: false, erro: false };
     img.onload = () => { r.pronta = true; };
     img.onerror = () => { r.erro = true; console.warn('Imagem não carregou: ' + url); };
-    img.src = url;
+    if (presas && !livres.has(url)) presas.push({ img, url }); else img.src = url;
     cache.set(url, r);
   }
   return r;

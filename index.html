@@ -100,7 +100,7 @@
 // misturadas no cache do navegador.
 // ============================================================================
 (function () {
-  var VERSAO = '0.39.0';          // igual a data/index.js e versao.json
+  var VERSAO = '0.40.0';          // igual a data/index.js e versao.json
   var CFG = {
     travou: 15,                   // s sem avançar de etapa: mostra onde parou e o modo seguro
     estavel: 8,                   // s de jogo desenhando sem perder a imagem = abriu bem
@@ -245,6 +245,7 @@
       aberta = false; tela.style.display = 'none';
       reg.primeiroQuadro = agora(); reg.etapas.push(['Jogo na tela', reg.primeiroQuadro]); salvar();
       contarEstavel();
+      setTimeout(function () { depois.forEach(function (u) { fetch(u, { cache: 'no-cache' }).catch(function () {}); }); depois = []; }, 4000);
       return true;
     },
     perda: function (oque) { perdida = true; reg.deProposito = false; reg.perdas.push([agora(), oque]); if (reg.perdas.length > 8) reg.perdas.shift(); salvar(); avisoPerda('A imagem parou. O jogo está pausado e tentando voltar...'); },
@@ -274,6 +275,7 @@
   // e os módulos não têm a versão no endereço. Logo depois de uma publicação o navegador podia
   // juntar arquivos velhos e novos. Na primeira abertura de cada versão, todos os módulos são
   // conferidos com o servidor (o que não mudou volta como "304", sem baixar de novo).
+  var depois = [];   // v0.40.0: módulos que só entram mais tarde (import dentro do código): conferidos com o jogo já na tela
   function renovar(versao) {
     etapa('Atualizando para a versão ' + versao);
     var vistos = {}, raiz = new URL('./', location.href).href, certo = false;
@@ -283,8 +285,8 @@
       return fetch(url, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status + ' em ' + url); return r.text(); }).then(function (txt) {
         andou(Object.keys(vistos).length + ' arquivos');
         if (/data\/index\.js$/.test(url)) certo = txt.indexOf("versao = '" + versao + "'") >= 0;
-        var re = /(?:from|import)\s*\(?\s*['"](\.{1,2}\/[^'"]+\.js)['"]/g, m, l = [];
-        while ((m = re.exec(txt))) l.push(um(new URL(m[1], url).href));
+        var re = /(from|import)\s*(\(?)\s*['"](\.{1,2}\/[^'"]+\.js)['"]/g, m, l = [];
+        while ((m = re.exec(txt))) { var u = new URL(m[3], url).href; if (m[2]) depois.push(u); else l.push(um(u)); }
         return Promise.all(l);
       });
     }

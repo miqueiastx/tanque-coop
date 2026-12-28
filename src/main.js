@@ -20,7 +20,8 @@ import { criarSons } from './game/sons.js';
 import { criarProgressoJogo } from './game/progresso-jogo.js';
 import { configurarRobo, usarVisual, visualRobo, pedirRobo, soltarRobo } from './engine/robo.js';
 import { opcoesEquipamentos } from './game/equipar.js';
-import { preCarregarCenario, imagem } from './engine/imagens.js';
+import { preCarregarCenario, imagem, segurarImagens, liberarImagens } from './engine/imagens.js';
+import { imagensDaTela, urlsDaTela } from './game/espera.js';
 import { ESTADOS_MENU, ESCOLHAS_OPCOES } from './game/menus.js';
 import { criarVigiaDesenho } from './engine/vigia-desenho.js';
 import { vezLivre, usouVez } from './engine/vez.js';
@@ -41,7 +42,8 @@ try {
     new Promise((r) => setTimeout(r, 2500))
   ]);
 } catch (e) { /* segue com a fonte reserva */ }
-// A ilustração do título vem primeiro (é a primeira tela), depois a Aurora e as vitrines.
+// A ilustração do título e o logo vêm primeiro (é a primeira tela); as outras imagens só saem depois que ela aparecer.
+segurarImagens([fichas.historia.arquivos.quadros.titulo.arquivo, ...(fichas.ui.logo.imagens || []).map((l) => l.arquivo)]);
 imagem(fichas.historia.arquivos.quadros.titulo.arquivo);
 for (const l of fichas.ui.logo.imagens || []) imagem(l.arquivo);
 
@@ -204,6 +206,9 @@ if (erros.length) {
   // v0.30.0: ?fase=4 no endereço abre uma fase escondida assim que o jogador chega ao menu (só as escondidas)
   let faseDoEndereco = 'fase-' + new URLSearchParams(location.search).get('fase');
   if (!fichas.fases[faseDoEndereco] || !fichas.fases[faseDoEndereco].escondida) faseDoEndereco = null;
+  // Depois do título: primeiro o que as próximas telas mostram; o resto do jogo só quando isso chegar.
+  let logo = null, logoEm = 0;
+  const chegouLogo = () => logo.every((r) => r.pronta || r.erro) || performance.now() - logoEm > fichas.ajustes.preparo.esperaImagens * 1000;
   let adiantou = false, pronto = false, ultimoSinal = 0;
   const nasceu = performance.now(), titulo = imagem(fichas.historia.arquivos.quadros.titulo.arquivo);
   abertura.etapa('Primeira imagem');
@@ -233,7 +238,8 @@ if (erros.length) {
       desempenho.desenhar(tela.ctx, agora, tela.escala);
       // a tela de carregamento só sai depois de quadros de verdade (com a ilustração do título)
       if (!pronto) pronto = abertura.quadro(titulo.pronta || titulo.erro || agora - nasceu > fichas.ajustes.abertura.esperaTitulo * 1000, tela.ctx);
-      else if (!adiantou) { adiantou = true; adiantarImagens(partida); }
+      else if (!logo) { logoEm = agora; logo = fichas.ajustes.abertura.chefes ? [...imagensDaTela(partida, 'inicio'), ...imagensDaTela(partida, 'fases')] : []; liberarImagens([fichas.robo.arte.imagem, ...urlsDaTela(logo)]); }
+      else if (!adiantou && chegouLogo()) { adiantou = true; liberarImagens(); adiantarImagens(partida); }
       else if (!sinais.placa && !abertura.seguro && partida.estado === 'menu' && partida.hud.telas.aquecido && vezLivre()) { usouVez(); lerPlaca(sinais); sinais.placa = sinais.placa || '?'; abertura.dados({ placa: sinais.placa }); if (pareceXbox(cfgQ.auto, sinais)) toque.proibir(); }
       if (agora - ultimoSinal > 5000) {
         ultimoSinal = agora;

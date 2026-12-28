@@ -80,7 +80,7 @@ export class Menus {
         if (!ap('confirmar')) return;
         const item = ITENS_PRINCIPAL[this.principal];
         this.acionar(p, 'menu-' + item, () => {
-          if (item === 'jogar') { p.estado = 'fases'; this.fase = this.faseSugerida(p); this.analogicoPreso = true; }
+          if (item === 'jogar') p.quandoPronta('fases', () => { p.estado = 'fases'; this.fase = this.faseSugerida(p); this.analogicoPreso = true; });
           else if (item === 'garagem') this.abrirGaragem(p);
           else this.abrirOpcoes(p, 'menu');
         });
@@ -216,7 +216,7 @@ export class Menus {
     else if (p.reabrir) p.reabrir();
   }
 
-  abrirGaragem(p) { p.estado = 'garagem'; this.garagem.abrir(p); }
+  abrirGaragem(p) { p.quandoPronta('garagem', () => { p.estado = 'garagem'; this.garagem.abrir(p); }); }
 
   // ------------------------------------------------------------ pausa
   atualizarPausa(p) {

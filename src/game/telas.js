@@ -216,6 +216,7 @@ export class Telas extends TelaMapa {
     const m = p.menus;
     if (m.avisoTempo > 0) this.aviso(ctx, m.aviso, p.estado === 'fases' ? 842 : 780, Math.min(1, m.avisoTempo * 3));
     p.guia.desenhar(ctx, this.ui);
+    if (p.espera) { this.ui.semZonas(); if (p.espera.visivel) this.ui.texto(ctx, p.espera.texto(), W / 2, this.u.titulo.aperteA.y - 75, 56); }
     this.terminar(ctx, p);
   }
 
@@ -242,7 +243,7 @@ export class Telas extends TelaMapa {
     this.aquecer(ctx, p);
     this.fundo(ctx, 'titulo');
     ui.logo(ctx, c.logo.x, c.logo.y, c.logo.largura, t);
-    if (t < 0.5) return;
+    if (t < 0.5 || (p.espera && p.espera.visivel)) return;
     ui.zona(0, 0, W, H);
     // "Aperte A": o botão A desenhado no meio da frase, pulsando devagar
     const u = (p.tempo * c.aperteA.pulsos) % 1, k = 1 + 0.05 * Math.sin(u * PI * 2), tam = c.aperteA.tamanho, r = ui.dedo ? -11 : tam * 0.56;
@@ -277,7 +278,7 @@ export class Telas extends TelaMapa {
       ui.texto(ctx, nome, cx, y + h - 112, 56);
       ui.icone(ctx, 'certo', x + w - 74, y + 74, 30, { cor: '#8be04f' });
       if (p.entrada.vaga(j) === TECLADO) ui.texto(ctx, t.ativacao.teclado, x + 40, y + 78, 30, { alinhar: 'left' });
-      else ui.controle(ctx, x + 92, y + 78, 96, { cor: j === 0 ? this.e.times.jogador.claro : this.e.ui.energia });
+      else if (!ui.dedo) ui.controle(ctx, x + 92, y + 78, 96, { cor: j === 0 ? this.e.times.jogador.claro : this.e.ui.energia });
     } else {
       this.boxeVazio(ctx, x, y, w, h);
       const k = 1 + 0.08 * Math.sin(p.tempo * 5);

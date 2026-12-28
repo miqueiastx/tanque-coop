@@ -4,6 +4,7 @@
 // tiros, explosões, pontos, diamantes, ondas e torres.
 // ============================================================================
 import { toque } from '../engine/toque.js';
+import { Espera } from './espera.js';
 import { ToqueMenus } from './toque-menus.js';
 import { ToquePartida } from './toque-partida.js';
 import { configurarArteImagem, chefesAntigos } from '../engine/arte-imagem.js';
@@ -43,7 +44,7 @@ import { grausParaRad, aleatorioEntre, normalizarAngulo, formatar, limitar } fro
 import { ControleOndas } from './ondas.js';
 import { ControleBonus } from './bonus.js';
 import { BaseDefesa } from '../engine/base-defesa.js';
-import { imagem, soltarImagens, memoriaImagens } from '../engine/imagens.js';
+import { imagem, soltarImagens, memoriaImagens, liberarImagens } from '../engine/imagens.js';
 import { controlarInimigo, controlarDroneAutomatico, anguloBalistico } from './ia.js';
 import { Hud } from './hud.js';
 import { Guia } from './guia.js';
@@ -349,6 +350,7 @@ export class Partida {
   jogar(sel) {
     // A tela que estava aparecendo fica parada (uma cópia) enquanto as peças são preparadas aos
     // poucos: antes ia tudo no mesmo quadro e o jogo engasgava ao sair do menu.
+    this.espera = null; liberarImagens();
     this.copiarTela();
     this.configurar(sel, true);
     this.estado = 'preparando';
@@ -660,7 +662,7 @@ export class Partida {
     if (ent.alguemApertou('telaCheia') && !(this.desempenho && this.desempenho.atalhoArmado)) this.tela.alternarTelaCheia();
 
     // Botão de menu afundando: a ação acontece já já (ou na hora, se apertarem outra coisa).
-    if (!this.menus.resolver(this, dt)) switch (this.estado) {
+    if (this.espera) { if (this.espera.passo(dt)) { const e = this.espera; this.espera = null; e.fn(); } } else if (!this.menus.resolver(this, dt)) switch (this.estado) {
       case 'titulo':
         this.atualizarTitulo();
         break;
@@ -753,12 +755,15 @@ export class Partida {
     return !!(f && f.cenaVitoria && !this.cenaVitoriaTocou && !this.faseEscondida);
   }
 
+  // Abre a próxima tela quando as imagens dela estiverem prontas (v0.40.0; src/game/espera.js). Prontas: na hora.
+  quandoPronta(tela, fn) { const e = new Espera(this, tela, fn); if (e.quanto() >= 1) fn(); else this.espera = e; }
+
   // Título: A (qualquer controle ou Enter) entra já como Jogador 1.
   atualizarTitulo() {
     const ent = this.entrada, i = ent.controleLivreApertou('entrar'), tec = ent.tecladoApertou(0, 'entrar');
     if (i === null && !tec && !ent.alguemApertou('confirmar')) return;
     if (ent.vaga(0) === null && (i !== null || tec)) ent.ocupar(0, i !== null ? i : TECLADO);
-    this.estado = 'inicio';
+    this.quandoPronta('inicio', () => { this.estado = 'inicio'; });
     this.sons.interface('menuConfirmar');
   }
 
@@ -2189,7 +2194,7 @@ export class Partida {
       const c = this.f.ajustes.preparo;
       this.tela.modoTela();
       if (this.foto) ctx.drawImage(this.foto, 0, 0, this.tela.W, this.tela.H);   // some se a qualidade mudar no meio
-      if (this.preparo.t > c.aviso) this.hud.telas.ui.texto(ctx, this.f.textos.cenaCarregando, this.tela.W / 2, this.tela.H - 90, 56);
+      if (this.preparo.t > c.aviso) this.hud.telas.ui.texto(ctx, this.f.textos.cenaCarregando + (this.preparo.pronto < 1 ? ' ' + Math.floor(this.preparo.pronto * 100) + '%' : ''), this.tela.W / 2, this.tela.H - 90, 56);
       return;
     }
     // Pausa: o mundo está parado, então vira uma FOTO escurecida (uma cópia por quadro).

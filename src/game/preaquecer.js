@@ -249,7 +249,9 @@ export function* passosImagens(p, espera) {
   l.push(pedirEfeitos);                                    // v0.25.0: explosões, fogo e fumaça
   if (p.base) l.push(() => ({ pronta: p.base.preparar() }));
   const t0 = performance.now();
-  while (l.map((q) => q()).some((r) => !r.pronta && !r.erro) && performance.now() - t0 < espera * 1000) yield;
+  const quanto = () => l.map((q) => q()).filter((r) => r.pronta || r.erro).length / l.length;
+  for (let q = quanto(); q < 1 && performance.now() - t0 < espera * 1000; q = quanto()) { if (p.preparo) p.preparo.pronto = q; yield; }   // o aviso mostra quanto falta
+  if (p.preparo) p.preparo.pronto = 1;
 }
 
 // v0.11.1: imagens de uma cena da história (quadros e retratos) baixadas, decodificadas e

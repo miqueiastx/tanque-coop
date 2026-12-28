@@ -474,7 +474,7 @@ export class Garagem {
       ctx.translate(cx, base - sobe); ctx.rotate(-inc); ctx.scale(1, resp);
       ctx.drawImage(pc.c, -w / 2 - 2, -h - 2, pc.lw, pc.lh);
       ctx.restore();
-    }
+    } else ui.texto(ctx, p.f.textos.cenaCarregando, cx, base - h * 0.4, 44);
     if (andando && !drone) this.soltarPoeira(p, cx - Math.sign(pos.vel) * w * 0.45, base, pos.vel);
     this.caixaVeiculo = { x0: cx - w / 2, x1: cx + w / 2, y0: base - h, y1: base - 20 };
     if (andando) return;
