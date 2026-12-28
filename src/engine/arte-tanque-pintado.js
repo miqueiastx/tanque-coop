@@ -90,7 +90,8 @@ export class ArteTanquePintado extends ArteVeiculo {
     this.ac = ac; this.imgE = imagem(V.arquivo);
     this.selo = motor && motor.esteira ? motor.esteira.atlas.join() + '|' : '';
     const k = P.escala, o = P.origem, N = { ...P };
-    N.juntas = { ...P.juntas, bocas: undefined, boca: [(arma.boca[0] - o[0]) * k, (o[1] - arma.boca[1]) * k], px: { ...P.juntas.px, boca: arma.boca } };
+    const m = ([x, y]) => [(x - o[0]) * k, (o[1] - y) * k];   // arma.bocas (v0.41.0) = cano duplo: um clarão em cada um, em qualquer tanque
+    N.juntas = { ...P.juntas, bocas: arma.bocas && arma.bocas.map(m), boca: m(arma.boca), px: { ...P.juntas.px, boca: arma.boca } };
     if (motor && motor.esteira) N.esteira = motor.esteira;
     return N;
   }
@@ -298,7 +299,7 @@ export class ArteTanquePintado extends ArteVeiculo {
     const pc = this.ac, bl = pc && pc.blindagem;
     if (bl) this.por(ctx, bl.aba, bal, flash);
     desenharPeca(ctx, this.pecaCascoP, 0, bal, 0, flash);
-    if (pc && pc.motor) this.por(ctx, pc.motor.escape, bal, flash);
+    if (pc && pc.motor) this.por(ctx, pc.motor.molas, bal, flash);
 
     // roletes, polia e roda dentada (presos no casco), esteira, rodas de apoio
     const rg = s.rodagem || (s.rodagem = new Rodagem()), cr = this.caixaRodagem(), R = resolucao();
@@ -313,8 +314,9 @@ export class ArteTanquePintado extends ArteVeiculo {
     ctx.save(); ctx.scale(1, -1);
     ctx.drawImage(c, cr.x0, -cr.y1, c.width / R, c.height / R);
     ctx.restore();
-    const saia = this.pecaSaiaP;
+    const saia = pc && pc.motor && pc.motor.saia ? this.acoplada(pc.motor.saia) : this.pecaSaiaP;   // v0.41.0: saia curta, com as molas à mostra (Jabuti)
     if (saia) desenharPeca(ctx, saia, 0, bal, 0, flash);
+    if (pc && pc.motor) this.por(ctx, pc.motor.escape, bal, flash);   // v0.41.0: depois da saia da arte (Lebre e Jabuti têm o alto do casco nela)
     if (bl) this.por(ctx, bl.saia, bal, flash);
     // aerofólio: vibração curta e rápida em alta velocidade (Nitro: mais forte); parado, quieto
     const asa = this.pecaAsaP;
@@ -349,13 +351,12 @@ export class ArteTanquePintado extends ArteVeiculo {
       ctx.restore();
     }
     if (pc) {   // só o cano recua, por dentro da parte fixa (soquete, luva, aletas)
-      const j = J.px.cano, a = pc.arma;
       desenharPeca(ctx, this.pecaColarP, 0, 0, 0, flash);
-      if (a.movel) desenharPeca(ctx, this.acoplada(a.movel, j[0], j[1]), J.cano[0] - cc * recuo, J.cano[1] - sc * recuo, ac, flash);
-      desenharPeca(ctx, this.acoplada(a.fixa, j[0], j[1]), J.cano[0], J.cano[1], ac, flash);
+      if (!pc.arma.frente) this.armaAcoplada(ctx, pc.arma, recuo, ac, flash);
     } else desenharPeca(ctx, this.pecaCanoP, J.cano[0] - cc * recuo, J.cano[1] - sc * recuo, ac, flash);
     desenharPeca(ctx, this.pecaTorreP, 0, 0, 0, flash);
     if (bl) this.por(ctx, bl.placa, 0, flash);
+    if (pc && pc.arma.frente) this.armaAcoplada(ctx, pc.arma, recuo, ac, flash);   // v0.41.0: arma com escudo (canhão pesado) passa na frente da torre
     if (pc) this.por(ctx, pc.lanca.peca, 0, flash);
     // tampa da escotilha: aberta (em pé) ou deitada sobre o buraco quando o tanque capota
     const tampa = this.pecaEscotilhaP;
@@ -380,6 +381,11 @@ export class ArteTanquePintado extends ArteVeiculo {
       ctx.restore();
     }
     ctx.restore();
+  }
+  armaAcoplada(ctx, a, recuo, ac, flash) {
+    const J = this.P.juntas, j = J.px.cano;
+    if (a.movel) desenharPeca(ctx, this.acoplada(a.movel, j[0], j[1]), J.cano[0] - Math.cos(ac) * recuo, J.cano[1] - Math.sin(ac) * recuo, ac, flash);
+    desenharPeca(ctx, this.acoplada(a.fixa, j[0], j[1]), J.cano[0], J.cano[1], ac, flash);
   }
   anim0() { return configVisual().animacao; }
 
