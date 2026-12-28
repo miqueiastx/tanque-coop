@@ -20,9 +20,10 @@ import { validarFichas } from './game/validar.js';
 import { criarAtivacao } from './game/ativacao.js';
 import { criarSons } from './game/sons.js';
 import { criarProgressoJogo } from './game/progresso-jogo.js';
-import { configurarRobo, usarVisual, visualRobo, pedirFiguras } from './engine/robo.js';
+import { configurarRobo, usarVisual, visualRobo, pedirFiguras, chaveVisual } from './engine/robo.js';
+import { fotoDoVisual, lerFoto } from './engine/foto-titulo.js';
 import { opcoesEquipamentos } from './game/equipar.js';
-import { preCarregarCenario, imagem, segurarImagens, liberarImagens } from './engine/imagens.js';
+import { preCarregarCenario, imagem, segurarImagens, liberarImagens, comporImagens, esperarFonte } from './engine/imagens.js';
 import { imagensDaTela, urlsDaTela } from './game/espera.js';
 import { ESTADOS_MENU, ESCOLHAS_OPCOES } from './game/menus.js';
 import { criarVigiaDesenho } from './engine/vigia-desenho.js';
@@ -46,7 +47,11 @@ try {
 } catch (e) { /* segue com a fonte reserva */ }
 // A ilustração do título e o logo vêm primeiro (é a primeira tela); as outras imagens só saem depois que ela aparecer.
 segurarImagens([fichas.historia.arquivos.quadros.titulo.arquivo, ...(fichas.ui.logo.imagens || []).map((l) => l.arquivo)]);
-imagem(fichas.historia.arquivos.quadros.titulo.arquivo);
+const TITULO = fichas.robo.titulo.arquivo, comFoto = fotoDoVisual();
+if (!comFoto) imagem(TITULO);   // há foto do título com o robô do jogador? Espera saber qual é o visual, logo abaixo
+let pinturasRobo = null;   // src/engine/robo-pinturas.js, só depois do título
+const trazerPinturas = () => pinturasRobo || (pinturasRobo = import('./engine/robo-pinturas.js').then((m) => { m.configurarPinturas(fichas.robo, fichas.ajustes.escalaRender < 1); return m; }));
+comporImagens((url, img) => (fichas.robo.pinturas[url] ? trazerPinturas().then((m) => m.montar(url, img)) : null));
 
 abertura.etapa('Progresso salvo e qualidade');
 // Qualidade (data/qualidade.js): escolhida ANTES de montar a tela, o áudio e a partida.
@@ -55,6 +60,7 @@ abertura.etapa('Progresso salvo e qualidade');
 const progresso = criarProgressoJogo(fichas.ordemFases || [], { tanqueInicial: fichas.partida.tanque, droneInicial: fichas.partida.drone, escolhas: ESCOLHAS_OPCOES,
   equipamentos: opcoesEquipamentos(fichas), robo: fichas.robo.opcoes });
 configurarRobo(fichas.robo, () => fichas.ajustes.escalaRender); usarVisual(progresso.visualRobo || visualRobo());   // o robô do jogador: as figuras dele só são feitas depois do título
+if (comFoto) { if (comFoto === chaveVisual(visualRobo())) esperarFonte(TITULO, Promise.race([lerFoto(), new Promise((r) => setTimeout(r, 1500))])); imagem(TITULO); }
 const sinais = lerSinais(fichas.qualidade.auto);
 const qualidade = escolherPerfil(fichas.qualidade, progresso.opcao('qualidade', fichas.qualidade.padroes.qualidade), sinais, progresso.aparelho);
 // Resolução (v0.23.1): a opção vale por cima do perfil. "acima" = perfil Leve numa resolução maior que a dele:
@@ -214,8 +220,8 @@ if (erros.length) {
   // Depois do título: primeiro o que as próximas telas mostram; o resto do jogo só quando isso chegar.
   let logo = null, logoEm = 0;
   const chegouLogo = () => logo.every((r) => r.pronta || r.erro) || performance.now() - logoEm > fichas.ajustes.preparo.esperaImagens * 1000;
-  let adiantou = false, pronto = false, ultimoSinal = 0;
-  const nasceu = performance.now(), titulo = imagem(fichas.historia.arquivos.quadros.titulo.arquivo);
+  let adiantou = false, pronto = false, ultimoSinal = 0, ultimaVistoria = 0;
+  const nasceu = performance.now(), titulo = imagem(TITULO);
   abertura.etapa('Primeira imagem');
   let trabalho = 0;   // ms de JS em "atualização" desde o último quadro
   iniciarLoop({
@@ -246,6 +252,10 @@ if (erros.length) {
       else if (!logo) { logoEm = agora; logo = fichas.ajustes.abertura.chefes ? [...imagensDaTela(partida, 'inicio'), ...imagensDaTela(partida, 'fases')] : []; liberarImagens(urlsDaTela(logo)); }
       else if (!adiantou && chegouLogo()) { adiantou = true; liberarImagens(); adiantarImagens(partida); pedirFiguras(); partida.menus.garagem.trazerOficinaRobo(); desempenho.trazer(); }
       else if (!sinais.placa && !abertura.seguro && partida.estado === 'menu' && partida.hud.telas.aquecido && vezLivre()) { usouVez(); lerPlaca(sinais); sinais.placa = sinais.placa || '?'; abertura.dados({ placa: sinais.placa }); if (pareceXbox(cfgQ.auto, sinais)) toque.proibir(); }
+      if (adiantou && agora - ultimaVistoria > 1000 && ['menu', 'fases', 'garagem', 'opcoes'].includes(partida.estado) && !(partida.estado === 'garagem' && partida.menus.garagem.modo === 'robo')) {
+        ultimaVistoria = agora;
+        trazerPinturas().then((m) => m.vistoriar(partida.estado === 'menu' || partida.estado === 'opcoes', (url) => partida.hud.telas.trocarQuadro(url))).catch(() => {});
+      }
       if (agora - ultimoSinal > 5000) {
         ultimoSinal = agora;
         const m = partida.memoriaGraficos(), mu = sons.musica, ef = sons.efeitos;

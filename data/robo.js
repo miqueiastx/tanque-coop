@@ -11,7 +11,25 @@ const VIVAS = ['#e8493a', '#3f86dc', '#5fae3d', '#f7b733', '#9a6ae0', '#3a3f49']
 export default {
   // O robô marfim com antena já em fotos: aparece sem esperar o 3D e fica no lugar dele onde não há WebGL.
   // Mudou a primeira opção de alguma lista? Gere de novo com ferramentas/robo-padrao.html.
-  padrao: { ficha: 'assets/robo/padrao.json', lado: 'assets/robo/padrao-lado.webp', corpo: 'assets/robo/padrao-corpo.webp', voltas: 'assets/robo/padrao-voltas.webp' },
+  padrao: { ficha: 'assets/robo/padrao.json', lado: 'assets/robo/padrao-lado.webp', corpo: 'assets/robo/padrao-corpo.webp', voltas: 'assets/robo/padrao-voltas.webp',
+    poses: { arquivo: 'assets/robo/padrao-poses.webp', escala: 0.5, ordem: ['aceno', 'alegre', 'festa', 'borda', 'piloto'] } },
+
+  // v0.44.0: o robô colado nas pinturas de escotilha vazia, em px da pintura. cabeca = centro da cabeça; ppu = px por unidade do boneco;
+  // borda = onde a escotilha corta o corpo; braco = o braço da frente passa por cima da borda; vidro = cor da cabine sobre o robô (Titã).
+  // Poses: src/engine/robo-gerar.js, NAS_PINTURAS.
+  pinturas: {
+    'assets/historia/abertura-04.webp': { cabeca: [643, 176], ppu: 41.8, borda: 293.5, pose: 'aceno', braco: true },
+    'assets/historia/vitoria-colosso.webp': { cabeca: [615, 277], ppu: 31.2, borda: 346, pose: 'alegre', braco: true },
+    'assets/historia/vitoria-fortaleza.webp': { cabeca: [332.5, 164.5], ppu: 26.8, borda: 226, pose: 'festa' },
+    'assets/historia/vitoria-mamute.webp': { cabeca: [453, 308], ppu: 29, borda: 371, pose: 'borda', braco: true },
+    'assets/garagem/vitrine-tatu.webp': { cabeca: [357.5, 89], ppu: 42, borda: 175, pose: 'aceno', braco: true },
+    'assets/garagem/vitrine-lebre.webp': { cabeca: [400, 79], ppu: 37, borda: 156, pose: 'aceno', braco: true },
+    'assets/garagem/vitrine-jabuti.webp': { cabeca: [477, 65], ppu: 31, borda: 120, pose: 'aceno', braco: true },
+    'assets/garagem/vitrine-tita.webp': { cabeca: [341, 197], ppu: 21.5, borda: 254, pose: 'piloto', vidro: [85, 130, 150, 0.14] }
+  },
+  esperaPintura: 5,   // segundos esperando a foto 3D antes de usar o robô de sempre
+  // O título abre sempre com "arquivo" (robô de sempre) ou com a foto guardada no aparelho. "vazia" só serve para fazer essa foto.
+  titulo: { arquivo: 'assets/historia/titulo.webp', vazia: 'assets/historia/titulo-vazia.webp', lugar: { cabeca: [585.5, 299], ppu: 32, borda: 369.5, pose: 'aceno', braco: true } },
 
   // Partes, na ordem da tela. item = a lista de "opcoes"; cor = o campo da cor, que muda com Y.
   //   y, d = altura e distância da câmera; gira = para que lado ele vira (radianos; 0 = de frente)

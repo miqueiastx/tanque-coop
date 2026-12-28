@@ -90,6 +90,21 @@ const MODELO_ROBO = {
 };
 const COR_PARTE = { cabeca: 'corCabeca', olho: 'luz', pad: 'cor', ades: 'corAdes', costas: 'corCostas' };
 // Viagem pelo mapa (v0.43.0): data/viagem.js e as estradas de data/mapa-fases.js.
+// v0.44.0: o robô colado nas pinturas (data/robo.js: pinturas, titulo e padrao.poses).
+function validarPinturas(f, exigir) {
+  const o = 'data/robo.js', R = f.robo || {}, n = (v) => Number.isFinite(v), P = (R.padrao || {}).poses || {}, T = R.titulo || {};
+  exigir(P.arquivo && P.escala > 0 && Array.isArray(P.ordem), `${o}, padrao.poses: precisa de arquivo, escala e ordem`);
+  exigir(n(R.esperaPintura) && R.esperaPintura > 0, `${o}: "esperaPintura" precisa ser maior que 0`);
+  exigir(T.arquivo && T.vazia && T.lugar && T.arquivo === f.historia.arquivos.quadros.titulo.arquivo, `${o}, titulo: precisa de arquivo (o mesmo do quadro "titulo" da história), vazia e lugar`);
+  const lugares = { ...(R.pinturas || {}), ...(T.lugar ? { titulo: T.lugar } : {}) };
+  exigir(Object.keys(R.pinturas || {}).length, `${o}: falta o bloco "pinturas"`);
+  for (const u in lugares) {
+    const L = lugares[u], onde = `${o}, pintura "${u}"`;
+    exigir(Array.isArray(L.cabeca) && L.cabeca.length === 2 && L.cabeca.every(n) && L.ppu > 0 && n(L.borda) && L.borda > L.cabeca[1], `${onde}: precisa de cabeca [x, y], ppu e borda (abaixo da cabeça)`);
+    exigir((P.ordem || []).includes(L.pose), `${onde}: a pose "${L.pose}" não está em padrao.poses.ordem`);
+    exigir(!L.vidro || (Array.isArray(L.vidro) && L.vidro.length === 4 && L.vidro.every(n)), `${onde}: vidro precisa de 4 números (cor e transparência)`);
+  }
+}
 function validarViagem(f, exigir) {
   const o = 'data/viagem.js', q = f.viagem, E = (f.mapaFases || {}).estradas || {}, n = (v) => Number.isFinite(v), pos = (v) => n(v) && v > 0, par = (v) => Array.isArray(v) && v.length === 2 && v.every(n);
   exigir(q && q.trechos && q.folhas && q.tamanho && q.velocidade && q.tela, `${o}: precisa dos blocos trechos, folhas, tamanho, velocidade e tela`);
@@ -180,6 +195,7 @@ export function validarFichas(f) {
 
   validarRoboFicha(f, exigir);
   validarViagem(f, exigir);
+  validarPinturas(f, exigir);
   validarToque(f, exigir);
   for (const [id, v] of Object.entries(f.veiculos)) {
     const onde = `veículo "${id}"`;

@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><title>Fotos do robô de sempre</title>
 <style>body{font:16px system-ui;margin:24px;background:#776655;color:#fff}a{color:#ffe08a;display:block;margin:8px 0}canvas{max-width:100%;display:block;margin:8px 0}</style></head>
 <body><h1>Fotos do robô de sempre</h1>
-<p>Gera as fotos do primeiro robô (a primeira opção de cada lista de data/robo.js). Salve os quatro arquivos em assets/robo/.</p><div id="saida">Gerando…</div>
+<p>Gera as fotos do primeiro robô (a primeira opção de cada lista de data/robo.js). Salve os cinco arquivos em assets/robo/.</p><div id="saida">Gerando…</div>
 <script type="module">
 // Abra pelo servidor local (iniciar.bat): http://127.0.0.1:8123/ferramentas/robo-padrao.html
 import cfg from '../data/robo.js';
@@ -15,6 +15,12 @@ window.gerarPadrao = async () => {
     const { canvas, ...f } = r[k], c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height; c.getContext('2d').drawImage(canvas, 0, 0);
     ficha[k] = f; arquivos['padrao-' + k + '.webp'] = { c, url: c.toDataURL('image/webp', 0.9) };
   }
+  // as poses das pinturas (v0.44.0): uma coluna por pose; em cima o robô inteiro, embaixo só o braço da frente
+  const { fazerFiguras } = await import('../src/engine/robo-obra.js'), { fichaVisual, listasRobo } = await import('../src/engine/robo.js');
+  const P = cfg.padrao.poses, w = 760 * P.escala, h = 900 * P.escala, c = document.createElement('canvas'), g = (c.width = w * P.ordem.length, c.height = h * 2, c.getContext('2d'));
+  g.imageSmoothingQuality = 'high';
+  for (let i = 0; i < P.ordem.length; i++) { const n = 'pose-' + P.ordem[i], q = (await fazerFiguras({ v: fichaVisual(visualRobo()), listas: listasRobo(), quais: { [n]: 1 } }, 60).pronto)[n]; g.drawImage(q.canvas, i * w, 0, w, h * 2); }
+  arquivos['padrao-poses.webp'] = { c, url: c.toDataURL('image/webp', 0.9) };
   return { ficha: JSON.stringify(ficha, null, 1), arquivos };
 };
 const s = document.getElementById('saida');

@@ -51,7 +51,7 @@ export function figuraVeiculo(ctx, p, ui, id, x, y, larg) {
   if (base && base.visual.evolucao && figuraEvoluida(ctx, p, ui, id, x, y, larg)) return;   // v0.38.0
   const im = imagemVitrine(p, id);
   const drone = id === 'drone' || !!p.f.suportes[id], fd = drone ? p.f.suportes[idDrone(p.f, p.progresso, id)] : null;
-  if (im && !im.erro) { if (im.pronta) ui.figura(ctx, 'vit-' + (fd ? fd.id : id), im.img, x, y, larg); return; }
+  if (im && !im.erro) { if (im.pronta) ui.figura(ctx, 'vit-' + (fd ? fd.id : id) + (im.img.robo || ''), im.img, x, y, larg); return; }
   if (drone) {
     const ppm = larg / 2.9, h = larg * 0.75;
     const pc = ui.peca('cod-' + fd.id + '|' + larg, larg, h, 12, (g) => {

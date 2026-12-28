@@ -75,6 +75,11 @@ export class Telas extends TelaMapa {
     this.fundos.set(nome, c);
     return c;
   }
+  // v0.44.0: a pintura do quadro mudou (o robô do jogador no título). O fundo antigo fica até a nova chegar.
+  trocarQuadro(url) {
+    const im = imagem(url), ver = () => { if (!im.pronta) { if (!im.erro) setTimeout(ver, 100); return; } for (const n in this.u.fundos) if (this.fonteFundo(this.u.fundos[n]) === im) this.fundos.delete(n); };
+    ver();
+  }
   fundo(ctx, nome) {
     const c = this.prepararFundoNome(nome);
     if (c) ctx.drawImage(c, 0, 0, W, H);

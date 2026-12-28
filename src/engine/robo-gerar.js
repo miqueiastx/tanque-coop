@@ -109,6 +109,29 @@ async function giro(P, b, escala, folga, m) {
   return { canvas, larg: l, alt: a, escala, colunas, poses, de, passo, porUnidade: U * escala, cx: (h.x + 1) / 2 * l, cy: (1 - h.y) / 2 * a };
 }
 
+// Nas pinturas (v0.44.0): da cintura para cima, 100 px por unidade, com o centro da cabeça em (360, 420) de um quadro de 760 x 900.
+// Embaixo do robô inteiro vai a mesma foto só com o braço da frente. o, c, m = ombro, cotovelo e mão; e = esquerdo, d = direito.
+const REPOUSO = (s) => [[-0.72, 0, 0.5 * s], [-0.95, 0, -0.45 * s], [0.35, 0, 0]], ACENO = [[-0.35, 0, 1.45], [-0.25, 0, 1], [0, 1.5, 0.1]];
+export const NAS_PINTURAS = {
+  aceno: { giro: 0.42, e: REPOUSO(-1), d: ACENO }, alegre: { giro: 0.42, e: REPOUSO(-1), d: ACENO, olhos: 'feliz' },
+  festa: { giro: 0.3, e: [[-0.2, 0, -1.75], [-0.2, 0, -0.8], [0, -1.5, -0.1]], d: [[-0.2, 0, 1.75], [-0.2, 0, 0.8], [0, 1.5, 0.1]] },
+  borda: { giro: 0.42, e: REPOUSO(-1), d: REPOUSO(1) }, piloto: { giro: 0.42, e: REPOUSO(-1), d: REPOUSO(1) }
+};
+async function pose(P, b, escala, folga, nome) {
+  const L = Math.round(760 * escala), A = Math.round(900 * escala), p = NAS_PINTURAS[nome], alto = 9, d = alto / (2 * T10), x = 0.2, y = 4.28, [canvas, c] = lona(L, A * 2);
+  P.tamanho(L * 2, A * 2, 4 * escala); P.E.l.castShadow = false;
+  b.anda(0.4); for (const q of b.pn) q.o.visible = false;
+  for (const q of b.br) { const k = q.s < 0 ? p.e : p.d; q.o.rotation.set(...k[0]); q.c.rotation.set(...k[1]); q.m.rotation.set(...k[2]); }
+  olhos(b, p.olhos || 'aberto'); b.g.rotation.y = p.giro; b.cab.rotation.set(-0.02, 0, 0);
+  P.E.c.position.set(x, y + 0.05 * d, d); P.E.c.lookAt(x, y, 0);
+  c.drawImage(P.E.foto(b.g), 0, 0, L, A); await folga();
+  const some = [], bom = new Set(); b.br.find((q) => q.s < 0).o.traverse((o) => bom.add(o));
+  b.g.traverse((o) => { if (o.isMesh && !bom.has(o) && o.visible) { o.visible = false; some.push(o); } });
+  c.drawImage(P.E.foto(b.g), 0, A, L, A); for (const o of some) o.visible = true;
+  P.E.l.castShadow = true; await folga();
+  return { canvas, larg: L, alt: A, escala };
+}
+
 const FAZ = { lado, corpo, voltas, mapa, giro };
 // As listas do modelo passam a ser as da ficha (data/robo.js): preço, ordem, nomes e cores moram num lugar só.
 export function usarListas(m, l) { for (const k in l) m[k].splice(0, m[k].length, ...l[k]); }
@@ -118,7 +141,7 @@ export async function gerarFiguras(m, { v, listas, quais }, folga) {
   const P = palco(m), r = {};
   try {
     const b = m.robo(v);
-    for (const k in quais) { r[k] = await FAZ[k](P, b, quais[k], folga, m); if (P.E.r.getContext().isContextLost()) throw new Error('a placa de vídeo caiu'); }
+    for (const k in quais) { r[k] = await (k.startsWith('pose-') ? pose(P, b, quais[k], folga, k.slice(5)) : FAZ[k](P, b, quais[k], folga, m)); if (P.E.r.getContext().isContextLost()) throw new Error('a placa de vídeo caiu'); }
   } finally { P.soltar(); }
   return r;
 }

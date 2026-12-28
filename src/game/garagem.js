@@ -465,18 +465,19 @@ export class Garagem {
     const sobe = andando ? 0 : onda * (drone ? g.vida.droneFlutuar.px : v.flutuar.px), base = pl.y * H - (drone ? g.droneGrande.altura - h / 2 : 2);
     this.sombraPlataforma(ctx, p, w * (drone ? 0.7 : 1.02), pos.desloc, drone ? 0.5 + onda * 0.25 : 0);
     if (im.pronta) {
-      const pc = ui.peca('vl|' + id + '|' + preso, w, h, 2, (c) => {
-        c.imageSmoothingQuality = 'high'; c.drawImage(im.img, 0, 0, w, h);
+      const mais = Math.round((im.img.acima || 0) * esc), H2 = h + mais;   // v0.44.0: folga no alto para o chapéu do robô
+      const pc = ui.peca('vl|' + id + '|' + preso + '|' + (im.img.robo || ''), w, H2, 2, (c) => {
+        c.imageSmoothingQuality = 'high'; c.drawImage(im.img, 0, 0, w, H2);
         c.globalCompositeOperation = 'source-atop';
-        const gr = c.createLinearGradient(0, 0, 0, h);
+        const gr = c.createLinearGradient(0, mais, 0, H2);
         gr.addColorStop(0, g.luz.topo); gr.addColorStop(0.45, 'rgba(0,0,0,0)'); gr.addColorStop(1, g.luz.base);
-        c.fillStyle = gr; c.fillRect(0, 0, w, h);
-        if (preso) { c.fillStyle = 'rgba(34,24,30,0.62)'; c.fillRect(0, 0, w, h); }
+        c.fillStyle = gr; c.fillRect(0, 0, w, H2);
+        if (preso) { c.fillStyle = 'rgba(34,24,30,0.62)'; c.fillRect(0, 0, w, H2); }
       });
       const resp = andando ? 1 : 1 + onda * v.respirar, inc = pos.vel / (2 * g.troca.distancia / g.troca.entrada) * v.inclinar * Math.PI / 180;
       ctx.save();
       ctx.translate(cx, base - sobe); ctx.rotate(-inc); ctx.scale(1, resp);
-      ctx.drawImage(pc.c, -w / 2 - 2, -h - 2, pc.lw, pc.lh);
+      ctx.drawImage(pc.c, -w / 2 - 2, -H2 - 2, pc.lw, pc.lh);
       ctx.restore();
     } else ui.texto(ctx, p.f.textos.cenaCarregando, cx, base - h * 0.4, 44);
     if (andando && !drone) this.soltarPoeira(p, cx - Math.sign(pos.vel) * w * 0.45, base, pos.vel);
