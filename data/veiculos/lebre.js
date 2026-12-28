@@ -35,7 +35,7 @@ export default {
     linhaMira: null,
     comprimento: 1.6,
     espessura: 0.26,
-    multiplicadorDano: 1
+    multiplicadorDano: 1.3   // v0.42.1: era 1. Vale para o tiro e os Foguetes. Frágil, tem de derrubar depressa (bots, fase 4: 43% -> 70%)
   },
 
   // Tipo novo (v0.6.0):
@@ -82,7 +82,7 @@ export default {
     preco: 2500,           // v0.7.0: era 800 (bem depois do Jabuti; ~4000 fica para o futuro robô)
     oficina,               // a garagem nova (data/oficina/lebre.js)
     armas: ['metralhadora-dupla', 'canhao-tatu', 'canhao-jabuti', 'metralhadora-giratoria', 'canhao-raio'],   // v0.41.0: a primeira vem com ela (explicado em tatu.js)
-    atributos: { vida: 3, ataque: 5, velocidade: 8 },
+    atributos: { vida: 3, ataque: 6.5, velocidade: 8 },
     poder: 102,            // Poder sem melhorias (data/garagem.js, bloco "poder")
     melhorias: {
       vida: { nome: 'Blindagem', icone: 'vida', atributo: 'vida', texto: '+{n}% de vida',

@@ -15,7 +15,7 @@ export default {
   id: 'jabuti',
   nome: 'Jabuti Pesado',
   sons: { motor: 'motor_tanque', dano: 'impacto_tanque', destruido: 'explosao_jogador', desvirar: 'desvirar' },
-  vida: 600,              // v0.6.0 balanceamento: com 450 perdia todas na fase 3 (bots)
+  vida: 760,              // v0.6.0: 600. v0.42.1: 760, com o dano maior (bots, fase 4: 25% -> cerca de 75%)
 
   chassi: { largura: 3.9, altura: 1.05, chanfro: 0.3, densidade: 1.45, atrito: 0.45, amortecimentoGiro: 0.45 },
   torre: { x: -0.15, y: 0.6, raio: 0.72 },
@@ -35,7 +35,7 @@ export default {
     linhaMira: null,
     comprimento: 2.0,
     espessura: 0.3,
-    multiplicadorDano: 1
+    multiplicadorDano: 1.15   // v0.42.1: era 1. Vale para o tiro, a Mina e a Investida
   },
 
   // Tipos novos (v0.6.0):
@@ -84,7 +84,7 @@ export default {
     preco: 1500,           // v0.7.0: era 500 (economia mais lenta: ~4-6 partidas)
     oficina,               // a garagem nova (data/oficina/jabuti.js)
     armas: ['canhao-jabuti', 'canhao-tatu', 'metralhadora-dupla', 'metralhadora-giratoria', 'canhao-raio'],   // v0.41.0: a primeira vem com ele (explicado em tatu.js)
-    atributos: { vida: 7, ataque: 6.5, velocidade: 3 },
+    atributos: { vida: 7.9, ataque: 7.5, velocidade: 3 },
     poder: 104,            // Poder sem melhorias (data/garagem.js, bloco "poder")
     melhorias: {
       vida: { nome: 'Blindagem', icone: 'vida', atributo: 'vida', texto: '+{n}% de vida',

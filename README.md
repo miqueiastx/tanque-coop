@@ -116,7 +116,7 @@ O painel do Jogador 1 (canto superior esquerdo) mostra a vida, a **barra do espe
 | Tanque | Preço | Jeito | LB | RB | Y (especial) |
 |---|---|---|---|---|---|
 | **Tatu** | já vem | equilibrado, 300 de vida, canhão | 3 mísseis teleguiados | nitro | helicóptero com 10 mísseis |
-| **Jabuti** | 1500 💎 | pesado e lento, 600 de vida, canhão forte e lento | mina atrás do tanque (arma em 0,5 s, até 3) | investida: arrancada com pancada, sem capotar | bombardeiro solta uma fileira de bombas |
+| **Jabuti** | 1500 💎 | pesado e lento, 760 de vida, canhão forte e lento | mina atrás do tanque (arma em 0,5 s, até 3) | investida: arrancada com pancada, sem capotar | bombardeiro solta uma fileira de bombas |
 | **Lebre** | 2500 💎 | leve e rápido, 280 de vida, metralhadora dupla | leque de 6 foguetes | nitro | dois caças passam baixo metralhando |
 | **Robô Titã** (v0.13.0) | 4000 💎 | robô pesadão e lento, 950 de vida, sobe rampas íngremes com o corpo em pé; punhos-foguete que vão aonde você mira e voltam, uma mão de cada vez | Salva do Ombro: 4 mísseis teleguiados, um atrás do outro | Pulo a Jato: salto alto guiado no ar pelo analógico, pequeno impacto ao pousar | Chuva de Mísseis: 14 mísseis caem na área à frente (metade do dano no chefe) |
 

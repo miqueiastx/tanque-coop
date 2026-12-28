@@ -22,7 +22,7 @@ export default {
   nome: 'Robô Titã',
   // v0.28.0: sem motor de tanque; passos = um som cada vez que um pé toca o chão (parado ou no ar: silêncio)
   sons: { passos: 'passos_tita', dano: 'impacto_tanque', destruido: 'explosao_jogador', desvirar: 'desvirar' },
-  vida: 950,              // o Jabuti: 600; o Tatu: 300. Grande: leva mais tiros em cheio (bots v0.13.0)
+  vida: 950,              // o Jabuti: 760; o Tatu: 300. Grande: leva mais tiros em cheio (bots v0.13.0)
 
   // Casco = tronco do robô (a caixa que leva tiro). Centro de massa baixo e
   // estabilidade: passou de 22°, o giro é puxado de volta (como nos chefes).

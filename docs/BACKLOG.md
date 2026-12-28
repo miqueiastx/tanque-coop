@@ -7,11 +7,36 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.42.0 (robô 3D em todo o jogo).
+Última conferência: v0.42.1 (Lebre e Jabuti reforçados).
 
 ---
 
 ## Em andamento
+
+**Lebre e Jabuti reforçados (v0.42.1)**: pronto e medido com os robôs de teste. **Falta jogar com gente de verdade.**
+
+| | Antes | Agora |
+|---|---|---|
+| Lebre | dano x1 | dano x1,3 (tiro e Foguetes; os Caças não mudam). Vida 280, igual |
+| Jabuti | vida 600, dano x1 | vida 760, dano x1,15 (tiro, Mina e Investida; o Bombardeiro não muda) |
+
+Causa: não era defeito nem o robô de teste jogando mal. Os dois perdiam nas ondas 4 e 6, para o canhão dos inimigos, e quem chegava ao chefão
+sempre vencia. Causavam menos dano por segundo que o Tatu (Tatu 156, Lebre 128, Jabuti 110): a luta durava mais. A Lebre perdia 79% da vida por
+minuto (Tatu 57%), e a cura fixa por segundo vale menos para quem tem a barra grande, como o Jabuti.
+
+| Fase 4, arma de cada um | Antes (100) | Agora (100) | Sem melhorias (40) | Tudo no máximo (40) |
+|---|---|---|---|---|
+| Tatu | 85% | 75% | 10% | 95% |
+| Lebre | 43% | 72% | 5% | 98% |
+| Jabuti | 25% | 78% | 5% | 100% |
+
+O Tatu não mudou: 85% e 75% são sementes diferentes. Margem de erro: uns 9 pontos para mais ou para menos com 100 partidas, 15 com 40.
+
+- **Atenção**: o Jabuti passa o Tatu em mais de 10 pontos na fase 1 (100% contra 85%) e na fase 3 (95% contra 81%), com 100 partidas de cada.
+  Antes do reforço ele já vencia 95% na fase 1; na fase 3 eram 70% (40 partidas).
+- **Atenção**: na fase 4 com a giratória (98%) e o raio (90%), o Jabuti também fica bem acima do Tatu (40 partidas).
+- A Mina do Jabuti quase não acerta ninguém (6%): cai atrás dele, e os inimigos atiram de 16 a 22 metros. É escolha de desenho: decidir.
+- Dados e scripts em `capturas/v0.42.1/` e `capturas/teste/` (`cq43.py`, `causa43.js`, `soma43.py`), só no PC.
 
 **Robô 3D em todo o jogo (v0.42.0)**: pronto e testado no PC. **Falta ver no Xbox e num celular de verdade.** A oficina do robô é 3D: o boneco gira,
 reage e comemora a compra de quatro jeitos. O mesmo modelo aparece na partida (Tatu, Lebre, Jabuti e Titã), na garagem, no mapa, no cartão do J1
@@ -50,7 +75,7 @@ Vitórias dos robôs de teste e tempo médio das vitórias, com as mesmas melhor
 | Lebre | 28%, 241 s | 50%, 240 s | 42%, 244 s | 45%, 236 s | 25%, 242 s |
 | Jabuti | 10%, 267 s | 20%, 282 s | *29%, 263 s | *41%, 272 s | *35%, 275 s |
 
-40 partidas por casa (* = 100), 1.380 no total. Na fase 4 a Lebre e o Jabuti vencem bem menos que o Tatu com qualquer arma. Já era assim na
+40 partidas por casa (* = 100), 1.380 no total. Na fase 4 a Lebre e o Jabuti vencem bem menos que o Tatu com qualquer arma. **Reforçados na 0.42.1.** Já era assim na
 0.40.0, com a arma de cada um e 40 partidas: Tatu 70%, Lebre 35%, Jabuti 25%. Nenhuma arma passou de 10 pontos acima da segunda.
 
 Os robôs não jogam como gente: seguem sempre as mesmas regras, não aprendem e não inventam jogada. A tabela serve para
@@ -652,6 +677,9 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 | Garagem nova para a Lebre e o Jabuti | **feito** (v0.41.0) | `data/oficina/lebre.js`, `jabuti.js` e `armas.js`. |
 | **Garagem nova para o Titã e os drones** | **pendente** | Precisa das peças de cada um. Como fazer: `docs/COMO-PERSONALIZAR.md`, "Dar evolução a outro tanque". |
 | **Arte: 16 defeitos de recorte da garagem e da partida** | **pendente** (arte) | v0.41.0: lista abaixo, em "Defeitos de arte da v0.41.0". Não foram remendados. |
+| **Reforçar a Lebre e o Jabuti na fase 4** | **feito** (v0.42.1) | Só as fichas deles: `data/veiculos/lebre.js` e `jabuti.js`. |
+| **Jabuti forte demais nas fases 1 e 3, e na 4 com giratória ou raio?** | **pendente** (decisão) | v0.42.1: números em "Em andamento". |
+| **Mina do Jabuti: quase nunca acerta** | **pendente** (decisão) | v0.42.1: 6% das minas acertam alguém. |
 | **Oficina do robô em 3D** | **feito** (v0.42.0) | `src/game/oficina-robo.js`, `src/game/robo-vivo.js`. |
 | **Conferir a 0.42.0 no Xbox e no celular** | **pendente** | Roteiros em `docs/TESTE-XBOX.md` e `docs/TESTE-CELULAR.md` (S25). |
 | **Conferir a 0.41.0 no Xbox e no celular** | **pendente** | Roteiros em `docs/TESTE-XBOX.md` e `docs/TESTE-CELULAR.md`. |
@@ -727,6 +755,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.42.1: **Lebre e Jabuti reforçados** (dano da Lebre x1,3; vida do Jabuti 760 e dano x1,15) e as barras deles na garagem.
 - v0.42.0: **robô 3D** (`src/engine/robo-gerar.js`, `robo-obra.js` e `robo-worker.js` fazem as folhas; `src/game/robo-vivo.js` é o boneco ao vivo), **oficina 3D** (`src/game/oficina-robo.js`), **ele olha para quem joga** (`src/game/olhar-robo.js`), progresso na versão 14, 42 peças e 18 cores (`data/robo.js`). Corrigido: o título criava 19 workers à toa ao adiantar o mapa.
 - v0.41.0: **garagem nova da Lebre e do Jabuti** (`data/oficina/`), **evolução deles na partida** (`data/veiculos/evolucao-lebre.js`, `evolucao-jabuti.js`), **armas compartilhadas** com nível próprio, cadeado e +10% no tanque de origem (`armaDaCasa`, em `data/garagem.js`), canhão de raio mais rápido, **aviso de controle desligado** (`src/game/controle-caiu.js`), câmera do celular que tira o chefe de trás dos botões (`src/game/camera-toque.js`) e primeira carga menor.
 - v0.40.0: **o jogo no celular**: toque (`src/engine/toque.js`, `src/game/toque-partida.js`, `src/game/toque-menus.js`, `src/game/modo-toque.js`; ficha `data/toque.js`), aplicativo instalável (`manifesto.webmanifest`, `ferramentas/icones.py`), pausa ao sair e primeira carga em ordem (`src/game/espera.js`). Cachecol e mochila a jato de lado.

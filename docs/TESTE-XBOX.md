@@ -21,11 +21,19 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 
 ---
 
+# Depois do 1080p (v0.42.1): Lebre e Jabuti reforçados
+
+**Só foi testado com os robôs de teste, no PC.** Uns 20 minutos.
+
+1. **Garagem:** a barra de Vida e a de Ataque do Jabuti e a de Ataque da Lebre subiram um pouco.
+2. **Fase 4 com a Lebre** e depois **com o Jabuti**, com as melhorias que você já tem. Dá para vencer? A Lebre ainda morre rápido se ficar parada?
+3. **Fase 1 com o Jabuti.** Ficou fácil demais?
+
 # Depois do 1080p (v0.42.0): o robô 3D
 
 **Só foi testado no PC.** Uns 15 minutos. Faça tudo uma vez em 720p e repita os itens 3, 4 e 8 em 1080p.
 
-1. Confira **versão 0.42.0** no título. Diamantes, compras e o visual do robô continuam os mesmos?
+1. Confira **versão 0.42.1** no título. Diamantes, compras e o visual do robô continuam os mesmos?
 2. Entre na oficina do robô. Em quantos segundos o boneco 3D aparece? Se ele ficar parado, só em fotos, **anote: o 3D não funcionou no Xbox**.
 3. Gire com o **analógico direito**. Ele gira liso ou engasga?
 4. Troque 10 peças seguidas, bem depressa. Alguma trava? Aperte **X** (surpresa) cinco vezes.
