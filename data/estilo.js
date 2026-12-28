@@ -82,7 +82,7 @@ export default {
     sombraBarra: 'rgba(70, 20, 10, 0.2)',   // sombra leve na parte de baixo das barras
     cobrir: 'rgba(40, 24, 14, 0.62)', // véu atrás de menus sobre o jogo
     // Diamante (dinheiro do jogo): azul/ciano brilhante
-    diamante: { base: '#38c9f5', claro: '#b6f1ff', escuro: '#1279b8', brilho: '#ffffff' }
+    diamante: { claro: '#b6f1ff', ciclo: 3.2, atraso: 1.5 }   // claro = cor dos números; ciclo e atraso (s) = os dois brilhos da pedra no saldo e nos prêmios grandes
   },
 
   // ------------------------------------------------------------- contornos

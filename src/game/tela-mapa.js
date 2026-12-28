@@ -7,6 +7,7 @@ import {
   diamante as desenharDiamante, fonteCss, estrela, forma,
   caminhoCirculo, caminhoRetanguloArredondado, preRenderizar, espessuraContorno
 } from '../engine/desenho.js';
+import { brilhosGema } from '../engine/gema.js';
 import { imagem, soltarImagens } from '../engine/imagens.js';
 import { formatar } from '../engine/matematica.js';
 
@@ -111,9 +112,10 @@ export class TelaMapa {
     const ui = this.ui, s = milhar(valor), h = c.altura, w = ui.largura(s, c.tamanho) + h * 1.5;
     ui.colar(ctx, ui.peca('mapa-pilula|' + s, w, h, 2, (g) => {
       caminhoRetanguloArredondado(g, 0, 0, w, h, h / 2); g.fillStyle = c.fundo; g.fill();
-      desenharDiamante(g, this.e, h * 0.6, h / 2, h * 0.5);
+      desenharDiamante(g, this.e, h * 0.6, h / 2, h * 0.56);
       ui.escrita(g, s, w - h * 0.42, h / 2 + 2, c.tamanho, '#fff6dc', null, 'right');
     }), xd - w, y);
+    brilhosGema(ctx, this.e, xd - w + h * 0.6, y + h / 2, h * 0.56);
   }
 
   // Marcador redondo com o número ou o cadeado; estrelas embaixo só nas fases vencidas. O escolhido

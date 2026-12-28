@@ -8,6 +8,7 @@
 // Animação (foco, pulinho, afundar) = mudar a posição/tamanho da cópia.
 // ============================================================================
 import { fonteCss, caminhoRetanguloArredondado as ret, diamante, estrela } from '../desenho.js';
+import { brilhosGema, LARGURA_GEMA } from '../gema.js';
 import { desenharIconeUi, desenharBotaoControle, larguraBotaoControle, desenharControle } from './icones.js';
 import { criarLogo, criarLogoImagem } from './logo.js';
 import { imagem } from '../imagens.js';
@@ -319,12 +320,15 @@ export class Interface {
       diamante(g, this.e, h * 0.58, h / 2, h * 0.6);
     });
     this.colar(ctx, p, xd - w, y - h / 2);
+    brilhosGema(ctx, this.e, xd - w + h * 0.58, y, h * 0.6);
     this.texto(ctx, s, xd - h * 0.42, y + 2, tam, { alinhar: 'right', cor: this.e.ui.diamante.claro, muda: op.muda });
     return { x: xd - w + h * 0.58, y, w };
   }
-  diamante(ctx, x, y, tam) {
-    const p = this.peca('m|' + tam, tam * 1.1, tam, 5, (g) => diamante(g, this.e, tam * 0.55, tam / 2, tam));
-    this.colar(ctx, p, x - tam * 0.55, y - tam / 2);
+  // brilho = prêmio grande: os dois brilhos piscam por cima da pedra
+  diamante(ctx, x, y, tam, brilho = false) {
+    const w = tam * LARGURA_GEMA, p = this.peca('m|' + tam, w, tam, 5, (g) => diamante(g, this.e, w / 2, tam / 2, tam));
+    this.colar(ctx, p, x - w / 2, y - tam / 2);
+    if (brilho) brilhosGema(ctx, this.e, x, y, tam);
   }
   estrela(ctx, x, y, r, cheia, esc = 1) {
     const p = this.peca('s|' + r + '|' + cheia, r * 2, r * 2, 10, (g) => estrela(g, this.e, r, r, r, cheia));

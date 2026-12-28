@@ -162,7 +162,8 @@ export class Garagem {
   // ------------------------------------------------------------ controle
   atualizar(p, dt) {
     const ent = p.entrada, s = p.sons, g = p.f.garagem, t = p.f.textos;
-    const ap = (a) => ent.alguemApertou(a);
+    const rep = this.oficina.repete; this.oficina.repete = null;   // botão que esperou a peça voltar para a bancada
+    const ap = (a) => a === rep || ent.alguemApertou(a);
     this.animar(p, dt);
     const nova = this.modo === 'pagina' && this.oficina.ativa(this, p);   // v0.38.0: a página do Tatu
     this.oficina.animar(this, p, dt, nova && this.posicaoTroca(p).pagina === this.pagina);
@@ -765,7 +766,7 @@ export class Garagem {
   // Diamante + número, centrado em x.
   preco(ctx, ui, n, x, y, tam) {
     const w = ui.largura(String(n), tam);
-    ui.diamante(ctx, x - w / 2 - tam * 0.12, y - 2, tam);
+    ui.diamante(ctx, x - w / 2 - tam * 0.2, y - 2, tam);
     ui.texto(ctx, n, x - w / 2 + tam * 0.62, y, tam, { alinhar: 'left', cor: ui.e.ui.diamante.claro });
   }
 
@@ -803,7 +804,7 @@ export class Garagem {
         else {
           const cs = String(custo), lc = ui.largura(cs, L.precoMelhoria);
           ui.escrita(g, cs, w - 18, hl * 0.5 + 2, L.precoMelhoria, pode ? ui.e.ui.diamante.claro : '#ff9d7a', K, 'right');
-          diamante(g, p.f.estilo, w - 18 - lc - L.precoMelhoria * 0.66, hl * 0.5, L.precoMelhoria * 0.9);
+          diamante(g, p.f.estilo, w - 18 - lc - L.precoMelhoria * 0.8, hl * 0.5, L.precoMelhoria * 0.9);
         }
       }), x, y);
     }

@@ -6,6 +6,8 @@
 // Desempenho: nada aqui cria gradiente, sombra (shadowBlur) ou filtro. Para
 // desenhos estáticos complexos, use preRenderizar() uma vez e desenhe a imagem.
 
+import { gema, brilhosGema } from './gema.js';
+
 // ------------------------------------------------------------------ caminhos
 export function caminhoRetanguloArredondado(ctx, x, y, w, h, r) {
   const rr = Math.max(0, Math.min(r, w / 2, h / 2));
@@ -176,45 +178,11 @@ export function barra(ctx, estilo, x, y, w, h, frac, cor, rastro = 0, clarao = 0
   ctx.stroke();
 }
 
-// Diamante (dinheiro do jogo): pedra lapidada vista de frente, azul/ciano.
-export function diamante(ctx, estilo, cx, cy, tam) {
-  const d = estilo.ui.diamante, h = tam, w = tam * 1.1;
-  const topo = cy - h * 0.42, meio = cy - h * 0.1, base = cy + h * 0.5;
-  const xl = cx - w / 2, xr = cx + w / 2;
-  const contorno = () => caminhoPoligono(ctx, [xl + w * 0.2, topo, xr - w * 0.2, topo, xr, meio, cx, base, xl, meio]);
-  contorno();
-  ctx.fillStyle = d.base;
-  ctx.fill();
-  // facetas chapadas
-  caminhoPoligono(ctx, [xl + w * 0.2, topo, cx, topo, cx - w * 0.14, meio, xl, meio]);
-  ctx.fillStyle = d.claro;
-  ctx.fill();
-  caminhoPoligono(ctx, [cx, base, xr, meio, cx + w * 0.14, meio]);
-  ctx.fillStyle = d.escuro;
-  ctx.fill();
-  caminhoPoligono(ctx, [xl, meio, cx - w * 0.14, meio, cx, base]);
-  ctx.fillStyle = d.claro;
-  ctx.globalAlpha *= 0.55;
-  ctx.fill();
-  ctx.globalAlpha /= 0.55;
-  // linhas internas finas
-  ctx.lineWidth = Math.max(1.5, tam * 0.04);
-  ctx.strokeStyle = d.escuro;
-  ctx.beginPath();
-  ctx.moveTo(xl, meio); ctx.lineTo(xr, meio);
-  ctx.moveTo(cx - w * 0.14, meio); ctx.lineTo(cx, topo);
-  ctx.moveTo(cx + w * 0.14, meio); ctx.lineTo(cx, topo);
-  ctx.stroke();
-  // contorno
-  contorno();
-  ctx.lineJoin = 'round';
-  ctx.lineWidth = Math.max(2.5, tam * 0.09);
-  ctx.strokeStyle = estilo.paleta.contorno;
-  ctx.stroke();
-  // brilho
-  ctx.fillStyle = d.brilho;
-  caminhoPoligono(ctx, [xl + w * 0.26, topo + h * 0.08, xl + w * 0.38, topo + h * 0.08, xl + w * 0.2, meio - h * 0.04]);
-  ctx.fill();
+// Diamante (dinheiro do jogo): a pedra lapidada de src/engine/gema.js. "brilho" = com os dois
+// brilhos piscando (saldo e prêmios grandes; nos preços e no meio da partida, não).
+export function diamante(ctx, estilo, cx, cy, tam, brilho = false) {
+  gema(ctx, estilo, cx, cy, tam);
+  if (brilho) brilhosGema(ctx, estilo, cx, cy, tam);
 }
 
 // Estrela de 5 pontas (resultado e mapa de fases).

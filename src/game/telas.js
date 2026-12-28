@@ -470,7 +470,7 @@ export class Telas extends TelaMapa {
     // diamantes somando
     const C = c.contar, u = limita((tr - C.inicio) / C.duracao), n = Math.round(r.diamantes * (1 - (1 - u) * (1 - u)));
     const s = '+' + n, lt = ui.largura('+' + r.diamantes, 92);
-    ui.diamante(ctx, W / 2 - lt / 2 - 34, y, 96);
+    ui.diamante(ctx, W / 2 - lt / 2 - 34, y, 96, true);
     ui.texto(ctx, s, W / 2 - lt / 2 + 34, y + 2, 92, { alinhar: 'left', cor: e.ui.diamante.claro, muda: u < 1 });
     y += 96;
     ui.texto(ctx, this.h.texto('resPts', t.resultadoPontos, { n: r.pontos }, r.pontos), W / 2, y, 42, escuro);
@@ -536,7 +536,7 @@ export class Telas extends TelaMapa {
     }
     const C = c.contar, u = limita((tr - C.inicio) / C.duracao), n = Math.round(r.diamantes * (1 - (1 - u) * (1 - u)));
     const s = '+' + n, lt = ui.largura('+' + r.diamantes, 92);
-    ui.diamante(ctx, W / 2 - lt / 2 - 34, y + 30, 96);
+    ui.diamante(ctx, W / 2 - lt / 2 - 34, y + 30, 96, true);
     ui.texto(ctx, s, W / 2 - lt / 2 + 34, y + 32, 92, { alinhar: 'left', cor: e.ui.diamante.claro, muda: u < 1 });
     // v0.32.0: o recorde da fase bônus (a maior soma de diamantes numa partida), já com esta
     if (r.melhor && tr > 1.0) ui.texto(ctx, formatar(t.bonusRecorde, { n: milhar(r.melhor) }), W / 2, P.y + P.h - (r.salvou ? 44 : 88), 34, escuro);

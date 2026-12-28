@@ -198,7 +198,7 @@ export const metodosEquipar = {
       if (trav) {
         ui.iconeContornado(g, 'cadeado', w / 2, h * 0.42, 34, p.f.ui.cores.amarelo.face, 4);
         const s = String(enc.preco), lc = ui.largura(s, 40);
-        diamante(g, p.f.estilo, w / 2 - lc / 2 - 18, h * 0.76, 36);
+        diamante(g, p.f.estilo, w / 2 - lc / 2 - 24, h * 0.76, 36);
         ui.escrita(g, s, w / 2 - lc / 2 + 6, h * 0.76 + 2, 40, ui.e.ui.diamante.claro, K, 'left');
         return;
       }
@@ -256,7 +256,7 @@ export const metodosEquipar = {
       }
       else if (!possui) {
         const s = String(q.preco), lc = ui.largura(s, 32);
-        diamante(g, p.f.estilo, cx - lc / 2 - 14, yb, 28);
+        diamante(g, p.f.estilo, cx - lc / 2 - 20, yb, 28);
         ui.escrita(g, s, cx - lc / 2 + 6, yb + 2, 32, pode ? ui.e.ui.diamante.claro : '#ff9d7a', K, 'left');
       }
       if (possui && onde !== enc.id && !rot) for (let k = 0; k < NIVEL_MAXIMO; k++) { caminhoRetanguloArredondado(g, cx - 85 + k * 34, yb - 9, 28, 18, 7); g.fillStyle = k < nivel ? '#6fd24a' : '#cbb994'; g.fill(); g.lineWidth = 3.5; g.strokeStyle = K; g.stroke(); }
@@ -301,7 +301,7 @@ export const metodosEquipar = {
       chave: custo ? custo : '', direita: null });
     if (custo && falta <= 0) {
       const sc = String(custo), lc = ui.largura(sc, 30);
-      ui.diamante(ctx, cx - lc / 2 - 14, yb + 90, 28);
+      ui.diamante(ctx, cx - lc / 2 - 20, yb + 90, 28);
       ui.texto(ctx, sc, cx - lc / 2 + 6, yb + 92, 30, { alinhar: 'left', cor: ui.e.ui.diamante.claro });
     }
     if (falta > 0) {
