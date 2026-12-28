@@ -26,7 +26,8 @@ import { desenharIcone } from './icones.js';
 import { metodosEquipar } from './garagem-equipar.js';
 import { montar, escolhaDe, idDrone, poderTotal } from './equipar.js';
 import { Oficina } from './garagem-oficina.js';
-import { OficinaRobo } from './oficina-robo.js';
+// v0.41.0: a oficina do robô (10 KB) só é baixada depois que o título aparece; até lá, esta não faz nada.
+const SEM_OFICINA_ROBO = { saida: null, soltar() {}, veuSaida() {}, abrir(g) { g.trazerOficinaRobo(); } };
 import { pedirRobo } from '../engine/robo.js';
 
 const W = 1920, H = 1080;
@@ -63,7 +64,10 @@ export class Garagem {
     this.droneVitrine = null;
     this.alerta = null;       // balão da Aurora (drone sem cura): { frase, t }
     this.oficina = new Oficina();   // a garagem nova do Tatu (v0.38.0)
-    this.oficinaRobo = new OficinaRobo();   // o robô do jogador (v0.39.0)
+    this.oficinaRobo = SEM_OFICINA_ROBO;   // o robô do jogador (v0.39.0)
+  }
+  trazerOficinaRobo() {
+    if (this.oficinaRobo === SEM_OFICINA_ROBO) import('./oficina-robo.js').then((m) => { if (this.oficinaRobo === SEM_OFICINA_ROBO) this.oficinaRobo = new m.OficinaRobo(); }).catch(() => {});
   }
 
   // ------------------------------------------------------------ dados

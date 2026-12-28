@@ -7,13 +7,13 @@
 // ============================================================================
 import { criarMedidor } from '../engine/medidor.js';
 import { criarLaboratorio } from './laboratorio.js';
-import { criarTesteDesempenho } from './teste-desempenho.js';
 
 export function criarDesempenho(fichas, partida, entrada) {
   const cfg = fichas.qualidade.medidor, t = fichas.textos;
   const medidor = criarMedidor(cfg);
   const rotulos = { fps: 'FPS', quadro: t.medidorQuadro, pior: t.medidorPior, trabalho: t.medidorTrabalho, atualizacao: t.medidorAtualizacao, desenho: t.medidorDesenho, resto: t.medidorResto, registro: t.medidorRegistro, ha: t.medidorHa };
-  let teste = null;   // criado mais abaixo (usa contagens e os nomes do aparelho)
+  // v0.41.0: o teste automático (8 KB) só é baixado depois que o título aparece (trazer). Antes disso, este não faz nada.
+  let teste = { iniciar() {}, cancelar() {}, passo() {}, quadro() {}, desenhar() {}, mostrarUltimo() {}, temUltimo: () => false, duracao: () => '…', ocupado: false };
   const lab = criarLaboratorio(fichas, partida, entrada, medidor, {
     iniciar: () => teste.iniciar(), cancelar: () => teste.cancelar(), passo: (dt) => teste.passo(dt), quadro: (iv, js) => teste.quadro(iv, js),
     desenhar: (c, a, e) => teste.desenhar(c, a, e), mostrarUltimo: () => teste.mostrarUltimo(), temUltimo: () => teste.temUltimo(),
@@ -108,10 +108,10 @@ export function criarDesempenho(fichas, partida, entrada) {
     ];
   }
   // Teste automático (modo laboratório): cabeçalho da tabela e contagens.
-  teste = criarTesteDesempenho(fichas, partida, entrada, {
+  const trazer = () => import('./teste-desempenho.js').then((m) => { teste = m.criarTesteDesempenho(fichas, partida, entrada, {
     contagens,
     cabecalho: () => ({ perfil: nomePerfil(), resolucao: nomeResolucao() + (partida.opcaoHistoria('taxa') === 30 ? ' (' + t.opcoes.valores.taxa[30] + ')' : ''), placa, aparelho })
-  });
+  }); }).catch(() => {});
   const extras = () => {
     const c = contagens();
     return [
@@ -127,7 +127,7 @@ export function criarDesempenho(fichas, partida, entrada) {
   };
 
   return {
-    medidor, lab,
+    medidor, lab, trazer,
     // Botões do atalho, menos o da tela cheia: se estiverem segurados, o View não troca a tela cheia.
     get atalhoArmado() {
       for (let i = 0; i < soltos.length; i++) if (soltos[i].outros.length && entrada.segurandoBotoes(soltos[i].outros)) return true;

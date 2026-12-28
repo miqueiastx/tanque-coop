@@ -507,11 +507,8 @@ export class Interface {
 
   // O menor arquivo do logotipo que basta para esta largura na tela (nunca aumenta se houver maior).
   fonteLogo(largura) {
-    const l = this.u.logo.imagens || [], w = largura * this.k;
-    if (!l.length) return null;
-    let m = l[0];
-    for (const i of l) if (i.largura >= w ? m.largura < w || i.largura < m.largura : m.largura < w && i.largura > m.largura) m = i;
-    return imagem(m.arquivo);
+    const a = arquivoLogo(this.u, largura * this.k);
+    return a && imagem(a);
   }
 
   // ------------------------------------------------------------ LOGOTIPO (t = segundos desde que a tela abriu)
@@ -525,6 +522,14 @@ export class Interface {
     }
     l.desenhar(ctx, x, y, t);
   }
+}
+
+// w = largura em pixels de verdade. Também usada na abertura, para baixar só o logotipo da tela inicial (v0.41.0).
+export function arquivoLogo(u, w) {
+  const l = u.logo.imagens || [];
+  let m = l[0];
+  for (const i of l) if (i.largura >= w ? m.largura < w || i.largura < m.largura : m.largura < w && i.largura > m.largura) m = i;
+  return m ? m.arquivo : null;
 }
 
 // Fundo ilustrado pintado uma vez no tamanho da tela (com recorte, desfoque e escurecimento).

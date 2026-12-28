@@ -1,4 +1,5 @@
 // Ponto de entrada: confere as fichas, cria tela, entrada e partida, e liga o laço.
+import { arquivoLogo } from './engine/ui/componentes.js';
 import { controleCaiu } from './game/controle-caiu.js';
 import { escolherPerfil, aplicarQualidade, aplicarSeguro, lerSinais, lerPlaca, pareceXbox, criarVigiaQuadros, escalaDoPerfil, escalaEscolhida } from './game/qualidade.js';
 import { criarDesempenho } from './game/desempenho.js';
@@ -46,7 +47,6 @@ try {
 // A ilustração do título e o logo vêm primeiro (é a primeira tela); as outras imagens só saem depois que ela aparecer.
 segurarImagens([fichas.historia.arquivos.quadros.titulo.arquivo, ...(fichas.ui.logo.imagens || []).map((l) => l.arquivo)]);
 imagem(fichas.historia.arquivos.quadros.titulo.arquivo);
-for (const l of fichas.ui.logo.imagens || []) imagem(l.arquivo);
 
 abertura.etapa('Progresso salvo e qualidade');
 // Qualidade (data/qualidade.js): escolhida ANTES de montar a tela, o áudio e a partida.
@@ -72,6 +72,7 @@ function aplicarResolucao() {
 if (abertura.seguro) { qualidade.perfil = fichas.qualidade.seguro.perfil; qualidade.motivo = 'seguro'; aplicarSeguro(fichas); }
 else aplicarQualidade(fichas, qualidade.perfil);
 aplicarResolucao();
+{ const l = arquivoLogo(fichas.ui, fichas.ui.titulo.logo.largura * fichas.ajustes.escalaRender); if (l) imagem(l); }   // só o logotipo do tamanho desta tela
 window.tanqueCoopQualidade = qualidade;
 abertura.dados({ perfil: qualidade.perfil, motivo: qualidade.motivo, placa: sinais.placa });
 abertura.etapa('Montando a tela');
@@ -243,7 +244,7 @@ if (erros.length) {
       // a tela de carregamento só sai depois de quadros de verdade (com a ilustração do título)
       if (!pronto) pronto = abertura.quadro(titulo.pronta || titulo.erro || agora - nasceu > fichas.ajustes.abertura.esperaTitulo * 1000, tela.ctx);
       else if (!logo) { logoEm = agora; logo = fichas.ajustes.abertura.chefes ? [...imagensDaTela(partida, 'inicio'), ...imagensDaTela(partida, 'fases')] : []; liberarImagens([fichas.robo.arte.imagem, ...urlsDaTela(logo)]); }
-      else if (!adiantou && chegouLogo()) { adiantou = true; liberarImagens(); adiantarImagens(partida); }
+      else if (!adiantou && chegouLogo()) { adiantou = true; liberarImagens(); adiantarImagens(partida); partida.menus.garagem.trazerOficinaRobo(); desempenho.trazer(); }
       else if (!sinais.placa && !abertura.seguro && partida.estado === 'menu' && partida.hud.telas.aquecido && vezLivre()) { usouVez(); lerPlaca(sinais); sinais.placa = sinais.placa || '?'; abertura.dados({ placa: sinais.placa }); if (pareceXbox(cfgQ.auto, sinais)) toque.proibir(); }
       if (agora - ultimoSinal > 5000) {
         ultimoSinal = agora;
