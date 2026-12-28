@@ -4,7 +4,7 @@
 //
 //   lataria (multiplicada pela cor) + resto + peça da cabeça + peça das costas; os olhos são por código.
 // Cada montagem é feita UMA vez, num canvas, e reaproveitada até o visual mudar.
-// Desenho que não existir em robo.json (ex.: l-cachecol) não aparece e não dá erro.
+// Desenho que não existir em robo.json não aparece e não dá erro.
 // Um VISUAL é { cabeca, costas, olho, luz, cor } com os ids de data/robo.js.
 // ============================================================================
 import { imagem, soltarImagens } from './imagens.js';
@@ -17,7 +17,7 @@ const MAX = 6, cache = new Map();
 
 export const FRENTE_ROBO = [0, 0, 744, 756];   // caixa do desenho de frente
 export function configurarRobo(ficha) { F = ficha; atual = visualPadrao(); }
-// A folha de peças (2000 x 3008) é grande: só fica na memória com a garagem aberta. Fora dela bastam as duas montagens
+// A folha de peças é grande: só fica na memória com a garagem aberta. Fora dela bastam as duas montagens
 // do visual atual (de lado e de frente). pedirRobo() traz a folha; soltarRobo() guarda as montagens e devolve a memória.
 let quer = false;
 export function pedirRobo() {
