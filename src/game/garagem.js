@@ -62,9 +62,20 @@ export class Garagem {
     this.vitrines = new Map();
     this.droneVitrine = null;
     this.alerta = null;       // balão da Aurora (drone sem cura): { frase, t }
-    this.oficina = new Oficina();   // a garagem nova do Tatu (v0.38.0)
+    this.oficina2d = new Oficina();   // a garagem nova do Tatu (v0.38.0)
+    this.oficina3d = null;            // a do Titã, em 3D (v0.46.0): o código só vem quando a garagem abre (trazerOficinaTita)
     this.oficinaRobo = SEM_OFICINA_ROBO;   // o robô do jogador (v0.39.0)
   }
+  trazerOficinaTita(p) {
+    if (this.pedindo3d) return;
+    this.pedindo3d = true;
+    import('./garagem-tita.js').then((m) => { this.oficina3d = new m.OficinaTita(); this.oficina3d.abrir(p); }).catch(() => { this.pedindo3d = false; });
+  }
+  // A garagem nova de um veículo: a 3D do Titã (enquanto a placa de vídeo der conta) ou a dos outros tanques.
+  oficinaDe(p, id) { const o = this.oficina3d; return o && !o.vivo.caiu && o.fichaDe(p, id) ? o : this.oficina2d; }
+  // A da página de agora.
+  get oficina() { return this.jogo ? this.oficinaDe(this.jogo, this.idPagina(this.jogo)) : this.oficina2d; }
+  soltarOficinas() { this.oficina2d.soltar(); if (this.oficina3d) this.oficina3d.soltar(); this.oficinaRobo.soltar(); this.oficinaRobo.saida = null; }
   trazerOficinaRobo() {
     if (this.oficinaRobo === SEM_OFICINA_ROBO) import('./oficina-robo.js').then((m) => { if (this.oficinaRobo === SEM_OFICINA_ROBO) this.oficinaRobo = new m.OficinaRobo(); }).catch(() => {});
   }
@@ -147,7 +158,7 @@ export class Garagem {
     this.pagina = Math.max(0, ids.indexOf(sel));
     this.modo = 'pagina'; this.foco = 0; this.focoLista = 0; this.encFoco = 0; this.pecaFoco = 0;
     this.tTroca = Infinity; this.poeira.length = 0; this.festa = null; this.faiscas.length = 0; this.gasto = null; this.avisoTempo = 0;
-    this.saldoMostrado = this.saldo(p); this.saldoT = 1; this.alerta = null; this.oficina.abrir(p); this.oficinaRobo.soltar(); this.oficinaRobo.saida = null;
+    this.saldoMostrado = this.saldo(p); this.saldoT = 1; this.alerta = null; this.jogo = p; this.trazerOficinaTita(p); this.oficina2d.abrir(p); if (this.oficina3d) this.oficina3d.abrir(p); this.ofAntes = null; this.oficinaRobo.soltar(); this.oficinaRobo.saida = null;
     this.curaAntes = {};
     for (const id of p.f.garagem.drones) this.curaAntes[id] = this.droneComCura(p, id);
   }
@@ -168,12 +179,16 @@ export class Garagem {
   // ------------------------------------------------------------ controle
   atualizar(p, dt) {
     const ent = p.entrada, s = p.sons, g = p.f.garagem, t = p.f.textos;
+    const of = this.oficina;
+    if (this.ofAntes && this.ofAntes !== of) Object.assign(of.cam, this.ofAntes.cam);   // o hangar não dá um pulo na troca de página
+    this.ofAntes = of;
     const rep = this.oficina.repete; this.oficina.repete = null;   // botão que esperou a peça voltar para a bancada
     const ap = (a) => a === rep || ent.alguemApertou(a);
     this.animar(p, dt);
     const sr = this.oficinaRobo.saida; if (sr && (sr.t += dt) >= 0.3) this.oficinaRobo.saida = null;
     const nova = this.modo === 'pagina' && this.oficina.ativa(this, p);   // v0.38.0: a página do Tatu
-    this.oficina.animar(this, p, dt, nova && this.posicaoTroca(p).pagina === this.pagina);
+    const parado = this.posicaoTroca(p).pagina === this.pagina;
+    for (const o of [this.oficina2d, this.oficina3d]) if (o) o.animar(this, p, dt, o === of && nova && parado);
     if (this.alerta) { this.alerta.t += dt; if (this.alerta.t > 3.6) this.alerta = null; }
     if (this.modo === 'robo') { this.oficinaRobo.atualizar(this, p, dt, ap); return; }
     if (this.modo === 'confirmar') {
@@ -447,8 +462,14 @@ export class Garagem {
   // O veículo da página (ou o que está saindo, na troca).
   desenharVitrine(ctx, p, ui, pos) {
     const id = this.paginas(p)[pos.pagina], im = imagemVitrine(p, id);
-    if (!this.aquecendo && this.oficina.id === id && this.possui(p, id) && this.oficina.desenharTanque(ctx, this, p, pos.desloc)) return;   // o Tatu montado (v0.38.0)
-    if (!this.aquecendo && this.oficina.id === id && this.possui(p, id) && this.oficina.chegando) return;
+    const of = this.oficinaDe(p, id), meu = this.possui(p, id);
+    if (!this.aquecendo && of.id === id && (meu || of === this.oficina3d)) {
+      if (of.desenharTanque(ctx, this, p, pos.desloc)) {   // o Tatu montado (v0.38.0), ou o Titã em 3D (v0.46.0)
+        if (!meu) ui.icone(ctx, 'cadeado', W / 2 + 250 + pos.desloc, H * 0.8, 74, { cor: p.f.ui.cores.amarelo.face });
+        return;
+      }
+      if (of.chegando) return;
+    }
     if (im && !im.erro) this.desenharIlustracao(ctx, p, ui, id, im, pos);
     else if (this.ehDroneId(p, id)) this.desenharDrone(ctx, p, pos, id);
     else this.desenharVeiculo(ctx, p, p.f.veiculos[id], pos);

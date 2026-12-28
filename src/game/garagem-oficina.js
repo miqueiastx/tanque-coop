@@ -120,6 +120,7 @@ export class Oficina {
   textoTranca(p, q) { const g = p.f.veiculos[q.tranca].garagem, o = p.f.textos.oficina; return formatar(g.feminino ? o.trancadaA : o.trancadaO, { nome: g.nome }); }
   // Selo "Arma da casa: +10%" da arma neste tanque, ou null.
   seloCasa(p, arma) { const m = arma && armaDaCasa(p.f, this.id, arma); return m ? formatar(p.f.textos.oficina.casa, { n: Math.round((m - 1) * 100) }) : null; }
+  rotuloA(p, q) { const o = p.f.textos.oficina; return q.tem ? o.colocar : o.ver; }   // o que o botão A faz com a peça escolhida
   nome(p, q) { return q.tipo === 'arma' ? p.f.armas[q.arma].nome : (this.parte === 'arma' ? p.f.armas[q.arma].loja.pecas : this.o.partes[this.parte].pecas)[q.i - 1]; }
 
   // Progresso "como se": outra arma ou outros níveis, sem mexer no salvo.
@@ -693,7 +694,7 @@ export class Oficina {
     if (this.modo === 'tanque') return [['DIR', d.escolher], ['A', o.pecas], ...(g.emUso(p, g.idPagina(p)) ? [] : [['X', d.usar]]), ['Y', d.equipar], ['LB', ''], ['RB', d.trocar], ['B', d.voltar]];
     if (this.prova) return [['DIR', d.escolher], ...(this.travada(p, this.prova) ? [] : [['A', d.comprar]]), ['X', o.testar], ['B', o.devolver]];
     const q = this.itens(p)[this.foco];
-    return [...(q ? [['DIR', d.escolher], ['A', q.tem ? o.colocar : o.ver]] : []), ['X', o.testar], ['B', d.voltar]];
+    return [...(q ? [['DIR', d.escolher], ['A', this.rotuloA(p, q)]] : []), ['X', o.testar], ['B', d.voltar]];
   }
   // Selo verde da arma da casa (v0.41.0): canto de cima e esquerdo em (x, y).
   selo(ctx, ui, p, s, x, y) {
@@ -792,7 +793,7 @@ export class Oficina {
       const e = q ? this.efeito(g, p, q) : null, tr = q && this.travada(p, q), caro = q && this.preco(g, p, q) > saldo;
       const nome = q ? this.nome(p, q) : this.o.partes[this.parte].nome;
       const meio = this.recado ? [[this.recado.s, '#b3261e']] : q && q.tranca ? [[this.textoTranca(p, q), '#b3261e']] : q ? [[e.texto, '#1f5d0c'], ...(e.poder[0] !== e.poder[1] ? [[formatar(o.poder, { a: e.poder[0], b: e.poder[1] }), '#a3480f']] : [])] : [[o.maximo, '#1f5d0c']];
-      const bts = ui.dedo ? [] : [...(q ? [['A', this.prova ? (tr ? (q.tranca ? o.trancada : o.faltaCurto) : d.comprar) : q.tem ? o.colocar : o.ver, this.prova && (tr || caro) ? '#c9b68c' : '#8fdc6a', 'confirmar']] : []), ['B', this.prova ? o.devolver : d.voltar, '#e8d3a6', 'voltar']];
+      const bts = ui.dedo ? [] : [...(q ? [['A', this.prova ? (tr ? (q.tranca ? o.trancada : o.faltaCurto) : d.comprar) : this.rotuloA(p, q), this.prova && (tr || caro) ? '#c9b68c' : '#8fdc6a', 'confirmar']] : []), ['B', this.prova ? o.devolver : d.voltar, '#e8d3a6', 'voltar']];
       // cabe na largura segura: se for comprido, a letra diminui (nunca abaixo da mínima)
       let tam = 36, larg;
       const conta = () => 28 + ui.largura(nome, tam) + 30 + meio.reduce((s, x) => s + ui.largura(x[0], tam - 4) + 30, 0) + bts.reduce((s, x) => s + ui.largura(x[1], tam - 4) + 84 + 12, 0) + 4;
@@ -884,7 +885,7 @@ export class Oficina {
       }
       if (!m.clique) return null;
     }
-    const s = BASE * this.cam.zoom, e = this.escTanque, t = this.o.chao, q = this.parteEm(((m.x - W / 2) / s + this.cam.x - 600) / e + 600, ((m.y - this.meioY(p)) / s + this.cam.y - t) / e + t);
+    const q = this.parteNaTela(p, m.x, m.y);
     if (!q) return null;
     if (this.modo === 'tanque' && q !== this.sobre) { this.sobre = q; if (!m.clique || m.toque) p.sons.interface('menuNavegar'); if (m.toque) return null; }   // toque: o primeiro só escolhe a parte
     if (!m.clique) return null;
@@ -892,6 +893,8 @@ export class Oficina {
     this.sobre = q;
     return 'parte';
   }
+  // A parte do tanque neste ponto da tela, ou null.
+  parteNaTela(p, x, y) { const s = BASE * this.cam.zoom, e = this.escTanque, t = this.o.chao; return this.parteEm(((x - W / 2) / s + this.cam.x - 600) / e + 600, ((y - this.meioY(p)) / s + this.cam.y - t) / e + t); }
   bate(n, x, y, folga) {
     const l = this.P[n];
     if (!l) return false;

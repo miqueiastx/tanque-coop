@@ -1583,6 +1583,7 @@ function validarBlocoGaragem(ficha, o, tanque, g, exigir, faltando, armas) {
     }
     if (ficha.visual && ficha.visual.evolucao) validarEvolucao(ficha.visual, b, `${o}, visual.evolucao`, exigir);
     if (b.oficina !== undefined) validarOficina(b, o, g, exigir, armas);
+    if (b.oficina3d !== undefined) validarOficina3d(b, o, exigir);
   }
   for (const [id, m] of Object.entries(b.melhorias || {})) {
     const om = `${o}, melhoria "${id}"`;
@@ -1636,6 +1637,29 @@ function validarEvolucao(vis, b, o, exigir) {
   });
   const E = vis.evolui || {};
   for (const k of ['arma', 'blindagem', 'motor', 'lanca']) exigir(b.melhorias && b.melhorias[E[k]], `${o}: "evolui.${k}" precisa ser uma melhoria do tanque`);
+}
+
+// v0.46.0: a garagem do Titã em 3D (data/oficina/tita.js).
+function validarOficina3d(b, o, exigir) {
+  const f = b.oficina3d, q = `${o}, oficina3d`, num = (x) => typeof x === 'number' && Number.isFinite(x), PARTES = ['arma', 'lanca', 'blindagem', 'motor'];
+  if (!f || !f.partes || !f.robo || !f.giro || !f.sons) { exigir(false, `${q}: faltam blocos (robo, partes, giro, sons)`); return; }
+  exigir(typeof f.pele === 'string' && f.pele, `${q}: falta "pele" (a pintura do modelo)`);
+  const camera = (c, onde) => exigir(c && ['x', 'y', 'alto', 'giro'].every((k) => num(c[k])) && c.alto >= 3 && c.alto <= 20, `${onde}: precisa de x, y, giro e alto (de 3 a 20)`);
+  camera(f.camera, `${q}, camera`); camera(f.vitrine, `${q}, vitrine`);
+  exigir(f.robo.camera && num(f.robo.camera.giro), `${q}, robo.camera: falta "giro"`);
+  for (const k of [...PARTES, 'robo']) {
+    const z = k === 'robo' ? f.robo : f.partes[k], oz = `${q}, ${k}`;
+    if (!z) { exigir(false, `${oz}: não existe`); continue; }
+    exigir(Array.isArray(z.ponto) && z.ponto.length === 3 && z.ponto.every(num), `${oz}: "ponto" precisa ser [x, y, z]`);
+    exigir(z.vizinhas && Object.entries(z.vizinhas).length && Object.entries(z.vizinhas).every(([d, v]) => ['cima', 'baixo', 'direita', 'esquerda'].includes(d) && (PARTES.includes(v) || v === 'robo') && v !== k), `${oz}: "vizinhas" só pode ter cima, baixo, direita e esquerda, com o nome de outra parte`);
+    if (k === 'robo') continue;
+    camera(z.camera, `${oz}, camera`);
+    exigir(typeof z.nome === 'string' && z.nome, `${oz}: falta "nome"`);
+    exigir(b.melhorias && b.melhorias[z.melhoria], `${oz}: a melhoria "${z.melhoria}" não existe no tanque`);
+    exigir(Array.isArray(z.pecas) && z.pecas.length === 5 && z.pecas.every((n) => typeof n === 'string' && n), `${oz}: "pecas" precisa ter 5 nomes`);
+  }
+  for (const k of ['dedo', 'analogico', 'vitrine']) exigir(num(f.giro[k]) && f.giro[k] > 0, `${q}, giro.${k}: precisa ser maior que 0`);
+  for (const k of ['voa', 'encaixa', 'missil', 'jato', 'pousa', 'bala']) exigir(typeof f.sons[k] === 'string' && f.sons[k], `${q}, sons.${k}: falta o nome do som`);
 }
 
 // v0.38.0: a garagem nova (data/oficina/ e o bloco "oficina" de data/garagem.js).

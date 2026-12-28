@@ -43,6 +43,7 @@ export class ToqueMenus {
     if (d.z && d.z.arrastar) this.deslizar(d.z, x);
     else if (this.p.estado === 'fases') T.arrastarMapa(this.p, -dx);
     else if (this.p.estado === 'garagem' && this.p.menus.garagem.modo === 'robo') this.p.menus.garagem.oficinaRobo.puxar(dx);   // gira o robô (v0.42.0)
+    else if (this.p.estado === 'garagem' && this.p.menus.garagem.oficina.puxar) this.p.menus.garagem.oficina.puxar(dx);   // e o Titã (v0.46.0)
   }
   acabou(id, cancelado) {
     const d = this.dedo, p = this.p;
@@ -53,7 +54,7 @@ export class ToqueMenus {
     if (!d.arrastou) { this.tocar(d.x, d.y); return; }
     // garagem: arrastar para o lado troca de página
     const dx = d.x - d.x0;
-    if (p.estado === 'garagem' && p.menus.garagem.modo === 'pagina' && Math.abs(dx) > 70 * pxPorCss() && Math.abs(dx) > 2 * Math.abs(d.y - d.y0)) this.apertar(dx < 0 ? 'habilidadeRb' : 'habilidadeLb');
+    if (p.estado === 'garagem' && p.menus.garagem.modo === 'pagina' && !p.menus.garagem.oficina.puxar && Math.abs(dx) > 70 * pxPorCss() && Math.abs(dx) > 2 * Math.abs(d.y - d.y0)) this.apertar(dx < 0 ? 'habilidadeRb' : 'habilidadeLb');
   }
   deslizar(z, x) { if (z.arrastar(Math.max(0, Math.min(1, (x - z.x) / z.w)))) this.p.sons.interface('menuNavegar'); }
 

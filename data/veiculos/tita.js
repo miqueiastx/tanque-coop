@@ -16,6 +16,7 @@ import pecasImagens from './pecas-imagens.js';   // GERADO: atlas das peças em 
 import partesTita from './partes/tita.js';        // pontos das peças na imagem (v0.14.1)
 import pecasRepintadas from './pecas-repintadas.js';   // GERADO: folha repintada (v0.14.3)
 import pecasPintadas from './pecas-pintadas.js';       // GERADO: Titã pintado (v0.15.0)
+import oficina3d from '../oficina/tita.js';   // a garagem dele, em 3D (v0.46.0)
 
 export default {
   id: 'tita',
@@ -90,6 +91,7 @@ export default {
     descricao: 'Robô pesadão: canhões nos braços, salva de mísseis e pulo a jato. Lento.',
     preco: 4000,
     atributos: { vida: 9, ataque: 6.5, velocidade: 2 },
+    oficina3d,             // a garagem em 3D (data/oficina/tita.js); sem este campo, ou sem WebGL, vale a de sempre
     poder: 106,            // Poder sem melhorias (data/garagem.js, bloco "poder")
     melhorias: {
       vida: { nome: 'Blindagem', icone: 'vida', atributo: 'vida', texto: '+{n}% de vida',

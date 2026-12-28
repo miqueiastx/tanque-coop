@@ -44,7 +44,7 @@ function trocarTextos(alvo, trocas, volta) {
 export function usarDedo(p) {
   const T = p.hud.telas, ui = T.ui;
   ui.dedo = toque.botoes; ui.minimo = toque.botoes ? p.f.toque.hud.textoMinimo : 0; ui.zonas = [];
-  ui.soltar(); T.listaAquecer = null; T.aquecido = false; p.menus.garagem.oficina.chaveFaixa = null;
+  ui.soltar(); T.listaAquecer = null; T.aquecido = false; for (const o of [p.menus.garagem.oficina2d, p.menus.garagem.oficina3d]) if (o) o.chaveFaixa = null;
   p.dedos.dedo = null;
 }
 
