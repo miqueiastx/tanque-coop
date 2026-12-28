@@ -21,6 +21,7 @@ import { formatar } from '../engine/matematica.js';
 import { estrela as estrelaDesenho } from '../engine/desenho.js';
 
 const W = 1920, H = 1080, PI = Math.PI;
+const SOBRA = 530;   // no celular a partida passa de 16:9: os véus cobrem também os lados
 // Perfil leve: além do título, onde os menus continuam sendo preparados (com respiro).
 const AQUECE_EM = ['inicio', 'menu', 'fases', 'garagem', 'opcoes', 'fim', 'vitoria'];
 const limita = (v) => Math.max(0, Math.min(1, v));
@@ -191,7 +192,7 @@ export class Telas extends TelaMapa {
     const tr = this.u.transicao, t = p.tempo - this.tAbriu;
     if (t < tr.duracao && this.veioDe) {
       ctx.globalAlpha = tr.forca * (1 - t / tr.duracao);
-      ctx.fillStyle = tr.cor; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = tr.cor; ctx.fillRect(-SOBRA, 0, W + 2 * SOBRA, H);
       ctx.globalAlpha = 1;
     }
   }
@@ -448,7 +449,7 @@ export class Telas extends TelaMapa {
       return;
     }
     const k = limita(tr * 5), P = c.painel, x = W / 2 - P.w / 2, comEstrelas = r.venceu && p.fase;
-    ctx.globalAlpha = 0.6 * k; ctx.fillStyle = '#20130b'; ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = 0.6 * k; ctx.fillStyle = '#20130b'; ctx.fillRect(-SOBRA, 0, W + 2 * SOBRA, H);
     ctx.globalAlpha = k;
     ui.painel(ctx, x, P.y, P.w, P.h, r.venceu ? 'creme' : 'vermelho');
     // título: cai com um quique
@@ -520,7 +521,7 @@ export class Telas extends TelaMapa {
     const ui = this.ui, t = this.t, c = this.u.resultado, e = this.e, K = e.paleta.contorno, tr = p.menus.tResultado;
     if (!(tr > 0)) return;
     const k = limita(tr * 5), P = c.painel, x = W / 2 - P.w / 2, escuro = { cor: K, contorno: null };
-    ctx.globalAlpha = 0.6 * k; ctx.fillStyle = '#20130b'; ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = 0.6 * k; ctx.fillStyle = '#20130b'; ctx.fillRect(-SOBRA, 0, W + 2 * SOBRA, H);
     ctx.globalAlpha = k;
     ui.painel(ctx, x, P.y, P.w, P.h, 'creme');
     const q = limita(tr / 0.3), sobe = (1 - q) * -60;

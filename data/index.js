@@ -176,6 +176,8 @@ export const cenarios = porId([cenarioCampos, cenarioCanion, cenarioNeve, cenari
 export { default as garagem } from './garagem.js';
 // --- O robô do jogador (v0.39.0): partes, opções, preços e cores ---
 export { default as robo } from './robo.js';
+// --- O jogo no celular (v0.40.0): botões na tela, câmera e HUD do modo toque ---
+export { default as toque } from './toque.js';
 // Medidor de desempenho e perfis de qualidade (v0.8.2)
 export { default as qualidade } from './qualidade.js';
 // Explosões, fogo, fumaça e poeira (v0.25.0)

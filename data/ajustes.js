@@ -243,6 +243,7 @@ export default {
         texto: 38, linha3: 126
       }
     },
+    quadroDica: { largura: 760, linha: 42, titulo: 34, texto: 30 },   // quadro escuro das dicas, embaixo das barras da esquerda
     // Dica do especial: aparece só nas primeiras partidas e some de vez quando o
     // especial enche pela primeira vez (contagem guardada no progresso salvo).
     partidasDicaEspecial: 2,

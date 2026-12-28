@@ -109,7 +109,9 @@ export class Camera {
   manterNaTela(o, m) {
     const k = this.ppm, r = (o.hw || 0) * k;
     const fx = Math.max(0, this.W / 2 - m.margem * this.W - r) / k;
-    this.x = limitar(this.x, o.x - fx, o.x + fx);
+    // margemEsquerda (celular, em alturas de tela): a alavanca fica naquele canto e não pode cobrir o tanque
+    const fe = m.margemEsquerda ? Math.max(0, this.W / 2 - m.margemEsquerda * this.H - r) / k : fx;
+    this.x = limitar(this.x, o.x - fx, o.x + fe);
     // v0.13.1: em cima vale a altura do desenho (o.alturaTopo: robô alto), nunca menos que a meia largura
     const rt = Math.max(r, (o.alturaTopo || 0) * k);
     const acima = Math.max(0, this.H / 2 - m.margemTopo * this.H - rt) / k;   // tanque até aqui acima do centro

@@ -71,7 +71,7 @@ export class Filme extends ReprodutorCena {
     p.tanque = new Veiculo(p.mundo, ft, q.f.armas[ft.canhao.arma], x, this.altura(x) + 1.5, 1, q.tanque.equipe);
     p.tanque.terreno = q.terreno;
     p.drone = new Suporte(q.fichaDrone, q.f.armas[q.fichaDrone.arma]); p.drone.posicionar(x - 3, p.tanque.y + 5);
-    p.camera = new Camera(q.camera.cfg, q.camera.W, q.camera.H); p.camera.ppmBase = q.camera.ppmBase; p.camera.posicionar(x, p.tanque.y);
+    p.camera = new Camera(q.camera.cfg, this.r.W, q.camera.H); p.camera.ppmBase = q.camera.ppmBase; p.camera.posicionar(x, p.tanque.y);
     p.particulas = new Particulas(pt.n, pt.na, pt.f, pt.ne);
     p.particulas.densidade = pt.densidade; p.particulas.maximo = pt.maximo; p.particulas.camadas = pt.camadas;   // as telas de camada são as mesmas
     p.torres = []; p.veiculos = [p.tanque]; p.inimigos = []; p.chefe = null; p.sinaisModulos = {}; p.tempo = q.tempo;

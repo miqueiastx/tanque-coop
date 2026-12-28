@@ -4,9 +4,11 @@ import { formatar } from '../engine/matematica.js';
 import { fonteCss, forma, caminhoCirculo, caminhoRetanguloArredondado, barra as barraEstilo } from '../engine/desenho.js';
 import { Telas } from './telas.js';
 import { desenharIcone } from './icones.js';
+import { toque } from '../engine/toque.js';
 import { ESTADOS_MENU } from './menus.js';
 
-const W = 1920, H = 1080;
+let W = 1920;   // na partida pelo celular a tela é mais larga (tela.W)
+const H = 1080;
 import { Rastro, Paleta, Assinatura } from './barra-vida.js';
 
 export class Hud {
@@ -57,22 +59,22 @@ export class Hud {
   // v0.25.0: com o quadro da dica aberto, a mensagem anda para a direita o bastante para não ficar atrás dele.
   centroMensagem(ctx, centro, y, tam) {
     const L = this.cfg.topo, topo = L.linhaDica + 34;
-    if (!(this.dicaTempo > 0) || !this.dicaLinhas || this.falando || y + tam / 2 < topo || y - tam / 2 > topo + 30 + this.dicaLinhas.length * 42) return centro;
+    if (!(this.dicaTempo > 0) || !this.dicaLinhas || this.falando || y + tam / 2 < topo || y - tam / 2 > topo + 30 + this.dicaLinhas.length * this.cfg.quadroDica.linha) return centro;
     if (this.msgMedida !== this.msg + tam) { this.msgMedida = this.msg + tam; ctx.save(); ctx.font = fonteCss(this.estilo, tam, tam >= this.estilo.fonte.tamanhos.subtitulo); this.msgLargura = ctx.measureText(this.msg).width; ctx.restore(); }
-    return Math.max(centro, L.margem + 760 + 40 + this.msgLargura / 2);
+    return Math.max(centro, L.margem + this.cfg.quadroDica.largura + 40 + this.msgLargura / 2);
   }
 
   // Quadro da dica, embaixo do painel do Jogador 1 (aponta para a barra do especial).
   desenharDica(ctx) {
     if (!(this.dicaTempo > 0) || !this.dicaLinhas || this.falando) return;
-    const L = this.cfg.topo;
-    const linhas = this.dicaLinhas, x = L.margem, y = L.linhaDica + 34, w = 760, lh = 42, h = 30 + linhas.length * lh;
+    const L = this.cfg.topo, Q = this.cfg.quadroDica;
+    const linhas = this.dicaLinhas, x = L.margem, y = L.linhaDica + 34, w = Q.largura, lh = Q.linha, h = 30 + linhas.length * lh;
     ctx.globalAlpha = Math.min(1, this.dicaTempo * 2);
     caminhoRetanguloArredondado(ctx, x, y, w, h, 22);
     ctx.fillStyle = this.estilo.ui.painelEscuro; ctx.fill();
     ctx.lineWidth = 4; ctx.strokeStyle = this.cores.especial; ctx.stroke();
     for (let i = 0; i < linhas.length; i++) {
-      this.escrever(ctx, linhas[i], x + 24, y + 36 + i * lh, i === 0 ? 34 : 30, 'left', i === 0 ? this.cores.especial : this.cores.texto);
+      this.escrever(ctx, linhas[i], x + 24, y + 36 + i * lh, i === 0 ? Q.titulo : Q.texto, 'left', i === 0 ? this.cores.especial : this.cores.texto);
     }
     ctx.globalAlpha = 1;
   }
@@ -97,6 +99,7 @@ export class Hud {
   // Texto com contorno. v0.8.2: cada texto (texto + tamanho + cor) é desenhado UMA vez num
   // canvas pequeno e depois só copiado — strokeText a cada quadro pesava no Xbox. Mesmo visual.
   escrever(ctx, s, x, y, tam, alinhamento, cor) {
+    if (tam < this.cfg.textoMinimo) tam = this.cfg.textoMinimo;   // só no celular (data/toque.js)
     // tamanho animado (não inteiro): desenha direto, senão criaria um canvas por quadro
     if (tam !== (tam | 0)) { this.escreverDireto(ctx, s, x, y, tam, alinhamento, cor); return; }
     const k = this.escalaTexto || 1, chave = s + '\u0001' + tam + '\u0001' + (cor || '');
@@ -170,6 +173,8 @@ export class Hud {
   }
   // Resolução interna nova: textos e camadas prontos são refeitos.
   mudarEscala(e) { this.telas.mudarEscala(e); this.escalaTexto = e; this.textos.clear(); this.camadaTopo = null; this.camadaVinheta = null; }
+  // Entrou ou saiu do modo toque: tamanhos e textos mudaram (src/game/modo-toque.js).
+  refazer() { this.cache = {}; this.msgMedida = null; this.camadaTopo = null; }
 
   chegouDiamante() { this.pulsoDiamante = this.cfg.diamantesVoando.pulso; }
 
@@ -206,13 +211,16 @@ export class Hud {
   }
 
   desenhar(ctx, p) {
+    if (W !== p.tela.W) { W = p.tela.W; this.camadaTopo = null; this.camadaVinheta = null; }
     this.falando = this.temFala(p);
     // Menus, pausa e resultado: só a tela por cima (o HUD da partida sai, para não embolar).
     if (p.estado === 'fim' || p.estado === 'vitoria') this.diamantesVoando(ctx, p);
     // a base acabou de cair: só a cena, sem véu nem painel, até o resultado (ficha da base: queda.verRuina)
     if (p.estado === 'fim' && p.tempoFim < p.esperaResultado) { this.avisoSom(ctx, p); return; }
     if (p.estado === 'titulo' || p.estado === 'inicio' || p.estado === 'pausa' || p.estado === 'fim' || p.estado === 'vitoria' || ESTADOS_MENU.includes(p.estado)) {
-      this.telas.desenhar(ctx, p); this.avisoSom(ctx, p);
+      if (W === 1920) this.telas.desenhar(ctx, p);
+      else { ctx.save(); ctx.translate((W - 1920) / 2, 0); this.telas.desenhar(ctx, p); ctx.restore(); }
+      this.avisoSom(ctx, p);
       return;
     }
     // Apresentação do chefão: só as faixas, o cartão e a fala (sem o HUD da partida).
@@ -338,14 +346,14 @@ export class Hud {
     }, (g, p) => self.barrasTanque(g, p));
     // botões LB / RB / Y
     const encs = ['lb', 'rb', 'especial'];
-    for (let i = 0; i < encs.length; i++) {
+    for (let i = 0; i < encs.length && !toque.botoes; i++) {   // no toque, os botões ficam no polegar
       const x = x0 + i * L.espacoBotoes;
       nova(x - meio, x + meio, (p) => self.assinaturaBotaoTanque(p, encs[i]), (g, p) => self.habilidadeTanque(g, x, L.yBotoes, L.raioBotao, p, encs[i]));
     }
     // centro: onda ou chefe
     nova(x0 + 2 * L.espacoBotoes + meio, xd - 2 * L.espacoBotoes - meio, (p) => self.assinaturaCentro(p), (g, p) => { if (p.chefe) self.barraChefe(g, p); else self.andamentoOnda(g, p); });
     // botões do drone (A / B / X)
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 3 && !toque.botoes; i++) {
       const x = xd - (2 - i) * L.espacoBotoes;
       nova(x - meio, x + meio, (p) => self.assinaturaBotaoDrone(p, i), (g, p) => {
         const nome = p.drone.nomesHabilidades[i];
@@ -550,7 +558,7 @@ export class Hud {
   // "Segure Y para desvirar" perto do tanque, com barra de progresso e contagem.
   avisoDesvirar(ctx, p, t) {
     const cam = p.camera;
-    const x = Math.max(320, Math.min(1600, cam.telaX(t.x)));
+    const x = Math.max(320, Math.min(W - 320, cam.telaX(t.x)));
     const y = Math.max(300, cam.telaY(t.y) - 230);
     const corY = this.c.coresRotulos[this.c.rotulos.desvirar] || '#ffffff';
     this.escrever(ctx, this.t.desvirar, x, y, 60, 'center', corY);

@@ -12,6 +12,7 @@
 // ninguém. As teclas de cada jogador valem sempre.
 // ============================================================================
 import { limitar } from './matematica.js';
+import { toque } from './toque.js';
 
 const ACOES = ['atirar', 'escudo', 'conserto', 'turbo', 'desvirar', 'pausa', 'confirmar', 'telaCheia',
   'menuCima', 'menuBaixo', 'menuEsquerda', 'menuDireita', 'entrar', 'sair',
@@ -109,6 +110,7 @@ export function criarEntrada(cfg) {
 
   function atualizarOrdem() {
     pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    if (toque.ligado || toqueNaVaga) comToque();
     for (let i = ordem.length - 1; i >= 0; i--) {
       const p = pads[ordem[i]];
       if (!p || !p.connected) ordem.splice(i, 1);
@@ -117,6 +119,21 @@ export function criarEntrada(cfg) {
       const p = pads[i];
       if (p && p.connected && ordem.indexOf(i) === -1) ordem.push(i);
     }
+  }
+
+  // Modo toque: o controle virtual (os dedos) entra no lugar do 1º controle. Ligou um de verdade: ele assume a vaga
+  // do Jogador 1 e os botões da tela somem; desligou: a vaga volta para os dedos.
+  let toqueNaVaga = false;
+  function comToque() {
+    let real = -1;
+    for (let i = 0; i < pads.length && real < 0; i++) if (pads[i] && pads[i].connected) real = i;
+    toque.comControle(real >= 0);
+    if (toque.botoes) pads = [toque.pad];
+    if (toque.botoes === toqueNaVaga) return;
+    toqueNaVaga = toque.botoes;
+    botoesAntes.length = bordas.length = 0;
+    if (vagas[0] !== null) vagas[0] = toqueNaVaga ? 0 : real >= 0 ? real : TECLADO;
+    if (typeof vagas[1] === 'number') vagas[1] = null;
   }
 
   // Conta apertos novos de qualquer botão, em qualquer controle (usado para
@@ -151,6 +168,7 @@ export function criarEntrada(cfg) {
 
   function atualizar(dt) {
     relogio += dt;
+    if (toque.botoes) toque.passo();
     atualizarOrdem();
     contarBotoes();
     for (const k in teclasAntes) { const s = !!teclas[k]; teclasBorda[k] = s && !teclasAntes[k]; teclasAntes[k] = s; }

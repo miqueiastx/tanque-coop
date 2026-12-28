@@ -205,6 +205,17 @@ export default {
   // Aba "Botões": o que cada botão do controle faz
   controles: { andar: 'Andar', mirar: 'Mirar', atirar: 'Atirar', lb: 'Poder 1', rb: 'Poder 2', especial: 'Especial', drone: 'Drone', pausa: 'Pausa', tela: 'Tela cheia' },
 
+  // NO CELULAR, com os botões na tela (v0.40.0): entram no lugar dos textos de mesmo nome daqui de cima.
+  toque: {
+    aperte: 'Toque para jogar',
+    especialPronto: 'ESPECIAL PRONTO!',
+    especialCarregar: 'Especial: cause dano para carregar',
+    dicaEspecial: ['DICA: barra dourada = ESPECIAL', 'Ela enche com o dano que tanque e drone causam.', 'Cheia? Toque no botão amarelo!'],
+    droneSolo: 'DRONE', desvirar: 'Segure o especial para desvirar',
+    guia: { menu: 'Toque em JOGAR e vamos libertar o mapa!', garagemOficina: 'Toque em uma parte do tanque!' },
+    garagemEncaixeVazio: 'Encaixe vazio! Toque nele e escolha uma peça.'
+  },
+
   // História (v0.8.0): cenas
   cenaCarregando: 'Carregando…',
   // Medidor de desempenho (v0.8.2)

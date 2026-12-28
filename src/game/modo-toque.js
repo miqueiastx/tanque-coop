@@ -1,0 +1,56 @@
+// ============================================================================
+// MODO TOQUE (v0.40.0) — liga os dedos ao jogo: ouve a tela, manda cada dedo para a partida
+// (toque-partida.js) e troca tamanhos, câmera e textos das fichas enquanto os botões da tela valem.
+// A troca é desfeita quando um controle de verdade é ligado: aí o jogo fica como na TV.
+// ============================================================================
+import { toque, posicaoNaTela } from '../engine/toque.js';
+
+// Põe os valores de "novo" por cima de "ficha" (entrando nos blocos) e anota como desfazer.
+function sobrepor(ficha, novo, volta) {
+  for (const k in novo) {
+    const v = novo[k];
+    if (v && typeof v === 'object' && !Array.isArray(v) && ficha[k] && typeof ficha[k] === 'object') sobrepor(ficha[k], v, volta);
+    else { const tinha = k in ficha, antes = ficha[k]; volta.push(() => { if (tinha) ficha[k] = antes; else delete ficha[k]; }); ficha[k] = v; }
+  }
+}
+
+let volta = null;
+export function trocarFichas(f) {
+  if (!!volta === toque.botoes) return false;
+  if (volta) { while (volta.length) volta.pop()(); volta = null; return true; }
+  volta = [];
+  const c = f.toque.camera;
+  sobrepor(f.ajustes.hud, f.toque.hud, volta);
+  sobrepor(f.ajustes.camera, { posicaoVertical: c.posicaoVertical, manterNaTela: { margemEsquerda: c.margemEsquerda } }, volta);
+  sobrepor(f.textos, f.textos.toque, volta);
+  return true;
+}
+
+export function criarDedos(p) {
+  const onde = (t) => posicaoNaTela(t);
+  function inicio(e) {
+    if (!toque.botoes) return;
+    let meu = false;
+    // dedo que sumiu sem avisar (o aparelho pode engolir o "soltou"): solta o que ele segurava
+    const vivos = new Set(Array.from(e.touches, (t) => t.identifier));
+    for (const id of [...p.toque.dedos.keys()]) if (!vivos.has(id) && !p.toque.dedos.get(id).solto) p.toque.acabou(id, true);
+    for (const t of e.changedTouches) { const q = onde(t); if (p.toque.vale()) meu = p.toque.comecou(t.identifier, q.x, q.y) || meu; }
+    if (meu || p.toque.vale()) e.preventDefault();
+  }
+  function move(e) {
+    if (!toque.botoes) return;
+    for (const t of e.changedTouches) { const q = onde(t); p.toque.moveu(t.identifier, q.x, q.y); }
+    e.preventDefault();
+  }
+  function fim(e) {
+    if (!toque.botoes) return;
+    for (const t of e.changedTouches) { const q = onde(t); p.toque.moveu(t.identifier, q.x, q.y); p.toque.acabou(t.identifier, e.type === 'touchcancel'); }
+  }
+  const op = { passive: false };
+  addEventListener('touchstart', inicio, op); addEventListener('touchmove', move, op);
+  addEventListener('touchend', fim, op); addEventListener('touchcancel', fim, op);
+  // sem menu de "segurar", e nada fica preso quando a página perde o foco
+  addEventListener('contextmenu', (e) => { if (toque.ligado) e.preventDefault(); });
+  addEventListener('blur', () => p.toque.soltar());
+  document.addEventListener('visibilitychange', () => { if (document.hidden) p.toque.soltar(); });
+}

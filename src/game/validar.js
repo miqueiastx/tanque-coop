@@ -32,6 +32,42 @@ function corDePerigo(c) {
 const CAMPOS_DESVIRAR = ['anguloLimite', 'tempoConfirmar', 'tempoSegurar', 'tempoAutomatico', 'penalidadeVida', 'alturaReposicao'];
 const CAMPOS_HABILIDADE = ['nome', 'custo', 'duracao', 'recarga', 'efeito'];
 
+// v0.40.0: o jogo no celular (data/toque.js).
+function validarToque(f, exigir) {
+  const q = f.toque, o = 'data/toque.js', num = Number.isFinite;
+  exigir(q && q.partida && q.camera && q.hud && q.tela, `${o}: precisa dos blocos partida, tela, camera e hud`);
+  if (!q || !q.partida) return;
+  const p = q.partida, R = p.referencia || {}, fracao = (x) => num(x) && x > 0 && x <= 1;
+  exigir(R.largura > 0 && R.altura > 0, `${o}, partida.referencia: largura e altura da tela medida`);
+  const lugar = (b, nome) => exigir(b && num(b.x) && num(b.y) && b.raio > 0 && b.x - b.raio >= 0 && b.x + b.raio <= R.largura && b.y - b.raio >= 0 && b.y + b.raio <= R.altura, `${o}, ${nome}: x, y e raio precisam caber na tela de referência`);
+  lugar(p.alavanca, 'partida.alavanca');
+  const nomes = ['fogo', 'lb', 'rb', 'drone1', 'especial', 'drone2', 'drone3', 'pausa', 'cancelar'], d = p.direita || {};
+  for (const n of nomes) lugar(d[n], 'partida.direita.' + n);
+  for (const n in d) exigir(nomes.includes(n), `${o}, partida.direita: "${n}" não é um botão da partida`);
+  for (let i = 0; i < nomes.length; i++) for (let j = i + 1; j < nomes.length; j++) {
+    const a = d[nomes[i]], b = d[nomes[j]];
+    if (a && b) exigir(Math.hypot(a.x - b.x, a.y - b.y) >= a.raio + b.raio, `${o}: os botões "${nomes[i]}" e "${nomes[j]}" estão um em cima do outro`);
+  }
+  exigir(p.folga >= 0 && p.minimo >= 44, `${o}, partida: folga >= 0 e minimo >= 44 (px CSS)`);
+  exigir(p.area && fracao(p.area.largura) && num(p.area.topo) && p.area.topo >= 0 && p.area.topo < 1, `${o}, partida.area: largura e topo são frações da tela`);
+  exigir(p.zonaMorta >= 0 && p.zonaMorta < 1 && p.partida >= 0 && p.ganho > 0, `${o}, partida: zonaMorta (0 a 1), partida e ganho`);
+  const m = p.mira || {};
+  for (const k of ['arrastar', 'manter', 'giro', 'giroSozinho', 'alcance', 'folga']) exigir(m[k] > 0, `${o}, partida.mira.${k} precisa ser maior que 0`);
+  exigir(m.espera >= 0 && m.espera <= 1, `${o}, partida.mira.espera: 0 a 1 segundo`);
+  exigir(Number.isInteger(p.segurar) && p.segurar >= 1 && p.vibrar >= 0, `${o}, partida: segurar (passos, 1 ou mais) e vibrar (ms)`);
+  for (const k of ['contorno', 'aro', 'bala', 'mira', 'claro', 'apagado', 'lb', 'rb', 'especial', 'escudo', 'conserto', 'turbo', 'drone']) exigir(p.cores && typeof p.cores[k] === 'string', `${o}, partida.cores.${k}: falta a cor`);
+  exigir(p.cores && Array.isArray(p.cores.fundo) && p.cores.fundo.length === 2, `${o}, partida.cores.fundo: duas cores (miolo e borda)`);
+  exigir(q.tela && q.tela.larguraMaxima >= 1920, `${o}, tela.larguraMaxima: 1920 ou mais`);
+  exigir(q.tela && q.tela.lados && q.tela.lados.cada >= 50 && q.tela.lados.escuro >= 0 && q.tela.lados.escuro <= 1, `${o}, tela.lados: cada (ms, 50 ou mais) e escuro (0 a 1)`);
+  const c = q.camera || {};
+  exigir(c.margemEsquerda > 0 && c.margemEsquerda < 0.89 && fracao(c.posicaoVertical) && fracao(c.larguraUtil), `${o}, camera: margemEsquerda (0 a 0,89), posicaoVertical e larguraUtil (0 a 1)`);
+  exigir(p.alavanca && c.margemEsquerda * R.altura >= p.alavanca.x + p.alavanca.raio, `${o}, camera.margemEsquerda: menor que o fim da alavanca (o tanque ficaria embaixo dela)`);
+  for (const k of ['chefe', 'combate']) exigir(c[k] && fracao(c[k].zoomMinimo) && num(c[k].livre), `${o}, camera.${k}: zoomMinimo (0 a 1) e livre`);
+  const igual = (a, b, onde) => { for (const k in a) { if (k === 'textoMinimo') continue; exigir(b && k in b, `${o}, ${onde}.${k}: não existe em data/ajustes.js`); if (a[k] && typeof a[k] === 'object' && b && b[k]) igual(a[k], b[k], onde + '.' + k); else exigir(num(a[k]), `${o}, ${onde}.${k}: precisa ser um número`); } };
+  igual(q.hud || {}, f.ajustes.hud, 'hud');
+  const t = f.textos.toque || {};
+  for (const k in t) exigir(k in f.textos, `data/textos.js, toque.${k}: não existe texto com esse nome`);
+}
 // v0.39.0: o robô do jogador (data/robo.js).
 const FORMAS_OLHO = ['redondo', 'serio', 'arregalado', 'feliz', 'bravo'];
 function validarRoboFicha(f, exigir) {
@@ -82,6 +118,7 @@ export function validarFichas(f) {
   };
 
   validarRoboFicha(f, exigir);
+  validarToque(f, exigir);
   for (const [id, v] of Object.entries(f.veiculos)) {
     const onde = `veículo "${id}"`;
     faltando(v, v.voador ? CAMPOS_VOADOR : v.bomba ? CAMPOS_VEICULO.filter((c) => !SO_DE_CANHAO.includes(c)) : CAMPOS_VEICULO, onde);

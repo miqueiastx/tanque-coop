@@ -3,6 +3,8 @@
 // fim/vitória), fase ou modo sem fim em jogo, controle dos dois jogadores,
 // tiros, explosões, pontos, diamantes, ondas e torres.
 // ============================================================================
+import { toque } from '../engine/toque.js';
+import { ToquePartida } from './toque-partida.js';
 import { configurarArteImagem, chefesAntigos } from '../engine/arte-imagem.js';
 import { criarMundo, criarChao, planck } from '../engine/fisica.js';
 import { gerarTerreno } from '../engine/terreno.js';
@@ -69,6 +71,7 @@ const som = (obj, chave) => (obj && obj.sons ? obj.sons[chave] : undefined);
 
 const ARTE_SEM_EFEITOS = { tinta: false, aura: false };
 // Controle sem nada apertado (teste automático de desempenho: tanque e drone parados).
+const SEM_TOQUE = { larguraUtil: 1, chefe: { zoomMinimo: 1, livre: 0 }, combate: { zoomMinimo: 1, livre: 0 } };
 const CONTROLE_SOLTO = { mover: 0, miraX: 0, miraY: 0, miraLivreX: 0, miraLivreY: 0, girarMira: 0, seg: {}, apertou: {} };
 
 export class Partida {
@@ -86,7 +89,8 @@ export class Partida {
     this.mapa = null;            // definidos por configurar() (fase ou modo sem fim)
     this.modo = null;
     this.fase = null;
-    this.camera = new Camera(fichas.ajustes.camera, tela.W, tela.H);
+    this.camera = new Camera(fichas.ajustes.camera, tela.larga, tela.H);
+    this.toque = new ToquePartida(this);   // botões na tela do celular (v0.40.0)
     // Desenho em partes dos veículos: peças pré-renderizadas no zoom normal da câmera.
     this.configurarPecas();
     const lim = fichas.ajustes.limites;
@@ -440,6 +444,7 @@ export class Partida {
     const h = this.f.historia, cena = h.cenas[id], roteiro = this.roteiroDe(id);
     if (!cena && !roteiro) { if (depois) depois(); return; }
     const rec = this.recursosCena(!!this.progresso && this.progresso.cenaVista(id));
+    rec.W = 1920;   // cena e filme são sempre 16:9
     this.passosCena = null; this.cena = null; this.sons.pararFalas();
     if (roteiro) { try { this.cena = new (roteiro.classe === 'atores' ? FilmeAtores : Filme)(roteiro, this, rec); } catch (e) { console.warn('Filme "' + id + '" não montou: ' + ((e && e.stack) || e)); } }
     if (!this.cena) this.cena = new ReprodutorCena(cena, rec);
@@ -645,6 +650,7 @@ export class Partida {
 
   atualizar(dt) {
     const ent = this.entrada;
+    this.toque.passo(dt);
     ent.atualizar(dt);
     if (this.desempenho) this.desempenho.passo(dt);
     this.tempo += dt;
@@ -933,6 +939,7 @@ export class Partida {
       if (jogando) {
         t.acelerar(j1.mover);
         t.girarMira(j1.girarMira, dt);
+        if (toque.botoes && !this.semControle) this.toque.mirar(t, dt);
         this.armasTanque.gatilho(this, t, !!j1.seg.atirar, dt);
         const hab = this.habTanque;
         const op = this.opHab || (this.opHab = { eixoX: 0 });
@@ -1048,11 +1055,12 @@ export class Partida {
     // Chegada do chefe: a câmera mostra o chefe e o tanque juntos por um instante
     // (os jogadores continuam no controle o tempo todo).
     const cc = this.f.ajustes.camera.chefe, cam = this.camera;
+    const tq = toque.botoes ? this.f.toque.camera : SEM_TOQUE;   // celular: a ação fica fora da área dos botões
     if (this.chefe && this.chefe.chassi && this.chefe.vivo) {
       // Luta de chefe: afasta um pouco (suave) e mantém os dois na tela.
       const ch = this.chefe, chx = ch.xCamera ?? ch.x, dist = Math.abs(chx - this.focoX) + 2 * ch.hw + cc.margem;
-      const caber = cam.W / (dist * cam.ppmBase);
-      cam.definirZoom(Math.max(cc.zoomMinimo, Math.min(ch.ficha.zoom || cc.zoom, caber)));
+      const caber = cam.W * tq.larguraUtil / (dist * cam.ppmBase);
+      cam.definirZoom(Math.max(cc.zoomMinimo * tq.chefe.zoomMinimo, Math.min(ch.ficha.zoom || cc.zoom, caber)));
       if (this.focoChefe > 0) this.focoChefe -= dt;
       if (this.apres) {
         // apresentação: a câmera desliza até o chefe (kCamera 0 -> 1) e volta no fim
@@ -1067,7 +1075,7 @@ export class Partida {
         cam.seguir(normalX + (alvoX - normalX) * k, this.focoY + (alvoY - this.focoY) * k, 0, dt, k > 0.2 ? null : this.alturaChao, k > 0.2 ? null : (t.vivo ? t : null));
       } else {
         const meio = this.focoChefe > 0 ? 0.5 : cc.seguirMeio;
-        cam.seguir(this.focoX + (chx - this.focoX) * meio, this.focoY, 0, dt, this.alturaChao, t.vivo ? t : null);
+        cam.seguir(this.focoX + (chx - this.focoX) * meio + cam.meiaLargura * tq.chefe.livre, this.focoY, 0, dt, this.alturaChao, t.vivo ? t : null);
       }
     } else {
       // Combate comum: puxa o foco para o alvo mais próximo e afasta um pouco se precisar.
@@ -1089,7 +1097,7 @@ export class Partida {
       let zoom = 1;
       if (alvo) {
         const precisa = melhor + 2 * cb.margem;
-        zoom = Math.max(cb.zoomMinimo, Math.min(1, cam.W / (precisa * cam.ppmBase)));
+        zoom = Math.max(cb.zoomMinimo * tq.combate.zoomMinimo, Math.min(1, cam.W * tq.larguraUtil / (precisa * cam.ppmBase)));
       }
       if (!this.chefe) cam.definirZoom(zoom);
       // fase bônus: com o tanque perto da base, a câmera mostra a base inteira (sem esconder o tanque).
@@ -1106,7 +1114,7 @@ export class Partida {
         const u = limitar(sobra / cbs.faixa, 0, 1);
         cam.segurarEm(limite, u * u * (3 - 2 * u), cbs.suavidade, dt);
       } else cam.segurarEm(null);
-      if (!verRuina) cam.seguir(this.focoX + this.deslocCombate, this.focoY, t.vivo ? t.vx : 0, dt, this.alturaChao, t.vivo ? t : null);
+      if (!verRuina) cam.seguir(this.focoX + this.deslocCombate + (alvo && alvo.x > this.focoX ? cam.meiaLargura * tq.combate.livre : 0), this.focoY, t.vivo ? t.vx : 0, dt, this.alturaChao, t.vivo ? t : null);
     }
     // o drone nunca sai da tela (folgas em ajustes.camera.droneNaTela; o topo desconta o HUD)
     const dt2 = this.f.ajustes.camera.droneNaTela;
@@ -2162,6 +2170,8 @@ export class Partida {
   desenhar() {
     const ctx = this.tela.ctx;
     const cam = this.camera;
+    if (this.estado !== 'preparando') this.tela.usarLarga(!this.hud.telas.telaPropria(this) && this.estado !== 'cena');   // celular: a partida ocupa a tela toda
+    cam.W = this.tela.larga;
     // v0.22.0: na tela do jogo a suavização "alta" custa caro em cada desenho; nenhuma tela pode deixá-la
     // ligada para a seguinte. (Chave "suaveAlta" do laboratório: religa, para comparar.)
     ctx.imageSmoothingQuality = this.pintar.suaveAlta ? 'high' : 'low';
@@ -2231,6 +2241,7 @@ export class Partida {
     if (pin.clima) this.cenario.desenharClima(ctx, cam, this.tempo);
     if (pausado) this.fotografar(ctx);
     if (pin.hud || pausado) this.hud.desenhar(ctx, this);
+    this.toque.desenhar(ctx);
   }
 
   // Escurece o quadro atual e guarda uma cópia (fundo da pausa).

@@ -9,6 +9,8 @@ import './engine/arte-bomba.js';   // v0.27.0: registra o desenho 'bomba' (a For
 import './engine/arte-voador.js';   // v0.29.0: registra o desenho 'voador' (o Mosquito)
 import * as fichas from '../data/index.js';
 import { criarTela } from './engine/tela.js';
+import { toque } from './engine/toque.js';
+import { criarDedos, trocarFichas } from './game/modo-toque.js';
 import { criarEntrada } from './engine/entrada.js';
 import { iniciarLoop } from './engine/loop.js';
 import { Partida } from './game/partida.js';
@@ -90,8 +92,10 @@ function adiantarImagens(partida) {
 }
 
 const canvas = document.getElementById('jogo');
-const tela = criarTela(canvas, fichas.ajustes);
+if (pareceXbox(cfgQ.auto, sinais)) toque.proibir();   // o toque nunca liga no Xbox (v0.40.0)
 const erros = validarFichas(fichas);
+trocarFichas(fichas);
+const tela = criarTela(canvas, fichas.ajustes, fichas.toque.tela);
 
 if (erros.length) {
   abertura.quadro(true, tela.ctx);
@@ -114,6 +118,12 @@ if (erros.length) {
   const partida = new Partida(fichas, tela, entrada, sons, progresso);
   partida.qualidade = qualidade;
   partida.sinais = sinais;
+  criarDedos(partida);
+  toque.aoMudar(() => {
+    if (!trocarFichas(fichas)) return;
+    partida.hud.refazer(); partida.toque.soltar();
+    if (toque.controle || !toque.botoes) partida.pausar();   // ligou ou desligou um controle no meio da partida
+  });
   // o que a Automática escolheria neste aparelho agora (v0.23.0: o texto das Opções mostra isto, não o perfil em uso)
   partida.perfilAutomatico = () => escolherPerfil(fichas.qualidade, 'auto', sinais, progresso.aparelho).perfil;
   // resolução que a "Automática" vai usar com a qualidade escolhida agora nas Opções
@@ -133,7 +143,7 @@ if (erros.length) {
   const atualizarBotao = () => {
     const cheia = !!(document.fullscreenElement || document.webkitFullscreenElement) ||
       (window.innerWidth >= screen.width - 2 && window.innerHeight >= screen.height - 2);
-    const ver = !cheia && (partida.estado === 'titulo' || partida.estado === 'inicio' || ESTADOS_MENU.includes(partida.estado));
+    const ver = !cheia && !toque.ligado && (partida.estado === 'titulo' || partida.estado === 'inicio' || ESTADOS_MENU.includes(partida.estado));
     if (ver !== botaoVisivel) { botaoVisivel = ver; botao.style.display = ver ? '' : 'none'; }
     abertura.menu(partida.estado === 'titulo' || partida.estado === 'inicio' || ESTADOS_MENU.includes(partida.estado));
   };
@@ -211,6 +221,7 @@ if (erros.length) {
       if (ativacao.visivel) ativacao.desenhar(); else partida.desenhar();
       atualizarBotao();
       const agora = performance.now();
+      if (toque.ligado) tela.pintarLados(agora);
       const iv = desempenho.quadro(agora, trabalho, agora - t0);
       const medindo = partida.estado === 'jogando' && !desempenho.lab.ligado && partida.opcaoHistoria('taxa') !== 30, naAlta = medindo && qualidade.perfil === 'alta';
       vigiar(iv, naAlta && qualidade.opcao === 'auto');
@@ -223,7 +234,7 @@ if (erros.length) {
       // a tela de carregamento só sai depois de quadros de verdade (com a ilustração do título)
       if (!pronto) pronto = abertura.quadro(titulo.pronta || titulo.erro || agora - nasceu > fichas.ajustes.abertura.esperaTitulo * 1000, tela.ctx);
       else if (!adiantou) { adiantou = true; adiantarImagens(partida); }
-      else if (!sinais.placa && !abertura.seguro && partida.estado === 'menu' && partida.hud.telas.aquecido && vezLivre()) { usouVez(); lerPlaca(sinais); sinais.placa = sinais.placa || '?'; abertura.dados({ placa: sinais.placa }); }
+      else if (!sinais.placa && !abertura.seguro && partida.estado === 'menu' && partida.hud.telas.aquecido && vezLivre()) { usouVez(); lerPlaca(sinais); sinais.placa = sinais.placa || '?'; abertura.dados({ placa: sinais.placa }); if (pareceXbox(cfgQ.auto, sinais)) toque.proibir(); }
       if (agora - ultimoSinal > 5000) {
         ultimoSinal = agora;
         const m = partida.memoriaGraficos(), mu = sons.musica, ef = sons.efeitos;
