@@ -743,8 +743,7 @@ cada lista é o visual de quem começa e precisa ser grátis. `partes` diz em qu
 | `i-<desenho>` | solto na bancada e voando até o robô |
 
 Depois, a linha em `cabeca` ou `costas`: `{ id: 'cartola', nome: 'Cartola', preco: 700, desenho: 'cartola' }`. **Falta um dos desenhos?**
-O jogo não dá erro: só não desenha aquela vista. É o caso do cachecol e da mochila a jato de lado (`l-cachecol`, `l-jato`): quando a arte
-chegar, basta trocar `robo.json` e `robo.webp`.
+O jogo não dá erro: só não desenha aquela vista. Quando a arte chegar, basta trocar `robo.json` e `robo.webp`.
 
 O boneco 3D do mapa tem modelo próprio (`vendor/robo-3d/fonte/modelo.js`): chapéu novo aparece lá como antena até o modelo ganhar o dele.
 
@@ -2264,6 +2263,33 @@ Sem as imagens, aparece o castelinho por código (bloco `cores`).
 
 **Barra em cima da base**: `barraBase` em `data/ajustes.js` (tamanho, a partir de
 quanto pisca, tremor ao levar golpe, e por quanto tempo a barra do topo avisa quando a base está fora da tela). As cores são as de `hud.vida`.
+
+## O jogo no celular: botões, menus e carga (v0.40.0)
+
+Tudo fica em `data/toque.js`. Sem tela de toque (PC, Xbox), nada desse arquivo é lido.
+
+| Bloco | O que muda |
+|---|---|
+| `partida.alavanca`, `partida.direita` | lugar e raio de cada botão, medidos numa tela de 984 x 443. A escala é a altura da tela dividida por 443; os da direita ficam presos à borda direita |
+| `partida.folga`, `partida.minimo` | quanto o dedo pode errar, e o menor tamanho de toque (44) |
+| `partida.mira` | quanto arrastar para mirar na mão, velocidade do cano, alcance da mira sozinha |
+| `partida.segurar` | quanto dura um toque curtíssimo |
+| `partida.vibrar` | vibração ao encostar num botão (0 desliga) |
+| `tela.larguraMaxima`, `tela.lados` | até onde a partida se alarga; laterais borradas dos menus |
+| `camera` | onde o tanque fica na tela, para a alavanca não tapar |
+| `hud` | letras e barras da partida no celular |
+| `ui`, `garagem` | o que muda nos menus (entra por cima de `data/ui.js` e `data/garagem.js`) |
+
+Os textos que falam de botões têm versão de toque em `data/textos.js`: `toque` (frases inteiras) e `toqueTroca` (troca LB por Poder 1, e assim por diante).
+
+**Quem decide se é toque** é `src/engine/toque.js`: liga quando o dedo é o ponteiro principal do aparelho ou depois do primeiro toque real. No Xbox,
+nunca. Com um controle ligado, os botões somem.
+
+**Ícones do aplicativo**: `python ferramentas/icones.py` refaz os quatro a partir do logo. Nome e cores ficam em `manifesto.webmanifest`.
+
+**Primeira carga**: antes do título só baixam o código, a pintura do título e o logo. Depois vêm as imagens da entrada, do menu e do mapa, e por último o
+resto. Quem aperta antes da hora vê "Carregando… 40%" até a tela estar completa. Em `data/ajustes.js`, bloco `preparo`: `aviso` (segundos até o texto
+aparecer) e `esperaImagens` (limite; passou disso, abre assim mesmo). A lista de cada tela fica em `src/game/espera.js`.
 
 ## Diamantes
 

@@ -355,7 +355,7 @@ export class Telas extends TelaMapa {
     const setas = (lw, yz, foco, escolher) => { ui.zona(xd - lw, yz, lw / 2, altura, { foco, escolher, acao: 'menuEsquerda' }); ui.zona(xd - lw / 2, yz, lw / 2, altura, { foco, escolher, acao: 'menuDireita' }); };
     for (let i = 0; i < itens.length; i++) {
       const it = itens[i], foco = i === m.linha, escolher = () => { m.linha = i; };
-      ui.zona(x, y, w, altura, { foco, escolher });
+      ui.zona(x, y, w, altura + (foco ? exp : 0), { foco, escolher });   // com a explicação: a linha sobe ao ser escolhida e o 2º toque, no mesmo lugar, tem de valer
       const yl = ui.linha(ctx, 'op-' + it, o[it], ICONES_OPCAO[it], x, y, w, altura, foco, it === 'apagar' ? 'vermelho' : 'laranja') + altura / 2;
       if (it === 'musica' || it === 'efeitos' || it === 'vozes') {
         const v = p.sons.volume(it);

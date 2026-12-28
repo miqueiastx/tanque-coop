@@ -268,13 +268,13 @@ export class ReprodutorCena {
     const altR = Math.round(L.retrato * ((p && p.escalaRetrato) || 1));
     const imR = urlR ? imagem(urlR) : null, wr = comRetrato ? Math.round(altR * (imR.pronta ? imR.img.width / imR.img.height : 0.85) * (L.larguraUtil || 0.8)) : 0;
     const prefixo = p ? p.nome + ': ' : '';
-    let tam = L.tamanho, linhas = [], recuo = 0;
+    let tam = Math.max(L.tamanho, this.r.letraMinima || 0), linhas = [], recuo = 0;
     if (!semTexto) {
       for (;;) {
         ctx.font = fonteCss(e, tam, true);
         recuo = prefixo ? ctx.measureText(prefixo).width : 0;
         linhas = this.quebrar(ctx, q.legenda, tam, L.larguraMax, recuo);
-        if (linhas.length <= L.maxLinhas || tam <= L.tamanhoMinimo) break;
+        if (linhas.length <= L.maxLinhas || tam <= Math.max(L.tamanhoMinimo, this.r.letraMinima || 0)) break;
         tam -= 2;
       }
     }

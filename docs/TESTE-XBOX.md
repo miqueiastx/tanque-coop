@@ -21,6 +21,15 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 
 ---
 
+# Depois do 1080p (v0.40.0): conferir que nada mudou
+
+Esta versão é a do celular. No Xbox o jogo deve estar **igual à 0.39.0**. Uns 3 minutos.
+
+1. Confira **versão 0.40.0** no canto do título. O título apareceu mais rápido que antes?
+2. Não pode aparecer **nenhum botão de toque** na tela, nem nos menus nem na partida. Se aparecer, tire uma foto e mande.
+3. Aperte A bem depressa, do título até o mapa. Se a internet estiver lenta, aparece "Carregando… 40%". O tanque e o mapa têm de aparecer inteiros.
+4. Na oficina do robô, compre o **cachecol** ou a **mochila a jato** e jogue: agora eles aparecem no robô pilotando.
+
 # Depois do 1080p (v0.39.0): o robô personalizado
 
 **Só foi testado no PC.** Uns 15 minutos, com dois controles.
