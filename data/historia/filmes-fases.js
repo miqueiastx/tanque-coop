@@ -164,7 +164,7 @@ const FORTALEZA = [{ rota: 'canion-neve', dur: 5.4, zoom: 2.7, zoomFim: 2.35, na
 const MAMUTE = [{ rota: 'neve-ponte', dur: 5.8, zoom: 2.7, zoomFim: 2.2, dx: 90, extra: tentaculoNaBaia }, parada(23.0, 'TERCEIRA PONTE')];
 
 export const colosso = FIL({
-  id: 'vitoria-colosso', titulo: 'Vitória: Colosso', duracao: 16, imagens: IMAGENS_ATORES, polvo: false, mapa: 'campos-ondulados', palco: 390, musica: VITORIA, aquecer: [...aquecer(IMAGENS_ATORES), ...viajar(COLOSSO)],
+  id: 'vitoria-colosso', viagem: 'campos-canion', titulo: 'Vitória: Colosso', duracao: 16, imagens: IMAGENS_ATORES, polvo: false, mapa: 'campos-ondulados', palco: 390, musica: VITORIA, aquecer: [...aquecer(IMAGENS_ATORES), ...viajar(COLOSSO)],
   falas: [{ t: 2.9, dura: 5.56, fala: 'vitoria-colosso-aurora', quem: 'aurora', expressao: 'feliz', legenda: 'Conseguimos! Os Campos estão livres! Mas o Vórtex fugiu para o deserto...' }],
   sons: [{ t: 6.0, som: 'missil_voo' }, { t: 14.6, som: 'garagem_melhoria' }],
   planos: [
@@ -187,7 +187,7 @@ export const colosso = FIL({
 });
 
 export const fortaleza = FIL({
-  id: 'vitoria-fortaleza', titulo: 'Vitória: Fortaleza', duracao: 14.5, imagens: IMAGENS_ATORES, polvo: false, mapa: 'canion-dourado', palco: 390, musica: VITORIA, aquecer: [...aquecer(IMAGENS_ATORES), ...viajar(FORTALEZA)],
+  id: 'vitoria-fortaleza', viagem: 'canion-neve', titulo: 'Vitória: Fortaleza', duracao: 14.5, imagens: IMAGENS_ATORES, polvo: false, mapa: 'canion-dourado', palco: 390, musica: VITORIA, aquecer: [...aquecer(IMAGENS_ATORES), ...viajar(FORTALEZA)],
   falas: [{ t: 2.8, dura: 5.29, fala: 'vitoria-fortaleza-aurora', quem: 'aurora', expressao: 'feliz', legenda: 'O Cânion Dourado voltou a brilhar! Próxima parada: as montanhas geladas!' }],
   sons: [{ t: 13.0, som: 'garagem_melhoria' }],
   planos: [
@@ -223,7 +223,7 @@ function tentaculoNaBaia(g, t) {
 }
 
 export const mamute = FIL({
-  id: 'vitoria-mamute', titulo: 'Vitória: Mamute', duracao: 25.2, imagens: IMAGENS_ATORES, polvo: false, mapa: 'picos-gelados', palco: 394, musica: VITORIA, aquecer: [...aquecer(IMAGENS_ATORES), ...viajar(MAMUTE)],
+  id: 'vitoria-mamute', viagem: 'neve-ponte', titulo: 'Vitória: Mamute', duracao: 25.2, imagens: IMAGENS_ATORES, polvo: false, mapa: 'picos-gelados', palco: 394, musica: VITORIA, aquecer: [...aquecer(IMAGENS_ATORES), ...viajar(MAMUTE)],
   falas: [
     { t: 0.8, dura: 7.73, fala: 'vitoria-mamute-01-vortex', quem: 'vortex', expressao: 'bravo', boca: '2494995972993000000000002599654110000000002954432211364841134212114210000001099755611844212315125232511002201024210', legenda: 'Grrr! Vocês venceram desta vez... mas eu tenho mais robôs escondidos!' },
     { t: 12.3, dura: 3.26, fala: 'vitoria-mamute-02-aurora', quem: 'aurora', expressao: 'preocupada', legenda: 'E nós vamos estar prontos. Bom trabalho, pilotos!' }

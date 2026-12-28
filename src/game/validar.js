@@ -89,11 +89,40 @@ const MODELO_ROBO = {
   costas: ['nada', 'cachecol', 'gravata', 'mochila', 'capa', 'asas', 'jato']
 };
 const COR_PARTE = { cabeca: 'corCabeca', olho: 'luz', pad: 'cor', ades: 'corAdes', costas: 'corCostas' };
+// Viagem pelo mapa (v0.43.0): data/viagem.js e as estradas de data/mapa-fases.js.
+function validarViagem(f, exigir) {
+  const o = 'data/viagem.js', q = f.viagem, E = (f.mapaFases || {}).estradas || {}, n = (v) => Number.isFinite(v), pos = (v) => n(v) && v > 0, par = (v) => Array.isArray(v) && v.length === 2 && v.every(n);
+  exigir(q && q.trechos && q.folhas && q.tamanho && q.velocidade && q.tela, `${o}: precisa dos blocos trechos, folhas, tamanho, velocidade e tela`);
+  if (!q || !q.trechos || !q.folhas || !q.tamanho || !q.velocidade || !q.tela) return;
+  for (const k in q.trechos) {
+    const [a, b, c] = k.split('>');
+    exigir(a && b && !c && f.fases[a] && f.fases[b], `${o}, trechos: "${k}" precisa ser "fase de saída>fase de chegada"`);
+    exigir(E[q.trechos[k]], `${o}, trechos "${k}": a estrada "${q.trechos[k]}" não existe em data/mapa-fases.js`);
+  }
+  for (const k in E) {
+    exigir(Array.isArray(E[k].pontos) && E[k].pontos.length > 2 && E[k].pontos.every(par), `data/mapa-fases.js, estradas "${k}": precisa de 3 pontos [x, y] ou mais`);
+    exigir(!E[k].morro || (E[k].morro.length === 2 && E[k].morro.every(par)), `data/mapa-fases.js, estradas "${k}": morro precisa de dois pontos (onde some e onde volta)`);
+  }
+  for (const id of Object.keys(f.veiculos).filter((v) => f.veiculos[v].garagem)) exigir(q.folhas[id], `${o}, folhas: falta o veículo "${id}"`);
+  for (const id in q.folhas) {
+    const v = q.folhas[id], onde = `${o}, folhas "${id}"`, andante = 'passos' in v, quadros = andante ? v.direcoes * (v.passos + 1) : v.poses;
+    exigir(typeof v.arquivo === 'string' && v.arquivo && pos(v.largura) && pos(v.altura) && par(v.quadro) && pos(v.colunas) && par(v.pe) && pos(v.porUnidade), `${onde}: precisa de arquivo, largura, altura, quadro, colunas, pe e porUnidade`);
+    exigir(andante ? pos(v.passos) && pos(v.direcoes) && pos(v.porVolta) && pos(v.tamanho) : pos(v.poses) && pos(v.passo), `${onde}: precisa de poses e passo, ou de direcoes, passos, porVolta e tamanho`);
+    if (par(v.quadro)) exigir(v.colunas * v.quadro[0] <= v.largura && Math.ceil(quadros / v.colunas) * v.quadro[1] <= v.altura, `${onde}: os quadros não cabem na folha`);
+  }
+  for (const k of ['longe', 'perto', 'yLonge', 'yPerto']) exigir(pos(q.tamanho[k]), `${o}, tamanho: "${k}" precisa ser maior que 0`);
+  for (const k of ['tanque', 'tita', 'escondido']) exigir(pos(q.velocidade[k]), `${o}, velocidade: "${k}" precisa ser maior que 0`);
+  exigir(n(q.velocidade.espera) && q.velocidade.espera >= 0 && pos(q.robo) && pos(q.cabeca), `${o}: precisa de velocidade.espera, robo e cabeca`);
+  exigir(q.tela.zoom >= 1 && q.tela.zoomFim >= 1 && pos(q.tela.nome) && n(q.tela.faixa) && q.tela.faixa >= 0, `${o}, tela: precisa de zoom e zoomFim (1 ou mais), nome e faixa`);
+  exigir(typeof (f.textos || {}).viagemParada === 'string' && f.textos.viagemParada, 'data/textos.js: falta "viagemParada"');
+  for (const id in f.historia.filmes) { const r = f.historia.filmes[id].viagem; exigir(r === undefined || E[r], `filme "${id}": a estrada "${r}" não existe em data/mapa-fases.js`); }
+}
 function validarRoboFicha(f, exigir) {
   const to = (f.textos || {}).oficinaRobo || {};
   for (const k of ['parte', 'surpresa', 'verTanque', 'verOficina', 'trocar', 'outroTanque', 'cor', 'gira', 'arraste', 'semFoto']) exigir(typeof to[k] === 'string' && to[k], `data/textos.js, oficinaRobo: falta "${k}"`);
-  const jm = (f.ui.menu.jogadores || {}).robo || {}, jr = (f.ui.resultado || {}).robo || {};
-  exigir(['x', 'alto', 'baixo'].every((k) => Number.isFinite(jm[k])) && jm.alto > 0, 'data/ui.js, menu.jogadores.robo: precisa de x, alto e baixo (números)');
+  const jm = (f.ui.menu.jogadores || {}).veiculo || {}, jl = jm.larguras || {}, jr = (f.ui.resultado || {}).robo || {};
+  exigir(Number.isFinite(jm.x) && Number.isFinite(jm.baixo) && jl.outros > 0 && Object.keys(jl).every((k) => jl[k] > 0 && (k === 'outros' || f.veiculos[k])), 'data/ui.js, menu.jogadores.veiculo: precisa de x, baixo e larguras (outros e, se quiser, um tanque)');
+  const le = (f.ui.entrada || {}).larguras || {}; exigir(le.outros > 0 && Object.keys(le).every((k) => le[k] > 0 && (k === 'outros' || f.veiculos[k])), 'data/ui.js, entrada.larguras: precisa de "outros" e só nomes de tanques, com números maiores que 0');
   exigir(['x', 'y', 'alto', 'pulo'].every((k) => Number.isFinite(jr[k])) && jr.alto > 0, 'data/ui.js, resultado.robo: precisa de x, y, alto e pulo (números)');
   const r = f.robo, o = 'data/robo.js';
   const blocos = ['padrao', 'partes', 'opcoes', 'figuras', 'olhar', 'piloto', 'mapa'];
@@ -125,7 +154,7 @@ function validarRoboFicha(f, exigir) {
     exigir(MODELO_ROBO[p.item] && p.cor === COR_PARTE[p.item], `${o}, partes.${id}: "item" precisa ser ${Object.keys(MODELO_ROBO).join(', ')}, com "cor" igual a ${COR_PARTE[p.item] || 'o campo da cor dele'}`);
   }
   for (const c in MODELO_ROBO) exigir(itens.filter((q) => q === c).length === 1, `${o}: a lista "${c}" precisa aparecer em uma (e só uma) das partes`);
-  for (const k of ['lado', 'corpo', 'mapa', 'voltas']) exigir(num(r.figuras[k]) && r.figuras[k] >= 0.2 && r.figuras[k] <= 2, `${o}, figuras.${k}: precisa ficar entre 0,2 e 2`);
+  for (const k of ['lado', 'corpo', 'mapa', 'giro', 'voltas']) exigir(num(r.figuras[k]) && r.figuras[k] >= 0.2 && r.figuras[k] <= 2, `${o}, figuras.${k}: precisa ficar entre 0,2 e 2`);
   exigir(num(r.figuras.espera) && r.figuras.espera >= 5 && r.figuras.espera <= 60, `${o}, figuras.espera: de 5 a 60 segundos`);
   const h = r.olhar;
   exigir(Array.isArray(h.cada) && h.cada.length === 2 && h.cada.every(num) && h.cada[0] > 0 && h.cada[1] >= h.cada[0], `${o}, olhar.cada: precisa ser [mínimo, máximo] em segundos`);
@@ -150,6 +179,7 @@ export function validarFichas(f) {
   };
 
   validarRoboFicha(f, exigir);
+  validarViagem(f, exigir);
   validarToque(f, exigir);
   for (const [id, v] of Object.entries(f.veiculos)) {
     const onde = `veículo "${id}"`;

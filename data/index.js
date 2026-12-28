@@ -118,7 +118,7 @@ function porId(lista) {
 }
 
 // Versão do jogo. Ao publicar, mude também em versao.json e no começo do carregador (index.html).
-export const versao = '0.42.2';
+export const versao = '0.43.0';
 
 export const veiculos = porId([tatu, jabuti, lebre, tita, besouro, rinoceronte, formiga, mosquito]);
 export const chefes = porId([colosso, fortaleza, mamute, polvo, arara]);
@@ -186,8 +186,9 @@ export { default as efeitosFiguras } from './efeitos-figuras.js';
 // Destruição: peças que voam (v0.10.0)
 export { default as destruicao } from './destruicao.js';
 // Tela "Escolha a fase": pinturas, marcadores e medidas. ordemMapa = as fases do jogo e, no fim, as "em breve"
+import viagem from './viagem.js';
 import mapaFases from './mapa-fases.js';
-export { mapaFases };
+export { mapaFases, viagem };
 export const ordemMapa = [...ordemFases, ...mapaFases.emBreve];
 
 export const partida = {

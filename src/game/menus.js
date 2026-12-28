@@ -306,7 +306,7 @@ export class Menus {
       return;
     }
     this.acionar(p, 'res-' + op, () => {
-      if (op === 'proxima') { this.fase = p.f.ordemFases.indexOf(r.proxima); p.jogar({ tipo: 'fase', id: r.proxima }); }
+      if (op === 'proxima') { this.fase = p.f.ordemFases.indexOf(r.proxima); p.irProxima(r.proxima); }
       else if (op === 'extra') p.jogar({ tipo: 'bonus', id: r.extra.id });
       else if (op === 'denovo') p.jogar(p.selecao);
       else if (op === 'garagem') { p.irParaMenu(true); this.abrirGaragem(p); }

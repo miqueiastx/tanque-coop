@@ -106,6 +106,7 @@ export default {
   ondaSemFim: 'Onda {n} (sem fim)',
   restam: 'Restam {n}',
   ondaCompleta: 'Onda {n} completa!  +{bonus}',
+  viagemParada: 'PRÓXIMA PARADA',   // v0.43.0: fim da viagem pelo mapa, em cima do nome da fase
   proximaOnda: 'Próxima onda em {n}',
   prepareSe: 'Prepare-se!',
   primeiraOnda: 'Primeira onda em {n}',

@@ -21,7 +21,7 @@ function silhueta(f, c, x, y, esc, q) {
 }
 
 export const aberturaRio = {
-  id: 'abertura-rio', classe: 'atores', titulo: 'Rio: a noite da arara', duracao: 38, imagens: IMAGENS, polvo: false, mapa: 'orla-do-rio', palco: ORLA,
+  id: 'abertura-rio', viagem: 'costa-rio', classe: 'atores', titulo: 'Rio: a noite da arara', duracao: 38, imagens: IMAGENS, polvo: false, mapa: 'orla-do-rio', palco: ORLA,
   aquecer: [...aquecer(IMAGENS), ...[2, 5, 6.8].map((t) => (f, ctx) => f.ensaiarViagem(ctx, VIAGEM, t)), (f, ctx) => f.ensaiar(ctx, 1, 2.6)],
   musica: [{ t: 0, faixa: 'fase', nivel: 'baixinho' }, { t: 14.0, faixa: 'chefe', nivel: 'baixinho' }, { t: 26.8, faixa: 'fase', nivel: 'baixinho' }],
   falas: [

@@ -5,6 +5,7 @@ import { arteDe, novoEstadoAnimacao, resolucaoArte } from '../engine/arte-veicul
 import { Suporte } from '../engine/suporte.js';
 import { imagem } from '../engine/imagens.js';
 import { idDrone, montar } from './equipar.js';
+import { versaoRobo } from '../engine/robo.js';
 
 // Imagem da vitrine de "id" (tanque, id de drone ou 'drone' = o escolhido): { img, pronta } ou
 // null se não há arquivo. Drone: a imagem é a do campo garagem.vitrine da ficha (ou o próprio id).
@@ -26,6 +27,22 @@ export function veiculoParado(ficha) {
   v.rodas = r.posicoesX.map((px) => { const pos = { x: px, y: r.alturaY }; return { getPosition: () => pos, getAngle: () => v.giro }; });
   v.arte = arteDe(ficha, 0);
   return v;
+}
+
+// v0.43.0: cartões do jogador 1. Sempre com o robô dele: o Titã sai do desenho da partida (a ilustração da vitrine tem o
+// robô de sempre na cabine; vale só enquanto a arte da partida não chegou).
+export function figuraJogador(ctx, p, ui, id, x, y, larg) {
+  const base = p.f.veiculos[id], a = base.visual.robo ? arteDe(base, 0) : null, o = a && a.outra(), ca = o && (o.caixa || a.caixa) && (o.caixa ? o.caixa() : a.caixa());
+  if (!ca || o === a) { figuraVeiculo(ctx, p, ui, id, x, y, larg); return; }
+  const lx = ca.x1 - ca.x0, ppm = larg / lx, w = larg, alt = (ca.y1 - ca.y0) * ppm;
+  const pc = ui.peca('jog-' + id + '|' + larg + '|' + versaoRobo(), w, alt, 12, (g) => {
+    const antes = resolucaoArte(ppm * ui.k), v = veiculoParado(base);
+    a.atualizar(v, 1 / 60);
+    g.translate(-ca.x0 * ppm, alt); g.scale(ppm, -ppm); g.translate(0, -ca.y0);
+    a.desenhar(g, v, 0, '#ff3b30');
+    resolucaoArte(antes);
+  });
+  ui.colar(ctx, pc, x - w / 2, y - alt);
 }
 
 // Desenha o veículo com o centro da base em (x, y) e "larg" px de largura.
@@ -68,7 +85,7 @@ function figuraEvoluida(ctx, p, ui, id, x, y, larg) {
   if (!o) return false;
   const c = p.f.veiculos[id].visual.pintado.caixa, M = ficha.visual.montagem, k0 = o.P.juntas.boca[0], frente = Math.max(c[2], k0 + 0.15);
   const ppm = larg / Math.max(c[2] - c[0], (frente - c[0]) * 0.88), w = (frente - c[0] + 0.3) * ppm, topo = o.caixa().y1 + 0.35, alt = (topo - c[1]) * ppm;
-  const pc = ui.peca('evo-' + id + '|' + larg + '|' + Object.values(M).join('-'), w, alt, 12, (g) => {
+  const pc = ui.peca('evo-' + id + '|' + larg + '|' + versaoRobo() + '|' + Object.values(M).join('-'), w, alt, 12, (g) => {
     const antes = resolucaoArte(ppm * ui.k), v = veiculoParado(ficha);
     v.anguloCano = 0.06;
     a.atualizar(v, 1 / 60);

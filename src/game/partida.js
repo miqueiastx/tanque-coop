@@ -19,6 +19,7 @@ import { apoioPorCodigo } from '../engine/arte-aereo-pintado.js';
 import { titaComPecas, titaPorCodigo } from '../engine/arte-tita.js';
 import { Filme, soltarDoFilme } from './filme.js';
 import { FilmeAtores } from './filme-atores.js';
+import { prepararViagem, abrirFolha, pedirRobo, soltarViagem, viagemPronta, memoriaViagem, TelaViagem } from './viagem.js';
 import { preaquecer, passosPreaquecer, passosAquecerCena, passosImagens, idsDaPartida } from './preaquecer.js';
 import { limparGraficos } from '../engine/graficos.js';
 import { canvasAtlas } from '../engine/atlas.js';
@@ -278,7 +279,7 @@ export class Partida {
   // Memória dos desenhos guardados e das imagens abertas (bytes, estimativa para o diagnóstico).
   memoriaGraficos() {
     const t = this.hud.telas, c = this.cenario, px = (x) => (x ? x.width * x.height : 0), of = this.menus.garagem.oficina;
-    let n = of.pixels + t.ui.pixels + px(this.tela.ctx.canvas) + px(this.foto) + px(this.hud.camadaTopo);
+    let n = of.pixels + t.ui.pixels + px(this.tela.ctx.canvas) + px(this.foto) + px(this.hud.camadaTopo) + memoriaViagem() / 4;
     for (const l of [canvasAtlas(), t.mapaPronto || [], t.fundos.values(), c.imagensObjetos.values(), c.camadas.map((q) => q.tela), [c.pilares && c.pilares.canvas], [...c.blocos.values()].map((b) => b.canvas), c.livres]) for (const q of l) n += px(q);
     if (this.base && this.base.arte) for (const q of this.base.arte.telas()) n += px(q);
     for (const id in this.f.chefes) { const a = this.artesChefes && this.artesChefes[id]; if (a && a.telas) for (const q of a.telas()) n += px(q); }
@@ -358,8 +359,36 @@ export class Partida {
     this.espera = null; liberarImagens();
     this.copiarTela();
     this.configurar(sel, true);
-    this.estado = 'preparando';
+    this.estado = 'preparando'; this.prepararViagem();
     this.preparo = { passos: this.passosJogar(), t: 0, ultimo: 0 };
+  }
+  // ------------------------------------------------------------- viagem 3D pelo mapa (v0.43.0, src/game/viagem.js)
+  // A estrada que sai desta fase (ou da fase do bônus) para a fase "id"; sem id: há alguma?
+  estradaDaqui(id) {
+    const T = this.f.viagem.trechos, de = this.bonus ? this.bonus.fase : this.fase && this.fase.id;
+    return de ? (id ? T[de + '>' + id] : Object.keys(T).some((k) => k.startsWith(de + '>'))) : null;
+  }
+  // A fase começou: baixa a folha do veículo, se houver viagem depois dela (ou no filme que vai abrir agora).
+  prepararViagem() {
+    const cena = (this.selecao && this.selecao.rever) || (this.fase && this.fase.cenaAntes), rot = this.f.historia.filmes[cena], abre = !!(rot && rot.viagem);
+    this.viajou = false; this.querViagem = null;
+    if (!abre && !this.estradaDaqui()) { soltarViagem(true); return; }
+    prepararViagem(this, this.tanque.ficha.id); if (abre) abrirFolha(this);
+  }
+  // Resultado na tela: se PRÓXIMA FASE vai mostrar a viagem, abre a folha. Uma viagem só: não toca de novo se o filme
+  // acabou de mostrar, nem se o filme que abre a próxima fase já começa com ela.
+  talvezViajar() {
+    if (this.querViagem !== null || !this.resultado) return;
+    const id = this.resultado.proxima, prox = id && this.f.fases[id], rot = prox && this.f.historia.filmes[prox.cenaAntes];
+    this.querViagem = !!(this.resultado.opcoes.includes('proxima') && !this.viajou && !(rot && rot.viagem) && this.estradaDaqui(id)) && this.f.mapaFases.estradas[this.estradaDaqui(id)];
+    if (this.querViagem) { abrirFolha(this); imagem(this.querViagem.pintura || this.f.mapaFases.pinturas[0]); }
+  }
+  // PRÓXIMA FASE no resultado: a viagem (se a folha já chegou) e depois a fase.
+  irProxima(id) {
+    const ir = () => { soltarViagem(); this.jogar({ tipo: 'fase', id }); }, v = this.tanque.ficha.id;
+    if (!this.querViagem || !viagemPronta(v)) { ir(); return; }
+    this.cena = new TelaViagem(this, this.estradaDaqui(id), v, this.f.fases[id].nome); this.cenaDepois = ir;
+    this.cenaEstadoAntes = this.estado; this.estado = 'cena';
   }
   // v0.18.1 (perfil leve): antes de preparar a fase, solta o que ela não usa.
   *passosJogar() {
@@ -510,10 +539,14 @@ export class Partida {
 
   atualizarCena(dt) {
     const ent = this.entrada, segura = (a) => ent.jogador(0).seg[a] || ent.jogador(1).seg[a];
-    this.cena.atualizar(dt, { segA: segura('confirmar') });
+    // v0.43.0: na viagem pelo mapa, clicar ou tocar em qualquer lugar também pula
+    if (!this.cliqueCena) { this.cliqueCena = {}; this.tela.ctx.canvas.addEventListener('pointerdown', () => { if (this.estado === 'cena' && this.cena && this.cena.viajando) this.cliqueCena.foi = true; }); }
+    const clicou = this.cliqueCena.foi; this.cliqueCena.foi = false;
+    this.cena.atualizar(dt, { segA: segura('confirmar') || clicou });
     if (!this.cena.terminou) return;
     if (this.registro && !this.cena.pulou) this.registro.marcarCena(this.cena.cena.id);
     const depois = this.cenaDepois, filme = this.cena instanceof Filme;
+    if (this.cena.viajou) this.viajou = true;
     this.cena = null;
     this.cenaDepois = null;
     this.estado = this.cenaEstadoAntes;
@@ -662,7 +695,7 @@ export class Partida {
     ent.atualizar(dt);
     if (this.desempenho) this.desempenho.passo(dt);
     this.tempo += dt;
-    const luta = NA_LUTA.includes(this.estado); if (luta !== obrasPausadas()) pausarObras(luta);   // robô 3D: nada é gerado durante a luta
+    const luta = NA_LUTA.includes(this.estado) && !this.querViagem; if (luta !== obrasPausadas()) pausarObras(luta); pedirRobo();   // robô 3D: nada é gerado durante a luta
     this.droneManual = ent.vagaAtiva(1) || ent.tecladoJogador2Ativo;
     // (segurando LB, o View é do atalho do medidor de desempenho: não troca a tela cheia)
     if (ent.alguemApertou('telaCheia') && !(this.desempenho && this.desempenho.atalhoArmado)) this.tela.alternarTelaCheia();
@@ -706,6 +739,7 @@ export class Partida {
         // Venceu o chefe da fase: a cena da vitória (ficha da fase: cenaVitoria)
         // entra antes da tela de resultado, uma vez por partida.
         if (this.estado === 'vitoria' && this.tempoFim > this.f.ajustes.hud.tempoAntesResultado && this.cenaVitoriaPendente()) { this.cenaVitoriaTocou = true; this.tocarCena(this.fase.cenaVitoria); }
+        if (!this.cenaVitoriaPendente() && this.estado !== 'cena') this.talvezViajar();
         break;
       default:
         // Menu principal, seleção de fase, opções e "apagar progresso" (src/game/menus.js).
@@ -900,15 +934,17 @@ export class Partida {
     else s.faixaMusica(base);
     if (mm && mm.adiantarChefe && this.estado === 'jogando' && !this.musicaChefe && this.fase && this.fase.ondas && this.fase.ondas.some((o) => o.chefe)) s.adiantarMusica(mm.faixaChefe);
     // Motor: acompanha a velocidade e o acelerador.
-    const ligado = filme ? filme.comMotor : t.vivo && this.estado === 'jogando';
+    const via = this.estado === 'cena' && this.cena instanceof TelaViagem ? this.cena : null;
+    const ligado = filme ? filme.comMotor : via ? via.motor > 0 && 0.35 : t.vivo && this.estado === 'jogando';
     let k = 0;
-    if (filme) k = Math.min(1, Math.abs(filme.p.tanque.vx) / (t.ficha.motor.velocidade * t.ficha.rodas.raio) * 0.8 + 0.1);
+    if (via) k = via.motor; else if (filme && filme.motor) k = filme.motor;
+    else if (filme) k = Math.min(1, Math.abs(filme.p.tanque.vx) / (t.ficha.motor.velocidade * t.ficha.rodas.raio) * 0.8 + 0.1);
     else if (t.vivo) {
       const vmax = t.ficha.motor.velocidade * t.ficha.rodas.raio;
       const acel = this.estado === 'jogando' ? Math.abs(this.entrada.jogador(0).mover) : 0;
       k = Math.min(1, Math.abs(t.vx) / vmax * 0.8 + acel * 0.3);
     }
-    s.motor(som(t.ficha, 'motor'), k, !!ligado, filme ? +ligado : 1);
+    s.motor(som(t.ficha, 'motor'), k, !!ligado, filme || via ? +ligado : 1);
     // Rotor contínuo do apoio aéreo: mais alto (e mais aberto) perto da câmera,
     // sumindo ao ir embora. Distâncias em rotorDistancia da ficha da habilidade.
     const esp = this.habTanque && this.habTanque.defs.especial;

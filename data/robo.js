@@ -94,7 +94,7 @@ export default {
   },
 
   // Figuras feitas do 3D (src/engine/robo-gerar.js): tamanho em relação ao desenho, em 1080p (720p faz menores).
-  figuras: { lado: 0.5, corpo: 0.6, mapa: 1, voltas: 0.8, espera: 25 },   // espera = segundos antes de desistir do 3D
+  figuras: { lado: 0.5, corpo: 0.6, mapa: 1, giro: 1.2, voltas: 0.8, espera: 25 },   // espera = segundos antes de desistir do 3D
 
   // Ele olha para quem joga (src/game/olhar-robo.js). Segundos; vida e projetil são os limites para ele NÃO olhar.
   olhar: { cada: [12, 25], vira: 0.32, fica: 1.36, vidaMinima: 0.4, projetil: 14, depoisDoDano: 3, comecoDoChefe: 6 },

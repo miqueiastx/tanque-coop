@@ -10,7 +10,7 @@ import { pararFolha } from './robo-mapa.js';
 import { TelaMapa, milhar } from './tela-mapa.js';
 import { ITENS_PRINCIPAL, ITENS_PAUSA, itensOpcoes, ABAS_OPCOES } from './menus.js';
 import { desenharIcone } from './icones.js';
-import { figuraVeiculo } from './figuras.js';
+import { figuraJogador, figuraVeiculo } from './figuras.js';
 import { pintarCorpo, roboPronto } from '../engine/robo.js';
 import { idDrone } from './equipar.js';
 import { Interface, prepararFundo } from '../engine/ui/componentes.js';
@@ -273,8 +273,8 @@ export class Telas extends TelaMapa {
     if (ocupada) {
       ui.painel(ctx, x, y, w, h, 'verde');
       this.pisoBoxe(ctx, cx, y + h - 190, w - 130);
-      const larg = j === 0 ? 480 : 400, sobe = j === 0 ? Math.sin(p.tempo * 2) * 2 : 26 + Math.sin(p.tempo * 3) * 10;
-      figuraVeiculo(ctx, p, ui, id, cx, y + h - 176 - sobe, larg);
+      const L = this.u.entrada.larguras, larg = j === 0 ? L[id] || L.outros : 400, sobe = j === 0 ? Math.sin(p.tempo * 2) * 2 : 26 + Math.sin(p.tempo * 3) * 10;
+      if (j === 0) figuraJogador(ctx, p, ui, id, cx, y + h - 176 - sobe, larg); else figuraVeiculo(ctx, p, ui, id, cx, y + h - 176 - sobe, larg);
       const nome = j === 0 ? p.f.veiculos[id].garagem.nome : p.f.suportes[idDrone(p.f, p.progresso)].garagem.nome;
       ui.texto(ctx, nome, cx, y + h - 112, 56);
       ui.icone(ctx, 'certo', x + w - 74, y + 74, 30, { cor: '#8be04f' });
@@ -327,12 +327,9 @@ export class Telas extends TelaMapa {
   cartaoJogador(ctx, p, j, c) {
     const ui = this.ui, x = c.x + j * (c.w + c.espaco), ativo = j === 0 ? p.entrada.vaga(0) !== null : p.droneManual || p.entrada.vaga(1) !== null;
     ui.painel(ctx, x, c.y - c.h / 2, c.w, c.h, j === 0 ? 'verde' : ativo ? 'azul' : 'creme', 26);
-    // v0.42.0: o J1 é o robô do jogador, com o visual dele, do peito para cima e saindo por cima do cartão
-    if (j === 0 && roboPronto()) {
-      const R = c.robo;
-      ctx.save(); ctx.beginPath(); ctx.rect(x, c.y - c.h * 2, c.w, c.h * 2.5 - 5); ctx.clip();
-      ctx.translate(x + R.x, c.y + c.h / 2 + R.baixo); ctx.scale(R.alto / 640, R.alto / 640); pintarCorpo(ctx, 'normal'); ctx.restore();
-    } else figuraVeiculo(ctx, p, ui, j === 0 ? p.tanqueEscolhido() : 'drone', x + 80, c.y + c.h / 2 - 20, j === 0 ? 106 : 96);
+    // v0.43.0: o J1 é o veículo escolhido com o robô do jogador em cima, saindo por cima do cartão
+    const V = c.veiculo, id = j === 0 ? p.tanqueEscolhido() : 'drone';
+    if (j === 0) figuraJogador(ctx, p, ui, id, x + V.x, c.y + c.h / 2 - V.baixo, V.larguras[id] || V.larguras.outros); else figuraVeiculo(ctx, p, ui, id, x + 80, c.y + c.h / 2 - 20, 96);
     ui.texto(ctx, j === 0 ? this.t.j1 : ativo ? this.t.j2 : this.t.auto, x + c.w - 72, c.y - 4, 42, { cor: '#fff' });
   }
 

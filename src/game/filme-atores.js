@@ -8,6 +8,7 @@ import { imagem } from '../engine/imagens.js';
 import { Veiculo } from '../engine/veiculo.js';
 import { FUMACA, FOGO } from '../engine/particulas.js';
 import { desenharArara } from '../engine/arte-arara.js';
+import { Viagem, viagemPronta, abrirFolha, folhas, soltarViagem } from './viagem.js';
 
 const A = 'assets/historia/atores/';
 const MAPA1 = 'assets/cenarios/mapa/panorama.webp';
@@ -21,7 +22,7 @@ const lim = (v, a, b) => Math.max(a, Math.min(b, v));
 const escalaMapa = (y) => 14 + 9 * lim((y - 478) / 330, 0, 1);
 
 export class FilmeAtores extends Filme {
-  constructor(rot, p, rec) { super(rot, p, rec); this.robos = []; this.exercito = []; this.ondas = []; this.aurora = null; this.nave = null; this.tom = null; this.via = null; }
+  constructor(rot, p, rec) { super(rot, p, rec); this.calmo = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches; this.comViagem = !!rot.viagem; if (this.comViagem) abrirFolha(p); this.robos = []; this.exercito = []; this.ondas = []; this.aurora = null; this.nave = null; this.tom = null; this.via = null; }
 
   // O filme acontece no mapa sem marcas de luta: sem crateras e com casas e árvores em pé (soltar devolve tudo).
   limparChao(q) {
@@ -30,9 +31,13 @@ export class FilmeAtores extends Filme {
     t.restaurar(); for (const [a, b] of marcas) cen.terrenoMudou(a, b);
     cen.destrutiveis.restaurar(); for (const o of cen.objetos) { o.y = o.yAlvo = cen.alturaObjeto(o); o.descendo = false; }
   }
+  // v0.43.0: espera (com o limite de sempre) a folha do veículo da viagem.
+  pronto() { return super.pronto() && !(this.comViagem && ['baixando', 'guardada', 'abrindo'].includes(folhas.estado)); }
+  get viajando() { return this.estado === 'tocando' && !!this.via; }
+  get motor() { const n = this.via && this.via.nova; return n ? (n.oculto || n.tita ? 0.05 : lim(n.v / 3.4, 0, 1) * 0.8 + 0.1) : null; }
   soltar() {
     if (this.solto) return;
-    super.soltar();
+    super.soltar(); if (this.comViagem) soltarViagem();
     this.robos = []; this.exercito = []; this.ondas = []; this.aurora = this.nave = this.via = this.arara = null; this.penas = []; this.caminhos = null;
   }
   // Com a tela preta: as figuras (uma por quadro, pelo roteiro.aquecer) e depois o chão em volta do palco.
@@ -222,6 +227,13 @@ export class FilmeAtores extends Filme {
     const X = this.rot.palco; this.limparPista(X - 14, X + 60); this.colocar(this.p.tanque, X - 8); this.nave = null; this.aurora = null; this.comTanque = true;
     this.prepararVia(o);
   }
+  // v0.43.0: o veículo do jogador em 3D (src/game/viagem.js). Sem a folha dele, vale o tanque de lado, como antes.
+  veiculoNaVia(o) {
+    const id = this.p.tanque.ficha.id; if (!viagemPronta(id)) return null;
+    const n = new Viagem(this.partida, { rota: o.rota, id, dur: o.dur, leve: this.leve, calmo: this.calmo });
+    n.aoPisar = () => { if (this.estado === 'tocando') this.r.sons.tocar(n.f.somDoPe || this.p.tanque.ficha.sons.passos); };
+    return n;
+  }
   prepararVia(o) {
     const R = this.p.f.mapaFases.estradas[o.rota], q = R.pontos, L = [0]; for (let i = 1; i < q.length; i++) L.push(L[i - 1] + Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]));
     const X = this.rot.palco, v = this.p.tanque;
@@ -229,6 +241,7 @@ export class FilmeAtores extends Filme {
     vi.pt = this.naVia(0); vi.n = null; vi.lado = vi.pt.dir; const e = this.escMapa(vi.pt.y); vi.olho = { x: vi.pt.x + 40, y: vi.pt.y - 60 }; vi.drone = { x: vi.pt.x - 3 * e, y: vi.pt.y - 4 * e, a: 0 }; vi.aurora = { x: vi.pt.x + 3 * e, y: vi.pt.y - 4.6 * e };
     // metros que o caminho tem, para sair e chegar na hora certa
     // tabela: quantos metros o tanque já andou em cada 2 pixels de estrada (a posição sai dela, igual em qualquer passo)
+    vi.nova = this.veiculoNaVia(o); if (vi.nova) { const n = vi.nova; vi.pt = n; vi.lado = n.dir; vi.olho = { x: n.x + 40 * n.dir, y: n.y - 60 }; const sobe = n.tita ? 1.5 : 0; vi.drone = { x: n.x - 3 * n.e * n.dir, y: n.y - (4 + sobe) * n.e, a: 0 }; vi.aurora = { x: n.x + 3 * n.e * n.dir, y: n.y - (4.6 + sobe) * n.e }; }
     let m = 0; const tab = vi.tab = [0]; for (let d = 0; d < vi.total; d += 2) tab.push(m += 2 / this.pxPorMetro(this.naVia(d + 1)));
     // tanque mais lento que a viagem pede (Robô Titã): cada metro dele vale mais estrada, para chegar antes do título
     const mt = v.ficha.motor, cabe = 0.9 * mt.velocidade * v.ficha.rodas.raio * (o.dur - 1.3); vi.passada = Math.max(1, m / cabe); vi.metros = m / vi.passada; vi.metrosAndados = 0; vi.it = 0;
@@ -241,8 +254,9 @@ export class FilmeAtores extends Filme {
     const tr = R.tras && i >= R.tras[0] && i <= R.tras[1];
     return { x: mist(a[0], b[0], k), y: mist(a[1], b[1], k), dir: b[0] - a[0] >= -14 ? 1 : -1, ang: lim(Math.atan2(ty, Math.abs(tx) + 30), -0.55, 0.55), tras: tr, alto: tr ? Math.sin(Math.PI * lim((s - L[R.tras[0] - 1]) / (L[R.tras[1]] - L[R.tras[0] - 1]), 0, 1)) : 0 };
   }
-  passoViagem(dt, t) {
-    const vi = this.via, v = this.p.tanque, e0 = this.escMapa(vi.pt.y);
+  // Reserva: o tanque do palco, de lado, escorregando pela estrada.
+  andarDeLado(dt, t, vi, v) {
+    const e0 = this.escMapa(vi.pt.y);
     // velocidade: arranca, cruza e freia no fim
     const cruz = vi.metros / Math.max(1, vi.dur - 1.3), resta = vi.metros - vi.metrosAndados, quer = t < 0.35 ? 0 : Math.min(cruz, Math.max(1, Math.sqrt(Math.max(0, 2 * 4.2 * resta))));
     this.passoMundo(dt, vi.s >= vi.total || t < 0.35 ? 0 : lim((quer - v.vx) * 0.9 + quer * 0.09, -1, 1));
@@ -253,12 +267,17 @@ export class FilmeAtores extends Filme {
     const ult = vi.marcas[vi.marcas.length - 1]; if (!ult || Math.hypot(ult[0] - pt.x, ult[1] - pt.y) > 3) vi.marcas.push([pt.x, pt.y, e, pt.tras || !ult || ult[4], pt.tras]);
     // poeira das esteiras e fumaca do escapamento: ficam onde nasceram
     vi.tPo -= dt * (0.25 + anda); if (vi.tPo < 0 && !(anda > 0.08 && !(pt.tras && pt.alto > 0.1))) vi.tPo = 0; else if (vi.tPo < 0) { vi.tPo += this.leve ? 0.16 : 0.08; const neve = pt.x > 850 && pt.x < 1200, asfalto = pt.x > 1290 || vi.R.noite; vi.po.push({ x: pt.x - pt.dir * e * (1.7 + Math.random()), y: pt.y - Math.random() * 2, vx: -pt.dir * (6 + 12 * Math.random()), vy: -7 - 12 * Math.random(), r: e * (0.16 + 0.2 * Math.random()), t: 0, d: 0.8 + Math.random() * 0.6, cor: asfalto ? '#a9a49c' : neve ? '#ffffff' : '#dcbf92', a: 0.5 }); }
+  }
+  passoViagem(dt, t) {
+    const vi = this.via, v = this.p.tanque, n3 = vi.nova; this.viajou = true;
+    if (n3) { n3.passo(dt); vi.s = n3.s; vi.lado += lim(n3.dir - vi.lado, -dt * 15, dt * 15); } else this.andarDeLado(dt, t, vi, v);
+    const pt = vi.pt, e = n3 ? n3.e : this.escMapa(pt.y), anda = lim((n3 ? n3.v : v.vx) / (n3 ? 3 : 5), 0, 1);
     const n = vi.nave === undefined ? -1 : (t - vi.nave) / 3.1; vi.n = n > 0 && n < 1 ? n : null; vi.t = t;
     if (vi.n !== null) for (vi.tNave += dt * 30 * this.fator; vi.tNave >= 1; vi.tNave--) { const q = this.naveNoMapa(); vi.po.push({ x: q.x - q.w * 0.42, y: q.y + q.w * 0.12, vx: -20, vy: -6, r: q.w * 0.05, t: 0, d: 1.1, cor: '#6f655f', a: 0.6 }); }
     for (const q of vi.po) { q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 1 - 1.5 * dt; q.vy *= 1 - 0.9 * dt; } vi.po = vi.po.filter((q) => q.t < q.d);
     // drone e Aurora acompanham o tempo todo (no trecho escondido, voam por cima do morro)
     const seg = (o, x, y, k) => { const ax = o.x; o.x += (x - o.x) * passo30(k / 30, dt); o.y += (y - o.y) * passo30(k / 30, dt); o.v = (o.x - ax) / Math.max(dt, 1e-3); };
-    const sobe = pt.alto * 62, g = t * 1.6; seg(vi.drone, pt.x - pt.dir * e * 2.6, pt.y - e * 4.3 - sobe + Math.sin(t * 2.6) * 3, 5); seg(vi.aurora, pt.x + pt.dir * e * 2.3 + Math.cos(g) * e * 0.8, pt.y - e * 4.9 - sobe * 1.05 + Math.sin(g * 1.3) * e * 0.5, 4);
+    const sobe = pt.alto * 62 + (n3 && n3.tita ? e * 1.5 : 0), g = t * 1.6; seg(vi.drone, pt.x - pt.dir * e * 2.6, pt.y - e * 4.3 - sobe + Math.sin(t * 2.6) * 3, 5); seg(vi.aurora, pt.x + pt.dir * e * 2.3 + Math.cos(g) * e * 0.8, pt.y - e * 4.9 - sobe * 1.05 + Math.sin(g * 1.3) * e * 0.5, 4);
     seg(vi.olho, pt.x + (vi.dx || 0) * suave((t - vi.dur + 1) / 1.6) + pt.dir * 45 * anda, pt.y - 80 - sobe * 0.4, 2.6);
   }
   // O pedaço da pintura que a câmera mostra agora, em pixels da pintura (as mesmas contas de Filme.pintura).
@@ -272,15 +291,16 @@ export class FilmeAtores extends Filme {
     return { x, y, ang: lim(Math.atan2(y2 - y, x2 - x), -0.5, 0.4) + Math.sin(this.T * 9) * 0.03, w: j.vw * mist(0.2, 0.12, n) };
   }
   desenharViagem(ctx, t) {
-    const vi = this.via, pt = vi.pt, v = this.p.tanque, e = this.escMapa(pt.y), MAPA = vi.R.pintura || MAPA1, LG = vi.R.largura || 1920, noite = vi.R.noite, c = { zoom: this.janela().zoom, x: vi.olho.x / LG, y: vi.olho.y / 1080 };
+    const vi = this.via, pt = vi.pt, v = this.p.tanque, e = vi.nova ? vi.nova.e : this.escMapa(pt.y), MAPA = vi.R.pintura || MAPA1, LG = vi.R.largura || 1920, noite = vi.R.noite, c = { zoom: this.janela().zoom, x: vi.olho.x / LG, y: vi.olho.y / 1080 };
     this.pintura(ctx, MAPA, c, c, 0, t, (g) => {
       if (noite) this.noiteNoMapa(g, t); else {
       this.brilhos(g, t, 1450, 1690, 575, 700, 14, '#ffffff'); this.gaivotas(g, t, [[1450, 330, 14, 11, 0], [1500, 350, 14, 8, 1.5], [420, 170, 12, 11, 2], [470, 190, 12, 8, 3]]);
       for (let i = 0; i < 6; i++) { const f = (t * 0.2 + i / 6) % 1; g.globalAlpha = 0.5 * Math.sin(Math.PI * f); g.fillStyle = '#e9e4de'; g.beginPath(); g.arc(1258 + f * 26 + Math.sin(f * 6) * 5, 436 - f * 60, 4 + 11 * f, 0, 7); g.fill(); } g.globalAlpha = 1; }
       if (vi.extra) vi.extra(g, t);
+      const po = (frente) => { for (const q of vi.po) if ((q.y > pt.y - 3) === frente) { const k = q.t / q.d; g.globalAlpha = q.a * (1 - k); g.fillStyle = q.cor; g.beginPath(); g.arc(q.x, q.y, q.r * (1 + 2.2 * k), 0, 7); g.fill(); } g.globalAlpha = 1; };
+      if (vi.nova) { vi.nova.desenhar(g); po(false); po(true); } else {
       // marcas das esteiras no caminho
       g.strokeStyle = 'rgba(70,45,30,0.22)'; g.lineCap = 'butt'; g.setLineDash([2.2, 2]); for (const d of [-0.05, 0.22]) { g.lineWidth = 2.6; g.beginPath(); vi.marcas.forEach(([x, y, z, corta]) => (!corta ? g.lineTo(x, y + d * z) : g.moveTo(x, y + d * z))); g.stroke(); } g.setLineDash([]);
-      const po = (frente) => { for (const q of vi.po) if ((q.y > pt.y - 3) === frente) { const k = q.t / q.d; g.globalAlpha = q.a * (1 - k); g.fillStyle = q.cor; g.beginPath(); g.arc(q.x, q.y, q.r * (1 + 2.2 * k), 0, 7); g.fill(); } g.globalAlpha = 1; };
       po(false);
       // o tanque do palco, com a inclinacao da estrada e o balanco da suspensao
       const incl = Math.atan2(this.altura(v.x + 1.4) - this.altura(v.x - 1.4), 2.8), L = Math.abs(vi.lado) < 0.42 ? 0.42 * Math.sign(vi.lado || 1) : vi.lado;
@@ -288,6 +308,7 @@ export class FilmeAtores extends Filme {
       g.save(); g.translate(pt.x, pt.y + 1); g.scale(e * L, -e); g.rotate(-pt.ang * 0.45 - incl); g.translate(-v.x, -this.altura(v.x)); v.desenhar(g, this.p.tempo, null); g.restore();
       po(true);
       if (vi.R.oculta && pt.tras) { g.drawImage(this.telaOculta(MAPA), vi.R.caixa[0], vi.R.caixa[1]); }
+      }
       const d = this.p.drone, D = vi.drone, x0 = d.x, y0 = d.y; g.save(); g.translate(D.x, D.y); g.rotate(lim(D.v / 260, -0.22, 0.22)); g.scale(e * 1.05 * (vi.lado < 0 ? -1 : 1), -e * 1.05); d.x = d.y = 0; d.desenhar(g, this.p.tempo); d.x = x0; d.y = y0; g.restore();
       g.save(); g.translate(vi.aurora.x, vi.aurora.y); g.scale(e, -e); this.desenharAurora(g, { x: 0, y: 0, esc: 0.95, incl: -lim(vi.aurora.v / 260, -0.25, 0.25) }); g.restore();
       if (vi.n !== null) {

@@ -146,13 +146,14 @@ export default {
     garagem: { x: 350, y: 590, w: 480, h: 134 },
     opcoes:  { x: 180, y: 765, w: 136, h: 136 },
     // cartões dos jogadores no rodapé
-    // robo = o robô do jogador no cartão do J1: meio (px da borda esquerda), altura dele e quanto dele fica escondido embaixo
-    jogadores: { x: 1234, y: 856, w: 280, h: 92, espaco: 24, robo: { x: 88, alto: 270, baixo: 132 } }
+    // veiculo = o veículo do J1 (com o robô dele em cima): meio (px da borda esquerda), quanto fica acima da borda de baixo e a largura de cada um
+    jogadores: { x: 1234, y: 856, w: 280, h: 92, espaco: 24, veiculo: { x: 96, baixo: 12, larguras: { tita: 78, outros: 170 } } }
   },
   ativacao: { logo: { x: 400, y: 118, largura: 620 } },
   entrada: {
     titulo: { y: 120, tamanho: 84 },
-    cartao: { y: 560, w: 760, h: 620, x: [525, 1395] }
+    cartao: { y: 560, w: 760, h: 620, x: [525, 1395] },
+    larguras: { lebre: 380, tita: 185, outros: 480 }   // largura do veículo no cartão do J1 (a cabeça do robô não encosta na fita "TANQUE")
   },
   opcoes: {
     painel: { x: 270, y: 260, w: 1380, h: 660 },

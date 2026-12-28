@@ -3,6 +3,7 @@
 // Usado pelo worker (robo-worker.js) e, onde ele não existe, na própria página (robo-obra.js).
 //   lado  = busto sentado na escotilha, olhando de "para a frente do tanque" (0) até "para quem joga" (5);
 //   corpo = de frente, inteiro: normal, feliz e triste (menus, telas de fim, robô que pula fora do tanque);
+//   giro  = da cintura para cima, 31 direções (viagem pelo mapa, v0.43.0);
 //   mapa  = 16 direções x 8 passos + parado; voltas = 8 ângulos (oficina sem WebGL).
 // m = o pacote 3D; v = o visual já nas posições das listas do modelo (fichaVisual, em robo.js).
 // ============================================================================
@@ -99,7 +100,16 @@ async function mapa(P, b, escala, folga, m) {
   return { canvas, larg: l, alt: a, escala, passos, direcoes, peX: (pe.x + 1) / 2 * larg, peY: (1 - pe.y) / 2 * alt };
 }
 
-const FAZ = { lado, corpo, voltas, mapa };
+// Na viagem (v0.43.0): só da cintura para cima, visto de cima, virando de "de" em "passo" graus. cx, cy = centro da cabeça no quadro.
+async function giro(P, b, escala, folga, m) {
+  const L = 130, A = 130, U = 15, colunas = 8, poses = 31, de = -112.5, passo = 7.5, l = Math.round(L * escala), a = Math.round(A * escala), [canvas, c] = lona(l * colunas, a * Math.ceil(poses / colunas));
+  P.tamanho(l * 2, a * 2, 3 * escala); P.olhar(0, 4.3, A / U, 32 * Math.PI / 180); emPe(b); olhos(b, 'aberto'); for (const q of b.pn) q.o.visible = false; b.anda(0.4);
+  P.E.c.updateMatrixWorld(); const h = new m.T.Vector3(0, 4.58, 0).project(P.E.c);
+  for (let i = 0; i < poses; i++) { b.g.rotation.y = (de + i * passo) * Math.PI / 180 + Math.PI / 2; c.drawImage(P.E.foto(b.g), i % colunas * l, Math.floor(i / colunas) * a, l, a); if (i % 4 === 3) await folga(); }
+  return { canvas, larg: l, alt: a, escala, colunas, poses, de, passo, porUnidade: U * escala, cx: (h.x + 1) / 2 * l, cy: (1 - h.y) / 2 * a };
+}
+
+const FAZ = { lado, corpo, voltas, mapa, giro };
 // As listas do modelo passam a ser as da ficha (data/robo.js): preço, ordem, nomes e cores moram num lugar só.
 export function usarListas(m, l) { for (const k in l) m[k].splice(0, m[k].length, ...l[k]); }
 // quais = { lado: escala, corpo: escala, ... }. folga() é esperada entre os quadros: a placa de vídeo é a mesma do jogo.
