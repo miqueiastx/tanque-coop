@@ -4,8 +4,8 @@
 // estrelas por fase, diamantes, dicas já vistas, volumes e a GARAGEM (tanques e drones
 // comprados, escolhidos e níveis das melhorias).
 //
-// Formato (versão 11):
-//   { versao: 11,  (v9: + metas por fase e bloco bonus, veja abaixo)
+// Formato (versão 12):
+//   { versao: 12,  (v9: + metas por fase e bloco bonus, veja abaixo)
 //     fases: { 'fase-1': { concluida: true, melhorPontos: 5200, metas: [true, true, false], estrelas: 2 } },
 //     diamantes: 340,
 //     dicasVistas: { especial: true },   // dica encerrada de vez
@@ -32,7 +32,10 @@
 //       niveis: { casca: 2 },             // nível de cada peça (0 = recém-comprada; máximo 5)
 //       encaixes: { tatu: { lb: 'missil', rb: 'nitro', m1: 'casca', m2: null },
 //                   'beija-flor': { a: 'escudo', b: 'conserto', x: 'turbo', m1: null, m2: null } },
-//       extras: { tanque: false, drone: false } } }   // 2º encaixe de módulo comprado
+//       extras: { tanque: false, drone: false } },   // 2º encaixe de módulo comprado
+//     robo: {                             // v0.39.0 (versão 12): o robô do jogador (data/robo.js)
+//       visual: { cabeca: 'bone', costas: 'nada', olho: 'redondos', luz: 'azul', cor: 'marfim' },   // ids das opções
+//       comprados: ['cabeca-bone'] } }    // campo-id do que foi comprado (o que é grátis não entra)
 // Versão 1 (até a v0.3.x) guardava "moedas": a migração passa o saldo para
 // "diamantes", sem perder nada. Versão 2 (v0.4 a v0.5.2) não tinha "garagem":
 // a migração cria a garagem só com o tanque inicial, sem mexer no resto.
@@ -69,6 +72,8 @@
 // Versão 11 (v0.38.0): armas do tiro básico (bloco garagem.armas). Só para tanque com "garagem.armas" na ficha: a melhoria
 // "dano" dele passa a ser o NÍVEL DA ARMA equipada. O nível de dano já pago vira o nível da primeira arma da lista (a que
 // vem com o tanque). Os outros tanques continuam com a melhoria de dano deles. Arma que não existe sai sozinha: volta a primeira.
+// Versão 12 (v0.39.0): o robô do jogador (bloco robo). Save antigo ganha o robô marfim com antena, sem nenhuma compra; o resto
+// não muda. Opção que não existe, ou que não foi comprada, volta sozinha à primeira da lista.
 // Nos métodos abaixo, dono 'drone' (ou id null em niveis) = o drone escolhido.
 // Para mudar o formato no futuro: suba VERSAO e escreva a conversão em migrar().
 // ============================================================================
@@ -76,7 +81,7 @@ import { criarProgresso } from '../engine/progresso.js';
 
 const CHAVE = 'tanqueCoop.progresso';
 const CHAVE_VOLUMES_ANTIGA = 'tanqueCoop.volumes'; // até a v0.2.4 os volumes ficavam aqui
-const VERSAO = 11;
+const VERSAO = 12;
 
 // tanqueInicial: o tanque que todo jogador já tem (data/index.js, partida.tanque).
 // droneInicial: o drone que todo jogador já tem (data/index.js, partida.drone).
@@ -156,9 +161,20 @@ export function validarArmas(armas, niveis, equip) {
   return r;
 }
 
+// v12: o robô do jogador. opcoes = data/robo.js, "opcoes": { cabeca: [{ id, preco }, ...], ... }.
+export function validarRobo(robo, opcoes) {
+  const r = ehObjeto(robo) ? robo : {}, vis = ehObjeto(r.visual) ? r.visual : {}, comprados = [], visual = {};
+  for (const c in opcoes) for (const o of opcoes[c]) if (o.preco > 0 && Array.isArray(r.comprados) && r.comprados.includes(c + '-' + o.id)) comprados.push(c + '-' + o.id);
+  for (const c in opcoes) {
+    const o = opcoes[c].find((q) => q.id === vis[c]);
+    visual[c] = o && (!o.preco || comprados.includes(c + '-' + o.id)) ? o.id : opcoes[c][0].id;
+  }
+  return { visual, comprados };
+}
+
 // Confere o save inteiro, campo a campo. O que for inválido volta ao padrão; o resto fica como estava.
 // escolhas = { opcao: [valores aceitos] }
-export function validarSave(d, inicial, escolhas = {}, equip = null, droneInicial = 'beija-flor') {
+export function validarSave(d, inicial, escolhas = {}, equip = null, droneInicial = 'beija-flor', opcoesRobo = null) {
   const muito = Number.MAX_SAFE_INTEGER;
   d.diamantes = inteiro(d.diamantes, 0, muito, 0);
   const fases = {};
@@ -223,21 +239,23 @@ export function validarSave(d, inicial, escolhas = {}, equip = null, droneInicia
   d.garagem = { possuidos, selecionado: possuidos.includes(g.selecionado) ? g.selecionado : inicial, niveis,
     ...(equip && equip.armas ? { armas: validarArmas(g.armas, niveis, equip) } : g.armas ? { armas: g.armas } : {}),
     drones: { possuidos: dPoss, selecionado: dPoss.includes(gd.selecionado) ? gd.selecionado : droneInicial, niveis: dNiv } };
+  if (opcoesRobo) d.robo = validarRobo(d.robo, opcoesRobo);
   return validarEquipamentos(d, equip);
 }
 
 // ordemFases: lista de ids de fase, na ordem em que liberam (data/index.js).
 // opcoes.tanqueInicial: id do tanque que já vem na garagem (padrão 'tatu').
+// opcoes.robo: as opções do robô do jogador (data/robo.js, "opcoes").
 // opcoes.escolhas: { opcao: [valores aceitos] } (src/game/menus.js, ESCOLHAS_OPCOES).
 export function criarProgressoJogo(ordemFases, opcoes = {}) {
-  const inicial = opcoes.tanqueInicial || 'tatu', droneIni = opcoes.droneInicial || 'beija-flor', eqo = opcoes.equipamentos;
+  const inicial = opcoes.tanqueInicial || 'tatu', droneIni = opcoes.droneInicial || 'beija-flor', eqo = opcoes.equipamentos, opRobo = opcoes.robo || null;
   const padrao = () => ({ versao: VERSAO, fases: {}, bonus: {}, diamantes: 0, dicasVistas: {}, dicasVezes: {}, volumes: null,
-    garagem: garagemNova(inicial, droneIni), equipamentos: equipNovo() });
+    garagem: garagemNova(inicial, droneIni), equipamentos: equipNovo(), ...(opRobo ? { robo: validarRobo(null, opRobo) } : {}) });
   const prog = criarProgresso({
     chave: opcoes.chave || CHAVE,
     versao: VERSAO,
     padrao,
-    validar: (d) => validarSave(d, inicial, opcoes.escolhas, opcoes.equipamentos, droneIni),
+    validar: (d) => validarSave(d, inicial, opcoes.escolhas, opcoes.equipamentos, droneIni, opRobo),
     // Formatos antigos -> atual.
     migrar(d, versao) {
       if (versao < 2) {
@@ -270,6 +288,7 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
         if (ehObjeto(enc)) for (const k in enc) if (enc[k] === 'soco') enc[k] = 'salva';
       }
       // v11: o nível de "dano" do tanque com armas vira o nível da primeira arma (validarArmas, na conferência logo depois).
+      // v12: o robô novo entra sozinho na conferência (validarRobo).
       // v8: nada a converter (a conferência dos ids de veículos fica em validarSave).
       if (ehObjeto(d.garagem)) delete d.garagem.drone;
       if (ehObjeto(d.equipamentos) && ehObjeto(d.equipamentos.encaixes)) delete d.equipamentos.encaixes.drone;
@@ -497,6 +516,23 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
       arm().escolhida[id] = arma;
       prog.salvar();
       return true;
+    },
+    // ------------------------------------------------------------ robô do jogador (v0.39.0)
+    get visualRobo() { const r = d().robo; return r && r.visual ? r.visual : null; },
+    temRobo(campo, id) { const o = opRobo && opRobo[campo] && opRobo[campo].find((q) => q.id === id); return !!o && (!o.preco || d().robo.comprados.includes(campo + '-' + id)); },
+    // Usa uma opção grátis ou já comprada.
+    usarRobo(campo, id) {
+      if (!this.temRobo(campo, id)) return false;
+      d().robo.visual[campo] = id;
+      prog.salvar();
+      return true;
+    },
+    // Compra uma opção (o preço é o da ficha) e já põe no robô.
+    comprarRobo(campo, id) {
+      const o = opRobo && opRobo[campo] && opRobo[campo].find((q) => q.id === id);
+      if (!o || this.temRobo(campo, id) || !this.gastar(o.preco)) return false;
+      d().robo.comprados.push(campo + '-' + id);
+      return this.usarRobo(campo, id);
     },
     // Sobe uma melhoria em 1 nível pagando "custo". maximo = número de níveis.
     melhorar(id, melhoria, custo, maximo) {

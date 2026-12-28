@@ -17,16 +17,6 @@ const lim = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // Estrada da pintura do mapa das fases (1920 x 1080), de fase em fase. "tras" = trecho escondido: o tanque anda por
 // tras das arvores e do morro (OCULTA redesenha a pintura por cima dele) e so o drone e a Aurora aparecem, no ar.
-const ROTAS = {
-  'campos-canion': { pontos: [[226, 772], [262, 812], [322, 838], [372, 856], [430, 842], [560, 818], [650, 806], [722, 774], [764, 738], [758, 706]] },
-  'canion-neve': { pontos: [[758, 706], [782, 678], [860, 656], [950, 628], [1030, 606], [1068, 582], [1076, 556]] },
-  'neve-ponte': { pontos: [[1076, 556], [1054, 528], [1022, 512], [1044, 493], [1138, 480], [1290, 478], [1410, 484], [1500, 490], [1478, 513], [1420, 536], [1375, 553], [1340, 574], [1325, 602], [1334, 634], [1362, 661], [1412, 692]], tras: [5, 7],
-    oculta: [[[1163, 486], [1168, 455], [1184, 424], [1240, 414], [1300, 420], [1345, 440], [1400, 428], [1450, 430], [1476, 452], [1484, 492], [1400, 545], [1300, 520], [1280, 488]]], caixa: [1150, 400, 350, 150] },
-  // v0.36.0: na segunda pintura (o x conta dentro dela). O tanque entra atrás do morro e reaparece na avenida.
-  'costa-rio': { pintura: 'assets/cenarios/mapa/panorama-2.webp', largura: 2534, noite: true, escala: 0.74,
-    pontos: [[900, 830], [1000, 805], [1068, 765], [1098, 715], [1072, 660], [1004, 612], [996, 590], [1018, 573], [1060, 568], [1250, 600], [1430, 655], [1450, 700], [1480, 750], [1540, 792], [1630, 832], [1730, 865], [1840, 895]], tras: [8, 10],
-    oculta: [[[1024, 604], [1030, 566], [1085, 536], [1140, 496], [1250, 440], [1420, 470], [1434, 560], [1426, 640], [1424, 700], [1440, 738], [1400, 765], [1120, 700], [1078, 640]]], caixa: [1015, 435, 430, 335] }
-};
 // Metro do palco -> pixel da pintura: quanto mais longe (mais alto na pintura), menor.
 const escalaMapa = (y) => 14 + 9 * lim((y - 478) / 330, 0, 1);
 
@@ -233,7 +223,7 @@ export class FilmeAtores extends Filme {
     this.prepararVia(o);
   }
   prepararVia(o) {
-    const R = ROTAS[o.rota], q = R.pontos, L = [0]; for (let i = 1; i < q.length; i++) L.push(L[i - 1] + Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]));
+    const R = this.p.f.mapaFases.estradas[o.rota], q = R.pontos, L = [0]; for (let i = 1; i < q.length; i++) L.push(L[i - 1] + Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]));
     const X = this.rot.palco, v = this.p.tanque;
     const vi = this.via = { ...o, R, L, total: L[L.length - 1], s: 0, xAnt: X - 8, lado: 1, po: [], marcas: [], tPo: 0, tNave: 0, pt: null };
     vi.pt = this.naVia(0); vi.n = null; vi.lado = vi.pt.dir; const e = this.escMapa(vi.pt.y); vi.olho = { x: vi.pt.x + 40, y: vi.pt.y - 60 }; vi.drone = { x: vi.pt.x - 3 * e, y: vi.pt.y - 4 * e, a: 0 }; vi.aurora = { x: vi.pt.x + 3 * e, y: vi.pt.y - 4.6 * e };

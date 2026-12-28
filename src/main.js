@@ -16,6 +16,7 @@ import { validarFichas } from './game/validar.js';
 import { criarAtivacao } from './game/ativacao.js';
 import { criarSons } from './game/sons.js';
 import { criarProgressoJogo } from './game/progresso-jogo.js';
+import { configurarRobo, usarVisual, visualRobo, pedirRobo, soltarRobo } from './engine/robo.js';
 import { opcoesEquipamentos } from './game/equipar.js';
 import { preCarregarCenario, imagem } from './engine/imagens.js';
 import { ESTADOS_MENU, ESCOLHAS_OPCOES } from './game/menus.js';
@@ -47,7 +48,8 @@ abertura.etapa('Progresso salvo e qualidade');
 // "auto" = leve no Xbox. A opção fica no progresso salvo (fases, diamantes, dicas, volumes e
 // opções), já migrado e conferido aqui. Sem localStorage, o jogo segue sem salvar.
 const progresso = criarProgressoJogo(fichas.ordemFases || [], { tanqueInicial: fichas.partida.tanque, droneInicial: fichas.partida.drone, escolhas: ESCOLHAS_OPCOES,
-  equipamentos: opcoesEquipamentos(fichas) });
+  equipamentos: opcoesEquipamentos(fichas), robo: fichas.robo.opcoes });
+configurarRobo(fichas.robo); usarVisual(progresso.visualRobo || visualRobo()); pedirRobo().then(() => {}); soltarRobo();   // o robô do jogador (v0.39.0)
 const sinais = lerSinais(fichas.qualidade.auto);
 const qualidade = escolherPerfil(fichas.qualidade, progresso.opcao('qualidade', fichas.qualidade.padroes.qualidade), sinais, progresso.aparelho);
 // Resolução (v0.23.1): a opção vale por cima do perfil. "acima" = perfil Leve numa resolução maior que a dele:

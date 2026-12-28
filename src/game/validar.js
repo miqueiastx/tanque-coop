@@ -32,6 +32,48 @@ function corDePerigo(c) {
 const CAMPOS_DESVIRAR = ['anguloLimite', 'tempoConfirmar', 'tempoSegurar', 'tempoAutomatico', 'penalidadeVida', 'alturaReposicao'];
 const CAMPOS_HABILIDADE = ['nome', 'custo', 'duracao', 'recarga', 'efeito'];
 
+// v0.39.0: o robô do jogador (data/robo.js).
+const FORMAS_OLHO = ['redondo', 'serio', 'arregalado', 'feliz', 'bravo'];
+function validarRoboFicha(f, exigir) {
+  const r = f.robo, o = 'data/robo.js';
+  exigir(r && r.arte && r.partes && r.opcoes && r.tempos && r.sons && r.mapa, `${o}: precisa dos blocos arte, partes, opcoes, tempos, sons e mapa`);
+  if (!r || !r.opcoes || !r.partes) return;
+  const num = (x) => typeof x === 'number' && Number.isFinite(x), hex = (c) => /^#[0-9a-f]{6}$/i.test(c || '');
+  for (const k of ['imagem', 'pecas']) exigir(r.arte && typeof r.arte[k] === 'string' && r.arte[k], `${o}, arte: falta "${k}" (o caminho do arquivo)`);
+  for (const c of ['cabeca', 'costas', 'olho', 'luz', 'cor']) {
+    const l = r.opcoes[c], oc = `${o}, opcoes.${c}`;
+    exigir(Array.isArray(l) && l.length > 0, `${oc}: precisa ser uma lista com pelo menos uma opção`);
+    if (!Array.isArray(l)) continue;
+    exigir(new Set(l.map((q) => q.id)).size === l.length, `${oc}: há dois itens com o mesmo id`);
+    exigir(l[0] && l[0].preco === 0, `${oc}: a primeira opção é a do robô novo, então o preço dela precisa ser 0`);
+    l.forEach((q, i) => {
+      const oi = `${oc}, item ${i + 1} ("${q.id}")`;
+      exigir(/^[a-z0-9_]+$/.test(q.id || ''), `${oi}: "id" só pode ter letras minúsculas sem acento, números e _`);
+      exigir(typeof q.nome === 'string' && q.nome, `${oi}: falta "nome"`);
+      exigir(Number.isInteger(q.preco) && q.preco >= 0, `${oi}: "preco" precisa ser um número inteiro (0 = grátis)`);
+      if (c === 'cabeca' || c === 'costas') exigir(q.desenho === null || (typeof q.desenho === 'string' && q.desenho), `${oi}: "desenho" é o nome da peça em robo.json, ou null`);
+      if (c === 'luz' || c === 'cor') exigir(hex(q.cor), `${oi}: "cor" precisa ser como '#5aa0eb'`);
+      if (c === 'olho') exigir(FORMAS_OLHO.includes(q.forma), `${oi}: "forma" precisa ser ${FORMAS_OLHO.join(', ')}`);
+    });
+  }
+  const campos = Object.values(r.partes).flatMap((p) => p.campos || []);
+  for (const [id, p] of Object.entries(r.partes)) {
+    exigir(p.nome && p.explica && Array.isArray(p.mira) && p.mira.length === 2 && p.mira.every(num), `${o}, partes.${id}: precisa de nome, explica e mira [x, y]`);
+    for (const c of p.campos || []) exigir(r.opcoes[c], `${o}, partes.${id}: a lista "${c}" não existe em opcoes`);
+  }
+  for (const c in r.opcoes) exigir(campos.filter((q) => q === c).length === 1, `${o}: a lista "${c}" precisa aparecer em uma (e só uma) das partes`);
+  for (const k of ['voa', 'volta', 'sai', 'pinta', 'olho', 'chega', 'pressa']) exigir(r.tempos && num(r.tempos[k]) && r.tempos[k] > 0 && r.tempos[k] <= 5, `${o}, tempos.${k}: precisa ser maior que 0 e até 5`);
+  for (const k of ['voar', 'encaixar']) exigir(r.sons && f.audio.efeitos[r.sons[k]], `${o}, sons.${k}: o som "${r.sons && r.sons[k]}" não existe em data/audio/efeitos.js`);
+  for (const k of ['altura', 'velocidade', 'velocidadeLonge', 'passo', 'espera']) exigir(r.mapa && num(r.mapa[k]) && r.mapa[k] > 0, `${o}, mapa.${k}: precisa ser maior que 0`);
+  for (const id in r.piloto || {}) {
+    const q = r.piloto[id], op = `${o}, piloto.${id}`;
+    exigir(f.veiculos[id], `${op}: o tanque "${id}" não existe`);
+    exigir(['escala', 'x', 'y'].every((k) => num(q[k])) && q.escala > 0 && q.escala < 2, `${op}: precisa de escala (maior que 0), x e y`);
+    if (q.janela) exigir(Array.isArray(q.janela) && q.janela.length >= 6 && q.janela.length % 2 === 0 && q.janela.every(num), `${op}, janela: precisa ser uma lista de pares x, y (3 pontos ou mais)`);
+  }
+  exigir(r.mapa && hex(r.mapa.corDetalhe), `${o}, mapa.corDetalhe: precisa ser uma cor como '#7f7a6e'`);
+}
+
 export function validarFichas(f) {
   const erros = [];
   const exigir = (cond, msg) => { if (!cond) erros.push(msg); };
@@ -39,6 +81,7 @@ export function validarFichas(f) {
     for (const c of campos) exigir(obj && obj[c] !== undefined, `${onde}: falta o campo "${c}"`);
   };
 
+  validarRoboFicha(f, exigir);
   for (const [id, v] of Object.entries(f.veiculos)) {
     const onde = `veículo "${id}"`;
     faltando(v, v.voador ? CAMPOS_VOADOR : v.bomba ? CAMPOS_VEICULO.filter((c) => !SO_DE_CANHAO.includes(c)) : CAMPOS_VEICULO, onde);
@@ -255,6 +298,14 @@ export function validarFichas(f) {
       exigir(mk && typeof mk.x === 'number' && typeof mk.y === 'number', `data/mapa-fases.js: falta o marcador da fase "${id}" ({ x, y })`);
       if (mk) exigir(mk.x >= 0 && mk.x <= larguraMapa && mk.y >= 0 && mk.y <= 1080 - (mf.rodape ? mf.rodape.altura : 0), `data/mapa-fases.js: o marcador da fase "${id}" sai das pinturas (${larguraMapa} px no total) ou fica embaixo do rodapé`);
     }
+  }
+  const par = (q) => Array.isArray(q) && q.length === 2 && q.every(Number.isFinite), ord = f.ordemMapa || [];
+  for (const [k, c] of Object.entries((mf && mf.caminho) || {})) {   // v0.39.0: o robô anda entre os marcadores
+    const [a, b] = k.split('>'), o = `data/mapa-fases.js, caminho '${k}'`;
+    exigir(ord.indexOf(a) >= 0 && ord.indexOf(b) === ord.indexOf(a) + 1, `${o}: precisa ligar uma fase à seguinte ('fase-1>fase-2')`);
+    exigir(Array.isArray(c.pontos) && c.pontos.length && c.pontos.every(par), `${o}: "pontos" precisa ser uma lista de [x, y]`);
+    for (const m of c.morros || []) exigir(Array.isArray(m) && m.length >= 3 && m.every(par), `${o}: cada morro é um contorno de 3 ou mais pontos [x, y]`);
+    exigir(!c.jaTracado || par(c.jaTracado), `${o}: "jaTracado" precisa ser um ponto [x, y]`);
   }
   const diamantes = (v, onde) => { if (v !== undefined) exigir(Number.isInteger(v) && v >= 0, `${onde}: "diamantes" precisa ser um número inteiro (0 ou mais)`); };
   for (const [id, v] of Object.entries(f.veiculos)) diamantes(v.diamantes, `veículo "${id}"`);
@@ -1437,6 +1488,7 @@ function validarBlocoGaragem(ficha, o, tanque, g, exigir, faltando, armas) {
 function validarOficina(b, o, g, exigir, armas) {
   const f = b.oficina, q = `${o}, oficina`, num = (x) => typeof x === 'number' && Number.isFinite(x);
   exigir(f && typeof f.arquivo === 'string' && f.arquivo, `${q}: falta "arquivo" (a imagem com as peças)`);
+  exigir(f && f.robo && ['x', 'base', 'escala'].every((k) => num(f.robo[k])) && f.robo.escala > 0, `${q}: falta "robo" (x, base e escala do robô na escotilha)`);
   for (const k of ['eixoArma', 'chao', 'bala']) exigir(f && num(f[k]), `${q}: "${k}" precisa ser um número (pixels da cena)`);
   if (!f || !f.partes || !f.pecas || !f.camadas || !f.troca || !f.alvo) { exigir(false, `${q}: faltam blocos (partes, camadas, troca, alvo, pecas)`); return; }
   exigir(Array.isArray(b.armas), `${q}: o tanque precisa da lista "armas"`);
@@ -1449,7 +1501,7 @@ function validarOficina(b, o, g, exigir, armas) {
     exigir(b.melhorias && b.melhorias[z.melhoria], `${oz}: a melhoria "${z.melhoria}" não existe no tanque`);
     exigir(Array.isArray(z.mira) && z.mira.length === 2 && z.mira.every(num), `${oz}: "mira" precisa ser [x, y]`);
     exigir(num(z.zoom) && z.zoom >= 1 && z.zoom <= 2.5, `${oz}: "zoom" precisa ficar entre 1 e 2,5 (menos que 1 mostra a beira do cenário)`);
-    exigir(z.vizinhas && Object.entries(z.vizinhas).length && Object.entries(z.vizinhas).every(([d, v]) => ['cima', 'baixo', 'direita', 'esquerda'].includes(d) && PARTES.includes(v) && v !== k), `${oz}: "vizinhas" só pode ter cima, baixo, direita e esquerda, levando a outra parte`);
+    exigir(z.vizinhas && Object.entries(z.vizinhas).length && Object.entries(z.vizinhas).every(([d, v]) => ['cima', 'baixo', 'direita', 'esquerda'].includes(d) && (PARTES.includes(v) || v === 'robo') && v !== k), `${oz}: "vizinhas" só pode ter cima, baixo, direita e esquerda, levando a outra parte`);
     if (k !== 'arma') {
       exigir(Array.isArray(z.pecas) && z.pecas.length === 5 && z.pecas.every((n) => typeof n === 'string' && n), `${oz}: "pecas" precisa ter 5 nomes`);
       for (let i = 1; i <= 5; i++) { peca(`i-${k}-${i}`); exigir(Array.isArray(f.alvo[`${k}-${i}`]), `${q}, alvo: falta "${k}-${i}"`); }
@@ -1459,7 +1511,7 @@ function validarOficina(b, o, g, exigir, armas) {
     const d = armas[id] && armas[id].loja && armas[id].loja.desenho;
     if (d) for (let i = 0; i <= 5; i++) { peca(`${d}-${i}`); if (i) { peca(`i-${d}-${i}`); exigir(Array.isArray(f.alvo[`${d}-${i}`]), `${q}, alvo: falta "${d}-${i}"`); } }
   }
-  for (const n of ['corpo', 'z-blindagem', 'soquete']) peca(n);
+  for (const n of ['corpo', 'z-blindagem']) peca(n);
   for (let i = 0; i <= 5; i++) { peca('lanca-' + i); if (i) peca('blindagem-' + i); }
   for (const c of ['esteira', 'escape']) { exigir(Array.isArray(f.camadas[c]) && f.camadas[c][0] === 0, `${q}, camadas.${c}: precisa ser uma lista que começa em 0`); for (const i of f.camadas[c] || []) peca(`${c}-${i}`); }
   for (const [k, v] of Object.entries(f.troca)) { exigir(Array.isArray(v) && v.length === 3, `${q}, troca.${k}: precisa ser [camada, desenho que sai, o que fica]`); if (Array.isArray(v)) for (const n of v.slice(1)) if (n) peca(n); }
