@@ -21,6 +21,20 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 
 ---
 
+# Depois do 1080p (v0.38.1): diamante novo e melhorias mais fortes
+
+**Só foi testado no PC.** Uns 10 minutos.
+
+1. **Diamante:** no mapa, na garagem e na partida. Do sofá, dá para ver que é uma pedra bonita? Os números ao lado estão retos com ela?
+2. **Brilho:** no saldo, os dois brilhos piscam devagar. Chama atenção demais?
+3. **Troca rápida na garagem:** troque de arma várias vezes seguidas, também logo depois do tiro de demonstração. Alguma peça some ou pula?
+4. **Melhoria:** compre um nível de dano e jogue a mesma fase. A criança sente a diferença?
+5. **Fases 4 e 5:** com o Poder recomendado (145 e 165) ficaram difíceis, fáceis ou boas?
+6. **Canhão de raio na fase 4:** nos testes do PC ele perdeu mais que as outras armas. Na TV também?
+7. **Arma nova sem melhoria:** com o canhão evoluído, troque de arma. Os poderes (LB, RB e Y) continuam fortes?
+
+---
+
 # Depois do 1080p (v0.38.0): a garagem nova do Tatu e as duas armas
 
 **Só foi testado no PC.** Uns 15 minutos, com dois controles.

@@ -124,10 +124,10 @@ export default {
   // entrada e no mapa, comparado com o "poderRecomendado" de cada fase (data/fases/).
   //   Poder = poder base do tanque (campo "poder" do bloco garagem da ficha; sem ele, "base")
   //         + soma, em cada melhoria comprada, de (peso x percentual ganho).
-  //   Ex.: Blindagem nível 3 = +30% x 0,4 = 12 pontos.
+  //   Ex.: Blindagem nível 3 = +40% x 0,4 = 16 pontos.
   // Peso de cada melhoria: campo "poder" na própria melhoria, senão estas listas
   // (pela chave da melhoria), senão pesoPadrao.
-  // Referência: Tatu sem melhorias = 100; tudo no máximo (tanque + drone) ~ 190.
+  // Referência: Tatu sem melhorias = 100; tudo no máximo (tanque + drone) ~ 195.
   poder: {
     base: 100,
     pesosTanque: { vida: 0.4, dano: 0.4, velocidade: 0.3, recarga: 0.5 },

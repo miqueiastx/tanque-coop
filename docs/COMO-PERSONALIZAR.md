@@ -610,7 +610,7 @@ páginas da garagem. Cada um é uma ficha normal de veículo (`data/veiculos/`) 
 | `nome`, `descricao` | textos da página do tanque (a descrição quebra em linhas sozinha) |
 | `preco` | diamantes para comprar; **0 = já vem com o jogo** (o tanque inicial, `partida.tanque` em `data/index.js`, precisa ter preço 0) |
 | `atributos` | `{ vida, ataque, velocidade }` de 0 a 10 (`escalaAtributos`): só as barras da tela |
-| `melhorias` | até 4 (ou mais) melhorias; cada uma multiplica `campos` da ficha (caminho com pontos, ex.: `'canhao.multiplicadorDano'`) pelo valor de `niveis` (5 níveis: `niveis[0]` = nível 1). `texto` usa `{n}` (percentual), `icone` vem da lista de ícones, `atributo` (opcional) faz a barra crescer junto, `custos` (opcional) troca os preços de `custosPadrao` |
+| `melhorias` | até 4 (ou mais) melhorias; cada uma multiplica `campos` da ficha (caminho com pontos, ex.: `'canhao.multiplicadorDano'`) pelo valor de `niveis` (5 níveis: `niveis[0]` = nível 1). Cada número é o **total** naquele nível, não o quanto ele soma: `[1.15, 1.27, 1.38, 1.49, 1.6]`, e o jogo confere que a lista só cresce (ou só diminui, na espera). `texto` usa `{n}` (percentual), `icone` vem da lista de ícones, `atributo` (opcional) faz a barra crescer junto, `custos` (opcional) troca os preços de `custosPadrao` |
 
 As melhorias são aplicadas numa **cópia** da ficha na hora da partida: a ficha original nunca muda. O
 drone tem o mesmo bloco `garagem` (`data/suportes/beija-flor.js`), com melhorias que valem para todos os tanques.
@@ -1100,7 +1100,7 @@ ou `'papel'` e `corDetalhe`); explosão sem fogo: `explosao.estilo: 'respingo'`.
 **Módulo** (passivo): ou multiplica campos da ficha — `campos` (caminhos com pontos; `*` vale para todos,
 ex.: `'habilidades.*.recarga'`) — ou liga um efeito do jogo — `efeito` (`curaFimOnda` = fração da vida
 consertada no fim de cada onda; `bonusDiamantes` = fração de diamantes a mais). `valores` = 6 números
-(comprado, bolinha 1..5). Os módulos **somam** com as melhorias: Blindagem +30% com Casca +12% dá +42%
+(comprado, bolinha 1..5). Os módulos **somam** com as melhorias: Blindagem +40% com Casca +12% dá +52%
 (nunca multiplicam entre si). `pesoPoder` = Poder por ponto percentual. `sinal` = o que aparece no jogo
 quando ele age:
 
@@ -1116,7 +1116,7 @@ O jogo confere tudo ao abrir: peça sem nome ou ícone, campo que não existe na
 `quando` desconhecido aparecem na tela de erro com o arquivo e o campo.
 
 **Teto da soma** (`data/garagem.js`, `equipamentos.tetos`): limita melhoria + módulo num mesmo campo
-(ex.: `'canhao.multiplicadorDano': 0.5` = no máximo +50%). Só pesa com melhoria alta **e** módulo alto; foi
+(ex.: `'canhao.multiplicadorDano': 0.65` = no máximo +65%). Só pesa com melhoria alta **e** módulo alto; foi
 ajustado com os testes de bots para o conjunto no máximo não ficar muito mais forte que na v0.10.3. Se
 subir um módulo e "não mudar nada", confira se o teto daquele campo já foi alcançado.
 

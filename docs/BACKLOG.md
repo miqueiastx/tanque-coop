@@ -7,11 +7,33 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.38.0 (garagem nova do Tatu e duas armas).
+Última conferência: v0.38.1 (diamante novo, garagem sem piscar e melhorias mais fortes).
 
 ---
 
 ## Em andamento
+
+**Diamante novo, troca de peças e melhorias mais fortes (v0.38.1)**: pronto e testado no PC. **Falta ver no Xbox.**
+
+| Total por nível | 1 | 2 | 3 | 4 | 5 | Antes (0.38.0) |
+|---|---|---|---|---|---|---|
+| Dano | +15% | +27% | +38% | +49% | +60% | 8, 16, 25, 35, 45 |
+| Vida, blindagem | +15% | +28% | +40% | +50% | +60% | 10, 20, 30, 40, 50 |
+| Espera | -10% | -18% | -25% | -32% | -38% | -6, -12, -18, -24, -30 |
+| Velocidade | +6% | +11% | +16% | +21% | +26% | 4, 8, 12, 17, 22 |
+
+Vida dos inimigos e dos chefes das fases 4 e 5: +20%. Fases 1, 2 e 3 iguais. Bots com o canhão do Tatu e o Beija-flor:
+
+| Fase | Poder recomendado (antes) | Partidas | Vitórias | Metralhadora | Raio | Tudo no nível 5 |
+|---|---|---|---|---|---|---|
+| 1 | 95 (95) | 80 | 72% | 60% | 85% | |
+| 2 | 110 (105) | 20 | 85% | 85% | 95% | |
+| 3 | 135 (135) | 20 | 90% | 90% | 80% | 100% (20) |
+| 4 | 145 (150) | 40 | 82% | 75% | 55% | 92% (60) |
+| 5 | 165 (175) | 60 | 82% | 90% | 95% | 90% (60) |
+
+A fase 1 não mudou em nada: a 0.38.0 repetida deu 80% em 40 partidas (95% e 65%). É sorteio do bot, não efeito da versão.
+Metralhadora e raio: 20 partidas por casa, só medidos. O raio na fase 4 (55%) é o ponto a olhar na TV.
 
 **Garagem nova do Tatu e duas armas (v0.38.0)**: pronto e testado no PC. **Falta ver no Xbox.** O jogador escolhe a parte no próprio tanque; a
 peça voa da bancada, encaixa e pode ser devolvida antes de comprar. O Tatu evolui também na partida, no menu e na tela de entrada. Metralhadora
@@ -520,7 +542,8 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 | **Vaga-lume e Apagão (v0.37.0) na TV**: mira, som do raio, 2 s do Apagão, luz à noite, engasgos | **pendente** | Testado só no PC. Roteiro em `docs/TESTE-XBOX.md`. |
 | Escolher os sons `vaga_raio`, `vaga_apagao` e `vaga_acorda` | **pendente** | v0.37.0: provisórios, sintetizados. |
 | Garagem nova do Tatu, com peças que encaixam (`garagem-0.38.0.zip`) | **feito** | v0.38.0. Falta ver na TV (roteiro em `docs/TESTE-XBOX.md`). |
-| **0.38.1: melhorias mais fortes e fases finais** (percentuais, preços e inimigos) | **pendente** | Ficou fora da 0.38.0 de propósito. Olhar junto: metralhadora rendendo menos nos bots. |
+| **0.38.1: melhorias mais fortes e fases finais** (percentuais, preços e inimigos) | **feito** | v0.38.1. Metralhadora e raio só medidos: decidir depois de jogar na TV. |
+| Metralhadora e raio: reforçar ou não | **pendente** | v0.38.1: medidos nas 5 fases, sem mexer. O raio vence 55% na fase 4 nos bots. |
 | **Garagem nova para Lebre, Jabuti, Titã e drones** | **pendente** | Precisa das peças de cada um. Como fazer: `docs/COMO-PERSONALIZAR.md`, "Dar evolução a outro tanque". |
 | **Ajustes finos da garagem nova** | **pendente** | O dono do projeto vai listar depois de jogar. |
 | Escolher os sons próprios das duas armas e da garagem nova | **pendente** | v0.38.0: usam sons que já existem. Lista em `docs/EVENTOS-SOM.md`. |
@@ -594,6 +617,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.38.1: **diamante novo** (`src/engine/gema.js`: pedra pintada em três tamanhos, pronta uma vez por tamanho, com brilho só no saldo e nos prêmios); **troca de peças sem piscar** (o comando espera a animação, que acelera; a arma devolvida volta antes de a antiga entrar; a bancada desliza); **melhorias mais fortes** em tanques e drones; bônus dos **poderes** pela melhor arma que o jogador tem para aquele tanque; fases 4 e 5 com +20% de vida e Poder recomendado refeito.
 - v0.38.0: **garagem nova do Tatu** (`src/game/garagem-oficina.js`, `data/oficina/tatu.js`): partes escolhidas no tanque, bancada, ver antes de comprar, demonstração, mouse opcional; a imagem grande só fica na memória com a garagem aberta. **Tatu evoluído** na partida (`data/veiculos/evolucao-tatu.js`), com o tiro nascendo no ponto do bloqueio quando há morro, prédio ou inimigo no caminho (44.712 tiros testados, nenhum do outro lado). **Metralhadora giratória** e **canhão de raio** (`src/game/armas-tanque.js`). Progresso versão 11: o nível de dano do Tatu virou o nível do canhão dele. Lebre, Jabuti, Titã e drones seguem na garagem de sempre.
 - v0.37.0: **drone Vaga-lume** (`data/suportes/vaga-lume.js`) com o **Raio saltador** (`src/game/raio.js`), arma sem projétil que não atravessa morro nem a base e não acerta fora da tela; chefe e partes contam como um alvo. **Apagão** (`src/game/apagao.js`), poder do X que qualquer drone pode usar. O pavio da Formiga para e continua; chefes só ficam 40% mais lentos. **Arara**: a rajada do bico espera a virada do corpo e da cabeça (`src/engine/chefe-voador.js`, `src/game/arara.js`).
 - v0.36.1: **barras de vida** com cor por estágio e rastro (`src/game/barra-vida.js`); **canhão de trás** dos chefões com um pivô por tubo (`morteiro.tubos`), virando para o alvo antes de lançar; os chefões antigos do laboratório ficam com o tubo parado (`fixo`); **tiro da Arara** na ponta da arma e bomba caindo da garra; **mira do drone** mais firme, ajuda escolhendo o inimigo mais perto de onde a pessoa aponta (a Coruja prendia no primeiro de dois a 20 graus) e a opção **Sensibilidade da mira**. Trocar a qualidade durante o "preparando" não quebra mais o desenho.
