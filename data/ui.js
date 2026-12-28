@@ -24,6 +24,7 @@ export default {
   },
   // Cores dos botões: face, base (grossura) e letra.
   cores: {
+    roxo:     { face: '#a678e2', base: '#5b3691' },   // oficina do robô
     verde:    { face: '#6cc437', base: '#37761d' },   // JOGAR e "continuar"
     laranja:  { face: '#f79232', base: '#ad5114' },   // GARAGEM
     cinza:    { face: '#a9b4bd', base: '#5d6872' },   // OPÇÕES e escolhas neutras
@@ -130,6 +131,7 @@ export default {
       garagem: { x: 1240, y: 222, lado: 'esquerda', altura: 130 },
       melhorias: { x: 1240, y: 222, lado: 'esquerda', altura: 130, larguraTexto: 440 },   // explica a melhoria em foco (v0.18.2)
       oficina: { x: 176, y: 236, lado: 'direita', altura: 130, larguraTexto: 420 },   // bancada da garagem nova (v0.38.0)
+      oficinaRobo: { x: 176, y: 250, lado: 'direita', altura: 130, larguraTexto: 250, tamanho: 32 },   // oficina do robô (v0.39.0)
       equipar: { x: 1500, y: 106, lado: 'esquerda', altura: 124, larguraTexto: 380, tamanho: 32 },   // tela EQUIPAR da garagem
       opcoes:  { x: 1735, y: 112, lado: 'esquerda', altura: 124 }
     }

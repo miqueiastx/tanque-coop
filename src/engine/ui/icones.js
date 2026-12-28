@@ -4,7 +4,7 @@
 // ============================================================================
 export const ICONES_UI = ['jogar', 'anterior', 'garagem', 'engrenagem', 'infinito', 'lixeira', 'casa', 'repetir', 'proximo', 'som', 'musica',
   'voz', 'legenda', 'chefe', 'qualidade', 'quadros', 'medidor', 'controle', 'tela', 'cadeado', 'certo', 'mais', 'sair', 'voltar', 'carrinho', 'estrela',
-  'trofeu', 'coracao', 'torre', 'forte', 'mira'];   // v0.14.0: critérios das estrelas e a fase bônus
+  'trofeu', 'coracao', 'torre', 'forte', 'mira', 'robo'];   // v0.14.0: critérios das estrelas e a fase bônus
 
 const T = Math.PI * 2;
 
@@ -19,6 +19,10 @@ export function desenharIconeUi(c, nome, x, y, s, cor) {
       L(-0.62, -0.85, 0.62, -0.85, 0.52, -0.05, 0.22, 0.25, 0.14, 0.5, 0.42, 0.62, 0.42, 0.88, -0.42, 0.88, -0.42, 0.62, -0.14, 0.5, -0.22, 0.25, -0.52, -0.05); c.closePath(); c.fill();
       c.lineWidth = s * 0.16; c.beginPath(); c.arc(x - 0.62 * s, y - 0.48 * s, 0.3 * s, Math.PI * 0.5, Math.PI * 1.5); c.stroke();
       c.beginPath(); c.arc(x + 0.62 * s, y - 0.48 * s, 0.3 * s, -Math.PI * 0.5, Math.PI * 0.5); c.stroke(); return true;
+    case 'robo':   // v0.39.0: a cabeça do robô do jogador
+      R(-0.95, -0.55, 1.9, 1.45, 0.62); c.fill(); c.lineWidth = s * 0.16; L(0, -0.55, 0, -0.85); c.stroke(); O(0, -0.95, 0.16); c.fill();
+      c.save(); c.globalCompositeOperation = 'destination-out'; R(-0.62, -0.2, 1.24, 0.72, 0.3); c.fill(); c.restore();
+      c.fillStyle = cor; O(-0.28, 0.16, 0.16); c.fill(); O(0.28, 0.16, 0.16); c.fill(); return true;
     case 'coracao':
       c.beginPath(); c.moveTo(x, y + 0.9 * s);
       c.bezierCurveTo(x - 1.25 * s, y + 0.05 * s, x - 0.85 * s, y - 1.05 * s, x, y - 0.42 * s);

@@ -13,6 +13,7 @@
 import { formatar } from '../engine/matematica.js';
 import { imagem, temImagem, soltarImagens } from '../engine/imagens.js';
 import { caminhoRetanguloArredondado, caminhoCirculo, diamante } from '../engine/desenho.js';
+import { roboMontado, olhosRobo, visualRobo, versaoRobo, FOLHA_ROBO } from '../engine/robo.js';
 import { imagemVitrine } from './figuras.js';
 import { montar, poderTotal, escolhaDe } from './equipar.js';
 
@@ -47,9 +48,8 @@ export class Oficina {
   ativa(g, p) { const id = g.idPagina(p); return !!this.fichaDe(p, id) && g.possui(p, id); }
   usarFicha(p, id) {
     if (this.id === id) return;
-    this.id = id; this.o = this.fichaDe(p, id); this.P = { ...this.o.pecas }; this.guarda.clear();
-    // 'a-canhao-3' = a arma sem os 7 px que ficam escondidos no soquete (é o que voa)
-    for (const k in this.o.pecas) if (/^(canhao|metra|raio)-\d$/.test(k)) { const l = this.P[k]; this.P['a-' + k] = [l[0] + 7, l[1], l[2] - 7, l[3], l[4] + 7, l[5]]; }
+    this.id = id; this.vRobo = null; this.o = this.fichaDe(p, id); this.P = { ...this.o.pecas }; this.guarda.clear();
+    for (const k in this.o.pecas) if (/^(canhao|metra|raio)-\d$/.test(k)) this.P['a-' + k] = this.P[k];   // 'a-canhao-3' = a arma na bancada e voando
   }
   desenhoArma(p, arma) { return p.f.armas[arma].loja.desenho; }
   nivel(p, parte) { return Math.min(NIVEIS, p.progresso.niveis(this.id)[this.o.partes[parte].melhoria] || 0); }
@@ -176,8 +176,9 @@ export class Oficina {
       this.sairCom(p, b); return true;
     }
     if (this.modo === 'tanque') {
-      const v = dir && this.o.partes[this.sobre].vizinhas[dir];
+      const v = dir && (this.sobre === 'robo' ? this.o.robo : this.o.partes[this.sobre]).vizinhas[dir];
       if (v) { this.sobre = v; s.interface('menuNavegar'); }
+      if (this.sobre === 'robo' && (ap('confirmar') || rato === 'parte')) { g.oficinaRobo.abrir(g, p); return true; }
       if (ap('confirmar') || rato === 'parte') { this.abrirBancada(p, this.sobre); return true; }
       return false;
     }
@@ -297,7 +298,7 @@ export class Oficina {
   animar(g, p, dt, dentro) {
     if (!this.id) return;
     const C = p.f.garagem.oficina, k = 1 - Math.exp(-C.camera.seguir * dt), ab = dentro && this.modo !== 'tanque';
-    this.t += dt;
+    this.t += dt; this.prepararRobo();
     if (this.img) this.aparece = Math.min(1, this.aparece + dt / 0.25);
     this.banc += ((ab ? 1 : 0) - this.banc) * Math.min(1, k * (this.guardado && this.guardado.fechada ? 2.6 : 1.4)); if (this.banc < 0.002 && !ab) this.banc = 0;
     if (!this.banc) this.vagas.clear();
@@ -437,7 +438,7 @@ export class Oficina {
   // Serve também para a arma no meio de uma troca (a-, b-) e para a ponta que sai (o-), que recua inteira.
   arma(ctx, n, dx, al = 1) {
     const l = this.P[n];
-    if (!l) { this.peca(ctx, 'soquete'); return; }
+    if (!l) return;
     const m = /^(?:[abo]-)?(canhao|metra|raio)-(\d)$/.exec(n), corte = m && this.o.canoDe[m[1]];
     if (!dx || !corte) { this.peca(ctx, n, al); return; }
     if (n[0] === 'o') { this.peca(ctx, n, al, dx); return; }
@@ -452,7 +453,7 @@ export class Oficina {
     let o = this.guarda.get(k);
     if (o) return o;
     const l = this.P[n], q = (o = Object.assign(document.createElement('canvas'), { width: l[2], height: l[3] })).getContext('2d');
-    q.drawImage(this.img, l[0], l[1], l[2], l[3], 0, 0, l[2], l[3]);
+    q.drawImage(l[6] || this.img, l[0], l[1], l[2], l[3], 0, 0, l[2], l[3]);
     q.globalCompositeOperation = 'source-in'; q.fillStyle = cor; q.fillRect(0, 0, l[2], l[3]);
     this.guarda.set(k, o);
     return o;
@@ -473,7 +474,28 @@ export class Oficina {
     this.guarda.set(k, r);
     return r;
   }
+  // O busto do robô do jogador na escotilha (v0.39.0). Uma cópia no tamanho da cena serve para o contorno e o clique.
+  prepararRobo() {
+    const v = versaoRobo(), q = this.o.robo;
+    if (this.vRobo === v || !q) return;
+    this.vRobo = v; this.guarda.forEach((x, k) => { if (k.includes('robo')) this.guarda.delete(k); });
+    const m = roboMontado('l', visualRobo()), D = FOLHA_ROBO, e = q.escala;
+    if (!m) { delete this.P.robo; return; }
+    const c = Object.assign(document.createElement('canvas'), { width: Math.ceil(D.largura * e), height: Math.ceil(D.base * e) }), g = c.getContext('2d');
+    g.imageSmoothingQuality = 'high'; g.drawImage(m, 0, 0, D.largura * e, D.altura * e);
+    this.P.robo = [0, 0, c.width, c.height, q.x - D.x0 * e, q.base - D.base * e, c];
+  }
+  desenharRobo(ctx, pisca) {
+    const q = this.o.robo, m = this.P.robo && roboMontado('l', visualRobo());
+    if (!m) return;
+    ctx.save(); ctx.translate(q.x, q.base); ctx.scale(q.escala, q.escala); ctx.translate(0, -FOLHA_ROBO.base);
+    ctx.drawImage(m, 0, 0, FOLHA_ROBO.largura, FOLHA_ROBO.base, -FOLHA_ROBO.x0, 0, FOLHA_ROBO.largura, FOLHA_ROBO.base); olhosRobo(ctx, true, visualRobo(), pisca); ctx.restore();
+  }
+  // O tanque montado e parado, sem o robô (atrás da oficina do robô).
+  empilhar(ctx) { const c = this.cena; for (const n of [c.escape, 'corpo', c.esteira, c.blindagem, c.lanca, c.arma]) if (n) this.peca(ctx, n); }
+  ativaEm(p, id) { return this.id === id && !!this.fichaDe(p, id); }
   zona(parte) {
+    if (parte === 'robo') return this.P.robo ? ['robo'] : [];
     const c = this.cena;
     return (parte === 'arma' ? [c.arma] : parte === 'lanca' ? [c.lanca] : parte === 'motor' ? [c.esteira, c.escape] : ['z-blindagem', c.blindagem]).filter(Boolean);
   }
@@ -501,10 +523,10 @@ export class Oficina {
       const n = f.sai || f.chega, u = Math.min(1, f.t / f.d), q = Math.pow(f.sai ? u : 1 - u, 2);
       ctx.save(); ctx.translate(k === 'arma' ? q * 260 : -q * 170, k === 'esteira' ? q * 150 : -q * 150); vai(this.P['a-' + n] ? 'a-' + n : n, 1 - q); ctx.restore();
     };
-    poe('escape'); this.peca(ctx, 'corpo');
+    this.desenharRobo(ctx, this.piscaRobo()); poe('escape'); this.peca(ctx, 'corpo');
     const ta = /(canhao|metra|raio)/.exec(c.arma || (f && (f.sai || f.volta)) || ''), tipo = ta ? ta[0] : '', rec = this.coice > 0.02 && this.o.recuo[tipo] ? -this.coice * this.o.recuo[tipo] : 0;
     this.recuo = rec; poe('esteira'); poe('blindagem'); poe('lanca'); poe('arma');
-    if (this.modo === 'tanque' && g.modo === 'pagina' && !f && !desloc) { const o = this.contorno(this.zona(this.sobre), C.corContorno); ctx.drawImage(o.o, o.x, o.y); }
+    if (this.modo === 'tanque' && g.modo === 'pagina' && !f && !desloc && this.zona(this.sobre).length) { const o = this.contorno(this.zona(this.sobre), C.corContorno); ctx.drawImage(o.o, o.x, o.y); }
     ctx.restore();
     if (this.brilho) {   // luz curta na parte que acabou de encaixar: acende e apaga uma vez
       const u = 1 - this.brilho.t / 0.5;
@@ -521,6 +543,7 @@ export class Oficina {
     g.caixaVeiculo = { x0, x1: x0 + s * 730 * e, y0: oy + s * (this.o.chao - 655 * e), y1: oy + s * this.o.chao - 20 };
     return true;
   }
+  piscaRobo() { const t = this.t % 4.3; return t < 0.16 ? 1 - Math.abs(t - 0.08) / 0.08 : 0; }
   luzRaio(ctx, l, al) {
     const q = (l[4] + l[2] + 790) / 2, r = l[2] * 0.55, gr = ctx.createRadialGradient(q, 322, 5, q, 322, r);
     gr.addColorStop(0, 'rgba(90,220,255,' + (al * (0.2 + 0.06 * Math.sin(this.t * 2.5))).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(60,160,255,0)');
@@ -618,9 +641,10 @@ export class Oficina {
   }
   // Plaquinha com o nome da parte escolhida.
   placa(ctx, ui, p) {
-    const o = this.contorno(this.zona(this.sobre), p.f.garagem.oficina.corContorno), s = this.o.partes[this.sobre].nome, tam = 36, w = ui.largura(s, tam) + 48, h = 58, K = p.f.estilo.paleta.contorno;
+    const o = this.contorno(this.zona(this.sobre), p.f.garagem.oficina.corContorno), s = this.sobre === 'robo' ? p.f.textos.oficinaRobo.parte : this.o.partes[this.sobre].nome, tam = 36, w = ui.largura(s, tam) + 48, h = 58, K = p.f.estilo.paleta.contorno;
     let [x, y] = this.tela(p, o.x + o.o.width / 2, o.y);
     y = this.sobre === 'motor' ? this.tela(p, 0, o.y + o.o.height)[1] - 4 : y - h - 4;
+    if (this.sobre === 'robo') { [x, y] = this.tela(p, o.x + o.o.width, o.y + o.o.height * 0.4); x += w / 2 + 12; y -= h / 2; }   // ao lado: acima dele já é o topo da tela
     y = Math.min(y, p.f.ui.dicas.y - p.f.ui.dicas.altura / 2 - h - 14);   // sem encostar na barra de dicas
     x = entre(x, w / 2 + p.f.ui.margem.x, W - w / 2 - p.f.ui.margem.x);
     ui.colar(ctx, ui.peca('ofp|' + s, w, h, 6, (c) => {
@@ -635,17 +659,19 @@ export class Oficina {
     return { x: (W - lw * n) / 2 + lw * i, y: H - b.altura + 14, w: lw, h: b.peca };
   }
   cabe(n, r) { const l = this.P[n], f = Math.min(r.w * 0.86 / l[2], (r.h - 4) / l[3], 1), w = l[2] * f, h = l[3] * f; return { x: r.x + (r.w - w) / 2, y: r.y + r.h - h, w, h }; }
+  pintarMadeira(c, p, b, y0, tab) {
+    const K = p.f.estilo.paleta.contorno, m = p.f.ui.margem.x;
+    c.fillStyle = '#6b4527'; c.fillRect(0, 0, W, b.altura);
+    c.strokeStyle = '#54351d'; c.lineWidth = 3;
+    for (let i = 1; i < 6; i++) { c.beginPath(); c.moveTo(0, 16 + i * b.altura / 6); c.lineTo(W, 16 + i * b.altura / 6 + (i % 2 ? 4 : -3)); c.stroke(); }
+    c.fillStyle = '#9a6a3b'; c.fillRect(0, 0, W, 14); c.fillStyle = K; c.fillRect(0, 0, W, 4); c.fillRect(0, 14, W, 3);
+    c.fillStyle = '#b07d47'; c.fillRect(m - 10, tab - y0, W - m * 2 + 20, 13); c.lineWidth = 4; c.strokeStyle = K; c.strokeRect(m - 10, tab - y0, W - m * 2 + 20, 13);
+  }
   bancada(ctx, g, p, ui, C) {
     const b = C.bancada, K = p.f.estilo.paleta.contorno, l = this.parte ? this.itens(p) : [], y0 = H - b.altura, m = p.f.ui.margem.x, tab = y0 + 14 + b.peca;
     ctx.save();
     ctx.translate(0, b.altura * (1 - this.banc));
-    ui.colar(ctx, ui.peca('ofb', W, b.altura, 0, (c) => {
-      c.fillStyle = '#6b4527'; c.fillRect(0, 0, W, b.altura);
-      c.strokeStyle = '#54351d'; c.lineWidth = 3;
-      for (let i = 1; i < 6; i++) { c.beginPath(); c.moveTo(0, 16 + i * b.altura / 6); c.lineTo(W, 16 + i * b.altura / 6 + (i % 2 ? 4 : -3)); c.stroke(); }
-      c.fillStyle = '#9a6a3b'; c.fillRect(0, 0, W, 14); c.fillStyle = K; c.fillRect(0, 0, W, 4); c.fillRect(0, 14, W, 3);
-      c.fillStyle = '#b07d47'; c.fillRect(m - 10, tab - y0, W - m * 2 + 20, 13); c.lineWidth = 4; c.strokeStyle = K; c.strokeRect(m - 10, tab - y0, W - m * 2 + 20, 13);
-    }), 0, y0);
+    ui.colar(ctx, ui.peca('ofb', W, b.altura, 0, (c) => this.pintarMadeira(c, p, b, y0, tab)), 0, y0);
     if (this.img) {
       // cada peça desliza até o lugar dela; a que entra aparece aos poucos e a que saiu some aos poucos
       const V = this.vagas, dt = Math.min(0.05, Math.max(0, this.t - (this.tVagas ?? this.t))), novo = !V.size || this.banc < 0.2;
@@ -762,11 +788,16 @@ export class Oficina {
     tela.addEventListener('pointermove', (e) => { if (p.estado === 'garagem') this.mouse = { ...pos(e), clique: this.mouse && this.mouse.clique }; });
     tela.addEventListener('click', (e) => { if (p.estado === 'garagem') this.mouse = { ...pos(e), clique: true }; });
   }
-  lerMouse(g, p) {
+  // Onde o mouse está (e se clicou) desde a última vez, ou null.
+  pegarMouse(p) {
     const m = this.mouse, n = p.entrada.contadorBotoes;
     if (n !== this.botoesAntes) { this.botoesAntes = n; this.tBotao = this.t; }
     this.mouse = null;
-    if (!m || !this.img || this.t - (this.tBotao ?? -9) < 0.6) return null;
+    return !m || this.t - (this.tBotao ?? -9) < 0.6 ? null : m;
+  }
+  lerMouse(g, p) {
+    const m = this.pegarMouse(p);
+    if (!m || !this.img) return null;
     if (this.modo !== 'tanque') {
       for (const z of m.clique ? this.zonas || [] : []) if (m.x >= z.x && m.x <= z.x + z.w && m.y >= z.y && m.y <= z.y + z.h) return z.acao;
       if (m.y > H - p.f.garagem.oficina.bancada.altura) {
@@ -793,10 +824,11 @@ export class Oficina {
     if (u < -folga || v < -folga || u > l[2] + folga || v > l[3] + folga) return false;
     if (folga) return true;
     const g = this.toque || (this.toque = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true }));
-    g.clearRect(0, 0, 1, 1); g.drawImage(this.img, l[0] + u, l[1] + v, 1, 1, 0, 0, 1, 1);
+    g.clearRect(0, 0, 1, 1); g.drawImage(l[6] || this.img, l[0] + u, l[1] + v, 1, 1, 0, 0, 1, 1);
     return g.getImageData(0, 0, 1, 1).data[3] > 40;
   }
   parteEm(x, y) {
+    if (this.modo === 'tanque' && this.P.robo && y < this.o.robo.base && this.bate('robo', x, y, 0)) return 'robo';
     for (const q of ['arma', 'lanca']) if (this.zona(q).some((n) => this.bate(n, x, y, 14))) return q;
     if (this.bate(this.cena.escape, x, y, 12) || (y > 530 && this.bate(this.cena.esteira, x, y, 0))) return 'motor';
     if (this.zona('blindagem').some((n) => this.bate(n, x, y, 0))) return 'blindagem';

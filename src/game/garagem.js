@@ -26,6 +26,8 @@ import { desenharIcone } from './icones.js';
 import { metodosEquipar } from './garagem-equipar.js';
 import { montar, escolhaDe, idDrone, poderTotal } from './equipar.js';
 import { Oficina } from './garagem-oficina.js';
+import { OficinaRobo } from './oficina-robo.js';
+import { pedirRobo } from '../engine/robo.js';
 
 const W = 1920, H = 1080;
 const ENCAIXES = ['lb', 'rb', 'especial'];
@@ -61,6 +63,7 @@ export class Garagem {
     this.droneVitrine = null;
     this.alerta = null;       // balão da Aurora (drone sem cura): { frase, t }
     this.oficina = new Oficina();   // a garagem nova do Tatu (v0.38.0)
+    this.oficinaRobo = new OficinaRobo();   // o robô do jogador (v0.39.0)
   }
 
   // ------------------------------------------------------------ dados
@@ -92,8 +95,8 @@ export class Garagem {
 
   // Botões da página de um tanque.
   botoes(p) {
-    const id = this.idPagina(p);
-    return this.possui(p, id) ? ['selecionar', 'equipar', 'melhorar'] : ['comprar'];
+    const id = this.idPagina(p), robo = p.progresso && !this.ehDroneId(p, id) ? ['robo'] : [];   // v0.39.0: a oficina do robô abre de qualquer tanque
+    return this.possui(p, id) ? ['selecionar', 'equipar', 'melhorar', ...robo] : ['comprar', ...robo];
   }
 
   // Lista de melhorias na tela (também atrás da confirmação).
@@ -141,7 +144,7 @@ export class Garagem {
     this.pagina = Math.max(0, ids.indexOf(sel));
     this.modo = 'pagina'; this.foco = 0; this.focoLista = 0; this.encFoco = 0; this.pecaFoco = 0;
     this.tTroca = Infinity; this.poeira.length = 0; this.festa = null; this.faiscas.length = 0; this.gasto = null; this.avisoTempo = 0;
-    this.saldoMostrado = this.saldo(p); this.saldoT = 1; this.alerta = null; this.oficina.abrir(p);
+    this.saldoMostrado = this.saldo(p); this.saldoT = 1; this.alerta = null; this.oficina.abrir(p); this.oficinaRobo.soltar(); this.oficinaRobo.saida = null; pedirRobo();
     this.curaAntes = {};
     for (const id of p.f.garagem.drones) this.curaAntes[id] = this.droneComCura(p, id);
   }
@@ -165,9 +168,11 @@ export class Garagem {
     const rep = this.oficina.repete; this.oficina.repete = null;   // botão que esperou a peça voltar para a bancada
     const ap = (a) => a === rep || ent.alguemApertou(a);
     this.animar(p, dt);
+    const sr = this.oficinaRobo.saida; if (sr && (sr.t += dt) >= 0.3) this.oficinaRobo.saida = null;
     const nova = this.modo === 'pagina' && this.oficina.ativa(this, p);   // v0.38.0: a página do Tatu
     this.oficina.animar(this, p, dt, nova && this.posicaoTroca(p).pagina === this.pagina);
     if (this.alerta) { this.alerta.t += dt; if (this.alerta.t > 3.6) this.alerta = null; }
+    if (this.modo === 'robo') { this.oficinaRobo.atualizar(this, p, dt, ap); return; }
     if (this.modo === 'confirmar') {
       if (ap('menuEsquerda') || ap('menuDireita') || ap('menuCima') || ap('menuBaixo')) { this.confirmarSim = !this.confirmarSim; s.interface('menuNavegar'); }
       if (ap('sair')) { this.modo = this.modoAntes; s.interface('menuVoltar'); return; }
@@ -234,7 +239,8 @@ export class Garagem {
       s.interface('menuConfirmar');
     } else if (b === 'equipar') {
       this.modo = 'encaixes'; this.encFoco = 0; s.interface('menuConfirmar');
-    } else if (b === 'comprar') {
+    } else if (b === 'robo') this.oficinaRobo.abrir(this, p);
+    else if (b === 'comprar') {
       this.pedirCompra(p, { tipo: 'tanque', preco: this.precoTanque(p, id), nome: this.fichaPagina(p, id).garagem.nome, drone: this.ehDrone(p) });
     }
   }
@@ -351,6 +357,13 @@ export class Garagem {
 
   // ------------------------------------------------------------ desenho
   desenhar(ctx, p, telas) {
+    if (this.modo === 'robo' && !this.aquecendo) { this.oficinaRobo.desenhar(ctx, this, p, telas); return; }
+    this.desenharPagina(ctx, p, telas);
+    this.oficinaRobo.veuSaida(ctx);
+  }
+  // O hangar (imagem pronta) ou null.
+  imagemFundo(p) { const g = p.f.garagem.fundo, im = imagem(p.f.cenarios[g.cenario].camadas[g.camada].arquivo); return im.pronta ? im.img : null; }
+  desenharPagina(ctx, p, telas) {
     const t = p.f.textos, g = p.f.garagem, L = g.layout, ui = telas.ui, u = p.f.ui, mg = u.margem, d = t.dicas;
     if (this.modo === 'pagina' && !this.aquecendo && this.oficina.ativa(this, p)) { this.oficina.desenhar(ctx, this, p, telas); return; }   // v0.38.0
     this.fundo(ctx, p);
@@ -418,7 +431,7 @@ export class Garagem {
       dicas = ac === 'maximo' ? [['DIR', d.escolher], ['B', d.voltar]] : [['DIR', d.escolher], ['A', d[ac]], ['B', d.voltar]];
     } else {
       const b = this.botoes(p)[this.foco];
-      const acao = this.modo === 'melhorias' ? d.melhorar : b === 'comprar' ? d.comprar : b === 'melhorar' ? d.melhorar : b === 'equipar' ? d.equipar : d.usar;
+      const acao = this.modo === 'melhorias' ? d.melhorar : b === 'comprar' ? d.comprar : b === 'melhorar' ? d.melhorar : b === 'equipar' ? d.equipar : b === 'robo' ? d.abrir : d.usar;
       dicas = [['DIR', d.trocar], ['A', acao], ['B', d.voltar]];
     }
     ui.dicas(ctx, dicas, W);
@@ -745,8 +758,8 @@ export class Garagem {
       for (let i = 0; i < bts.length; i++) {
         const k = bts[i], usar = k === 'selecionar';
         ui.botao(ctx, 'gar-' + k, cx, P.y + L.alturaBotao / 2 + i * L.linhaBotao, wb, L.alturaBotao, {
-          texto: usar ? (sel ? b.emUso : b.selecionar) : b[k], icone: usar ? (sel ? 'certo' : 'controle') : k === 'equipar' ? 'engrenagem' : 'mais',
-          cor: usar ? (sel ? 'cinza' : 'verde') : k === 'equipar' ? 'azul' : 'laranja', foco: this.modo === 'pagina' && i === this.foco, tam: 48
+          texto: usar ? (sel ? b.emUso : b.selecionar) : b[k], icone: usar ? (sel ? 'certo' : 'controle') : k === 'equipar' ? 'engrenagem' : k === 'robo' ? 'robo' : 'mais',
+          cor: usar ? (sel ? 'cinza' : 'verde') : k === 'equipar' ? 'azul' : k === 'robo' ? 'roxo' : 'laranja', foco: this.modo === 'pagina' && i === this.foco, tam: 48
         });
       }
       return;
@@ -754,7 +767,8 @@ export class Garagem {
     const preco = this.precoTanque(p, id), falta = preco - this.saldo(p);
     ui.painel(ctx, P.x, P.y, P.largura, falta > 0 ? 372 : 300);
     this.preco(ctx, ui, preco, cx, P.y + 74, 64);
-    ui.botao(ctx, 'gar-comprar', cx, P.y + 202, wb - 56, L.alturaBotao, { texto: b.comprar, icone: 'carrinho', cor: 'azul', ativo: falta <= 0, foco: this.modo !== 'melhorias', tam: 46 });
+    ui.botao(ctx, 'gar-comprar', cx, P.y + 202, wb - 56, L.alturaBotao, { texto: b.comprar, icone: 'carrinho', cor: 'azul', ativo: falta <= 0, foco: this.modo !== 'melhorias' && this.foco === 0, tam: 46 });
+    if (this.botoes(p)[1]) ui.botao(ctx, 'gar-robo', cx, P.y + (falta > 0 ? 372 : 300) + 30 + L.alturaBotao / 2, wb, L.alturaBotao, { texto: b.robo, icone: 'robo', cor: 'roxo', foco: this.modo === 'pagina' && this.foco === 1, tam: 48 });
     if (falta > 0) {
       const w1 = ui.largura(b.faltam, 32), w2 = ui.largura(String(falta), 38), x0 = cx - (w1 + 64 + w2) / 2;
       ui.texto(ctx, b.faltam, x0, P.y + 314, 32, { alinhar: 'left', cor: '#ff9d7a' });

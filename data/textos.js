@@ -7,7 +7,7 @@ export default {
   botoes: {
     jogar: 'JOGAR', garagem: 'GARAGEM', opcoes: 'OPÇÕES', continuar: 'CONTINUAR', sair: 'SAIR',
     proxima: 'PRÓXIMA', extra: 'FASE EXTRA', denovo: 'DE NOVO', menu: 'MENU', nao: 'NÃO', apagar: 'APAGAR',
-    selecionar: 'USAR', emUso: 'EM USO', melhorar: 'MELHORAR', equipar: 'EQUIPAR', comprar: 'COMPRAR', faltam: 'FALTAM', voltar: 'VOLTAR', cancelar: 'CANCELAR'
+    selecionar: 'USAR', emUso: 'EM USO', melhorar: 'MELHORAR', equipar: 'EQUIPAR', robo: 'ROBÔ', comprar: 'COMPRAR', faltam: 'FALTAM', voltar: 'VOLTAR', cancelar: 'CANCELAR'
   },
   // BARRA DE DICAS (rodapé): palavra ao lado de cada botão do controle
   dicas: {
@@ -120,6 +120,8 @@ export default {
     danoSegundo: 'Dano por segundo {a} → {b}', antesDepois: '{nome} {a} → {b}', misseis: 'Mísseis a cada {a} → {b} s', poderes: 'Poderes voltam {n}% mais rápido',
     poder: 'Poder {a} → {b}', faltaAnterior: 'Falta a peça que vem antes!', maximo: 'No máximo!', tudo: 'Tudo montado nesta parte!'
   },
+  // Oficina do robô (v0.39.0): nomes das partes e das opções em data/robo.js
+  oficinaRobo: { titulo: 'SEU ROBÔ', parte: 'Robô piloto', emUso: 'Em uso', seu: 'Seu', gratis: 'Grátis', experimentar: 'Experimentar', ficouBom: 'Ficou bom?', noRobo: 'Já está no robô' },
   garagemSelecionadoAviso: '{nome} vai para a luta!',
   // v0.12.0: páginas dos drones
   garagemDroneEmUso: 'Drone {nome} vai junto!',
