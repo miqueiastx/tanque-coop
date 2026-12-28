@@ -7,6 +7,8 @@
 // ============================================================================
 import pecasPintadas from './pecas-pintadas-jabuti.js';   // GERADO: Jabuti pintado (v0.16.2)
 
+import evolucaoJabuti from './evolucao-jabuti.js';   // GERADO: peças que a garagem acopla (v0.41.0)
+import oficina from '../oficina/jabuti.js';   // garagem nova: peças grandes (v0.41.0)
 import apoioPintado from '../apoio/pecas-pintadas-bombardeiro.js';   // GERADO: bombardeiro pintado (v0.23.0)
 
 export default {
@@ -80,6 +82,8 @@ export default {
     nome: 'Jabuti',
     descricao: 'Pesado: muita blindagem, canhão forte, minas e investida. Lento.',
     preco: 1500,           // v0.7.0: era 500 (economia mais lenta: ~4-6 partidas)
+    oficina,               // a garagem nova (data/oficina/jabuti.js)
+    armas: ['canhao-jabuti', 'canhao-tatu', 'metralhadora-dupla', 'metralhadora-giratoria', 'canhao-raio'],   // v0.41.0: a primeira vem com ele (explicado em tatu.js)
     atributos: { vida: 7, ataque: 6.5, velocidade: 3 },
     poder: 104,            // Poder sem melhorias (data/garagem.js, bloco "poder")
     melhorias: {
@@ -119,6 +123,8 @@ export default {
     //   a partir de data/veiculos/partes/jabuti-pintado.js.
     modo: 'pintado',
     pintado: pecasPintadas,
+    evolucao: evolucaoJabuti,
+    evolui: { arma: 'dano', blindagem: 'vida', motor: 'velocidade', lanca: 'recarga' },
     estilo: 'amigavel',
     torre: 'angular',       // torre de placas (a do Tatu é arredondada)
     esteira: 0.17,

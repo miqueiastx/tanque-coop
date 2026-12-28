@@ -5,6 +5,9 @@
 export default {
   id: 'canhao-jabuti',
   nome: 'Canhão do Jabuti',
+  loja: { nome: 'Canhão pesado', preco: 0, origem: 'jabuti', desenho: 'pesado',   // v0.41.0: cartão na garagem
+    explica: 'Demora mais, mas a explosão é enorme!',
+    pecas: ['Anéis de reforço', 'Cano grosso com freio de boca', 'Escudo e recuo', 'Abraçadeiras de latão', 'Canhão de cerco'] },
   sons: { tiro: 'canhao_jabuti', explosao: 'explosao' },
 
   velocidade: 29,          // m/s (o Tatu: 30)

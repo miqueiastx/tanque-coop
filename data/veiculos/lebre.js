@@ -7,6 +7,8 @@
 // ============================================================================
 import pecasPintadas from './pecas-pintadas-lebre.js';
 
+import evolucaoLebre from './evolucao-lebre.js';   // GERADO: peças que a garagem acopla (v0.41.0)
+import oficina from '../oficina/lebre.js';   // garagem nova: peças grandes (v0.41.0)
 import apoioPintado from '../apoio/pecas-pintadas-jato.js';   // GERADO: jato pintado (v0.23.0)
 
 export default {
@@ -75,8 +77,11 @@ export default {
 
   garagem: {
     nome: 'Lebre',
+    feminino: true,        // "LB da Lebre", "Compre a Lebre"
     descricao: 'Leve e veloz: metralhadora dupla, leque de foguetes e nitro. Frágil.',
     preco: 2500,           // v0.7.0: era 800 (bem depois do Jabuti; ~4000 fica para o futuro robô)
+    oficina,               // a garagem nova (data/oficina/lebre.js)
+    armas: ['metralhadora-dupla', 'canhao-tatu', 'canhao-jabuti', 'metralhadora-giratoria', 'canhao-raio'],   // v0.41.0: a primeira vem com ela (explicado em tatu.js)
     atributos: { vida: 3, ataque: 5, velocidade: 8 },
     poder: 102,            // Poder sem melhorias (data/garagem.js, bloco "poder")
     melhorias: {
@@ -114,6 +119,8 @@ export default {
     // abaixo (reserva; também pela chave "Tanques por código" do laboratório).
     modo: 'pintado',
     pintado: pecasPintadas,
+    evolucao: evolucaoLebre,
+    evolui: { arma: 'dano', blindagem: 'vida', motor: 'velocidade', lanca: 'recarga' },
     asaVibra: 0.03,       // pintado: quanto o aerofólio vibra (radianos) em alta velocidade e no Nitro; 0 = parado
     estilo: 'amigavel',
     torre: 'angular',

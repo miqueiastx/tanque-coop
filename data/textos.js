@@ -118,7 +118,8 @@ export default {
   oficina: {
     pecas: 'Peças', ver: 'Ver', colocar: 'Colocar', devolver: 'Devolver', testar: 'Testar', sua: 'Sua', faltaCurto: 'Falta a anterior',
     danoSegundo: 'Dano por segundo {a} → {b}', antesDepois: '{nome} {a} → {b}', misseis: 'Mísseis a cada {a} → {b} s', poderes: 'Poderes voltam {n}% mais rápido',
-    poder: 'Poder {a} → {b}', faltaAnterior: 'Falta a peça que vem antes!', maximo: 'No máximo!', tudo: 'Tudo montado nesta parte!'
+    poder: 'Poder {a} → {b}', faltaAnterior: 'Falta a peça que vem antes!', trancada: 'Trancada', trancadaO: 'Compre o {nome} para liberar essa arma', trancadaA: 'Compre a {nome} para liberar essa arma',   // v0.41.0
+    casa: 'Arma da casa: +{n}%', maximo: 'No máximo!', tudo: 'Tudo montado nesta parte!'
   },
   // Oficina do robô (v0.39.0): nomes das partes e das opções em data/robo.js
   oficinaRobo: { titulo: 'SEU ROBÔ', parte: 'Robô piloto', emUso: 'Em uso', seu: 'Seu', gratis: 'Grátis', experimentar: 'Experimentar', ficouBom: 'Ficou bom?', noRobo: 'Já está no robô' },

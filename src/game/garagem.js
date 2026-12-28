@@ -445,6 +445,7 @@ export class Garagem {
   desenharVitrine(ctx, p, ui, pos) {
     const id = this.paginas(p)[pos.pagina], im = imagemVitrine(p, id);
     if (!this.aquecendo && this.oficina.id === id && this.possui(p, id) && this.oficina.desenharTanque(ctx, this, p, pos.desloc)) return;   // o Tatu montado (v0.38.0)
+    if (!this.aquecendo && this.oficina.id === id && this.possui(p, id) && this.oficina.chegando) return;
     if (im && !im.erro) this.desenharIlustracao(ctx, p, ui, id, im, pos);
     else if (this.ehDroneId(p, id)) this.desenharDrone(ctx, p, pos, id);
     else this.desenharVeiculo(ctx, p, p.f.veiculos[id], pos);

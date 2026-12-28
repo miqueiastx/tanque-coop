@@ -169,7 +169,7 @@ export default {
     // v0.38.0: armas que este tanque aceita no tiro básico (a primeira vem com ele; preço e nome no bloco "loja" de cada
     // arma, em data/armas/). Com a lista, a melhoria "dano" vira o nível da arma equipada e a página usa a garagem nova.
     oficina,               // a garagem nova (data/oficina/tatu.js); sem este campo, vale a de sempre
-    armas: ['canhao-tatu', 'metralhadora-giratoria', 'canhao-raio'],
+    armas: ['canhao-tatu', 'metralhadora-dupla', 'canhao-jabuti', 'metralhadora-giratoria', 'canhao-raio'],   // v0.41.0: as armas de um tanque servem nos outros (loja.origem)
     atributos: { vida: 4.5, ataque: 4.5, velocidade: 5 },
     poder: 100,            // Poder sem melhorias (data/garagem.js, bloco "poder")
     // v0.18.2: explica = o que a melhoria faz no jogo (a Aurora fala; sem ela, aparece no painel).

@@ -107,6 +107,10 @@ export default {
     sons: { voar: 'garagem_troca', encaixar: 'mola_queda', missil: 'missil_lancamento', motor: 'nitro', bala: 'impacto_tanque' }
   },
 
+  // v0.41.0: "arma da casa" = arma no tanque de onde ela vem (loja.origem, em data/armas/). dano = multiplicador do tiro básico
+  // (1.1 = +10%). Poderes, mísseis e especial não mudam, e ele não entra no número do Poder.
+  armaDaCasa: { dano: 1.1 },
+
   // Barras de atributo (vida, ataque, velocidade): valores das fichas de 0 a "escala".
   // corGanho = pedaço da barra que a melhoria em foco vai acrescentar (v0.18.2).
   corGanho: '#fff6c9',

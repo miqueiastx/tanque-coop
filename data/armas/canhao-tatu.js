@@ -7,7 +7,7 @@
 export default {
   id: 'canhao-tatu',
   nome: 'Canhão do Tatu',
-  loja: { nome: 'Canhão', preco: 0, desenho: 'canhao',   // cartão na garagem (v0.38.0): docs/COMO-PERSONALIZAR.md
+  loja: { nome: 'Canhão', preco: 0, origem: 'tatu', desenho: 'canhao',   // cartão na garagem (v0.38.0): docs/COMO-PERSONALIZAR.md
     explica: 'Uma bala grande que explode. Bom para tudo!',
     pecas: ['Colar de aço', 'Freio de boca duplo', 'Aletas de resfriamento', 'Anéis de latão', 'Boca incandescente'] },
   // Sons (ids de data/audio/efeitos.js). Apague uma linha para deixar silencioso.

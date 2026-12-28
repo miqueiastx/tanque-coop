@@ -5,6 +5,9 @@
 export default {
   id: 'metralhadora-dupla',
   nome: 'Metralhadora Dupla',
+  loja: { nome: 'Metralhadora dupla', preco: 0, origem: 'lebre', desenho: 'dupla',   // v0.41.0: cartão na garagem
+    explica: 'Dois canos, tiros rápidos e certeiros!',
+    pecas: ['Caixa de munição', 'Canos longos', 'Luvas de resfriamento', 'Caixa de latão', 'Bocas incandescentes'] },
   sons: { tiro: 'metralhadora_dupla', explosao: 'impacto_bala' },
 
   velocidade: 42,

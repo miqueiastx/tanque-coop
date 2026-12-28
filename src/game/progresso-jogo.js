@@ -4,8 +4,8 @@
 // estrelas por fase, diamantes, dicas já vistas, volumes e a GARAGEM (tanques e drones
 // comprados, escolhidos e níveis das melhorias).
 //
-// Formato (versão 12):
-//   { versao: 12,  (v9: + metas por fase e bloco bonus, veja abaixo)
+// Formato (versão 13):
+//   { versao: 13,  (v9: + metas por fase e bloco bonus, veja abaixo)
 //     fases: { 'fase-1': { concluida: true, melhorPontos: 5200, metas: [true, true, false], estrelas: 2 } },
 //     diamantes: 340,
 //     dicasVistas: { especial: true },   // dica encerrada de vez
@@ -74,6 +74,9 @@
 // vem com o tanque). Os outros tanques continuam com a melhoria de dano deles. Arma que não existe sai sozinha: volta a primeira.
 // Versão 12 (v0.39.0): o robô do jogador (bloco robo). Save antigo ganha o robô marfim com antena, sem nenhuma compra; o resto
 // não muda. Opção que não existe, ou que não foi comprada, volta sozinha à primeira da lista.
+// Versão 13 (v0.41.0): armas compartilhadas. Lebre e Jabuti também têm armas: a melhoria "dano" já paga em cada um vira o
+// nível da arma dele (se a arma já tiver nível, fica o maior). A arma característica (loja.origem) é de quem tem o tanque:
+// não se compra, e não aparece em "possuidas" sem ele. O formato é o mesmo.
 // Nos métodos abaixo, dono 'drone' (ou id null em niveis) = o drone escolhido.
 // Para mudar o formato no futuro: suba VERSAO e escreva a conversão em migrar().
 // ============================================================================
@@ -81,7 +84,7 @@ import { criarProgresso } from '../engine/progresso.js';
 
 const CHAVE = 'tanqueCoop.progresso';
 const CHAVE_VOLUMES_ANTIGA = 'tanqueCoop.volumes'; // até a v0.2.4 os volumes ficavam aqui
-const VERSAO = 12;
+const VERSAO = 13;
 
 // tanqueInicial: o tanque que todo jogador já tem (data/index.js, partida.tanque).
 // droneInicial: o drone que todo jogador já tem (data/index.js, partida.drone).
@@ -146,11 +149,13 @@ export function validarEquipamentos(d, eq) {
 
 // v11: armas do tiro básico. equip.armas = { tatu: ['canhao-tatu', ...] } (a primeira vem com o tanque). Mexe em "niveis":
 // o "dano" do tanque com armas vira o nível da primeira arma (fica o maior, então rodar de novo não tira nada).
-export function validarArmas(armas, niveis, equip) {
+// v13: equip.origens = { arma: tanque de onde ela vem }; possuidos = tanques comprados.
+export function validarArmas(armas, niveis, equip, possuidos = []) {
   const de = (equip && equip.armas) || {}, max = (equip && equip.nivelMaximo) || 5, a = ehObjeto(armas) ? armas : {};
   const todas = new Set(Object.values(de).flat()), r = { possuidas: [], niveis: {}, escolhida: {} };
-  for (const l of Object.values(de)) if (!r.possuidas.includes(l[0])) r.possuidas.push(l[0]);
-  if (Array.isArray(a.possuidas)) for (const id of a.possuidas) if (todas.has(id) && !r.possuidas.includes(id)) r.possuidas.push(id);
+  const ori = (equip && equip.origens) || {};
+  for (const id of todas) if (ori[id] && possuidos.includes(ori[id])) r.possuidas.push(id);
+  if (Array.isArray(a.possuidas)) for (const id of a.possuidas) if (todas.has(id) && !ori[id] && !r.possuidas.includes(id)) r.possuidas.push(id);
   if (ehObjeto(a.niveis)) for (const id in a.niveis) if (todas.has(id)) r.niveis[id] = inteiro(a.niveis[id], 0, max, 0);
   for (const t in de) {
     const n = niveis[t];
@@ -237,7 +242,7 @@ export function validarSave(d, inicial, escolhas = {}, equip = null, droneInicia
   const dNiv = {};
   if (ehObjeto(gd.niveis)) for (const id in gd.niveis) if (conhece(id)) dNiv[id] = niveisValidos(gd.niveis[id]);
   d.garagem = { possuidos, selecionado: possuidos.includes(g.selecionado) ? g.selecionado : inicial, niveis,
-    ...(equip && equip.armas ? { armas: validarArmas(g.armas, niveis, equip) } : g.armas ? { armas: g.armas } : {}),
+    ...(equip && equip.armas ? { armas: validarArmas(g.armas, niveis, equip, possuidos) } : g.armas ? { armas: g.armas } : {}),
     drones: { possuidos: dPoss, selecionado: dPoss.includes(gd.selecionado) ? gd.selecionado : droneInicial, niveis: dNiv } };
   if (opcoesRobo) d.robo = validarRobo(d.robo, opcoesRobo);
   return validarEquipamentos(d, equip);
@@ -318,7 +323,8 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
   };
   const drs = () => gar().drones;
   const armasDe = (id) => (eqo && eqo.armas && eqo.armas[id]) || null;
-  const arm = () => { const g = gar(); return ehObjeto(g.armas) && Array.isArray(g.armas.possuidas) ? g.armas : (g.armas = validarArmas(null, g.niveis, eqo)); };
+  const arm = () => { const g = gar(); return ehObjeto(g.armas) && Array.isArray(g.armas.possuidas) ? g.armas : (g.armas = validarArmas(null, g.niveis, eqo, g.possuidos)); };
+  const origemDe = (arma) => (eqo && eqo.origens && eqo.origens[arma]) || null;
   // dono 'drone' = o drone escolhido; outro id = ele mesmo
   const idDono = (dono) => dono === 'drone' ? drs().selecionado : dono;
   const tipoDe = (dono) => dono === 'drone' || ehIdDrone(eqo, dono) ? 'drone' : 'tanque';
@@ -438,6 +444,7 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
     comprarTanque(id, preco) {
       if (this.possui(id, preco) || !this.gastar(preco)) return false;
       gar().possuidos.push(id);
+      if (eqo && eqo.armas) gar().armas = validarArmas(gar().armas, gar().niveis, eqo, gar().possuidos);   // a arma dele entra junto, para todos (v13)
       validarEquipamentos(d(), opcoes.equipamentos);   // as peças do tanque entram junto
       prog.salvar();
       return true;
@@ -500,6 +507,8 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
     armasDe,                                         // ids que o tanque aceita, ou null (tanque sem escolha de arma)
     armaDe(id) { return armasDe(id) ? arm().escolhida[id] || armasDe(id)[0] : null; },
     possuiArma(arma) { return arm().possuidas.includes(arma); },
+    // v0.41.0: o tanque que falta comprar para liberar a arma, ou null (já liberada, ou arma que se compra).
+    trancaDaArma(arma) { return origemDe(arma) && !this.possuiArma(arma) ? origemDe(arma) : null; },
     nivelArma(arma) { return arm().niveis[arma] || 0; },
     // v0.38.1: nível de dano dos poderes = o da melhor arma que o jogador tem para este tanque.
     nivelPoderes(id) { return armasDe(id) ? Math.max(0, ...armasDe(id).filter((a) => this.possuiArma(a)).map((a) => this.nivelArma(a))) : this.niveis(id).dano || 0; },
@@ -511,7 +520,7 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
     },
     // Compra e já equipa no tanque.
     comprarArma(id, arma, preco) {
-      if (!armasDe(id) || !armasDe(id).includes(arma) || this.possuiArma(arma) || !this.gastar(preco)) return false;
+      if (!armasDe(id) || !armasDe(id).includes(arma) || this.possuiArma(arma) || origemDe(arma) || !this.gastar(preco)) return false;
       arm().possuidas.push(arma);
       arm().escolhida[id] = arma;
       prog.salvar();
