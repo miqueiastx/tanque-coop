@@ -5,6 +5,8 @@
 // src/engine/ui/ (folha: data/ui.js); os textos vêm de data/textos.js.
 // Tela lógica 1920x1080. Nada de texto longo: ícone + palavra curta.
 // ============================================================================
+import { pararFolha } from './robo-mapa.js';
+import { soltarRobo } from '../engine/robo.js';
 import { TelaMapa, milhar } from './tela-mapa.js';
 import { ITENS_PRINCIPAL, ITENS_PAUSA, itensOpcoes, ABAS_OPCOES } from './menus.js';
 import { desenharIcone } from './icones.js';
@@ -197,7 +199,8 @@ export class Telas extends TelaMapa {
   desenhar(ctx, p) {
     const t = this.comecar(p, p.estado === 'fim' ? 'vitoria' : p.estado);
     if (p.f.ajustes.abertura.soltar && AQUECE_EM.includes(p.estado)) this.aquecer(ctx, p);
-    if (p.estado !== 'garagem') p.menus.garagem.oficina.soltar();   // v0.38.0: o atlas grande só vive com a garagem aberta
+    if (p.estado !== 'fases') { pararFolha(); if (this.robo) this.robo.soltar(); }   // a figura 3D do mapa só é feita com ele aberto
+    if (p.estado !== 'garagem') { p.menus.garagem.oficina.soltar(); p.menus.garagem.oficinaRobo.soltar(); p.menus.garagem.oficinaRobo.saida = null; soltarRobo(); }   // v0.38.0: o atlas grande só vive com a garagem aberta
     switch (p.estado) {
       case 'titulo': this.telaTitulo(ctx, p, t); break;
       case 'inicio': this.telaEntrada(ctx, p, t); break;

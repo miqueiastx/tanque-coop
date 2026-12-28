@@ -10,6 +10,7 @@ import {
 import { brilhosGema } from '../engine/gema.js';
 import { imagem, soltarImagens } from '../engine/imagens.js';
 import { formatar } from '../engine/matematica.js';
+import { RoboMapa } from './robo-mapa.js';
 
 const W = 1920, H = 1080;
 export const milhar = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '.');   // 8420 -> 8.420
@@ -22,6 +23,7 @@ export class TelaMapa {
     this.e = hud.estilo;
     this.centroIcone = { x: 0, y: 0 };
     this.mapaPronto = null;    // pinturas do mapa de fases na resolução da tela: um canvas para cada (feitos uma vez)
+    this.robo = new RoboMapa();   // o robô do jogador andando pela estrada (v0.39.0)
     this.rolagem = null;       // rolagem horizontal do mapa de fases (px)
   }
 
@@ -80,7 +82,8 @@ export class TelaMapa {
     const mf = p.f.mapaFases, ordem = p.f.ordemMapa, L = this.larguraMapa(p);
     const sel = Math.max(0, Math.min(m.fase, ordem.length - 1)), pos = (i) => mf.marcadores[ordem[i]];
     // mapa mais largo que a tela: rola até a fase escolhida, sem passar das bordas
-    const alvo = Math.max(0, Math.min(L - W, pos(sel).x - W / 2));
+    this.robo.andar(p, sel);
+    const alvo = this.robo.camera(pos(sel).x - W / 2, L);   // sem perder o robô de vista
     this.rolagem = this.rolagem === null ? alvo : this.rolagem + (alvo - this.rolagem) * 0.18;
     const k = ui.k, desliza = Math.round(this.rolagem * k), ox = -desliza / k;   // pixels inteiros da tela
 
@@ -91,8 +94,10 @@ export class TelaMapa {
     });
     else { ctx.fillStyle = mf.ceu; ctx.fillRect(0, 0, W, H); }
 
+    this.robo.linhas(ctx, (id) => this.faseAberta(p, id), sel, ox);
     for (let i = 0; i < ordem.length; i++) if (i !== sel) this.marcador(ctx, p, i, pos(i).x + ox, pos(i).y, false);
     this.marcador(ctx, p, sel, pos(sel).x + ox, pos(sel).y, true);
+    this.robo.desenhar(ctx, p, ox, (m) => this.morroMapa(ctx, p, m, desliza));
 
     // cabeçalho: título com sombra suave e pílula pequena de diamantes
     const tt = mf.titulo.tamanho;
@@ -106,6 +111,23 @@ export class TelaMapa {
     if (this.rolagem < L - W - 4) ui.icone(ctx, 'proximo', W - mg.x - 30, 600, 30);
     this.rodapeMapa(ctx, p, sel);
     this.h.avisoProgresso(ctx, p, mg.y + 86);
+  }
+
+  // O morro que passa na frente da estrada, copiado da pintura por cima do robô (cada um recortado uma vez).
+  morroMapa(ctx, p, m, desliza) {
+    const pintura = this.mapaPronto, k = this.ui.k;
+    if (!pintura) return;
+    if (this.morrosDe !== pintura) { this.morrosDe = pintura; this.morros = new Map(); }
+    let c = this.morros.get(m);
+    if (!c) {
+      const xs = m.pol.map((q) => q[0] * k), ys = m.pol.map((q) => q[1] * k), x0 = Math.floor(Math.min(...xs)), y0 = Math.floor(Math.min(...ys)), i = this.pinturasMapa(p).findIndex((q) => m.pol[0][0] < q.x + q.largura);
+      const t = preRenderizar(Math.ceil(Math.max(...xs)) - x0, Math.ceil(Math.max(...ys)) - y0, (g) => {
+        g.beginPath(); xs.forEach((x, j) => g.lineTo(x - x0, ys[j] - y0)); g.clip();
+        g.drawImage(pintura[i], Math.round(this.pinturasMapa(p)[i].x * k) - x0, -y0);
+      });
+      this.morros.set(m, c = { t, x0, y0 });
+    }
+    ctx.drawImage(c.t, (c.x0 - desliza) / k, c.y0 / k, c.t.width / k, c.t.height / k);
   }
 
   pilulaMapa(ctx, valor, xd, y, c) {
