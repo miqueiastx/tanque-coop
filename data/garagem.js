@@ -101,8 +101,9 @@ export default {
     // bancada: altura total; peca = altura das peças na prateleira; faixa = tira com nome, efeito e botões; vaga = largura de cada peça
     bancada: { altura: 345, peca: 146, faixa: 74, vaga: 330, letra: 32 },
     // segundos: peça velha saindo, nova entrando (entraPonta = a que rosqueia de lado), arma trocada inteira, espera até a
-    // demonstração, devolver; varias = quanto acelera quando se experimenta uma peça lá da frente (várias de uma vez)
-    tempos: { sai: 0.42, entra: 0.55, entraPonta: 0.85, armaSai: 0.45, armaEntra: 0.8, demonstrar: 0.3, devolver: 0.4, varias: 0.62 },
+    // demonstração, devolver; varias = quanto acelera quando se experimenta uma peça lá da frente (várias de uma vez);
+    // pressa = quantas vezes mais rápido ela termina quando já há outro comando esperando
+    tempos: { sai: 0.42, entra: 0.55, entraPonta: 0.85, armaSai: 0.45, armaEntra: 0.8, demonstrar: 0.3, devolver: 0.45, varias: 0.62, pressa: 1.9 },
     sons: { voar: 'garagem_troca', encaixar: 'mola_queda', missil: 'missil_lancamento', motor: 'nitro', bala: 'impacto_tanque' }
   },
 

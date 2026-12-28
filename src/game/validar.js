@@ -1466,7 +1466,7 @@ function validarOficina(b, o, g, exigir, armas) {
   exigir(/^#[0-9a-f]{6}$/i.test(C.corContorno), `${og}: "corContorno" precisa ser uma cor como #ffd84a`);
   exigir(C.camera && num(C.camera.seguir) && C.camera.seguir > 0 && C.camera.tanque && C.camera.tanque.zoom >= 1, `${og}, camera: "seguir" precisa ser maior que 0 e "tanque.zoom" pelo menos 1`);
   exigir(C.bancada && ['altura', 'peca', 'faixa', 'vaga'].every((k) => num(C.bancada[k]) && C.bancada[k] > 0) && C.bancada.letra >= 28, `${og}, bancada: altura, peca, faixa e vaga maiores que 0 e letra de pelo menos 28`);
-  for (const k of ['sai', 'entra', 'entraPonta', 'armaSai', 'armaEntra', 'demonstrar', 'devolver', 'varias']) exigir(C.tempos && num(C.tempos[k]) && C.tempos[k] > 0 && C.tempos[k] <= 5, `${og}, tempos.${k}: precisa ser maior que 0 e até 5 segundos`);
+  for (const k of ['sai', 'entra', 'entraPonta', 'armaSai', 'armaEntra', 'demonstrar', 'devolver', 'varias', 'pressa']) exigir(C.tempos && num(C.tempos[k]) && C.tempos[k] > 0 && C.tempos[k] <= 5, `${og}, tempos.${k}: precisa ser maior que 0 e até 5 segundos`);
   for (const k of ['voar', 'encaixar', 'missil', 'motor', 'bala']) exigir(C.sons && typeof C.sons[k] === 'string' && C.sons[k], `${og}, sons.${k}: falta o nome do som`);
 }
 

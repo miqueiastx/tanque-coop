@@ -5,6 +5,8 @@
 //   modo 'tanque':  direcional ou analógico escolhe a parte (contorno fixo + plaquinha). A abre a bancada.
 //   modo 'bancada': as peças da parte. A = VER (voa, encaixa e demonstra). B fecha.
 //   modo 'prova':   a peça está no tanque, mas NÃO foi comprada. A compra, B devolve. Sair de qualquer jeito devolve.
+// Comando dado no meio de uma animação não se perde nem corta: fica guardado (vale o último), a animação acelera e só
+// então ele é executado (guardar()). Nenhum desenho aparece ou some de um quadro para o outro (v0.38.1).
 // Nada é gasto nem gravado fora de comprar() e colocar(). Posições e peças: data/oficina/; tempos: data/garagem.js, "oficina".
 // O atlas grande só é pedido com a garagem aberta e é solto quando ela fecha (soltar()).
 // ============================================================================
@@ -16,7 +18,7 @@ import { montar, poderTotal, escolhaDe } from './equipar.js';
 
 const W = 1920, H = 1080, HX = -235, HY = -97, HL = 1680, HA = 945, BASE = W / HL;   // HX.. = onde o hangar fica na cena
 const FORA = { x: HX + HL / 2, y: HY + HA / 2, zoom: 1 };                            // a câmera da garagem de sempre
-const ORDEM = ['motor', 'blindagem', 'lanca', 'arma'], NIVEIS = 5, ESCURO = '#1d130b';
+const ORDEM = ['motor', 'blindagem', 'lanca', 'arma'], SOBE = 5, NIVEIS = 5, ESCURO = '#1d130b';
 const lento = (u) => 1 - Math.pow(1 - u, 3), entre = (v, a, b) => (a > b ? (a + b) / 2 : Math.max(a, Math.min(b, v)));
 const num = (x) => String(x >= 100 ? Math.round(x) : Math.round(x * 10) / 10).replace('.', ',');
 
@@ -26,6 +28,11 @@ export class Oficina {
     this.prova = null;        // a peça em teste (item da bancada); null = nada em teste
     this.cena = {};           // camada -> nome do desenho
     this.fila = [];           // passos da animação em curso
+    this.guardado = null;     // comando esperando a animação acabar: { fn, fechada }
+    this.repete = null;       // botão da garagem (LB, RB, Y) que esperou e deve valer agora
+    this.levadas = new Set(); // peças que não estão na bancada (no tanque em teste, ou voando)
+    this.vagas = new Map();   // onde cada peça da bancada está desenhada: ela desliza até o lugar, sem pular
+    this.ordemArmas = [];     // as outras armas, na ordem da bancada
     this.graos = []; this.tiros = []; this.brilho = null;
     this.treme = 0; this.coice = 0; this.tranco = 0; this.fogo = 0;
     this.t = 0; this.banc = 0; this.recado = null;
@@ -66,9 +73,17 @@ export class Oficina {
     if (this.parte !== 'arma') { for (let i = n + 1; i <= NIVEIS; i++) l.push({ tipo: 'peca', grupo: this.parte, i }); return l; }
     const eq = pr.armaDe(this.id);
     if (n < NIVEIS) l.push({ tipo: 'peca', grupo: this.desenhoArma(p, eq), i: n + 1, arma: eq });
-    for (const a of pr.armasDe(this.id)) if (a !== eq) l.push({ tipo: 'arma', arma: a, grupo: this.desenhoArma(p, a), tem: pr.possuiArma(a), i: pr.nivelArma(a) });
+    for (const a of this.outrasArmas(pr, eq)) l.push({ tipo: 'arma', arma: a, grupo: this.desenhoArma(p, a), tem: pr.possuiArma(a), i: pr.nivelArma(a) });
     return l;
   }
+  // A arma que sai do tanque fica no lugar da que entrou (trocarOrdem).
+  outrasArmas(pr, eq) {
+    const l = pr.armasDe(this.id).filter((a) => a !== eq), o = this.ordemArmas;
+    if (o.length !== l.length || !l.every((a) => o.includes(a))) this.ordemArmas = l;
+    return this.ordemArmas;
+  }
+  trocarOrdem(entra, sai) { const i = this.ordemArmas.indexOf(entra); if (i >= 0) this.ordemArmas[i] = sai; }
+  chave(q) { return q.tipo === 'arma' ? 'a-' + q.grupo : 'i-' + q.grupo + '-' + q.i; }   // o nome da peça na bancada
   desenhoDe(q) { return (q.tipo === 'arma' ? 'a-' : 'i-') + q.grupo + '-' + q.i; }
   preco(g, p, q) {
     if (q.tipo === 'arma') return q.tem ? 0 : p.f.armas[q.arma].loja.preco;
@@ -111,10 +126,12 @@ export class Oficina {
   // ------------------------------------------------------------ abrir, fechar, memória
   // Tudo de volta ao que está comprado (página trocada, tela Equipar, garagem fechada).
   recolher() {
-    this.modo = 'tanque'; this.parte = null; this.prova = null; this.fila.length = 0; this.tiros.length = 0; this.foco = 0; this.fogo = 0; this.recado = null; this.brilho = null;
+    for (const f of this.fila) if (f.equipa) this.pr.equiparArma(this.id, f.equipa);   // a arma já escolhida vale, mesmo sem ver o fim
+    this.modo = 'tanque'; this.prova = null; this.fila.length = 0; this.tiros.length = 0; this.foco = 0; this.fogo = 0; this.recado = null; this.brilho = null;
+    this.guardado = null; this.levadas.clear();
   }
   abrir(p) {
-    this.recolher(); this.banc = 0; this.cam = { ...FORA }; this.escTanque = 1; this.graos.length = 0; this.eixo = 'preso';
+    this.pr = p.progresso; this.recolher(); this.repete = null; this.parte = null; this.vagas.clear(); this.luzRaio01 = 0; this.banc = 0; this.cam = { ...FORA }; this.escTanque = 1; this.graos.length = 0; this.eixo = 'preso';
     const id = p.f.garagem.tanques.find((q) => this.fichaDe(p, q));
     if (id) { this.usarFicha(p, id); this.arquivo = this.o.arquivo; imagem(this.arquivo); this.aparece = 0; }
     this.ligarMouse(p);
@@ -135,75 +152,128 @@ export class Oficina {
     if (m < 0.6) return null;
     return (this.eixo = Math.abs(x) > Math.abs(y) ? (x > 0 ? 'direita' : 'esquerda') : y > 0 ? 'baixo' : 'cima');
   }
+  // Está no meio de uma peça voando? (a espera antes da demonstração não conta)
+  get ocupado() { return this.fila.some((f) => !f.demo); }
+  // Guarda o comando para o fim da animação (que acelera). fechada = só depois que a bancada descer.
+  guardar(fn, fechada = false) { this.guardado = { fn, fechada }; }
+  // Botão que é da garagem (trocar de página, Equipar): antes, tudo volta para o lugar e a bancada fecha.
+  sairCom(p, botao) {
+    const de = () => this.sairCom(p, botao);
+    if (this.ocupado) return this.guardar(de);
+    if (this.prova) { this.devolver(p); return this.guardar(de); }
+    if (this.modo !== 'tanque') { this.modo = 'tanque'; this.recado = null; }
+    this.guardar(() => { this.repete = botao; }, true);
+  }
   // Devolve true quando cuidou do botão; false = a garagem trata (LB, RB, X usar, Y equipar, B sair).
   atualizar(g, p, dt, ap) {
+    const c = this.guardado;
+    if (c && !this.ocupado && (!c.fechada || this.banc < 0.03)) { this.guardado = null; this.fila.length = 0; c.fn(); if (this.repete) return true; }
     const anda = this.empurrao(p), s = p.sons;
     const dir = ap('menuEsquerda') ? 'esquerda' : ap('menuDireita') ? 'direita' : ap('menuCima') ? 'cima' : ap('menuBaixo') ? 'baixo' : anda;
     const rato = this.lerMouse(g, p);
-    if (ap('habilidadeLb') || ap('habilidadeRb')) return false;
+    for (const b of ['habilidadeLb', 'habilidadeRb', ...(this.modo === 'tanque' ? ['especial'] : [])]) if (ap(b)) {
+      if (this.modo === 'tanque' && this.banc < 0.03) return false;
+      this.sairCom(p, b); return true;
+    }
     if (this.modo === 'tanque') {
       const v = dir && this.o.partes[this.sobre].vizinhas[dir];
       if (v) { this.sobre = v; s.interface('menuNavegar'); }
       if (ap('confirmar') || rato === 'parte') { this.abrirBancada(p, this.sobre); return true; }
       return false;
     }
-    if (ap('sair') || rato === 'voltar') { this.voltar(p); return true; }
-    if (rato === 'parte') { this.abrirBancada(p, this.sobre); return true; }
-    if (dir === 'esquerda' || dir === 'direita') {
-      const l = this.itens(p);
-      if (l.length) {
-        if (this.prova) this.largar(p);
-        const n = this.itens(p).length;
-        this.foco = (this.foco + (dir === 'direita' ? 1 : n - 1)) % n; this.recado = null; s.interface('menuNavegar');
-      }
-    }
-    if (ap('turbo') && !this.fila.length) { this.demonstrar(p, this.parte); return true; }
-    if (ap('confirmar') || rato === 'confirmar') this.confirmar(g, p);
+    if (ap('sair') || rato === 'voltar') this.voltar(p);
+    else if (rato === 'parte') this.abrirBancada(p, this.sobre);
+    else if (rato && rato.item) this.escolher(g, p, rato.item);
+    else if (dir === 'esquerda' || dir === 'direita') this.mover(p, dir);
+    else if (ap('turbo')) this.testar(p);
+    else if (ap('confirmar') || rato === 'confirmar') this.confirmar(g, p);
     return true;
   }
   abrirBancada(p, parte) {
-    this.largar(p); this.parte = parte; this.sobre = parte; this.modo = 'bancada'; this.foco = 0; this.recado = null;
+    const de = () => this.abrirBancada(p, parte);
+    if (this.ocupado) return this.guardar(de);
+    if (this.prova) { this.devolver(p); return this.guardar(de); }
+    this.fila.length = 0; this.parte = parte; this.sobre = parte; this.modo = 'bancada'; this.foco = 0; this.recado = null;
     p.guia.atual = null; p.sons.interface('menuConfirmar');
   }
   voltar(p) {
-    if (this.prova) { this.devolver(p); return; }
-    this.largar(p); this.modo = 'tanque'; this.recado = null; p.sons.interface('menuVoltar');
+    if (this.ocupado) return this.guardar(() => this.voltar(p));
+    if (this.prova) return this.devolver(p);
+    this.fila.length = 0; this.modo = 'tanque'; this.recado = null; p.sons.interface('menuVoltar');
   }
-  // Tira a peça em teste na hora, sem animação.
-  largar(p) { this.prova = null; this.fila.length = 0; this.tiros.length = 0; this.fogo = 0; if (this.modo === 'prova') this.modo = 'bancada'; this.montar(p); }
+  mover(p, dir) {
+    if (this.ocupado) return this.guardar(() => this.mover(p, dir));
+    if (this.prova) { this.devolver(p); return this.guardar(() => this.mover(p, dir)); }
+    const n = this.itens(p).length;
+    if (!n) return;
+    this.foco = (this.foco + (dir === 'direita' ? 1 : n - 1)) % n; this.recado = null; p.sons.interface('menuNavegar');
+  }
+  testar(p) { if (this.ocupado) this.guardar(() => this.testar(p)); else { this.fila.length = 0; this.demonstrar(p, this.parte); } }
+  // Clique numa peça da bancada (nome dela em chave()).
+  escolher(g, p, chave) {
+    const de = () => this.escolher(g, p, chave), a = this.prova;
+    if (this.ocupado) return this.guardar(de);
+    if (a && this.chave(a) === chave) return this.devolver(p);
+    const l = this.itens(p), i = l.findIndex((q) => this.chave(q) === chave);
+    if (i < 0) return;
+    if (a && !(a.tipo === 'arma' && l[i].tipo === 'arma')) { this.devolver(p); return this.guardar(de); }
+    const antes = a && { q: a, i: l.findIndex((q) => this.chave(q) === this.chave(a)) };
+    this.prova = null; this.modo = 'bancada'; this.foco = i; this.recado = null;
+    this.ver(p, l[i], antes);
+  }
   confirmar(g, p) {
-    if (this.fila.length) return;   // a peça ainda está encaixando: um aperto a mais não compra nada
+    if (this.ocupado) return this.guardar(() => this.confirmar(g, p));
     if (this.prova) { this.comprar(g, p); return; }
     const q = this.itens(p)[this.foco];
-    if (q) this.ver(p, q); else this.demonstrar(p, this.parte);
+    if (q) this.ver(p, q); else this.testar(p);
   }
-  ver(p, q) {
-    const T = p.f.garagem.oficina.tempos, de = { i: this.foco, n: this.itens(p).length }, l = [];
-    p.sons.tocar(p.f.garagem.oficina.sons.voar); this.recado = null; this.tiros.length = 0;
+  // A arma vai sair: o que ainda ia ser atirado não sai mais, e o raio apaga depressa. O que já voa segue.
+  calar() {
+    this.fogo = 0; this.tiros = this.tiros.filter((q) => q.t >= 0);
+    for (const q of this.tiros) if (q.k === 'raio') q.t = Math.max(q.t, q.d - 0.2);
+  }
+  // antes = { q, i }: outra arma que estava em teste (volta voando para a bancada antes de a nova entrar)
+  ver(p, q, antes = null) {
+    const T = p.f.garagem.oficina.tempos, n = this.itens(p).length, l = [];
+    this.recado = null; this.calar();
     if (q.tipo === 'arma') {
-      l.push({ t: 0, d: T.armaSai, sai: this.cena.arma, camada: 'arma', base: null });
-      l.push({ t: 0, d: T.armaEntra, entra: this.desenhoDe(q), de, fim: { arma: q.grupo + '-' + q.i }, parte: 'arma' });
-      if (q.tem) { p.progresso.equiparArma(this.id, q.arma); this.foco = 0; } else { this.prova = q; this.modo = 'prova'; }
+      if (antes) l.push({ t: 0, d: T.devolver, volta: this.desenhoDe(antes.q), chave: this.chave(antes.q), de: { i: antes.i, n }, muda: { arma: null } });
+      else l.push({ t: 0, d: T.armaSai, sai: this.cena.arma, camada: 'arma', base: null });
+      l.push({ t: 0, d: T.armaEntra, entra: this.desenhoDe(q), chave: this.chave(q), de: { i: this.foco, n }, fim: { arma: q.grupo + '-' + q.i }, parte: 'arma', equipa: q.tem ? q.arma : null });
+      if (!q.tem) { this.prova = q; this.modo = 'prova'; }
     } else {
-      const n = this.nivel(p, this.parte), k0 = q.i - n > 1 ? T.varias : 1;
-      for (let i = n + 1; i <= q.i; i++) {
+      const n0 = this.nivel(p, this.parte), k0 = this.pressa(p, q.i - n0);
+      for (let i = n0 + 1; i <= q.i; i++) {
         const k = q.grupo + '-' + i, tr = this.o.troca[k];
         if (tr) l.push({ t: 0, d: T.sai * k0, sai: tr[1], camada: tr[0], base: tr[2] });
-        l.push({ t: 0, d: (this.P['n-' + k] ? T.entraPonta : T.entra) * k0, entra: 'i-' + k, de, fim: this.montagem(p, this.parte, i, q.grupo), parte: this.parte });
+        l.push({ t: 0, d: (this.P['n-' + k] ? T.entraPonta : T.entra) * k0, entra: 'i-' + k, chave: 'i-' + k, tr: i > n0 + 1, de: { i: this.foco - (q.i - i), n }, fim: this.montagem(p, this.parte, i, q.grupo), parte: this.parte });
       }
       this.prova = q; this.modo = 'prova';
     }
     l.push({ t: 0, d: T.demonstrar, demo: this.parte });
     this.fila = l;
   }
+  pressa(p, quantas) { return Math.pow(p.f.garagem.oficina.tempos.varias, Math.min(2, quantas - 1)); }   // várias peças de uma vez: mais depressa
+  // O que estava em teste volta voando para a bancada, peça por peça; só depois a antiga entra de novo.
   devolver(p) {
-    const q = this.prova, de = { i: this.foco, n: this.itens(p).length };
-    this.largar(p); this.recado = null;
-    p.sons.tocar(p.f.garagem.oficina.sons.voar);
-    this.fila = [{ t: 0, d: p.f.garagem.oficina.tempos.devolver, volta: this.desenhoDe(q), de }];
+    const q = this.prova, T = p.f.garagem.oficina.tempos, n = this.itens(p).length, l = [];
+    this.prova = null; this.modo = 'bancada'; this.recado = null; this.calar();
+    if (q.tipo === 'arma') {
+      const eq = p.progresso.armaDe(this.id);
+      l.push({ t: 0, d: T.devolver, volta: this.desenhoDe(q), chave: this.chave(q), de: { i: this.foco, n }, muda: { arma: null } });
+      l.push({ t: 0, d: T.armaSai, chega: this.desenhoArma(p, eq) + '-' + p.progresso.nivelArma(eq), camada: 'arma' });
+    } else {
+      const n0 = this.nivel(p, this.parte), k0 = this.pressa(p, q.i - n0);
+      for (let i = q.i; i > n0; i--) {
+        const k = q.grupo + '-' + i, tr = this.o.troca[k], antes = this.montagem(p, this.parte, i - 1, q.grupo);
+        l.push({ t: 0, d: T.devolver * k0, volta: 'i-' + k, chave: 'i-' + k, tr: i > n0 + 1, de: { i: this.foco - (q.i - i), n }, muda: tr ? { ...antes, [tr[0]]: tr[2] } : antes });
+        if (tr) l.push({ t: 0, d: T.sai * k0, chega: tr[1], camada: tr[0], fim: antes });
+      }
+    }
+    this.fila = l;
   }
   comprar(g, p) {
-    const q = this.prova, t = p.f.textos, S = p.f.garagem.sons, pr = p.progresso, preco = this.preco(g, p, q), saldo = g.saldo(p);
+    const q = this.prova, t = p.f.textos, S = p.f.garagem.sons, pr = p.progresso, preco = this.preco(g, p, q), saldo = g.saldo(p), eq = pr.armaDe(this.id);
     const nao = (s) => { p.sons.tocar(S.negado); this.recado = { s, t: 2.4 }; };
     if (this.travada(p, q)) return nao(t.oficina.faltaAnterior);
     if (saldo < preco) return nao(formatar(t.garagemFaltamAviso, { n: preco - saldo }));
@@ -212,8 +282,15 @@ export class Oficina {
     if (!ok) return nao(t.garagemNivelMaximo);
     p.sons.tocar(q.tipo === 'arma' ? S.comprar : S.melhorar);
     g.comecarGasto(saldo, preco);
-    this.prova = null; this.modo = 'bancada'; this.foco = 0; this.recado = null; this.montar(p);
+    this.prova = null; this.modo = 'bancada'; this.recado = null; this.fila.length = 0; this.levadas.clear();
+    if (q.tipo === 'arma') this.assumir(p, q.arma, eq); else this.foco = 0;
+    this.montar(p);
     this.brilho = { parte: this.parte, t: 0 }; this.faiscas(p, this.parte, 60); this.treme = 1;
+  }
+  // A arma nova é a do tanque: a antiga fica no lugar dela na bancada, e o foco fica ali.
+  assumir(p, nova, antiga) {
+    this.trocarOrdem(nova, antiga);
+    this.foco = Math.max(0, this.itens(p).findIndex((q) => q.tipo === 'arma' && q.arma === antiga));
   }
 
   // ------------------------------------------------------------ animação (passo fixo do jogo)
@@ -222,7 +299,10 @@ export class Oficina {
     const C = p.f.garagem.oficina, k = 1 - Math.exp(-C.camera.seguir * dt), ab = dentro && this.modo !== 'tanque';
     this.t += dt;
     if (this.img) this.aparece = Math.min(1, this.aparece + dt / 0.25);
-    this.banc += ((ab ? 1 : 0) - this.banc) * Math.min(1, k * 1.4); if (this.banc < 0.002 && !ab) this.banc = 0;
+    this.banc += ((ab ? 1 : 0) - this.banc) * Math.min(1, k * (this.guardado && this.guardado.fechada ? 2.6 : 1.4)); if (this.banc < 0.002 && !ab) this.banc = 0;
+    if (!this.banc) this.vagas.clear();
+    const lr = this.cena.arma && this.cena.arma.startsWith('raio') ? 1 : 0;   // o brilho do canhão de raio acende e apaga devagar
+    this.luzRaio01 = Math.max(0, Math.min(1, (this.luzRaio01 || 0) + (lr ? 1 : -4) * dt * 1.6)); if (lr) this.pecaRaio = this.P[this.cena.arma];
     // câmera: nunca mostra fora do hangar
     const c = this.cam, q = !dentro ? FORA : ab ? { x: this.o.partes[this.parte].mira[0], y: this.o.partes[this.parte].mira[1], zoom: this.o.partes[this.parte].zoom } : C.camera.tanque;
     c.zoom += (q.zoom - c.zoom) * k;
@@ -238,14 +318,36 @@ export class Oficina {
     if (this.fila.length) this.passo(p, dt); else if (!this.prova) this.montar(p);
     this.andarTiros(p, dt);
   }
+  // Começo de um passo: o que muda na cena na hora (o desenho que sai continua aparecendo, por cima, no mesmo lugar).
+  comecar(p, f) {
+    f.ini = true;
+    const S = p.f.garagem.oficina.sons, troca = f.sai ? { [f.camada]: f.base } : f.muda;
+    if (f.sai || f.volta || (f.entra && f.chave[0] !== 'a')) p.sons.tocar(S.voar);
+    if (f.entra) this.levadas.add(f.chave);
+    if (f.volta && !this.exata(f.volta)) { f.antes = {}; for (const k in troca) if (troca[k] !== this.cena[k]) f.antes[k] = this.cena[k]; }
+    if (troca) Object.assign(this.cena, troca);
+  }
   passo(p, dt) {
     const f = this.fila[0], S = p.f.garagem.oficina.sons;
-    if (!f.t && f.sai) { this.cena[f.camada] = f.base; p.sons.tocar(S.voar); }
-    f.t += dt;
+    if (!f.ini) this.comecar(p, f);
+    f.t += dt * (this.guardado ? p.f.garagem.oficina.tempos.pressa : 1);
     if (f.t < f.d) return;
     if (f.entra) { Object.assign(this.cena, f.fim); this.faiscas(p, f.parte, 30); this.treme = 0.8; this.brilho = { parte: f.parte, t: 0.15 }; p.sons.tocar(S.encaixar); }
+    if (f.chega) { if (f.fim) Object.assign(this.cena, f.fim); else this.cena[f.camada] = f.chega; p.sons.tocar(S.encaixar); }
+    if (f.volta) this.levadas.delete(f.chave);
+    if (f.equipa) { const eq = p.progresso.armaDe(this.id); p.progresso.equiparArma(this.id, f.equipa); this.levadas.clear(); this.assumir(p, f.equipa, eq); }
     this.fila.shift();
-    if (f.demo) this.demonstrar(p, f.demo);
+    if (f.demo && !this.guardado) this.demonstrar(p, f.demo);
+  }
+  // Peças que chegam no lugar certo já com o desenho de verdade: arma inteira e peças de ponta (n-).
+  // As outras são só o ícone da bancada: a peça do tanque aparece aos poucos enquanto ele some.
+  exata(n) { return n[0] === 'a' || !!this.P['n' + n.slice(1)]; }
+  // { camadas, al } = desenhos que estão aparecendo ou sumindo por cima da cena, neste instante.
+  passagem(f) {
+    if (!f || !f.ini) return null;
+    const u = Math.min(1, f.t / f.d);
+    if (f.entra && !this.exata(f.entra)) return u > 0.75 ? { camadas: f.fim, al: (u - 0.75) / 0.25 } : null;
+    return f.antes && u < 0.25 ? { camadas: f.antes, al: 1 - u / 0.25 } : null;
   }
   conta(p, n) { return Math.max(1, Math.round(n * (p.particulas.densidade ?? 1))); }   // perfil Leve: menos grãos
   faiscas(p, parte, n) {
@@ -332,14 +434,18 @@ export class Oficina {
   }
   solta(ctx, n, x, y, w, h, al = 1) { const l = this.P[n]; if (al <= 0) return; ctx.globalAlpha = al; ctx.drawImage(this.img, l[0], l[1], l[2], l[3], x, y, w, h); ctx.globalAlpha = 1; }
   // No tiro só o cano corre: o soquete, a luva e as aletas (até canoDe) ficam parados e o cano desliza por dentro.
-  arma(ctx, n, dx) {
+  // Serve também para a arma no meio de uma troca (a-, b-) e para a ponta que sai (o-), que recua inteira.
+  arma(ctx, n, dx, al = 1) {
     const l = this.P[n];
     if (!l) { this.peca(ctx, 'soquete'); return; }
-    const [t, q] = n.split('-'), corte = this.o.canoDe[t];
-    if (!dx || !corte || q === undefined) { this.peca(ctx, n); return; }
-    const c0 = corte[+q] - l[4], im = this.img;
+    const m = /^(?:[abo]-)?(canhao|metra|raio)-(\d)$/.exec(n), corte = m && this.o.canoDe[m[1]];
+    if (!dx || !corte) { this.peca(ctx, n, al); return; }
+    if (n[0] === 'o') { this.peca(ctx, n, al, dx); return; }
+    const c0 = corte[+m[2]] - l[4], im = this.img, a = ctx.globalAlpha;
+    ctx.globalAlpha = a * al;
     ctx.drawImage(im, l[0] + c0, l[1], l[2] - c0, l[3], l[4] + c0 + dx, l[5], l[2] - c0, l[3]);
     ctx.drawImage(im, l[0], l[1], c0, l[3], l[4], l[5], c0, l[3]);
+    ctx.globalAlpha = a;
   }
   silhueta(n, cor) {
     const k = n + cor;
@@ -385,19 +491,28 @@ export class Oficina {
     ctx.fillStyle = 'rgba(20,14,10,.42)'; ctx.beginPath(); ctx.ellipse(605, this.o.chao, 380, 18, 0, 0, 7); ctx.fill();
     ctx.save();
     if (this.tranco > 0.02) ctx.translate(Math.sin(this.t * 38) * this.tranco * 7, Math.sin(this.t * 61) * this.tranco * 2);
-    this.peca(ctx, c.escape); this.peca(ctx, 'corpo'); this.peca(ctx, c.esteira); this.peca(ctx, c.blindagem); this.peca(ctx, c.lanca);
-    const tipo = c.arma ? c.arma.split('-')[0] : '', rec = this.coice > 0.02 && this.o.recuo[tipo] ? -this.coice * this.o.recuo[tipo] : 0;
-    this.arma(ctx, c.arma, rec);
-    if (f && f.sai && f.t > 0) { const q = Math.pow(f.t / f.d, 2); this.peca(ctx, f.sai, 1 - q, f.camada === 'arma' ? q * 260 : -q * 170, f.camada === 'esteira' ? q * 150 : -q * 150); }
+    const pas = this.passagem(f);
+    // uma camada: a peça montada, a que está aparecendo ou sumindo, e a antiga saindo de lado (ou entrando de volta), na mesma altura da pilha
+    const poe = (k) => {
+      const vai = k === 'arma' ? (n, al) => this.arma(ctx, n, rec, al) : (n, al) => this.peca(ctx, n, al);
+      vai(c[k], 1);
+      if (pas && pas.camadas[k] && pas.camadas[k] !== c[k]) vai(pas.camadas[k], pas.al);
+      if (!f || !f.ini || f.camada !== k) return;
+      const n = f.sai || f.chega, u = Math.min(1, f.t / f.d), q = Math.pow(f.sai ? u : 1 - u, 2);
+      ctx.save(); ctx.translate(k === 'arma' ? q * 260 : -q * 170, k === 'esteira' ? q * 150 : -q * 150); vai(this.P['a-' + n] ? 'a-' + n : n, 1 - q); ctx.restore();
+    };
+    poe('escape'); this.peca(ctx, 'corpo');
+    const ta = /(canhao|metra|raio)/.exec(c.arma || (f && (f.sai || f.volta)) || ''), tipo = ta ? ta[0] : '', rec = this.coice > 0.02 && this.o.recuo[tipo] ? -this.coice * this.o.recuo[tipo] : 0;
+    this.recuo = rec; poe('esteira'); poe('blindagem'); poe('lanca'); poe('arma');
     if (this.modo === 'tanque' && g.modo === 'pagina' && !f && !desloc) { const o = this.contorno(this.zona(this.sobre), C.corContorno); ctx.drawImage(o.o, o.x, o.y); }
     ctx.restore();
     if (this.brilho) {   // luz curta na parte que acabou de encaixar: acende e apaga uma vez
       const u = 1 - this.brilho.t / 0.5;
       ctx.globalCompositeOperation = 'lighter';
-      for (const n of this.zona(this.brilho.parte)) if (n !== 'z-blindagem') this.peca(ctx, n, u * 0.45);
+      for (const n of this.zona(this.brilho.parte)) if (n !== 'z-blindagem') this.arma(ctx, n, this.brilho.parte === 'arma' ? rec : 0, u * 0.45);
       ctx.globalCompositeOperation = 'source-over';
     }
-    if (tipo === 'raio' && this.P[c.arma]) this.luzRaio(ctx, this.P[c.arma]);
+    if (this.luzRaio01 > 0 && this.pecaRaio) this.luzRaio(ctx, this.pecaRaio, this.luzRaio01);
     ctx.globalAlpha = 1;
     this.desenharTiros(ctx, rec);
     ctx.restore();
@@ -406,9 +521,9 @@ export class Oficina {
     g.caixaVeiculo = { x0, x1: x0 + s * 730 * e, y0: oy + s * (this.o.chao - 655 * e), y1: oy + s * this.o.chao - 20 };
     return true;
   }
-  luzRaio(ctx, l) {
+  luzRaio(ctx, l, al) {
     const q = (l[4] + l[2] + 790) / 2, r = l[2] * 0.55, gr = ctx.createRadialGradient(q, 322, 5, q, 322, r);
-    gr.addColorStop(0, 'rgba(90,220,255,' + (0.2 + 0.06 * Math.sin(this.t * 2.5)).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(60,160,255,0)');
+    gr.addColorStop(0, 'rgba(90,220,255,' + (al * (0.2 + 0.06 * Math.sin(this.t * 2.5))).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(60,160,255,0)');
     ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = gr; ctx.fillRect(q - r, 322 - r, r * 2, r * 2); ctx.globalCompositeOperation = 'source-over';
   }
   clarao(ctx, x, z) {   // fogo na boca: forma fixa (não treme nem pisca)
@@ -521,7 +636,7 @@ export class Oficina {
   }
   cabe(n, r) { const l = this.P[n], f = Math.min(r.w * 0.86 / l[2], (r.h - 4) / l[3], 1), w = l[2] * f, h = l[3] * f; return { x: r.x + (r.w - w) / 2, y: r.y + r.h - h, w, h }; }
   bancada(ctx, g, p, ui, C) {
-    const b = C.bancada, K = p.f.estilo.paleta.contorno, l = this.parte ? this.itens(p) : [], y0 = H - b.altura, m = p.f.ui.margem.x, tab = y0 + 14 + b.peca, f0 = this.fila[0];
+    const b = C.bancada, K = p.f.estilo.paleta.contorno, l = this.parte ? this.itens(p) : [], y0 = H - b.altura, m = p.f.ui.margem.x, tab = y0 + 14 + b.peca;
     ctx.save();
     ctx.translate(0, b.altura * (1 - this.banc));
     ui.colar(ctx, ui.peca('ofb', W, b.altura, 0, (c) => {
@@ -531,29 +646,48 @@ export class Oficina {
       c.fillStyle = '#9a6a3b'; c.fillRect(0, 0, W, 14); c.fillStyle = K; c.fillRect(0, 0, W, 4); c.fillRect(0, 14, W, 3);
       c.fillStyle = '#b07d47'; c.fillRect(m - 10, tab - y0, W - m * 2 + 20, 13); c.lineWidth = 4; c.strokeStyle = K; c.strokeRect(m - 10, tab - y0, W - m * 2 + 20, 13);
     }), 0, y0);
-    if (this.img) l.forEach((q, i) => {
-      const r = this.caixa(p, i, l.length), n = this.desenhoDe(q), k = this.cabe(n, r), f = i === this.foco, tr = this.travada(p, q);
-      const fora = f && (this.prova || (f0 && f0.volta));   // a peça está no tanque (ou voltando): fica só a sombra dela
-      if (f && !fora) ui.colar(ctx, ui.peca('ofl|' + Math.round(r.w), r.w + 40, b.peca + 14, 0, (c) => {
-        const z = c.createRadialGradient(r.w / 2 + 20, b.peca - 20, 5, r.w / 2 + 20, b.peca - 20, r.w * 0.62);
-        z.addColorStop(0, 'rgba(255,216,74,.6)'); z.addColorStop(1, 'rgba(255,216,74,0)'); c.fillStyle = z; c.fillRect(0, 0, r.w + 40, b.peca + 14);
-      }), r.x - 20, y0 + 2);
-      if (fora) { ctx.globalAlpha = 0.3; ctx.drawImage(this.silhueta(n, ESCURO), k.x, k.y, k.w, k.h); ctx.globalAlpha = 1; } else {
-        const sobe = f ? -5 : 0;
-        ctx.fillStyle = 'rgba(20,12,6,.35)'; ctx.fillRect(k.x + 4, tab - 4, k.w - 8, 4);
-        this.solta(ctx, n, k.x, k.y + sobe, k.w, k.h);
-        if (tr) { ctx.globalAlpha = 0.5; ctx.drawImage(this.silhueta(n, ESCURO), k.x, k.y + sobe, k.w, k.h); ctx.globalAlpha = 1; }
-      }
-      const c0 = this.preco(g, p, q), s = q.tem ? p.f.textos.oficina.sua : String(c0), w = Math.ceil(ui.largura(s, b.letra)) + (c0 ? 66 : 36), h = b.letra + 14, cor = f ? C.corContorno : tr ? '#a08c66' : '#f3e2bd';
-      ui.colar(ctx, ui.peca('ofe|' + s + '|' + cor, w, h, 4, (c) => {
-        caminhoRetanguloArredondado(c, 0, 0, w, h, 10); c.fillStyle = cor; c.fill(); c.lineWidth = 4; c.strokeStyle = K; c.stroke();
-        if (c0) diamante(c, p.f.estilo, 26, h / 2, b.letra * 0.8);
-        ui.escrita(c, s, w - 18, h / 2 + 2, b.letra, K, null, 'right');
-      }), r.x + r.w / 2 - w / 2, tab + 8);
-    });
+    if (this.img) {
+      // cada peça desliza até o lugar dela; a que entra aparece aos poucos e a que saiu some aos poucos
+      const V = this.vagas, dt = Math.min(0.05, Math.max(0, this.t - (this.tVagas ?? this.t))), novo = !V.size || this.banc < 0.2;
+      this.tVagas = this.t;
+      for (const v of V.values()) v.fica = false;
+      l.forEach((q, i) => {
+        const r = this.caixa(p, i, l.length), k = this.parte + this.chave(q);
+        let v = V.get(k);
+        if (!v) V.set(k, v = { x: r.x, al: novo ? 1 : 0, luz: 0 });
+        const c0 = this.preco(g, p, q);
+        Object.assign(v, { fica: true, n: this.desenhoDe(q), f: i === this.foco, tr: this.travada(p, q), fora: this.levadas.has(this.chave(q)), c0, s: q.tem ? p.f.textos.oficina.sua : String(c0) });
+        v.x += (r.x - v.x) * (1 - Math.exp(-13 * dt)); if (Math.abs(r.x - v.x) < 0.3) v.x = r.x;
+        v.al = Math.min(1, v.al + dt / 0.18); v.luz = Math.max(0, Math.min(1, v.luz + (v.f ? dt : -dt) / 0.12));   // luz = o quanto está escolhida (acende e sobe um pouco)
+      });
+      for (const [k, v] of V) { if (!v.fica) { v.f = false; if ((v.al -= dt / 0.18) <= 0) { V.delete(k); continue; } } this.vaga(ctx, p, ui, C, v, y0, tab); }
+    }
     if (!l.length) ui.texto(ctx, p.f.textos.oficina.tudo, W / 2, y0 + 20 + b.peca / 2, 44, { cor: '#fff3dc' });
     if (this.parte) this.faixa(ctx, g, p, ui, l, y0 - b.faixa - 8);
     ctx.restore();
+  }
+  // Uma peça na bancada, com a etiqueta de preço. fora = ela está no tanque ou voando: fica só a sombra.
+  vaga(ctx, p, ui, C, v, y0, tab) {
+    const b = C.bancada, K = p.f.estilo.paleta.contorno, r = { ...this.caixa(p, 0, 1), x: v.x }, k = this.cabe(v.n, r), { n, f, tr, c0, s } = v;
+    ctx.globalAlpha = v.al;
+    if (v.luz > 0) { ctx.globalAlpha = v.al * v.luz; ui.colar(ctx, ui.peca('ofl|' + Math.round(r.w), r.w + 40, b.peca + 14, 0, (c) => {
+      const z = c.createRadialGradient(r.w / 2 + 20, b.peca - 20, 5, r.w / 2 + 20, b.peca - 20, r.w * 0.62);
+      z.addColorStop(0, 'rgba(255,216,74,.6)'); z.addColorStop(1, 'rgba(255,216,74,0)'); c.fillStyle = z; c.fillRect(0, 0, r.w + 40, b.peca + 14);
+    }), r.x - 20, y0 + 2); ctx.globalAlpha = v.al; }
+    if (v.fora) { ctx.globalAlpha = 0.3 * v.al; ctx.drawImage(this.silhueta(n, ESCURO), k.x, k.y, k.w, k.h); } else {
+      const sobe = -SOBE * v.luz;
+      ctx.fillStyle = 'rgba(20,12,6,.35)'; ctx.fillRect(k.x + 4, tab - 4, k.w - 8, 4);
+      this.solta(ctx, n, k.x, k.y + sobe, k.w, k.h, v.al);
+      if (tr) { ctx.globalAlpha = 0.5 * v.al; ctx.drawImage(this.silhueta(n, ESCURO), k.x, k.y + sobe, k.w, k.h); }
+    }
+    ctx.globalAlpha = v.al;
+    const w = Math.ceil(ui.largura(s, b.letra)) + (c0 ? 70 : 36), h = b.letra + 14, cor = f ? C.corContorno : tr ? '#a08c66' : '#f3e2bd';
+    ui.colar(ctx, ui.peca('ofe|' + s + '|' + cor, w, h, 4, (c) => {
+      caminhoRetanguloArredondado(c, 0, 0, w, h, 10); c.fillStyle = cor; c.fill(); c.lineWidth = 4; c.strokeStyle = K; c.stroke();
+      if (c0) diamante(c, p.f.estilo, 29, h / 2, b.letra * 0.96);
+      ui.escrita(c, s, w - 18, h / 2 + 2, b.letra, K, null, 'right');
+    }), r.x + r.w / 2 - w / 2, tab + 8);
+    ctx.globalAlpha = 1;
   }
   // Faixa fina acima da bancada: nome, efeito antes → depois, Poder e os botões.
   faixa(ctx, g, p, ui, l, y) {
@@ -594,21 +728,29 @@ export class Oficina {
   // A peça voando entre a bancada e o tanque.
   voa(ctx, p, f, C) {
     const n = f.entra || f.volta, r = this.caixa(p, f.de.i, f.de.n), b = this.cabe(n, r), u = Math.min(1, f.t / f.d), i = f.volta ? 1 - lento(u) : u, S = BASE * this.cam.zoom;
-    r.y += C.bancada.altura * (1 - this.banc);
+    const v = this.vagas.get(this.parte + f.chave);
+    b.y += C.bancada.altura * (1 - this.banc) - SOBE * (v ? v.luz : 1);
     if (n[0] === 'a') {   // arma: voa até a frente do soquete e desliza para dentro dele
       const l = this.P[n], q = lento(Math.min(1, i / 0.62)), s = i < 0.62 ? 1 : 1 - Math.pow((i - 0.62) / 0.38, 2), [x1, y1] = this.tela(p, l[4] + s * 150, l[5]), w = b.w + (l[2] * S - b.w) * q;
-      this.solta(ctx, n, b.x + (x1 - b.x) * q, b.y + (y1 - b.y) * q - Math.sin(q * Math.PI) * H * 0.06, w, w * l[3] / l[2]);
+      ctx.save(); ctx.translate(b.x + (x1 - b.x) * q, b.y + (y1 - b.y) * q - Math.sin(q * Math.PI) * H * 0.06); ctx.scale(w / l[2], w / l[2]); ctx.translate(-l[4], -l[5]);
+      this.arma(ctx, n, f.volta ? this.recuo * i : 0); ctx.restore();
       return;
     }
+    // o ícone da bancada; se é peça futura, ele sai (e volta) escurecido como na prateleira
+    const icone = (x, y, w, h, al) => {
+      this.solta(ctx, n, x, y, w, h, al);
+      const e = f.tr ? 0.5 * Math.max(0, 1 - i / 0.3) * al : 0;
+      if (e > 0) { ctx.globalAlpha = e; ctx.drawImage(this.silhueta(n, ESCURO), x, y, w, h); ctx.globalAlpha = 1; }
+    };
     const nv = 'n' + n.slice(1), cx = b.x + b.w / 2, cy = b.y + b.h / 2;
     if (this.P[nv]) {   // peça de ponta: chega de lado e desliza até rosquear
       const l = this.P[nv], k = Math.min(1, i / 0.55), q = lento(k), s = i < 0.55 ? 1 : 1 - lento((i - 0.55) / 0.45), [x1, y1] = this.tela(p, l[4] + s * 130, l[5]), w = l[2] * S, h = l[3] * S;
       const x = cx + (x1 + w / 2 - cx) * q, y = cy + (y1 + h / 2 - cy) * q - Math.sin(q * Math.PI) * H * 0.06, m = Math.max(0, Math.min(1, (k - 0.45) / 0.4)), z = 1 + (Math.max(w, h) / Math.max(b.w, b.h) - 1) * q * 0.6;
-      this.solta(ctx, n, x - b.w * z / 2, y - b.h * z / 2, b.w * z, b.h * z, 1 - m); this.solta(ctx, nv, x - w / 2, y - h / 2, w, h, m);
+      icone(x - b.w * z / 2, y - b.h * z / 2, b.w * z, b.h * z, 1 - m); this.solta(ctx, nv, x - w / 2 + (this.parte === 'arma' ? this.recuo * S * q : 0), y - h / 2, w, h, m);
       return;
     }
     const a = this.o.alvo[n.slice(2)], k = lento(Math.min(1, i / 0.9)), [x1, y1] = this.tela(p, a[0], a[1]), w = b.w * (1 - k) + Math.min(b.w, 130 * S) * k, h = w * b.h / b.w;
-    this.solta(ctx, n, cx + (x1 - cx) * k - w / 2, cy + (y1 - cy) * k - Math.sin(k * Math.PI) * H * 0.1 - h / 2, w, h, i > 0.9 ? 1 - (i - 0.9) / 0.1 : 1);
+    icone(cx + (x1 - cx) * k - w / 2, cy + (y1 - cy) * k - Math.sin(k * Math.PI) * H * 0.1 - h / 2, w, h, i > 0.75 ? 1 - (i - 0.75) / 0.25 : 1);
   }
 
   // ------------------------------------------------------------ mouse (só nesta página)
@@ -629,11 +771,10 @@ export class Oficina {
       for (const z of m.clique ? this.zonas || [] : []) if (m.x >= z.x && m.x <= z.x + z.w && m.y >= z.y && m.y <= z.y + z.h) return z.acao;
       if (m.y > H - p.f.garagem.oficina.bancada.altura) {
         const l = this.itens(p), i = l.findIndex((q, k) => { const r = this.caixa(p, k, l.length); return m.x >= r.x && m.x < r.x + r.w; });
-        if (i < 0 || (this.prova && !m.clique) || (this.fila.length && !this.prova)) return null;
-        if (!m.clique) { if (i !== this.foco) { this.foco = i; this.recado = null; } return null; }
-        if (this.prova) { if (i === this.foco) return 'voltar'; this.largar(p); }
-        this.foco = i;
-        return 'confirmar';
+        if (i < 0) return null;
+        if (m.clique) return { item: this.chave(l[i]) };
+        if (!this.prova && !this.fila.length && i !== this.foco) { this.foco = i; this.recado = null; }
+        return null;
       }
       if (!m.clique) return null;
     }
@@ -641,7 +782,7 @@ export class Oficina {
     if (!q) return null;
     if (this.modo === 'tanque' && q !== this.sobre) { this.sobre = q; if (!m.clique) p.sons.interface('menuNavegar'); }
     if (!m.clique) return null;
-    if (this.modo !== 'tanque' && q === this.parte) { if (!this.fila.length) this.demonstrar(p, q); return null; }
+    if (this.modo !== 'tanque' && q === this.parte) { this.testar(p); return null; }
     this.sobre = q;
     return 'parte';
   }
