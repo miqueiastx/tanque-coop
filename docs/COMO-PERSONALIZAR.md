@@ -762,6 +762,20 @@ se ela passar atrás de um morro, o contorno dele em `morros`. Fase sem trecho f
 **Arte da oficina de um tanque:** `python -I ferramentas/processar_oficina.py <pasta com as peças> <tanque>` monta
 `assets/garagem/oficina-<tanque>.webp` e reescreve o bloco `pecas` de `data/oficina/<tanque>.js`.
 
+## O robô do jogador nas pinturas (v0.44.0)
+
+O título, quatro pinturas da história e as quatro vitrines dos tanques têm a **escotilha vazia** no arquivo. O jogo cola o robô do jogador por cima quando a
+imagem chega. Os lugares ficam em `data/robo.js`, bloco `pinturas`, em pixels da pintura:
+
+- `cabeca`: centro da cabeça. `ppu`: tamanho (pixels por unidade do boneco). `borda`: altura em que a escotilha corta o corpo.
+- `pose`: `aceno`, `alegre`, `festa`, `borda` ou `piloto`. As poses são de `src/engine/robo-gerar.js`, `NAS_PINTURAS`.
+- `braco: true`: o braço da frente passa por cima da borda. `vidro`: cor da cabine por cima do robô (Titã).
+
+**Trocou uma dessas pinturas?** A nova também precisa ter a escotilha vazia, senão aparecem dois robôs. Mudou o robô de sempre? Gere as fotos de novo com
+`ferramentas/robo-padrao.html`; a do título (`assets/historia/titulo.webp`) já vem com ele colado.
+
+O título com o visual do jogador é uma foto guardada no aparelho e só aparece na abertura seguinte. Sem ela, vale o robô de sempre.
+
 ## A viagem pelo mapa (v0.43.0)
 
 O veículo do jogador anda pela estrada pintada, nos filmes de vitória e ao escolher **PRÓXIMA**. Os números ficam em `data/viagem.js`:

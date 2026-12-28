@@ -21,6 +21,16 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 
 ---
 
+# Depois do 1080p (v0.44.0): o seu robô nas pinturas
+
+**Só foi testado no PC.** Uns 10 minutos.
+
+1. Confira **versão 0.44.0** no título. Se o seu robô não é o de sempre, nesta primeira vez o título ainda mostra o robô marfim. É assim mesmo.
+2. Fique 10 segundos no menu, feche o jogo e abra de novo. O robô do título é o seu? Continua lá depois de desligar o Xbox?
+3. Vista outra cabeça e outra cor, volte ao menu, feche e abra. O título mudou?
+4. Na garagem, vá até um tanque que você ainda não comprou. O robô na escotilha é o seu? Algum chapéu aparece cortado?
+5. O título demora mais para aparecer do que antes?
+
 # Depois do 1080p (v0.43.0): a viagem pelo mapa
 
 **Só foi testado no PC.** Uns 15 minutos. Faça em 720p e repita os itens 2 e 5 em 1080p.
