@@ -7,11 +7,30 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.38.1 (diamante novo, garagem sem piscar e melhorias mais fortes).
+Última conferência: v0.39.0 (robô personalizado, no comando de todos os tanques e andando no mapa).
 
 ---
 
 ## Em andamento
+
+**Robô personalizado (v0.39.0)**: pronto e testado no PC. **Falta ver no Xbox.** O jogador monta o robô (cabeça, olhos, pescoço e costas,
+pintura) na oficina dele, aberta de qualquer página da garagem. O robô pilota o Tatu, a Lebre, o Jabuti e o Titã, e anda no mapa de fases. Progresso
+salvo na versão 12. Sem WebGL, o mapa usa o robô pintado.
+
+Tempo de quadro no PC, média em ms (0.38.0 → 0.39.0):
+
+| | Leve | Alta |
+|---|---|---|
+| Luta (canhão, nível 5) | 7,8 → 6,3 | 8,1 → 8,4 |
+| Garagem, tanque | 5,3 → 5,5 | 8,9 → 9,5 |
+| Mapa parado | 3,9 → 4,7 | 4,3 → 7,1 |
+| Mapa, robô andando | 3,8 → 5,3 | 4,2 → 7,3 |
+| Oficina do robô | 4,8 | 5,9 |
+
+Figura 3D do mapa: 1 a 3 s para ficar pronta, em 16 partes e fora da linha principal; folha de 1008 x 2240 (9 MB). O maior intervalo entre
+quadros enquanto ela nasce foi de 51 a 156 ms. Dez entradas e saídas: memória igual da segunda em diante.
+
+**O piloto antigo continua pintado em:** ilustrações de vitrine da garagem (Lebre, Jabuti e Titã), cenas da história e fundo do menu.
 
 **Diamante novo, troca de peças e melhorias mais fortes (v0.38.1)**: pronto e testado no PC. **Falta ver no Xbox.**
 
@@ -543,6 +562,12 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 | Escolher os sons `vaga_raio`, `vaga_apagao` e `vaga_acorda` | **pendente** | v0.37.0: provisórios, sintetizados. |
 | Garagem nova do Tatu, com peças que encaixam (`garagem-0.38.0.zip`) | **feito** | v0.38.0. Falta ver na TV (roteiro em `docs/TESTE-XBOX.md`). |
 | **0.38.1: melhorias mais fortes e fases finais** (percentuais, preços e inimigos) | **feito** | v0.38.1. Metralhadora e raio só medidos: decidir depois de jogar na TV. |
+| **Robô personalizado: oficina, piloto dos quatro tanques e mapa** (`garagem-0.39.0.zip`) | **feito** | v0.39.0. Falta ver na TV (roteiro em `docs/TESTE-XBOX.md`). |
+| Arte do cachecol e da mochila a jato **de lado** (`l-cachecol`, `l-jato`) | **pendente** (arte) | v0.39.0: aparecem de frente e no mapa; pilotando, ainda não. Basta trocar `robo.json` e `robo.webp`. |
+| **Viagem do tanque depois da vitória**, com a pintura em vários ângulos | **pendente** (arte) | Combinado na v0.39.0. A arte ainda está sendo feita. |
+| Armas de um tanque em outro, com cadeado "Compre a Lebre para liberar" e 10% a mais de dano no tanque de origem | **pendente** | Combinado na v0.39.0. |
+| Titã com canhões nos antebraços no lugar do punho | **pendente** | Combinado na v0.39.0. |
+| Trocar o piloto antigo nas vitrines, na história e no fundo do menu | **pendente** (decisão) | v0.39.0: está na pintura; não foi mexido de propósito. |
 | Metralhadora e raio: reforçar ou não | **pendente** | v0.38.1: medidos nas 5 fases, sem mexer. O raio vence 55% na fase 4 nos bots. |
 | **Garagem nova para Lebre, Jabuti, Titã e drones** | **pendente** | Precisa das peças de cada um. Como fazer: `docs/COMO-PERSONALIZAR.md`, "Dar evolução a outro tanque". |
 | **Ajustes finos da garagem nova** | **pendente** | O dono do projeto vai listar depois de jogar. |
@@ -617,6 +642,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.39.0: **robô personalizado** (`data/robo.js`, `src/engine/robo.js`: camadas montadas uma vez por visual), **oficina do robô** (`src/game/oficina-robo.js`), robô no comando de todos os tanques do jogador, **robô andando no mapa** (`src/game/robo-mapa.js`, figura 3D feita num worker com `vendor/robo-3d`), torre inteira na garagem do Tatu e save na versão 12.
 - v0.38.1: **diamante novo** (`src/engine/gema.js`: pedra pintada em três tamanhos, pronta uma vez por tamanho, com brilho só no saldo e nos prêmios); **troca de peças sem piscar** (o comando espera a animação, que acelera; a arma devolvida volta antes de a antiga entrar; a bancada desliza); **melhorias mais fortes** em tanques e drones; bônus dos **poderes** pela melhor arma que o jogador tem para aquele tanque; fases 4 e 5 com +20% de vida e Poder recomendado refeito.
 - v0.38.0: **garagem nova do Tatu** (`src/game/garagem-oficina.js`, `data/oficina/tatu.js`): partes escolhidas no tanque, bancada, ver antes de comprar, demonstração, mouse opcional; a imagem grande só fica na memória com a garagem aberta. **Tatu evoluído** na partida (`data/veiculos/evolucao-tatu.js`), com o tiro nascendo no ponto do bloqueio quando há morro, prédio ou inimigo no caminho (44.712 tiros testados, nenhum do outro lado). **Metralhadora giratória** e **canhão de raio** (`src/game/armas-tanque.js`). Progresso versão 11: o nível de dano do Tatu virou o nível do canhão dele. Lebre, Jabuti, Titã e drones seguem na garagem de sempre.
 - v0.37.0: **drone Vaga-lume** (`data/suportes/vaga-lume.js`) com o **Raio saltador** (`src/game/raio.js`), arma sem projétil que não atravessa morro nem a base e não acerta fora da tela; chefe e partes contam como um alvo. **Apagão** (`src/game/apagao.js`), poder do X que qualquer drone pode usar. O pavio da Formiga para e continua; chefes só ficam 40% mais lentos. **Arara**: a rajada do bico espera a virada do corpo e da cabeça (`src/engine/chefe-voador.js`, `src/game/arara.js`).

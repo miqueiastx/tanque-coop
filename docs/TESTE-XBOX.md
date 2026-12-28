@@ -21,6 +21,23 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 
 ---
 
+# Depois do 1080p (v0.39.0): o robô personalizado
+
+**Só foi testado no PC.** Uns 15 minutos, com dois controles.
+
+1. **Progresso:** abra a garagem. Diamantes, tanques, drones, armas e níveis continuam lá?
+2. **Achar o robô:** na página do Tatu, a criança descobre sozinha que dá para escolher o robô? Nas outras páginas, o botão ROBÔ aparece?
+3. **Oficina do robô:** cima e baixo trocam de parte, esquerda e direita de opção. Dá para ler tudo do sofá? Alguma coisa sai pela borda?
+4. **Experimentar:** o boné voa e encaixa sem engasgo? A tinta desce bonita? B devolve sem gastar?
+5. **Pilotando:** jogue com cada tanque. O robô é o que você montou? A coroa e a capa atrapalham a mira?
+6. **Robô Titã:** dentro da cabine, dá para reconhecer o robô?
+7. **Mapa:** ao abrir pela primeira vez, a tela engasga? O robô começa pintado e depois vira o boneco 3D: quanto tempo leva?
+8. **Mapa sem 3D:** se ele ficar sempre de frente, escorregando, o 3D não funcionou no Xbox. Anote: é importante.
+9. **Andar:** mude de fase várias vezes rápido. O robô vira e volta sem pular? Da fase 4 para a 5, ele atravessa a ponte sem sumir?
+10. Abra o mapa, entre numa fase e volte umas 5 vezes. Fica mais lento ou a tela pisca?
+
+---
+
 # Depois do 1080p (v0.38.1): diamante novo e melhorias mais fortes
 
 **Só foi testado no PC.** Uns 10 minutos.

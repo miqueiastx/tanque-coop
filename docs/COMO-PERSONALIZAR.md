@@ -717,6 +717,49 @@ Tempos, câmera, bancada e sons valem para todos e ficam em `data/garagem.js`, b
 
 A imagem grande só é carregada ao entrar na garagem e é solta ao sair. Mantenha até 2000 x 2560 pixels (cerca de 20 MB de memória).
 
+## O robô do jogador: criar um chapéu, uma cor ou um olho (v0.39.0)
+
+Tudo fica em **`data/robo.js`**. O bloco `opcoes` tem cinco listas (`cabeca`, `costas`, `olho`, `luz`, `cor`); a **primeira** opção de
+cada lista é o visual de quem começa e precisa ser grátis. `partes` diz em que parte do corpo cada lista aparece na oficina.
+
+**Uma cor de pintura** (não precisa de arte): acrescente uma linha em `cor`. A lata de tinta e o robô inteiro usam essa cor sozinhos.
+
+```js
+{ id: 'laranja', nome: 'Laranja', preco: 0, cor: '#f58a32' }
+```
+
+**Uma luz dos olhos:** a mesma coisa em `luz`. **Um olho:** em `olho`, com `forma` igual a uma das que existem (`redondo`, `serio`,
+`arregalado`, `feliz`, `bravo`); forma nova é desenho em `olhosRobo` (`src/engine/robo.js`).
+
+**Um chapéu ou acessório** precisa dos desenhos dele em `assets/robo/robo.webp`, com o lugar de cada um em `assets/robo/robo.json`
+(`"nome": [x, y, largura, altura, x no robô, y no robô]`, em px do robô de 744 x 742):
+
+| Desenho | Onde aparece |
+|---|---|
+| `f-<desenho>` | no robô de frente (oficina) |
+| `l-<desenho>` | no robô de lado (pilotando) |
+| `f-<desenho>-m`, `l-<desenho>-m` | máscara: o que a peça apaga do robô antes de entrar (por isso ela pode ficar na frente ou atrás do corpo) |
+| `f-<desenho>-lata`, `l-<desenho>-lata` | opcional: o pedaço da peça que pega a cor da pintura |
+| `i-<desenho>` | solto na bancada e voando até o robô |
+
+Depois, a linha em `cabeca` ou `costas`: `{ id: 'cartola', nome: 'Cartola', preco: 700, desenho: 'cartola' }`. **Falta um dos desenhos?**
+O jogo não dá erro: só não desenha aquela vista. É o caso do cachecol e da mochila a jato de lado (`l-cachecol`, `l-jato`): quando a arte
+chegar, basta trocar `robo.json` e `robo.webp`.
+
+O boneco 3D do mapa tem modelo próprio (`vendor/robo-3d/fonte/modelo.js`): chapéu novo aparece lá como antena até o modelo ganhar o dele.
+
+| Bloco de `data/robo.js` | O que muda |
+|---|---|
+| `tempos` | quanto dura a peça voando, a tinta descendo, a troca dos olhos; `pressa` = quanto acelera com outro comando esperando |
+| `piloto` | tamanho e lugar do busto em cada tanque, em px da pintura. Tanque fora da lista fica com o piloto pintado. `janela` = contorno do vidro (Titã) |
+| `mapa` | altura e velocidade do robô no mapa de fases |
+
+**A estrada do mapa:** `caminho` em `data/mapa-fases.js` tem um trecho por par de fases (`'fase-5>fase-6'`): os pontos da estrada pintada e,
+se ela passar atrás de um morro, o contorno dele em `morros`. Fase sem trecho funciona igual; o robô só não anda até ela.
+
+**Arte da oficina de um tanque:** `python -I ferramentas/processar_oficina.py <pasta com as peças> <tanque>` monta
+`assets/garagem/oficina-<tanque>.webp` e reescreve o bloco `pecas` de `data/oficina/<tanque>.js`.
+
 ## Como criar um veículo novo (v0.13.0)
 
 "Veículo" é tudo que o Jogador 1 dirige: os tanques e o **Robô Titã** (`data/veiculos/tita.js`). Para
@@ -2240,6 +2283,8 @@ já conseguidos (`metas`) e as fases bônus guardam partidas, recorde e vezes qu
 antigos viram critérios sem perder estrela (1 = vencer; 2 = vencer + vida; 3 = as três).
 v0.38.0 (versão 11 do save): guarda as armas compradas, o nível de cada uma e a escolhida em cada tanque. O nível de dano que o Tatu já
 tinha vira o nível do canhão dele; arma que não existe mais volta ao canhão sem derrubar o resto.
+v0.39.0 (versão 12 do save): guarda o visual do robô (`robo.visual`) e o que foi comprado (`robo.comprados`). Save antigo ganha o robô marfim
+com antena; campo estragado ou opção que não existe mais volta ao padrão sozinho, sem mexer no resto.
 
 ## Como mudar ou criar um som
 
