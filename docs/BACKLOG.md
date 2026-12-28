@@ -7,11 +7,30 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.41.0 (garagem da Lebre e do Jabuti, armas compartilhadas).
+Última conferência: v0.42.0 (robô 3D em todo o jogo).
 
 ---
 
 ## Em andamento
+
+**Robô 3D em todo o jogo (v0.42.0)**: pronto e testado no PC. **Falta ver no Xbox e num celular de verdade.** A oficina do robô é 3D: o boneco gira,
+reage e comemora a compra de quatro jeitos. O mesmo modelo aparece na partida (Tatu, Lebre, Jabuti e Titã), na garagem, no mapa, no cartão do J1
+e nas telas de vitória e derrota. De vez em quando ele olha para quem joga e sorri. Progresso salvo na versão 14; nada comprado se perde.
+
+- O WebGL só existe com a oficina aberta ou enquanto uma folha é feita (num worker). Na luta, nada é gerado.
+- Sem WebGL: o robô de sempre, em fotos (`assets/robo/padrao*.webp`). Se a placa cair com a oficina aberta: fotos em 8 voltas do robô montado.
+- **O robô antigo continua pintado em:** fundo do título e do menu, ilustrações de vitrine e quadros parados da história.
+
+Tempo para fazer cada folha no PC (placa Intel UHD), em segundos, e a memória de cada uma:
+
+| Folha | Onde | 1080p | Memória | 720p (Leve) | Memória |
+|---|---|---|---|---|---|
+| lado + corpo | tanques, menus e resultado | 1,0 a 1,3 | 7,1 MB | 0,9 a 1,0 | 3,2 MB |
+| mapa | andando, 16 direções | 2,1 a 3,0 | 10,3 MB | 1,4 a 1,6 | 4,6 MB |
+| voltas | só sem 3D | 1,1 a 1,6 | 9,5 MB | 0,6 | 4,2 MB |
+
+Na 0.41.0, só a folha do mapa usava 3D: 1,8 s e 9,0 MB em 1080p. A imagem do robô pintado (2000 x 3182, cerca de 25 MB aberta) saiu do jogo.
+Oficina: 18 ms por quadro em 1080p e 17 ms em 720p. Luta igual à 0.41.0 (7,2 ms contra 7,3 ms). Primeira carga igual: 1,32 MB antes do título.
 
 **Garagem da Lebre e do Jabuti, e armas compartilhadas (v0.41.0)**: pronto e testado no PC. **Falta ver no Xbox e num celular de verdade.** A
 Lebre e o Jabuti têm garagem nova, com troca de peças, e evoluem na partida. Comprar um tanque libera a arma dele para os três, com o mesmo
@@ -628,12 +647,13 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 | **Viagem do tanque depois da vitória**, com a pintura em vários ângulos | **pendente** (arte) | Combinado na v0.39.0. A arte ainda está sendo feita. |
 | Armas de um tanque em outro, com cadeado e 10% a mais de dano no tanque de origem | **feito** (v0.41.0) | Tatu, Lebre e Jabuti. O Titã ficou fora por enquanto. |
 | Titã com canhões nos antebraços no lugar do punho | **pendente** | Combinado na v0.39.0. |
-| Trocar o piloto antigo nas vitrines, na história e no fundo do menu | **pendente** (decisão) | v0.39.0: está na pintura; não foi mexido de propósito. |
+| Trocar o piloto antigo nas vitrines, na história e no fundo do menu | **parte feita** (v0.42.0) | Menu, resultado, mapa e partida usam o robô do jogador. Falta a arte: fundo do título, 4 vitrines e quadros parados da história. |
 | Metralhadora e raio: reforçar ou não | **feito** (v0.41.0) | Raio: carga de 0,45 para 0,2 s, mesmo dano (67% → 72%; canhão 75%, 100 partidas de cada). Metralhadora sem mexer. |
 | Garagem nova para a Lebre e o Jabuti | **feito** (v0.41.0) | `data/oficina/lebre.js`, `jabuti.js` e `armas.js`. |
 | **Garagem nova para o Titã e os drones** | **pendente** | Precisa das peças de cada um. Como fazer: `docs/COMO-PERSONALIZAR.md`, "Dar evolução a outro tanque". |
 | **Arte: 16 defeitos de recorte da garagem e da partida** | **pendente** (arte) | v0.41.0: lista abaixo, em "Defeitos de arte da v0.41.0". Não foram remendados. |
-| **Oficina do robô em 3D** | **pendente** | Combinado na v0.41.0: a oficina atual continua como está até lá. |
+| **Oficina do robô em 3D** | **feito** (v0.42.0) | `src/game/oficina-robo.js`, `src/game/robo-vivo.js`. |
+| **Conferir a 0.42.0 no Xbox e no celular** | **pendente** | Roteiros em `docs/TESTE-XBOX.md` e `docs/TESTE-CELULAR.md` (S25). |
 | **Conferir a 0.41.0 no Xbox e no celular** | **pendente** | Roteiros em `docs/TESTE-XBOX.md` e `docs/TESTE-CELULAR.md`. |
 | **Ajustes finos da garagem nova** | **pendente** | O dono do projeto vai listar depois de jogar. |
 | Escolher os sons próprios das duas armas e da garagem nova | **pendente** | v0.38.0: usam sons que já existem. Lista em `docs/EVENTOS-SOM.md`. |
@@ -707,6 +727,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.42.0: **robô 3D** (`src/engine/robo-gerar.js`, `robo-obra.js` e `robo-worker.js` fazem as folhas; `src/game/robo-vivo.js` é o boneco ao vivo), **oficina 3D** (`src/game/oficina-robo.js`), **ele olha para quem joga** (`src/game/olhar-robo.js`), progresso na versão 14, 42 peças e 18 cores (`data/robo.js`). Corrigido: o título criava 19 workers à toa ao adiantar o mapa.
 - v0.41.0: **garagem nova da Lebre e do Jabuti** (`data/oficina/`), **evolução deles na partida** (`data/veiculos/evolucao-lebre.js`, `evolucao-jabuti.js`), **armas compartilhadas** com nível próprio, cadeado e +10% no tanque de origem (`armaDaCasa`, em `data/garagem.js`), canhão de raio mais rápido, **aviso de controle desligado** (`src/game/controle-caiu.js`), câmera do celular que tira o chefe de trás dos botões (`src/game/camera-toque.js`) e primeira carga menor.
 - v0.40.0: **o jogo no celular**: toque (`src/engine/toque.js`, `src/game/toque-partida.js`, `src/game/toque-menus.js`, `src/game/modo-toque.js`; ficha `data/toque.js`), aplicativo instalável (`manifesto.webmanifest`, `ferramentas/icones.py`), pausa ao sair e primeira carga em ordem (`src/game/espera.js`). Cachecol e mochila a jato de lado.
 - v0.39.0: **robô personalizado** (`data/robo.js`, `src/engine/robo.js`: camadas montadas uma vez por visual), **oficina do robô** (`src/game/oficina-robo.js`), robô no comando de todos os tanques do jogador, **robô andando no mapa** (`src/game/robo-mapa.js`, figura 3D feita num worker com `vendor/robo-3d`), torre inteira na garagem do Tatu e save na versão 12.

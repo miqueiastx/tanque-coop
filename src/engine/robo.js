@@ -58,11 +58,11 @@ export function pedirFiguras() {
     if (velha && !velha.arquivo) { soltarFigura(velha.lado); soltarFigura(velha.corpo); }
     fig.arquivo = !!r.arquivo;
   };
-  if (padrao()) return (esta.fim = fotosPadrao().then((r) => { if (r) guardar(r, false); else if (obra === esta) return peloModelo(); }));
   const peloModelo = () => {
     const o = mandarFazer(atual, ['lado', 'corpo']); esta.parar = o.parar;
     return o.pronto.then((r) => { if (r) guardar(r, false); else if (o.parado || obrasPausadas()) guardar(null); else return fotosPadrao().then((p) => { if (!p) desistiu = chave; guardar(p, true); }); });
   };
+  if (padrao()) return (esta.fim = fotosPadrao().then((r) => { if (r) guardar(r, false); else if (obra === esta) return peloModelo(); }));
   return (esta.fim = peloModelo());
 }
 // As fotos do robô de sempre (uma vez só). null = não carregaram.

@@ -728,41 +728,33 @@ peças saem de `ferramentas/processar_oficina.py`.
 
 A imagem grande só é carregada ao entrar na garagem e é solta ao sair. Mantenha até 2000 x 2560 pixels (cerca de 20 MB de memória).
 
-## O robô do jogador: criar um chapéu, uma cor ou um olho (v0.39.0)
+## O robô do jogador: peças, preços e cores (v0.42.0)
 
-Tudo fica em **`data/robo.js`**. O bloco `opcoes` tem cinco listas (`cabeca`, `costas`, `olho`, `luz`, `cor`); a **primeira** opção de
-cada lista é o visual de quem começa e precisa ser grátis. `partes` diz em que parte do corpo cada lista aparece na oficina.
-
-**Uma cor de pintura** (não precisa de arte): acrescente uma linha em `cor`. A lata de tinta e o robô inteiro usam essa cor sozinhos.
+Tudo fica em **`data/robo.js`**. O bloco `opcoes` tem as peças (`cabeca`, `olho`, `pad` = pintura, `ades` = adesivo, `costas`) e as duas
+listas de cor (`luz` dos olhos e `cor` da lataria). A **primeira** opção de cada lista é o visual de quem começa e precisa ser grátis.
+Cor é sempre grátis. Não troque um `id` que já saiu: é por ele que a compra fica salva.
 
 ```js
-{ id: 'laranja', nome: 'Laranja', preco: 0, cor: '#f58a32' }
+{ id: 'cartola', nome: 'Cartola', preco: 900, cores: ['#33343c', '#7a3fc4'] }   // uma peça, com as cores dela
+{ id: 'lilas', nome: 'Lilás', preco: 0, cor: '#c9a0f0' }                        // uma cor de lataria ou de luz
 ```
 
-**Uma luz dos olhos:** a mesma coisa em `luz`. **Um olho:** em `olho`, com `forma` igual a uma das que existem (`redondo`, `serio`,
-`arregalado`, `feliz`, `bravo`); forma nova é desenho em `olhosRobo` (`src/engine/robo.js`).
-
-**Um chapéu ou acessório** precisa dos desenhos dele em `assets/robo/robo.webp`, com o lugar de cada um em `assets/robo/robo.json`
-(`"nome": [x, y, largura, altura, x no robô, y no robô]`, em px do robô de 744 x 742):
-
-| Desenho | Onde aparece |
-|---|---|
-| `f-<desenho>` | no robô de frente (oficina) |
-| `l-<desenho>` | no robô de lado (pilotando) |
-| `f-<desenho>-m`, `l-<desenho>-m` | máscara: o que a peça apaga do robô antes de entrar (por isso ela pode ficar na frente ou atrás do corpo) |
-| `f-<desenho>-lata`, `l-<desenho>-lata` | opcional: o pedaço da peça que pega a cor da pintura |
-| `i-<desenho>` | solto na bancada e voando até o robô |
-
-Depois, a linha em `cabeca` ou `costas`: `{ id: 'cartola', nome: 'Cartola', preco: 700, desenho: 'cartola' }`. **Falta um dos desenhos?**
-O jogo não dá erro: só não desenha aquela vista. Quando a arte chegar, basta trocar `robo.json` e `robo.webp`.
-
-O boneco 3D do mapa tem modelo próprio (`vendor/robo-3d/fonte/modelo.js`): chapéu novo aparece lá como antena até o modelo ganhar o dele.
+- **Mudar preço, nome ou cor:** só trocar o valor. **Tirar uma peça:** apague a linha; quem a usava volta para a primeira da lista.
+- **Outra versão de uma peça que existe:** use um `id` novo e `modelo` com o nome da peça no 3D.
+- **Peça com forma nova** é modelo 3D: entra em `vendor/robo-3d/fonte/modelo.js`, e o pacote precisa ser refeito (veja `vendor/robo-3d/LICENSE.txt`).
+  Depois, o nome dela entra na lista `MODELO_ROBO` de `src/game/validar.js`.
+- **Mudou o robô de quem começa?** Refaça as fotos dele com `ferramentas/robo-padrao.html`.
 
 | Bloco de `data/robo.js` | O que muda |
 |---|---|
-| `tempos` | quanto dura a peça voando, a tinta descendo, a troca dos olhos; `pressa` = quanto acelera com outro comando esperando |
-| `piloto` | tamanho e lugar do busto em cada tanque, em px da pintura. Tanque fora da lista fica com o piloto pintado. `janela` = contorno do vidro (Titã) |
+| `partes` | ordem das partes na oficina, distância e altura da câmera e para que lado ele vira |
+| `figuras` | nitidez das folhas feitas do 3D e quantos segundos esperar por elas |
+| `olhar` | de quanto em quanto tempo ele olha para quem joga, por quanto tempo e quando não deve olhar |
+| `piloto` | tamanho e lugar do busto em cada tanque, em px da pintura. `janela` = contorno do vidro (Titã); `apagar` = resto do piloto antigo |
 | `mapa` | altura e velocidade do robô no mapa de fases |
+
+O tamanho dele no cartão do J1 e no resultado fica em `data/ui.js` (`menu.jogadores.robo` e `resultado.robo`). Os sons da oficina são feitos
+por código em `src/engine/audio/sons-robo.js` e seguem o volume de efeitos.
 
 **A estrada do mapa:** `caminho` em `data/mapa-fases.js` tem um trecho por par de fases (`'fase-5>fase-6'`): os pontos da estrada pintada e,
 se ela passar atrás de um morro, o contorno dele em `morros`. Fase sem trecho funciona igual; o robô só não anda até ela.

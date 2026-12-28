@@ -11,7 +11,8 @@ const PERNA = 1.38, SEM_FELIZ = ['coracao', 'estrela'], T10 = Math.tan(10 * Math
 export const DURA_FESTA = 2.4;
 
 export class RoboVivo {
-  constructor() { this.pronto = false; this.caiu = false; this.P = null; this.pedido = 0; this.qualidade = 1; this.lento = 0; }
+  constructor() { this.pronto = false; this.caiu = false; this.P = null; this.pedido = 0; this.nitido(); }
+  nitido() { this.qualidade = 1; this.soma = this.quadros = this.antes = this.pesado = 0; this.fixa = false; }
 
   async trazer(visual, lado) {
     const eu = ++this.pedido;
@@ -40,13 +41,19 @@ export class RoboVivo {
     const l = Math.round(Math.min(1080, lado) * this.qualidade / 8) * 8;
     if (l !== this.lado) { this.lado = l; this.P.tamanho(l, l, 4.2 * l / 1080); }
   }
-  // Tempo entre dois quadros desenhados: devagar por muito tempo diminui a foto; no menor tamanho e ainda travando, desiste.
+  // Tempo entre dois quadros desenhados, em blocos de 30. Bloco devagar (menos de 40 por segundo) diminui a foto; se isso não
+  // adiantou (tela presa em 30 quadros, por exemplo), a nitidez volta e fica. Três blocos travando muito: desiste.
   ritmo(ms) {
     if (ms > 400) return;   // voltou de outra aba
-    this.lento = ms > 30 ? this.lento + 1 : Math.max(0, this.lento - 2);
-    if (this.lento < 24) return;
-    this.lento = 0;
-    if (this.qualidade > 0.45) this.qualidade = Math.max(0.45, this.qualidade - 0.2); else if (ms > 150) this.derrubar('devagar demais neste aparelho');
+    this.soma += ms;
+    if (++this.quadros < 30) return;
+    const media = this.soma / 30; this.soma = this.quadros = 0;
+    this.pesado = media > 150 ? this.pesado + 1 : 0;
+    if (this.pesado > 2) { this.derrubar('devagar demais neste aparelho'); return; }
+    if (this.fixa) return;
+    if (this.antes && media > this.antes * 0.92) { this.qualidade = Math.min(1, this.qualidade + 0.2); this.fixa = media < 60; this.antes = 0; return; }
+    this.antes = 0;
+    if (media > 25 && this.qualidade > 0.6) { this.antes = media; this.qualidade = Math.max(0.6, this.qualidade - 0.2); }
   }
   vestir(visual) { const k = JSON.stringify(visual); if (this.bot && k !== this.visual) { this.visual = k; this.bot.veste(fichaVisual(visual)); this.olhosAntes = ''; } }
 

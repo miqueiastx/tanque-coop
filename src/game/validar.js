@@ -90,6 +90,8 @@ const MODELO_ROBO = {
 };
 const COR_PARTE = { cabeca: 'corCabeca', olho: 'luz', pad: 'cor', ades: 'corAdes', costas: 'corCostas' };
 function validarRoboFicha(f, exigir) {
+  const to = (f.textos || {}).oficinaRobo || {};
+  for (const k of ['parte', 'surpresa', 'verTanque', 'verOficina', 'trocar', 'outroTanque', 'cor', 'gira', 'arraste', 'semFoto']) exigir(typeof to[k] === 'string' && to[k], `data/textos.js, oficinaRobo: falta "${k}"`);
   const jm = (f.ui.menu.jogadores || {}).robo || {}, jr = (f.ui.resultado || {}).robo || {};
   exigir(['x', 'alto', 'baixo'].every((k) => Number.isFinite(jm[k])) && jm.alto > 0, 'data/ui.js, menu.jogadores.robo: precisa de x, alto e baixo (números)');
   exigir(['x', 'y', 'alto', 'pulo'].every((k) => Number.isFinite(jr[k])) && jr.alto > 0, 'data/ui.js, resultado.robo: precisa de x, y, alto e pulo (números)');

@@ -91,7 +91,7 @@ export class RoboMapa {
     this.anda = anda;
     this.ang = gira(this.ang, anda ? this.rumo(this.s, 9) + (this.v < 0 ? Math.PI : 0) : FRENTE, dt * (anda ? 11 : 6));
     this.passo += Math.min(Math.abs(this.v), 480) * dt * cfg.passo / 14;   // correndo muito, as pernas não viram um borrão
-    pedirFolha();
+    if (p.estado === 'fases') pedirFolha();   // as telas também são pintadas adiantado, longe daqui: aí não
     this.mistura = lim(this.mistura + (folha3d.estado === 'pronta' ? dt : -dt) / 0.25, 0, 1);
     this.pos = this.pt(this.s);
     this.jeito = lim(Math.abs(this.v) / 160, 0, 1);   // 0 = parado, em cima do marcador; 1 = andando, na estrada

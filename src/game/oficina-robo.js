@@ -46,7 +46,7 @@ export class OficinaRobo {
     this.cam = { y: 2.5, d: 36 }; this.confete.length = 0; this.recado = null; this.treme = 0; this.seta = { d: 0, t: 1 }; this.base = null; this.al = 0; this.tq = Math.max(0, TANQUES.indexOf(g.idPagina(p)));
     this.olhada = { t: 1.6, ate: 0, a: 0 }; this.proxPisca = 2; this.qual = this.qual ?? -1;
     this.e = { t: 0, visual: this.prova, feliz: 0, pulo: 0, pisca: 0, aceno: 1.6, balanca: 0, triste: 0, cosquinha: 0, festa: 0, qual: 0, pego: 0, pegoItem: '', dx: 0, dy: 0, vira: 0, inclina: 0, calmo: this.calmo };
-    this.antes = this.retrato(p); this.veu = 0; this.vivo.caiu = false; this.vivo.qualidade = 1; this.vivo.trazer(this.prova, LADO * p.tela.escala);
+    this.antes = this.retrato(p); this.veu = 0; this.vivo.caiu = false; this.vivo.nitido(); this.quadroAntes = 0; this.vivo.trazer(this.prova, LADO * p.tela.escala);
     this.ligar(p);
     g.modo = 'robo'; p.guia.atual = null; p.sons.interface('menuConfirmar');
   }

@@ -21,6 +21,23 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 
 ---
 
+# Depois do 1080p (v0.42.0): o robô 3D
+
+**Só foi testado no PC.** Uns 15 minutos. Faça tudo uma vez em 720p e repita os itens 3, 4 e 8 em 1080p.
+
+1. Confira **versão 0.42.0** no título. Diamantes, compras e o visual do robô continuam os mesmos?
+2. Entre na oficina do robô. Em quantos segundos o boneco 3D aparece? Se ele ficar parado, só em fotos, **anote: o 3D não funcionou no Xbox**.
+3. Gire com o **analógico direito**. Ele gira liso ou engasga?
+4. Troque 10 peças seguidas, bem depressa. Alguma trava? Aperte **X** (surpresa) cinco vezes.
+5. **Prova:** vista uma peça que não é sua e mude de parte. Ela saiu? Faça de novo e saia com B. Na garagem, o robô está certo?
+6. **Compre quatro peças.** Cada compra tem uma comemoração diferente? O som está baixo, alto ou bom?
+7. **RB** (ver no tanque): veja nos três tanques. O robô encaixa na escotilha?
+8. **Entre e saia da oficina 10 vezes** e jogue uma fase. O jogo ficou mais lento ou fechou?
+9. **Partida:** o robô olha para você e sorri de vez em quando? E ao vencer a onda e o chefe? Ele distrai na hora errada?
+10. **Titã:** dá para reconhecer o robô dentro da cabine?
+11. **Mapa:** quanto tempo até ele andar em 3D? A tela engasga enquanto isso?
+12. Deixe o Xbox em repouso com a oficina aberta e volte. O robô continua lá?
+
 # Depois do 1080p (v0.41.0): garagem da Lebre e do Jabuti, armas trocadas
 
 **Só foi testado no PC.** Uns 15 minutos, com dois controles.

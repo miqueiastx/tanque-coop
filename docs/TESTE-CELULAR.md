@@ -1,8 +1,8 @@
-# Teste no celular (v0.41.0)
+# Teste no celular (v0.42.0)
 
 O jogo no celular foi testado **só em simulação, no PC**. Nada aqui foi visto num aparelho de verdade. Uns 10 minutos.
 
-Abra `https://miqueiastx.github.io/tanque-coop/` no Chrome (Android) ou no Safari (iPhone) e confira **versão 0.41.0** no canto do título.
+Abra `https://miqueiastx.github.io/tanque-coop/` no Chrome (Android) ou no Safari (iPhone) e confira **versão 0.42.0** no canto do título.
 Marque o que deu certo; no que der errado, tire uma foto da tela.
 
 ## 1. Abrir e instalar
@@ -15,8 +15,19 @@ Marque o que deu certo; no que der errado, tire uma foto da tela.
 - [ ] O primeiro toque escolhe; o segundo confirma. A criança entende?
 - [ ] Arraste o mapa de fases para o lado.
 - [ ] Na garagem, toque numa parte do tanque. Comprar só acontece no botão **Comprar**?
-- [ ] Na oficina do robô, dá para acertar as placas (Cabeça, Olhos...) sem errar?
 - [ ] Algum texto está pequeno demais?
+
+## 2b. O robô 3D (v0.42.0, no S25)
+- [ ] Garagem, toque no robô. Em quantos segundos o boneco 3D aparece?
+- [ ] **Arraste o dedo** de lado: ele gira junto com o dedo? Está liso?
+- [ ] Toque na cabeça, no peito e nas pernas: muda para a parte certa? Toque de novo na mesma parte: ele ri?
+- [ ] Setas, bolinhas de cor e o botão amarelo de comprar: dá para acertar sem errar?
+- [ ] **Surpresa** e **Ver no tanque** funcionam? **Voltar** sai da tela?
+- [ ] Vista uma peça sem comprar e saia. Ela não pode ficar no robô.
+- [ ] Com a oficina aberta, vá para outro aplicativo por 1 minuto e volte. O robô continua lá?
+- [ ] Entre e saia da oficina 10 vezes. O celular esquenta ou o jogo fica lento?
+- [ ] Na luta, o robô olha para você e sorri de vez em quando?
+- [ ] Com **Remover animações** ligado no Android (Acessibilidade), a compra é mais calma e sem confete?
 
 ## 3. Fase 1
 - [ ] Alavanca à esquerda: anda devagar e depressa?
