@@ -1077,6 +1077,8 @@ function validarChefeVoador(f, c, onde, exigir, faltando, som, arma) {
   });
   const dica = c.apresentacao && c.apresentacao.dica;
   if (dica) exigir(f.textos[dica], `${onde}, apresentacao: o texto da dica "${dica}" não existe em data/textos.js`);
+  const dl = c.apresentacao && c.apresentacao.dicaLugar;   // v0.50.0
+  if (dl !== undefined) for (const [k, a, b] of [['x', -960, 960], ['y', 60, 1040], ['altura', 40, 300], ['larguraTexto', 200, 1400], ['tamanho', 24, 60]]) exigir(dl && dl[k] >= a && dl[k] <= b, `${onde}, apresentacao.dicaLugar: "${k}" precisa ser um número de ${a} a ${b}`);
 }
 
 // v0.32.0: luta do Polvo (blocos "olho", "tentaculos" e "lugar" da ficha do chefe).

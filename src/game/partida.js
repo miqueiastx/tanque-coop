@@ -534,7 +534,7 @@ export class Partida {
   falarDicaChefe(ficha) {
     const id = ficha.apresentacao.dica, pr = this.progresso;
     if (!id || (pr && pr.dicaVista(id)) || (this.desempenho && this.desempenho.lab.testando)) return;
-    this.dicaChefe = { texto: this.f.textos[id], t: 0 };
+    this.dicaChefe = { texto: this.f.textos[id], t: 0, lugar: ficha.apresentacao.dicaLugar };
     const voz = this.f.historia.arquivos.falas[ficha.apresentacao.dicaFala];
     if (voz) this.sons.falar(voz.arquivos);
     if (this.registro) this.registro.marcarDica(id);

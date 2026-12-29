@@ -67,7 +67,7 @@ export class ChefeVoador extends Voador {
 for (const k of ['defEstagio', 'invocadosVivos', 'mult', 'verificarEstagio', 'escolherAtaque']) Object.defineProperty(ChefeVoador.prototype, k, Object.getOwnPropertyDescriptor(Chefe.prototype, k));
 
 // Pose do boneco em repouso (campos de desenharArara, arte-arara.js).
-const REPOUSO = { t: 0, asa: -0.2, asaLonge: -0.2, bico: 0.1, cabeca: 0, cauda: 0, perna: 0, turbina: 0.6, raio: 0.2, bomba: true, garraAberta: false, apagada: false, sobe: 0, clarao: 0 };
+const REPOUSO = { t: 0, asa: 0.6, fase: 0, plana: 0, chao: false, lado: -1, bico: 0.1, cabeca: 0, turbina: 0.6, raio: 0.2, bomba: true, apagada: false, sobe: 0, clarao: 0 };
 
 export class Turbina {
   constructor(ficha, dono, vida) {

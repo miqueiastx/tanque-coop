@@ -154,7 +154,7 @@ export function* passosPreaquecer(p, equipeInimiga) {
       yield;
     }
   }
-  for (const id of chefes) if (uma('chefe|' + id, () => { const fc = f.chefes[id], c = fc.voo ? new ChefeVoador(fc, 0, 0, equipeInimiga) : new Chefe(mundo, fc, f.armas, 0, 0, -1, equipeInimiga); if (c.arte.preaquecer) c.arte.preaquecer(); return c; }, true)) yield;
+  for (const id of chefes) if (uma('chefe|' + id, () => { const fc = f.chefes[id], c = fc.voo ? new ChefeVoador(fc, 0, 0, equipeInimiga) : new Chefe(mundo, fc, f.armas, 0, 0, -1, equipeInimiga); if (c.arte.preaquecer) c.arte.preaquecer(ctx); return c; }, true)) yield;
   for (const id of torres) {
     if (!uma('torre|' + id, () => new Torre(f.torres[id], f.armas[f.torres[id].arma], 0, 0, equipeInimiga))) continue;
     // v0.23.0: torre pintada: lâmpada acesa e brilhos também; imagem ainda baixando -> tenta de novo

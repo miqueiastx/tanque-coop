@@ -52,7 +52,7 @@ export const aberturaRio = {
         });
         // e volta, rasante, por cima da câmera
         const w = (t - 4.7) / 1.9; if (w > 0 && w < 1) {
-          const { W, H } = f.r, q = poseVoo(t, 3.4); q.asa = mist(q.asa, 0.02, 0.6); q.asaLonge = mist(q.asaLonge, -0.05, 0.6); q.giro = -0.10; q.turbina = 1.6; q.bico = w > 0.2 ? 1 : 0.2; q.raio = 0.8;
+          const { W, H } = f.r, q = poseVoo(t, 3.4); q.plana = w < 0.35 ? 1 : 1.6; q.giro = -0.10; q.turbina = 1.6; q.bico = w > 0.2 ? 1 : 0.2; q.raio = 0.8;
           ctx.save(); ctx.translate(mist(W * 1.35, -W * 0.45, w), H * (0.30 + 0.30 * w)); const e = mist(1.1, 2.6, w * w); ctx.scale(e, e); desenharArara(ctx, q); ctx.restore();
         }
       }
@@ -72,7 +72,7 @@ export const aberturaRio = {
         // a arara: volta larga ao fundo e, no "sou eu", um rasante que balança a câmera
         const v = (a, b) => (t - a) / b, q = poseVoo(t); q.bomba = true; f.arara = null;
         let u = v(1.6, 5.2); if (u > 0 && u < 1) f.arara = { x: X + mist(24, -24, u), y: h + 11.6 - 2.2 * Math.sin(Math.PI * u) + q.sobe * 0.008, esc: K * 0.62, q, sombra: false };
-        u = v(9.0, 2.5); if (u > 0 && u < 1) { q.asa = mist(q.asa, 0.05, 0.75); q.asaLonge = mist(q.asaLonge, 0, 0.75); q.turbina = 1.7; q.bico = 1; q.raio = 0.7; q.giro = 0.22 - 0.4 * u; f.arara = { x: X + mist(27, -31, u), y: h + mist(12, 9.2, Math.sin(Math.PI * u)) - 3.4 * Math.sin(Math.PI * u), esc: K * 1.1, q }; if (u > 0.3 && u < 0.7) f.p.camera.trauma = Math.max(f.p.camera.trauma, 0.32); }
+        u = v(9.0, 2.5); if (u > 0 && u < 1) { q.plana = u < 0.2 ? 1 : u < 0.55 ? 2 : u < 0.75 ? 1 : 0; q.turbina = 1.7; q.bico = 1; q.raio = 0.7; q.giro = 0.22 - 0.4 * u; f.arara = { x: X + mist(27, -31, u), y: h + mist(12, 9.2, Math.sin(Math.PI * u)) - 3.4 * Math.sin(Math.PI * u), esc: K * 1.1, q }; if (u > 0.3 && u < 0.7) f.p.camera.trauma = Math.max(f.p.camera.trauma, 0.32); }
         f.passoMundo(dt, 0); f.camera(X + 0.5 * Math.sin(t * 0.5), mist(1.02, 1.2, suave((t - 1) / 7)) - 0.16 * suave((t - 8.7) / 0.7), 0.82);
       },
       desenhar(f, ctx) { f.desenharMundo(ctx); }
@@ -116,11 +116,11 @@ export const vitoriaArara = {
       passo(f, dt, t) {
         const X = f.X, h = f.altura(X + 5.5), F = f.feito, A = { x: X + 4.6, y: h + 2.1 };
         // queda em parafuso
-        if (t < 1.95) { const u = t / 1.95, q = poseVoo(t, 13); q.bomba = false; q.garraAberta = true; q.bico = 1; q.turbina = 0; q.giro = -0.35 * Math.sin(t * 7) - 0.45 * u; f.arara = { x: mist(X + 19, A.x, u), y: mist(h + 14, A.y, u * u), esc: K, q }; if (f.chance(dt, 60 * f.fator)) f.p.particulas.emitir(f.arara.x + 1, f.arara.y, 2, 1.5, 1.4, 0.9, '#3b3532', 0.5, 3); if (f.chance(dt, 7)) f.soltarPenas(f.arara.x, f.arara.y, 1); }
+        if (t < 1.95) { const u = t / 1.95, q = poseVoo(t, 13); q.bomba = false; q.bico = 1; q.turbina = 0; q.giro = -0.35 * Math.sin(t * 7) - 0.45 * u; f.arara = { x: mist(X + 19, A.x, u), y: mist(h + 14, A.y, u * u), esc: K, q }; if (f.chance(dt, 60 * f.fator)) f.p.particulas.emitir(f.arara.x + 1, f.arara.y, 2, 1.5, 1.4, 0.9, '#3b3532', 0.5, 3); if (f.chance(dt, 7)) f.soltarPenas(f.arara.x, f.arara.y, 1); }
         else {
           if (!F.caiu) { F.caiu = 1; f.p.particulas.explosao(A.x, h + 0.6, f.p.f.armas['bomba-colosso']?.explosao || f.p.tanque.arma.explosao, 4.2); f.p.camera.tremer(1); f.soltarPenas(A.x, h + 2.4, f.leve ? 14 : 26); for (const r of f.robos) r.vy = 3.5; }
           const s = t - 1.95, tr = Math.exp(-s * 2.2) * Math.sin(s * 22);
-          f.arara = { meio: true, x: A.x, y: A.y + 0.05 * tr, esc: K, q: { t, apagada: true, asa: 0.60 + 0.12 * tr, asaLonge: 0.30 + 0.1 * tr, cauda: -0.22, cabeca: -0.42 + 0.03 * Math.sin(t * 1.6), perna: 0.95, garraAberta: true, bico: 0.55 + 0.1 * Math.sin(t * 2), giro: 0.12, turbina: 0, raio: Math.max(0, Math.sin(t * 17)) * 0.25 * Math.exp(-s * 0.25) } };
+          f.arara = { meio: true, x: A.x, y: A.y + 0.05 * tr, esc: K, q: { t, apagada: true, chao: true, asa: 0.60 + 0.12 * tr, cabeca: -0.3 + 0.03 * Math.sin(t * 1.6), bico: 0.55 + 0.1 * Math.sin(t * 2), giro: 0.12, turbina: 0, raio: Math.max(0, Math.sin(t * 17)) * 0.25 * Math.exp(-s * 0.25) } };
           if (f.chance(dt, 9 * f.fator)) f.p.particulas.emitir(A.x + 1.4, A.y + 0.8, 0.4, 1.6, 2, 0.7, '#4a4442', 0.6, 3);
         }
         // a nave chega, reclama e vai embora com a vassoura

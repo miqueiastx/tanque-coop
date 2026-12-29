@@ -344,25 +344,30 @@ export class LutaArara extends LutaChefe {
     let v;
     if (parada) {
       const s = c.estado === 'levanta' ? 0.16 * Math.sin(t * 40) * Math.min(1, c.te * 3) : this.tremor * 0.12 * Math.sin(t * 22);
-      v = { asa: 0.6 + s, asaLonge: 0.3 + s, cauda: -0.22, cabeca: -0.42 + 0.03 * Math.sin(t * 1.6) + s, perna: 0.95, bico: 0.55 + 0.1 * Math.sin(t * 2), turbina: c.estado === 'levanta' ? 0.3 * Math.random() : 0,
+      v = { asa: 0.6 + s, plana: 0, cabeca: -0.3 + 0.03 * Math.sin(t * 1.6) + s, bico: 0.55 + 0.1 * Math.sin(t * 2), turbina: c.estado === 'levanta' ? 0.3 * Math.random() : 0,
         raio: c.vivo ? 0.05 + 0.08 * Math.max(0, Math.sin(t * 9)) : 0, sobe: 0 };
-      q.bomba = false; q.garraAberta = true;
+      q.bomba = false;
     } else {
       const caindo = c.estado === 'cai' || c.estado === 'morre', planando = a && a.def.tipo === 'rasante' && a.passando;
-      v = poseVoo(t, caindo ? 13 : F.voo.batida * (a && a.def.tipo === 'rasante' ? 1.5 : 1));
+      // subindo ou acelerando, bate as asas mais depressa; descendo, mais devagar
+      this.ritmoAsa = suavizar(this.ritmoAsa || 1, caindo ? 2.5 : (a && a.def.tipo === 'rasante' ? 1.4 : 1) * limitar(1 + c.vy * 0.05, 0.75, 1.5), 6, dt);
+      this.asas = (this.asas || 0) + dt * F.voo.batida * this.ritmoAsa;
+      v = poseVoo(this.asas, 1);
       q.bomba = !caindo && c.estado !== 'pousa' && !this.semBomba && !planando && this.bombas.filter((b) => b.solta).length < Math.max(1, this.bombas.length);
-      q.garraAberta = !q.bomba; delete v.bomba;
+      delete v.bomba;
       v.raio = 0.2 + 0.3 * c.estagio; v.turbina = caindo ? 0 : planando ? 1 : 0.5 + 0.2 * Math.sin(t * 3);
       if (caindo) v.bico = 1;
-      if (planando) { v.asa = -0.5; v.asaLonge = -0.4; v.sobe = 0; v.bico = 0.6; v.perna = 0.7; }
+      if (planando) { v.plana = c.vy < -2 ? 2 : c.vy < 2 ? 1.6 : 0; v.bico = 0.6; }     // mergulha de asas recolhidas e sai batendo
       if (a && a.def.tipo === 'rasante' && a.t < 1) v.bico = 1;                      // o grito
       if (a && a.def.tipo === 'bico') { v.bico = Math.min(1, a.t / a.def.preparo * 1.2); v.cabeca = a.cano || 0; v.raio = 0.9; }
-      const fase = Math.floor(t * F.voo.batida / (Math.PI * 2));                    // uma batida de asa
+      const fase = Math.floor(this.asas / (Math.PI * 2));                    // uma batida de asa
       if (fase !== this.batida && !caindo) { this.batida = fase; if (p.estado !== 'fim') p.sons.tocar(F.voo.som, c.x); }
     }
     const k = 1 - Math.exp(-dt * (parada ? 14 : 30));
+    const antes = q.plana || 0;
     for (const n in v) q[n] = q[n] === undefined ? v[n] : q[n] + (v[n] - q[n]) * k;
-    q.t = t; q.apagada = !c.vivo;
+    if (parada) this.asas = 0; else { q.fase = v.fase; const u = 1 - Math.exp(-dt * 10); q.plana = antes + (v.plana - antes) * u; }
+    q.chao = parada; q.t = t; q.apagada = !c.vivo;
   }
 
   // ---------------------------------------------------------------- penas de aço

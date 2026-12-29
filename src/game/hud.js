@@ -513,8 +513,8 @@ export class Hud {
 
   // Aurora explicando a luta na primeira vez de um chefe (partida.falarDicaChefe).
   falaDoChefe(ctx, p) {
-    const d = p.dicaChefe, T = this.cfg.tempoDicaChefe;
-    this.telas.ui.balao(ctx, p.guia.retrato('bonus'), d.texto, 330, 330, this.telas.u.aurora, 'direita', Math.max(0, Math.min(1, d.t * 3, (T - d.t) * 2)));
+    const d = p.dicaChefe, T = this.cfg.tempoDicaChefe, l = d.lugar;   // lugar (v0.50.0): apresentacao.dicaLugar da ficha
+    this.telas.ui.balao(ctx, p.guia.retrato('bonus'), d.texto, l ? W / 2 + l.x : 330, l ? l.y : 330, l || this.telas.u.aurora, 'direita', Math.max(0, Math.min(1, d.t * 3, (T - d.t) * 2)));
   }
 
   // Cor da barra do chefe: conta o estágio (a última é sempre a do fim). Durante o clarão, a nova só entra no ponto mais claro.

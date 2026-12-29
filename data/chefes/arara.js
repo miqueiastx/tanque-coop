@@ -24,16 +24,18 @@ export default {
     legenda: 'Conheçam a minha arara! Ela não repete o que os outros falam... ela solta bomba!',
     subtitulo: 'O terror dos céus do Rio',
     zoom: [0.84, 0.92],     // zoom da câmera na apresentação, do começo ao fim (os outros chefes: data/historia/reproducao.js)
-    dica: 'araraDica', dicaFala: 'dica-arara-aurora'      // só na primeira vez: frase da Aurora (data/textos.js) e a voz dela
+    dica: 'araraDica', dicaFala: 'dica-arara-aurora',     // só na primeira vez: frase da Aurora (data/textos.js) e a voz dela
+    // v0.50.0: balão da dica embaixo, no calçadão, para nunca tapar a Arara. x = do meio da tela até o retrato; y = meio dele
+    dicaLugar: { x: -610, y: 1000, altura: 104, larguraTexto: 580, tamanho: 30 }
   },
   piscarDano: { duracao: 0.06, intensidade: 0.3 },
 
   chassi: { largura: 8, altura: 4 },   // só o tamanho (câmera, explosões, lugar no mapa): ela não tem corpo físico
   blindagem: 0.25,            // voando: só esta fração do dano entra no corpo
   acerto: [
-    { x: 3, y: 0.8, raio: 1.7 },       // cabeça
-    { x: 0, y: -0.5, raio: 2 },        // corpo
-    { x: -4.6, y: -2, raio: 1.3 }      // cauda
+    { x: 3.2, y: 0.2, raio: 1.75 },       // cabeça
+    { x: -0.6, y: -0.8, raio: 2 },        // corpo
+    { x: -4.6, y: -1.6, raio: 1.3 }      // cauda
   ],
 
   // ----------------------------------------------------------- voo
@@ -53,7 +55,7 @@ export default {
   turbina: {
     vida: 650,                // multiplicada pela vida da onda
     danoDrone: 2,             // o dano do DRONE nela vale o dobro
-    lugar: [-0.87, -1.1], raio: 1.35,
+    lugar: [-1.6, -1.2], raio: 1.35,
     mira: { cor: '#ffd23f', contorno: '#2a160c' },
     som: 'arara_turbina',
     explosao: { particulas: 34, cores: ['#fff1a8', '#ffb347', '#ff7a2e', '#5a5a5a'], tamanho: 0.45, tremor: 0.4 }

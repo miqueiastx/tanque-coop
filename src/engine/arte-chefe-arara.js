@@ -1,23 +1,24 @@
 // Liga o boneco da Arara-robô (arte-arara.js) ao resto do jogo como "arte" de chefe: imagens, preparo e memória.
 import { registrarDesenho } from './arte-veiculo.js';
 import { imagem, soltarImagens } from './imagens.js';
-import { desenharArara, imagensDaArara, prepararArara, soltarArara, telasDaArara, bocaDoBico, mirarBico, bombaNaGarra } from './arte-arara.js';
+import { desenharArara, imagensDaArara, prepararArara, bocaDoBico, mirarBico, bombaNaGarra } from './arte-arara.js';
 
-// Virando, ela encolhe de lado, mas nunca some de todo.
+// Virando, os pontos (boca, garra) passam pelo meio do corpo; o desenho mostra ela de frente (arte-arara.js).
 const ladoDe = (c) => (Math.abs(c.lado) < 0.12 ? 0.12 * (c.direcao || 1) : c.lado);
+const INCLINA = 0.3;
 const MIRA = { bico: 1, cabeca: 0, giro: 0 };
 class ArteArara {
   constructor(ficha) {
     this.escala = ficha.visual.escala;
     this.vis = { detalhes: {} };
-    this.escape = { x: -1.2, y: -1 };   // fumaça da apresentação: sai da turbina
+    this.escape = { x: -3, y: -1.1 };   // fumaça da apresentação: sai da turbina
     this.img = true;                    // tem imagem para esperar (preaquecer.js)
   }
   get pronto() { return imagensDaArara.every((u) => imagem(u).pronta); }
   pedirImagem() { return { pronta: imagensDaArara.map(imagem).every((r) => r.pronta || r.erro) }; }
-  preaquecer() { prepararArara(); }
-  esquecerGraficos(soltar) { soltarArara(); if (soltar) soltarImagens(imagensDaArara); }
-  telas() { return telasDaArara(); }
+  preaquecer(ctx) { prepararArara(ctx); }
+  esquecerGraficos(soltar) { if (soltar) soltarImagens(imagensDaArara); }
+  telas() { return []; }               // só imagens: nenhuma tela guardada para a placa de vídeo perder
   pecasDoVeiculo() { return []; }       // na explosão final voam as penas (src/game/arara.js)
   // Ponta do canhão do bico no mundo e a direção do cano (radianos, y para cima): o tiro sai SEMPRE daqui.
   boca(c, saida) {
@@ -35,9 +36,11 @@ class ArteArara {
     return saida;
   }
   desenhar(ctx, c) {
-    const e = this.escala, l = ladoDe(c);
-    c.pose.giro = c.angulo; c.pose.clarao = c.piscar > 0 ? 0.45 : 0;
-    ctx.save(); ctx.translate(c.x, c.y - (c.pose.sobe || 0) * e); ctx.scale(-l * e, -e);
+    const e = this.escala, k = 1 - Math.abs(c.lado);
+    c.pose.lado = c.lado; c.pose.giro = c.angulo; c.pose.clarao = c.piscar > 0 ? 0.25 : 0;
+    ctx.save(); ctx.translate(c.x, c.y - (c.pose.sobe || 0) * e);
+    ctx.rotate(-c.direcao * INCLINA * k * (2 - k));       // na virada, passa de frente e deita para dentro da curva
+    ctx.scale((c.lado < 0 || (!c.lado && c.direcao < 0) ? 1 : -1) * e, -e);
     desenharArara(ctx, c.pose);
     ctx.restore();
   }
