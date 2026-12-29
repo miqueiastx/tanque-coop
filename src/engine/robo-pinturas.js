@@ -6,9 +6,10 @@
 // O título não espera nada: abre com o arquivo pronto, ou com a foto do visual do jogador guardada no aparelho na vez anterior.
 // Carregado só depois do título (src/main.js).
 // ============================================================================
-import { fazerFiguras, soltarFigura, obrasPausadas } from './robo-obra.js';
+import { fazerFiguras, soltarFigura, obrasPausadas, visitas } from './robo-obra.js';
 import { visualRobo, visualPadrao, chaveVisual, fichaVisual, listasRobo } from './robo.js';
 import { soltarImagens, imagensProntas, refazerImagem, usarFonte } from './imagens.js';
+import { tem3d } from './tem-3d.js';
 import { guardarFoto, apagarFoto, fotoDoVisual } from './foto-titulo.js';
 
 let F = null, menor = false;
@@ -18,11 +19,15 @@ export function configurarPinturas(ficha, leve) { F = ficha; menor = leve; }
 const normal = () => chaveVisual(visualRobo()) === chaveVisual(visualPadrao());
 
 // ------------------------------------------------------------ fotos (uma por pose; as pedidas juntas saem num trabalho só)
-const fotos = new Map(); let fila = null, faxina = 0;
+const fotos = new Map(), tentadas = new Set(); let fila = null, faxina = 0, mao = false;
 function foto(pose) {
   const v = visualRobo(), k = chaveVisual(v) + '|' + pose;
   clearTimeout(faxina); faxina = setTimeout(soltarFotos, 15000);
   if (fotos.has(k)) return fotos.get(k);
+  if (!tem3d) {   // v0.49.1: uma por pedido, para achar as guardadas; só na garagem ("mao") as que faltam são feitas
+    const p = fazerFiguras({ v: fichaVisual(v), listas: listasRobo(), quais: { ['pose-' + pose]: menor ? 0.6 : 1 } }, F.figuras.espera, mao).pronto.then((r) => { if (!r) fotos.delete(k); return r ? r['pose-' + pose] : null; });
+    fotos.set(k, p); return p;
+  }
   if (!fila || fila.v !== v) {
     const f = fila = { v, quais: {} };
     f.pronto = new Promise((ok) => setTimeout(() => { if (fila === f) fila = null; fazerFiguras({ v: fichaVisual(v), listas: listasRobo(), quais: f.quais }, F.figuras.espera).pronto.then(ok); }, 60));
@@ -78,20 +83,23 @@ async function fazerTitulo() {
 
 // Vistoria (uma vez por segundo, fora da luta): o visual mudou? Refaz as pinturas que estão abertas e a foto do título.
 // Na tela, a antiga fica até a nova chegar. aoTrocar(url) = o título novo já pode aparecer.
-let ocupado = false;
-export async function vistoriar(tituloNaTela, aoTrocar) {
+let ocupado = false, visita = 0;
+// naGaragem: onde o 3D é desligado, é o único lugar em que as fotos que faltam são feitas.
+export async function vistoriar(tituloNaTela, aoTrocar, naGaragem) {
   if (ocupado || !F || obrasPausadas()) return;
-  ocupado = true;
+  if (naGaragem && visita !== visitas.n) { visita = visitas.n; tentadas.clear(); for (const k of [...semTitulo]) if (k.endsWith('true')) semTitulo.delete(k); }   // a visita de antes pode ter parado no meio
+  ocupado = true; mao = !tem3d && !!naGaragem;
   try {
     const chave = chaveVisual(visualRobo());
     for (const url in F.pinturas) {
       const r = imagensProntas(url);
-      if (!r || r.img.robo === undefined || r.img.tentou === chave) continue;
+      if (!r || r.img.robo === undefined || (r.img.tentou === chave && !(mao && r.img.robo === 'reserva' && !tentadas.has(url + chave)))) continue;
+      if (mao) tentadas.add(url + chave);
       if (url.includes('/historia/')) soltarImagens([url]); else await refazerImagem(url);   // a cena pede de novo quando abrir
     }
     if (normal()) { if (fotoDoVisual() || trocado) { await apagarFoto(); if (!tituloNaTela && trocado) { trocado = false; usarFonte(F.titulo.arquivo, null); aoTrocar(F.titulo.arquivo); } } }
     else if (pendente && pendente.chave === chave) { if (!tituloNaTela) { usarFonte(F.titulo.arquivo, pendente.url); trocado = true; pendente = null; aoTrocar(F.titulo.arquivo); } }
-    else if (fotoDoVisual() !== chave && !semTitulo.has(chave)) { semTitulo.add(chave); const u = await fazerTitulo(); if (u) { semTitulo.delete(chave); pendente = { chave, url: u }; } else if (obrasPausadas()) semTitulo.delete(chave); }
+    else if (fotoDoVisual() !== chave && !semTitulo.has(chave + mao)) { const jeito = chave + mao; semTitulo.add(jeito); const u = await fazerTitulo(); if (u) { semTitulo.delete(jeito); pendente = { chave, url: u }; } else if (obrasPausadas()) semTitulo.delete(jeito); }
   } catch (e) { console.warn('Robô nas pinturas: ' + e); } finally { ocupado = false; }
 }
 let pendente = null, trocado = !!fotoDoVisual();

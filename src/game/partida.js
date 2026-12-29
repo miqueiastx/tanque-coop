@@ -30,7 +30,7 @@ import { Particulas, FUMACA, FOGO, FAISCA, BRASA, ESCURA } from '../engine/parti
 import { configurarEfeitos, corNeutra } from '../engine/figuras-efeitos.js';
 import { Projeteis } from '../engine/projeteis.js';
 import { Destrocos, ROBO } from '../engine/destrocos.js';
-import { pausarObras, obrasPausadas } from '../engine/robo-obra.js';
+import { pausarObras, obrasPausadas, garagemAberta } from '../engine/robo-obra.js';
 import { OlharRobo } from './olhar-robo.js';
 import { Veiculo } from '../engine/veiculo.js';
 import { Suporte } from '../engine/suporte.js';
@@ -697,7 +697,7 @@ export class Partida {
     ent.atualizar(dt);
     if (this.desempenho) this.desempenho.passo(dt);
     this.tempo += dt;
-    const luta = NA_LUTA.includes(this.estado) && !this.querViagem; if (luta !== obrasPausadas()) pausarObras(luta); pedirRobo(this);   // robô 3D: nada é gerado durante a luta
+    const luta = NA_LUTA.includes(this.estado) && !this.querViagem; if (luta !== obrasPausadas()) pausarObras(luta); garagemAberta(this.estado === 'garagem'); pedirRobo(this);   // robô 3D: nada é gerado durante a luta
     this.droneManual = ent.vagaAtiva(1) || ent.tecladoJogador2Ativo;
     // (segurando LB, o View é do atalho do medidor de desempenho: não troca a tela cheia)
     if (ent.alguemApertou('telaCheia') && !(this.desempenho && this.desempenho.atalhoArmado)) this.tela.alternarTelaCheia();

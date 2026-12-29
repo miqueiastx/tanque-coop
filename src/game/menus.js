@@ -5,6 +5,8 @@
 // ============================================================================
 import { formatar } from '../engine/matematica.js';
 import { usarVisual, pedirFiguras } from '../engine/robo.js';
+import { limparGuardadas } from '../engine/robo-guarda.js';
+import { esquecerTita } from '../engine/tita-figuras.js';
 import { Garagem } from './garagem.js';
 
 export const ESTADOS_MENU = ['menu', 'fases', 'garagem', 'opcoes', 'apagar'];
@@ -123,7 +125,7 @@ export class Menus {
         this.acionar(p, a.sim ? 'ap-sim' : 'ap-nao', () => {
           if (!a.sim) { p.estado = 'opcoes'; return; }
           if (a.etapa === 1) { a.etapa = 2; a.sim = false; return; }   // a segunda confirmação começa em "Não"
-          if (p.progresso) { p.progresso.apagar(); if (p.progresso.visualRobo) { usarVisual(p.progresso.visualRobo); pedirFiguras(); } }
+          if (p.progresso) { p.progresso.apagar(); if (p.progresso.visualRobo) { usarVisual(p.progresso.visualRobo); pedirFiguras(); } limparGuardadas(); esquecerTita(); }
           this.fase = 0;
           p.estado = 'menu'; this.principal = 0;
           this.avisar(t.progressoApagado);

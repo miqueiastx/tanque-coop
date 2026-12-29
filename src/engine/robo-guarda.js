@@ -1,9 +1,10 @@
 // ============================================================================
 // FIGURAS DO ROBÔ GUARDADAS NO APARELHO (v0.46.1): feitas uma vez, valem para as próximas aberturas (IndexedDB, em PNG).
 // Voltam como <img>, que sobrevive quando a placa de vídeo perde os desenhos guardados. Sem banco: devolve null e segue o jogo.
-//   VERSAO muda quando o modelo 3D ou o corte das figuras mudar. LIMITE = quantos conjuntos ficam guardados.
+//   VERSAO muda quando o modelo 3D ou o corte das figuras mudar. LIMITE = quantos conjuntos ficam guardados (os do Titã contam à parte:
+//   cada melhoria comprada faz um, e não podem empurrar para fora os do robô).
 // ============================================================================
-const NOME = 'steel-fauna-robo', VERSAO = 1, LIMITE = 12;
+const NOME = 'steel-fauna-robo', VERSAO = 1, LIMITE = 24, DO_TITA = 3;
 let banco = null;
 const abrir = () => banco || (banco = new Promise((ok) => {
   try {
@@ -14,6 +15,9 @@ const abrir = () => banco || (banco = new Promise((ok) => {
 }));
 const pedir = (q) => new Promise((ok, nao) => { q.onsuccess = () => ok(q.result); q.onerror = () => nao(q.error); });
 const chaveDe = (pedido) => VERSAO + '|' + JSON.stringify(pedido);
+const tipo = (k) => (/"quais":\{"(tita|vitrineTita)"/.exec(k) || [])[1] || '';
+// O progresso foi apagado: as figuras também.
+export async function limparGuardadas() { try { const b = await abrir(); if (b) await pedir(b.transaction('figuras', 'readwrite').objectStore('figuras').clear()); } catch (e) { /* sem banco: nada guardado */ } }
 async function montar(l) {
   const r = {};
   for (const k in l) {
@@ -40,8 +44,8 @@ export async function guardarFiguras(pedido, r) {
     const b = await abrir();
     if (b) {
       const s = b.transaction('figuras', 'readwrite').objectStore('figuras'); s.put({ quando: Date.now(), figuras: l }, chaveDe(pedido));
-      const ks = await pedir(s.getAllKeys());
-      if (ks.length > LIMITE) { const t = await pedir(s.getAll()), o = ks.map((k, i) => [t[i].quando, k]).sort((a, c) => a[0] - c[0]); for (const [, k] of o.slice(0, ks.length - LIMITE)) s.delete(k); }
+      const ks = await pedir(s.getAllKeys()), meu = tipo(chaveDe(pedido)), max = meu ? DO_TITA : LIMITE;
+      if (ks.filter((k) => tipo(k) === meu).length > max) { const t = await pedir(s.getAll()), o = ks.map((k, i) => [t[i].quando, k]).filter((q) => tipo(q[1]) === meu).sort((a, c) => a[0] - c[0]); for (const [, k] of o.slice(0, o.length - max)) s.delete(k); }
     }
   } catch (e) { /* sem espaço: valem só agora */ }
   return pronto;

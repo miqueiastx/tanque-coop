@@ -7,20 +7,27 @@
 import { tem3d, tem3dVivo } from './tem-3d.js';
 import { lerGuardadas, guardarFiguras } from './robo-guarda.js';
 
-let vez = Promise.resolve(), pausado = false;
+let vez = Promise.resolve(), pausado = false, naGaragem = false;
 const vivas = new Set();
 export const obras = { feitas: 0, ms: {}, erro: null };   // para testes e para o relatório de desempenho
 
 export function pausarObras(sim) { pausado = sim; if (sim) for (const o of [...vivas]) o.parar(); }
 export const obrasPausadas = () => pausado;
+// Com o 3D desligado (Xbox), figura nova só é feita dentro da garagem: ao sair dela, a que está no meio para e fica para a próxima visita.
+export const visitas = { n: 0 };   // muda a cada saída: quem desistiu de uma figura tenta de novo
+export function garagemAberta(sim) {
+  if (sim === naGaragem) return;
+  naGaragem = sim; if (sim) return;
+  visitas.n++; if (!tem3d) for (const o of [...vivas]) if (o.aMao) o.parar();
+}
 
-// aMao = pode fazer na própria página mesmo com o 3D desligado (Xbox: só ao sair da oficina do robô).
+// aMao = pode fazer na própria página mesmo com o 3D desligado (Xbox: só na garagem).
 export function fazerFiguras(pedido, espera, aMao = false) {
-  const guarda = !pedido.quais.tita && !pedido.quais.viagem;   // as peças e a viagem do Titã têm outro formato: não são guardadas
+  const guarda = !pedido.quais.viagem && !(tem3d && pedido.quais.tita);   // a viagem do Titã é grande e muda a cada estrada; as peças dele, só onde o 3D é desligado
   let acabou, w = null, prazo = 0, t0 = 0;
   const pronto = new Promise((ok) => { acabou = ok; });
   const o = {
-    pronto, parado: false,
+    pronto, parado: false, aMao,
     parar() { if (vivas.delete(o)) { o.parado = true; fim(null); } }
   };
   const fim = (r) => {
@@ -47,7 +54,7 @@ export function fazerFiguras(pedido, espera, aMao = false) {
     const ja = guarda && await lerGuardadas(pedido);
     if (!vivas.has(o)) return null;
     if (ja) { fim(ja); return pronto; }
-    if (!tem3d && !(aMao && tem3dVivo)) { fim(null); return pronto; }
+    if (!tem3d && !(aMao && tem3dVivo && naGaragem)) { fim(null); return pronto; }
     t0 = performance.now(); prazo = setTimeout(() => falhou('demorou demais'), espera * (tem3d ? 1000 : 4000));
     if (!tem3d || typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') aqui();
     else {

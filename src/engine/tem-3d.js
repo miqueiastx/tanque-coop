@@ -1,7 +1,7 @@
 // ============================================================================
 // 3D LIGADO OU NÃO (v0.46.1). No Xbox o WebGL fica DESLIGADO: com ele, a memória de vídeo acabava e os tanques, o Titã e partes das telas
-// sumiam (visto pelo dono na TV em 28/12/2026). Sem 3D valem as figuras prontas: Titã sem as peças, garagem de sempre. O robô do jogador é
-// fotografado ao sair da oficina dele e fica guardado no aparelho (robo-guarda.js).
+// sumiam (visto pelo dono na TV em 28/12/2026). Sem 3D valem as figuras prontas. As do robô do jogador e do Titã
+// com as peças compradas são feitas na garagem, uma vez, e ficam guardadas no aparelho (v0.49.1, robo-guarda.js).
 //   Para testar: abrir com ?3d=1 (liga) ou ?3d=0 (desliga). Fica lembrado neste aparelho; ?3d=auto esquece a escolha.
 // ============================================================================
 const CHAVE = 'steel-fauna-3d', PLACA = 'tanqueCoop.placa';

@@ -15,6 +15,10 @@
 import { resolucaoArte } from '../engine/arte-veiculo.js';
 import { Suporte } from '../engine/suporte.js';
 import { atributoComMelhorias, percentualMelhoria, lerCampo } from '../engine/melhorias.js';
+import { prepararTita } from '../engine/tita-figuras.js';
+import { ppmTita } from '../engine/arte-tita-3d.js';
+import { terminarRobo } from '../engine/robo.js';
+import { tem3d } from '../engine/tem-3d.js';
 import { formatar } from '../engine/matematica.js';
 import { imagem } from '../engine/imagens.js';
 import { caminhoCirculo, caminhoRetanguloArredondado, forma, diamante } from '../engine/desenho.js';
@@ -144,7 +148,7 @@ export class Garagem {
   abrir(p) {
     const ids = this.paginas(p), sel = p.progresso ? p.progresso.tanqueSelecionado : p.f.partida.tanque;
     this.pagina = Math.max(0, ids.indexOf(sel));
-    this.modo = 'pagina'; this.focoLista = 0;
+    this.modo = 'pagina'; this.focoLista = 0; this.abriuEm = p.tempo;
     this.tTroca = Infinity; this.poeira.length = 0; this.festa = null; this.faiscas.length = 0; this.gasto = null; this.avisoTempo = 0;
     this.saldoMostrado = this.saldo(p); this.saldoT = 1; this.jogo = p; this.trazerOficinaTita(p); this.oficina2d.abrir(p); if (this.oficina3d) this.oficina3d.abrir(p); this.ofAntes = null; this.oficinaRobo.soltar(); this.oficinaRobo.saida = null;
     const n = p.progresso ? p.progresso.tomarDevolucao() : 0;   // v0.49.0: diamantes das peças avulsas de antes, uma vez só
@@ -303,7 +307,15 @@ export class Garagem {
     return { pagina: this.pagina, desloc: -d * L * (1 - k) * (1 - k), vel: d * 2 * L * (1 - k) / tr.entrada };
   }
 
+  // v0.49.1, só onde o 3D é desligado (Xbox): as figuras do robô e do Titã que faltam são feitas aqui, com a garagem parada.
+  prepararFiguras(p, dt) {
+    if (this.modo === 'robo' || !p.progresso || (this.tFiguras = (this.tFiguras || 0) + dt) < 0.25) return;
+    this.tFiguras = 0; if (p.tempo - this.abriuEm > 1.2) terminarRobo();
+    if (this.possui(p, 'tita')) prepararTita(montar(p.f, p.progresso, 'tita').ficha.visual.montagem, ppmTita(p.f.veiculos.tita.visual.robo.escala), p.tempo);
+  }
+
   animar(p, dt) {
+    if (!tem3d) this.prepararFiguras(p, dt);
     const g = p.f.garagem, fe = g.festa;
     if (this.tTroca !== Infinity) {
       this.tTroca += dt;
@@ -422,7 +434,7 @@ export class Garagem {
   // bloqueado = escurecida, com cadeado. Parada, sobe/desce e "respira" de leve.
   desenharIlustracao(ctx, p, ui, id, im, pos) {
     const g = p.f.garagem, v = g.vitrine, pl = g.plataforma, drone = this.ehDroneId(p, id);
-    const info = v.imagens[drone ? (p.f.suportes[id].garagem.vitrine || id) : id];
+    const info = (im.img && im.img.medida) || v.imagens[drone ? (p.f.suportes[id].garagem.vitrine || id) : id];
     const esc = Math.min(v.escala, v.larguraMaxima / info.largura), w = Math.round(info.largura * esc), h = Math.round(info.altura * esc);
     const andando = pos.vel !== 0, preso = !this.possui(p, id), cx = pl.x * W + pos.desloc;
     const onda = Math.sin(p.tempo * (drone ? g.vida.droneFlutuar.velocidade : v.flutuar.velocidade) * Math.PI * 2);

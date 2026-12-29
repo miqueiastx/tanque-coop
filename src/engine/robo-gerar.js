@@ -144,6 +144,19 @@ async function viagemTita(P, v, q, folga, m) {
   return m.folhaViagemTita(P.E, { v, niveis: q.niveis, direcoes: q.direcoes, fases: q.passos, ppu: q.porUnidade }, folga, (w, h) => lona(w, h)[0]);
 }
 
+// O Titã inteiro com o que foi comprado, na pose da garagem (v0.49.1): a vitrine e o cartão dele onde o 3D ao vivo é desligado.
+// Pés no pé da figura e o corpo no meio dela. porUnidade = px por unidade do modelo.
+async function vitrineTita(P, v, q, folga, m) {
+  if (!m.PELE.value) m.usaPele(await createImageBitmap(await (await fetch(new URL('../../assets/veiculos/tita-pele.webp', import.meta.url))).blob()));
+  const E = P.E, T = m.T, W = q.largura, H = q.altura, alto = H / q.porUnidade, d = alto / (2 * T10), y = alto / 2 - q.pe, luz = new T.DirectionalLight('#bcd3ff', 0.55);
+  for (const o of E.s.children) if (o.isAmbientLight) o.intensity = 1.3;
+  luz.position.set(6, 3, 5); E.s.add(luz);
+  const t = m.tita(v, q.niveis); t.posa(0, 0); t.g.rotation.y = q.giro; await folga();
+  P.tamanho(W * 2, H * 2, 5); E.c.position.set(q.x, y + 0.1 * d, d); E.c.lookAt(q.x, y, 0);
+  const [canvas, c] = lona(W, H); c.drawImage(E.foto(t.g), 0, 0, W, H);
+  return { canvas, largura: W, altura: H };
+}
+
 const FAZ = { lado, corpo, voltas, mapa, giro };
 // As listas do modelo passam a ser as da ficha (data/robo.js): preço, ordem, nomes e cores moram num lugar só.
 export function usarListas(m, l) { for (const k in l) m[k].splice(0, m[k].length, ...l[k]); }
@@ -153,6 +166,7 @@ export async function gerarFiguras(m, { v, listas, quais }, folga) {
   const P = palco(m), r = {};
   try {
     if (quais.tita) return { tita: await tita(P, v, quais.tita, folga, m) };
+    if (quais.vitrineTita) return { vitrineTita: await vitrineTita(P, v, quais.vitrineTita, folga, m) };
     if (quais.viagem) return { viagem: await viagemTita(P, v, quais.viagem, folga, m) };
     const b = m.robo(v);
     for (const k in quais) { r[k] = await (k.startsWith('pose-') ? pose(P, b, quais[k], folga, k.slice(5)) : FAZ[k](P, b, quais[k], folga, m)); if (P.E.r.getContext().isContextLost()) throw new Error('a placa de vídeo caiu'); }

@@ -62,7 +62,7 @@ export function pedirFiguras(aMao) {
   };
   const peloModelo = () => {
     const o = mandarFazer(atual, ['lado', 'corpo'], aMao); esta.parar = o.parar;
-    return o.pronto.then((r) => { if (r) { guardar(r, false); if (aMao) outras(); } else if (o.parado || obrasPausadas()) guardar(null); else return fotosPadrao().then((p) => { if (!p) desistiu = chave; guardar(p, true); }); });
+    return o.pronto.then((r) => { if (r) { guardar(r, false); if (aMao) outras(); } else if (aMao && o.parado && !obrasPausadas()) { guardar(null); conferir = true; } else if (o.parado || obrasPausadas()) guardar(null); else return fotosPadrao().then((p) => { if (!p) desistiu = chave; guardar(p, true); }); });
   };
   if (padrao()) return (esta.fim = fotosPadrao().then((r) => { if (r) guardar(r, false); else if (obra === esta) return peloModelo(); }));
   return (esta.fim = peloModelo());
@@ -81,7 +81,10 @@ export function fotosPadrao(voltas) {
 }
 // Sem 3D fora da oficina (Xbox): o mapa e a viagem também são feitos ao sair dela. O que já está guardado no aparelho não é refeito;
 // se a luta interrompeu, a próxima saída da oficina termina.
-function outras() { if (!tem3d) for (const k of ['mapa', 'giro']) mandarFazer(atual, [k], true).pronto.then((q) => { if (q) aoGuardar(k); }); }
+let conferir = true;   // na primeira visita à garagem, e depois de uma que parou no meio
+function outras() { if (!tem3d) for (const k of ['mapa', 'giro']) { const o = mandarFazer(atual, [k], true); o.pronto.then((q) => { if (q) aoGuardar(k); else if (o.parado) conferir = true; }); } }
+// Chamada com a garagem aberta (só sem 3D): faz o que ficou faltando do robô do jogador.
+export function terminarRobo() { if (tem3d || !F || obra || padrao() || !(conferir || semModelo3d())) return; conferir = false; pedirFiguras(true); }
 // As figuras do mapa e da viagem ficaram prontas depois que alguém já tinha desistido delas: avisa.
 const ouvintes = [];
 export function quandoGuardar(fn) { ouvintes.push(fn); }
@@ -116,4 +119,4 @@ export function pintarCorpo(g, pose = 'normal') {
 export function pilotoDe(id) { return (F && F.piloto && F.piloto[id] && fig && F.piloto[id]) || null; }
 export const memoriaRobo = () => (fig ? [fig.lado, fig.corpo].reduce((s, f) => s + f.canvas.width * f.canvas.height * 4, 0) : 0);
 // A placa de vídeo reiniciou: as figuras feitas se perderam.
-aoLimparGraficos(() => { if (!F || !fig || fig.arquivo) return; fig = null; versao++; pedirFiguras(); });
+aoLimparGraficos(() => { if (!F || !fig || fig.arquivo) return; if (fig.lado.canvas instanceof HTMLImageElement) { versao++; return; } fig = null; versao++; pedirFiguras(); });

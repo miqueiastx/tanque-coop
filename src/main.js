@@ -258,7 +258,7 @@ if (erros.length) {
       else if (tem3d && !sinais.placa && !abertura.seguro && partida.estado === 'menu' && partida.hud.telas.aquecido && vezLivre()) { usouVez(); lerPlaca(sinais); sinais.placa = sinais.placa || '?'; abertura.dados({ placa: sinais.placa }); if (pareceXbox(cfgQ.auto, sinais)) { toque.proibir(); achouXbox(); } }
       if (adiantou && agora - ultimaVistoria > 1000 && ['menu', 'fases', 'garagem', 'opcoes'].includes(partida.estado) && !(partida.estado === 'garagem' && partida.menus.garagem.modo === 'robo')) {
         ultimaVistoria = agora;
-        trazerPinturas().then((m) => m.vistoriar(partida.estado === 'menu' || partida.estado === 'opcoes', (url) => partida.hud.telas.trocarQuadro(url))).catch(() => {});
+        trazerPinturas().then((m) => m.vistoriar(partida.estado === 'menu' || partida.estado === 'opcoes', (url) => partida.hud.telas.trocarQuadro(url), partida.estado === 'garagem')).catch(() => {});
       }
       if (agora - ultimoSinal > 5000) {
         ultimoSinal = agora;

@@ -3,6 +3,8 @@
 // Tudo vira peça pronta (pintada uma vez). Na partida os veículos continuam desenhados por código.
 import { arteDe, novoEstadoAnimacao, resolucaoArte } from '../engine/arte-veiculo.js';
 import { Suporte } from '../engine/suporte.js';
+import { fotoDoTita } from '../engine/tita-figuras.js';
+import { tem3d } from '../engine/tem-3d.js';
 import { imagem } from '../engine/imagens.js';
 import { idDrone, montar } from './equipar.js';
 import { versaoRobo } from '../engine/robo.js';
@@ -10,6 +12,7 @@ import { versaoRobo } from '../engine/robo.js';
 // Imagem da vitrine de "id" (tanque, id de drone ou 'drone' = o escolhido): { img, pronta } ou
 // null se não há arquivo. Drone: a imagem é a do campo garagem.vitrine da ficha (ou o próprio id).
 export function imagemVitrine(p, id) {
+  if (id === 'tita' && !tem3d) { const f = fotoDoTita(montar(p.f, p.progresso, id).ficha.visual.montagem); if (f) return f; }   // v0.49.1: Xbox, com as peças compradas
   const fd = id === 'drone' || p.f.suportes[id] ? p.f.suportes[idDrone(p.f, p.progresso, id)] : null;
   const v = p.f.garagem.vitrine.imagens[fd ? (fd.garagem.vitrine || fd.id) : id];
   return v ? imagem(v.arquivo) : null;
