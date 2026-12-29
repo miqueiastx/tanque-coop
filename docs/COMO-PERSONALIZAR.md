@@ -773,6 +773,13 @@ No Xbox o 3D fica desligado (`src/engine/tem-3d.js`) e valem as figuras prontas.
 - **Câmera nas descidas** (`data/ajustes.js`, `camera.descida`): `margem` = folga embaixo da pista mais funda; `alvoTopo` = até onde o tanque pode subir na tela. Apague o bloco para desligar.
 - **Vitrine do Titã**: vem pronta em `assets/garagem/vitrine-tita.webp`, e `ferramentas/processar_cenario.py` não a refaz.
 
+## Quando a página 3D do Titã pesa (v0.48.1)
+
+Bloco `ritmo` de `data/oficina/tita.js`. A nitidez começa em `nitidez` e desce pelas `etapas` (`[nitidez, milissegundos por quadro]`), uma de cada vez.
+Na menor, `vezes` medidas seguidas acima de `desistir` trocam o 3D pela pintura, e só com o Titã inteiro na tela. `descanso` = segundos sem medir depois
+de abrir a página, de comprar e de refazer as peças da luta. A pintura é `assets/garagem/vitrine-tita.webp`, tirada do modelo 3D: o
+`processar_cenario.py` não a refaz.
+
 ## A garagem do Titã em 3D (v0.46.0)
 
 Tudo fica em `data/oficina/tita.js`: câmeras, nomes das 20 peças, sons, e o quanto ele gira. A ficha do Titã aponta para lá em `garagem.oficina3d`.

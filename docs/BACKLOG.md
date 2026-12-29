@@ -7,11 +7,16 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.48.0 (vitória: filme, viagem inteira e só então o resultado).
+Última conferência: v0.48.1 (Titã de canhões na vitrine sem 3D).
 
 ---
 
 ## Em andamento
+
+**Titã de canhões na vitrine sem 3D (v0.48.1)**: pronto e conferido no PC, sem 3D e com o 3D derrubado. **Falta ver na TV e no S25.**
+
+- A pintura antiga, de punhos, saiu. A nova serve à vitrine, ao cartão com cadeado, aos cartões da dupla e à espera.
+- A página 3D baixa a nitidez por etapas (0,6, 0,45, 0,3) e só desiste abaixo de 7 quadros por segundo na menor, nunca com a bancada aberta.
 
 **Vitória: filme, viagem inteira e resultado (v0.48.0)**: pronto e conferido no PC. **Falta ver na TV e no S25.**
 
@@ -836,6 +841,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.48.1: vitrine do Titã com canhões; a página 3D dele desiste menos (`ritmo` em `data/oficina/tita.js`).
 - v0.48.0: vitória em ordem nova: filme, viagem inteira e resultado (`viajarDepoisDoFilme` em `partida.js`; `surpresas` em `data/viagem.js`).
 - v0.47.2: Titã com as peças compradas na viagem (`viagemTita` em `robo-gerar.js`, bloco `tita` de `data/viagem.js`).
 - v0.47.1: encaixe da giratória e do raio na cor da Lebre e do Jabuti, na garagem.

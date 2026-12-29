@@ -34,6 +34,10 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 7. Jogue uma fase até o fim. O resultado tem título, estrelas, textos e botões? Nas descidas, dá para ver os inimigos lá embaixo?
 8. Apareceu "Um instante!"? O jogo voltou completo? **Fotografe a linha "desenhos perdidos" no fim.**
 
+# Depois do 1080p (v0.48.1): a página do Titã sem 3D
+
+**Só foi testado no PC.** Um minuto. No Xbox o 3D fica desligado, e a página do Titã mostra a pintura. Ela tem canhões nos braços? O seu robô está dentro do vidro?
+
 # Depois do 1080p (v0.48.0): filme, viagem e resultado
 
 **Só foi testado no PC.** Uns 15 minutos.
