@@ -20,7 +20,7 @@ export default {
   // estar chegando; folga e cheia = quanto da pista o tanque precisa estar adiantado das ondas para começar e para valer tudo.
   // Valendo tudo: segundos entre um inimigo e outro, entre as ondas, e com a pista vazia. vivos = com mais inimigos que isto na pista,
   // o próximo vem no passo de sempre (senão a onda 6 se amontoava em cima de quem mata devagar).
-  ritmo: { lutaNoFim: 130, folga: 0.03, cheia: 0.12, intervalo: 1.4, pausa: 2.2, vazio: 0.25, vivos: 1 },
+  ritmo: { lutaNoFim: 130, folga: 0.03, cheia: 0.12, intervalo: 1.4, pausa: 2.6, vazio: 0.8, vivos: 0 },
   bonusPorOnda: 250,       // pontos ganhos ao terminar cada onda (multiplicado pelo número da onda)
 
   // Lista de ondas, na ordem.
