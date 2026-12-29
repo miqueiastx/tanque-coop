@@ -992,7 +992,7 @@ export class Partida {
       const acel = this.estado === 'jogando' ? Math.abs(this.entrada.jogador(0).mover) : 0;
       k = Math.min(1, Math.abs(t.vx) / vmax * 0.8 + acel * 0.3);
     }
-    s.motor(som(t.ficha, 'motor'), k, !!ligado, filme || via ? +ligado : 1);
+    s.motor((this.mapa && this.mapa.agua && som(t.ficha, 'motorAgua')) || som(t.ficha, 'motor'), k, !!ligado, filme || via ? +ligado : 1);
     // Rotor contínuo do apoio aéreo: mais alto (e mais aberto) perto da câmera,
     // sumindo ao ir embora. Distâncias em rotorDistancia da ficha da habilidade.
     const esp = this.habTanque && this.habTanque.defs.especial;

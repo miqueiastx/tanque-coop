@@ -11,6 +11,8 @@ export default {
   descricao: 'Debaixo d\'água, com o Netuno em modo mergulho.',
   mapa: 'noronha',
   musica: 'canion',
+  cenaAntes: 'abertura-noronha',    // filme na primeira vez (v0.58.0)
+  cenaVitoria: 'vitoria-tubarao',
   modo: 'ondas',
   veiculo: 'netuno',
   exige: { veiculo: 'netuno', melhoria: 'mergulho' },

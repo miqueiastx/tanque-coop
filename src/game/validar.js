@@ -902,6 +902,8 @@ function validarHistoria(f, exigir, faltando) {
   }
   for (const [id, fase] of Object.entries(f.fases || {})) {
     for (const k of ['cenaAntes', 'cenaVitoria']) {
+      const rt = f.historia && f.historia.filmes[fase[k]];
+      for (const q of (rt && rt.trocas) || []) exigir(q.t > 0 && q.t < rt.duracao && Array.isArray(q.solta) && Array.isArray(q.pede), `filme "${fase[k]}", trocas: precisa de t (dentro do filme), solta e pede (listas de imagens)`);
       exigir(!fase[k] || h.cenas[fase[k]], `fase "${id}" (data/fases): ${k} "${fase[k]}" não existe em data/historia`);
     }
   }
@@ -1300,7 +1302,7 @@ function validarAudio(f, exigir, faltando) {
   };
   for (const [id, e] of Object.entries(ef)) if (e.arquivoDe !== undefined) exigir(ef[e.arquivoDe] && e.arquivoDe !== id, `data/audio/efeitos.js, "${id}": arquivoDe "${e.arquivoDe}" não existe`);
   for (const [id, a] of Object.entries(f.armas)) if (a.sons) for (const [k, v] of Object.entries(a.sons)) som(v, `arma "${id}", sons.${k}`, false);
-  for (const [id, v] of Object.entries(f.veiculos)) if (v.sons) for (const [k, s] of Object.entries(v.sons)) som(s, `veículo "${id}", sons.${k}`, k === 'motor');
+  for (const [id, v] of Object.entries(f.veiculos)) if (v.sons) for (const [k, s] of Object.entries(v.sons)) som(s, `veículo "${id}", sons.${k}`, k === 'motor' || k === 'motorAgua');
   for (const [id, s] of Object.entries(f.suportes)) {
     for (const [nome, h] of Object.entries(s.habilidades || {})) {
       if (h.sons) for (const [k, v] of Object.entries(h.sons)) som(v, `suporte "${id}", habilidade "${nome}", sons.${k}`, false);

@@ -692,7 +692,8 @@ export class Garagem {
         m.dentro = true; p.sons.tocar(p.f.garagem.oficina.sons.encaixar); this.faiscarPeca(p, m.peca);
         if (m.comprada) this.comecarFesta('melhoria');
       }
-      if (m.peca === 'mergulho' && m.dentro && !m.virou && m.t >= V.chega + 0.35) { m.virou = true; s.fica = V.transforma + V.segura; p.sons.tocar('kit_mergulho'); }
+      if (m.peca === 'mergulho' && m.dentro && !m.virou && m.t >= V.chega + 0.35) { m.virou = true; s.fica = V.transforma + V.segura; p.sons.tocar('netuno_vira'); }
+      if (m.virou && !m.splash && s.fica < V.segura) { m.splash = true; p.sons.tocar('netuno_mergulho'); }
       const fim = V.chega + (m.peca === 'mergulho' ? 0.35 + V.transforma * 2 + V.segura + 0.3 : V.ver);
       if (m.dentro && m.t >= (m.comprada && m.peca !== 'mergulho' ? V.chega : fim)) { if (!m.comprada) p.sons.tocar(p.f.garagem.oficina.sons.voar); this.monta = null; }
     }

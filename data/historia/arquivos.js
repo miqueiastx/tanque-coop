@@ -110,6 +110,27 @@ export default {
       },
       duracao: 5.54
     },
+    'abertura-noronha-01-narrador': {
+      arquivos: {
+        mp3: 'assets/falas/abertura-noronha-01-narrador.mp3',
+        m4a: 'assets/falas/abertura-noronha-01-narrador.m4a'
+      },
+      duracao: 14.25
+    },
+    'abertura-noronha-02-vortex': {
+      arquivos: {
+        mp3: 'assets/falas/abertura-noronha-02-vortex.mp3',
+        m4a: 'assets/falas/abertura-noronha-02-vortex.m4a'
+      },
+      duracao: 13.62
+    },
+    'abertura-noronha-03-aurora': {
+      arquivos: {
+        mp3: 'assets/falas/abertura-noronha-03-aurora.mp3',
+        m4a: 'assets/falas/abertura-noronha-03-aurora.m4a'
+      },
+      duracao: 7.72
+    },
     'abertura-ponte-01-narrador': {
       arquivos: {
         mp3: 'assets/falas/abertura-ponte-01-narrador.mp3',
@@ -305,6 +326,27 @@ export default {
         m4a: 'assets/falas/vitoria-polvo-03-narrador.m4a'
       },
       duracao: 10.1
+    },
+    'vitoria-tubarao-01-vortex': {
+      arquivos: {
+        mp3: 'assets/falas/vitoria-tubarao-01-vortex.mp3',
+        m4a: 'assets/falas/vitoria-tubarao-01-vortex.m4a'
+      },
+      duracao: 6.79
+    },
+    'vitoria-tubarao-02-aurora': {
+      arquivos: {
+        mp3: 'assets/falas/vitoria-tubarao-02-aurora.mp3',
+        m4a: 'assets/falas/vitoria-tubarao-02-aurora.m4a'
+      },
+      duracao: 4.14
+    },
+    'vitoria-tubarao-03-narrador': {
+      arquivos: {
+        mp3: 'assets/falas/vitoria-tubarao-03-narrador.mp3',
+        m4a: 'assets/falas/vitoria-tubarao-03-narrador.m4a'
+      },
+      duracao: 10.0
     }
   }
 };

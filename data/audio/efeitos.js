@@ -114,6 +114,25 @@ export default {
       { tipo: 'ruido', volume: 0.6, atraso: 0.15, ataque: 0.002, duracao: 0.2, filtro: { tipo: 'lowpass', freq: 500 } }
     ]
   },
+  // ---- Netuno e filmes de Noronha (v0.58.0): gravações de verdade em assets/sons (as camadas são a reserva, se o arquivo não baixar)
+  netuno_voo: { volume: 0.6, prioridade: 5, intervaloMinimo: 0.2, maxSimultaneos: 1, camadas: [{ tipo: 'ruido', volume: 0.4, ataque: 0.2, duracao: 3.2, filtro: { tipo: 'lowpass', freq: 700 } }] },
+  netuno_vira: { volume: 0.7, prioridade: 5, intervaloMinimo: 0.2, maxSimultaneos: 1, camadas: [{ tipo: 'ruido', volume: 0.4, ataque: 0.2, duracao: 1.0, filtro: { tipo: 'lowpass', freq: 900 } }] },
+  netuno_mergulho: { volume: 0.9, prioridade: 5, intervaloMinimo: 0.2, maxSimultaneos: 1, camadas: [{ tipo: 'ruido', volume: 0.4, ataque: 0.2, duracao: 1.2, filtro: { tipo: 'lowpass', freq: 1200 } }] },
+  netuno_nada: { volume: 0.5, prioridade: 5, intervaloMinimo: 0.2, maxSimultaneos: 1, camadas: [{ tipo: 'ruido', volume: 0.4, ataque: 0.2, duracao: 6, filtro: { tipo: 'lowpass', freq: 300 } }] },
+  vidro_racha: { volume: 0.8, prioridade: 5, intervaloMinimo: 0.2, maxSimultaneos: 1, camadas: [{ tipo: 'ruido', volume: 0.4, ataque: 0.2, duracao: 0.3, filtro: { tipo: 'lowpass', freq: 4000 } }] },
+  agua_entra: { volume: 0.6, prioridade: 5, intervaloMinimo: 0.2, maxSimultaneos: 1, camadas: [{ tipo: 'ruido', volume: 0.4, ataque: 0.2, duracao: 4, filtro: { tipo: 'lowpass', freq: 1500 } }] },
+  filme_onda: { volume: 0.6, prioridade: 5, intervaloMinimo: 0.2, maxSimultaneos: 1, camadas: [{ tipo: 'ruido', volume: 0.4, ataque: 0.2, duracao: 2, filtro: { tipo: 'lowpass', freq: 900 } }] },
+  netuno_motor: {   // rotores no ar: contínuo, sobe um pouco com a velocidade e fica bem abaixo dos tiros
+    continuo: true, volume: 0.35, suavidade: 0.2, atualizarCada: 0.1, entrar: 0.5, soltar: 0.25,
+    volumeArquivo: { min: 0.3, max: 0.5 }, velocidadeArquivo: { min: 0.95, max: 1.12 },   // parado e na velocidade máxima
+    camadas: [{ tipo: 'ruido', volumeMin: 0.05, volumeMax: 0.12, filtro: { tipo: 'lowpass', freqMin: 400, freqMax: 900, q: 0.8 } }]
+  },
+  netuno_motor_mar: {   // o mesmo na água
+    continuo: true, volume: 0.35, suavidade: 0.2, atualizarCada: 0.1, entrar: 0.5, soltar: 0.25,
+    volumeArquivo: { min: 0.35, max: 0.55 }, velocidadeArquivo: { min: 0.95, max: 1.12 },   // parado e na velocidade máxima
+    camadas: [{ tipo: 'ruido', volumeMin: 0.05, volumeMax: 0.12, filtro: { tipo: 'lowpass', freqMin: 160, freqMax: 320, q: 0.8 } }]
+  },
+
   motor_tanque: {            // SOM CONTÍNUO: acompanha a velocidade do tanque
     continuo: true,
     volume: 0.5,             // volume geral do motor
@@ -878,17 +897,6 @@ export default {
       { tipo: 'ruido', volume: 0.6, atraso: 0.18, ataque: 0.001, duracao: 0.04, filtro: { tipo: 'bandpass', freq: 2600, q: 5 } },
       { tipo: 'ruido', volume: 0.25, atraso: 0.25, ataque: 0.01, duracao: 0.35, filtro: { tipo: 'highpass', freq: 4000 } },
       { tipo: 'onda', onda: 'square', freq: 660, freqFinal: 1320, volume: 0.3, atraso: 0.28, ataque: 0.002, duracao: 0.18, filtro: { tipo: 'lowpass', freq: 3000 } }
-    ]
-  },
-  kit_mergulho: {           // Netuno virando para o mergulho: motor de peças girando, trancos e bolhas (v0.54.0)
-    volume: 0.7, prioridade: 3, intervaloMinimo: 0.5,
-    camadas: [
-      { tipo: 'onda', onda: 'sawtooth', freq: 90, freqFinal: 210, volume: 0.3, ataque: 0.05, duracao: 1.1, filtro: { tipo: 'lowpass', freq: 900 } },
-      { tipo: 'ruido', volume: 0.6, atraso: 0.25, ataque: 0.001, duracao: 0.06, filtro: { tipo: 'bandpass', freq: 1700, q: 4 } },
-      { tipo: 'ruido', volume: 0.7, atraso: 0.95, ataque: 0.001, duracao: 0.1, filtro: { tipo: 'bandpass', freq: 1100, q: 3 } },
-      { tipo: 'onda', onda: 'sine', freq: 300, freqFinal: 720, volume: 0.35, atraso: 1.1, ataque: 0.005, duracao: 0.12 },
-      { tipo: 'onda', onda: 'sine', freq: 380, freqFinal: 900, volume: 0.32, atraso: 1.27, ataque: 0.005, duracao: 0.11 },
-      { tipo: 'onda', onda: 'sine', freq: 340, freqFinal: 1050, volume: 0.3, atraso: 1.42, ataque: 0.005, duracao: 0.12 }
     ]
   },
   garagem_negado: {          // sem diamantes suficientes: dois "bom" graves

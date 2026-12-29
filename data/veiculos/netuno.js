@@ -10,7 +10,7 @@
 export default {
   id: 'netuno',
   nome: 'Netuno',
-  sons: { dano: 'impacto_tanque', destruido: 'explosao_jogador', desvirar: 'desvirar' },
+  sons: { motor: 'netuno_motor', motorAgua: 'netuno_motor_mar', dano: 'impacto_tanque', destruido: 'explosao_jogador', desvirar: 'desvirar' },
   vida: 330,               // a de um tanque leve
 
   tripulante: 'copiloto-netuno',   // quem fica no lugar do drone: ficha de data/suportes/

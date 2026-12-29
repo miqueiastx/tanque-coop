@@ -53,6 +53,12 @@ export class Filme extends ReprodutorCena {
     this.dura = roteiro.falas.map((q) => this.duracaoFala(q) || q.dura);
     this.imagens = imagensDoFilme(roteiro, partida.f);
     pedirDoFilme(partida, this.imagens);
+    // v0.58.0: trocas: [{ t, solta: [folhas], pede: [folhas] }] = folhas que saem e entram no meio do filme. As que vão entrar já descem
+    // para o cache do navegador, sem abrir (não gastam memória de imagem).
+    // semChefe: a folha do chefão da fase sai já no começo (partida nova pede de novo).
+    if (roteiro.semChefe) for (const id in partida.artesChefes || {}) { partida.artesChefes[id].esquecerGraficos(true); partida.aquecidos.delete('chefe|' + id); }
+    this.trocas = (roteiro.trocas || []).slice(); this.esquentar = [];
+    for (const q of this.trocas) for (const u of q.pede) fetch(u).then((r) => r.blob()).catch(() => {});
     this.montarPalco(partida);
   }
 
@@ -142,7 +148,12 @@ export class Filme extends ReprodutorCena {
       return;
     }
     if (this.pediuPular(ent, this.T > this.cfg.travaPular)) { this.pular(); return; }
+    // espera: na troca, o relógio do filme para (até tantos segundos) enquanto a folha nova abre
+    if (this.espera > 0) { this.espera -= dt; if (this.esquentar.length) return; this.espera = 0; }
     this.T += dt; this.tGeral = this.T;
+    // folha que se perdeu no meio do filme (memória cheia): pede de novo
+    if ((this.tFolhas = (this.tFolhas || 0) + dt) > 0.5) { this.tFolhas = 0; for (const u of this.partida.imagensFilme || []) if (!temImagem(u)) imagem(u); }
+    if (this.trocas.length && this.T >= this.trocas[0].t) this.trocar(this.trocas.shift());
     const R = this.rot, sons = this.r.sons;
     let k = R.planos.findIndex((q) => this.T < q.ate); if (k < 0) k = R.planos.length - 1;
     if (k !== this.plano) { this.plano = k; const q = R.planos[k]; if (q.montar) q.montar(this); }
@@ -158,6 +169,11 @@ export class Filme extends ReprodutorCena {
     }
     this.t = qf >= 0 ? this.T - R.falas[qf].t + this.cfg.atrasoFala : 0;
     if (this.T >= R.duracao) { this.estado = 'saindo'; this.tSaida = 0; }
+  }
+  trocar(q) {
+    const p = this.partida, s = p.imagensFilme, fora = s ? q.solta.filter((u) => s.has(u)) : [];
+    soltarImagens(fora); for (const u of fora) { s.delete(u); p.aquecidos.delete('img|' + u); }
+    pedirDoFilme(p, q.pede); this.esquentar = q.pede.slice(); this.espera = q.espera || 0;
   }
   // Enquanto a cena é só uma pintura, deixa pronto o chão do próximo plano do mundo (um pedaço por vez).
   adiantarPalco(x) {
@@ -375,6 +391,10 @@ export class Filme extends ReprodutorCena {
     const { W, H } = this.r, c = this.cfg, R = this.rot, q = R.planos[Math.max(0, this.plano)], t = this.T - q.de;
     this.p.tela.modoTela(); ctx.globalAlpha = 1;
     if (this.plano < 0 || this.estado === 'fim') { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); return; }
+    if (this.esquentar.length) {   // folha que entrou no meio do filme: uma por quadro, pintada minúscula, para não engasgar quando aparecer
+      const im = imagem(this.esquentar[0]);
+      if (im.pronta || im.erro) { this.esquentar.shift(); if (im.pronta) { ctx.save(); ctx.globalAlpha = 0.01; ctx.drawImage(im.img, 0, 0, 1, 1); ctx.restore(); } }
+    }
     q.desenhar(this, ctx, t);
     this.p.tela.modoTela(); ctx.globalAlpha = 1;
     if (q.corte === 'escuro' && t < 0.5) { ctx.fillStyle = 'rgba(0,0,0,' + (1 - t / 0.5) + ')'; ctx.fillRect(0, 0, W, H); }

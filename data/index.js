@@ -119,7 +119,9 @@ import efeitosAudio from './audio/efeitos.js';
 import musicaAudio from './audio/musica.js';
 import volumesAudio from './audio/volumes.js';
 import misturaAudio from './audio/mistura.js';     // v0.18.0: grupos, vozes, limitador
-import arquivosAudio from './audio/arquivos.js';   // v0.18.0: sons escolhidos (gerado por sons.py aplicar)
+import arquivosEscolhidos from './audio/arquivos.js';   // v0.18.0: sons escolhidos (gerado por sons.py aplicar)
+import arquivosProntos from './audio/arquivos-prontos.js';   // v0.58.0: gravações que já vieram prontas (à mão)
+const arquivosAudio = { ...arquivosEscolhidos, efeitos: { ...arquivosEscolhidos.efeitos, ...arquivosProntos } };
 
 // --- Configurações gerais ---
 import ajustes from './ajustes.js';
@@ -134,7 +136,7 @@ function porId(lista) {
 }
 
 // Versão do jogo. Ao publicar, mude também em versao.json e no começo do carregador (index.html).
-export const versao = '0.57.1';
+export const versao = '0.58.0';
 
 export const veiculos = porId([tatu, jabuti, lebre, tita, netuno, besouro, rinoceronte, formiga, mosquito, minaMar, formigaMar]);
 export const chefes = porId([colosso, fortaleza, mamute, polvo, arara, tubarao]);
@@ -238,15 +240,18 @@ import cenaVitoriaArara from './historia/vitoria-arara.js';
 import filmesPonte from './historia/filmes.js';        // v0.33.0: cenas animadas com as peças do jogo (fase 4)
 import filmesFases from './historia/filmes-fases.js';   // v0.34.0: abertura do jogo e vitórias das fases 1 a 3
 import filmesRio from './historia/filmes-rio.js';    // v0.36.0: abertura e vitória da fase 5
+import filmesNoronha from './historia/filmes-noronha.js';   // v0.58.0: abertura e vitória da fase 6
+import cenaAberturaNoronha from './historia/abertura-noronha.js';
+import cenaVitoriaTubarao from './historia/vitoria-tubarao.js';
 export const historia = {
   arquivos: historiaArquivos,
   personagens: historiaPersonagens,
   reproducao: historiaReproducao,
   // roteiros: a cena de mesmo id vira filme (a cena parada fica de reserva)
-  filmes: { ...filmesFases, ...filmesPonte, ...filmesRio },
+  filmes: { ...filmesFases, ...filmesPonte, ...filmesRio, ...filmesNoronha },
   // NA ORDEM em que aparecem no menu "História"
-  cenas: porId([cenaAbertura, cenaVitoriaColosso, cenaVitoriaFortaleza, cenaVitoriaMamute, cenaAberturaPonte, cenaVitoriaPolvo, cenaAberturaRio, cenaVitoriaArara]),
-  ordem: ['abertura', 'vitoria-colosso', 'vitoria-fortaleza', 'vitoria-mamute', 'abertura-ponte', 'vitoria-polvo', 'abertura-rio', 'vitoria-arara']
+  cenas: porId([cenaAbertura, cenaVitoriaColosso, cenaVitoriaFortaleza, cenaVitoriaMamute, cenaAberturaPonte, cenaVitoriaPolvo, cenaAberturaRio, cenaVitoriaArara, cenaAberturaNoronha, cenaVitoriaTubarao]),
+  ordem: ['abertura', 'vitoria-colosso', 'vitoria-fortaleza', 'vitoria-mamute', 'abertura-ponte', 'vitoria-polvo', 'abertura-rio', 'vitoria-arara', 'abertura-noronha', 'vitoria-tubarao']
 };
 
 export { ajustes, controles, textos };

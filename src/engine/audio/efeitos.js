@@ -166,7 +166,7 @@ export function criarEfeitos(mixer, fichas, cfg, arquivos, opcoes = {}) {
     const ba = usarArquivos ? bufArq[id] : null;
     if (ba && arq[id] && arq[id].laco) {
       const nivel = mistura ? (mistura.nivelArquivos[grupo(id)] === undefined ? 1 : mistura.nivelArquivos[grupo(id)]) : 1;
-      return criarContinuoArquivo(mixer, def, ba, { ...arq[id].laco, atraso: atrasoMp3, nivel, destino });
+      return criarContinuoArquivo(mixer, def, ba, { ...arq[id].laco, atraso: arq[id].atraso ?? atrasoMp3, nivel, destino });
     }
     return criarContinuo(mixer, def, destino);
   }

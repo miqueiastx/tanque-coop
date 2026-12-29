@@ -187,7 +187,7 @@ export default {
     musica: 'Música', efeitos: 'Efeitos', vozes: 'Vozes',
     testar: 'Testar som', religar: 'Religar som', saidas: { direta: 'Saída 1', folgada: 'Saída 2', elemento: 'Saída 3' },
     legendas: 'Legendas', ajudaJ2: 'Ajuda ao Jogador 2', sensibilidade: 'Sensibilidade da mira', apagar: 'Apagar progresso',
-    filmes: 'Rever filmes', filmes_: { abertura: 'Abertura do jogo', 'vitoria-colosso': 'Fase 1: vitória', 'vitoria-fortaleza': 'Fase 2: vitória', 'vitoria-mamute': 'Fase 3: vitória', 'abertura-ponte': 'Fase 4: abertura', 'vitoria-polvo': 'Fase 4: vitória', 'abertura-rio': 'Fase 5: abertura', 'vitoria-arara': 'Fase 5: vitória' },
+    filmes: 'Rever filmes', filmes_: { abertura: 'Abertura do jogo', 'vitoria-colosso': 'Fase 1: vitória', 'vitoria-fortaleza': 'Fase 2: vitória', 'vitoria-mamute': 'Fase 3: vitória', 'abertura-ponte': 'Fase 4: abertura', 'vitoria-polvo': 'Fase 4: vitória', 'abertura-rio': 'Fase 5: abertura', 'vitoria-arara': 'Fase 5: vitória', 'abertura-noronha': 'Fase 6: abertura', 'vitoria-tubarao': 'Fase 6: vitória' },
     qualidade: 'Qualidade', resolucao: 'Resolução', taxa: 'Quadros', desempenho: 'Medidor', medir: 'Testar desempenho',
     sim: 'SIM', nao: 'NÃO',
     valores: {
