@@ -323,12 +323,12 @@ export class FilmeAtores extends Filme {
     return this.tela('oculta', w, h, (g) => { g.translate(-x0, -y0); g.beginPath(); for (const pol of this.via.R.oculta) pol.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.clip(); g.drawImage(this.telaPintura(url, imagem(url).img), 0, 0); });
   }
   // A segunda pintura à noite: estrelas piscando, luar no mar, luzes da orla e o bondinho.
-  noiteNoMapa(g, t) {
-    for (let i = 0; i < 40 * this.fator; i++) { const a = (i * 0.6180339) % 1, b = (i * 0.7548776) % 1; this.estrelinha(g, 700 + a * 1800, 20 + b * 300, 3.4 * Math.max(0, Math.sin(t * (1.2 + a) + i * 2)) ** 3, '#ffffff'); }
-    this.brilhos(g, t, 2120, 2260, 420, 560, 16, '#dfe9ff');
+  noiteNoMapa(g, t) {   // em px da pintura panorama-2 (1934 de largura desde a v0.51.0)
+    for (let i = 0; i < 40 * this.fator; i++) { const a = (i * 0.6180339) % 1, b = (i * 0.7548776) % 1; this.estrelinha(g, 100 + a * 1800, 20 + b * 300, 3.4 * Math.max(0, Math.sin(t * (1.2 + a) + i * 2)) ** 3, '#ffffff'); }
+    this.brilhos(g, t, 1520, 1660, 420, 560, 16, '#dfe9ff');
     g.globalCompositeOperation = 'lighter';
-    this.clarao(g, 'lua', [[0, 'rgba(200,220,255,0.55)'], [1, 'rgba(160,190,255,0)']], 2190, 166, 150, 0.5 + 0.12 * Math.sin(t * 1.3));
-    for (let i = 0; i < 11; i++) this.clarao(g, 'poste', [[0, 'rgba(255,205,120,0.9)'], [1, 'rgba(255,170,70,0)']], [1465, 1450, 1548, 1677, 1892, 2144, 1500, 1580, 1690, 1810, 1930][i], [628, 726, 718, 778, 838, 878, 560, 536, 520, 526, 528][i], 34, 0.42 + 0.12 * Math.sin(t * 3 + i * 1.9));
+    this.clarao(g, 'lua', [[0, 'rgba(200,220,255,0.55)'], [1, 'rgba(160,190,255,0)']], 1590, 166, 150, 0.5 + 0.12 * Math.sin(t * 1.3));
+    for (let i = 0; i < 11; i++) this.clarao(g, 'poste', [[0, 'rgba(255,205,120,0.9)'], [1, 'rgba(255,170,70,0)']], [865, 850, 948, 1077, 1292, 1544, 900, 980, 1090, 1210, 1330][i], [628, 726, 718, 778, 838, 878, 560, 536, 520, 526, 528][i], 34, 0.42 + 0.12 * Math.sin(t * 3 + i * 1.9));
     g.globalCompositeOperation = 'source-over';
   }
 

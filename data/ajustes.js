@@ -175,14 +175,14 @@ export default {
   // diferentes; a fase mostra quantas estrelas já tem. As 3 estrelas liberam a fase bônus.
   // Os critérios aparecem no cartão da fase (mapa) e na tela de resultado, com o ícone e a frase.
   //   tipo 'vencer' : vencer a fase
-  //   tipo 'vida'   : vencer com pelo menos "minimo" da vida (0,5 = metade)
+  //   tipo 'vida'   : vencer com pelo menos "minimo" da vida (0,33 = um terço; até a v0.50 era metade: sem as peças da antiga tela Equipar, ficou quase impossível na fase 3)
   //   tipo 'torres' : vencer com todas as torres da estrada destruídas
   //   icone: um dos ícones de src/engine/ui/icones.js (trofeu, coracao, torre, estrela...)
   // (Até a v0.13: 1 = venceu, 2 = 40% da vida, 3 = 70% da vida; o save antigo é convertido.)
   progresso: {
     estrelas: [
       { tipo: 'vencer', icone: 'trofeu', texto: 'Vencer a fase' },
-      { tipo: 'vida', minimo: 0.5, icone: 'coracao', texto: 'Vencer com metade da vida' },
+      { tipo: 'vida', minimo: 0.33, icone: 'coracao', texto: 'Vencer com um terço da vida' },
       { tipo: 'torres', icone: 'torre', texto: 'Destruir todas as torres' }
     ],
     // Bônus de vitória (recompensa.diamantes da fase): cheio só na PRIMEIRA vitória de

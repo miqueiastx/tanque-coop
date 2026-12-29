@@ -316,7 +316,6 @@ export class Telas extends TelaMapa {
     const c = this.u.menu, m = p.menus, ui = this.ui, d = this.t.dicas;
     this.fundo(ctx, 'menu');
     ui.logo(ctx, c.logo.x, c.logo.y, c.logo.largura, t + (this.veioDe === 'titulo' || this.veioDe === 'inicio' ? 0 : 1));
-    this.pilulaSaldo(ctx, p);
     for (let i = 0; i < ITENS_PRINCIPAL.length; i++) {
       const it = ITENS_PRINCIPAL[i];
       this.botaoMenu(ctx, 'menu-' + it, it, c[it], i === m.principal, { redondo: it === 'opcoes', soIcone: it === 'opcoes', escolher: () => { m.principal = i; } });

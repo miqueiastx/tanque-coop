@@ -139,10 +139,10 @@ export default {
   // logo: centro (x, y) e largura na tela
   titulo: { logo: { x: 985, y: 152, largura: 1000 }, aperteA: { y: 985, tamanho: 64, pulsos: 0.9 } },
   menu: {
-    logo: { x: 440, y: 150, largura: 700 },
-    jogar:   { x: 390, y: 400, w: 560, h: 172 },
-    garagem: { x: 350, y: 590, w: 480, h: 134 },
-    opcoes:  { x: 180, y: 765, w: 136, h: 136 },
+    logo: { x: 345, y: 118, largura: 560 },
+    jogar:   { x: 330, y: 700, w: 430, h: 118 },      // v0.51.0: os dois do mesmo tamanho, embaixo do Vórtex; a engrenagem no canto
+    garagem: { x: 330, y: 846, w: 430, h: 118 },
+    opcoes:  { x: 1806, y: 96, w: 112, h: 112 },
     // cartões dos jogadores no rodapé
     // veiculo = o veículo do J1 (com o robô dele em cima): meio (px da borda esquerda), quanto fica acima da borda de baixo e a largura de cada um
     jogadores: { x: 1234, y: 856, w: 280, h: 92, espaco: 24, veiculo: { x: 96, baixo: 12, larguras: { tita: 78, outros: 170 } } }

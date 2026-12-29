@@ -97,6 +97,8 @@ import baseEsperanca from './bonus/base-esperanca.js';
 import defendaCampos from './bonus/defenda-campos.js';
 import defendaCanion from './bonus/defenda-canion.js';
 import defendaNeve from './bonus/defenda-neve.js';
+import defendaPonte from './bonus/defenda-ponte.js';
+import defendaRio from './bonus/defenda-rio.js';
 
 // --- Áudio (sons e música gerados por código) ---
 import efeitosAudio from './audio/efeitos.js';
@@ -118,7 +120,7 @@ function porId(lista) {
 }
 
 // Versão do jogo. Ao publicar, mude também em versao.json e no começo do carregador (index.html).
-export const versao = '0.50.1';
+export const versao = '0.51.0';
 
 export const veiculos = porId([tatu, jabuti, lebre, tita, besouro, rinoceronte, formiga, mosquito]);
 export const chefes = porId([colosso, fortaleza, mamute, polvo, arara]);
@@ -153,7 +155,7 @@ const fasesEscondidas = [];
 export const fases = porId([...listaFases, ...fasesEscondidas]);
 export const ordemFases = listaFases.map((f) => f.id);
 // Fases bônus: por id e "qual bônus é de qual fase" (o mapa mostra o selo ao lado da fase).
-export const bonus = porId([defendaCampos, defendaCanion, defendaNeve]);
+export const bonus = porId([defendaCampos, defendaCanion, defendaNeve, defendaPonte, defendaRio]);
 export const bonusDaFase = Object.fromEntries(Object.values(bonus).map((b) => [b.fase, b.id]));
 export const bases = porId([baseEsperanca]);
 

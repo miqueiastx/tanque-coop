@@ -279,12 +279,6 @@ export class OficinaTita extends Oficina {
     if (!desloc && e > 0.98) this.desenharFx(ctx);
     return true;
   }
-  // O nome da parte fica na faixa de baixo, nunca na frente do Titã.
-  placa(ctx, ui, p) {
-    const s = this.sobre === 'robo' ? p.f.textos.oficinaRobo.parte : this.o.partes[this.sobre].nome, d = p.f.ui.dicas, tam = 40;
-    ui.faixa(ctx, s, W / 2, d.y - d.altura / 2 - 44, tam, 'laranja', this.sobre === 'robo' ? 'robo' : 'engrenagem');
-  }
-
   // ------------------------------------------------------------ mouse e dedo
   ligarMouse(p) {
     if (!this.ratoLigado) {

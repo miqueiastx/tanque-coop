@@ -2,7 +2,7 @@
 // FICHA DE FASE — Fase 4: "Terceira Ponte" (v0.30.0; chefe e história na v0.32.0)
 // Campos explicados em data/fases/fase-1.js.
 // Céu aberto: mais Mosquitos. Seis ondas e o Polvo (data/chefes/polvo.js).
-// Não tem fase bônus: o mapa não mostra o selo nem o botão Y nela.
+// Bônus: data/bonus/defenda-ponte.js (v0.51.0).
 // ============================================================================
 export default {
   id: 'fase-4',

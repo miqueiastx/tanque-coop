@@ -1,6 +1,6 @@
 // ============================================================================
 // FICHA DE FASE — Fase 5: "Orla do Rio" (v0.35.0). Campos explicados em data/fases/fase-1.js.
-// Seis ondas e a Arara-robô (data/chefes/arara.js, v0.36.0). Não tem fase bônus: o mapa não mostra o selo nem o botão Y nela.
+// Seis ondas e a Arara-robô (data/chefes/arara.js, v0.36.0). Bônus: data/bonus/defenda-rio.js (v0.51.0).
 // ============================================================================
 export default {
   id: 'fase-5',

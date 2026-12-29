@@ -154,7 +154,7 @@ export const vitoriaArara = {
     {
       de: 23.0, ate: 27.5, corte: 'escuro',
       montar(f) { f.aurora = null; f.arara = null; f.penas = []; f.robos.length = 0; f.comTanque = false; },
-      desenhar(f, ctx, t) { f.pintura(ctx, MAPA2, { zoom: 1.5, x: 0.70, y: 0.42 }, { zoom: 1.25, x: 0.84, y: 0.36 }, suave(t / 4.6), t, (c) => f.noiteNoMapa(c, t), f.leve ? null : [[[1660, 540], [1900, 545], [2170, 552], [2290, 540], [2534, 520], [2534, 600], [2300, 790], [2150, 812], [1980, 800], [1830, 750], [1700, 670], [1640, 610]]]); }
+      desenhar(f, ctx, t) { f.pintura(ctx, MAPA2, { zoom: 1.5, x: 0.607, y: 0.42 }, { zoom: 1.25, x: 0.79, y: 0.36 }, suave(t / 4.6), t, (c) => f.noiteNoMapa(c, t), f.leve ? null : [[[1060, 540], [1300, 545], [1570, 552], [1690, 540], [1934, 520], [1934, 600], [1700, 790], [1550, 812], [1380, 800], [1230, 750], [1100, 670], [1040, 610]]]); }
     },
     // 4. o covil no escuro: só a TV acesa, a vassoura... e a ideia
     {

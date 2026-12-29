@@ -713,22 +713,12 @@ export class Oficina {
     ui.colar(ctx, ui.peca('ofs|' + s, w, h, 6, (c) => { caminhoRetanguloArredondado(c, 0, 0, w, h, 14); c.fillStyle = '#8fdc6a'; c.fill(); c.lineWidth = 4; c.strokeStyle = K; c.stroke(); ui.escrita(c, s, w / 2, h / 2 + 2, tam, K, null); }), x, y);
     return w;
   }
-  // Plaquinha com o nome da parte escolhida.
+  // Em cima do canhão escolhido: o selo da arma da casa. O nome das partes saiu (v0.51.0: o contorno já mostra qual é).
   placa(ctx, ui, p, g) {
-    const o = this.contorno(this.zona(this.sobre), p.f.garagem.oficina.corContorno), s = this.sobre === 'robo' ? p.f.textos.oficinaRobo.parte : this.o.partes[this.sobre].nome, tam = 36, w = ui.largura(s, tam) + 48, h = 58, K = p.f.estilo.paleta.contorno;
-    let [x, y] = this.noTanque(p, o.x + o.o.width / 2, o.y);
-    y = this.sobre === 'motor' ? this.noTanque(p, 0, o.y + o.o.height)[1] - 4 : y - h - 4;
-    if (this.sobre === 'lanca' && y < 150) { [x, y] = this.noTanque(p, o.x + o.o.width, o.y + o.o.height * 0.35); x += w / 2 + 12; y -= h / 2; }
-    if (this.sobre === 'robo') { [x, y] = this.noTanque(p, o.x + o.o.width, o.y + o.o.height * 0.4); x += w / 2 + 12; y -= h / 2; }   // ao lado: acima dele já é o topo da tela
-    y = Math.min(y, p.f.ui.dicas.y - p.f.ui.dicas.altura / 2 - h - 14);   // sem encostar na barra de dicas
-    const casa = this.sobre === 'arma' && this.seloCasa(p, p.progresso.armaDe(this.id)), larg = Math.max(w, casa ? ui.largura(casa, 32) + 40 : 0);
-    const ate = y - (casa ? 60 : 0) < g.yPoderes ? g.xPoderes - 24 : W - p.f.ui.margem.x;   // v0.49.0: na altura dos poderes, para antes deles
-    x = entre(x, w / 2 + p.f.ui.margem.x, ate - larg + w / 2);
-    ui.colar(ctx, ui.peca('ofp|' + s, w, h, 6, (c) => {
-      caminhoRetanguloArredondado(c, 0, 0, w, h, 14); c.fillStyle = p.f.garagem.oficina.corContorno; c.fill(); c.lineWidth = 5; c.strokeStyle = K; c.stroke();
-      ui.escrita(c, s, w / 2, h / 2 + 2, tam, K, null);
-    }), x - w / 2, y);
-    if (casa) this.selo(ctx, ui, p, casa, x - w / 2, y - 60);
+    const s = this.sobre === 'arma' && this.seloCasa(p, p.progresso.armaDe(this.id)); if (!s) return;
+    const o = this.contorno(this.zona(this.sobre), p.f.garagem.oficina.corContorno), w = ui.largura(s, 32) + 40;
+    let [x, y] = this.noTanque(p, o.x + o.o.width / 2, o.y); y -= 58;
+    this.selo(ctx, ui, p, s, entre(x - w / 2, p.f.ui.margem.x, (y < g.yPoderes ? g.xPoderes - 24 : W - p.f.ui.margem.x) - w), y);
   }
 
   // ------------------------------------------------------------ bancada

@@ -239,7 +239,7 @@ export class TelaMapa {
   itensRodape(p, id) {
     const t = this.t, pr = p.progresso, R = p.f.mapaFases.rodape, fase = p.f.fases[id], reg = pr ? pr.registro(id) : null, l = [];
     const ultima = fase.ondas[fase.ondas.length - 1], chefe = ultima && ultima.chefe, faixa = p.faixaPoderFase(fase), premio = fase.recompensa && fase.recompensa.diamantes;
-    if (chefe) { const n = p.f.chefes[chefe].nome; l.push({ texto: t.mapaChefe, valor: n[0] + n.slice(1).toLowerCase() }); }
+    if (chefe) { const n = p.f.chefes[chefe].nome; l.push({ texto: t.mapaChefe, valor: n[0] + n.slice(1).toLowerCase(), corta: 3 }); }
     if (faixa) l.push({ texto: t.mapaPoder, valor: String(fase.poderRecomendado), cor: R.poder[faixa] });
     if (reg && reg.melhorPontos) l.push({ texto: t.mapaRecorde, valor: milhar(reg.melhorPontos), cor: R.linha.destaque, corta: 2 });
     if (premio) {
@@ -258,7 +258,7 @@ export class TelaMapa {
     const larg = (o) => (o.texto ? lt(o.texto) : 0) + (o.icone ? tam * 1.05 : 0) + (o.valor ? lt(o.valor) : 0) + meio * ((o.texto ? 1 : 0) + (o.icone ? 1 : 0) + (o.valor ? 1 : 0) - 1);
     const total = (l) => l.reduce((s, o) => s + larg(o), 0) + L.espaco * (l.length - 1);
     let l = itens;
-    for (const c of [1, 2]) if (total(l) > x1 - x0) l = l.filter((o) => o.corta !== c);
+    for (const c of [1, 2, 3]) if (total(l) > x1 - x0) l = l.filter((o) => o.corta !== c);
     this.sobraRodape = x1 - x0 - total(l);   // px livres (conferido nos testes: nunca negativo)
     const w = total(l), chave = 'mapa-linha|' + l.map((o) => [o.texto, o.valor, o.cor, o.icone].join(',')).join('|');
     ui.colar(ctx, ui.peca(chave, w, tam * 1.5, 4, (g) => {
