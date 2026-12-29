@@ -269,6 +269,7 @@ export class Hud {
     this.topoEmCamada(ctx, p);
     if (p.treino && (!p.pintar || p.pintar.objetos !== false)) p.ondas.desenharHud(ctx, p, this, W);
     this.diamantesVoando(ctx, p);
+    if (p.ajudaJ2.pede || p.ajudaJ2.brilho) this.pedidoAoJ2(ctx, p);
     // vida consertada pelo Kit Remendo (texto verde que sobe; poucos valores, ficam prontos)
     for (let i = 0; p.numeros && i < p.numeros.length; i++) {
       const n = p.numeros[i];
@@ -634,6 +635,20 @@ export class Hud {
       anel: ativo ? (h.visual ? h.visual.cor : '#ffffff') : null,
       falta: rec > 0 ? rec / h.recarga : 0, icone: h.icone || this.cfg.icones[nome], nome: comNome ? h.nome : null, tempo: 0
     });
+  }
+
+  // AJUDA AO JOGADOR 2 (v0.56.0): o botão que ele deve apertar pula, grande, por cima do topo.
+  pedidoAoJ2(ctx, p) {
+    const A = p.ajudaJ2, F = p.f.ajudaJ2.poderes, q = A.pede || A.brilho, L = this.cfg.topo, d = p.drone, i = d.nomesHabilidades.indexOf(q.nome);
+    if (i < 0 || p.estado !== 'jogando') return;
+    const meio = L.espacoBotoes / 2, x = W - L.margem - L.larguraBarra - meio - L.raioBotao * 0.2 - (2 - i) * L.espacoBotoes, h = d.ficha.habilidades[q.nome], rotulo = this.c.rotulos[q.nome] || '?';
+    if (!A.pede) {   // apertou: um anel que abre e some
+      q.t += 1 / 60; const k = q.t / 0.5; if (k >= 1) { A.brilho = null; return; }
+      ctx.save(); ctx.globalAlpha = 1 - k; ctx.lineWidth = 12 * (1 - k) + 2; ctx.strokeStyle = F.cor; caminhoCirculo(ctx, x, L.yBotoes, L.raioBotao * (1 + 1.6 * k)); ctx.stroke(); ctx.restore();
+      return;
+    }
+    const cresce = Math.min(1, q.t / 0.2), r = L.raioBotao * (1 + (F.tamanho - 1) * cresce) * (1 + F.balanco * Math.sin(q.t * F.ritmo) * cresce), y = L.yBotoes + (r - L.raioBotao) * 0.9;
+    this.botaoHabilidade(ctx, x, y, r, { rotulo, cor: this.corRotulo(rotulo), pode: true, anel: F.cor, falta: 0, icone: h.icone || this.cfg.icones[q.nome], nome: null, tempo: 0 });
   }
 
   // Habilidade do tanque (LB, RB, Y): o especial, e quem tiver "piscarPronto" na ficha,

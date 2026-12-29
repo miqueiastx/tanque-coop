@@ -36,7 +36,7 @@ const BOTOES = {
   proxima: ['proximo', 'verde'], extra: ['forte', 'laranja'], denovo: ['repetir', 'amarelo'], menu: ['casa', 'cinza'],
   nao: ['voltar', 'verde'], apagar: ['lixeira', 'vermelho']
 };
-const ICONES_OPCAO = { musica: 'musica', efeitos: 'som', vozes: 'voz', legendas: 'legenda', sensibilidade: 'mira', filmes: 'proximo',
+const ICONES_OPCAO = { musica: 'musica', efeitos: 'som', vozes: 'voz', legendas: 'legenda', ajudaJ2: 'controle', sensibilidade: 'mira', filmes: 'proximo',
   apagar: 'lixeira', qualidade: 'estrela', resolucao: 'tela', taxa: 'quadros', desempenho: 'medidor', medir: 'medidor', testar: 'som', religar: 'som' };
 const ICONES_ABA = { som: 'som', jogo: 'jogar', tela: 'tela', controles: 'controle' };
 
@@ -368,7 +368,7 @@ export class Telas extends TelaMapa {
         ui.zona(xd - 620, y, 500, altura, { arrastar: (u) => { m.linha = i; return p.sons.mudarVolume(it, Math.round(u * 10) - p.sons.volume(it)); } });
         ui.deslizante(ctx, v, 10, xd - 620, yl, 500);
         ui.texto(ctx, v, xd - 30, yl + 2, 48);
-      } else if (it === 'legendas' || it === 'desempenho') ui.chave(ctx, !!p.opcaoHistoria(it), o.sim, o.nao, xd, yl);
+      } else if (it === 'legendas' || it === 'ajudaJ2' || it === 'desempenho') ui.chave(ctx, !!p.opcaoHistoria(it), o.sim, o.nao, xd, yl);
       else if (it === 'testar') { if (p.sons.estadoTeste === 'bloqueado') ui.texto(ctx, t.ativacao.somBloqueado, xd, yl + 2, 32, { alinhar: 'right' }); else ui.icone(ctx, 'proximo', xd - 30, yl, 22); }
       else if (it === 'filmes') { ui.escolha(ctx, o.filmes_[m.filmesVistos[m.filme]], xd, yl, 560, foco); setas(560, y, foco, escolher); }
       else if (it === 'religar') ui.texto(ctx, o.saidas[p.sons.mixer ? p.sons.mixer.saida : 'direta'], xd - 110, yl + 2, 40);

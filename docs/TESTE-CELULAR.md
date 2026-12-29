@@ -1,8 +1,8 @@
-# Teste no celular (v0.55.1)
+# Teste no celular (v0.56.0)
 
 O jogo no celular foi testado **só em simulação, no PC**. Nada aqui foi visto num aparelho de verdade. Uns 10 minutos.
 
-Abra `https://miqueiastx.github.io/tanque-coop/` no Chrome (Android) ou no Safari (iPhone) e confira **versão 0.55.1** no canto do título.
+Abra `https://miqueiastx.github.io/tanque-coop/` no Chrome (Android) ou no Safari (iPhone) e confira **versão 0.56.0** no canto do título.
 Marque o que deu certo; no que der errado, tire uma foto da tela.
 
 ## 1. Abrir e instalar
@@ -91,6 +91,11 @@ Marque o que deu certo; no que der errado, tire uma foto da tela.
 ## 2o. O robô dança (v0.52.0, no S25)
 - [ ] Oficina do robô: toque nele. Ele dança? Dá para girar com o dedo no meio da dança?
 - [ ] Bloqueie a tela no meio da dança. A música para?
+
+## 2s. Ajuda ao Jogador 2 (v0.56.0, no S25 com dois controles)
+
+- [ ] Opções > Jogo mostra "Ajuda ao Jogador 2" e o texto embaixo cabe na tela?
+- [ ] Com pouca vida, o botão do conserto pula grande, sem cobrir os botões de toque?
 
 ## 2r. Fernando de Noronha (v0.55.0, no S25)
 

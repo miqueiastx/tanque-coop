@@ -159,6 +159,7 @@ export default {
 
   // Opções novas e seus valores padrão.
   padroes: {
+    ajudaJ2: true,        // ajuda ao Jogador 2 (v0.56.0; números em data/ajuda-j2.js)
     desempenho: false,    // medidor desligado
     qualidade: 'auto',    // 'auto' | 'alta' | 'leve'
     resolucao: 'auto',    // 'auto' | '720p' | '1080p'

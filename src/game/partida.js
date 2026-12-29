@@ -52,6 +52,7 @@ import { AreaTeste } from './area-teste.js';
 import { ControleBonus } from './bonus.js';
 import { BaseDefesa } from '../engine/base-defesa.js';
 import { imagem, soltarImagens, memoriaImagens, liberarImagens } from '../engine/imagens.js';
+import { AjudaJ2 } from './ajuda-j2.js';
 import { controlarInimigo, controlarDroneAutomatico, anguloBalistico } from './ia.js';
 import { Hud } from './hud.js';
 import { Guia } from './guia.js';
@@ -175,6 +176,7 @@ export class Partida {
     };
     this.tita = new EfeitosTita();
     this.pelicano = new Pelicano();   // v0.54.0
+    this.ajudaJ2 = new AjudaJ2();     // v0.56.0
     this.agua = new Agua();           // v0.55.0: fases debaixo d'água
     this.voadores = new Voadores();
     // v0.36.0: lutas especiais de chefe (mesma forma: src/game/luta-chefe.js); surgirChefe escolhe pela ficha
@@ -652,7 +654,7 @@ export class Partida {
     this.veiculos = [this.tanque];
     this.inimigos = [];
     this.drone = criarSuporte(this.fichaDrone, this.f.armas[this.fichaDrone.arma], this.tanque);
-    this.pelicano.limpar(); this.agua.montar(this);
+    this.pelicano.limpar(); this.ajudaJ2.limpar(); this.agua.montar(this);
     this.drone.armaTurbo = this.fichaDrone.armaTurbo ? this.f.armas[this.fichaDrone.armaTurbo] : null;
     this.raios.limpar(); this.apagao.limpar(); this.armasTanque.limpar();
     this.drone.carga = null;    // Olhar de Coruja carregando (v0.12.0)
@@ -1072,16 +1074,20 @@ export class Partida {
       this.focoY = t.voa ? this.pelicano.focoY(t, dt) : t.y;
     }
 
+    t.danoComAjuda = this.ajudaJ2.ligada(this) ? this.f.ajudaJ2.danoRecebido : 1;
     if (jogando) {
       if (this.droneManual) {
         d.sensibilidade = this.f.ajustes.sensibilidadeMira[this.opcaoHistoria('sensibilidade')] || 1;   // vale na hora, também pela pausa
         d.mirarPara(j2.miraLivreX, j2.miraLivreY, dt);
-        this.assistirMiraDrone(dt);
-        if (j2.seg.atirar) this.atirarDrone();
+        if (!this.ajudaJ2.mirar(this, j2, dt)) {
+          this.assistirMiraDrone(dt);
+          if (j2.seg.atirar) this.atirarDrone();
+        }
         for (let i = 0; i < d.nomesHabilidades.length; i++) {
           const nome = d.nomesHabilidades[i];
-          if (j2.apertou[nome]) this.usarHabilidade(nome);
+          if (j2.apertou[nome]) { this.ajudaJ2.apertou(this, nome); this.usarHabilidade(nome); }
         }
+        this.ajudaJ2.poderes(this, dt);
       } else {
         // Sem Jogador 2: o drone segue, mira e atira sozinho. No modo solo
         // (data/controles.js: soloHabilidadesNoJogador1) as habilidades dele
@@ -1442,7 +1448,7 @@ export class Partida {
     const a = d.armaTurbo && temEfeito(this.tanque, 'armasTurbo') ? d.armaTurbo : d.arma;
     d.pontaArma(tmp);
     const ang = d.angulo + grausParaRad(aleatorioEntre(-a.dispersao, a.dispersao));
-    const mult = d.ficha.multiplicadorDano || 1, g = a.guiado;
+    const mult = (d.ficha.multiplicadorDano || 1) * this.ajudaJ2.forca(this), g = a.guiado;
     const alvo = g ? this.alvoNoCone(tmp.x, tmp.y, ang, grausParaRad(g.cone), g.alcance) : null;
     if (a.raio) { this.raios.disparar(this, a, EQUIPE_JOGADOR, mult); d.pontaArma(tmp); }   // v0.37.0: sem projétil
     else this.projeteis.disparar(a, tmp.x, tmp.y, Math.cos(ang) * a.velocidade, Math.sin(ang) * a.velocidade, EQUIPE_JOGADOR,
@@ -1721,7 +1727,7 @@ export class Partida {
     const teto = v === this.tanque && arma.maximoTanque ? v.vidaMax * arma.maximoTanque : Infinity;
     if (v.pontoFraco) v.arma = arma;   // a boca do Tubarão quer saber quem a acertou
     const real = v.receberDano(Math.min(teto, dano) * bonus * doDrone * noChefe);
-    if (equipe === EQUIPE_JOGADOR && real > 0) this.carregarEspecial(arma, real, v);
+    if (equipe === EQUIPE_JOGADOR && real > 0) { this.carregarEspecial(arma, real, v); if (this.armaDoDrone(arma)) this.ajudaJ2.acertou(); }
     return real;
   }
 

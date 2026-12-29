@@ -93,6 +93,7 @@ export default {
   bonusBase: 'BASE',
   polvoDica: 'Drone nos tentáculos, canhão no olho!',
   tubaraoDica: 'Quando ele abrir a boca, mirem lá dentro!',   // v0.55.1: igual à voz da Aurora
+  ajudaJ2Dica: 'Jogador 2, o tanque precisa de você! Aperte o botão que está pulando!',   // v0.56.0
   araraDica: 'Olhem a sombra no chão e saiam de baixo! Drone, mire nas turbinas!',   // v0.36.0
   bonusFala: 'Proteja a Base Esperança até o tempo acabar! Cada inimigo destruído vale diamantes.',
   faseBloqueadaAviso: 'Vença a fase anterior!',
@@ -181,7 +182,7 @@ export default {
     abas: { som: 'Som', jogo: 'Jogo', tela: 'Tela', controles: 'Botões' },
     musica: 'Música', efeitos: 'Efeitos', vozes: 'Vozes',
     testar: 'Testar som', religar: 'Religar som', saidas: { direta: 'Saída 1', folgada: 'Saída 2', elemento: 'Saída 3' },
-    legendas: 'Legendas', sensibilidade: 'Sensibilidade da mira', apagar: 'Apagar progresso',
+    legendas: 'Legendas', ajudaJ2: 'Ajuda ao Jogador 2', sensibilidade: 'Sensibilidade da mira', apagar: 'Apagar progresso',
     filmes: 'Rever filmes', filmes_: { abertura: 'Abertura do jogo', 'vitoria-colosso': 'Fase 1: vitória', 'vitoria-fortaleza': 'Fase 2: vitória', 'vitoria-mamute': 'Fase 3: vitória', 'abertura-ponte': 'Fase 4: abertura', 'vitoria-polvo': 'Fase 4: vitória', 'abertura-rio': 'Fase 5: abertura', 'vitoria-arara': 'Fase 5: vitória' },
     qualidade: 'Qualidade', resolucao: 'Resolução', taxa: 'Quadros', desempenho: 'Medidor', medir: 'Testar desempenho',
     sim: 'SIM', nao: 'NÃO',
@@ -193,6 +194,7 @@ export default {
     },
     // v0.18.2: explicação curta embaixo da linha em foco (aba Tela), por opção escolhida
     explica: {
+      ajudaJ2: { true: 'O drone mira e conserta sozinho quando ele não consegue.', false: 'O drone só faz o que o Jogador 2 mandar.' },
       qualidade: {
         auto: 'O jogo escolhe a melhor para este aparelho.',
         alta: 'Mais detalhes na tela. Pode ficar lenta em aparelhos fracos.',

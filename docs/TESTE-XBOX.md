@@ -34,6 +34,21 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 7. Jogue uma fase até o fim. O resultado tem título, estrelas, textos e botões? Nas descidas, dá para ver os inimigos lá embaixo?
 8. Apareceu "Um instante!"? O jogo voltou completo? **Fotografe a linha "desenhos perdidos" no fim.**
 
+# Depois do 1080p (v0.56.0): Ajuda ao Jogador 2
+
+**Só foi testado no PC, com robôs.** Jogue com a criança no segundo controle.
+
+1. Opções > Jogo: "Ajuda ao Jogador 2" está em SIM?
+2. Fase 1 em dupla. O Jogador 2 larga o controle por uns 3 segundos, com inimigo perto: o drone começa a mirar e atirar sozinho?
+3. Ele mexe no analógico direito: a mira volta na hora para a mão dele, sem puxão?
+4. Deixe o tanque com pouca vida (barra vermelha ou laranja). O botão do conserto pula grande no alto? A Aurora explica, só na primeira vez?
+5. A criança entendeu que era para apertar? Quando ela aperta, brilha e toca um som?
+6. Ninguém aperta: depois de 2 segundos e meio o drone conserta sozinho?
+7. **Ficou fácil demais, difícil ou bom, nas fases 1 a 5?** Com qual tanque?
+8. Desligue a ajuda e jogue de novo: volta a ser como antes?
+
+---
+
 # Depois do 1080p (v0.55.0): Fernando de Noronha
 
 **Só foi testado no PC.** Precisa ter vencido a fase 5.

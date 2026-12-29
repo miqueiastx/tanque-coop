@@ -226,7 +226,7 @@ export class Veiculo {
 
   receberDano(d) {
     if (!this.vivo) return 0;
-    const real = d * multiplicador(this, 'danoRecebidoMult');
+    const real = d * (this.danoComAjuda || 1) * multiplicador(this, 'danoRecebidoMult');   // danoComAjuda: v0.56.0, data/ajuda-j2.js
     this.vida -= real;
     // modo laboratório: a vida não passa do piso (dá tempo de medir a luta)
     if (this.vidaMinima > 0 && this.vida < this.vidaMinima) this.vida = this.vidaMinima;

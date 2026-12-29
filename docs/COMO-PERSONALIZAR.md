@@ -2362,6 +2362,22 @@ Ficha com `luta: 'tubarao'` (`data/chefes/tubarao.js`); a luta está em `src/gam
 `quantidade` no ataque `bote` = quantos botes seguidos. Para treinar: laboratório, linha **Começar no Tubarão**.
 O desenho são quadros prontos: `assets/chefes/tubarao.webp` e `src/engine/tubarao-quadros.js`.
 
+## Ajuda ao Jogador 2 (v0.56.0)
+
+Tudo em `data/ajuda-j2.js`; a regra está em `src/game/ajuda-j2.js`. Só roda com dois jogadores, fora da área de teste e com a opção ligada
+(Opções > Jogo; o padrão fica em `data/qualidade.js`, `padroes.ajudaJ2`).
+
+| Bloco | O que muda |
+|---|---|
+| `mira.semAcertar` | segundos sem o drone acertar ninguém até ele mirar e atirar sozinho |
+| `mira.maoLivre` | segundos com a mão fora do controle antes de a ajuda voltar |
+| `mira.cadencia`, `mira.forca` | velocidade (fração do drone automático) e dano dos tiros da ajuda |
+| `poderes.vida`, `poderes.pulsa` | com quanta vida o botão começa a pular e por quanto tempo, antes de o drone usar sozinho |
+| `poderes.quais` | só `'conserto'` e `'escudo'`, na ordem em que são pedidos |
+| `danoRecebido` | parte do dano que o tanque leva com a ajuda ligada (0.8 = 20% menos) |
+
+O analógico inclinado conta como mão no controle, sempre. Por isso a mira nunca é tomada de quem está mexendo, mesmo que ele não acerte.
+
 ## A área de teste (v0.53.0)
 
 Abre pela garagem (botão Menu; no toque, "Testar"). Os alvos ficam em `data/area-teste.js`: `tipo` `torre`, `saco`, `anda` ou `voa`,

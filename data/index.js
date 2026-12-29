@@ -134,7 +134,7 @@ function porId(lista) {
 }
 
 // Versão do jogo. Ao publicar, mude também em versao.json e no começo do carregador (index.html).
-export const versao = '0.55.1';
+export const versao = '0.56.0';
 
 export const veiculos = porId([tatu, jabuti, lebre, tita, pelicano, besouro, rinoceronte, formiga, mosquito, minaMar, formigaMar]);
 export const chefes = porId([colosso, fortaleza, mamute, polvo, arara, tubarao]);
@@ -193,6 +193,7 @@ export const cenarios = porId([cenarioCampos, cenarioCanion, cenarioNeve, cenari
 export { default as garagem } from './garagem.js';
 // Área de teste (v0.53.0): alvos, placas e regras do treino
 export { default as areaTeste } from './area-teste.js';
+export { default as ajudaJ2 } from './ajuda-j2.js';   // v0.56.0
 // --- O robô do jogador (v0.39.0): partes, opções, preços e cores ---
 export { default as robo } from './robo.js';
 // --- O jogo no celular (v0.40.0): botões na tela, câmera e HUD do modo toque ---

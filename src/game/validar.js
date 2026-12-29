@@ -374,6 +374,7 @@ export function validarFichas(f) {
   }
   validarTorres(f, exigir, faltando);
   validarAreaTeste(f, exigir);
+  validarAjudaJ2(f, exigir);
   validarBotoes(f, exigir);
   validarFases(f, exigir, faltando);
   validarBonus(f, exigir);
@@ -709,6 +710,22 @@ function validarMapas(f, exigir, faltando) {
 }
 
 // v0.53.0: área de teste da garagem (data/area-teste.js) e a pista dela.
+// v0.56.0: data/ajuda-j2.js
+function validarAjudaJ2(f, exigir) {
+  const a = f.ajudaJ2, o = 'data/ajuda-j2.js', M = (a && a.mira) || {}, P = (a && a.poderes) || {};
+  if (!a) return exigir(false, `${o}: a ficha não está em data/index.js`);
+  exigir(M.semAcertar >= 1 && M.semAcertar <= 20, `${o}, mira: "semAcertar" vai de 1 a 20 segundos`);
+  exigir(M.maoLivre >= 1 && M.maoLivre <= 20, `${o}, mira: "maoLivre" vai de 1 a 20 segundos (menos que isso, ela briga com a mão do Jogador 2)`);
+  exigir(M.cadencia > 0 && M.cadencia <= 1, `${o}, mira: "cadencia" é uma fração: maior que 0, até 1`);
+  exigir(M.forca > 0 && M.forca <= 3, `${o}, mira: "forca" vai até 3`);
+  exigir(Array.isArray(P.quais) && P.quais.length > 0 && P.quais.every((q) => ['conserto', 'escudo'].includes(q)), `${o}, poderes: "quais" só aceita 'conserto' e 'escudo'`);
+  exigir(P.vida > 0 && P.vida < 1, `${o}, poderes: "vida" é uma fração da vida cheia, entre 0 e 1`);
+  exigir(P.pulsa >= 1 && P.pulsa <= 10, `${o}, poderes: "pulsa" vai de 1 a 10 segundos (tempo de a criança apertar)`);
+  exigir(P.descanso >= 0 && P.tamanho >= 1 && P.tamanho <= 2.2 && P.balanco >= 0 && P.balanco <= 0.3 && P.ritmo > 0 && P.faiscas >= 0, `${o}, poderes: "descanso", "tamanho" (1 a 2.2), "balanco" (0 a 0.3), "ritmo" e "faiscas" precisam ser números válidos`);
+  exigir(!!(f.audio && f.audio.efeitos && f.audio.efeitos[P.som]), `${o}, poderes: o som "${P.som}" não existe em data/audio/efeitos.js`);
+  exigir(a.danoRecebido >= 0.8 && a.danoRecebido <= 1, `${o}: "danoRecebido" vai de 0.8 a 1`);
+}
+
 function validarAreaTeste(f, exigir) {
   const a = f.areaTeste, o = 'data/area-teste.js', n = Number.isFinite, m = a && f.mapas[a.mapa];
   if (!a) { exigir(false, `${o}: ficha não encontrada`); return; }
