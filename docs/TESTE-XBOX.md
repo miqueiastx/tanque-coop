@@ -73,7 +73,8 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 3. Na troca do submarino para o Netuno (tela preta curta), engasgou ou demorou?
 4. Vença a fase: o filme de vitória vai até o barquinho e o "CONTINUA..."?
 5. Reveja os dois em Opções > Jogo > Rever filmes.
-6. O motor do Netuno no ar e na água está bom, alto ou baixo demais? E o som do Kit de mergulho na garagem?
+6. Fase 6 com tudo no nível 2 (v0.58.1): as ondas 3 e 5 estão justas em dupla com a criança, ou frustram?
+7. O motor do Netuno no ar e na água está bom, alto ou baixo demais? E o som do Kit de mergulho na garagem?
 
 ---
 

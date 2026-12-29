@@ -7,7 +7,7 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.58.0 (filmes de Noronha e sons do Netuno).
+Última conferência: v0.58.1 (ondas 3 a 5 de Noronha e texto da garagem).
 
 ---
 
@@ -935,6 +935,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.58.1: ondas 3 a 5 de Noronha mais fortes (nível 2: de 100% para 78% sozinho e 90% com a criança); a garagem não anuncia peça que o Kit já trouxe.
 - v0.58.0: filmes da fase 6 e nove gravações de verdade (motor do Netuno no ar e na água, transformação, vidro, água).
 - v0.57.1: Netuno aguenta uns 25 s parado no bônus do Rio (`danoVoando`).
 - v0.57.0: Netuno no lugar do Pelicano, com as compras aparecendo no desenho.

@@ -2324,6 +2324,9 @@ quanto pisca, tremor ao levar golpe, e por quanto tempo a barra do topo avisa qu
 
 ## Um veículo que voa: o Netuno (v0.57.0)
 
+`visual.trazem` (v0.58.1): peças que já aparecem no desenho quando outra é comprada (`mergulho: ['rotores', 'leme', 'foguetes']`). A garagem não diz
+"Vem com" nem oferece o **Ver** para elas.
+
 O bloco `voo` em `data/veiculos/netuno.js` troca as rodas pelo voo: `altura` (a mais baixa e a mais alta, em metros do chão), `subida`,
 `resposta` (menor = escorrega mais), `inclinar`, `escapa` (até que altura os golpes dos chefes pegam) e `mosquito` (quanto os Mosquitos
 apertam). `danoEmDupla` é a parte do dano que ele leva com o Jogador 2 de copiloto, quando a ajuda ao Jogador 2 está desligada.
