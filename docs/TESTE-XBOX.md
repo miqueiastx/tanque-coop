@@ -34,6 +34,23 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 7. Jogue uma fase até o fim. O resultado tem título, estrelas, textos e botões? Nas descidas, dá para ver os inimigos lá embaixo?
 8. Apareceu "Um instante!"? O jogo voltou completo? **Fotografe a linha "desenhos perdidos" no fim.**
 
+# Depois do 1080p (v0.55.0): Fernando de Noronha
+
+**Só foi testado no PC.** Precisa ter vencido a fase 5.
+
+1. Mapa, última fase: sem o Pelicano ou sem o Kit submarino, o cadeado diz o que falta? O **A** leva para a garagem?
+2. Com os dois, o Pelicano voa até a ilhota no horizonte? A fase abre já com ele em modo submarino?
+3. Suba e desça. Está macio ou escorrega demais? Os tiros lentos com bolhas ficaram bons?
+4. LB solta o torpedo. Dá para entender que ele vai atrás do inimigo?
+5. Tubarão: a criança percebe que ele passa lá no fundo? Entende o círculo laranja e foge?
+6. Atirem dentro da boca aberta. O torpedo (LB) na boca, perto da mordida, deixa ele tonto?
+7. Faixa laranja: suba ou desça para escapar. Deu tempo?
+8. **A criança ficou com medo?** O ronco está grave demais, alto demais?
+9. O jogo engasga quando ele cresce na tela? Fotografe o medidor (RB e View).
+10. Em dupla: o Jogador 2 consegue acertar a boca com o canhão de baixo?
+
+---
+
 # Depois do 1080p (v0.54.0): o Pelicano
 
 1. Garagem, página depois do Titã: o Pelicano aparece inteiro, com os dois robôs? Compre (5600) e use.

@@ -7,11 +7,21 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.54.0 (Pelicano, o drone de dois pilotos).
+Última conferência: v0.55.0 (fase 6, Fernando de Noronha, e o Tubarão-robô).
 
 ---
 
 ## Em andamento
+
+**Fase 6: Fernando de Noronha, debaixo d'água, e o Tubarão-robô (v0.55.0)**: pronta e conferida no PC. **Falta jogar na TV, com dois controles, e no S25.**
+
+- A fase se joga com o Pelicano em modo submarino. Abre depois da fase 5, com o Pelicano e o Kit submarino; o cadeado do mapa diz o que falta e leva à garagem.
+- Na água: movimento macio, tiros mais lentos com bolhas, sons abafados (as vozes não), torpedo do bico no lugar da bomba.
+- Inimigos: Mina flutuante e Formiga-hélice (feitas da mina e da Formiga) e as torres de sempre na areia. Seis ondas.
+- Tubarão-robô: vem do fundo da tela. Ronda, bote de frente (a boca é o ponto fraco), investida numa faixa e três torpedos.
+- Dificuldade: o robô de teste perde nas ondas (quase sempre na 4), nunca para o Tubarão. O dano dele ficou só um pouco acima do da Arara, por causa da criança.
+- A faixa vermelha ignora erros de extensões do navegador (0024b) e junta os repetidos.
+- **Falta (outro pedido):** filmes de abertura e de vitória, voz do Vórtex na apresentação, bônus "Defenda a Base" de Noronha, música própria (usa a do Cânion) e sons definitivos do Tubarão.
 
 **Pelicano: drone grande de dois pilotos (v0.54.0)**: pronto e conferido no PC. **Falta jogar na TV, com dois controles, e no S25.**
 
@@ -909,6 +919,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.55.0: fase 6 (Fernando de Noronha), modo submarino e o Tubarão-robô.
 - v0.54.0: Pelicano, o drone de dois pilotos, e Kit submarino.
 - v0.53.1: dano das ondas da fase 5 e bônus do Rio.
 - v0.53.0: área de teste na garagem e botões configuráveis.

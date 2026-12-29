@@ -70,6 +70,10 @@
 | **Polvo: tiro na cabeça blindada, e as pálpebras fechando ("tinc")** `polvo_blindado` | polvo_blindado (**provisório sintetizado**) | data/chefes/polvo.js (sons.blindado, sons.olhoFecha) | (falta escolher) |
 | **Polvo: olho abrindo (três notas subindo)** `polvo_olho` | polvo_olho (**provisório sintetizado**) | data/chefes/polvo.js (sons.olhoAbre) | (falta escolher) |
 | **Polvo: tentáculo caindo na água** `polvo_agua` | polvo_agua (**provisório sintetizado**) | data/chefes/polvo.js (tentaculos.sons.agua) | (falta escolher) |
+| **Tubarão: ronco do aviso** `tubarao_ronco` | tubarao_ronco (**provisório sintetizado**) | data/chefes/tubarao.js (sons, bote, investida, torpedos: somAviso) | (falta escolher) |
+| **Tubarão: mordida** `tubarao_mordida` | tubarao_mordida (**provisório sintetizado**) | data/chefes/tubarao.js (bote.som) | (falta escolher) |
+| **Tubarão: investida atravessando** `tubarao_passa` | tubarao_passa (**provisório sintetizado**) | data/chefes/tubarao.js (investida.som) | (falta escolher) |
+| **Tubarão: torpedo saindo da boca** `tubarao_torpedo` | tubarao_torpedo (**provisório sintetizado**) | data/chefes/tubarao.js (torpedos.som) | (falta escolher) |
 | **Arara: batida das asas** `arara_asa` | arara_asa (**provisório sintetizado**) | data/chefes/arara.js (voo.som) | (falta escolher) |
 | **Arara: grito (chegada, rasante e fúria)** `arara_grito` | arara_grito (**provisório sintetizado**) | data/chefes/arara.js (sons.entrada, sons.estagio, rasante.somAviso, levantar.som) | (falta escolher) |
 | **Arara: turbinas do rasante** `arara_rasante` | arara_rasante (**provisório sintetizado**) | data/chefes/arara.js (rasante.som) | (falta escolher) |
@@ -224,6 +228,20 @@ Cinco eventos novos, todos provisórios, sintetizados e sem escolha: `polvo_avis
 `polvo_agua`. O `polvo_aviso` precisa **durar pelo menos 1,3 s**: é o tempo de sair da sombra. O `polvo_olho` é a hora de atirar: prefira
 um som alegre, que suba. O tentáculo derrubado usa o `explosao_inimigo`; o cano da frente, o `chefe_rajada`; a música é a de chefe que já
 existe. Ainda não estão na página de escuta.
+
+## Tubarão-robô e debaixo d'água (v0.55.0)
+
+Quatro eventos novos, feitos por código, **provisórios e sem escolha**. O público é criança pequena: tudo grave, nada estridente.
+
+| Evento | Como é | Cuidado ao escolher |
+|---|---|---|
+| `tubarao_ronco` | ronco de motor que sobe, com duas notas graves, cerca de 1,3 s | é o aviso de todos os ataques; não pode assustar |
+| `tubarao_mordida` | duas chapas fechando, seco | toca no fim do aviso, na hora exata da mordida |
+| `tubarao_passa` | água sendo empurrada: cresce e passa, cerca de 1,3 s | o forte é quando ele cruza a tela |
+| `tubarao_torpedo` | "tum" oco com bolhas | toca três vezes seguidas: curto |
+
+Na fase 6 todos os efeitos e a música ficam **abafados** (`agua.som` em `data/mapas/noronha.js`); as vozes, não. A Mina flutuante e a
+Formiga-hélice usam `formiga_acende` e `formiga_explode`; o torpedo do Pelicano usa `missil_helicoptero` e `explosao_gigante`.
 
 ## Arara-robô (v0.36.0)
 

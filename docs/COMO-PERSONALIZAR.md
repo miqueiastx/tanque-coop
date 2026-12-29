@@ -2333,6 +2333,35 @@ Ela não muda número nenhum; só fica guardada no progresso.
 O desenho são quadros prontos: `assets/veiculos/pelicano/` e `src/engine/pelicano-quadros.js`. Os de submarino ficam numa folha
 separada, que só a garagem baixa.
 
+## Uma fase debaixo d'água (v0.55.0)
+
+O bloco `agua` de um mapa (`data/mapas/noronha.js`) liga tudo de uma vez: `nave` (quanto o Pelicano fica mais lento e macio), `tiros`
+(velocidade dos tiros; 1 = igual ao ar), `rastro` (bolhas), `som` (até que altura de som passa, em Hz), `tinta` (cor da água por cima de tudo)
+e `passeio` (quem nada no fundo). Arma com `naAgua: true` já tem os números de dentro d'água. Em `data/veiculos/pelicano.js`, `agua.lb` é o
+poder que troca a bomba do papo.
+
+Na ficha da fase, `veiculo` obriga a jogar com ele (a escolha da garagem não muda) e `exige: { veiculo, melhoria }` põe o cadeado no mapa até
+o jogador comprar. Em `data/mapa-fases.js`, um caminho com `voo: true` é percorrido voando.
+
+Inimigos do mar: `ia.tipo: 'nadador'` (`mina-mar` e `formiga-mar`). `altura` = entre que alturas nascem; `acompanha` = quanto seguem o jogador
+para cima e para baixo; `acender` = a que distância acendem. O chão de areia é `ponte.estilo: 'areia'`, desenhado por código.
+
+### O Tubarão-robô
+
+Ficha com `luta: 'tubarao'` (`data/chefes/tubarao.js`); a luta está em `src/game/tubarao.js` e o corpo em `src/engine/chefe-tubarao.js`.
+
+| Bloco | O que muda |
+|---|---|
+| `boca` | tamanho do ponto fraco e quanto o dano vale ali (`dano: 2` = o dobro) |
+| `ronda` | segundos que ele passa no fundo entre os ataques; cada estágio pode ter a sua (`ronda`) |
+| `bote` | `aviso` (1,3 s ou mais; nunca encurta), `raio` do lugar marcado, `dano`; `fim` = a partir de que parte do aviso o torpedo cancela a mordida |
+| `investida` | `meia` = metade da altura da faixa; `velocidade`; `pelaFrente` = chance de vir da direita |
+| `torpedos` | `quantidade`, `anda` (velocidade), `curva` (quanto perseguem), `segue` (por quantos segundos), `vida` (para destruir) |
+| `tonto`, `cansaco` | quanto tempo fica parado; `cansaco.depois` = segundos sem ninguém acertar a boca até ele parar sozinho |
+
+`quantidade` no ataque `bote` = quantos botes seguidos. Para treinar: laboratório, linha **Começar no Tubarão**.
+O desenho são quadros prontos: `assets/chefes/tubarao.webp` e `src/engine/tubarao-quadros.js`.
+
 ## A área de teste (v0.53.0)
 
 Abre pela garagem (botão Menu; no toque, "Testar"). Os alvos ficam em `data/area-teste.js`: `tipo` `torre`, `saco`, `anda` ou `voa`,
@@ -2720,5 +2749,6 @@ não esperar a rede.
   `id` digitado diferente em dois lugares.
 - **Tela preta, nada acontece:** provavelmente um erro de sintaxe (vírgula, aspas ou chave faltando). No
   computador, aperte **F12** e veja a aba "Console": ela aponta o arquivo e a linha. No Xbox, o próprio jogo
-  mostra o erro numa faixa vermelha embaixo da tela.
+  mostra o erro numa faixa vermelha embaixo da tela. Erro repetido aparece uma vez só, com "(2x)".
+  Erro de extensão do navegador (carteira, tradutor) não aparece: fica só no console (v0.55.0).
 - **Desfazer:** se o projeto está no Git, `git checkout -- data/` volta as fichas ao último commit.
