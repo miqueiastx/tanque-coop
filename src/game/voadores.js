@@ -9,6 +9,7 @@ import { multiplicador } from '../engine/modificadores.js';
 import { grausParaRad, limitar } from '../engine/matematica.js';
 import { FAISCA, ESCURA } from '../engine/particulas.js';
 import { preRenderizar } from '../engine/desenho.js';
+import { nascer, controlarNadador } from './nadadores.js';
 
 const tmp = { x: 0, y: 0 };
 
@@ -42,6 +43,7 @@ export class Voadores {
     e.x = Math.min(c.x + c.meiaLargura + e.arte.extensao.hw * e.k + 0.5, this.fimDoMapa(p, e));
     e.y = Math.max(d.y + ficha.voador.altura[1], this.pisoEm(p, e, e.x));
     e.dados.estado = 'paira'; e.dados.t = 0; e.dados.idade = 0; e.dados.entrou = false;
+    if (ficha.ia.tipo === 'nadador') nascer(p, e);   // v0.55.0
     return e;
   }
   vivos(p) { let n = 0; for (const e of p.inimigos) if (e.voador && e.vivo) n++; return n; }
@@ -51,6 +53,7 @@ export class Voadores {
   pisoEm(p, e, x) { return p.alturaMaxima(x, e.hw) + e.ficha.voador.alturaSolo; }
 
   controlar(p, e, dt, jogando) {
+    if (e.ficha.ia.tipo === 'nadador') { controlarNadador(p, e, dt, jogando); return; }
     const F = e.ficha.voador, q = e.dados, d = p.drone, t = p.tanque, som = e.ficha.sons || {};
     if (e.desligado > 0) { p.apagao.segurarVoador(p, e, dt, this.pisoEm(p, e, e.x), F.desligado); return; }   // v0.37.0
     const vm = t.voa ? t.ficha.voo.mosquito : null;   // v0.54.0: o Pelicano chama mais a atenção deles
@@ -177,6 +180,7 @@ export class Voadores {
   // ------------------------------------------------------------ queda
   // Derrotado (pontos e contagem da onda já foram dados): sai dos alvos, solta as asas e cai girando.
   derrubar(p, e) {
+    if (!e.ficha.voador.queda) { p.soltarPecas(e); e.mods.length = 0; e.destruir(); return; }   // do mar: já explodiu
     if (e.dados.estado === 'aviso') this.conta.cancelados++;    // caiu durante o aviso: o dardo também não saiu
     p.soltarPecas(e);
     e.semAsas = true; e.brilho = 0; e.mods.length = 0; e.destruir();

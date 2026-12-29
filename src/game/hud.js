@@ -257,7 +257,7 @@ export class Hud {
       this.barra(ctx, x - bi.largura / 2, cam.telaY(tr.topo) - bi.acima, bi.largura, bi.altura, tr.vida / tr.vidaMax, this.cores.vidaInimigo, this.vRastro(tr));
     }
     for (const q of p.luta.lista) {
-      if (!q.vivo || q.estado === 'chega' || p.estado === 'apresentacao') continue;
+      if (!q.vivo || q.semBarra || q.estado === 'chega' || p.estado === 'apresentacao') continue;
       const x = cam.telaX(q.x);
       if (x > -100 && x < W + 100) this.barra(ctx, x - bi.largura / 2, cam.telaY(q.y) - bi.acima, bi.largura, bi.altura, q.vida / q.vidaMax, this.cores.vidaInimigo, this.vRastro(q));
     }

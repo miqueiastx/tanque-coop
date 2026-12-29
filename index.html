@@ -100,7 +100,7 @@
 // misturadas no cache do navegador.
 // ============================================================================
 (function () {
-  var VERSAO = '0.54.0';          // igual a data/index.js e versao.json
+  var VERSAO = '0.55.0';          // igual a data/index.js e versao.json
   var CFG = {
     travou: 15,                   // s sem avançar de etapa: mostra onde parou e o modo seguro
     estavel: 8,                   // s de jogo desenhando sem perder a imagem = abriu bem
@@ -139,14 +139,33 @@
   function salvar() { reg.sinal = agora(); gravar(K.lista, lista); }
 
   // ---- erros na própria tela (no Xbox não há console para ver)
-  var caixa = $('#erros');
+  var caixa = $('#erros'), linhas = [];
+  // Extensões do navegador (carteiras, tradutores...) rodam dentro da página: o erro é delas, não do jogo (v0.55.0).
+  // Na dúvida, mostra. O que foi ignorado fica no console.
+  var DE_EXTENSAO = /\b(?:(?:chrome|moz|safari-web|ms-browser)-)?extension:\/\//i, FALA_DE_EXTENSAO = /metamask|ethereum|extension context invalidated/i;
+  function deFora(pilha, msg, arquivo) {
+    if (DE_EXTENSAO.test(arquivo || '') || DE_EXTENSAO.test(pilha || '')) return true;
+    return arquivo === undefined && !pilha && FALA_DE_EXTENSAO.test(msg);   // rejeição sem pilha: só pelo assunto
+  }
+  function ignorar(msg) { if (window.console) console.warn('Erro de extensão do navegador, ignorado pelo jogo: ' + msg); }
   function mostrar(msg) {
-    caixa.style.display = 'block'; caixa.textContent += msg + '\n';
-    if (reg.erros.length < 6) { reg.erros.push(String(msg).slice(0, 300)); salvar(); }
+    msg = String(msg);
+    var l = null; for (var i = 0; i < linhas.length; i++) if (linhas[i].msg === msg) l = linhas[i];
+    if (l) l.vezes++;                       // a mesma mensagem de novo: uma linha só, com "(2x)"
+    else { linhas.push({ msg: msg, vezes: 1 }); if (reg.erros.length < 6) { reg.erros.push(msg.slice(0, 300)); salvar(); } }
+    var t = ''; for (i = 0; i < linhas.length; i++) t += linhas[i].msg + (linhas[i].vezes > 1 ? ' (' + linhas[i].vezes + 'x)' : '') + '\n';
+    caixa.style.display = 'block'; caixa.textContent = t;
   }
   window.mostrarErro = mostrar;
-  window.addEventListener('error', function (e) { mostrar('Erro: ' + e.message + (e.filename ? ' (' + e.filename + ':' + e.lineno + ')' : '')); });
-  window.addEventListener('unhandledrejection', function (e) { mostrar('Erro: ' + (e.reason && e.reason.message || e.reason)); });
+  window.addEventListener('error', function (e) {
+    if (deFora(e.error && e.error.stack, e.message, e.filename || '')) { ignorar(e.message); return; }
+    mostrar('Erro: ' + e.message + (e.filename ? ' (' + e.filename + ':' + e.lineno + ')' : ''));
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    var r = e.reason, msg = String(r && r.message || r);
+    if (deFora(r && r.stack, msg)) { ignorar(msg); return; }
+    mostrar('Erro: ' + msg);
+  });
 
   // ---- tela "Carregando..."
   var tela = $('#abertura'), aberta = true, ultimaEtapa = performance.now(), nomeEtapa = 'Começando', travada = false, chegaram = 0;

@@ -13,7 +13,7 @@ import { criarTocadorArquivos } from '../engine/audio/arquivos.js';
 
 // Substituto silencioso (testes e partidas sem áudio).
 export const sonsMudos = {
-  silenciar() {}, tocar() {}, interface() {}, motor() {}, sonsNovos() {}, adiantarMusica() {}, carregarFala() {}, falar() { return { terminou: true, comSom: false, parar() {} }; }, pararFalas() {}, calarEfeitos() {}, testar() {}, estadoTeste: 'nao', continuo() {}, nivelMusica() {}, faixaMusica() {}, definirOuvinte() {}, liberar() {}, conferir() {}, religar() { return 'direta'; },
+  silenciar() {}, tocar() {}, interface() {}, motor() {}, sonsNovos() {}, adiantarMusica() {}, carregarFala() {}, falar() { return { terminou: true, comSom: false, parar() {} }; }, pararFalas() {}, calarEfeitos() {}, testar() {}, estadoTeste: 'nao', continuo() {}, nivelMusica() {}, faixaMusica() {}, definirMeio() {}, definirOuvinte() {}, liberar() {}, conferir() {}, religar() { return 'direta'; },
   volume() { return 0; }, mudarVolume() {}, alternarMudo() {}, get somBloqueado() { return false; }
 };
 
@@ -140,6 +140,7 @@ export function criarSons(audio, opcoes = {}) {
       if (x === undefined) efeitos.tocar(id);
       else efeitos.tocar(id, { x, ouvinteX, meiaLargura });
     },
+    definirMeio: (m) => mixer.definirMeio(m),   // v0.55.0: som debaixo d'água
     interface(evento) { this.tocar(cfg.sonsInterface[evento]); },
 
     // Falas da história (canal "vozes"; a música baixa enquanto alguém fala).

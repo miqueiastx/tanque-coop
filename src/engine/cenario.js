@@ -14,6 +14,7 @@ import { imagem } from './imagens.js';
 import { preRenderizar } from './desenho.js';
 import { ObjetosDestrutiveis, TROCADO, TOMBANDO, SUMIU } from './objetos-destrutiveis.js';
 import { pintarOrla } from './chao-orla.js';
+import { pintarAreia } from './chao-areia.js';
 import { sorteioFixo, pintarPonte, pintarMarcas, Pilares } from './chao-ponte.js';
 
 const DEGRAU_ALTURA = 128;     // a altura dos blocos de chão sobe em degraus (px): os canvases servem uns aos outros
@@ -127,6 +128,7 @@ export class Cenario {
     }
     const ppm = this.ppm;
     this.afundar = ob.afundar || 0;
+    this.balancar = ob.balancar || null;   // v0.55.0: plantas que balançam (debaixo d'água)
     // Tamanho no mundo: "escala 1" = tamanho original da imagem com a câmera em
     // ppmReferencia px/m (assim o zoom da câmera não muda o tamanho das coisas).
     const mundo = ob.ppmReferencia ? ppm / ob.ppmReferencia : 1;
@@ -144,6 +146,7 @@ export class Cenario {
       o.hPx = info.altura * esc;
       const peX = o.espelhar ? 1 - info.peX : info.peX;
       o.peXPx = peX * o.wPx;
+      o.sobraPe = this.balancar ? (1 - info.peY) * o.hPx : 0;   // v0.55.0: no fundo do mar o pé não é a última linha da imagem
       const w = o.wPx / ppm;
       o.chave = o.objeto + '|' + o.esc.toFixed(3) + '|' + (o.espelhar ? 1 : 0) + (o.texto ? '|' + o.texto : '');
       o.esq = o.x - peX * w;
@@ -174,7 +177,7 @@ export class Cenario {
   versaoTrocada(o, nome) {
     const info = this.paisagem.objetos[nome], wPx = info.largura * o.esc, w = wPx / this.ppm, meio = (o.esq + o.dir) / 2;
     const t = { objeto: nome, info, esc: o.esc, camada: o.camada, espelhar: o.espelhar, wPx, hPx: info.altura * o.esc, peXPx: wPx / 2, x: meio, esq: meio - w / 2, dir: meio + w / 2,
-      rampa: 0, chave: nome + '|' + o.esc.toFixed(3) + '|' + (o.espelhar ? 1 : 0) };
+      rampa: 0, sobraPe: 0, chave: nome + '|' + o.esc.toFixed(3) + '|' + (o.espelhar ? 1 : 0) };
     t.y = this.alturaObjeto(t);
     return t;
   }
@@ -235,11 +238,16 @@ export class Cenario {
       const c = (tomba && o.troca && this.imagemObjeto(o.troca)) || this.imagemObjeto(o);   // o poste cai apagado
       if (!c) continue;
       if (tomba) { this.destrutiveis.desenharTombando(ctx, o, c, camera.telaX(o.x) * k, camera.telaY(o.y) * k, z, k); continue; }
-      const sx = (camera.telaX(o.x) - o.peXPx * z) * k, sy = (camera.telaY(o.y) - o.hPx * z) * k;
-      if (o.rampa) {   // deitado na rampa da ponte: gira em volta do pé
+      const sx = (camera.telaX(o.x) - o.peXPx * z) * k, sy = (camera.telaY(o.y) - (o.hPx - o.sobraPe) * z) * k;
+      if (this.balancar && this.balancar.includes(o.objeto)) {   // inclina o desenho em volta do pé
+        const v = 0.1 * Math.sin(this.tempo * 1.1 + o.x * 0.8) + 0.035 * Math.sin(this.tempo * 2.3 + o.x);
+        ctx.setTransform(z, 0, v * z, z, camera.telaX(o.x) * k, camera.telaY(o.y) * k);
+        ctx.drawImage(c, -o.peXPx * k, -(o.hPx - o.sobraPe) * k);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+      } else if (o.rampa) {   // deitado na rampa da ponte: gira em volta do pé
         const cs = Math.cos(o.rampa) * z, sn = -Math.sin(o.rampa) * z;
         ctx.setTransform(cs, sn, -sn, cs, camera.telaX(o.x) * k, camera.telaY(o.y) * k);
-        ctx.drawImage(c, -o.peXPx * k, -o.hPx * k);
+        ctx.drawImage(c, -o.peXPx * k, -(o.hPx - o.sobraPe) * k);
         ctx.setTransform(1, 0, 0, 1, 0, 0);
       } else if (Math.abs(z - 1) < 0.002) ctx.drawImage(c, Math.round(sx), Math.round(sy));
       else ctx.drawImage(c, sx, sy, c.width * z, c.height * z);
@@ -368,13 +376,15 @@ export class Cenario {
       const w = c.tela.width, h = c.tela.height, uma = cf.uma !== undefined;   // uma (v0.49.3): não se repete; é o x dela na tela no começo do mapa
       let x = uma ? cf.uma * k - ((camera.x * camera.ppm * cf.paralaxe + camera.dx) * k) : -((camera.x * camera.ppm * cf.paralaxe + camera.dx) * k) % w;
       if (x > 0 && !uma) x -= w;
+      let vira = cf.espelhar && Math.round((x + (camera.x * camera.ppm * cf.paralaxe + camera.dx) * k) / w) & 1;   // v0.55.0: uma cópia sim, outra não, espelhada (imagem sem emenda)
       x = Math.round(x);
       // faixa visível da imagem (linhas da origem): de "corta" até "fim"
       const lim = Math.min(H, Math.ceil(ate[i + 1])), corta = y < 0 ? -y : 0, alt = Math.min(h, lim - y) - corta;
-      if (alt > 0) for (; x < W; x += uma ? W * 9 : w) {
+      if (alt > 0) for (; x < W; x += uma ? W * 9 : w, vira = cf.espelhar && !vira) {
         const cx = x < 0 ? -x : 0, lw = Math.min(w, W - x) - cx;
         if (lw <= 0) continue;
-        ctx.drawImage(c.tela, cx, corta, lw, alt, x + cx, y + corta, lw, alt);
+        if (vira) { ctx.setTransform(-1, 0, 0, 1, 2 * x + w, 0); ctx.drawImage(c.tela, w - cx - lw, corta, lw, alt, x + w - cx - lw, y + corta, lw, alt); ctx.setTransform(1, 0, 0, 1, 0, 0); }
+        else ctx.drawImage(c.tela, cx, corta, lw, alt, x + cx, y + corta, lw, alt);
       }
       if (cf.preencherAbaixo && y + h < lim) {
         preencher(ctx, cf.preencherAbaixo, cf.veu, 0, y + h - 1, W, lim - (y + h) + 1);
@@ -389,6 +399,7 @@ export class Cenario {
     const c = this.mapa.clima;
     if (!c) return;
     const W = this.tela.W, H = this.tela.H;
+    if (c.tipo === 'bolhas') { this.bolhasSubindo(ctx, c, camera, tempo); return; }
     ctx.fillStyle = c.cor;
     const desl = camera.x * camera.ppm * 0.6;
     // um retângulo por floco: a placa de vídeo junta todos num lote (um caminho único com
@@ -407,6 +418,21 @@ export class Cenario {
       y = ((y % H) + H) % H;
       const t = c.tamanho * f.k;
       ctx.fillRect(x - t / 2, y - t / 2, t, t);
+    }
+  }
+
+  // v0.55.0: bolhas subindo, de vários tamanhos (uma imagem só, copiada).
+  bolhasSubindo(ctx, c, camera, tempo) {
+    const W = this.tela.W, H = this.tela.H, desl = camera.x * camera.ppm, m = c.tamanho * 2;
+    const f = this.figuraBolha || (this.figuraBolha = preRenderizar(32, 32, (g) => {
+      g.strokeStyle = c.cor; g.lineWidth = 3; g.beginPath(); g.arc(16, 16, 13, 0, Math.PI * 2); g.stroke();
+      g.lineWidth = 3.5; g.beginPath(); g.arc(16, 16, 8, Math.PI * 1.1, Math.PI * 1.5); g.stroke();
+    }));
+    for (const b of this.flocos) {
+      const k = b.k, t = c.tamanho * (k - 0.4) * 1.6;
+      let x = b.x - desl * (0.3 + 0.5 * k) + Math.sin(tempo * 1.7 + b.fase) * 9, y = b.y - tempo * c.velocidade * k;
+      x = ((x % (W + m)) + W + m) % (W + m) - m / 2; y = ((y % (H + m)) + H + m) % (H + m) - m / 2;
+      ctx.drawImage(f, x - t / 2, y - t / 2, t, t);
     }
   }
 
@@ -509,7 +535,7 @@ export class Cenario {
     const xa = b * LARGURA_BLOCO, xi = xa - this.sobra, xf = xa + LARGURA_BLOCO + this.sobra;
     let hMax = -Infinity, hMin = Infinity;
     for (let x = xi; x <= xf; x += 0.25) { const h = t.alturaOriginal(x); hMax = Math.max(hMax, h); hMin = Math.min(hMin, h); }
-    const pt = this.ponte, topo = hMax + (pt ? pt.asfalto.atras + pt.mureta.altura : ch.tufos.altura) + 0.3;
+    const pt = this.ponte, topo = hMax + (pt ? pt.asfalto.atras + (pt.mureta ? pt.mureta.altura : 0.2) : ch.tufos.altura) + 0.3;
     const base = hMin - (pt ? pt.espessura : ch.profundidade) - 0.3;
     // Canvas de tamanho padronizado: aproveita o de um bloco que saiu (criar textura no meio da luta custa).
     const larg = Math.ceil(LARGURA_BLOCO * ppm), alt = Math.ceil((topo - base) * ppm / DEGRAU_ALTURA) * DEGRAU_ALTURA;
@@ -570,7 +596,7 @@ export class Cenario {
     const marcas = cr && this.marcar ? t.crateras.filter((c) => c.x + c.raio + 2 > xi && c.x - c.raio - 2 < xf) : [];
     if (this.ponte) {
       const o = { t, c: this.ponte, est, px, py, ppm, passo: PASSO_DESENHO, xi, xf, semente, H };
-      (this.ponte.estilo === 'orla' ? pintarOrla : pintarPonte)(g, o);
+      (this.ponte.estilo === 'areia' ? pintarAreia : this.ponte.estilo === 'orla' ? pintarOrla : pintarPonte)(g, o);
       if (marcas.length) pintarMarcas(g, o, marcas, cr);
       return;
     }

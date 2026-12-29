@@ -3,6 +3,8 @@
 export const FOLHA = 'assets/veiculos/pelicano/quadros.webp', PPU = 64;
 // SUBMARINO e MUDANDO ficam noutra folha, que só a garagem baixa: na partida ele gasta menos memória.
 export const FOLHA_SUB = 'assets/veiculos/pelicano/submarino.webp';
+// v0.55.0: só os 4 quadros de SUBMARINO (a mesma posição na folha), para as fases debaixo d'água: um terço da memória.
+export const FOLHA_MAR = 'assets/veiculos/pelicano/mar.webp';
 // hélice em 4 posições
 export const VOANDO = [
   [0, 0, 433, 196, 261.6, 97.1],

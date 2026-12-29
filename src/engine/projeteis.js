@@ -22,9 +22,9 @@
 
 // ============================================================================
 import { peca, desenharPeca, sombreado, retArred, circulo, contorno } from './arte-veiculo.js';
-import { FUMACA, FAISCA } from './particulas.js';
+import { FUMACA, FAISCA, BOLHA } from './particulas.js';
 
-const ESP = 0.035;
+const ESP = 0.035, raioBolha = (pj) => pj.raio * 0.5 * Math.random();
 
 function pecaGranada(id, p) {
   const r = p.raio;
@@ -124,10 +124,16 @@ export class Projeteis {
     this.atingidos = new Array(limite).fill(null);   // quem um tiro que atravessa já acertou (v0.12.0)
     this.cursor = 0;
     this.particulas = null;                    // definido pela partida (rastros)
+    this.meio = null;                          // v0.55.0: debaixo d'água { tiros, rastro } (src/game/agua.js)
     this.pecas = new Map();                    // arma -> forma pré-desenhada
   }
 
+  // Debaixo d'água: velocidade x k, gravidade x k² e vida / k dão o MESMO caminho, só que mais devagar (a mira continua certa).
+  // Arma feita para a água (naAgua) já vem com os números dela.
+  ritmo(arma) { return this.meio && !arma.naAgua ? this.meio.tiros : 1; }
+
   disparar(arma, x, y, vx, vy, equipe, mult, alvo, curva) {
+    const lento = this.ritmo(arma); vx *= lento; vy *= lento;
     for (let k = 0; k < this.n; k++) {
       const i = (this.cursor + k) % this.n;
       if (this.ativo[i]) continue;
@@ -135,7 +141,7 @@ export class Projeteis {
       this.ativo[i] = 1;
       this.x[i] = x; this.y[i] = y; this.px[i] = x; this.py[i] = y;
       this.vx[i] = vx; this.vy[i] = vy;
-      this.vida[i] = arma.tempoVida;
+      this.vida[i] = arma.tempoVida / lento;
       this.mult[i] = mult;
       this.equipe[i] = equipe;
       this.arma[i] = arma;
@@ -155,7 +161,8 @@ export class Projeteis {
       this.vida[i] -= dt; this.idade[i] += dt;
       if (this.vida[i] <= 0) { this.ativo[i] = 0; continue; }
       this.px[i] = this.x[i]; this.py[i] = this.y[i];
-      this.vy[i] -= gravidade * arma.gravidadeMult * dt;
+      const lento = this.ritmo(arma);
+      this.vy[i] -= gravidade * arma.gravidadeMult * lento * lento * dt;
       const alvo = this.alvo[i];
       if (alvo !== null) {
         if (!alvo.vivo) this.alvo[i] = null;
@@ -184,6 +191,10 @@ export class Projeteis {
             pt.emitir(this.x[i], this.y[i] + pj.raio, (Math.random() - 0.5) * 3, 2 + Math.random() * 2, 0.25, 0.05, '#ffd23f', -8, FAISCA);
           }
         }
+      }
+      if (this.meio && pt && pj.forma !== 'missil' && pj.forma !== 'bomba') {   // rastro de bolhas
+        this.fumaca[i] -= dt;
+        if (this.fumaca[i] <= 0) { this.fumaca[i] = this.meio.rastro[pj.forma === 'bala' ? 'bala' : 'tiro']; pt.emitir(this.x[i], this.y[i], (Math.random() - 0.5) * 0.5, 0.2, 0.45 + Math.random() * 0.4, 0.05 + Math.min(0.12, raioBolha(pj)), '#ffffff', 1.4, BOLHA); }
       }
       // Subpassos para não atravessar veículos finos em alta velocidade.
       const dist = Math.hypot(this.vx[i], this.vy[i]) * dt;

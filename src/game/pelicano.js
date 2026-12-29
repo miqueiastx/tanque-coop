@@ -41,12 +41,12 @@ export class Pelicano {
 
   // Ajuda do bico: vai sozinho para o inimigo mais perto que está na frente.
   mirarBico(p, t, dt) {
-    const A = t.ficha.canhao.ajuda, a = t.arma, g = p.mapa.gravidade * a.gravidadeMult, cone = grausParaRad(A.cone);
+    const A = t.ficha.canhao.ajuda, a = t.arma, lento = p.projeteis.ritmo(a), vel = a.velocidade * lento, g = p.mapa.gravidade * a.gravidadeMult * lento * lento, cone = grausParaRad(A.cone);
     t.pontaCano(boca);
     let melhor = A.alcance, alvo = null;
     for (const e of p.alvos) {
       const dx = e.x - boca.x, dy = (e.topo !== undefined ? (e.topo + e.base) / 2 : e.y) - boca.y, d = Math.hypot(dx, dy);
-      if (dx > 0.5 && d < melhor && Math.abs(Math.atan2(dy, dx)) < cone) { melhor = d; alvo = Math.atan2(dy + 0.5 * g * (d / a.velocidade) ** 2, dx + (e.vx || 0) * d / a.velocidade); }
+      if (dx > 0.5 && d < melhor && Math.abs(Math.atan2(dy, dx)) < cone) { melhor = d; alvo = Math.atan2(dy + 0.5 * g * (d / vel) ** 2, dx + (e.vx || 0) * d / vel); }
     }
     const local = alvo === null ? 0 : alvo - t.inclina;
     t.anguloAlvo = limitar(girarPara(t.anguloAlvo, local, grausParaRad(A.velocidade), dt), t.anguloMin, t.anguloMax);
@@ -59,6 +59,16 @@ export class Pelicano {
       t.arte.pontoNoMundo(t, { x: 0.5, y: -0.85 }, papo);
       p.projeteis.disparar(a, papo.x, papo.y, 0, -d.queda, t.equipe, multPoderes(t));
       t.anim.bico = t.ficha.visual.bicoAberto * 1.6;
+    } else if (d.tipo === 'torpedo') {   // v0.55.0: sai do bico e vai atrás do alvo mais perto da frente
+      const a = p.f.armas[d.arma], cone = grausParaRad(d.cone); t.pontaCano(boca);
+      let melhor = d.alcance, alvo = null;
+      for (const e of p.alvos) {
+        const y = e.topo !== undefined ? (e.topo + e.base) / 2 : e.y, q = Math.hypot(e.x - boca.x, y - boca.y);
+        if (q < melhor && Math.abs(Math.atan2(y - boca.y, e.x - boca.x)) < cone) { melhor = q; alvo = e; }
+      }
+      const g = t.inclina + t.anguloCano;
+      p.acoesHab.disparar(a, boca.x, boca.y, Math.cos(g) * a.velocidade, Math.sin(g) * a.velocidade, multPoderes(t), alvo, grausParaRad(d.curva));
+      t.anim.bico = t.ficha.visual.bicoAberto * 1.6; p.entrada.vibrar(0, 0.3, 120);
     } else if (d.tipo === 'arrancada') {
       this.dash = { d, t: 0, dir: t.mandoX < -0.2 ? -1 : 1 };
       p.camera.pulsar(0.06); p.entrada.vibrar(0, 0.5, 160);
@@ -89,7 +99,7 @@ export class Pelicano {
 
   comecarMergulho(p, t, d) {
     let alvo = null, melhor = d.alcance;
-    for (const e of p.alvos) { const q = Math.abs(e.x - t.x); if (!e.voador && q < melhor) { melhor = q; alvo = e; } }
+    for (const e of p.alvos) { const q = Math.abs(e.x - t.x); if ((!e.voador || p.agua.cfg) && q < melhor) { melhor = q; alvo = e; } }
     const m = p.mapa.terreno, fim = m.fimDoTanque ? m.fimDoTanque[p.chefe && p.chefe.vivo ? 'chefe' : 'onda'] : m.paredeBorda;
     let x = alvo ? alvo.x : t.x + d.adiante;
     if (alvo && alvo.chefe && !alvo.semCorpo) x = alvo.x + alvo.ladoJogador * (alvo.hw + t.hw + 0.6);   // o chefe é uma parede: bate na frente dele

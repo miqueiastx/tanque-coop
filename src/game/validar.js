@@ -215,9 +215,10 @@ export function validarFichas(f) {
     if (v.canhao) exigir(f.armas[v.canhao.arma], `${onde}: a arma "${v.canhao.arma}" não existe em data/armas`);
     validarVoo(f, v, onde, exigir);
     if (v.rodas && !v.voo) exigir(Array.isArray(v.rodas.posicoesX) && v.rodas.posicoesX.length >= 1, `${onde}: rodas.posicoesX precisa ter pelo menos uma roda`);
-    if (v.ia && v.ia.tipo !== 'voador') faltando(v.ia, v.ia.tipo === 'bomba' ? CAMPOS_IA_BOMBA : CAMPOS_IA, `${onde} (bloco ia)`);
+    if (v.ia && v.ia.tipo !== 'voador' && v.ia.tipo !== 'nadador') faltando(v.ia, v.ia.tipo === 'bomba' ? CAMPOS_IA_BOMBA : CAMPOS_IA, `${onde} (bloco ia)`);
     if (v.desvirar) faltando(v.desvirar, CAMPOS_DESVIRAR, `${onde} (bloco desvirar)`);
     if (v.habilidades) validarHabilidades(f, v.habilidades, onde, exigir, faltando);
+    if (v.agua) validarHabilidades(f, v.agua, `${onde}, agua`, exigir, faltando);   // v0.55.0
     if (v.equipamentos) validarInicial(f, v, onde, 'tanque', exigir);
     // v0.16.0: tanque pintado (data/veiculos/pecas-pintadas-<id>.js, gerado pelo script)
     const vis = v.visual || {};
@@ -441,6 +442,7 @@ export function validarFichas(f) {
     exigir(ord.indexOf(a) >= 0 && ord.indexOf(b) === ord.indexOf(a) + 1, `${o}: precisa ligar uma fase à seguinte ('fase-1>fase-2')`);
     exigir(Array.isArray(c.pontos) && c.pontos.length && c.pontos.every(par), `${o}: "pontos" precisa ser uma lista de [x, y]`);
     for (const m of c.morros || []) exigir(Array.isArray(m) && m.length >= 3 && m.every(par), `${o}: cada morro é um contorno de 3 ou mais pontos [x, y]`);
+    exigir(c.voo === undefined || typeof c.voo === 'boolean', `${o}: "voo" é true ou false`);
     exigir(!c.jaTracado || par(c.jaTracado), `${o}: "jaTracado" precisa ser um ponto [x, y]`);
   }
   const diamantes = (v, onde) => { if (v !== undefined) exigir(Number.isInteger(v) && v >= 0, `${onde}: "diamantes" precisa ser um número inteiro (0 ou mais)`); };
@@ -536,10 +538,11 @@ function validarOndas(f, ondas, onde, exigir) {
 }
 
 // v0.27.0: inimigo-bomba (blocos "bomba", "ia" com tipo 'bomba' e visual.bomba), grupos das ondas e dicas de inimigo.
-const TIPOS_IA = ['bomba', 'voador'];
+const TIPOS_IA = ['bomba', 'voador', 'nadador'];
 function validarBomba(f, v, onde, exigir) {
   const b = v.bomba, ia = v.ia || {}, pos = (n) => typeof n === 'number' && n > 0;
   exigir(ia.tipo === undefined || TIPOS_IA.includes(ia.tipo), `${onde}: ia.tipo "${ia.tipo}" não existe (use ${TIPOS_IA.map((t) => `'${t}'`).join(', ')} ou apague o campo para o inimigo que atira)`);
+  if (ia.tipo === 'nadador') return;   // do mar: validarNadador
   exigir((ia.tipo === 'bomba') === !!b, `${onde}: ia.tipo 'bomba' e o bloco "bomba" precisam andar juntos`);
   if (!b) return;
   exigir(!v.canhao, `${onde}: tem o bloco "bomba" e "canhao"; a bomba não atira: apague "canhao"`);
@@ -560,9 +563,39 @@ function validarBomba(f, v, onde, exigir) {
   for (const n of ['luz', 'olho']) exigir(vis[n] && /^#[0-9a-f]{6}$/i.test(vis[n].cor) && pos(vis[n].raio), `${onde}: visual.${n} precisa de cor ('#rrggbb') e raio`);
   exigir(vis.curso >= 0, `${onde}: visual.curso (metros) precisa ser 0 ou mais`);
 }
+// v0.55.0: inimigo do fundo do mar (ia.tipo 'nadador', src/game/nadadores.js)
+function validarNadador(f, v, onde, exigir) {
+  const F = v.voador || {}, b = v.bomba || {}, V = v.visual || {}, pos = (n) => Number.isFinite(n) && n > 0, zero = (n) => Number.isFinite(n) && n >= 0, o = `${onde}, voador`;
+  exigir(v.voador && v.bomba, `${onde}: ia.tipo 'nadador' precisa dos blocos "voador" e "bomba"`);
+  for (const n of ['chassi', 'rodas', 'motor', 'canhao']) exigir(!v[n], `${onde}: quem nada não tem o bloco "${n}": apague`);
+  exigir(pos(v.vida) && Array.isArray(v.acerto) && v.acerto.length > 0 && v.acerto.every((a) => Number.isFinite(a.x) && Number.isFinite(a.y) && pos(a.raio)), `${onde}: "vida" maior que 0 e "acerto" com pelo menos um círculo { x, y, raio }`);
+  exigir(Number.isInteger(F.maximoVivos) && F.maximoVivos >= 1, `${o}: maximoVivos precisa ser um número inteiro, 1 ou mais`);
+  for (const n of ['alturaSolo', 'espaco', 'velocidade', 'suavidade', 'giroMaximo', 'acender']) exigir(pos(F[n]), `${o}: "${n}" precisa ser maior que 0`);
+  for (const n of ['acompanha', 'segue', 'ondula', 'desligado']) exigir(zero(F[n]), `${o}: "${n}" precisa ser 0 ou mais`);
+  exigir(F.segue <= 1 && Array.isArray(F.altura) && pos(F.altura[0]) && F.altura[1] >= F.altura[0] && F.tela && zero(F.tela.folga) && zero(F.tela.topo) && F.tela.topo < 0.5, `${o}: "segue" vai até 1, "altura" é [menor, maior] e "tela" tem folga e topo (0 a 0,5)`);
+  exigir(f.armas[b.arma], `${onde}: bomba.arma "${b.arma}" não existe em data/armas`);
+  exigir(pos(b.tempoAceso) && Array.isArray(b.pisca) && b.pisca.length === 2 && b.pisca.every((n) => n >= 0.02) && b.cadeia && zero(b.cadeia.raio) && b.cadeia.intervalo >= 0.02, `${onde}: bomba precisa de tempoAceso, pisca [ao acender, no fim] e cadeia { raio, intervalo }`);
+  exigir(V.desenho === 'nadador' && ['mina', 'helice'].includes(V.jeito) && pos(V.tamanho) && zero(V.balanco) && zero(V.helice), `${onde}: visual precisa de desenho 'nadador', jeito 'mina' ou 'helice', tamanho, balanco e helice`);
+  exigir(V.jeito !== 'helice' || (V.formiga && V.formiga.arquivo && V.formiga.pecas.corpo), `${onde}: visual.jeito 'helice' precisa de "formiga" (data/veiculos/pecas-pintadas-formiga.js)`);
+  exigir(V.luz && /^#[0-9a-f]{6}$/i.test(V.luz.cor) && pos(V.luz.raio) && pos(V.luz.raioAcesa) && zero(V.luz.tinta), `${onde}: visual.luz precisa de cor, raio, raioAcesa e tinta`);
+}
+// v0.55.0: mapa debaixo d'água (src/game/agua.js)
+function validarAgua(f, m, onde, exigir) {
+  const a = m.agua, pos = (n) => Number.isFinite(n) && n > 0, o = `${onde}, agua`; if (!a) return;
+  const n = a.nave || {}, r = a.rastro || {}, s = a.som || {}, q = a.passeio;
+  exigir(['velocidade', 'subida', 'resposta', 'inclinar'].every((k) => pos(n[k])) && Array.isArray(n.altura) && pos(n.altura[0]) && n.altura[1] > n.altura[0], `${o}, nave: precisa de velocidade, subida, resposta, inclinar e altura [menor, maior]`);
+  exigir(a.tiros > 0 && a.tiros <= 1, `${o}: "tiros" vai de 0 a 1 (fração da velocidade)`);
+  exigir(pos(r.bala) && pos(r.tiro) && pos(a.helice), `${o}: "rastro" (bala, tiro) e "helice" são segundos maiores que 0`);
+  exigir(/^#[0-9a-f]{6}$/i.test(a.corBolha || '') && /^rgba\(\d+,\d+,\d+,[\d.]+\)$/.test(a.tinta || ''), `${o}: "corBolha" '#rrggbb' e "tinta" 'rgba(r,g,b,força)'`);
+  exigir(s.efeitos >= 200 && s.musica >= 200, `${o}, som: "efeitos" e "musica" em hertz, 200 ou mais`);
+  const cen = m.paisagem && f.cenarios[m.paisagem.cenario];
+  if (q) exigir(cen && cen.objetos[q.objeto] && ['escala', 'velocidade', 'paralaxe', 'volta'].every((k) => pos(q[k])), `${o}, passeio: precisa de um objeto do cenário, escala, velocidade, paralaxe e volta`);
+  for (const id of (m.paisagem && m.paisagem.objetos && m.paisagem.objetos.balancar) || []) exigir(cen && cen.objetos[id], `${onde}, objetos.balancar: o objeto "${id}" não existe no cenário`);
+}
 // v0.29.0: inimigo que voa (blocos "voador", "acerto" e visual.voador; ia com tipo 'voador').
 function validarVoador(f, v, onde, exigir) {
   const F = v.voador, ia = v.ia || {}, num = Number.isFinite, pos = (n) => num(n) && n > 0, zero = (n) => num(n) && n >= 0, cor = (c) => /^#[0-9a-f]{6}$/i.test(c || '');
+  if (ia.tipo === 'nadador') { validarNadador(f, v, onde, exigir); return; }
   exigir((ia.tipo === 'voador') === !!F, `${onde}: ia.tipo 'voador' e o bloco "voador" precisam andar juntos`);
   if (!F) return;
   const o = `${onde}, voador`;
@@ -640,6 +673,7 @@ function validarMapas(f, exigir, faltando) {
     faltando(m, ['cores', 'chao'], onde);
     if (m.cores) faltando(m.cores, ['ceuTopo', 'ceuBase'], onde + ' (bloco cores)');
     const c = m.chao;
+    validarAgua(f, m, onde, exigir);
     if (c) {
       if (m.voadores) { const h = m.voadores.halo || {}; exigir(/^#[0-9a-f]{6}$/i.test(h.cor) && h.forca > 0 && h.forca <= 1 && h.largura > 0 && h.altura > 0, `${onde}: "voadores.halo" precisa de cor '#rrggbb', forca (0 a 1), largura e altura (m)`); }
       if (c.ponte || (m.terreno && m.terreno.ponte)) validarPonte(f, m, onde, exigir, faltando);
@@ -723,19 +757,21 @@ function validarPonte(f, m, onde, exigir, faltando) {
   exigir(num(r.ondulacao) && r.ondulacao >= 0 && r.ondulacao <= 0.1, `${onde}, terreno.ponte: "ondulacao" vai de 0 a 0,1 metro`);
   // v0.35.0: lombadas largas (a inclinação mais forte de uma lombada é altura x pi / comprimento)
   if (r.ondas !== undefined) exigir(r.ondas && r.ondas.altura > 0 && r.ondas.comprimento >= 20 && Math.atan(r.ondas.altura * Math.PI / r.ondas.comprimento) * 180 / Math.PI <= 15, `${onde}, terreno.ponte.ondas: precisa de "altura" (m, maior que 0) e "comprimento" (m, 20 ou mais), sem passar de 15 graus`);
-  faltando(c, ['espessura', 'asfalto', 'faixa', 'concreto', 'mureta', 'junta'], `${onde}, chao.ponte`);
+  const areia = c.estilo === 'areia';   // v0.55.0: fundo do mar (src/engine/chao-areia.js)
+  faltando(c, areia ? ['espessura', 'asfalto', 'areia', 'abaixo'] : ['espessura', 'asfalto', 'faixa', 'concreto', 'mureta', 'junta'], `${onde}, chao.ponte`);
   const bloco = (k, cores, medidas) => {
     if (!c[k]) return;
     for (const n of cores) exigir(cor(c[k][n]), `${onde}, chao.ponte.${k}: "${n}" precisa ser uma cor '#rrggbb'`);
     for (const n of medidas) exigir(c[k][n] > 0, `${onde}, chao.ponte.${k}: "${n}" precisa ser maior que 0`);
   };
-  bloco('asfalto', ['cor', 'corClara'], ['atras', 'frente']);
-  bloco('faixa', ['cor'], ['largura', 'cada', 'traco']);
+  bloco('asfalto', areia ? [] : ['cor', 'corClara'], ['atras', 'frente']);
+  if (areia) { bloco('areia', ['cor', 'clara', 'funda', 'sulco'], ['onda', 'fileiras', 'altura']); exigir(cor(c.abaixo), `${onde}, chao.ponte (estilo 'areia'): falta "abaixo"`); }
+  else bloco('faixa', ['cor'], ['largura', 'cada', 'traco']);
   bloco('concreto', ['cor', 'corClara', 'corEscura'], ['aba']);
   bloco('mureta', ['cor', 'corClara', 'corEscura'], ['altura', 'placa']);
   bloco('junta', ['cor', 'metal'], ['cada']);
   // v0.35.0: calçadão (src/engine/chao-orla.js)
-  exigir(c.estilo === undefined || c.estilo === 'orla', `${onde}, chao.ponte: "estilo" só aceita 'orla' (sem o campo, é a ponte de concreto)`);
+  exigir(c.estilo === undefined || c.estilo === 'orla' || c.estilo === 'areia', `${onde}, chao.ponte: "estilo" só aceita 'orla' ou 'areia' (sem o campo, é a ponte de concreto)`);
   exigir(c.abaixo === undefined || cor(c.abaixo), `${onde}, chao.ponte: "abaixo" precisa ser uma cor '#rrggbb'`);
   if (c.estilo === 'orla') {
     faltando(c, ['abaixo', 'mosaico', 'rua'], `${onde}, chao.ponte (estilo 'orla')`);
@@ -889,6 +925,10 @@ function validarFases(f, exigir, faltando) {
         }
       }
     });
+    // v0.55.0: fase de um veículo só, e o que é preciso ter para entrar
+    if (fase.veiculo !== undefined) exigir(f.veiculos[fase.veiculo] && f.veiculos[fase.veiculo].garagem, `${onde}: o veículo "${fase.veiculo}" não existe ou não é do jogador`);
+    if (mapa && mapa.agua) exigir(fase.veiculo && f.veiculos[fase.veiculo] && f.veiculos[fase.veiculo].agua, `${onde}: mapa debaixo d'água pede "veiculo" com o bloco "agua" na ficha`);
+    if (fase.exige) { const v = f.veiculos[fase.exige.veiculo]; exigir(v && v.garagem && (!fase.exige.melhoria || v.garagem.melhorias[fase.exige.melhoria]), `${onde}, exige: veículo ou melhoria não existe`); }
     if (fase.poderRecomendado !== undefined) {
       exigir(Number.isFinite(fase.poderRecomendado) && fase.poderRecomendado > 0, `${onde}: "poderRecomendado" precisa ser um número maior que 0`);
     }
@@ -913,6 +953,7 @@ const CAMPOS_TIPO_HAB = {
   pulo_jato: ['altura', 'controle', 'velocidadeAr', 'alturaMaxima', 'dano', 'raio'],
   chuva_misseis: ['arma', 'quantidade', 'intervalo', 'inicio', 'area', 'altura'],
   bomba_papo: ['arma', 'queda'],                      // v0.54.0 (Pelicano)
+  torpedo: ['arma', 'alcance', 'cone', 'curva'],      // v0.55.0 (debaixo d'água)
   arrancada: ['duracao', 'velocidade', 'raio', 'cor'],
   mergulho: ['arma', 'subir', 'preparo', 'velocidade', 'alcance', 'adiante', 'volta', 'protecao']
 };
@@ -1044,6 +1085,7 @@ function validarChefes(f, exigir, faltando) {
   };
   for (const [id, c] of Object.entries(f.chefes || {})) {
     const onde = `chefe "${id}" (data/chefes)`;
+    if (c.luta === 'tubarao') { validarTubarao(f, c, onde, exigir, faltando, som); continue; }   // v0.55.0
     if (c.voo) { validarChefeVoador(f, c, onde, exigir, faltando, som, arma); continue; }
     faltando(c, CAMPOS_VEICULO.filter((k) => k !== 'aparencia' || !(c.visual && c.visual.imagem)), onde);   // por imagem: sem "aparencia"
     faltando(c, CAMPOS_CHEFE, onde);
@@ -1064,6 +1106,35 @@ function validarChefes(f, exigir, faltando) {
     if (c.sons) for (const [k, v] of Object.entries(c.sons)) som(v, `${onde}, sons.${k}`);
     validarTentaculos(f, c, onde, exigir, faltando, som);
   }
+}
+
+// v0.55.0: Tubarão-robô: ronda no fundo, bote com a boca de ponto fraco, investida e torpedos.
+export const ATAQUES_TUBARAO = ['bote', 'investida', 'torpedos'];
+function validarTubarao(f, c, onde, exigir, faltando, som) {
+  const maiores = (n, l) => { const o = c[n], q = `${onde}, bloco ${n}`; faltando(o || {}, l, q); for (const k of l) if (o && o[k] !== undefined) exigir(o[k] > 0, `${q}: "${k}" precisa ser maior que 0`); };
+  faltando(c, ['nome', 'vida', 'chassi', 'blindagem', 'acerto', 'acertoFrente', 'boca', 'voo', 'longe', 'ronda', 'bote', 'investida', 'torpedos', 'tonto', 'cansaco', 'visual', 'explosaoMorte', 'comportamento', 'entrada', 'ataques'], onde);
+  exigir(c.vida > 0 && c.acertoFrente > 0, `${onde}: "vida" e "acertoFrente" precisam ser maiores que 0`);
+  exigir(c.blindagem > 0 && c.blindagem < 1, `${onde}: "blindagem" é a fração do dano que entra fora da boca: entre 0 e 1`);
+  exigir(Array.isArray(c.acerto) && c.acerto.length > 0 && c.acerto.every((a) => Number.isFinite(a.x) && Number.isFinite(a.y) && a.raio > 0), `${onde}: "acerto" precisa de círculos { x, y, raio }`);
+  maiores('boca', ['raio', 'lado', 'dano']); maiores('voo', ['altura', 'teto', 'margem', 'chegada', 'velocidadeChegada', 'camera', 'nado']); maiores('longe', ['tamanho', 'azul', 'tempo']); maiores('ronda', ['tempo', 'altura', 'passa']);
+  maiores('bote', ['aviso', 'fim', 'raio', 'miolo', 'cresce', 'piso', 'dano', 'tremor', 'depois']); maiores('investida', ['aviso', 'meia', 'miolo', 'velocidade', 'corpo', 'fora', 'dano', 'tremor']);
+  maiores('torpedos', ['aviso', 'chega', 'depois', 'distancia', 'velocidade', 'quantidade', 'intervalo', 'vida', 'raio', 'anda', 'curva', 'segue', 'dura', 'dano']);
+  maiores('tonto', ['tempo', 'distancia', 'velocidade']); maiores('cansaco', ['depois', 'conta', 'tempo', 'distancia', 'velocidade']);
+  for (const n of ['bote', 'investida', 'torpedos']) if (c[n]) {
+    exigir(c[n].aviso >= 1.3, `${onde}, bloco ${n}: "aviso" precisa ter pelo menos 1,3 s (tempo de a criança sair)`);
+    som(c[n].som, `${onde}, ${n}.som`); som(c[n].somAviso, `${onde}, ${n}.somAviso`);
+  }
+  if (c.longe) exigir(c.longe.tamanho < 0.6, `${onde}, bloco longe: "tamanho" até 0.6 (senão ele não parece longe)`);
+  if (c.bote) { exigir(c.bote.fim < 0.9, `${onde}, bloco bote: "fim" precisa deixar tempo para o torpedo chegar (menos de 0.9)`); exigir(f.armas[c.bote.cancela], `${onde}, bloco bote: a arma "${c.bote.cancela}" não existe`); exigir(c.bote.marca && corDePerigo(c.bote.marca.cor), `${onde}, bloco bote: marca.cor precisa ser vermelho, laranja ou amarelo (cor de perigo)`); }
+  if (c.cansaco) exigir(c.cansaco.depois <= 60, `${onde}, bloco cansaco: "depois" até 60 s (sem isto a luta pode travar)`);
+  exigir(c.visual && c.visual.escala > 0 && c.visual.desenho, `${onde}: "visual" precisa de "desenho" e "escala"`);
+  if (c.sons) for (const [k, v] of Object.entries(c.sons)) som(v, `${onde}, sons.${k}`);
+  let antes = 1;
+  const lista = (l, o) => { exigir(Array.isArray(l) && l.length > 0, `${o}: "ataques" precisa ter pelo menos um ataque`); (l || []).forEach((a, i) => { exigir(ATAQUES_TUBARAO.includes(a.tipo), `${o}, ataque ${i + 1}: tipo "${a.tipo}" não existe (use ${ATAQUES_TUBARAO.join(', ')})`); exigir(a.peso > 0 && a.recarga >= 0, `${o}, ataque ${i + 1}: precisa de "peso" maior que 0 e "recarga"`); }); };
+  lista(c.ataques, onde);
+  (c.estagios || []).forEach((e, i) => { const o = `${onde}, estágio ${i + 1}`; exigir(e.vidaAbaixo > 0 && e.vidaAbaixo < antes, `${o}: "vidaAbaixo" precisa ficar entre 0 e ${antes}`); antes = e.vidaAbaixo || antes; if (e.ronda !== undefined) exigir(e.ronda >= 1.5, `${o}: "ronda" de 1,5 s ou mais`); if (e.ataques) lista(e.ataques, o); });
+  const dica = c.apresentacao && c.apresentacao.dica;
+  if (dica) exigir(f.textos[dica], `${onde}, apresentacao: o texto da dica "${dica}" não existe em data/textos.js`);
 }
 
 // v0.36.0: chefe que voa (bloco "voo"; Arara): sem corpo físico, com turbina, bombas, bico, rasante, queda e cansaço.

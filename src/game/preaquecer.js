@@ -22,13 +22,14 @@ import { Veiculo } from '../engine/veiculo.js';
 import { Voador } from '../engine/voador.js';
 import { Chefe } from '../engine/chefe.js';
 import { ChefeVoador } from '../engine/chefe-voador.js';
+import { ChefeTubarao } from '../engine/chefe-tubarao.js';
 import { Torre } from '../engine/torre.js';
 import { ApoioAereo } from '../engine/apoio.js';
 import { torrePintada } from '../engine/arte-torre-pintada.js';
 import { apoioPintado, soltarApoios } from '../engine/arte-aereo-pintado.js';
 import { imagem, urlsCenario } from '../engine/imagens.js';
 import { arteDe } from '../engine/arte-veiculo.js';
-import { imagensDoPelicano, soltarSubmarino } from '../engine/arte-pelicano.js';
+import { imagensDoPelicano, soltarSubmarino, usarFolhaDoMar, pedirFolhaDoMar } from '../engine/arte-pelicano.js';
 import { corViva, pedirEfeitos, soltarExplosoes } from '../engine/figuras-efeitos.js';
 import { prepararFigurasAtivos } from './efeitos-ativos.js';
 import { usaApagao, pintar } from './apagao.js';
@@ -156,7 +157,7 @@ export function* passosPreaquecer(p, equipeInimiga) {
       yield;
     }
   }
-  for (const id of chefes) if (uma('chefe|' + id, () => { const fc = f.chefes[id], c = fc.voo ? new ChefeVoador(fc, 0, 0, equipeInimiga) : new Chefe(mundo, fc, f.armas, 0, 0, -1, equipeInimiga); if (c.arte.preaquecer) c.arte.preaquecer(ctx); return c; }, true)) yield;
+  for (const id of chefes) if (uma('chefe|' + id, () => { const fc = f.chefes[id], c = fc.voo ? new (fc.luta === 'tubarao' ? ChefeTubarao : ChefeVoador)(fc, 0, 0, equipeInimiga) : new Chefe(mundo, fc, f.armas, 0, 0, -1, equipeInimiga); if (c.arte.preaquecer) c.arte.preaquecer(ctx); return c; }, true)) yield;
   for (const id of torres) {
     if (!uma('torre|' + id, () => new Torre(f.torres[id], f.armas[f.torres[id].arma], 0, 0, equipeInimiga))) continue;
     // v0.23.0: torre pintada: lâmpada acesa e brilhos também; imagem ainda baixando -> tenta de novo
@@ -240,8 +241,8 @@ export function* passosImagens(p, espera) {
   const f = p.f, l = [], { veiculos, chefes, torres } = idsDaPartida(p), cen = p.mapa.paisagem && f.cenarios[p.mapa.paisagem.cenario];
   if (cen) for (const u of urlsCenario(cen)) l.push(() => imagem(u));
   for (const id of chefes) { const a = arteDe(f.chefes[id]); if (a.pedirImagem) l.push(() => a.pedirImagem()); }
-  for (const fi of [p.fichaTanque, ...[...veiculos].map((id) => f.veiculos[id])]) { const v = fi.visual; if (v && v.modo === 'pintado' && v.pintado) l.push(() => imagem(v.pintado.arquivo)); if (v && v.voador) l.push(() => imagem(v.voador.arquivo)); }
-  soltarSubmarino();
+  for (const fi of [p.fichaTanque, ...[...veiculos].map((id) => f.veiculos[id])]) { const v = fi.visual; if (v && v.modo === 'pintado' && v.pintado) l.push(() => imagem(v.pintado.arquivo)); if (v && v.voador) l.push(() => imagem(v.voador.arquivo)); if (v && v.formiga) l.push(() => imagem(v.formiga.arquivo)); }
+  soltarSubmarino(); usarFolhaDoMar(!!p.mapa.agua); if (p.mapa.agua) l.push(pedirFolhaDoMar);   // v0.55.0
   if (p.fichaTanque.voo) for (const u of imagensDoPelicano) l.push(() => imagem(u));
   if (p.drone && p.drone.artes.pintado) l.push(() => p.drone.artes.pintado.img);
   // v0.23.0: torres desta partida e só a aeronave do tanque escolhido (as outras saem da memória)

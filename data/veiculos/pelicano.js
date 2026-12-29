@@ -58,6 +58,10 @@ export default {
     }
   },
 
+  // Debaixo d'água (mapas com o bloco "agua", v0.55.0): o LB vira o torpedo do bico. A espera acompanha a melhoria da Bateria.
+  // alcance (m) e cone (graus) = até onde ele escolhe um alvo sozinho; curva = quanto o torpedo vira atrás dele (graus por segundo)
+  agua: { lb: { nome: 'Torpedo do Bico', tipo: 'torpedo', icone: 'foguete', recarga: 4.5, arma: 'torpedo-pelicano', alcance: 26, cone: 70, curva: 150, piscarPronto: true, som: 'missil_helicoptero' } },
+
   garagem: {
     nome: 'Pelicano',
     descricao: 'Drone grande para dois: um pilota, o outro cuida do canhão de baixo.',

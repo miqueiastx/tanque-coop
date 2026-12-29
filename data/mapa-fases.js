@@ -19,7 +19,8 @@ export default {
     'fase-2': { x: 761, y: 705 },
     'fase-3': { x: 1078, y: 556 },
     'fase-4': { x: 1385, y: 668 },
-    'fase-5': { x: 2800, y: 740 }
+    'fase-5': { x: 2800, y: 740 },
+    'fase-6': { x: 3628, y: 396 }     // a ilhota no horizonte (v0.55.0)
   },
   // Fases ainda ESCONDIDAS ("escondida: true" na ficha) que já aparecem no fim do mapa, com cadeado e
   // "Em breve". Não podem ser jogadas por aqui e não contam no progresso.
@@ -39,7 +40,7 @@ export default {
   },
 
   // CAMINHO DO ROBÔ entre os marcadores (v0.39.0, src/game/robo-mapa.js): 'fase de saída>fase de chegada', em px do mapa
-  // inteiro, sem repetir os marcadores. morros = contorno do que passa na frente da estrada. jaTracado = até ali a linha
+  // inteiro, sem repetir os marcadores. voo = trecho pelo mar: quem anda é o Pelicano voando (v0.55.0). morros = contorno do que passa na frente da estrada. jaTracado = até ali a linha
   // tracejada já existe (é a mesma estrada do trecho anterior). FASE NOVA: sem trecho aqui, o robô só não anda até ela.
   caminho: {
     'fase-1>fase-2': { pontos: [[262, 812], [322, 838], [372, 856], [430, 842], [560, 818], [650, 806], [722, 774], [764, 738]] },
@@ -50,7 +51,8 @@ export default {
       pontos: [[1362, 661], [1334, 634], [1325, 602], [1340, 574], [1375, 553], [1420, 536], [1478, 513], [1497, 480],
         [1504, 447], [1540, 434], [1700, 443], [1845, 455], [1936, 466], [2027, 481], [2109, 499], [2163, 514], [2195, 534], [2191, 555], [2141, 582], [2104, 607], [2098, 634], [2118, 666], [2163, 693], [2254, 725], [2322, 752], [2370, 768], [2404, 752], [2419, 712], [2402, 672],
         [2372, 640], [2390, 605], [2450, 590], [2570, 600], [2746, 655], [2770, 700]],
-      morros: [[[2328, 672], [2320, 604], [2350, 566], [2405, 536], [2460, 496], [2570, 440], [2740, 470], [2754, 560], [2746, 640], [2744, 700], [2760, 738], [2720, 765], [2440, 700], [2412, 648], [2388, 660], [2360, 674]]] }
+      morros: [[[2328, 672], [2320, 604], [2350, 566], [2405, 536], [2460, 496], [2570, 440], [2740, 470], [2754, 560], [2746, 640], [2744, 700], [2760, 738], [2720, 765], [2440, 700], [2412, 648], [2388, 660], [2360, 674]]] },
+    'fase-5>fase-6': { voo: true, pontos: [[2880, 706], [3010, 640], [3170, 580], [3340, 520], [3500, 456]] }
   },
 
   marcador: { raio: 26, raioEscolhido: 34, anel: 6, brilho: 30, pulso: 0.03 },   // px; pulso = quanto cresce e encolhe

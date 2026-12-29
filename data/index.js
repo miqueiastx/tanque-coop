@@ -16,6 +16,8 @@ import pelicano from './veiculos/pelicano.js';   // v0.54.0: drone grande de doi
 import besouro from './veiculos/besouro.js';
 import formiga from './veiculos/formiga.js';
 import mosquito from './veiculos/mosquito.js';
+import minaMar from './veiculos/mina-mar.js';
+import formigaMar from './veiculos/formiga-mar.js';
 import rinoceronte from './veiculos/rinoceronte.js';
 
 // --- Chefões ---
@@ -24,6 +26,7 @@ import fortaleza from './chefes/fortaleza.js';
 import mamute from './chefes/mamute.js';
 import polvo from './chefes/polvo.js';
 import arara from './chefes/arara.js';
+import tubarao from './chefes/tubarao.js';
 
 // --- Suportes (drone) ---
 import beijaFlor from './suportes/beija-flor.js';
@@ -75,6 +78,8 @@ import bombaMamute from './armas/bomba-mamute.js';
 import canhaoPolvo from './armas/canhao-polvo.js';
 import canhaoArara from './armas/canhao-arara.js';
 import bombaArara from './armas/bomba-arara.js';
+import bombaMar from './armas/bomba-mar.js';
+import torpedoPelicano from './armas/torpedo-pelicano.js';
 
 // --- Torres (inimigos parados na estrada) ---
 import torreMetralhadora from './torres/torre-metralhadora.js';
@@ -87,6 +92,7 @@ import canionDourado from './mapas/canion-dourado.js';
 import picosGelados from './mapas/picos-gelados.js';
 import terceiraPonte from './mapas/terceira-ponte.js';
 import orlaDoRio from './mapas/orla-do-rio.js';
+import noronha from './mapas/noronha.js';
 
 // --- Modos de jogo ---
 import ondas from './modos/ondas.js';
@@ -98,6 +104,7 @@ import fase2 from './fases/fase-2.js';
 import fase3 from './fases/fase-3.js';
 import fase4 from './fases/fase-4.js';
 import fase5 from './fases/fase-5.js';
+import fase6 from './fases/fase-6.js';
 
 // --- Fases bônus "Defenda a Base" (v0.14.0): uma por fase, liberada com as 3 estrelas dela ---
 import baseEsperanca from './bonus/base-esperanca.js';
@@ -127,10 +134,10 @@ function porId(lista) {
 }
 
 // Versão do jogo. Ao publicar, mude também em versao.json e no começo do carregador (index.html).
-export const versao = '0.54.0';
+export const versao = '0.55.0';
 
-export const veiculos = porId([tatu, jabuti, lebre, tita, pelicano, besouro, rinoceronte, formiga, mosquito]);
-export const chefes = porId([colosso, fortaleza, mamute, polvo, arara]);
+export const veiculos = porId([tatu, jabuti, lebre, tita, pelicano, besouro, rinoceronte, formiga, mosquito, minaMar, formigaMar]);
+export const chefes = porId([colosso, fortaleza, mamute, polvo, arara, tubarao]);
 export const suportes = porId([beijaFlor, coruja, abelha, vagaLume, copilotoPelicano]);
 
 // --- Equipamentos (v0.11.0): peças da garagem (ativos e módulos, do tanque e do drone) ---
@@ -148,15 +155,15 @@ export const equipamentos = catalogo([[tanqueAtivos, 'ativo', 'tanque'], [tanque
   [droneAtivos, 'ativo', 'drone'], [droneModulos, 'modulo', 'drone']]);
 export const armas = porId([canhaoTatu, metralhadoraGiratoria, canhaoRaio, metralhadoraBeijaFlor, canhaoInimigo, canhaoColosso, bombaColosso,
   missilTatu, missilHelicoptero, missilBeijaFlor, metralhadoraTorre, canhaoTorre,
-  canhaoFortaleza, morteiroFortaleza, canhaoMamute, bombaMamute, canhaoPolvo, canhaoArara, bombaArara, canhaoJabuti, minaJabuti, bombaFormiga, quedaMosquito, bombaBombardeiro,
+  canhaoFortaleza, morteiroFortaleza, canhaoMamute, bombaMamute, canhaoPolvo, canhaoArara, bombaArara, bombaMar, torpedoPelicano, canhaoJabuti, minaJabuti, bombaFormiga, quedaMosquito, bombaBombardeiro,
   metralhadoraDupla, fogueteLebre, tiroJato, chiclete, estalinho, bexigaTinta,
   lunetaCoruja, olharCoruja, ferraoAbelha, ferraoMiniAbelha, raioVagaLume, missilTita, missilChuvaTita, canhoesTita, bicoPelicano, ventrePelicano, bombaPelicano, ondaPelicano]);
 export const torres = porId([torreMetralhadora, torreCanhao]);
-export const mapas = porId([camposOndulados, canionDourado, picosGelados, terceiraPonte, orlaDoRio, campoDeTreino]);
+export const mapas = porId([camposOndulados, canionDourado, picosGelados, terceiraPonte, orlaDoRio, noronha, campoDeTreino]);
 export const modos = porId([ondas, semFim]);
 
 // Fases, NA ORDEM em que liberam (concluir uma libera a próxima).
-const listaFases = [fase1, fase2, fase3, fase4, fase5];
+const listaFases = [fase1, fase2, fase3, fase4, fase5, fase6];
 // v0.30.0: fases escondidas (campo "escondida" na ficha): existem no jogo, mas ficam fora do mapa e do progresso.
 const fasesEscondidas = [];
 export const fases = porId([...listaFases, ...fasesEscondidas]);
@@ -179,8 +186,9 @@ import cenarioCanion from './cenarios/canion.js';
 import cenarioNeve from './cenarios/neve.js';
 import cenarioPonte from './cenarios/ponte.js';
 import cenarioRio from './cenarios/rio.js';
+import cenarioNoronha from './cenarios/noronha.js';
 import cenarioGaragem from './cenarios/garagem.js';
-export const cenarios = porId([cenarioCampos, cenarioCanion, cenarioNeve, cenarioPonte, cenarioRio, cenarioGaragem]);
+export const cenarios = porId([cenarioCampos, cenarioCanion, cenarioNeve, cenarioPonte, cenarioRio, cenarioNoronha, cenarioGaragem]);
 // Garagem (compra de tanques e melhorias): páginas, fundo, preços padrão
 export { default as garagem } from './garagem.js';
 // Área de teste (v0.53.0): alvos, placas e regras do treino

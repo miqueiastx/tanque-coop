@@ -13,7 +13,7 @@ export default {
   dicas: {
     confirmar: 'Confirmar', voltar: 'Voltar', entrar: 'Entrar', sair: 'Sair', continuar: 'Continuar', jogar: 'Jogar',
     semFim: 'Sem fim', bonusCurto: 'Bônus', mudar: 'Mudar', assistir: 'Assistir', aba: 'Aba', menu: 'Menu', trocar: 'Trocar', comprar: 'Comprar', melhorar: 'Melhorar', usar: 'Usar', cancelar: 'Cancelar', pular: 'Pular',
-    escolher: 'Escolher', testar: 'Testar'
+    escolher: 'Escolher', testar: 'Testar', garagem: 'Garagem'
   },
   // Título e entrada dos jogadores
   aperte: 'Aperte',
@@ -48,6 +48,8 @@ export default {
   // Dica da primeira vez que um inimigo aparece na tela (v0.27.0): id da ficha -> linhas (a primeira é o título).
   dicaInimigo: {
     formiga: ['FORMIGA-BOMBA', 'Atire de longe! Se ela explodir perto', 'de outros inimigos, eles também levam dano.'],
+    'mina-mar': ['MINA FLUTUANTE', 'Atire de longe! Perto de você ela acende,', 'pisca e explode.'],
+    'formiga-mar': ['FORMIGA-HÉLICE', 'Ela nada atrás de você e explode.', 'Atire antes, ou suba e desça para escapar.'],
     mosquito: ['MOSQUITO', 'Ele rouba a energia do drone!', 'Acerte quando o olho brilhar,', 'ou ande com o tanque para desviar.']
   },
   // {apoio} da dica, por tanque (v0.23.1). Tanque novo sem linha aqui usa "padrao".
@@ -69,6 +71,8 @@ export default {
   // rodapé do mapa de fases (v0.31.0): palavra antes de cada valor
   mapaChefe: 'Chefe:', mapaPoder: 'Poder', mapaRecorde: 'Recorde', mapaPremio: 'Prêmio', mapaFalta: 'Falta:', mapaTodas: '{n} estrelas',
   faseBloqueadaDica: 'Vença a fase anterior',
+  // v0.55.0: fase que pede um veículo e uma melhoria (campo "exige"); com A, o mapa leva para a garagem
+  faseFalta: { veiculo: 'Compre o Pelicano na garagem', melhoria: 'Compre o Kit submarino na garagem' },
   // Área de teste (v0.53.0)
   treinoTitulo: 'Área de Teste', treinoDano: 'Dano por segundo: {n}', treinoEntrou: 'O drone agora é seu!',
   // v0.14.0: estrelas (os critérios vêm de data/ajustes.js) e a fase bônus "Defenda a Base"
@@ -88,6 +92,7 @@ export default {
   bonusPremioBase: 'Base salva',
   bonusBase: 'BASE',
   polvoDica: 'Drone nos tentáculos, canhão no olho!',
+  tubaraoDica: 'Fujam do círculo laranja! E atirem dentro da boca dele!',   // v0.55.0
   araraDica: 'Olhem a sombra no chão e saiam de baixo! Drone, mire nas turbinas!',   // v0.36.0
   bonusFala: 'Proteja a Base Esperança até o tempo acabar! Cada inimigo destruído vale diamantes.',
   faseBloqueadaAviso: 'Vença a fase anterior!',
@@ -249,6 +254,7 @@ export default {
   labAgora: 'Agora:', labMedindo: 'Agora: medindo...', labHistorico: 'Combinações já medidas:',
   labPolvo: 'Começar no Polvo (não vale para o progresso)',
   labArara: 'Começar na Arara (não vale para o progresso)',
+  labTubarao: 'Começar no Tubarão (não vale para o progresso)',
   labEscondida: 'Fase {n} (em construção)', labAbrir: '▶ abrir',   // v0.30.0: fases com "escondida" na ficha
   labGrupos: { ceu: 'Céu/fundo', meio: 'Camada do meio', objetos: 'Objetos do cenário', terreno: 'Terreno', deformacao: 'Crateras no contorno', marcas: 'Marcas e rachaduras', cacheChao: 'Chão em cache',
     veiculos: 'Veículos', chefe: 'Chefe', furia: 'Fúria (tinta e aura)', brilhos: 'Brilhos (olhos, luzes, clarões)', pecas: 'Destroços', particulas: 'Partículas',

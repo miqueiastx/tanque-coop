@@ -5,6 +5,7 @@
 // ============================================================================
 import { toque } from '../engine/toque.js';
 import { Espera } from './espera.js';
+import { Agua } from './agua.js';
 import { ToqueMenus } from './toque-menus.js';
 import { ToquePartida } from './toque-partida.js';
 import { configurarArteImagem, chefesAntigos } from '../engine/arte-imagem.js';
@@ -71,7 +72,9 @@ import { Apagao, pintar as pintarInimigo } from './apagao.js';
 import { Voadores } from './voadores.js';
 import { Tentaculos } from './tentaculos.js';
 import { LutaArara } from './arara.js';
+import { LutaTubarao } from './tubarao.js';
 import { ChefeVoador } from '../engine/chefe-voador.js';
+import { ChefeTubarao } from '../engine/chefe-tubarao.js';
 import { borraoDasAsas } from '../engine/arte-voador.js';
 
 export const EQUIPE_JOGADOR = 0;
@@ -172,9 +175,10 @@ export class Partida {
     };
     this.tita = new EfeitosTita();
     this.pelicano = new Pelicano();   // v0.54.0
+    this.agua = new Agua();           // v0.55.0: fases debaixo d'água
     this.voadores = new Voadores();
     // v0.36.0: lutas especiais de chefe (mesma forma: src/game/luta-chefe.js); surgirChefe escolhe pela ficha
-    this.lutas = { tentaculos: new Tentaculos(), voo: new LutaArara() };
+    this.lutas = { tentaculos: new Tentaculos(), voo: new LutaArara(), tubarao: new LutaTubarao() };
     this.luta = this.lutas.tentaculos;
     // v0.14.2: a ilustração da Base Esperança (fase bônus) começa a baixar já na abertura do jogo
     // (v0.18.1: no perfil leve, só ao entrar na fase bônus)
@@ -584,16 +588,36 @@ export class Partida {
   }
 
   // 'acima' | 'perto' | 'abaixo' do Poder recomendado da fase (sem recomendado: 'acima').
-  faixaPoderFase(fase) { return faixaPoder(this.poder(), fase && fase.poderRecomendado, this.f.garagem.poder); }
+  faixaPoderFase(fase) { return faixaPoder(this.poder(fase && fase.veiculo), fase && fase.poderRecomendado, this.f.garagem.poder); }
+
+  // v0.55.0: fase que se joga com um veículo só (campo "veiculo"); as outras, com o escolhido na garagem.
+  veiculoDaPartida() { return (this.fase && this.fase.veiculo) || this.tanqueEscolhido(); }
+  // Debaixo d'água o LB do veículo troca (bloco "agua" da ficha dele). Uma cópia por ficha, guardada.
+  naAgua(ficha) {
+    if (!this.mapa.agua || !ficha.agua) return ficha;
+    const g = this.fichasNaAgua || (this.fichasNaAgua = new Map());
+    if (!g.has(ficha)) {
+      const de = this.f.veiculos[ficha.id].habilidades.lb.recarga, lb = ficha.agua.lb;
+      g.set(ficha, { ...ficha, habilidades: { ...ficha.habilidades, lb: { ...lb, recarga: lb.recarga * ficha.habilidades.lb.recarga / de } } });
+    }
+    return g.get(ficha);
+  }
+  // O que falta para abrir a fase, além de vencer a anterior (campo "exige"): 'veiculo', 'melhoria' ou null.
+  faltaNaFase(id) {
+    const e = this.f.fases[id] && this.f.fases[id].exige, pr = this.progresso;
+    if (!e || !pr) return null;
+    if (!pr.possui(e.veiculo, this.f.veiculos[e.veiculo].garagem.preco)) return 'veiculo';
+    return e.melhoria && !pr.niveis(e.veiculo)[e.melhoria] ? 'melhoria' : null;
+  }
 
   // Fichas da próxima partida: tanque escolhido e drone, com as peças dos encaixes, as
   // melhorias e os módulos (src/game/equipar.js; uma cópia por combinação, guardada).
   // efeitos = efeitos especiais dos módulos (curaFimOnda, bonusDiamantes); sinais = o que
   // aparece quando um módulo age (ver sinalizar).
   escolherFichas() {
-    const f = this.f, pr = this.progresso, tr = this.treino && this.selecao, id = (tr && tr.tanque) || this.tanqueEscolhido();
+    const f = this.f, pr = this.progresso, tr = this.treino && this.selecao, id = (tr && tr.tanque) || this.veiculoDaPartida();
     const mt = montarEquipado(f, pr, id), md = montarEquipado(f, pr, mt.ficha.tripulante || (tr && tr.drone) || 'drone');   // área de teste: o da página, sem trocar o escolhido
-    this.fichaTanque = mt.ficha;
+    this.fichaTanque = this.naAgua(mt.ficha);
     this.fichaDrone = md.ficha;
     this.efeitosModulos = { ...md.efeitos };
     for (const k in mt.efeitos) this.efeitosModulos[k] = (this.efeitosModulos[k] || 0) + mt.efeitos[k];
@@ -628,7 +652,7 @@ export class Partida {
     this.veiculos = [this.tanque];
     this.inimigos = [];
     this.drone = criarSuporte(this.fichaDrone, this.f.armas[this.fichaDrone.arma], this.tanque);
-    this.pelicano.limpar();
+    this.pelicano.limpar(); this.agua.montar(this);
     this.drone.armaTurbo = this.fichaDrone.armaTurbo ? this.f.armas[this.fichaDrone.armaTurbo] : null;
     this.raios.limpar(); this.apagao.limpar(); this.armasTanque.limpar();
     this.drone.carga = null;    // Olhar de Coruja carregando (v0.12.0)
@@ -711,7 +735,8 @@ export class Partida {
     ent.emPartida(this.estado === 'jogando');   // v0.53.0: a troca de botões só vale na luta
     ent.atualizar(dt);
     if (this.desempenho) this.desempenho.passo(dt);
-    this.tempo += dt;
+    this.tempo += dt; this.cenario.tempo = this.tempo;
+    this.sons.definirMeio(this.agua.cfg && !this.hud.telas.telaPropria(this) && this.estado !== 'cena' ? this.agua.cfg.som : null);   // sons abafados debaixo d'água
     const luta = NA_LUTA.includes(this.estado) && !this.querViagem; if (luta !== obrasPausadas()) pausarObras(luta); garagemAberta(this.estado === 'garagem'); pedirRobo(this);   // robô 3D: nada é gerado durante a luta
     this.droneManual = ent.vagaAtiva(1) || ent.tecladoJogador2Ativo;
     rotular(this);
@@ -867,7 +892,7 @@ export class Partida {
 
   // A última linha diz o que o especial DESTE tanque chama (data/textos.js, dicaApoio).
   textosDicaEspecial() {
-    const t = this.f.textos, apoio = t.dicaApoio[this.tanqueEscolhido()] || t.dicaApoio.padrao;
+    const t = this.f.textos, apoio = t.dicaApoio[this.veiculoDaPartida()] || t.dicaApoio.padrao;
     return t.dicaEspecial.map((s) => this.hud.comBotao(s).replace('{apoio}', apoio));
   }
 
@@ -1000,7 +1025,7 @@ export class Partida {
     // Polvo: os tentáculos também; com o olho fechado, a cabeça só é alvo se não houver mais ninguém (Arara no ar: a turbina)
     if (this.luta.ativo) {
       for (const q of this.luta.lista) if (q.vivo && q.estado !== 'chega') al.push(q);
-      if (this.chefe && this.chefe.fechado && al.length > 1) { const i = al.indexOf(this.chefe); if (i >= 0) al.splice(i, 1); }
+      if (this.chefe && (this.chefe.intocavel || (this.chefe.fechado && al.length > 1))) { const i = al.indexOf(this.chefe); if (i >= 0) al.splice(i, 1); }
     }
 
     if (t.vivo) {
@@ -1121,6 +1146,7 @@ export class Partida {
     if (jogando) { this.ondas.atualizar(dt, this); this.dicaDeInimigo(); }
     this.olharRobo.atualizar(this, dt);
     this.fumacasVeiculos(dt);
+    this.agua.atualizar(this, dt);
     this.particulas.atualizar(dt);
     this.destrocos.atualizar(dt, g, this.terreno, this.particulas);
     this.cenario.destrutiveis.atualizar(dt, g, this.terreno, this.acoesObjetos);
@@ -1690,9 +1716,10 @@ export class Partida {
     // v0.32.0: o drone vale mais em quem tem "danoDrone" na ficha (tentáculos do Polvo)
     const doDrone = v.ficha.danoDrone && equipe === EQUIPE_JOGADOR && this.armaDoDrone(arma) ? v.ficha.danoDrone : 1;
     // v0.13.0: arma.fracaoChefe = fração do dano no chefe (mísseis da Chuva de Mísseis)
-    const noChefe = v.chefe && arma.fracaoChefe !== undefined ? arma.fracaoChefe : 1;
+    const noChefe = (v.chefe || v.pontoFraco) && arma.fracaoChefe !== undefined ? arma.fracaoChefe : 1;
     // v0.27.1: arma.maximoTanque = teto de uma explosão no tanque, em fração da vida cheia
     const teto = v === this.tanque && arma.maximoTanque ? v.vidaMax * arma.maximoTanque : Infinity;
+    if (v.pontoFraco) v.arma = arma;   // a boca do Tubarão quer saber quem a acertou
     const real = v.receberDano(Math.min(teto, dano) * bonus * doDrone * noChefe);
     if (equipe === EQUIPE_JOGADOR && real > 0) this.carregarEspecial(arma, real, v);
     return real;
@@ -1901,7 +1928,7 @@ export class Partida {
     const borda = this.mapa.terreno.paredeBorda + ficha.chassi.largura + 2;
     const x = Math.min(this.focoX + en.distancia, this.terreno.comprimento - borda);
     const y = this.alturaMaxima(x, ficha.chassi.largura / 2) + en.alturaQueda;
-    const c = ficha.voo ? new ChefeVoador(ficha, x, y, EQUIPE_INIMIGA) : new Chefe(this.mundo, ficha, this.f.armas, x, y, -1, EQUIPE_INIMIGA);
+    const c = ficha.voo ? new (ficha.luta === 'tubarao' ? ChefeTubarao : ChefeVoador)(ficha, x, y, EQUIPE_INIMIGA) : new Chefe(this.mundo, ficha, this.f.armas, x, y, -1, EQUIPE_INIMIGA);
     c.vidaMax = c.vida = ficha.vida * multVida;
     c.multDano = multDano;
     this.inimigos.push(c);
@@ -1910,7 +1937,7 @@ export class Partida {
     c.ladoJogador = Math.sign(this.tanque.x - c.x) || c.direcao;   // ver atualizarPassagemChefe
     c.anguloInicialPose = c.anguloAlvo;
     this.luta.limpar();
-    this.luta = ficha.voo ? this.lutas.voo : this.lutas.tentaculos;
+    this.luta = this.lutas[ficha.luta || (ficha.voo ? 'voo' : 'tentaculos')];
     this.luta.iniciar(this, c);
     // Apresentação: toda vez que o chefe chega. Chefe sem o bloco na ficha: entrada curta.
     if (ficha.apresentacao && this.estado === 'jogando') {
@@ -2147,7 +2174,7 @@ export class Partida {
     const reg = pr ? pr.registrarBonus({ faseId: b.fase, diamantes: this.diamantesPartida, salvou }) : { recorde: false };
     if (pr && this.falaBonus) pr.marcarDica('bonus-fala');
     // v0.18.2: daqui dá para seguir para a fase normal seguinte (se houver e estiver aberta)
-    const seguinte = pr && pr.proximaFase(b.fase), proxima = seguinte && pr.liberada(seguinte) ? seguinte : null;
+    const seguinte = pr && pr.proximaFase(b.fase), proxima = seguinte && pr.liberada(seguinte) && !this.faltaNaFase(seguinte) ? seguinte : null;
     const opcoes = [...(proxima ? ['proxima'] : []), 'denovo', 'garagem', 'menu'];
     this.resultado = {
       bonusModo: true, venceu: salvou, salvou, motivo, abandonou: motivo === 'abandonou', nome: b.nome,
@@ -2235,9 +2262,9 @@ export class Partida {
     const proxima = venceu && fase && pr ? pr.proximaFase(fase.id) : null;
     const opcoes = [];
     // Derrota com Poder abaixo do recomendado: dica da garagem e o atalho vem primeiro.
-    const dicaGaragem = !venceu && !abandonou && fase && fase.poderRecomendado && this.poder() < fase.poderRecomendado
-      ? { poder: this.poder(), recomendado: fase.poderRecomendado } : null;
-    if (proxima && pr.liberada(proxima)) opcoes.push('proxima');
+    const dicaGaragem = !venceu && !abandonou && fase && fase.poderRecomendado && this.poder(fase.veiculo) < fase.poderRecomendado
+      ? { poder: this.poder(fase.veiculo), recomendado: fase.poderRecomendado } : null;
+    if (proxima && pr.liberada(proxima) && !this.faltaNaFase(proxima)) opcoes.push('proxima');
     // v0.18.2: venceu uma fase que tem bônus: "Fase extra" (com cadeado enquanto faltarem estrelas)
     const idBonus = venceu && fase ? this.f.bonusDaFase[fase.id] : null;
     const extra = idBonus ? { id: idBonus, livre: !pr || pr.bonusLiberado(fase.id), novo: bonusLiberado } : null;
@@ -2293,6 +2320,7 @@ export class Partida {
     this.particulas.semFumaca = !pin.fumaca;
     cam.semTremor = !pin.tremor;
     this.cenario.desenharFundo(ctx, cam, pin.ceu, pin.meio, pin.terreno);
+    if (this.agua.cfg && pin.meio) this.agua.desenharFundo(ctx, this);
     const ponte = !!this.mapa.chao.ponte;   // na ponte os objetos de trás ficam EM CIMA da pista, na frente da mureta
     if (pin.objetos && !ponte) this.cenario.desenharObjetos(ctx, cam, 'atras');
     if (this.treino && pin.objetos) this.ondas.desenharPlacas(ctx, this);
@@ -2326,6 +2354,7 @@ export class Partida {
     this.armasTanque.desenhar(ctx, this);
     if (pin.dronesNovos) { this.raios.desenhar(ctx, this); this.apagao.desenhar(ctx, this); }
     if (pin.particulas && antigos) this.particulas.desenhar(ctx, cam, this.tela.escala);
+    this.agua.desenharTinta(ctx, this);
     this.tela.modoTela();
     if (pin.clima) this.cenario.desenharClima(ctx, cam, this.tempo);
     if (pausado) this.fotografar(ctx);

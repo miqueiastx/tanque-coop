@@ -106,7 +106,7 @@ export function pintarMarcas(g, o, marcas, cr) {
     const R = q.raio, s = (k) => sorteioFixo(q.semente + k * 17, 5), ang = -Math.atan2(h(q.x + 0.5) - h(q.x - 0.5), 1);
     const cx = px(q.x), cy = py(h(q.x) + meio), alto = (a0 + b) / 2;
     // lascas arrancadas da aba
-    const n = Math.min(5, 1 + Math.round(R));
+    const n = c.areia ? 0 : Math.min(5, 1 + Math.round(R));   // areia não lasca nem racha
     for (let k = 0; k < n; k++) {
       const x = q.x + ((k + 0.5) / n * 2 - 1) * R * 0.8 + (s(k) - 0.5) * 0.4, w = 0.1 + 0.16 * s(k + 9), y = h(x) - b;
       g.beginPath(); g.moveTo(px(x - w), py(y)); g.lineTo(px(x - w * 0.4), py(y - w * 1.1)); g.lineTo(px(x + w * 0.3), py(y - w * 0.7)); g.lineTo(px(x + w), py(y)); g.closePath();
@@ -120,7 +120,7 @@ export function pintarMarcas(g, o, marcas, cr) {
     g.globalAlpha = 1;
     // rachaduras: riscos quebrados que saem do meio, uns pelo asfalto, outros descendo pela viga
     g.strokeStyle = cr.rachadura; g.lineCap = 'round';
-    const m = Math.round(3 + R * 1.5);
+    const m = c.areia ? 0 : Math.round(3 + R * 1.5);
     for (let k = 0; k < m; k++) {
       const lado = k % 2 ? 1 : -1, desce = k % 3 === 0;
       let x = q.x + lado * R * (0.1 + 0.5 * s(k + 30)), y = desce ? -b : meio + (s(k + 40) - 0.5) * alto;

@@ -132,6 +132,14 @@ export function gomos(tipo, cor) {
 }
 // Grãozinho (terra, gotas de tinta, brilhos): um gomo pequeno na cor da ficha.
 export function grao(cor) { return guardada('grao', cor, fazGrao); }
+// Bolha de ar (v0.55.0): anel claro com um brilho.
+export function bolha() {
+  return guardada('grao', 'bolha', () => [{ ...naFolha(preRenderizar(44, 44, (g) => {
+    g.fillStyle = 'rgba(225,250,255,0.16)'; g.strokeStyle = 'rgba(232,252,255,0.95)'; g.lineWidth = 4;
+    g.beginPath(); g.arc(22, 22, 18, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.strokeStyle = '#ffffff'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.arc(22, 22, 10.5, Math.PI * 1.08, Math.PI * 1.5); g.stroke();
+  })), l: -1.1, t: -1.1, lw: 2.2, lh: 2.2 }]);
+}
 export function risco(cor) { return guardada('risco', cor, fazRisco); }
 export function estrelas(cor) { return cor ? guardada('estrela', cor, fazEstrela) : base.estrela[0]; }
 // cor = campo "corFigura" da ficha da explosão (sem ele: fogo). A outra cor é uma folha à parte, feita antes da partida.

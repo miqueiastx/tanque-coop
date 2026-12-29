@@ -18,6 +18,7 @@ export class Aeronave extends Veiculo {
     this.inclina = 0;
     this.guarda = null;            // altura guardada quando ninguém sobe nem desce
     this.pose = { x, y: 0, angulo: 0 };
+    this.meio = null;              // v0.55.0: debaixo d'água, números que mudam o voo (mapa, agua.nave)
     this.anguloVentre = 0;         // para onde o canhão de baixo aponta (o copiloto escreve)
     const c = this.chassi;
     c.setGravityScale(0); c.setFixedRotation(true);
@@ -45,17 +46,17 @@ export class Aeronave extends Veiculo {
   }
   voar(dt) {
     const V = this.ficha.voo, g = this.guia, v = this.chassi.getLinearVelocity(), h = this.alturaDoChao;
-    const lento = this.mods.length ? multiplicador(this, 'velocidadeMult') : 1;
-    let tx = g ? g.vx : this.mandoX * this.ficha.motor.velocidade * lento, ty = g ? g.vy : this.mandoY * V.subida * lento;
+    const lento = this.mods.length ? multiplicador(this, 'velocidadeMult') : 1, M = this.meio, sobe = V.subida * (M ? M.subida : 1), anda = this.ficha.motor.velocidade * (M ? M.velocidade : 1), alt = M ? M.altura : V.altura;
+    let tx = g ? g.vx : this.mandoX * anda * lento, ty = g ? g.vy : this.mandoY * sobe * lento;
     // sem ninguém subir nem descer, ele guarda a altura e acompanha o morro
-    if (g || this.mandoY) this.guarda = null; else { if (this.guarda === null && Math.abs(v.y) < 1.5) this.guarda = h; if (this.guarda !== null) ty = limitar((this.guarda - h) * 1.6, -V.subida * 0.6, V.subida * 0.6); }
+    if (g || this.mandoY) this.guarda = null; else { if (this.guarda === null && Math.abs(v.y) < 1.5) this.guarda = h; if (this.guarda !== null) ty = limitar((this.guarda - h) * 1.6, -sobe * 0.6, sobe * 0.6); }
     // chegando perto do limite de altura ele freia; fora dele, volta sozinho (morro que sobe, empurrão)
     const quer = ty;
-    if (!g || !g.livre) ty = limitar(ty, (V.altura[0] - h) * 5, (V.altura[1] - h) * 5);
-    const k = 1 - Math.exp(-(g ? 14 : V.resposta) * dt);
+    if (!g || !g.livre) ty = limitar(ty, (alt[0] - h) * 5, (alt[1] - h) * 5);
+    const k = 1 - Math.exp(-(g ? 14 : V.resposta * (M ? M.resposta : 1)) * dt);
     this.chassi.setLinearVelocity(new planck.Vec2(v.x + (tx - v.x) * k, v.y + (ty - v.y) * (ty !== quer ? Math.max(k, 1 - Math.exp(-14 * dt)) : k)));
-    const max = grausParaRad(V.inclinar), alvo = g && g.angulo !== undefined ? g.angulo
-      : limitar(-v.x / this.ficha.motor.velocidade * max + v.y / V.subida * max * 0.7, -max * 1.5, max * 1.5);
+    const max = grausParaRad(V.inclinar * (M ? M.inclinar : 1)), alvo = g && g.angulo !== undefined ? g.angulo
+      : limitar(-v.x / anda * max + v.y / sobe * max * 0.7, -max * 1.5, max * 1.5);
     this.inclina += (alvo - this.inclina) * (1 - Math.exp(-(g ? 12 : 5) * dt));
   }
   // Com o Jogador 2 no banco do copiloto ele aguenta mais: quem cuida do escudo e do conserto pode ser uma criança.

@@ -9,11 +9,14 @@ import { imagem, soltarImagens } from './imagens.js';
 import { figura, quebrar, ROBO } from './destrocos.js';
 import { pintarRobo, roboPronto, caixaRobo, BASE_ROBO } from './robo.js';
 import { preRenderizar } from './desenho.js';
-import { FOLHA, FOLHA_SUB, PPU, VOANDO, SUBMARINO, MUDANDO, BICO, CANHAO, PONTOS as P, COPILOTO } from './pelicano-quadros.js';
+import { FOLHA, FOLHA_SUB, FOLHA_MAR, PPU, VOANDO, SUBMARINO, MUDANDO, BICO, CANHAO, PONTOS as P, COPILOTO } from './pelicano-quadros.js';
 
 const K = 100 / PPU, BUSTO = 0.257, CABECA_X = 302, SENTA = 14;   // BUSTO: centésimos por px do desenho do robô; SENTA: quanto ele afunda no banco
 export const imagensDoPelicano = [FOLHA, COPILOTO.arquivo];
 export const pedirSubmarino = () => imagem(FOLHA_SUB), soltarSubmarino = () => soltarImagens([FOLHA_SUB]);   // só na garagem
+let noMar = false;   // fase debaixo d'água: a folha pequena
+export const usarFolhaDoMar = (sim) => { noMar = sim; if (!sim) soltarImagens([FOLHA_MAR]); };
+export const pedirFolhaDoMar = () => imagem(FOLHA_MAR);
 export const pelicanoPronto = () => imagensDoPelicano.every((u) => imagem(u).pronta);
 // O copiloto sozinho (cartão do Jogador 2), cabendo em "larg" px, com o meio embaixo em (0, 0).
 export function pintarCopiloto(g, larg, i = 0) { const im = imagem(COPILOTO.arquivo), C = COPILOTO, h = larg * C.alt / C.larg; if (im.pronta) g.drawImage(im.img, i * C.larg, 0, C.larg, C.alt, -larg / 2, -h, larg, h); }
@@ -38,7 +41,7 @@ function bolha(g, p, s) {
 //   recuo 0..1 do canhão de baixo, clarao 0..1 (levou dano), piloto [olhar, olhos], copiloto 0..3, vazio (sem os robôs) }
 export function pintarPelicano(g, o) {
   const im = imagem(FOLHA); if (!im.pronta) return;
-  const im2 = o.sub > 0 ? imagem(FOLHA_SUB) : null, s = im2 && im2.pronta ? o.sub : 0, h = ((Math.floor(o.helice || 0) % 4) + 4) % 4;
+  const im2 = o.sub > 0 ? imagem(noMar && o.sub >= 1 ? FOLHA_MAR : FOLHA_SUB) : null, s = im2 && im2.pronta ? o.sub : 0, h = ((Math.floor(o.helice || 0) % 4) + 4) % 4;
   const corpo = s <= 0 ? VOANDO[h] : s >= 1 ? SUBMARINO[h] : MUDANDO[Math.min(6, Math.floor(s * 7))];
   const canhao = () => { const a = o.ventre || 0, r = (o.recuo || 0) * 9; g.save(); g.translate(P.canhao[0], P.canhao[1]); g.rotate(a); quadro(g, im.img, CANHAO, -r - P.canhao[0], -P.canhao[1]); g.restore(); };   // a origem do quadro é o meio do corpo
   const porTras = Math.sin(o.ventre || 0) < -0.25;   // apontado para cima, o cano passa por trás do corpo

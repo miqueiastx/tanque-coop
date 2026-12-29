@@ -29,6 +29,7 @@ export function criarMixer(cfg, opcoes = {}) {
   let master, efeitos, musica, canalFalas, abafador, compressor, ruido = null;
   let limitador = null, grupoMusica = null, grupoFalas = null, abafadorEventos = null, abafarAte = 0, abafarFator = 1;
   const mistura = cfg.mistura || null;
+  let meio = null, filtros = null;      // v0.55.0: debaixo d'água { efeitos, musica } = corte em Hz
   const grupos = Object.create(null);   // nome -> GainNode (tiros, explosoes, interface, avisos, motores)
   const vozes = [];             // { fim, prioridade, canal, parar }
   let picoVozes = 0, picoEfeitos = 0;
@@ -54,7 +55,6 @@ export function criarMixer(cfg, opcoes = {}) {
     efeitos.gain.value = volEfeitos;
     musica.gain.value = volMusica;
     canalFalas.gain.value = volVozes;
-    efeitos.connect(compressor);
     grupoMusica = ctx.createGain();
     grupoFalas = ctx.createGain();
     abafadorEventos = ctx.createGain();
@@ -64,7 +64,7 @@ export function criarMixer(cfg, opcoes = {}) {
     musica.connect(grupoMusica);
     grupoMusica.connect(abafador);
     abafador.connect(abafadorEventos);
-    abafadorEventos.connect(compressor);
+    filtros = null; ligarMeio();
     canalFalas.connect(grupoFalas);
     grupoFalas.connect(compressor);
     compressor.connect(master);
@@ -113,6 +113,19 @@ export function criarMixer(cfg, opcoes = {}) {
     else ctx.onstatechange = avisarEstado;
     relogioT = 0; relogioEm = 0;
   }
+
+  // Som debaixo d'água: um filtro nos efeitos e outro na música. As falas passam por fora. Fora da água os filtros nem existem.
+  function ligarMeio() {
+    if (filtros) for (const f of filtros) f.disconnect();
+    efeitos.disconnect(); abafadorEventos.disconnect(); filtros = null;
+    if (!meio) { efeitos.connect(compressor); abafadorEventos.connect(compressor); return; }
+    filtros = [[efeitos, meio.efeitos], [abafadorEventos, meio.musica]].map(([de, corte]) => {
+      const f = ctx.createBiquadFilter(), t = ctx.currentTime; f.type = 'lowpass'; f.Q.value = 0.4;
+      f.frequency.setValueAtTime(12000, t); f.frequency.exponentialRampToValueAtTime(corte, t + 0.8);
+      de.connect(f); f.connect(compressor); return f;
+    });
+  }
+  function definirMeio(m) { m = m || null; if (m === meio) return; meio = m; if (ctx) ligarMeio(); }
 
   function avisarEstado() {
     if (ctx && ctx.state === 'running') for (const f of ouvintes) f();
@@ -356,7 +369,8 @@ export function criarMixer(cfg, opcoes = {}) {
     agora,
     definirVolume,
     abafarMusica,
-    abafarPorEvento,
+    abafarPorEvento, definirMeio,
+    get meio() { return meio; },
     // Nó de saída de um grupo da mistura (sem a mistura: o canal de efeitos).
     grupo(nome) { return grupos[nome] || efeitos; },
     get grupos() { return grupos; },

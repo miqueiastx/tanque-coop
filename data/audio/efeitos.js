@@ -621,6 +621,36 @@ export default {
     ]
   },
   // ---- Arara (v0.36.0): PROVISÓRIOS, sintetizados
+  tubarao_ronco: {           // aviso do Tubarão: ronco grave de motor debaixo d'água, com duas notas; nada agudo (o público é criança pequena)
+    volume: 0.6, prioridade: 5, intervaloMinimo: 0.6, maxSimultaneos: 1,
+    camadas: [
+      { tipo: 'onda', onda: 'sawtooth', freq: 58, freqFinal: 118, volume: 0.5, ataque: 0.35, duracao: 1.1, filtro: { tipo: 'lowpass', freq: 380, freqFinal: 620, q: 1.2 } },
+      { tipo: 'onda', onda: 'triangle', freq: 147, freqFinal: 139, volume: 0.5, ataque: 0.03, duracao: 0.4 },
+      { tipo: 'onda', onda: 'triangle', freq: 156, freqFinal: 147, volume: 0.5, ataque: 0.03, duracao: 0.5, atraso: 0.45 }
+    ]
+  },
+  tubarao_mordida: {         // mordida: duas chapas fechando, seco e grave
+    volume: 0.8, prioridade: 5, intervaloMinimo: 0.3, maxSimultaneos: 1,
+    camadas: [
+      { tipo: 'onda', onda: 'sine', freq: 120, freqFinal: 40, volume: 0.9, ataque: 0.003, duracao: 0.35 },
+      { tipo: 'onda', onda: 'square', freq: 260, freqFinal: 170, volume: 0.22, ataque: 0.002, duracao: 0.16, filtro: { tipo: 'bandpass', freq: 800, q: 2.5 } },
+      { tipo: 'ruido', volume: 0.45, ataque: 0.002, duracao: 0.22, filtro: { tipo: 'lowpass', freq: 1000, freqFinal: 220, q: 0.8 } }
+    ]
+  },
+  tubarao_passa: {           // investida: água sendo empurrada, cresce e passa
+    volume: 0.7, prioridade: 5, intervaloMinimo: 0.8, maxSimultaneos: 1,
+    camadas: [
+      { tipo: 'ruido', volume: 0.9, ataque: 0.5, duracao: 0.9, filtro: { tipo: 'bandpass', freq: 700, freqFinal: 200, q: 0.8 } },
+      { tipo: 'onda', onda: 'sine', freq: 84, freqFinal: 44, volume: 0.6, ataque: 0.45, duracao: 0.8 }
+    ]
+  },
+  tubarao_torpedo: {         // torpedo saindo da boca: "tum" oco e bolhas
+    volume: 0.6, prioridade: 4, intervaloMinimo: 0.2, maxSimultaneos: 2,
+    camadas: [
+      { tipo: 'onda', onda: 'sine', freq: 190, freqFinal: 70, volume: 0.8, ataque: 0.004, duracao: 0.28 },
+      { tipo: 'ruido', volume: 0.35, ataque: 0.05, duracao: 0.45, filtro: { tipo: 'bandpass', freq: 520, freqFinal: 900, q: 3 } }
+    ]
+  },
   arara_asa: {               // batida de asa grande e abafada, cerca de 0,4 s
     volume: 0.42, prioridade: 2, intervaloMinimo: 0.3, maxSimultaneos: 2, variacao: { tom: 1.5, volume: 0.15 },
     camadas: [

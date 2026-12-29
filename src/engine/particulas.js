@@ -1,7 +1,7 @@
 import { preRenderizar } from './desenho.js';
 import { guardar } from './atlas.js';
 import { aoLimparGraficos, guardaGraficos } from './graficos.js';
-import { efeitosProntos, gomos, grao, risco as riscoFino, explosoes, estrelas, corViva, telasEfeitos } from './figuras-efeitos.js';
+import { efeitosProntos, bolha, gomos, grao, risco as riscoFino, explosoes, estrelas, corViva, telasEfeitos } from './figuras-efeitos.js';
 
 // Partículas e ondas de choque com memória pré-alocada (nada é criado por quadro).
 // Tipos de partícula (último parâmetro de emitir):
@@ -12,10 +12,11 @@ import { efeitosProntos, gomos, grao, risco as riscoFino, explosoes, estrelas, c
 //   4 = FOGO      bola de fogo que encolhe
 //   5 = POEIRA    como a fumaça, mais transparente (cor do chão)
 //   6 = ESCURA    como a fumaça, sempre com a figura escura (escapamento, dano, destroços)
+//   7 = BOLHA     anel de ar que sobe (v0.55.0). Debaixo d'água (this.agua) toda fumaça vira bolha
 // v0.25.0: as figuras são gomos desenhados (figuras-efeitos.js) e a explosão é UMA figura animada
 // (lista própria: ex*). "antigos" = as bolinhas de até a v0.24.0 (chave do laboratório).
 // Os círculos antigos são pré-desenhados uma vez por cor (cache) e só copiados.
-export const BRASA = 0, FAISCA = 1, FUMACA = 2, CLARAO = 3, FOGO = 4, POEIRA = 5, ESCURA = 6;
+export const BRASA = 0, FAISCA = 1, FUMACA = 2, CLARAO = 3, FOGO = 4, POEIRA = 5, ESCURA = 6, BOLHA = 7;
 const RAD = Math.PI / 180, entre = (l) => l[0] + Math.random() * (l[1] - l[0]);
 
 const LADO_BOLA = 64, RISCO_W = 64, RISCO_H = 16;
@@ -132,12 +133,13 @@ export class Particulas {
 
   // Usa sempre a próxima posição do anel circular: se lotar, substitui a mais antiga.
   emitir(x, y, vx, vy, vida, tam, cor, grav, tipo = BRASA) {
+    if (this.agua && (tipo === FUMACA || tipo === ESCURA)) { tipo = BOLHA; tam = Math.min(0.3, tam * (0.2 + Math.random() * 0.35)); grav = 1.8; }
     const i = this.cursor;
     this.cursor = (i + 1) % this.n;
     this.x[i] = x; this.y[i] = y; this.vx[i] = vx; this.vy[i] = vy;
     this.vida[i] = vida; this.vidaMax[i] = vida; this.tam[i] = tam; this.cor[i] = cor; this.grav[i] = grav;
     this.tipo[i] = tipo;
-    this.ang[i] = tipo === BRASA || tipo === FAISCA ? 0 : Math.random() * 6.283;
+    this.ang[i] = tipo === BRASA || tipo === FAISCA || tipo === BOLHA ? 0 : Math.random() * 6.283;
     this.giro[i] = tipo === FOGO ? (Math.random() * 2 - 1) * this.f.fogo.giro * RAD : (Math.random() * 2 - 1) * this.f.fumaca.giro * RAD;
     this.qual[i] = Math.random() * 4;
   }
@@ -205,6 +207,10 @@ export class Particulas {
       this.emitir(x + Math.cos(a) * R * 0.6, y + Math.sin(a) * R * 0.4, Math.cos(a) * vel, 1 + Math.random() * 1.5, entre(E.fumaca.vida), raio * E.fumaca.tamanho * (0.7 + Math.random() * 0.6), cor || '#5a5a5a', 1, cor ? FUMACA : ESCURA);
     }
     if (raio > 0.8) this.anel(x, y, raio, cor || '#ffb347', true);
+    if (this.agua) {   // v0.55.0: debaixo d'água a explosão solta uma nuvem de bolhas
+      this.anel(x, y, raio * 1.25, '#e1faff', true);
+      for (let k = Math.round(Math.min(12, 4 + raio * 2.5) * d); k > 0; k--) { const a = Math.random() * 6.283, v = 1 + Math.random() * (1.5 + raio); this.emitir(x + Math.cos(a) * R * 0.4, y + Math.sin(a) * R * 0.4, Math.cos(a) * v, Math.sin(a) * v + 1, 0.9 + Math.random() * 0.9, 0.09 + Math.random() * 0.2, '#ffffff', 2.2, BOLHA); }
+    }
   }
 
   // Até a v0.24.0: clarão + bola de fogo + fumaça + faíscas. O total respeita "particulas" (+1 do clarão).
@@ -316,7 +322,8 @@ export class Particulas {
       if (s > max) s = max;
       const r = s * px * 1.6;
       if (alfa < 0.02 || cx + r < 0 || cx - r > W || cy + r < 0 || cy - r > H) continue;
-      if (nuvem) l = gomos(t === ESCURA ? 'escura' : t === POEIRA ? 'poeira' : 'fumaca', this.cor[i]);
+      if (t === BOLHA) { s = this.tam[i] * (0.8 + 0.4 * (1 - k)); alfa = Math.min(0.85, k * 4); l = bolha(); }
+      else if (nuvem) l = gomos(t === ESCURA ? 'escura' : t === POEIRA ? 'poeira' : 'fumaca', this.cor[i]);
       else l = t === FOGO || t === CLARAO ? gomos('fogo', this.cor[i]) : grao(this.cor[i]);
       const f = l[this.qual[i] % l.length], c = Math.cos(this.ang[i]) * s * px, q = Math.sin(this.ang[i]) * s * px;
       ctx.globalAlpha = alfa; ctx.setTransform(c, q, -q, c, cx, cy);
@@ -358,7 +365,7 @@ export class Particulas {
     let girado = false;
     for (let i = ini; i < this.n; i += passo) {
       if (this.vida[i] <= 0) continue;
-      const k = this.vida[i] / this.vidaMax[i], t = this.tipo[i] >= POEIRA ? FUMACA : this.tipo[i], x = this.x[i], y = this.y[i];
+      const k = this.vida[i] / this.vidaMax[i], t = this.tipo[i] >= POEIRA && this.tipo[i] !== BOLHA ? FUMACA : this.tipo[i], x = this.x[i], y = this.y[i];
       if (t === FUMACA && this.semFumaca) continue;   // teste de desempenho (modo laboratório)
       let s, alfa, L = 0, dx = 0, dy = 0;
       if (t === FAISCA) {

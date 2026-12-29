@@ -27,8 +27,8 @@ export function criarLaboratorio(fichas, partida, entrada, medidor, teste) {
   // v0.30.0: fases escondidas ("Fase 4 (em construção)"): ► sai da partida atual e abre a fase
   const escondidas = Object.keys(fichas.fases).filter((id) => fichas.fases[id].escondida);
   // v0.32.0: ► começa direto no Polvo; v0.36.0: ou na Arara (nada entra no progresso)
-  const DIRETO = { polvo: ['fase-4', t.labPolvo], arara: ['fase-5', t.labArara] };
-  const linhas = ['teste', 'ultimo', 'polvo', 'arara', ...escondidas, ...GRUPOS, ...ESCOLHAS, 'resolucao'];
+  const DIRETO = { polvo: ['fase-4', t.labPolvo], arara: ['fase-5', t.labArara], tubarao: ['fase-6', t.labTubarao] };
+  const linhas = ['teste', 'ultimo', 'polvo', 'arara', 'tubarao', ...escondidas, ...GRUPOS, ...ESCOLHAS, 'resolucao'];
   let sozinho = false;      // teste pedido em Opções > Tela: no fim, volta para o menu
   let ligado = false, indice = 0, escalaInicial = 1;
   let n = 0, somaMs = 0, somaJs = 0, desde = 0;    // média desta combinação

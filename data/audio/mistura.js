@@ -106,7 +106,7 @@ export default {
       'garagem_melhoria', 'kit_submarino', 'garagem_negado', 'garagem_troca', 'diamante', 'contar', 'estrela_1', 'estrela_2', 'estrela_3',
       'comecar', 'onda_completa', 'vitoria', 'fim_de_jogo', 'fase_liberada'],
     avisos: ['torre_alerta', 'formiga_acende', 'mosquito_chega', 'mosquito_aviso', 'drone_atingido', 'assobio_bomba', 'especial_pronto', 'desvirar', 'chefe_entrada', 'chefe_estagio',
-      'chefe_invocar', 'chefe_derrotado', 'polvo_aviso', 'polvo_olho', 'arara_asa', 'arara_grito', 'arara_rasante', 'arara_bomba', 'buzina_carro', 'buzina_onibus', 'sinal_mau', 'onda_azul'],
+      'chefe_invocar', 'chefe_derrotado', 'polvo_aviso', 'polvo_olho', 'arara_asa', 'arara_grito', 'arara_rasante', 'arara_bomba', 'tubarao_ronco', 'tubarao_mordida', 'tubarao_passa', 'tubarao_torpedo', 'buzina_carro', 'buzina_onibus', 'sinal_mau', 'onda_azul'],
     motores: ['motor_tanque', 'helicoptero_rotor_continuo', 'fundo_do_mar']
   },
 

@@ -183,7 +183,7 @@ export default {
     habilidade: {
       nome: 'Ímã', custo: 35, duracao: 2.6, recarga: 11,
       efeito: {},
-      acao: { tipo: 'ima', alcance: 15, velocidade: 11, leves: ['besouro', 'formiga', 'mosquito'], som: 'sinal_mau' },
+      acao: { tipo: 'ima', alcance: 15, velocidade: 11, leves: ['besouro', 'formiga', 'mosquito', 'formiga-mar', 'mina-mar'], som: 'sinal_mau' },
       visual: { tipo: 'ima', cor: '#b9a6ff' }
     },
     niveis: [{ duracao: 2.7 }, { duracao: 2.8 }, { duracao: 2.9 }, { duracao: 3 }, { duracao: 3.1 }]

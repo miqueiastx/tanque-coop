@@ -184,7 +184,9 @@ export class TelaMapa {
     }
   }
   // Pode ser jogada por este mapa? ("em breve" nunca pode)
-  faseAberta(p, id) { return !p.f.mapaFases.emBreve.includes(id) && (!p.progresso || p.progresso.liberada(id)); }
+  faseAberta(p, id) { return !p.f.mapaFases.emBreve.includes(id) && (!p.progresso || p.progresso.liberada(id)) && !p.faltaNaFase(id); }
+  // Só falta comprar algo para entrar? (campo "exige" da fase): 'veiculo', 'melhoria' ou null
+  compraDaFase(p, id) { return !p.f.mapaFases.emBreve.includes(id) && p.progresso && p.progresso.liberada(id) ? p.faltaNaFase(id) : null; }
 
   // Selo redondo da fase bônus "Defenda a Base": forte laranja (liberada) ou cinza com cadeado.
   seloBonus(ctx, x, y, s, livre) {
@@ -215,7 +217,7 @@ export class TelaMapa {
   // Rodapé: nome da fase, uma linha de informações e, à direita, só os botões que valem agora.
   rodapeMapa(ctx, p, i) {
     const mf = p.f.mapaFases, R = mf.rodape, t = this.t, ui = this.ui, pr = p.progresso, mg = this.u.margem;
-    const id = p.f.ordemMapa[i], aberta = this.faseAberta(p, id), breve = mf.emBreve.includes(id);
+    const id = p.f.ordemMapa[i], aberta = this.faseAberta(p, id), breve = mf.emBreve.includes(id), compra = this.compraDaFase(p, id);
     const chave = 'mapa-rodape|' + R.altura;
     ctx.drawImage(ui.peca(chave, 4, R.altura, 0, (g) => {
       const gr = g.createLinearGradient(0, 0, 0, R.altura);
@@ -224,14 +226,14 @@ export class TelaMapa {
     }).c, 0, H - R.altura, W, R.altura);
 
     const bonus = aberta && p.f.bonusDaFase[id] && (!pr || pr.bonusLiberado(id)), botoes = [];
-    if (aberta) botoes.push(['A', t.dicas.jogar]);
+    if (aberta) botoes.push(['A', t.dicas.jogar]); else if (compra) botoes.push(['A', t.dicas.garagem]);
     if (bonus) botoes.push(['Y', t.dicas.bonusCurto]);
     if (!breve) botoes.push(['X', t.dicas.semFim]);
     botoes.push(['B', t.dicas.voltar]);
     const xb = ui.dicas(ctx, botoes, W, { direita: mg.x, y: R.linha.y, limpa: R.botoes, comA: true });
 
     ui.texto(ctx, p.f.fases[id].nome, mg.x, R.nome.y, R.nome.tamanho, { alinhar: 'left', cor: '#fff6dc', contorno: null });
-    const itens = breve ? [{ texto: t.emBreve }] : !aberta ? [{ texto: t.faseBloqueadaDica }] : this.itensRodape(p, id);
+    const itens = breve ? [{ texto: t.emBreve }] : !aberta ? [{ texto: compra ? t.faseFalta[compra] : t.faseBloqueadaDica }] : this.itensRodape(p, id);
     this.linhaRodape(ctx, itens, mg.x, xb - R.linha.espaco, R);
   }
 
