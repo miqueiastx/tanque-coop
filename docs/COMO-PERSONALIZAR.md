@@ -796,6 +796,12 @@ imagem chega. Os lugares ficam em `data/robo.js`, bloco `pinturas`, em pixels da
 
 O título com o visual do jogador é uma foto guardada no aparelho e só aparece na abertura seguinte. Sem ela, vale o robô de sempre.
 
+## Depois da vitória (v0.48.0)
+
+Ordem: filme, viagem, resultado. PRÓXIMA começa a fase direto. O filme novo não pode ser pulado; o já visto e a viagem, sim, com um aperto para cada.
+`surpresas` em `data/viagem.js` é o que aparece no fim de uma estrada (hoje, o tentáculo em `neve-ponte`): `em` = lugar na pintura, `falta` = a
+quantos px do fim começa, `olho` = quanto a câmera anda para o lado, `som`. Fase sem trecho, ou folha que não chegou: do filme direto para o resultado.
+
 ## O Titã na viagem (v0.47.2)
 
 A folha do Titã com as peças compradas é feita no próprio aparelho, em segundo plano, depois da vitória, e só com as direções da estrada que vai tocar.
@@ -805,7 +811,7 @@ segundos até desistir. O desenho está em `vendor/robo-3d/fonte/viagem-tita.js`
 
 ## A viagem pelo mapa (v0.43.0)
 
-O veículo do jogador anda pela estrada pintada, nos filmes de vitória e ao escolher **PRÓXIMA**. Os números ficam em `data/viagem.js`:
+O veículo do jogador anda pela estrada pintada logo depois do filme de vitória, antes do resultado (v0.48.0), e na abertura da fase do Rio. Os números ficam em `data/viagem.js`:
 
 - `trechos`: de que fase para que fase, por qual estrada. Fase nova sem trecho começa direto, sem viagem.
 - `folhas`: a imagem de cada veículo, em `assets/viagem/`. Veículo novo na garagem **precisa** de uma folha aqui.

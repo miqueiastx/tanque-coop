@@ -7,11 +7,18 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.47.2 (o Titã novo na viagem pelo mapa).
+Última conferência: v0.48.0 (vitória: filme, viagem inteira e só então o resultado).
 
 ---
 
 ## Em andamento
+
+**Vitória: filme, viagem inteira e resultado (v0.48.0)**: pronto e conferido no PC. **Falta ver na TV e no S25.**
+
+- O trecho curto de viagem saiu dos três filmes, com todas as falas mantidas. O tentáculo do Mamute passou para o fim da viagem neve-ponte.
+- Na primeira vitória o filme toca inteiro. Nas outras, um aperto pula o filme e outro pula a viagem. Segurar o botão não passa nada.
+- Pontos e diamantes são salvos antes do filme. PRÓXIMA começa a fase direto.
+- A Defenda a Base não tem viagem. Da fase 4 para a 5, a viagem é a da abertura do Rio.
 
 **Titã novo na viagem pelo mapa (v0.47.2)**: pronto e conferido no PC. **Falta ver na TV e no S25.** Ele aparece com as peças compradas e o robô do jogador.
 
@@ -74,7 +81,7 @@ onde vai, nos filmes de vitória e ao escolher PRÓXIMA (uma viagem só). Os car
 
 - Folhas em `assets/viagem/` (1,1 a 1,8 MB): só a do veículo em uso, baixada quando a fase começa. Aberta só na viagem: 28 a 30 MB (7 a 9 MB no Leve).
 - **O pé do Titã**: segue o chão, mas a folha tem 8 poses por ciclo. Sobra um tranco de até 9 px (tela de 1080p) a cada pose. Só some com mais poses.
-- **Decisão pendente**: na primeira vez, o filme vai até o fim (regra da v0.10.3), e a viagem dentro dele também. Só dá para pular a partir da segunda.
+- **Decidido na 0.48.0**: o filme novo vai até o fim; a viagem vem depois dele e sempre pode ser pulada.
 - Da fase 4 para a 5, a viagem é sempre a do filme de abertura do Rio, que toca toda vez.
 
 **Arte das peças corrigida (v0.42.2)**: pronto e conferido no PC, em imagem. **Falta ver na TV.** Os 16 defeitos de recorte da v0.41.0 saíram, na
@@ -829,6 +836,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.48.0: vitória em ordem nova: filme, viagem inteira e resultado (`viajarDepoisDoFilme` em `partida.js`; `surpresas` em `data/viagem.js`).
 - v0.47.2: Titã com as peças compradas na viagem (`viagemTita` em `robo-gerar.js`, bloco `tita` de `data/viagem.js`).
 - v0.47.1: encaixe da giratória e do raio na cor da Lebre e do Jabuti, na garagem.
 - v0.47.0: **Mina lançada para a frente** (`src/engine/minas.js`, `partida.js`: `soltarMina`, `ondeCaiMina`); Jabuti de volta a 600 de vida e dano x1.

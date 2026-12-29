@@ -34,6 +34,18 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 7. Jogue uma fase até o fim. O resultado tem título, estrelas, textos e botões? Nas descidas, dá para ver os inimigos lá embaixo?
 8. Apareceu "Um instante!"? O jogo voltou completo? **Fotografe a linha "desenhos perdidos" no fim.**
 
+# Depois do 1080p (v0.48.0): filme, viagem e resultado
+
+**Só foi testado no PC.** Uns 15 minutos.
+
+1. Vença uma fase **pela primeira vez**: o filme toca inteiro, e o A não pula. Depois vem a viagem até a próxima fase, e só então a tela VITÓRIA?
+2. Vença a mesma fase de novo. **A** pula o filme e a viagem começa? **A** de novo pula a viagem e aparece o resultado?
+3. Segure **A** do começo ao fim. Ele não pode passar por tudo sozinho nem escolher nada no resultado.
+4. Em **PRÓXIMA**, a fase começa direto, sem viagem?
+5. Fase 3 pela primeira vez: no fim da viagem, o tentáculo aparece no mar?
+6. Fase 4: do filme para o resultado. PRÓXIMA abre a chegada ao Rio, com a viagem dela.
+7. Alguma piscada, tela preta ou engasgo entre uma parte e outra? O som do motor para quando você pula?
+
 # Depois do 1080p (v0.47.2): o Titã novo na viagem
 
 **Só foi testado no PC.** Com o **Titã**, já com peças compradas, vença a fase 1.
