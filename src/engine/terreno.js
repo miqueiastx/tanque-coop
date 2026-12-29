@@ -26,6 +26,14 @@ function ruido(v, x) {
 
 function suave(t) { t = limitar(t, 0, 1); return t * t * (3 - 2 * t); }
 
+// Altura em x de um relevo dado por pontos [x, altura], em linha reta entre eles.
+function doPerfil(l, x) {
+  let i = 1;
+  while (i < l.length - 1 && l[i][0] < x) i++;
+  const [x0, a] = l[i - 1], [x1, b] = l[i];
+  return a + (b - a) * limitar((x - x0) / (x1 - x0), 0, 1);
+}
+
 export function gerarTerreno(mapa) {
   const t = mapa.terreno;
   const rnd = criarAleatorio(t.semente);
@@ -34,19 +42,18 @@ export function gerarTerreno(mapa) {
   const passo = largo / PARTES, n = (nl - 1) * PARTES + 1;
   const amostras = new Float32Array(n);
 
+  const parede = (d) => (d < t.paredeBorda ? Math.pow(1 - d / t.paredeBorda, 2) * t.paredeBorda : 0), paredes = (x) => parede(x) + parede(comprimento - x);
   for (let i = 0; i < n; i += PARTES) {
     const x = i * passo;
     if (t.ponte) { amostras[i] = t.alturaBase + alturaDaPonte(t.ponte, x, comprimento); continue; }   // v0.30.0: ponte (sem morros nem paredão nas pontas)
+    if (t.perfil) { amostras[i] = t.alturaBase + doPerfil(t.perfil, x) + paredes(x); continue; }   // v0.53.0: relevo ponto a ponto
     let h = 0;
     for (const c of camadas) h += c.amp * ruido(c.v, x * c.freq);
     // trecho plano no começo, virando morro aos poucos
     const k = suave((x - t.inicioPlano) / Math.max(0.001, t.transicao));
     h = t.alturaBase + h * k;
     // subida íngreme nas bordas
-    const dEsq = x, dDir = comprimento - x;
-    if (dEsq < t.paredeBorda) h += Math.pow(1 - dEsq / t.paredeBorda, 2) * t.paredeBorda;
-    if (dDir < t.paredeBorda) h += Math.pow(1 - dDir / t.paredeBorda, 2) * t.paredeBorda;
-    amostras[i] = h;
+    amostras[i] = h + paredes(x);
   }
   for (let i = 0; i < n - 1; i += PARTES) for (let k = 1; k < PARTES; k++) amostras[i + k] = amostras[i] + (amostras[i + PARTES] - amostras[i]) * k / PARTES;
   const originais = amostras.slice();
@@ -99,7 +106,7 @@ export function gerarTerreno(mapa) {
     passo,
     partes: PARTES,
     comprimento,
-    liso: !!t.ponte,       // true = explosão não muda o relevo (nada a refazer na física)
+    liso: !!(t.ponte || t.firme),       // true = explosão não muda o relevo (nada a refazer na física)
     // Altura do chão em x (interpolação linear, igual à física).
     alturaEm(x) { return altura(amostras, x); },
     alturaOriginal(x) { return altura(originais, x); },
@@ -114,7 +121,7 @@ export function gerarTerreno(mapa) {
       const borda = t.paredeBorda + raio;
       if (x < borda || x > comprimento - borda) return null;
       const i0 = Math.ceil((x - raio) / passo), i1 = Math.floor((x + raio) / passo);
-      if (t.ponte) return marcar(x, raio, cfg, i0, i1);   // a ponte não cava: só a marca
+      if (t.ponte || t.firme) return marcar(x, raio, cfg, i0, i1);   // a ponte e a pista de treino não cavam: só a marca
       const maximo = Math.min(cfg.profundidadeMaxima, profundidade * cfg.repeticoes);
       for (let i = i0; i <= i1; i++) {
         const u = (i * passo - x) / raio, fundo = originais[i] - maximo;

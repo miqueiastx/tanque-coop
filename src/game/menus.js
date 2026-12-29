@@ -7,11 +7,14 @@ import { formatar } from '../engine/matematica.js';
 import { usarVisual, pedirFiguras } from '../engine/robo.js';
 import { limparGuardadas } from '../engine/robo-guarda.js';
 import { esquecerTita } from '../engine/tita-figuras.js';
+import { toque } from '../engine/toque.js';
+import { comandosDe, trocar, voltarAoPadrao, aplicar } from './botoes.js';
 import { Garagem } from './garagem.js';
 
 export const ESTADOS_MENU = ['menu', 'fases', 'garagem', 'opcoes', 'apagar'];
 export const ITENS_PRINCIPAL = ['jogar', 'garagem', 'opcoes'];
-export const ITENS_PAUSA = ['continuar', 'opcoes', 'sair'];
+const ITENS_PAUSA = ['continuar', 'opcoes', 'sair'], PAUSA_TREINO = ['continuar', 'configurar', 'voltarGaragem'];
+export const itensPausa = (p) => (p.treino ? PAUSA_TREINO : ITENS_PAUSA);
 // Opções: abas trocadas com LB / RB.
 export const ABAS_OPCOES = [
   { id: 'som', itens: ['musica', 'efeitos', 'vozes', 'testar', 'religar'] },
@@ -23,12 +26,20 @@ export const ABAS_OPCOES = [
 const JOGO_NA_PAUSA = ['legendas', 'sensibilidade'];
 export function itensOpcoes(m) {
   const a = ABAS_OPCOES[m.aba];
+  if (a.id === 'controles') return toque.botoes ? [] : ['quem', ...comandosDe(m.conjunto >> 1), 'padrao'];   // v0.53.0
   if (a.id !== 'jogo') return a.itens;
   // v0.33.0: "Rever filmes" só aparece depois de assistir a algum
   return m.opcoesDe === 'pausa' ? JOGO_NA_PAUSA : m.filmesVistos.length ? a.itens : a.itens.filter((i) => i !== 'filmes');
 }
 // Opções de escolha (não volume): valores possíveis, na ordem em que ◀ ▶ alternam.
 export const ESCOLHAS_OPCOES = { legendas: [true, false], desempenho: [false, true], qualidade: ['auto', 'alta', 'leve'], resolucao: ['auto', '720p', '1080p'], taxa: [60, 30], sensibilidade: ['baixa', 'media', 'alta'] };
+
+// Nome de um comando na aba Botões: "Poder 1 (Míssil)", "Drone: Escudo".
+export function nomeComando(p, j, c) {
+  const t = p.f.textos, drone = p.fichaDrone.habilidades[c];
+  if (drone) return j === 0 ? formatar(t.botoesJogador.solo, { nome: drone.nome }) : drone.nome;
+  return t.controles[{ habilidadeLb: 'lb', habilidadeRb: 'rb' }[c] || c];
+}
 
 const CHAVE_MEDIR = 'tanqueCoop.medirAoAbrir';   // teste pedido junto com troca de qualidade
 const ENTRADAS = ['confirmar', 'sair', 'menuCima', 'menuBaixo', 'menuEsquerda', 'menuDireita', 'pausa'];
@@ -38,6 +49,9 @@ export class Menus {
     this.principal = 0;     // botão escolhido no menu principal
     this.fase = 0;          // marcador escolhido no mapa de fases
     this.aba = 0; this.linha = 0;   // opções
+    this.conjunto = 0;      // aba Botões: 0 e 1 = tanque (controle, teclado); 2 e 3 = drone
+    this.captura = null;    // esperando o botão novo: { comando, t }
+    this.mudou = null;      // o que acabou de mudar: { l: [comandos], texto, t }
     this.filmesVistos = []; this.filme = 0;   // Opções > Jogo > Rever filmes
     this.opcoesDe = 'menu'; // de onde as Opções foram abertas: 'menu' ou 'pausa'
     this.apagar = { etapa: 1, sim: false };  // confirmação dupla
@@ -116,7 +130,7 @@ export class Menus {
         else { s.interface('negado'); this.avisar(t.faseBloqueadaAviso); }
         return;
       }
-      case 'opcoes': this.atualizarOpcoes(p); return;
+      case 'opcoes': this.atualizarOpcoes(p, dt); return;
       case 'apagar': {
         const a = this.apagar;
         if (ap('menuEsquerda') || ap('menuDireita') || ap('menuCima') || ap('menuBaixo')) { a.sim = !a.sim; s.interface('menuNavegar'); }
@@ -125,7 +139,7 @@ export class Menus {
         this.acionar(p, a.sim ? 'ap-sim' : 'ap-nao', () => {
           if (!a.sim) { p.estado = 'opcoes'; return; }
           if (a.etapa === 1) { a.etapa = 2; a.sim = false; return; }   // a segunda confirmação começa em "Não"
-          if (p.progresso) { p.progresso.apagar(); if (p.progresso.visualRobo) { usarVisual(p.progresso.visualRobo); pedirFiguras(); } limparGuardadas(); esquecerTita(); }
+          if (p.progresso) { p.progresso.apagar(); p.progresso.definirOpcao('botoes', undefined); aplicar(p); if (p.progresso.visualRobo) { usarVisual(p.progresso.visualRobo); pedirFiguras(); } limparGuardadas(); esquecerTita(); }
           this.fase = 0;
           p.estado = 'menu'; this.principal = 0;
           this.avisar(t.progressoApagado);
@@ -144,7 +158,7 @@ export class Menus {
 
   // ------------------------------------------------------------ opções
   abrirOpcoes(p, de) {
-    this.opcoesDe = de; this.aba = 0; this.linha = 0;
+    this.opcoesDe = de; this.aba = 0; this.linha = 0; this.mudou = this.captura = null; this.conjunto = p.entrada.usandoTeclado ? 1 : 0;
     this.filmesVistos = Object.keys(p.f.historia.filmes).filter((id) => p.progresso && p.progresso.cenaVista(id));
     this.filme = Math.min(this.filme, Math.max(0, this.filmesVistos.length - 1));
     this.qualidadeAoAbrir = p.opcaoHistoria('qualidade');
@@ -152,7 +166,9 @@ export class Menus {
     p.estado = 'opcoes';
   }
 
-  atualizarOpcoes(p) {
+  atualizarOpcoes(p, dt = 0) {
+    if (this.mudou && (this.mudou.t -= dt) <= 0) this.mudou = null;
+    if (this.captura) { this.lerBotao(p, dt); return; }
     const ent = p.entrada, s = p.sons, ap = (a) => ent.alguemApertou(a);
     const lado = ap('habilidadeRb') ? 1 : ap('habilidadeLb') ? -1 : 0;
     if (lado) { this.aba = (this.aba + lado + ABAS_OPCOES.length) % ABAS_OPCOES.length; this.linha = 0; s.interface('menuNavegar'); }
@@ -162,6 +178,7 @@ export class Menus {
     this.linha = this.navegar(p, Math.min(this.linha, itens.length - 1), itens.length, 'menuCima', 'menuBaixo');
     const item = itens[this.linha], d = ap('menuEsquerda') ? -1 : ap('menuDireita') ? 1 : 0, a = ap('confirmar');
     if (!d && !a) return;
+    if (ABAS_OPCOES[this.aba].id === 'controles') { this.atualizarBotoes(p, item, d, a); return; }
     if (item === 'apagar') {
       if (a) this.acionar(p, 'op-apagar', () => { p.estado = 'apagar'; this.apagar = { etapa: 1, sim: false }; });
       return;
@@ -182,6 +199,28 @@ export class Menus {
       s.interface(a ? 'menuConfirmar' : 'menuNavegar');
     } else if (a) { s.alternarMudo(item); s.interface('menuConfirmar'); }   // A no volume: liga/desliga
     else if (s.mudarVolume(item, d)) s.interface('menuNavegar');
+  }
+
+  // Aba Botões (v0.53.0): de quem é a lista, os comandos e "Voltar ao padrão".
+  atualizarBotoes(p, item, d, a) {
+    const s = p.sons, j = this.conjunto >> 1, tipo = this.conjunto & 1 ? 'teclado' : 'controle', T = p.f.textos.botoesJogador;
+    if (item === 'quem') {
+      const passo = p.pareceXbox && p.pareceXbox() ? 2 : 1;   // no Xbox não há teclado
+      this.conjunto = (this.conjunto + (d || 1) * passo + 4) % 4; this.mudou = null; s.interface('menuNavegar');
+    } else if (!a) return;
+    else if (item === 'padrao') { voltarAoPadrao(p, j, tipo); this.mudou = { l: comandosDe(j), texto: T.voltou, t: 2 }; s.interface('menuConfirmar'); }
+    else { this.captura = { comando: item, t: 3 }; this.mudou = null; p.entrada.capturar(j, tipo); s.interface('menuConfirmar'); }
+  }
+  // Esperando o botão novo: nada mais vale (nem B, que pode ser o escolhido). 3 segundos sem nada: desiste.
+  lerBotao(p, dt) {
+    const c = this.captura, s = p.sons, j = this.conjunto >> 1, tipo = this.conjunto & 1 ? 'teclado' : 'controle', T = p.f.textos.botoesJogador, v = p.entrada.capturado;
+    c.t -= dt;
+    if (v === null && c.t > 0) return;
+    p.entrada.pararCaptura(); this.captura = null;
+    if (v === null || v === 'Escape') { this.mudou = { l: [], texto: T.nada, t: 1.5 }; s.interface('menuVoltar'); return; }
+    const r = trocar(p, j, tipo, c.comando, v), nome = (x) => nomeComando(p, j, x);
+    this.mudou = r.negado ? { l: [], texto: T.negado, t: 2.5 } : { l: [c.comando, r.outro].filter(Boolean), texto: r.outro ? formatar(T.trocaram, { a: nome(c.comando), b: nome(r.outro) }) : formatar(T.mudou, { a: nome(c.comando) }), t: 2.5 };
+    s.interface(r.negado ? 'negado' : 'menuConfirmar');
   }
 
   // Acabou de rever um filme: volta para Opções > Jogo, na linha dos filmes.
@@ -218,18 +257,22 @@ export class Menus {
     else if (p.reabrir) p.reabrir();
   }
 
-  abrirGaragem(p) { p.quandoPronta('garagem', () => { p.estado = 'garagem'; this.garagem.abrir(p); }); }
+  abrirGaragem(p, pagina) { p.quandoPronta('garagem', () => { p.estado = 'garagem'; this.garagem.abrir(p, pagina); }); }
+  // Área de teste (v0.53.0): volta para a mesma página da garagem de onde ela saiu.
+  sairDoTreino(p) { const q = p.selecao.pagina; p.irParaMenu(true); if (p.estado === 'menu') this.abrirGaragem(p, q); }
 
   // ------------------------------------------------------------ pausa
   atualizarPausa(p) {
     const ent = p.entrada, m = p.menu, s = p.sons;
     if (ent.alguemApertou('pausa') || ent.alguemApertou('sair')) { p.estado = 'jogando'; s.interface('menuVoltar'); return; }
-    m.indice = this.navegar(p, m.indice, ITENS_PAUSA.length, 'menuCima', 'menuBaixo');
+    m.indice = this.navegar(p, m.indice, itensPausa(p).length, 'menuCima', 'menuBaixo');
     if (!ent.alguemApertou('confirmar')) return;
-    const item = ITENS_PAUSA[m.indice];
+    const item = itensPausa(p)[m.indice];
     this.acionar(p, 'pausa-' + item, () => {
       if (item === 'continuar') p.estado = 'jogando';
       else if (item === 'opcoes') this.abrirOpcoes(p, 'pausa');
+      else if (item === 'configurar') { this.abrirOpcoes(p, 'pausa'); this.aba = ABAS_OPCOES.findIndex((a) => a.id === 'controles'); }
+      else if (item === 'voltarGaragem') this.sairDoTreino(p);
       else p.irParaMenu();
     });
   }

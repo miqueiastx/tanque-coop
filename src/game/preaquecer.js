@@ -44,6 +44,7 @@ export function idsDaPartida(p) {
     for (const g of o.inimigos || []) qualquer(g.tipo);
     if (o.chefe) chefes.add(o.chefe);
   }
+  if (p.treino) for (const a of p.treino.alvos) if (a.ficha) qualquer(a.ficha);
   for (const t of (p.fase && p.fase.torres) || []) torres.add(t.tipo);
   // v0.20.0: fase bônus: os inimigos vêm das "etapas" (antes ficavam de fora e as peças eram feitas no meio da luta)
   for (const e of (p.bonus && p.bonus.etapas) || []) for (const id of e.inimigos || []) qualquer(id);

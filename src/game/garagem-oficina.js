@@ -702,7 +702,7 @@ export class Oficina {
   }
   dicas(g, p) {
     const d = p.f.textos.dicas, o = p.f.textos.oficina;
-    if (this.modo === 'tanque') return [['DIR', d.escolher], ['A', o.pecas], ...(g.emUso(p, g.idPagina(p)) ? [] : [['X', d.usar]]), ['LB', ''], ['RB', d.trocar], ['B', d.voltar]];
+    if (this.modo === 'tanque') return [['DIR', d.escolher], ['A', o.pecas], ...(g.emUso(p, g.idPagina(p)) ? [] : [['X', d.usar]]), ...g.dicaTestar(p), ['LB', ''], ['RB', d.trocar], ['B', d.voltar]];
     if (this.prova) return [['DIR', d.escolher], ...(this.travada(p, this.prova) ? [] : [['A', d.comprar]]), ['X', o.testar], ['B', o.devolver]];
     const q = this.itens(p)[this.foco];
     return [...(q ? [['DIR', d.escolher], ['A', this.rotuloA(p, q)]] : []), ['X', o.testar], ['B', d.voltar]];

@@ -45,6 +45,7 @@ export default {
     // botões que ficam no lugar da barra de dicas (Voltar, Sem fim, Testar...)
     dedo: { y: 1002, altura: 96, letra: 42, espaco: 26, botoes: {
       A: { acao: 'confirmar', icone: 'certo', cor: 'verde' }, B: { acao: 'sair', icone: 'voltar', cor: 'cinza' },
+      MENU: { acao: 'pausa', icone: 'mira', cor: 'azul' },   // garagem: Testar (v0.53.0)
       X: { acao: 'turbo', icone: 'proximo', cor: 'azul' }, Y: { acao: 'especial', icone: 'engrenagem', cor: 'laranja' } } },
     opcoes: { painel: { y: 130, h: 800 }, linha: { altura: 122 } },
     aurora: { posicoes: { entrada: { larguraTexto: 300 }, opcoes: { y: 985 } } }   // os balões não cobrem botões nem abas

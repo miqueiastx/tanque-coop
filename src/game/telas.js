@@ -8,7 +8,8 @@
 import { desenharControleCaiu } from './controle-caiu.js';
 import { pararFolha } from './robo-mapa.js';
 import { TelaMapa, milhar } from './tela-mapa.js';
-import { ITENS_PRINCIPAL, ITENS_PAUSA, itensOpcoes, ABAS_OPCOES } from './menus.js';
+import { lista as listaBotoes, nomeDe, NOMES_BOTOES } from './botoes.js';
+import { ITENS_PRINCIPAL, itensPausa, itensOpcoes, nomeComando, ABAS_OPCOES } from './menus.js';
 import { desenharIcone } from './icones.js';
 import { figuraJogador, figuraVeiculo } from './figuras.js';
 import { pintarCorpo, roboPronto } from '../engine/robo.js';
@@ -31,7 +32,7 @@ const limita = (v) => Math.max(0, Math.min(1, v));
 // Ícone e cor de cada botão (as palavras vêm de data/textos.js, bloco "botoes").
 const BOTOES = {
   jogar: ['jogar', 'verde'], garagem: ['garagem', 'laranja'], opcoes: ['engrenagem', 'cinza'],
-  continuar: ['jogar', 'verde'], sair: ['sair', 'vermelho'],
+  continuar: ['jogar', 'verde'], voltarGaragem: ['garagem', 'laranja'], configurar: ['controle', 'azul'], sair: ['sair', 'vermelho'],
   proxima: ['proximo', 'verde'], extra: ['forte', 'laranja'], denovo: ['repetir', 'amarelo'], menu: ['casa', 'cinza'],
   nao: ['voltar', 'verde'], apagar: ['lixeira', 'vermelho']
 };
@@ -349,7 +350,7 @@ export class Telas extends TelaMapa {
     if (ui.dedo) { /* as abas já são botões */ } else if (ui.teclado) { ui.texto(ctx, this.u.teclas.LB, x0 - 46, ya + c.aba.h / 2, 44); ui.texto(ctx, this.u.teclas.RB, x0 + n * (c.aba.w + esp) + 32, ya + c.aba.h / 2, 44); }
     else { ui.botaoControle(ctx, 'LB', x0 - 52, ya + c.aba.h / 2, 28); ui.botaoControle(ctx, 'RB', x0 + n * (c.aba.w + esp) + 38, ya + c.aba.h / 2, 28); }
 
-    const itens = itensOpcoes(m), L = c.linha, x = P.x + 56, w = P.w - 112, xd = x + w - 40;
+    const botoes = ABAS_OPCOES[m.aba].id === 'controles' && !ui.dedo, itens = botoes ? [] : itensOpcoes(m), L = c.linha, x = P.x + 56, w = P.w - 112, xd = x + w - 40;
     // v0.18.2: explicação da opção escolhida embaixo da linha em foco (aba Tela); o espaço é fixo
     const exp = itens.some((i) => o.explica[i]) ? L.explica : 0;
     // muitas linhas (aba Tela): a linha fica um pouco mais baixa para caber no painel
@@ -387,9 +388,10 @@ export class Telas extends TelaMapa {
         y += exp;
       }
     }
-    if (ABAS_OPCOES[m.aba].id === 'controles') { if (ui.dedo) this.desenhoToque(ctx, p, P); else this.desenhoControles(ctx, p, P); }
+    if (ABAS_OPCOES[m.aba].id === 'controles') { if (ui.dedo) this.desenhoToque(ctx, p, P); else this.desenhoBotoes(ctx, p, P); }
     const d = t.dicas, lista = [['LB', ''], ['RB', d.aba]];
     if (itens.length) lista.push(['DIR', d.mudar]);
+    if (botoes) { const it = itensOpcoes(m)[m.linha]; if (m.captura) return; lista.push(it === 'quem' ? ['DIR', d.mudar] : ['A', it === 'padrao' ? d.confirmar : d.trocar]); }
     if (itens[m.linha] === 'filmes') lista.push(['A', d.assistir]);
     lista.push(['B', d.voltar]);
     ui.dicas(ctx, lista, W);
@@ -408,34 +410,38 @@ export class Telas extends TelaMapa {
     });
   }
 
-  // Aba "Controles": o controle desenhado com o que cada botão faz (J1 à esquerda, drone à direita).
-  desenhoControles(ctx, p, P) {
-    const ui = this.ui, c = this.t.controles, cx = P.x + P.w / 2, cy = P.y + 330, K = this.e.paleta.contorno;
-    const desenho = ui.peca('mapa-controles', P.w, P.h - 20, 2, (g) => {
-      g.save(); g.translate(-P.x, -P.y);
-      const pt = pontosControle(cx, cy, 480);
-      // rótulo + linha até o botão: [botão, texto, lado, y]
-      const r = [['LT', null], ['LB', c.lb, -1, P.y + 118], ['LS', c.andar, -1, P.y + 268], ['DIR', null], 
-        ['RB', c.rb, 1, P.y + 190], ['RT', c.atirar, 1, P.y + 100], ['Y', c.especial, 1, P.y + 280], ['RS', c.mirar, 1, P.y + 500], ['A', c.drone, 1, P.y + 390]].filter((i) => i[1]);
-      g.lineCap = 'round'; g.lineJoin = 'round';
-      for (const [b, , l, y] of r) {
-        const q = pt[b], xl = cx + l * 330;
-        for (const [lw, cor] of [[11, K], [5, '#ffd23f']]) { g.lineWidth = lw; g.strokeStyle = cor; g.beginPath(); g.moveTo(xl, y); g.lineTo(cx + l * 285, y); g.lineTo(q.x, q.y); g.stroke(); g.beginPath(); g.arc(q.x, q.y, lw * 0.9, 0, 7); g.fillStyle = cor; g.fill(); }
-      }
-      // View e Menu: linha reta para cima, entre os gatilhos
-      for (const b of ['VIEW', 'MENU']) for (const [lw, cor] of [[11, K], [5, '#ffd23f']]) {
-        g.lineWidth = lw; g.strokeStyle = cor; g.beginPath(); g.moveTo(pt[b].x, P.y + 96); g.lineTo(pt[b].x, pt[b].y); g.stroke();
-        g.beginPath(); g.arc(pt[b].x, pt[b].y, lw * 0.9, 0, 7); g.fillStyle = cor; g.fill();
-      }
-      g.restore();
+  // Aba "Botões" (v0.53.0): a lista dos comandos com o botão de cada um e, à direita, o controle com eles marcados.
+  desenhoBotoes(ctx, p, P) {
+    const ui = this.ui, c = this.u.opcoes.botoes, T = this.t.botoesJogador, m = p.menus, K = this.e.paleta.contorno, itens = itensOpcoes(m);
+    const j = m.conjunto >> 1, tipo = m.conjunto & 1 ? 'teclado' : 'controle', l = listaBotoes(p, j, tipo), esp = c.espaco, x = P.x + c.x, w = c.largura;
+    const h = Math.min(c.altura, (P.h - 56 - esp * (itens.length - 1)) / itens.length), y0 = P.y + (P.h - 12 - itens.length * h - (itens.length - 1) * esp) / 2;
+    itens.forEach((it, i) => {
+      const y = y0 + i * (h + esp), foco = i === m.linha, quem = it === 'quem', mudou = m.mudou && m.mudou.l.includes(it), espera = m.captura && m.captura.comando === it;
+      if (foco) ui.anelFoco(ctx, x, y, w, h, 18);
+      const nome = quem ? T.quem[m.conjunto] : it === 'padrao' ? T.padrao : nomeComando(p, j, it), bs = l[it] ? [nomeDe(tipo, l[it])] : [], fundo = espera ? '#ffd84a' : mudou ? '#c9efa5' : foco ? '#ffedc0' : '#f3e3c3';
+      ui.colar(ctx, ui.peca('bt|' + tipo + nome + '|' + bs + '|' + fundo + '|' + w + '|' + h, w, h, 6, (g) => {
+        g.beginPath(); if (g.roundRect) g.roundRect(0, 0, w, h, 18); else g.rect(0, 0, w, h); g.fillStyle = quem ? '#cfe3f2' : fundo; g.fill(); g.lineWidth = 5; g.strokeStyle = K; g.stroke();
+        const s = espera ? T.espere[tipo] : nome, q = ui.caber(s, c.letra, 26, w - (bs.length && !espera ? 170 : 60), 1);
+        ui.escrita(g, q.linhas[0], quem || it === 'padrao' || espera ? w / 2 : 30, h / 2 + 2, q.tam, K, null, quem || it === 'padrao' || espera ? 'center' : 'left');
+        if (!espera) for (const b of bs) ui.pintarBotaoControle(g, b, w - 66, h / 2, h * 0.36, tipo === 'teclado');
+      }), x, y);
+      if (quem) for (const [lado, ic] of [[-1, 'anterior'], [1, 'jogar']]) ui.icone(ctx, ic, x + w / 2 + lado * (w / 2 - 34), y + h / 2, 17, { cor: foco ? this.u.foco.cor : '#ffffff' });
     });
-    ui.controle(ctx, cx, cy, 480);
-    ui.colar(ctx, desenho, P.x, P.y);
-    const linhas = [['LB', c.lb, -1, 118], ['LS', c.andar, -1, 268],
-      ['RT', c.atirar, 1, 100], ['RB', c.rb, 1, 190], ['Y', c.especial, 1, 280], ['ABX', c.drone, 1, 390], ['RS', c.mirar, 1, 500]];
-    for (const [b, s, l, y] of linhas) ui.texto(ctx, s, cx + l * 352, P.y + y, 36, { alinhar: l < 0 ? 'right' : 'left' });
-    ui.texto(ctx, c.tela, cx - 12, P.y + 66, 36, { alinhar: 'right' });
-    ui.texto(ctx, c.pausa, cx + 22, P.y + 66, 36, { alinhar: 'left' });
+    // à direita: o controle, com um anel em cada botão da lista (o do comando em foco, maior)
+    const cx = P.x + c.controle.x, cy = P.y + c.controle.y, cw = c.controle.largura;
+    ui.controle(ctx, cx, cy, cw, { apagado: tipo === 'teclado' });
+    if (tipo === 'controle') {
+      const pt = pontosControle(cx, cy, cw), cmd = l[itens[m.linha]] ? itens[m.linha] : null;
+      ctx.strokeStyle = this.u.foco.cor;
+      for (const k in l) for (const b of l[k]) {
+        const q = pt[NOMES_BOTOES[b]], r = q.r * (k === cmd ? 1.75 + 0.15 * Math.sin(p.tempo * 7) : 1.15);
+        for (const [lw, cor] of [[k === cmd ? 12 : 7, K], [k === cmd ? 7 : 3, k === cmd ? '#ffd23f' : '#fff3dc']]) { ctx.lineWidth = lw; ctx.strokeStyle = cor; ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 7); ctx.stroke(); }
+      }
+      T.fixos.forEach((s, i) => { const q = pt[i ? 'RS' : 'LS']; ui.texto(ctx, s, q.x, q.y + 2, 26); });
+    }
+    const s = m.captura ? [T.espere[tipo], Math.ceil(m.captura.t) + '…'] : m.mudou ? [m.mudou.texto] : T.ajuda, forte = !!(m.captura || m.mudou);
+    if (forte && s.length === 1) { const q = ui.caber(s[0], 40, 30, c.controle.texto, 2); q.linhas.forEach((z, i) => ui.texto(ctx, z, cx, P.y + c.controle.yTexto + i * 46, q.tam, { cor: K, contorno: null })); }
+    else s.forEach((z, i) => ui.texto(ctx, z, cx, P.y + c.controle.yTexto + i * 44, forte ? 40 : 32, { cor: K, contorno: null }));
   }
 
   // ------------------------------------------------------------ APAGAR PROGRESSO (confirmação dupla)
@@ -455,9 +461,10 @@ export class Telas extends TelaMapa {
     const c = this.u.pausa, P = c.painel, ui = this.ui, d = this.t.dicas, x = W / 2 - P.w / 2;
     ui.painel(ctx, x, P.y, P.w, P.h);
     ui.faixa(ctx, this.t.pausado, W / 2, P.y + 4, 72, 'laranja');
-    let y = P.y + 170;
-    for (let i = 0; i < ITENS_PAUSA.length; i++) {
-      this.botaoMenu(ctx, 'pausa-' + ITENS_PAUSA[i], ITENS_PAUSA[i], { x: W / 2, y, w: c.botao.w, h: c.botao.h }, i === p.menu.indice, { escolher: () => { p.menu.indice = i; } });
+    const itens = itensPausa(p);
+    let y = P.y + 170 + (3 - itens.length) * (c.botao.h + c.botao.espaco + 14) / 2;
+    for (let i = 0; i < itens.length; i++) {
+      this.botaoMenu(ctx, 'pausa-' + itens[i], itens[i], { x: W / 2, y, w: c.botao.w, h: c.botao.h }, i === p.menu.indice, { escolher: () => { p.menu.indice = i; } });
       y += c.botao.h + c.botao.espaco + 14;
     }
     if (!ui.dedo) ui.dicas(ctx, [['A', d.confirmar], ['B', d.continuar]], W);   // no toque, os três botões bastam

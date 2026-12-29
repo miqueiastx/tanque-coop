@@ -36,6 +36,9 @@ export class Hud {
 
   // Mensagem central. Se já houver uma na tela, entra na fila (no máximo
   // ajustes.hud.mensagens.fila esperando; repetidas são ignoradas).
+  // "{especial}" nos textos vira o botão (ou a tecla) que o jogador usa (v0.53.0).
+  comBotao(s) { return s.replace('{especial}', this.c.rotulos.especial); }
+  corRotulo(r) { const c = this.c.coresRotulos; return (!this.c.rotulos.tecla && c[r]) || c.LB; }   // tecla: sempre a cor neutra
   mensagem(txt, tempo) {
     const m = { txt, tempo: tempo || 2.2 };
     if (!(this.msgTempo > 0)) { this.msg = m.txt; this.msgTempo = m.tempo; return; }
@@ -264,6 +267,7 @@ export class Hud {
 
     // --- Topo (barras, botões, onda/chefe): camada própria, refeita só onde algo mudou ---
     this.topoEmCamada(ctx, p);
+    if (p.treino && (!p.pintar || p.pintar.objetos !== false)) p.ondas.desenharHud(ctx, p, this, W);
     this.diamantesVoando(ctx, p);
     // vida consertada pelo Kit Remendo (texto verde que sobe; poucos valores, ficam prontos)
     for (let i = 0; p.numeros && i < p.numeros.length; i++) {
@@ -324,7 +328,7 @@ export class Hud {
     ctx.drawImage(c, 0, 0, c.width / k, c.height / k);
     // dica do especial (só nas primeiras partidas): embaixo da barra, por cima dos botões
     const L = this.cfg.topo, hab = p.habTanque;
-    if (hab.tem('especial') && !hab.especialPronto && p.dicaEspecialAtiva && !this.falando) this.escrever(ctx, this.t.especialCarregar, L.margem, L.linhaDica, L.textoBarra, 'left', this.cores.especial);
+    if (hab.tem('especial') && !hab.especialPronto && p.dicaEspecialAtiva && !this.falando) this.escrever(ctx, this.comBotao(this.t.especialCarregar), L.margem, L.linhaDica, L.textoBarra, 'left', this.cores.especial);
   }
 
   // Pisca em degraus (passosPulso por ciclo de brilho): entre dois degraus a região não é refeita.
@@ -454,6 +458,7 @@ export class Hud {
   andamentoOnda(ctx, p) {
     const o = p.ondas;
     if (o.bonusModo) { this.andamentoBonus(ctx, p, o); return; }
+    if (o.treinoModo) { this.escrever(ctx, this.t.treinoTitulo, W / 2, this.cfg.topo.centro.linha1, this.cfg.topo.centro.titulo, 'center'); return; }
     const n = Math.max(1, o.numero);
     const titulo = o.semFimAtivo
       ? this.texto('onda', this.t.ondaSemFim, { n }, n)
@@ -560,8 +565,8 @@ export class Hud {
     const cam = p.camera;
     const x = Math.max(320, Math.min(W - 320, cam.telaX(t.x)));
     const y = Math.max(300, cam.telaY(t.y) - 230);
-    const corY = this.c.coresRotulos[this.c.rotulos.desvirar] || '#ffffff';
-    this.escrever(ctx, this.t.desvirar, x, y, 60, 'center', corY);
+    const corY = this.corRotulo(this.c.rotulos.desvirar);
+    this.escrever(ctx, this.comBotao(this.t.desvirar), x, y, 60, 'center', corY);
     this.barra(ctx, x - 210, y + 44, 420, 30, t.progressoDesvirar, corY);
     const resta = Math.max(0, Math.ceil(t.ficha.desvirar.tempoAutomatico - t.tempoEsperandoDesvirar));
     this.escrever(ctx, this.texto('desvSoz', this.t.desviraSozinho, { n: resta }, resta), x, y + 108, 36, 'center');
@@ -603,7 +608,7 @@ export class Hud {
       ctx.closePath();
       ctx.fill();
     }
-    this.escrever(ctx, o.rotulo, x, y + 2, Math.round(r * (o.rotulo.length > 1 ? 0.78 : 1.05)), 'center', o.pode ? '#ffffff' : '#d9cbb3');
+    this.escrever(ctx, o.rotulo, x, y + 2, Math.round(r * (o.rotulo.length > 2 ? 0.62 : o.rotulo.length > 1 ? 0.78 : 1.05)), 'center', o.pode ? '#ffffff' : '#d9cbb3');
     const ic = o.icone;
     if (ic) {
       const bx = x + r * 0.74, by = y + r * 0.7, br = r * 0.4;
@@ -625,7 +630,7 @@ export class Hud {
     for (let i = 0; i < tanque.mods.length; i++) if (tanque.mods[i].def === h) ativo = true;
     const rec = drone.recargas[nome];
     this.botaoHabilidade(ctx, x, y, r, {
-      rotulo, cor: this.c.coresRotulos[rotulo] || '#8e8070', pode: drone.podeUsar(nome),
+      rotulo, cor: this.corRotulo(rotulo), pode: drone.podeUsar(nome),
       anel: ativo ? (h.visual ? h.visual.cor : '#ffffff') : null,
       falta: rec > 0 ? rec / h.recarga : 0, icone: h.icone || this.cfg.icones[nome], nome: comNome ? h.nome : null, tempo: 0
     });
@@ -638,7 +643,7 @@ export class Hud {
     if (!e) return;
     const rotulo = this.c.rotulos[enc] || '?', hab = p.habTanque;
     this.botaoHabilidade(ctx, x, y, r, {
-      rotulo, cor: this.c.coresRotulos[rotulo] || '#8e8070', pode: e.pode,
+      rotulo, cor: this.corRotulo(rotulo), pode: e.pode,
       anel: e.ativo ? '#ffffff' : (e.piscar ? this.cfg.prontoPiscando.cor : null), pulsar: e.piscar, tempo: p.tempo,
       falta: 1 - hab.prontidao(enc), icone: e.def.icone || this.cfg.icones[e.def.tipo], nome: null
     });

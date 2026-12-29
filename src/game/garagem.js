@@ -152,9 +152,10 @@ export class Garagem {
   }
 
   // Abre a garagem (do menu principal ou da tela de resultado) na página do tanque em uso.
-  abrir(p) {
+  // pagina: abre nesta (volta da área de teste).
+  abrir(p, pagina) {
     const ids = this.paginas(p), sel = p.progresso ? p.progresso.tanqueSelecionado : p.f.partida.tanque;
-    this.pagina = Math.max(0, ids.indexOf(sel));
+    this.pagina = pagina >= 0 && pagina < ids.length ? pagina : Math.max(0, ids.indexOf(sel));
     this.modo = 'pagina'; this.focoLista = 0; this.abriuEm = p.tempo;
     this.tTroca = Infinity; this.poeira.length = 0; this.festa = null; this.faiscas.length = 0; this.gasto = null; this.avisoTempo = 0;
     this.saldoMostrado = this.saldo(p); this.saldoT = 1; this.jogo = p; this.trazerOficinaTita(p); this.oficina2d.abrir(p); if (this.oficina3d) this.oficina3d.abrir(p); this.ofAntes = null; this.oficinaRobo.soltar(); this.oficinaRobo.saida = null;
@@ -188,6 +189,7 @@ export class Garagem {
       else this.comprar(p);
       return;
     }
+    if (this.modo === 'pagina' && ap('pausa') && this.podeTestar(p)) { this.testar(p); return; }
     if (nova) {
       if (this.trocando(p) && (ap('confirmar') || ap('sair'))) { this.tTroca = Infinity; return; }
       if (this.oficina.atualizar(this, p, dt, ap)) return;
@@ -241,10 +243,17 @@ export class Garagem {
     if (meu) this.usar(p);
     else this.pedirCompra(p, { preco: this.precoTanque(p, id), nome: this.fichaPagina(p, id).garagem.nome, drone: this.ehDrone(p) });
   }
+  // v0.53.0: área de teste com o tanque e o drone em uso (ou com o da página, sem trocar o escolhido).
+  podeTestar(p) { return this.modo === 'pagina' && this.possui(p, this.idPagina(p)) && !this.oficina.prova; }
+  dicaTestar(p) { return this.podeTestar(p) ? [['MENU', p.f.textos.dicas.testar]] : []; }
+  testar(p) {
+    const id = this.idPagina(p), drone = this.ehDrone(p);
+    p.menus.acionar(p, 'gar-testar', () => { this.soltarOficinas(); p.jogar({ tipo: 'treino', tanque: drone ? null : id, drone: drone ? id : null, pagina: this.pagina }); });
+  }
   dicasPagina(p) {
     const d = p.f.textos.dicas, id = this.idPagina(p), robo = this.temRobo(p) ? [['Y', p.f.textos.oficinaRobo.parte]] : [];
     if (!this.possui(p, id)) return [['A', d.comprar], ...robo, ['LB', ''], ['RB', d.trocar], ['B', d.voltar]];
-    return [...(this.emUso(p, id) ? [['A', d.melhorar]] : [['A', d.usar], ['X', d.melhorar]]), ...robo, ['LB', ''], ['RB', d.trocar], ['B', d.voltar]];
+    return [...(this.emUso(p, id) ? [['A', d.melhorar]] : [['A', d.usar], ['X', d.melhorar]]), ...robo, ...this.dicaTestar(p), ['LB', ''], ['RB', d.trocar], ['B', d.voltar]];
   }
 
   // Abre a confirmação de compra; sem diamantes, diz quanto falta.
@@ -728,13 +737,13 @@ export class Garagem {
     }), mg.x, mg.y - 6);
     if (naLista) return;
     const r = L.poderes.raio, lh = L.poderes.linha, nomes = habs.map((n) => fm.habilidades[n].nome), ln = Math.max(...nomes.map((n) => ui.largura(n, L.poderes.letra))), wp = ln + r * 2 + (dedo ? 30 : 110), hp = habs.length * lh;
-    ui.colar(ctx, ui.peca('levep|' + f.id + '|' + dedo + '|' + nomes.join(), wp, hp, 8, (c) => {
+    ui.colar(ctx, ui.peca('levep|' + f.id + '|' + dedo + '|' + nomes.join() + '|' + habs.map((n) => p.f.controles.rotulos[n]).join() + p.f.controles.rotulos.tecla, wp, hp, 8, (c) => {
       habs.forEach((n, i) => {
         const y = (i + 0.5) * lh, h2 = fm.habilidades[n], xi = wp - r - (dedo ? 4 : 74);
         ui.escrita(c, h2.nome, xi - r - 16, y + 2, L.poderes.letra, '#fff', K, 'right');
         caminhoCirculo(c, xi, y, r); c.fillStyle = 'rgba(28,17,10,.78)'; c.fill(); c.lineWidth = 3; c.strokeStyle = 'rgba(255,246,224,.55)'; c.stroke();
         desenharIcone(c, h2.icone || p.f.ajustes.hud.icones[drone ? n : h2.tipo], xi, y, r * 0.6, '#fff3dc');
-        if (!dedo) ui.pintarBotaoControle(c, p.f.controles.rotulos[n], wp - 32, y, 23);
+        if (!dedo) ui.pintarBotaoControle(c, p.f.controles.rotulos[n], wp - 32, y, 23, p.f.controles.rotulos.tecla);
       });
     }), W - mg.x - wp, mg.y + L.poderes.y);
     this.xPoderes = W - mg.x - wp; this.yPoderes = mg.y + L.poderes.y + hp;   // as plaquinhas da oficina não encostam nos poderes

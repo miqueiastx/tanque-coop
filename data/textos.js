@@ -7,13 +7,13 @@ export default {
   botoes: {
     jogar: 'JOGAR', garagem: 'GARAGEM', opcoes: 'OPÇÕES', continuar: 'CONTINUAR', sair: 'SAIR',
     proxima: 'PRÓXIMA', extra: 'FASE EXTRA', denovo: 'DE NOVO', menu: 'MENU', nao: 'NÃO', apagar: 'APAGAR',
-    selecionar: 'USAR', emUso: 'EM USO', melhorar: 'MELHORAR', robo: 'ROBÔ', comprar: 'COMPRAR', faltam: 'FALTAM', voltar: 'VOLTAR', cancelar: 'CANCELAR'
+    selecionar: 'USAR', emUso: 'EM USO', melhorar: 'MELHORAR', voltarGaragem: 'GARAGEM', configurar: 'BOTÕES', robo: 'ROBÔ', comprar: 'COMPRAR', faltam: 'FALTAM', voltar: 'VOLTAR', cancelar: 'CANCELAR'
   },
   // BARRA DE DICAS (rodapé): palavra ao lado de cada botão do controle
   dicas: {
     confirmar: 'Confirmar', voltar: 'Voltar', entrar: 'Entrar', sair: 'Sair', continuar: 'Continuar', jogar: 'Jogar',
     semFim: 'Sem fim', bonusCurto: 'Bônus', mudar: 'Mudar', assistir: 'Assistir', aba: 'Aba', menu: 'Menu', trocar: 'Trocar', comprar: 'Comprar', melhorar: 'Melhorar', usar: 'Usar', cancelar: 'Cancelar', pular: 'Pular',
-    escolher: 'Escolher'
+    escolher: 'Escolher', testar: 'Testar'
   },
   // Título e entrada dos jogadores
   aperte: 'Aperte',
@@ -36,14 +36,14 @@ export default {
   chefeChegou: 'CHEFÃO: {nome}',
   prepareChefe: 'Prepare-se: CHEFÃO!',
   // Habilidades do tanque
-  especialPronto: 'ESPECIAL PRONTO (Y)',
+  especialPronto: 'ESPECIAL PRONTO ({especial})',   // {especial} = o botão (ou a tecla) que o jogador usa
   especialPorcento: 'ESPECIAL {n}%',
-  especialCarregar: 'Especial (Y): cause dano para carregar',
+  especialCarregar: 'Especial ({especial}): cause dano para carregar',
   // Dica mostrada uma vez só, na primeira partida (fica marcada como vista no progresso salvo).
   dicaEspecial: [
-    'DICA: barra dourada = ESPECIAL (Y)',
+    'DICA: barra dourada = ESPECIAL ({especial})',
     'Ela enche com o dano que tanque e drone causam.',
-    'Cheia: aperte Y para {apoio}.'
+    'Cheia: aperte {especial} para {apoio}.'
   ],
   // Dica da primeira vez que um inimigo aparece na tela (v0.27.0): id da ficha -> linhas (a primeira é o título).
   dicaInimigo: {
@@ -69,6 +69,8 @@ export default {
   // rodapé do mapa de fases (v0.31.0): palavra antes de cada valor
   mapaChefe: 'Chefe:', mapaPoder: 'Poder', mapaRecorde: 'Recorde', mapaPremio: 'Prêmio', mapaFalta: 'Falta:', mapaTodas: '{n} estrelas',
   faseBloqueadaDica: 'Vença a fase anterior',
+  // Área de teste (v0.53.0)
+  treinoTitulo: 'Área de Teste', treinoDano: 'Dano por segundo: {n}', treinoEntrou: 'O drone agora é seu!',
   // v0.14.0: estrelas (os critérios vêm de data/ajustes.js) e a fase bônus "Defenda a Base"
   bonusNome: 'Defenda a Base',
   bonusBloqueado: 'Defenda a Base: consiga as 3 estrelas',
@@ -114,7 +116,7 @@ export default {
   drone: 'DRONE',
   droneAuto: 'DRONE (auto)',
   droneSolo: 'DRONE (botões J1)',   // modo solo: A/B/X do drone ficam no controle do Jogador 1
-  desvirar: 'Segure Y para desvirar',
+  desvirar: 'Segure {especial} para desvirar',
   desviraSozinho: 'desvira sozinho em {n}',
   telaCheia: 'Tela cheia',
   // Garagem
@@ -202,6 +204,12 @@ export default {
   avisoLento1080: ['O jogo está lento em 1080p', 'Em Opções > Tela, a resolução 720p deixa mais liso.'],
   avisoVolta720: { aberturas: 'O jogo não abriu bem em 1080p. Voltou para 720p.', imagem: 'A imagem parou em 1080p. Voltou para 720p.' },
   // Aba "Botões": o que cada botão do controle faz
+  botoesJogador: {
+    quem: ['Tanque no controle', 'Tanque no teclado', 'Drone no controle', 'Drone no teclado'],
+    solo: 'Drone: {nome}', espere: { controle: 'Aperte o botão novo', teclado: 'Aperte a tecla nova' }, padrao: 'Voltar ao padrão',
+    trocaram: '{a} e {b} trocaram!', mudou: 'Pronto: {a}', negado: 'Essa tecla já tem outro uso', voltou: 'Tudo como antes!', nada: 'Nada mudou',
+    ajuda: ['Os menus continuam', 'com os botões de sempre.'], fixos: ['Andar', 'Mirar']
+  },
   controles: { andar: 'Andar', mirar: 'Mirar', atirar: 'Atirar', lb: 'Poder 1', rb: 'Poder 2', especial: 'Especial', drone: 'Drone', pausa: 'Pausa', tela: 'Tela cheia' },
 
   // NO CELULAR, com os botões na tela (v0.40.0): entram no lugar dos textos de mesmo nome daqui de cima.

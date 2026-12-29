@@ -48,11 +48,11 @@ export default {
   },
   dedo: {
     nome: 'Dedo Ligeiro', icone: 'recarga', preco: 600,
-    descricao: 'LB e RB voltam mais cedo.',
-    explica: 'Os poderes LB e RB voltam mais cedo!',
+    descricao: 'Os poderes voltam mais cedo.',
+    explica: 'Os poderes voltam mais cedo!',
     campos: ['habilidades.lb.recarga', 'habilidades.rb.recarga'],
     valores: [0.88, 0.86, 0.85, 0.84, 0.83, 0.82],
-    mostrar: { texto: '-{n}% de recarga (LB RB)' }, pesoPoder: 0.4,
+    mostrar: { texto: '-{n}% de recarga' }, pesoPoder: 0.4,
     sinal: { quando: 'pronta', anel: 2.2, faiscas: 5, cor: '#5fd3ff' }
   },
   kit: {

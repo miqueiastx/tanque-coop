@@ -45,6 +45,10 @@ export function criarEntrada(cfg) {
   for (const grupo of Object.values(cfg.teclado)) for (const lista of Object.values(grupo)) for (const c of lista) bloquear.add(c);
   for (const lista of Object.values(cfg.teclado.jogador2)) for (const c of lista) tecladoJ2.add(c);
 
+  // v0.53.0: botões do jeito do jogador (src/game/botoes.js): trocas[j] = { controle: {acao: [..]}, teclado: {acao: [..]} }.
+  // Só valem dentro da partida (naPartida); os menus leem sempre os de data/controles.js.
+  let trocas = [null, null], naPartida = false, mudouLugar = false, captura = null;
+
   let relogio = 0;
   let ultimoUsoJ2 = -1e9;
   let contadorTeclas = 0; // quantas teclas físicas já foram apertadas nesta página
@@ -60,8 +64,10 @@ export function criarEntrada(cfg) {
     return false;
   };
   window.addEventListener('keydown', (e) => {
-    if (bloquear.has(e.code)) e.preventDefault();
+    if (bloquear.has(e.code) || captura) e.preventDefault();
     teclas[e.code] = true;
+    // esperando a tecla nova: a que o Xbox manda junto com o botão do controle não vale
+    if (captura && captura.tipo === 'teclado' && !e.repeat && !doControle(e)) captura.valor = e.code;
     // v0.46.1: no Xbox o navegador manda os botões do controle também como teclas: com o controle em uso, as dicas seguem com os botões dele
     if (!e.repeat) { contadorTeclas++; if (!doControle(e)) usandoTeclado = true; }
     if (tecladoJ2.has(e.code)) ultimoUsoJ2 = relogio;
@@ -159,6 +165,15 @@ export function criarEntrada(cfg) {
     }
   }
 
+  // Esperando o botão novo (Opções > Botões): primeiro solta o que estava apertado, depois vale o primeiro que descer.
+  function lerCaptura() {
+    if (!captura || captura.tipo !== 'controle' || captura.valor !== null) return;
+    const dono = padConectado(vagas[captura.j]), l = dono ? [dono] : [...pads].filter((p) => p && p.connected);
+    let b = -1;
+    for (const p of l) for (let k = 0; k < 8 && b < 0; k++) { const q = p.buttons[k]; if (q && (q.pressed || q.value > cfg.limiteGatilho)) b = k; }
+    if (b < 0) captura.solto = true; else if (captura.solto) captura.valor = b;
+  }
+
   function padConectado(i) {
     const p = typeof i === 'number' ? pads[i] : null;
     return p && p.connected ? p : null;
@@ -176,7 +191,7 @@ export function criarEntrada(cfg) {
     relogio += dt;
     if (toque.botoes) toque.passo();
     atualizarOrdem();
-    contarBotoes();
+    contarBotoes(); lerCaptura();
     for (const k in teclasAntes) { const s = !!teclas[k]; teclasBorda[k] = s && !teclasAntes[k]; teclasAntes[k] = s; }
     const vg = cfg.velocidadeMiraTeclado * Math.PI / 180;
 
@@ -186,6 +201,7 @@ export function criarEntrada(cfg) {
       const tec = j === 0 ? cfg.teclado.jogador1 : cfg.teclado.jogador2;
       const ger = cfg.teclado.gerais;
       est.temControle = !!pad;
+      const troca = naPartida ? trocas[j] : null, tc = troca && pad !== toque.pad ? troca.controle : null, tt = troca && troca.teclado;
 
       // --- Movimento ---
       let mover = 0;
@@ -231,15 +247,17 @@ export function criarEntrada(cfg) {
       const kb = teclaJogadorApertou[j], kbAntes = teclaJogadorAntes[j];
       for (let i = 0; i < ACOES.length; i++) {
         const a = ACOES[i];
-        const t = teclaAlguma(tec[a]);
+        const t = teclaAlguma((tt && tt[a]) || tec[a]);
         kb[a] = t && !kbAntes[a];
         kbAntes[a] = t;
-        const s = botaoAlgum(pad, cfg.botoes[a]) || t || teclaAlguma(ger[a]);
-        est.apertou[a] = s && !est.anterior[a];
+        const s = botaoAlgum(pad, (tc && tc[a]) || cfg.botoes[a]) || t || teclaAlguma(ger[a]);
+        // entrou ou saiu da partida com um botão apertado: ele não vira outro comando
+        est.apertou[a] = s && !est.anterior[a] && !(mudouLugar && trocas[j] && trocas[j].controle[a]);
         est.anterior[a] = s;
         est.seg[a] = s;
       }
     }
+    mudouLugar = false;
   }
 
   // Vibra o controle do jogador, se o navegador permitir. Falha em silêncio.
@@ -261,6 +279,19 @@ export function criarEntrada(cfg) {
   return {
     atualizar,
     vibrar,
+    // --- Botões do jeito do jogador (v0.53.0) ---
+    definirTrocas(l) {
+      trocas = l;
+      tecladoJ2.clear();
+      for (const a in cfg.teclado.jogador2) for (const c of l[1].teclado[a] || cfg.teclado.jogador2[a]) tecladoJ2.add(c);
+      for (const t of l) for (const v of Object.values(t.teclado)) for (const c of v) bloquear.add(c);
+    },
+    emPartida(sim) { if (sim !== naPartida) { naPartida = sim; mudouLugar = true; } },
+    // Espera um botão (tipo 'controle': 0 a 7) ou tecla ('teclado': code) do jogador j. capturado: o valor, ou null.
+    capturar(j, tipo) { captura = { j, tipo, solto: false, valor: null }; },
+    pararCaptura() { captura = null; },
+    get capturando() { return !!captura; },
+    get capturado() { return captura ? captura.valor : null; },
     jogador: (j) => jogadores[j],
     get numControles() { return ordem.length; },
     get contadorTeclas() { return contadorTeclas; },

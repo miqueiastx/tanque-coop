@@ -188,9 +188,9 @@ export default {
         explica: 'O tanque corre mais e arranca com mais força!',
         valor: { rotulo: 'Velocidade', campo: 'motor.velocidade', vezes: 'rodas.raio' },
         campos: ['motor.velocidade', 'motor.torque'], niveis: [1.06, 1.11, 1.16, 1.21, 1.26] },
-      recarga: { nome: 'Oficina', icone: 'recarga', texto: '-{n}% de recarga (LB RB Y)',
-        explica: 'LB e RB voltam mais cedo e o especial enche mais rápido!',
-        valor: { rotulo: 'Espera do LB', campo: 'habilidades.lb.recarga', unidade: ' s' },
+      recarga: { nome: 'Oficina', icone: 'recarga', texto: '-{n}% de recarga',
+        explica: 'Os poderes voltam mais cedo e o especial enche mais rápido!',
+        valor: { rotulo: 'Espera do poder', campo: 'habilidades.lb.recarga', unidade: ' s' },
         campos: ['habilidades.lb.recarga', 'habilidades.rb.recarga', 'habilidades.especial.carga'],
         niveis: [0.9, 0.82, 0.75, 0.68, 0.62] }
     }

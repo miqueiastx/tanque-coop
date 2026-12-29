@@ -1,3 +1,4 @@
+import { padrao, NOMES_BOTOES } from './botoes.js';
 import { ONDAS, FILTROS } from '../engine/audio/sintetizador.js';
 import { TIPOS_ATAQUE } from '../engine/chefe.js';
 import { TIPOS_HABILIDADE, ENCAIXES } from '../engine/habilidades.js';
@@ -368,6 +369,8 @@ export function validarFichas(f) {
     exigir(!(r.intervalo > m.intervaloSurgimento) && !(r.pausa > m.pausaEntreOndas), `${o}: "intervalo" e "pausa" não podem ser maiores que intervaloSurgimento e pausaEntreOndas (quem corre esperaria mais)`);
   }
   validarTorres(f, exigir, faltando);
+  validarAreaTeste(f, exigir);
+  validarBotoes(f, exigir);
   validarFases(f, exigir, faltando);
   validarBonus(f, exigir);
   if (f.historia) validarHistoria(f, exigir, faltando);
@@ -666,6 +669,44 @@ function validarMapas(f, exigir, faltando) {
     });
     if (ob.espalhar) (ob.espalhar.opcoes || []).forEach((o, i) => conferir(o.objeto, o.camada, `${onde}, objetos.espalhar.opcoes[${i}]`));
   }
+}
+
+// v0.53.0: área de teste da garagem (data/area-teste.js) e a pista dela.
+function validarAreaTeste(f, exigir) {
+  const a = f.areaTeste, o = 'data/area-teste.js', n = Number.isFinite, m = a && f.mapas[a.mapa];
+  if (!a) { exigir(false, `${o}: ficha não encontrada`); return; }
+  exigir(m, `${o}: mapa "${a.mapa}" não existe em data/mapas`);
+  if (!m) return;
+  const L = m.terreno.comprimento, q = `mapa "${a.mapa}", terreno`, pf = m.terreno.perfil, po = m.terreno.pontas;
+  exigir(!pf || (Array.isArray(pf) && pf.length > 1 && pf.every((d, i) => Array.isArray(d) && n(d[0]) && n(d[1]) && (!i || d[0] > pf[i - 1][0]))), `${q}: "perfil" é uma lista de [metros, altura], sempre em ordem`);
+  exigir(!po || (n(po[0]) && n(po[1]) && po[0] >= 0 && po[0] < m.posicaoInicial && m.posicaoInicial < po[1] && po[1] <= L), `${q}: "pontas" = [começo, fim], com a posicaoInicial entre os dois`);
+  exigir(m.terreno.firme === undefined || typeof m.terreno.firme === 'boolean', `${q}: "firme" é true ou false`);
+  exigir(a.voltaEm > 0 && a.especialEm > 0, `${o}: "voltaEm" e "especialEm" em segundos, maiores que 0`);
+  exigir(Array.isArray(a.alvos) && a.alvos.filter((v) => v.tipo === 'saco').length === 1, `${o}: "alvos" precisa ter exatamente um saco de pancada (tipo "saco")`);
+  (a.alvos || []).forEach((v, i) => {
+    const u = `${o}, alvos[${i}]`;
+    exigir(['torre', 'saco', 'anda', 'voa'].includes(v.tipo), `${u}: tipo "${v.tipo}" não existe (torre, saco, anda ou voa)`);
+    exigir(n(v.x) && v.x > 0 && v.x < L, `${u}: "x" precisa estar dentro da pista (0 a ${L})`);
+    if (v.tipo === 'torre') exigir(f.torres[v.ficha], `${u}: torre "${v.ficha}" não existe em data/torres`);
+    if (v.tipo === 'anda' || v.tipo === 'voa') exigir(f.veiculos[v.ficha], `${u}: veículo "${v.ficha}" não existe em data/veiculos`);
+    if (v.tipo === 'anda') exigir(v.ate > v.x && v.ate < L && v.ritmo > 0, `${u}: "ate" maior que "x" e dentro da pista, e "ritmo" maior que 0`);
+    if (v.tipo === 'voa') exigir(v.altura > 0 && v.vaivem >= 0, `${u}: "altura" maior que 0 e "vaivem" 0 ou mais`);
+  });
+  const s = a.saco || {}, x = a.faixa || {};
+  exigir(['largura', 'altura', 'janela'].every((k) => s[k] > 0), `${o}, saco: largura, altura e janela maiores que 0`);
+  exigir(['y', 'yToque', 'altura', 'letra', 'raio', 'espaco'].every((k) => x[k] > 0), `${o}, faixa: y, yToque, altura, letra, raio e espaco maiores que 0`);
+  for (const p of a.placas || []) exigir(p.texto && n(p.x) && p.x > 0 && p.x < L, `${o}, placas: cada uma com "texto" e "x" dentro da pista`);
+}
+
+// v0.53.0: os botões de fábrica precisam servir para as trocas (src/game/botoes.js): um por comando, sem repetir.
+function validarBotoes(f, exigir) {
+  for (const j of [0, 1]) for (const tipo of ['controle', 'teclado']) {
+    const l = Object.values(padrao(f, j, tipo)).flat(), o = `data/controles.js, ${tipo === 'controle' ? 'botoes' : 'teclado.jogador' + (j + 1)}`;
+    exigir(new Set(l).size === l.length, `${o}: dois comandos da partida com o mesmo botão`);
+    if (tipo === 'controle') exigir(l.every((b) => NOMES_BOTOES[b]), `${o}: comandos da partida usam só os botões 0 a 7`);
+  }
+  const c = f.ui.opcoes.botoes;
+  exigir(c && ['x', 'largura', 'altura', 'espaco', 'letra'].every((k) => c[k] > 0) && c.controle && ['x', 'y', 'largura', 'yTexto', 'texto'].every((k) => c.controle[k] > 0), 'data/ui.js, opcoes.botoes: x, largura, altura, espaco, letra e controle { x, y, largura, yTexto, texto }');
 }
 
 // v0.30.0: mapa com chão de ponte (terreno.ponte = o relevo; chao.ponte = o tabuleiro). Um não vale sem o outro.

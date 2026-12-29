@@ -76,6 +76,7 @@ import torreCanhao from './torres/torre-canhao.js';
 
 // --- Mapas ---
 import camposOndulados from './mapas/campos-ondulados.js';
+import campoDeTreino from './mapas/campo-de-treino.js';   // área de teste (v0.53.0)
 import canionDourado from './mapas/canion-dourado.js';
 import picosGelados from './mapas/picos-gelados.js';
 import terceiraPonte from './mapas/terceira-ponte.js';
@@ -120,7 +121,7 @@ function porId(lista) {
 }
 
 // Versão do jogo. Ao publicar, mude também em versao.json e no começo do carregador (index.html).
-export const versao = '0.52.1';
+export const versao = '0.53.0';
 
 export const veiculos = porId([tatu, jabuti, lebre, tita, besouro, rinoceronte, formiga, mosquito]);
 export const chefes = porId([colosso, fortaleza, mamute, polvo, arara]);
@@ -145,7 +146,7 @@ export const armas = porId([canhaoTatu, metralhadoraGiratoria, canhaoRaio, metra
   metralhadoraDupla, fogueteLebre, tiroJato, chiclete, estalinho, bexigaTinta,
   lunetaCoruja, olharCoruja, ferraoAbelha, ferraoMiniAbelha, raioVagaLume, missilTita, missilChuvaTita, canhoesTita]);
 export const torres = porId([torreMetralhadora, torreCanhao]);
-export const mapas = porId([camposOndulados, canionDourado, picosGelados, terceiraPonte, orlaDoRio]);
+export const mapas = porId([camposOndulados, canionDourado, picosGelados, terceiraPonte, orlaDoRio, campoDeTreino]);
 export const modos = porId([ondas, semFim]);
 
 // Fases, NA ORDEM em que liberam (concluir uma libera a próxima).
@@ -176,6 +177,8 @@ import cenarioGaragem from './cenarios/garagem.js';
 export const cenarios = porId([cenarioCampos, cenarioCanion, cenarioNeve, cenarioPonte, cenarioRio, cenarioGaragem]);
 // Garagem (compra de tanques e melhorias): páginas, fundo, preços padrão
 export { default as garagem } from './garagem.js';
+// Área de teste (v0.53.0): alvos, placas e regras do treino
+export { default as areaTeste } from './area-teste.js';
 // --- O robô do jogador (v0.39.0): partes, opções, preços e cores ---
 export { default as robo } from './robo.js';
 // --- O jogo no celular (v0.40.0): botões na tela, câmera e HUD do modo toque ---

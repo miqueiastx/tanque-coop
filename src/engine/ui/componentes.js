@@ -9,7 +9,7 @@
 // ============================================================================
 import { fonteCss, caminhoRetanguloArredondado as ret, diamante, estrela } from '../desenho.js';
 import { brilhosGema, LARGURA_GEMA } from '../gema.js';
-import { desenharIconeUi, desenharBotaoControle, larguraBotaoControle, desenharControle } from './icones.js';
+import { desenharIconeUi, desenharBotaoControle, larguraBotaoControle, BOTOES_CONTROLE, desenharControle } from './icones.js';
 import { criarLogo, criarLogoImagem } from './logo.js';
 import { imagem } from '../imagens.js';
 
@@ -321,8 +321,15 @@ export class Interface {
     return x0;
   }
 
-  pintarBotaoControle(g, b, x, y, r) {
+  // tecla: true = é uma tecla do teclado (a tecla X não é o botão X do controle)
+  pintarBotaoControle(g, b, x, y, r, tecla = false) {
     if (this.dedo) { if (b.length > 2) this.escrita(g, b, x - r, y + 2, r, '#fff', this.e.paleta.contorno, 'left'); return; }   // toque: o nome do poder, no lugar do botão
+    if (tecla || !BOTOES_CONTROLE.test(b)) {   // v0.53.0
+      const K = this.e.paleta.contorno, w = larguraBotaoControle(b, r);
+      ret(g, x - w / 2, y - r * 0.8 + 3, w, r * 1.7, r * 0.35); g.fillStyle = '#b8a88c'; g.fill(); g.lineWidth = Math.max(2.5, r * 0.14); g.strokeStyle = K; g.stroke();
+      ret(g, x - w / 2, y - r * 0.85, w, r * 1.6, r * 0.35); g.fillStyle = '#fff3dc'; g.fill(); g.stroke();
+      this.escrita(g, b, x, y, r * (b.length > 1 ? 0.95 : 1.2), K, null); return;
+    }
     desenharBotaoControle(g, b, x, y, r, this.u.botoesControle, this.e.paleta.contorno, (c, l, a, e, t) => this.escrita(c, l, a, e, t, '#fff', null));
   }
   // Um botão do controle solto (ícone grande).

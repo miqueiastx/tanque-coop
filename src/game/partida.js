@@ -45,6 +45,8 @@ import { faixaPoder, multPoderes } from '../engine/melhorias.js';
 import { montar as montarEquipado, poderTotal } from './equipar.js';
 import { grausParaRad, aleatorioEntre, normalizarAngulo, formatar, limitar } from '../engine/matematica.js';
 import { ControleOndas } from './ondas.js';
+import { aplicar as aplicarBotoes, rotular } from './botoes.js';
+import { AreaTeste } from './area-teste.js';
 import { ControleBonus } from './bonus.js';
 import { BaseDefesa } from '../engine/base-defesa.js';
 import { imagem, soltarImagens, memoriaImagens, liberarImagens } from '../engine/imagens.js';
@@ -214,6 +216,7 @@ export class Partida {
       }
     };
 
+    aplicarBotoes(this);           // botões do jeito do jogador (v0.53.0)
     this.estado = 'titulo';
     this.tempo = 0;
     this.proximaBomba = 0;          // quando a próxima explosão de inimigo-bomba pode acontecer (explodirBomba)
@@ -228,7 +231,7 @@ export class Partida {
   // v0.33.0: e para rever um filme (jogar com rever: id da cena).
   get faseEscondida() { return !!(this.fase && (this.fase.escondida || this.selecao.direto || this.selecao.rever)); }
   // O progresso para GRAVAR coisas da partida (null na fase escondida). Para ler opções: this.progresso.
-  get registro() { return this.faseEscondida ? null : this.progresso; }
+  get registro() { return this.faseEscondida || this.treino ? null : this.progresso; }
 
   novoCenario() {
     this.cenario = new Cenario(this.mapa, this.terreno, this.tela, { cenarios: this.f.cenarios, estilo: this.f.estilo, ppm: this.camera.ppmBase, destruicao: this.f.destruicao });
@@ -258,6 +261,7 @@ export class Partida {
     this.menus.garagem.canvasLuz = null; this.menus.garagem.oficina2d.guarda.clear(); if (this.menus.garagem.oficina3d) this.menus.garagem.oficina3d.guarda.clear();
     if (this.cena) { this.cena.pecasRetrato = null; if (this.cena.telas) this.cena.telas.clear(); }   // v0.34.0: as telas prontas de um filme também
     this.foto = null; this.fotoPronta = false;
+    if (this.treino) this.ondas.esquecerDesenhos();
     const antes = this.cenario;
     this.novoCenario();
     this.cenario.destrutiveis.herdar(antes.destrutiveis);
@@ -323,7 +327,7 @@ export class Partida {
   configurar(sel, depois) {
     const f = this.f;
     let mapaId;
-    this.bonus = null;
+    this.bonus = null; this.treino = null;
     this.musicaChefe = false;   // v0.18.0: partida nova começa com a faixa da fase
     if (sel.tipo === 'bonus') {
       // v0.14.0: fase bônus "Defenda a Base": cenário e música da fase dela, sem torres nem ondas
@@ -331,6 +335,11 @@ export class Partida {
       this.bonus = b; this.fase = null; this.faseDoBonus = fase;
       mapaId = fase.mapa;
       this.modo = { ...f.modos[fase.modo], ondas: [], modoSemFim: false, variacaoSurgimento: b.variacaoSurgimento };
+    } else if (sel.tipo === 'treino') {
+      // v0.53.0: área de teste da garagem: sem fase, sem ondas (montar cria o controle dela)
+      this.fase = null; this.treino = f.areaTeste;
+      mapaId = f.areaTeste.mapa;
+      this.modo = { ...f.modos[f.partida.semFim.modo], ondas: [], modoSemFim: true };
     } else if (sel.tipo === 'fase') {
       const fase = f.fases[sel.id];
       this.fase = fase;
@@ -579,8 +588,8 @@ export class Partida {
   // efeitos = efeitos especiais dos módulos (curaFimOnda, bonusDiamantes); sinais = o que
   // aparece quando um módulo age (ver sinalizar).
   escolherFichas() {
-    const f = this.f, pr = this.progresso, id = this.tanqueEscolhido();
-    const mt = montarEquipado(f, pr, id), md = montarEquipado(f, pr, 'drone');
+    const f = this.f, pr = this.progresso, tr = this.treino && this.selecao, id = (tr && tr.tanque) || this.tanqueEscolhido();
+    const mt = montarEquipado(f, pr, id), md = montarEquipado(f, pr, (tr && tr.drone) || 'drone');   // área de teste: o da página, sem trocar o escolhido
     this.fichaTanque = mt.ficha;
     this.fichaDrone = md.ficha;
     this.efeitosModulos = { ...md.efeitos };
@@ -655,7 +664,8 @@ export class Partida {
       const lim = b.maxSimultaneos[(this.f.ajustes.graficos || {}).limiteBonus === 'leve' ? 'leve' : 'normal'];
       this.ondas = new ControleBonus(b, lim, this.modo.pausaInicial);
       this.falaBonus = !!(this.progresso && !this.progresso.dicaVista('bonus-fala'));
-    } else this.ondas = new ControleOndas(this.modo, this.f.textos, this.selecao && this.selecao.direto);
+    } else if (this.treino) this.ondas = new AreaTeste(this, EQUIPE_INIMIGA);
+    else this.ondas = new ControleOndas(this.modo, this.f.textos, this.selecao && this.selecao.direto);
     this.pontos = 0;
     this.tempoFim = 0;
     this.chefe = null;          // chefão em jogo (vivo ou explodindo)
@@ -694,13 +704,15 @@ export class Partida {
   atualizar(dt) {
     const ent = this.entrada;
     this.toque.passo(dt);
+    ent.emPartida(this.estado === 'jogando');   // v0.53.0: a troca de botões só vale na luta
     ent.atualizar(dt);
     if (this.desempenho) this.desempenho.passo(dt);
     this.tempo += dt;
     const luta = NA_LUTA.includes(this.estado) && !this.querViagem; if (luta !== obrasPausadas()) pausarObras(luta); garagemAberta(this.estado === 'garagem'); pedirRobo(this);   // robô 3D: nada é gerado durante a luta
     this.droneManual = ent.vagaAtiva(1) || ent.tecladoJogador2Ativo;
+    rotular(this);
     // (segurando LB, o View é do atalho do medidor de desempenho: não troca a tela cheia)
-    if (ent.alguemApertou('telaCheia') && !(this.desempenho && this.desempenho.atalhoArmado)) this.tela.alternarTelaCheia();
+    if (ent.alguemApertou('telaCheia') && !ent.capturando && !(this.desempenho && this.desempenho.atalhoArmado)) this.tela.alternarTelaCheia();
 
     // Botão de menu afundando: a ação acontece já já (ou na hora, se apertarem outra coisa).
     if (this.espera) { if (this.espera.passo(dt)) { const e = this.espera; this.espera = null; e.fn(); } } else if (!this.menus.resolver(this, dt)) switch (this.estado) {
@@ -812,6 +824,7 @@ export class Partida {
 
   // Saiu no meio da partida (menu de pausa): os diamantes ganhos até ali são guardados.
   abandonar() {
+    if (this.treino) return;   // a área de teste não tem resultado
     if ((this.estado === 'pausa' || this.estado === 'jogando') && !this.resultado) this.finalizarPartida(false, true);
   }
 
@@ -851,7 +864,7 @@ export class Partida {
   // A última linha diz o que o especial DESTE tanque chama (data/textos.js, dicaApoio).
   textosDicaEspecial() {
     const t = this.f.textos, apoio = t.dicaApoio[this.tanqueEscolhido()] || t.dicaApoio.padrao;
-    return t.dicaEspecial.map((s) => s.replace('{apoio}', apoio));
+    return t.dicaEspecial.map((s) => this.hud.comBotao(s).replace('{apoio}', apoio));
   }
 
   comecar() {
@@ -1057,9 +1070,10 @@ export class Partida {
     for (let i = 0; i < this.inimigos.length; i++) {
       const e = this.inimigos[i];
       if (!e.vivo) continue;
-      if (e.voador) { this.voadores.controlar(this, e, dt, jogando && this.estado === 'jogando'); e.atualizar(dt); continue; }
+      if (e.voador) { if (this.treino && !(e.desligado > 0)) this.ondas.guiar(this, e, dt); else this.voadores.controlar(this, e, dt, jogando && this.estado === 'jogando'); e.atualizar(dt); continue; }
       if (e.desligado > 0) this.apagao.segurar(e, dt);
       else if (!jogando) e.acelerar(0);
+      else if (this.treino) this.ondas.guiar(this, e, dt);
       else if (e.chefe) e.atualizarIA(dt, t, this.acoesChefe);
       else controlarInimigo(e, this.base ? this.alvoNoBonus(e, t) : t, dt, g, this);
       e.atualizar(dt, 0);
@@ -1067,7 +1081,7 @@ export class Partida {
     }
     this.luta.atualizar(this, dt, jogando && this.estado === 'jogando');
     // Torres: só acordam com o tanque no alcance (e só enquanto se joga).
-    for (let i = 0; i < this.torres.length; i++) this.torres[i].atualizar(dt, jogando ? t : null, this.acoesChefe);
+    for (let i = 0; i < this.torres.length; i++) this.torres[i].atualizar(dt, jogando && !this.treino ? t : null, this.acoesChefe);
     if (this.base) this.base.atualizar(dt, this.particulas, this.efeitosBase);
     d.seguir(this.focoX, this.focoY, t.direcao, this.terreno, dt);
     const pd = d.ficha.aparencia;   // v0.19.0: o drone não tem vida: pisca junto quando o tanque leva dano
@@ -1174,7 +1188,7 @@ export class Partida {
     const dt2 = this.f.ajustes.camera.droneNaTela;
     if (dt2 && !(this.base && this.base.caida)) d.manterNaTela(cam.x - cam.meiaLargura, cam.x + cam.meiaLargura, cam.y - cam.meiaAltura, cam.y + cam.meiaAltura,
       dt2.folga, dt2.folga + dt2.topo * 2 * cam.meiaAltura);
-    this.voadores.manterNaTela(this);
+    if (!this.treino) this.voadores.manterNaTela(this);
     if (this.dicaChefe && (this.dicaChefe.t += dt) > this.f.ajustes.hud.tempoDicaChefe) this.dicaChefe = null;
     this.hud.atualizar(dt, this);
   }
@@ -1517,14 +1531,14 @@ export class Partida {
   // Dano em chefão conta "pesoChefe" (a luta do chefe tem muito mais vida para tirar).
   carregarEspecial(arma, real, alvo) {
     const esp = this.habTanque.defs.especial;
-    if (!esp || (arma.id && arma.id === esp.arma)) return;   // o próprio especial não recarrega
+    if (!esp || this.treino || (arma.id && arma.id === esp.arma)) return;   // o próprio especial não recarrega
     // Tiros que ainda estavam no ar (ou o helicóptero) acertando depois da derrota não carregam nada.
     if (!this.tanque.vivo) return;
     const doDrone = this.armaDoDrone(arma);
     const pesoAlvo = alvo && alvo.chefe && esp.pesoChefe !== undefined ? esp.pesoChefe : 1;
     const q = real * pesoAlvo * (doDrone ? esp.pesoDrone : esp.pesoTanque) * multiplicador(this.tanque, 'cargaEspecialMult');
     if (this.habTanque.carregar(q)) {
-      this.hud.mensagem(this.f.textos.especialPronto, 2.5);
+      this.hud.mensagem(this.hud.comBotao(this.f.textos.especialPronto), 2.5);
       if (this.dicaEspecialAtiva) { this.dicaEspecialAtiva = false; if (this.hud.dicaLinhas === this.linhasEspecial) this.hud.dicaTempo = 0; if (this.registro) this.registro.marcarDica('especial'); }
       this.sons.tocar(esp.somPronto, this.tanque.x);
       this.entrada.vibrar(0, 0.5, 200);
@@ -1833,6 +1847,10 @@ export class Partida {
   // pancadas para trás continuam livres.
   segurarNoFim() {
     const f = this.mapa.terreno.fimDoTanque, t = this.tanque;
+    if (this.treino && t.chassi) {   // área de teste: não sobe os paredões das pontas
+      const [a, b] = this.mapa.terreno.pontas, lado = t.x < a ? -1 : t.x > b ? 1 : 0;
+      if (lado) for (const q of [t.chassi, ...t.rodas]) { const v = q.getLinearVelocity(); if (v.x * lado > 0) q.setLinearVelocity(new planck.Vec2(0, v.y)); }
+    }
     if (!f || !t.chassi || t.x < this.terreno.comprimento - (this.chefe && this.chefe.vivo ? f.chefe : f.onda)) return;
     for (const b of [t.chassi, ...t.rodas]) { const v = b.getLinearVelocity(); if (v.x > 0) b.setLinearVelocity(new planck.Vec2(0, v.y)); }
   }
@@ -2149,7 +2167,7 @@ export class Partida {
   }
 
   ganharDiamantes(n, x, y) {
-    if (!n || this.faseEscondida) return;
+    if (!n || this.faseEscondida || this.treino) return;
     this.diamantesPartida += n;
     if (this.flutuantes.length >= 12) this.flutuantes.shift();
     this.flutuantes.push({ x, y, texto: '+' + n, t: 0 });
@@ -2270,6 +2288,7 @@ export class Partida {
     this.cenario.desenharFundo(ctx, cam, pin.ceu, pin.meio, pin.terreno);
     const ponte = !!this.mapa.chao.ponte;   // na ponte os objetos de trás ficam EM CIMA da pista, na frente da mureta
     if (pin.objetos && !ponte) this.cenario.desenharObjetos(ctx, cam, 'atras');
+    if (this.treino && pin.objetos) this.ondas.desenharPlacas(ctx, this);
     cam.aplicar(ctx, this.tela.escala);
     const tent = pin.chefe && this.luta.visivel ? this.luta : null;
     if (tent) tent.desenharAtras(ctx, this);

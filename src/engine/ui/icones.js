@@ -124,7 +124,8 @@ export function desenharIconeUi(c, nome, x, y, s, cor) {
 
 // Botão do controle: A B X Y (redondos coloridos), LB RB LT RT (retângulos), MENU, VIEW e DIR.
 // Devolve a largura usada. cores = ui.botoesControle; texto(ctx, s, x, y, tam) escreve a letra.
-export function larguraBotaoControle(b, r) { return /^(LB|RB|LT|RT)$/.test(b) ? r * 2.7 : r * 2; }
+export const BOTOES_CONTROLE = /^([ABXY]|[LR][BTS]|MENU|VIEW|DIR|MOUSE)$/;   // o resto é tecla
+export function larguraBotaoControle(b, r) { return /^(LB|RB|LT|RT|Esp|Sh|N\d)$/.test(b) ? r * 2.7 : r * 2; }
 
 export function desenharBotaoControle(c, b, cx, cy, r, cores, contorno, texto) {
   const w = larguraBotaoControle(b, r), cor = cores[b] || cores.neutro, lw = Math.max(2.5, r * 0.15);

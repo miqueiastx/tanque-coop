@@ -53,9 +53,9 @@ export default {
   soloHabilidadesNoJogador1: true,
   rotuloSolo: 'J1',        // aparece em cada botão do painel do drone no modo solo
 
-  // Letra mostrada na tela ao lado de cada habilidade do drone.
-  rotulos: { escudo: 'A', conserto: 'B', turbo: 'X', desvirar: 'Y', lb: 'LB', rb: 'RB', especial: 'Y' },
-  coresRotulos: { A: '#4caf50', B: '#e53935', X: '#1e88e5', Y: '#fdd835', LB: '#cfd8dc', RB: '#cfd8dc' },
+  // Letra mostrada na tela ao lado de cada habilidade. v0.53.0: o jogo troca estas pelas do jogador (src/game/botoes.js).
+  rotulos: { escudo: 'A', conserto: 'B', turbo: 'X', desvirar: 'Y', lb: 'LB', rb: 'RB', especial: 'Y', atirar: 'RT' },
+  coresRotulos: { A: '#4caf50', B: '#e53935', X: '#1e88e5', Y: '#fdd835', LB: '#cfd8dc', RB: '#cfd8dc', LT: '#cfd8dc', RT: '#cfd8dc' },
 
   // Teclado (para testar no PC).
   teclado: {

@@ -155,7 +155,9 @@ export default {
   },
   opcoes: {
     painel: { x: 270, y: 260, w: 1380, h: 660 },
-    linha: { altura: 106, espaco: 12, explica: 62 }, aba: { w: 300, h: 92, y: 200 }
+    linha: { altura: 106, espaco: 12, explica: 62 }, aba: { w: 300, h: 92, y: 200 },
+    // aba Botões (v0.53.0): lista à esquerda e controle à direita (medidas a partir do canto do painel)
+    botoes: { x: 44, largura: 700, altura: 62, espaco: 8, letra: 34, controle: { x: 1066, y: 270, largura: 480, yTexto: 540, texto: 580 } }
   },
   controleCaiu: { painel: { w: 1160, h: 560, y: 210 }, botao: { w: 960, h: 132 } },   // aviso "Controle desligado" (v0.41.0)
   pausa: { painel: { w: 720, h: 640, y: 170 }, botao: { w: 560, h: 132, espaco: 26 }, escurecer: 0.6 },
