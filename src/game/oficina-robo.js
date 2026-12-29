@@ -108,7 +108,7 @@ export class OficinaRobo {
     if (this.modo !== 'oficina') return;
     const q = this.parteEm(m.x, m.y);
     if (q === null) return;
-    if (q !== this.n) this.parte(q); else if (this.inteiro) this.dancar(); else { this.e.cosquinha = 0.7; this.e.feliz = 0.9; this.som('cutuca'); }
+    if (this.inteiro) this.dancar(); else if (q !== this.n) this.parte(q); else { this.e.cosquinha = 0.7; this.e.feliz = 0.9; this.som('cutuca'); }
   }
 
   // ------------------------------------------------------------ comandos
