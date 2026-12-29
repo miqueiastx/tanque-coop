@@ -314,6 +314,9 @@ Precisa dos dois blocos juntos; sem eles o mapa é o de sempre.
 - A cor de `preencherAbaixo` das camadas é a da água na última linha da imagem do meio. Se trocar a imagem, copie a cor nova.
 - Se diminuir `pilar.visivel`, o corte do pilar pode aparecer na tela com a câmera afastada. Com 14 aparecia; com 16, não.
 
+- **Um só** (v0.49.3): uma camada com `uma` não se repete. O número é o x dela na tela (0 a 1919) com a câmera no começo do mapa; com `paralaxe` bem
+  pequena ela atravessa a tela devagar e continua à vista até o fim. Não pode ser a primeira camada nem ter `preencherAbaixo`. Exemplo: o convento, em `data/mapas/terceira-ponte.js`.
+
 #### Calçadão: o chão da orla (v0.35.0)
 
 `chao.ponte.estilo: 'orla'` troca o tabuleiro por piso liso, mureta, faixa de mosaico em ondas, meio-fio e rua. Exemplo:
@@ -1176,6 +1179,11 @@ preço de quem ainda não foi comprado) e `poderes` (`y`, `raio`, `linha`, `letr
 
 **Melhorias em círculos (v0.49.2)**, nos drones e no Titã sem 3D: `layout.circulos` tem `y` (o primeiro), `passo`, `raio`, `traco` (contorno, um pedaço por
 nível) e `toque` (largura da área do dedo, 88 ou mais). A fala da Aurora está em `data/textos.js`, `garagemFala`: `custa`, `falta` e `maximo`.
+
+**Quem corre não espera (v0.49.3)**: `data/modos/ondas.js`, `ritmo`. Quanto mais o tanque está adiantado das ondas, mais juntos chegam os inimigos; ninguém
+deixa de vir e o limite de vivos é o mesmo. `lutaNoFim`: metros antes do fim em que o chefão já deveria chegar. `folga` e `cheia`: quanto da pista (0 a 1) é
+preciso estar adiantado para começar e para valer tudo. Valendo tudo, `intervalo` são os segundos entre inimigos, `pausa` entre ondas e `vazio` com a pista vazia.
+Se ficar difícil para quem corre, aumente `intervalo` e `pausa`. Sem o bloco, o ritmo é o antigo.
 
 ## Como ajustar uma peça de fábrica
 

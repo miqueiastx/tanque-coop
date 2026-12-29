@@ -34,6 +34,14 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 7. Jogue uma fase até o fim. O resultado tem título, estrelas, textos e botões? Nas descidas, dá para ver os inimigos lá embaixo?
 8. Apareceu "Um instante!"? O jogo voltou completo? **Fotografe a linha "desenhos perdidos" no fim.**
 
+# Depois do 1080p (v0.49.3): quem corre não espera, e um só convento
+
+**Só foi testado no PC.** Uma partida na fase 4 e uma na fase 5, avançando sem parar.
+
+1. Você ainda chegou ao fim da pista e ficou esperando? Quanto tempo?
+2. Avançando depressa, os inimigos ficaram juntos demais para a criança?
+3. Fase 4: o morro do convento aparece um só, parado lá longe. Ficou bonito?
+
 # Depois do 1080p (v0.49.2): melhorias em círculos
 
 **Só foi testado no PC.** Dois minutos, num drone e no Titã: aperte **A** (ou **X**) para melhorar.

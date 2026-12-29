@@ -7,11 +7,16 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.49.2 (melhorias em círculos).
+Última conferência: v0.49.3 (ritmo das ondas e um só convento).
 
 ---
 
 ## Em andamento
+
+**Ritmo das ondas e um só convento (v0.49.3)**: pronto e conferido no PC. **Falta ver na TV e no S25.**
+
+- Quem avança depressa não espera mais no fim da pista: antes chegava a 79 s parado (Lebre no nitro, fase 4), agora no máximo 1 s. Devagar, nada muda.
+- O morro do convento é um só na fase 4 inteira.
 
 **Melhorias em círculos (v0.49.2)**: pronto e conferido no PC, com controle e toque simulado. **Falta ver na TV e no S25.**
 
@@ -856,6 +861,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.49.3: ondas no passo do tanque, sem espera no fim da pista, e um só convento na Terceira Ponte.
 - v0.49.2: melhorias dos drones e do Titã sem 3D em círculos, com a fala da Aurora no lugar do painel.
 - v0.49.1: no Xbox, Titã com as peças compradas (luta, vitrine e cartões) e robô do jogador no título e no menu.
 - v0.49.0: garagem sem painéis e sem a tela Equipar; poderes sempre os de fábrica; diamantes das peças avulsas devolvidos.
