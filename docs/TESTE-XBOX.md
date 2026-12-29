@@ -34,6 +34,15 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 7. Jogue uma fase até o fim. O resultado tem título, estrelas, textos e botões? Nas descidas, dá para ver os inimigos lá embaixo?
 8. Apareceu "Um instante!"? O jogo voltou completo? **Fotografe a linha "desenhos perdidos" no fim.**
 
+# Depois do 1080p (v0.47.0): a Mina do Jabuti
+
+**Só foi testado no PC.** Uns 5 minutos.
+
+1. Confira **versão 0.47.0** no título. Com o **Jabuti**, aperte **LB** com um inimigo na frente: a mina voa girando e cai um pouco antes dele?
+2. Sem ninguém por perto: ela cai alguns metros à frente? Vire para a esquerda e tente de novo.
+3. Lance contra uma parede, numa subida e em cima da ponte. Ela some em algum lugar?
+4. A criança entende sozinha que a mina é para a frente? O Jabuti ficou forte ou fraco demais?
+
 # Depois do 1080p (v0.46.0): a garagem do Titã em 3D
 
 **Só foi testado no PC.** Uns 10 minutos.

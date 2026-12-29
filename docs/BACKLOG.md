@@ -7,11 +7,25 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.46.1 (conserto do Xbox).
+Última conferência: v0.47.0 (a Mina do Jabuti para a frente).
 
 ---
 
 ## Em andamento
+
+**Mina do Jabuti para a frente (v0.47.0)**: pronta e medida com os robôs de teste. **Falta jogar com gente de verdade.** O LB lança a mina num arco baixo,
+que cai um pouco antes do inimigo mais perto (6 a 22 m) ou a 12 m, e explode no ar se tocar em alguém.
+
+| Robôs de teste, Jabuti | 0.46.0 | 0.47.0 |
+|---|---|---|
+| Vida e dano | 760 e x1,15 | 600 e x1 (saiu todo o reforço da 0.42.1) |
+| Minas que acertam | 1 a 22% | 54 a 87% |
+| Fase 4 | 73% (100) | 65% (100 partidas, sementes novas) |
+| Fase 1 / fase 3 | 100% / 95% | 98% / 94% |
+
+- **Atenção**: nas fases 1 e 3 ele segue mais de 10 pontos acima do Tatu (67% e 75%). Tirar mais vida ou dano derruba a fase 4 para menos de 65%.
+- Fase 4 com a giratória: 72%. Com o raio: 55%. Na 0.42.1 eram 98% e 90%.
+- Comprada para a Lebre, a Mina recarrega em 11 s (o normal é 4): com 4 s ela vencia 88% na fase 4; com 11 s, 68% contra 78% sem a Mina. No Tatu, a Mina rende menos que o Míssil.
 
 **Conserto do Xbox (v0.46.1)**: conferido no PC, com o navegador dizendo que é Xbox. **Só vale como corrigido depois do teste na TV.** Na 0.46.0,
 tanques, robô e diamantes sumiam: o Xbox jogava fora os desenhos guardados e o jogo não percebia.
@@ -726,7 +740,7 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 | **Jabuti forte demais nas fases 1 e 3, e na 4 com giratória ou raio?** | **pendente** (decisão) | v0.42.1: números em "Em andamento". |
 | **Viagem 3D pelo mapa com o veículo do jogador** | **feito** (v0.43.0) | `data/viagem.js`, `src/game/viagem.js`. |
 | **Viagem: deixar pular já na primeira vez?** | **pendente** (decisão) | v0.43.0: hoje o filme inédito vai até o fim. |
-| **Mina do Jabuti: quase nunca acerta** | **pendente** (decisão) | v0.42.1: 6% das minas acertam alguém. |
+| **Mina do Jabuti: quase nunca acerta** | **feito** (v0.47.0) | Agora é lançada para a frente: mais da metade acerta. |
 | **Oficina do robô em 3D** | **feito** (v0.42.0) | `src/game/oficina-robo.js`, `src/game/robo-vivo.js`. |
 | **Conferir a 0.42.0 no Xbox e no celular** | **pendente** | Roteiros em `docs/TESTE-XBOX.md` e `docs/TESTE-CELULAR.md` (S25). |
 | **Conferir a 0.41.0 no Xbox e no celular** | **pendente** | Roteiros em `docs/TESTE-XBOX.md` e `docs/TESTE-CELULAR.md`. |
@@ -802,6 +816,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.47.0: **Mina lançada para a frente** (`src/engine/minas.js`, `partida.js`: `soltarMina`, `ondeCaiMina`); Jabuti de volta a 600 de vida e dano x1.
 - v0.46.1: **conserto do Xbox** (`src/engine/tem-3d.js`, `vigia-desenho.js`, `robo-guarda.js`); robô inteiro na oficina, mapa na última fase jogada e câmera que mostra as descidas.
 - v0.46.0: **garagem do Titã em 3D** (`src/game/garagem-tita.js`, `src/game/tita-vivo.js`, `data/oficina/tita.js`).
 - v0.45.0: **Titã 3D na partida** com as peças compradas; canhões de antebraço no lugar do punho-foguete.

@@ -1,8 +1,8 @@
-# Teste no celular (v0.46.1)
+# Teste no celular (v0.47.0)
 
 O jogo no celular foi testado **só em simulação, no PC**. Nada aqui foi visto num aparelho de verdade. Uns 10 minutos.
 
-Abra `https://miqueiastx.github.io/tanque-coop/` no Chrome (Android) ou no Safari (iPhone) e confira **versão 0.46.1** no canto do título.
+Abra `https://miqueiastx.github.io/tanque-coop/` no Chrome (Android) ou no Safari (iPhone) e confira **versão 0.47.0** no canto do título.
 Marque o que deu certo; no que der errado, tire uma foto da tela.
 
 ## 1. Abrir e instalar
@@ -53,6 +53,9 @@ Marque o que deu certo; no que der errado, tire uma foto da tela.
 - [ ] Toque numa parte: ela ganha um contorno dourado. Toque de novo: abre a bancada?
 - [ ] Toque numa peça: ela voa, encaixa e mostra o que faz? O contorno some?
 - [ ] Está liso? O celular esquenta?
+
+## 2f2. A Mina do Jabuti (v0.47.0, no S25)
+- [ ] Com o Jabuti, toque no botão da Mina: ela cai perto do inimigo da frente? Dá para ver no tamanho da tela do celular?
 
 ## 3. Fase 1
 - [ ] Alavanca à esquerda: anda devagar e depressa?

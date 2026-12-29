@@ -321,7 +321,7 @@ No solo, o drone segue, mira e atira sozinho, mas só usa habilidade quando o J1
 | Tanque | Preço | Vida | Poder | LB | RB | Y (não muda) |
 |---|---|---|---|---|---|---|
 | **Tatu** | 0 | 300 | 100 | Míssil: 3 teleguiados de 35, recarga 7 s | Nitro: 0,9 s, até 17 m/s, recarga 8 s | Helicóptero: 10 mísseis de 70 |
-| **Jabuti** | 1500 | 760 | 104 | Mina: dano 95, até 3 no chão, recarga 4 s | Investida: dano 60, 0,55 s, recarga 7 s | Bombardeiro: 10 bombas de 70 |
+| **Jabuti** | 1500 | 600 | 104 | Mina: lançada para a frente, dano 95, até 3 no chão, recarga 4 s | Investida: dano 60, 0,55 s, recarga 7 s | Bombardeiro: 10 bombas de 70 |
 | **Lebre** | 2500 | 280 | 102 | Foguetes: leque de 6, dano 28 cada, recarga 6 s | Nitro: 0,9 s, até 20 m/s, recarga 7 s | Caças: 30 tiros de 22 |
 
 ### Habilidades do drone Beija-flor

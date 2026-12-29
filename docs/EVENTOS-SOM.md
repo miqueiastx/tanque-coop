@@ -58,7 +58,7 @@
 
 | Evento | Hoje | Onde toca | Candidatos |
 |---|---|---|---|
-| **Mina caindo atrás do Jabuti ("clonc")** `mina_soltar` | mina_soltar | data/equipamentos/tanque-ativos.js | 1) MECHLtch_Click Deep Mechanism Latch Button Nearf; 2) impactMetal_medium_000; 3) OBJLug_Case_Closed06_InMotionAudio_InstrumentCas; 4) impactPlate_medium_002; 5) MACHMech_Mechanism Counting Machine Interact Loo |
+| **Mina sendo lançada ("clonc")** `mina_soltar` | mina_soltar | data/equipamentos/tanque-ativos.js | 1) MECHLtch_Click Deep Mechanism Latch Button Nearf; 2) impactMetal_medium_000; 3) OBJLug_Case_Closed06_InMotionAudio_InstrumentCas; 4) impactPlate_medium_002; 5) MACHMech_Mechanism Counting Machine Interact Loo |
 | **Mina armada (bipe agudo duplo)** `mina_armada` | mina_armada | data/equipamentos/tanque-ativos.js | 1) BEEPMed_Thermometer_Beep11_InMotionAudio_Medical; 2) MACHMed_Thermometer_ButtonPress_Beep03_InMotionA; 3) select_004; 4) tick_002 |
 | **Formiga-bomba acesa (um bipe a cada piscada)** `formiga_acende` | formiga_acende (sintetizado, parente do bipe da mina) | data/veiculos/formiga.js | 1) select_004; 2) tick_002; 3) select_001 |
 | **Mosquito-robô chegando (zumbido curto)** `mosquito_chega` | mosquito_chega (**provisório sintetizado**) | data/veiculos/mosquito.js (sons.chegar) | 1) engineCircular_000; 2) engineCircular_002 |
