@@ -796,6 +796,13 @@ imagem chega. Os lugares ficam em `data/robo.js`, bloco `pinturas`, em pixels da
 
 O título com o visual do jogador é uma foto guardada no aparelho e só aparece na abertura seguinte. Sem ela, vale o robô de sempre.
 
+## O Titã na viagem (v0.47.2)
+
+A folha do Titã com as peças compradas é feita no próprio aparelho, em segundo plano, depois da vitória, e só com as direções da estrada que vai tocar.
+Enquanto ela não fica pronta, vale a reserva sem peças (`assets/viagem/tita-anda.webp`). Bloco `tita` de `data/viagem.js`: `passos` = poses por
+ciclo, `porUnidade` = nitidez, `muitas` = estrada com mais de `mais` direções (menos poses, por causa da memória), `leve` = perfil Leve, `espera` =
+segundos até desistir. O desenho está em `vendor/robo-3d/fonte/viagem-tita.js`.
+
 ## A viagem pelo mapa (v0.43.0)
 
 O veículo do jogador anda pela estrada pintada, nos filmes de vitória e ao escolher **PRÓXIMA**. Os números ficam em `data/viagem.js`:

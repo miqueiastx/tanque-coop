@@ -34,6 +34,14 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 7. Jogue uma fase até o fim. O resultado tem título, estrelas, textos e botões? Nas descidas, dá para ver os inimigos lá embaixo?
 8. Apareceu "Um instante!"? O jogo voltou completo? **Fotografe a linha "desenhos perdidos" no fim.**
 
+# Depois do 1080p (v0.47.2): o Titã novo na viagem
+
+**Só foi testado no PC.** Com o **Titã**, já com peças compradas, vença a fase 1.
+
+1. Na viagem, ele aparece com as peças compradas e com o seu robô na cabine? Se aparecer sem as peças no começo, diga em que ponto elas entram.
+2. Os pés parecem mais firmes no chão do que antes?
+3. O filme antes da viagem engasga? (O Titã é montado durante o filme.)
+
 # Depois do 1080p (v0.47.1): encaixe na cor do tanque
 
 **Só foi testado no PC.** Dois minutos: garagem da **Lebre** e do **Jabuti**, com a giratória e com o raio. O encaixe da arma tem a cor do tanque

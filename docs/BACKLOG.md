@@ -7,11 +7,19 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.47.1 (encaixe das armas na cor do tanque).
+Última conferência: v0.47.2 (o Titã novo na viagem pelo mapa).
 
 ---
 
 ## Em andamento
+
+**Titã novo na viagem pelo mapa (v0.47.2)**: pronto e conferido no PC. **Falta ver na TV e no S25.** Ele aparece com as peças compradas e o robô do jogador.
+
+- A folha é feita depois da vitória, durante o filme: 3 a 12 s no PC, conforme a estrada (o filme tem de 9 a 16 s). Até lá, e se falhar, vale a reserva sem peças. Nada espera por ela.
+- O tranco do pé caiu de até 9 px para 3 a 5 px (tela de 1080p): 16 poses por ciclo no lugar de 8.
+- Memória: 9 a 31 MB, conforme a estrada e as peças. Ao ficar pronta, a reserva sai da memória.
+- No Xbox (sem 3D) vale a folha pronta, sem as peças. Menus e mapa só voltam à memória depois da viagem: 131 MB na fase 1, contra 145 da 0.41.
+- O `robo-3d.min.js` ganhou o módulo por fora do empacotador, que não existe neste PC. `fonte/pacote.js` já o exporta para a próxima vez.
 
 **Encaixe das armas na cor do tanque (v0.47.1)**: pronto e conferido no PC, em imagem (níveis 0 a 5 das duas armas, nos dois tanques, e as trocas).
 
@@ -52,7 +60,7 @@ compradas e o robô do jogador na cabine. O punho-foguete saiu: os dois canhões
 
 - As peças são feitas uma vez por montagem, em 3 a 4 s no PC, fora da luta. Até lá, e sem 3D, vale a reserva sem melhorias. Quadros por segundo iguais aos da 0.44.0.
 - **Dano medido, não o do pacote**: 22 por tiro e 47% no chefão (era 36 e 80%, com o qual ele vencia bem mais que com o punho).
-- **Falta**: o Titã novo na viagem pelo mapa (0.47.2). Lá ainda aparece o antigo.
+- O Titã novo entrou na viagem pelo mapa na 0.47.2.
 
 **Robô do jogador nas pinturas (v0.44.0)**: pronto e conferido no PC. **Falta ver na TV e no S25.** As nove artes perderam o piloto antigo e mostram o robô
 com o visual do jogador: título, abertura, vitórias do Colosso, da Fortaleza e do Mamute, e as quatro vitrines.
@@ -821,6 +829,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.47.2: Titã com as peças compradas na viagem (`viagemTita` em `robo-gerar.js`, bloco `tita` de `data/viagem.js`).
 - v0.47.1: encaixe da giratória e do raio na cor da Lebre e do Jabuti, na garagem.
 - v0.47.0: **Mina lançada para a frente** (`src/engine/minas.js`, `partida.js`: `soltarMina`, `ondeCaiMina`); Jabuti de volta a 600 de vida e dano x1.
 - v0.46.1: **conserto do Xbox** (`src/engine/tem-3d.js`, `vigia-desenho.js`, `robo-guarda.js`); robô inteiro na oficina, mapa na última fase jogada e câmera que mostra as descidas.
