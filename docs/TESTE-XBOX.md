@@ -34,6 +34,20 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 7. Jogue uma fase até o fim. O resultado tem título, estrelas, textos e botões? Nas descidas, dá para ver os inimigos lá embaixo?
 8. Apareceu "Um instante!"? O jogo voltou completo? **Fotografe a linha "desenhos perdidos" no fim.**
 
+# Depois do 1080p (v0.54.0): o Pelicano
+
+1. Garagem, página depois do Titã: o Pelicano aparece inteiro, com os dois robôs? Compre (5600) e use.
+2. Menu na página dele (área de teste): suba e desça com o analógico esquerdo. A inércia está boa ou escorrega demais?
+3. LB solta a bomba, RB dá a arrancada, Y mergulha. No meio de tiros, a arrancada derruba os projéteis?
+4. Com o segundo controle: ele mira o canhão de baixo e usa A, B e X? A criança consegue acertar?
+5. Troque os lugares: na tela "Quem vai jogar?", o primeiro que apertar A é o piloto.
+6. Jogue a fase 1 e a fase 4 em dupla. Está fácil, difícil ou bom? O Pelicano some atrás do painel quando voa alto?
+7. Arara (fase 5): no rasante, suba para escapar. Dá para entender?
+8. Kit submarino (2800): a transformação está bonita? O som combina?
+9. Desligue um controle no meio da partida: o aviso diz piloto ou copiloto certo?
+
+---
+
 # Depois do 1080p (v0.53.0): área de teste e botões
 
 1. Garagem, num tanque seu: aperte **Menu** (☰). Abre a pista de treino? Use tudo da lista de baixo: a marca verde aparece?

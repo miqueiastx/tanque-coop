@@ -304,6 +304,9 @@ A garagem nova do Tatu também usa sons emprestados. Troque em `data/garagem.js`
 | Motor soltando fumaça | `nitro` | `motor` | acelerada curta |
 | Lançador soltando mísseis | `missil_lancamento` | `missil` | o de sempre serve |
 
+O Pelicano (v0.54.0) reaproveita `canhao_pesado` (bico), `metralhadora_dupla` (canhão de baixo), `bomba_aviao`, `nitro_turbina`, `arara_rasante`
+e `explosao_gigante`. Som novo, provisório e feito por código: `kit_submarino` (motor, trancos e bolhas; a transformação dura 1,1 s).
+
 Comprar uma peça toca `garagem_melhoria` e comprar uma arma toca `garagem_compra`, como na garagem de sempre.
 
 ## Sons feitos por código (sem arquivo e sem escolha nesta lista)

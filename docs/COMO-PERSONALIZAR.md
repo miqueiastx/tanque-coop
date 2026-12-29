@@ -2318,6 +2318,21 @@ Sem as imagens, aparece o castelinho por código (bloco `cores`).
 **Barra em cima da base**: `barraBase` em `data/ajustes.js` (tamanho, a partir de
 quanto pisca, tremor ao levar golpe, e por quanto tempo a barra do topo avisa quando a base está fora da tela). As cores são as de `hud.vida`.
 
+## Um veículo que voa: o Pelicano (v0.54.0)
+
+O bloco `voo` em `data/veiculos/pelicano.js` troca as rodas pelo voo: `altura` (a mais baixa e a mais alta, em metros do chão), `subida`,
+`resposta` (menor = escorrega mais), `inclinar`, `escapa` (até que altura os golpes dos chefes pegam) e `mosquito` (quanto os Mosquitos
+apertam). `danoEmDupla` é a parte do dano que ele leva com o Jogador 2 de copiloto.
+
+`tripulante` diz quem fica no lugar do drone: uma ficha de `data/suportes/` com `dentroDe`. O copiloto usa os níveis comprados para o
+Pelicano. As armas são `bico-`, `ventre-`, `bomba-` e `onda-pelicano`, em `data/armas/`. O ímã está em `data/equipamentos/drone-ativos.js`.
+
+Melhoria de compra única (`unica: true`, como o Kit submarino): um preço só em `custos`, `niveis: [1]`, `campos: []` e um `som`.
+Ela não muda número nenhum; só fica guardada no progresso.
+
+O desenho são quadros prontos: `assets/veiculos/pelicano/` e `src/engine/pelicano-quadros.js`. Os de submarino ficam numa folha
+separada, que só a garagem baixa.
+
 ## A área de teste (v0.53.0)
 
 Abre pela garagem (botão Menu; no toque, "Testar"). Os alvos ficam em `data/area-teste.js`: `tipo` `torre`, `saco`, `anda` ou `voa`,

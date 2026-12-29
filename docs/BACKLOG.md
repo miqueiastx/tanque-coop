@@ -7,11 +7,18 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.53.1 (bônus do Rio e fase 5 mais justos).
+Última conferência: v0.54.0 (Pelicano, o drone de dois pilotos).
 
 ---
 
 ## Em andamento
+
+**Pelicano: drone grande de dois pilotos (v0.54.0)**: pronto e conferido no PC. **Falta jogar na TV, com dois controles, e no S25.**
+
+- Página nova na garagem, depois do Titã (5600 diamantes). Ocupa o lugar do tanque e do drone. Vale em todas as fases, nos bônus e na área de teste.
+- Jogador 1 pilota e atira do bico; Jogador 2 cuida do canhão de baixo, do escudo, do conserto e do ímã. Sozinho, o copiloto atira sem ajuda.
+- Kit submarino (2800): transformação na garagem, guardada no progresso (`niveis.pelicano.kit`). As fases do mar vão pedir.
+- Quadros prontos, sem 3D: na partida gasta menos memória que o Titã.
 
 **Bônus do Rio e fase 5 mais justos (v0.53.1)**: pronto e conferido no PC. **Falta ver na TV.**
 
@@ -902,6 +909,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.54.0: Pelicano, o drone de dois pilotos, e Kit submarino.
 - v0.53.1: dano das ondas da fase 5 e bônus do Rio.
 - v0.53.0: área de teste na garagem e botões configuráveis.
 - v0.52.1: ritmo das fases 4 e 5, bônus do Rio e a barra de dicas da garagem.
