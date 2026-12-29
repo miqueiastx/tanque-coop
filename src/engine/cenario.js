@@ -365,14 +365,15 @@ export class Cenario {
         primeira = false;
       }
       if (!c.tela) continue;
-      const w = c.tela.width, h = c.tela.height;
-      let x = -((camera.x * camera.ppm * cf.paralaxe + camera.dx) * k) % w;
-      if (x > 0) x -= w;
+      const w = c.tela.width, h = c.tela.height, uma = cf.uma !== undefined;   // uma (v0.49.3): não se repete; é o x dela na tela no começo do mapa
+      let x = uma ? cf.uma * k - ((camera.x * camera.ppm * cf.paralaxe + camera.dx) * k) : -((camera.x * camera.ppm * cf.paralaxe + camera.dx) * k) % w;
+      if (x > 0 && !uma) x -= w;
       x = Math.round(x);
       // faixa visível da imagem (linhas da origem): de "corta" até "fim"
       const lim = Math.min(H, Math.ceil(ate[i + 1])), corta = y < 0 ? -y : 0, alt = Math.min(h, lim - y) - corta;
-      if (alt > 0) for (; x < W; x += w) {
+      if (alt > 0) for (; x < W; x += uma ? W * 9 : w) {
         const cx = x < 0 ? -x : 0, lw = Math.min(w, W - x) - cx;
+        if (lw <= 0) continue;
         ctx.drawImage(c.tela, cx, corta, lw, alt, x + cx, y + corta, lw, alt);
       }
       if (cf.preencherAbaixo && y + h < lim) {

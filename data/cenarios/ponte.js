@@ -13,10 +13,15 @@ export default {
       largura: 1104,
       altura: 756
     },
-    'meio-alternado': {
-      arquivo: 'assets/cenarios/ponte/meio-alternado.webp',
-      largura: 1464,
+    costa: {
+      arquivo: 'assets/cenarios/ponte/costa.webp',
+      largura: 1060,
       altura: 595
+    },
+    convento: {
+      arquivo: 'assets/cenarios/ponte/convento.webp',
+      largura: 660,
+      altura: 285
     }
   },
   objetos: {

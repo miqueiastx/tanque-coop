@@ -63,9 +63,10 @@ export default {
     camadas: [
       // céu, cidade distante e água: 1104 x 1,75 = 1932 px, mais larga que a tela
       { imagem: 'fundo', escala: 1.75, topo: -200, paralaxe: 0.04, paralaxeAltura: 0.015, preencherAbaixo: '#758b8f' },
-      // costa com o morro do convento + costa sem ele: 1464 x 1,55 = 2269 px. O convento tem uns 290 px,
-      // então nunca aparece duas vezes na mesma tela (2269 - 290 > 1920).
-      { imagem: 'meio-alternado', escala: 1.55, topo: 235, paralaxe: 0.16, paralaxeAltura: 0.035, preencherAbaixo: '#758b8f' }
+      // o morro do convento é UM só na fase inteira (uma: x na tela com a câmera no começo do mapa): bem ao longe, atrás da costa, ele
+      // cruza a tela devagar e continua à vista na luta do Polvo
+      { imagem: 'convento', uma: 1080, escala: 1.55, topo: 235, paralaxe: 0.012, paralaxeAltura: 0.035 },
+      { imagem: 'costa', escala: 1.55, topo: 235, paralaxe: 0.16, paralaxeAltura: 0.035, preencherAbaixo: '#758b8f' }
     ],
     objetos: {
       afundar: 0,

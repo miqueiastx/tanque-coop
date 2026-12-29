@@ -360,6 +360,13 @@ export function validarFichas(f) {
   validarBarras(f, exigir);
 
   for (const [id, m] of Object.entries(f.modos)) validarOndas(f, m.ondas, `modo "${id}"`, exigir);
+  for (const [id, m] of Object.entries(f.modos)) if (m.ritmo !== undefined) {   // v0.49.3
+    const o = `modo "${id}" (data/modos), ritmo`, r = m.ritmo || {};
+    for (const k of ['lutaNoFim', 'folga', 'cheia', 'intervalo', 'pausa', 'vazio']) exigir(Number.isFinite(r[k]) && r[k] >= 0, `${o}: falta o número "${k}" (0 ou mais)`);
+    exigir(!(r.cheia <= 0) && !(r.intervalo <= 0) && !(r.pausa <= 0), `${o}: "cheia", "intervalo" e "pausa" precisam ser maiores que 0`);
+    exigir(!(r.folga > 1) && !(r.cheia > 1), `${o}: "folga" e "cheia" são partes da pista, de 0 a 1`);
+    exigir(!(r.intervalo > m.intervaloSurgimento) && !(r.pausa > m.pausaEntreOndas), `${o}: "intervalo" e "pausa" não podem ser maiores que intervaloSurgimento e pausaEntreOndas (quem corre esperaria mais)`);
+  }
   validarTorres(f, exigir, faltando);
   validarFases(f, exigir, faltando);
   validarBonus(f, exigir);
@@ -643,6 +650,7 @@ function validarMapas(f, exigir, faltando) {
       exigir(cen.camadas[cm.imagem], `${onde}, paisagem.camadas[${i}]: a imagem "${cm.imagem}" não existe no cenário "${p.cenario}"`);
       exigir(cm.escala > 0, `${onde}, paisagem.camadas[${i}]: "escala" precisa ser maior que 0`);
       validarVeu(cm.veu, `${onde}, paisagem.camadas[${i}].veu`, exigir);
+      if (cm.uma !== undefined) exigir(Number.isFinite(cm.uma) && cm.uma >= 0 && cm.uma < 1920 && !cm.preencherAbaixo && i > 0, `${onde}, paisagem.camadas[${i}]: "uma" é o x na tela (0 a 1919) de uma imagem que não se repete; não pode ser a primeira camada nem ter "preencherAbaixo"`);
     });
     const ob = p.objetos || {};
     validarVeu(ob.veuAtras, `${onde}, paisagem.objetos.veuAtras`, exigir);

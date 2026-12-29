@@ -1865,6 +1865,8 @@ export class Partida {
   }
 
   // ------------------------------------------------------- usado pelas ondas
+  // Quanto da pista o tanque já andou (0 a 1), contando até "antes" metros do fim.
+  fracaoDaPista(antes) { const ini = this.mapa.posicaoInicial || 0; return (this.tanque.x - ini) / Math.max(1, this.terreno.comprimento - antes - ini); }
   inimigosVivos() { return this.inimigos.length + (this.chefeMorrendo > 0 ? 1 : 0); }
 
   // ------------------------------------------------------------- chefão

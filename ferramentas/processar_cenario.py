@@ -619,6 +619,7 @@ def imprimir_relatorio(ident, relatorio):
 #   soltos:       False apaga pedaços soltos no ar que sobraram no corte dos trechos.
 #   esticar:      px de água a mais embaixo da camada do meio.
 #   soAlternado:  não gera "meio" (a camada simples), só "meio-alternado".
+#   prontas:      camadas que já estão em assets e o script só anota no manifesto: nome -> (largura, altura).
 #   (um trecho de "alternar" pode ter um terceiro valor True: entra espelhado)
 CENARIOS = {
     'canion': {
@@ -655,15 +656,15 @@ CENARIOS = {
     'ponte': {
         'fundo': 'fundo.png', 'meio': 'meio.png', 'folha': 'objetos-folha.png',
         'sobreposicao': {'fundo': 200, 'meio': 200},
-        # sem o morro do convento: a costa da esquerda, ida e volta (espelhada, para as pontas se encaixarem)
-        'alternar': {'trechos': [(0, 440), (0, 440, True)], 'folga': (0, 120)},
+        # v0.49.3: a costa (repete) e o morro do convento (um só) já estão prontos em assets e não são refeitos aqui
+        'prontas': {'costa': (1060, 595), 'convento': (660, 285)},
         'agua': 590,          # começo da água na imagem original (y)
         'folhagem': (560, (680, 880)),
         'cobrir': None,       # nada plantado na junção: não há objeto da folha que combine com a praia
         'rodape': 60,
         'esticar': 110,       # px de água a mais embaixo (espelho das últimas linhas)
         'soltos': False,
-        'soAlternado': True,  # o jogo só usa o meio alternado: "meio" (com o convento sozinho) não é gerado
+        'soAlternado': True,  # "meio" (a pintura inteira, com o convento) não é gerado: ver "prontas"
         'nomes': [
             ['carro', 'van', 'onibus', 'barreira', 'poste'],
             ['cones', 'placa', 'barril', 'pneus', 'caixa'],
@@ -946,6 +947,9 @@ def processar_padrao(ident, cfg):
         guardar(nome, obj.crop(caixa_alfa(obj)))
     for i, (nome, novo) in enumerate(cfg.get('destruir', {}).items()):
         guardar(novo, destruir_veiculo(sem_borda_roxa(recortes[nome]), 30 + i))
+
+    for nome, (l, a) in cfg.get('prontas', {}).items():
+        manifesto['camadas'][nome] = {'arquivo': url + nome + '.webp', 'largura': l, 'altura': a}
 
     # ---- meio alternado: [inteira][trecho sem o elemento marcante]
     alt_cfg = cfg.get('alternar')

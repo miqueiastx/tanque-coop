@@ -47,6 +47,16 @@ export class ControleOndas {
     return !!this.definicao(this.numero + 1).chefe;
   }
 
+  // v0.49.3 (pedido do dono): quem avança depressa não espera. O ritmo segue o tanque: 0 = no passo das ondas; 1 = bem adiantado, ou já
+  // no fim da pista. Adiantado, os inimigos e as ondas chegam mais juntos; ninguém deixa de vir e o limite de vivos é o mesmo.
+  pressa(partida) {
+    const r = this.modo.ritmo;
+    if (!r || this.modo.modoSemFim || !partida.fracaoDaPista) return 0;
+    const andou = partida.fracaoDaPista(r.lutaNoFim), n = Math.max(1, this.totalOndas - 1);
+    const feito = (Math.max(0, this.numero - 1) + (this.estado === 'pausa' ? (this.numero ? 1 : 0) : this.derrotados / Math.max(1, this.totalNaOnda))) / n;
+    return andou >= 1 ? 1 : Math.max(0, Math.min(1, (andou - feito - r.folga) / r.cheia));
+  }
+
   iniciarProxima(partida) {
     const m = this.modo;
     this.numero++;
@@ -79,7 +89,9 @@ export class ControleOndas {
 
   atualizar(dt, partida) {
     const m = this.modo;
-    this.timer -= dt;
+    const q = this.pressa(partida), r = m.ritmo;
+    this.timer -= dt * (1 + (q ? q * Math.max(0, (this.estado === 'pausa' ? m.pausaEntreOndas / r.pausa : m.intervaloSurgimento / r.intervalo) - 1) : 0));
+    if (q && this.estado === 'ativa' && this.fila.length && partida.inimigosVivos() === 0) this.timer = Math.min(this.timer, r.vazio);   // pista vazia: o próximo já vem
     if (this.estado === 'pausa') {
       if (this.timer <= 0) this.iniciarProxima(partida);
       return;
