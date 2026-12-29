@@ -12,7 +12,7 @@ import tatu from './veiculos/tatu.js';
 import jabuti from './veiculos/jabuti.js';
 import lebre from './veiculos/lebre.js';
 import tita from './veiculos/tita.js';
-import pelicano from './veiculos/pelicano.js';   // v0.54.0: drone grande de dois pilotos
+import netuno from './veiculos/netuno.js';   // v0.54.0: drone grande de dois pilotos
 import besouro from './veiculos/besouro.js';
 import formiga from './veiculos/formiga.js';
 import mosquito from './veiculos/mosquito.js';
@@ -33,7 +33,7 @@ import beijaFlor from './suportes/beija-flor.js';
 import coruja from './suportes/coruja.js';
 import abelha from './suportes/abelha.js';
 import vagaLume from './suportes/vaga-lume.js';
-import copilotoPelicano from './suportes/copiloto-pelicano.js';
+import copilotoNetuno from './suportes/copiloto-netuno.js';
 
 // --- Armas ---
 import canhaoTatu from './armas/canhao-tatu.js';
@@ -44,10 +44,10 @@ import canhaoInimigo from './armas/canhao-inimigo.js';
 import canhaoColosso from './armas/canhao-colosso.js';
 import bombaColosso from './armas/bomba-colosso.js';
 import missilTatu from './armas/missil-tatu.js';
-import bicoPelicano from './armas/bico-pelicano.js';
-import ventrePelicano from './armas/ventre-pelicano.js';
-import bombaPelicano from './armas/bomba-pelicano.js';
-import ondaPelicano from './armas/onda-pelicano.js';
+import proaNetuno from './armas/proa-netuno.js';
+import ventreNetuno from './armas/ventre-netuno.js';
+import bombaNetuno from './armas/bomba-netuno.js';
+import ondaNetuno from './armas/onda-netuno.js';
 import missilTita from './armas/missil-tita.js';
 import canhoesTita from './armas/canhoes-tita.js';
 import missilChuvaTita from './armas/missil-chuva-tita.js';
@@ -79,7 +79,7 @@ import canhaoPolvo from './armas/canhao-polvo.js';
 import canhaoArara from './armas/canhao-arara.js';
 import bombaArara from './armas/bomba-arara.js';
 import bombaMar from './armas/bomba-mar.js';
-import torpedoPelicano from './armas/torpedo-pelicano.js';
+import torpedoNetuno from './armas/torpedo-netuno.js';
 
 // --- Torres (inimigos parados na estrada) ---
 import torreMetralhadora from './torres/torre-metralhadora.js';
@@ -134,11 +134,11 @@ function porId(lista) {
 }
 
 // Versão do jogo. Ao publicar, mude também em versao.json e no começo do carregador (index.html).
-export const versao = '0.56.1';
+export const versao = '0.57.0';
 
-export const veiculos = porId([tatu, jabuti, lebre, tita, pelicano, besouro, rinoceronte, formiga, mosquito, minaMar, formigaMar]);
+export const veiculos = porId([tatu, jabuti, lebre, tita, netuno, besouro, rinoceronte, formiga, mosquito, minaMar, formigaMar]);
 export const chefes = porId([colosso, fortaleza, mamute, polvo, arara, tubarao]);
-export const suportes = porId([beijaFlor, coruja, abelha, vagaLume, copilotoPelicano]);
+export const suportes = porId([beijaFlor, coruja, abelha, vagaLume, copilotoNetuno]);
 
 // --- Equipamentos (v0.11.0): peças da garagem (ativos e módulos, do tanque e do drone) ---
 // Peça nova: escreva o bloco num destes arquivos (o nome do bloco é o id da peça).
@@ -155,9 +155,9 @@ export const equipamentos = catalogo([[tanqueAtivos, 'ativo', 'tanque'], [tanque
   [droneAtivos, 'ativo', 'drone'], [droneModulos, 'modulo', 'drone']]);
 export const armas = porId([canhaoTatu, metralhadoraGiratoria, canhaoRaio, metralhadoraBeijaFlor, canhaoInimigo, canhaoColosso, bombaColosso,
   missilTatu, missilHelicoptero, missilBeijaFlor, metralhadoraTorre, canhaoTorre,
-  canhaoFortaleza, morteiroFortaleza, canhaoMamute, bombaMamute, canhaoPolvo, canhaoArara, bombaArara, bombaMar, torpedoPelicano, canhaoJabuti, minaJabuti, bombaFormiga, quedaMosquito, bombaBombardeiro,
+  canhaoFortaleza, morteiroFortaleza, canhaoMamute, bombaMamute, canhaoPolvo, canhaoArara, bombaArara, bombaMar, torpedoNetuno, canhaoJabuti, minaJabuti, bombaFormiga, quedaMosquito, bombaBombardeiro,
   metralhadoraDupla, fogueteLebre, tiroJato, chiclete, estalinho, bexigaTinta,
-  lunetaCoruja, olharCoruja, ferraoAbelha, ferraoMiniAbelha, raioVagaLume, missilTita, missilChuvaTita, canhoesTita, bicoPelicano, ventrePelicano, bombaPelicano, ondaPelicano]);
+  lunetaCoruja, olharCoruja, ferraoAbelha, ferraoMiniAbelha, raioVagaLume, missilTita, missilChuvaTita, canhoesTita, proaNetuno, ventreNetuno, bombaNetuno, ondaNetuno]);
 export const torres = porId([torreMetralhadora, torreCanhao]);
 export const mapas = porId([camposOndulados, canionDourado, picosGelados, terceiraPonte, orlaDoRio, noronha, campoDeTreino]);
 export const modos = porId([ondas, semFim]);

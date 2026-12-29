@@ -7,7 +7,8 @@
 import { aoLimparGraficos } from '../engine/graficos.js';
 import { visualRobo, chaveVisual, quandoGuardar, mandarFazer, fotosPadrao, pintarCorpo, roboPronto, CAIXA_CORPO } from '../engine/robo.js';
 import { soltarFigura } from '../engine/robo-obra.js';
-import { pintarPelicano, pelicanoPronto } from '../engine/arte-pelicano.js';
+import { pintarNetuno, netunoPronto } from '../engine/arte-netuno.js';
+import { pecasDe } from './equipar.js';
 
 const W = 1920, SP = Math.sin(32 * Math.PI / 180), FRENTE = -Math.PI / 2;   // SP: inclinação da câmera do boneco 3D
 const lim = (v, a, b) => Math.max(a, Math.min(b, v)), curva = (a, b, c, d, u) => 0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u * u * u);
@@ -136,18 +137,18 @@ export class RoboMapa {
 
   desenhar(ctx, p, ox, morro) {
     const cfg = p.f.robo.mapa, [x0, y0] = this.pos, x = x0 + ox, m = this.jeito, y = y0 + 6 - (1 - m) * 26, e = cfg.altura / 92;
-    const mar = this.trechos.find((t) => t.voo), ar = mar && this.s > mar.ini + 2 && pelicanoPronto() ? lim((this.s - mar.ini) / 45, 0, 1) : 0;   // v0.55.0: pelo mar vai o Pelicano
-    if (mar && !this.pediu && this.s > mar.ini - 300) { this.pediu = true; pelicanoPronto(); }
-    if (ar > 0) this.pelicano(ctx, x, y0, ar);
+    const mar = this.trechos.find((t) => t.voo), ar = mar && this.s > mar.ini + 2 && netunoPronto() ? lim((this.s - mar.ini) / 45, 0, 1) : 0;   // v0.55.0: pelo mar vai o Netuno
+    if (mar && !this.pediu && this.s > mar.ini - 300) { this.pediu = true; netunoPronto(); }
+    if (ar > 0) this.netuno(ctx, p, x, y0, ar);
     if (ar >= 1) return;
     ctx.save(); ctx.globalAlpha = 1 - ar; this.robo(ctx, x, y, e, m, morro, 1 - ar); ctx.restore();
   }
-  // O Pelicano voando por cima da linha, com a sombra na água.
-  pelicano(ctx, x, y, a) {
+  // O Netuno voando por cima da linha, com as peças que o jogador tem e a sombra na água.
+  netuno(ctx, p, x, y, a) {
     const s = 0.27, sobe = 34 + 4 * Math.sin(this.t * 2.6), k = this.jeito;
     this.lado = Math.abs(this.v) > 4 ? Math.sign(this.v) : this.lado || 1;
     ctx.save(); ctx.globalAlpha = a * 0.3; ctx.fillStyle = '#0c1a2a'; ctx.beginPath(); ctx.ellipse(x, y + 4, 40, 7, 0, 0, 7); ctx.fill();
-    ctx.globalAlpha = a; ctx.translate(x, y - sobe - 14); ctx.rotate(-0.1 * k * this.lado); ctx.scale(s * this.lado, s); pintarPelicano(ctx, { ventre: 0.2, helice: this.t * 26 }); ctx.restore();
+    ctx.globalAlpha = a; ctx.translate(x, y - sobe - 14); ctx.rotate(-0.1 * k * this.lado); ctx.scale(s * this.lado, s); pintarNetuno(ctx, { pecas: pecasDe(p.f.veiculos.netuno, p.progresso ? p.progresso.niveis('netuno') : null), ventre: 0.2, helice: this.t * 26 }); ctx.restore();
   }
   robo(ctx, x, y, e, m, morro, al) {
     let atras = null; for (const t of this.trechos) for (const q of t.morros) if (this.s > q.ini - 30 && this.s < q.fim + 30) atras = q;

@@ -8,12 +8,12 @@
 export default {
   id: 'fase-6',
   nome: 'Fernando de Noronha',
-  descricao: 'Debaixo d\'água, com o Pelicano em modo submarino.',
+  descricao: 'Debaixo d\'água, com o Netuno em modo mergulho.',
   mapa: 'noronha',
   musica: 'canion',
   modo: 'ondas',
-  veiculo: 'pelicano',
-  exige: { veiculo: 'pelicano', melhoria: 'kit' },
+  veiculo: 'netuno',
+  exige: { veiculo: 'netuno', melhoria: 'mergulho' },
   ajustesModo: { maxSimultaneos: 6, limiteTotal: true, ritmo: { lutaNoFim: 110, folga: 0.03, cheia: 0.12, intervalo: 1.9, pausa: 3.2, vazio: 0.8, vivos: 0 } },
   ondas: [
     { inimigos: [{ tipo: 'mina-mar', quantidade: 6 }], multiplicadorVida: 2.9, multiplicadorDano: 2.4 },

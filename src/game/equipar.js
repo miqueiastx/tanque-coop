@@ -44,12 +44,15 @@ function montagemDe(ficha, nm, arma) {
 // v0.41.0: multiplicador da arma no tanque de onde ela vem, ou 0 (arma sem origem, ou de outro tanque).
 export function armaDaCasa(f, tanque, arma) { const w = f.armas[arma]; return w && w.loja && w.loja.origem === tanque ? f.garagem.armaDaCasa.dano : 0; }
 
+// v0.57.0: o que está montado no Netuno: visual.pecas = { peça: [melhoria, nível a partir do qual ela aparece] }.
+export function pecasDe(ficha, nm) { const r = {}, q = ficha.visual.pecas; for (const k in q) r[k] = ((nm && nm[q[k][0]]) || 0) >= q[k][1]; return r; }
+
 const cache = new Map();
 // Ficha pronta para a luta: peças de fábrica + melhorias. dono = id do tanque, id do drone ou 'drone' (o escolhido).
 // Devolve { ficha, efeitos, sinais, poder }.
 export function montar(f, pr, dono) {
   const id = idDono(f, pr, dono), base = ehDrone(f, dono) ? f.suportes[id] : f.veiculos[dono];
-  const nm = pr ? pr.niveis(base.dentroDe || id) : null;   // v0.54.0: o copiloto usa os níveis do Pelicano
+  const nm = pr ? pr.niveis(base.dentroDe || id) : null;   // v0.54.0: o copiloto usa os níveis do Netuno
   const arma = !ehDrone(f, id) && pr && pr.armaDe ? pr.armaDe(id) : null;   // v0.38.0: a arma escolhida na garagem
   const np0 = arma ? Math.max(pr.nivelPoderes(id), (nm && nm.dano) || 0) : 0;   // v0.38.1: os poderes usam a melhor arma que o jogador tem
   const chave = id + '|' + arma + '|' + np0 + '|' + JSON.stringify(nm || {});
@@ -64,6 +67,7 @@ export function montar(f, pr, dono) {
     if (casa) { c.multiplicadorPoderes = c.multiplicadorPoderes || c.multiplicadorDano || 1; c.multiplicadorDano = (c.multiplicadorDano || 1) * casa; }
     if (base.visual && base.visual.evolucao) Object.assign(r.ficha.visual, { evolucao: base.visual.evolucao, montagem: montagemDe(base, nm, f.armas[r.ficha.canhao.arma]) });
     if (base.visual && base.visual.robo3d) r.ficha.visual.montagem = montagemDe(base, nm, null);   // Titã 3D: as peças compradas aparecem na partida
+    if (base.visual && base.visual.pecas) r.ficha.visual.montagem = pecasDe(base, nm);
     if (cache.size > 200) cache.clear();
     cache.set(chave, r);
   }
@@ -73,7 +77,7 @@ export function montar(f, pr, dono) {
 // Poder do conjunto tanque + drone, com as melhorias.
 // donoDrone: 'drone' (o escolhido) ou o id de um drone (a página dele na garagem).
 export function poderTotal(f, pr, idTanque, donoDrone = 'drone') {
-  const dr = f.veiculos[idTanque].tripulante || idDrone(f, pr, donoDrone);   // v0.54.0: no Pelicano, o copiloto no lugar do drone
+  const dr = f.veiculos[idTanque].tripulante || idDrone(f, pr, donoDrone);   // v0.54.0: no Netuno, o copiloto no lugar do drone
   return poderConjunto(f.veiculos[idTanque], pr ? pr.niveis(idTanque) : null, f.suportes[dr], pr ? pr.niveis(dr) : null,
     f.garagem.poder, montar(f, pr, idTanque).poder + montar(f, pr, dr).poder);
 }

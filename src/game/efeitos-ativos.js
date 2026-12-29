@@ -254,7 +254,7 @@ export function acaoDrone(p, def, equipeJogador) {
     return;
   }
   if (ac.tipo === 'apagao') { p.apagao.soltar(p, def); return; }   // v0.37.0
-  if (ac.tipo === 'ima') { p.pelicano.ligarIma(p, def); return; }   // v0.54.0
+  if (ac.tipo === 'ima') { p.netuno.ligarIma(p, def); return; }   // v0.54.0
   if (ac.tipo === 'enxame') {
     p.abelhas.adicionar(ac.quantidade, base, ac, def.duracao);
     if (ac.som) p.sons.tocar(ac.som, t.x);

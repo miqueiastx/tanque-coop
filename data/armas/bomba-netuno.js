@@ -1,9 +1,9 @@
 // ============================================================================
-// FICHA DE ARMA — bomba do papo do Pelicano (LB): cai reta embaixo dele. Campos explicados em data/armas/canhao-tatu.js.
+// FICHA DE ARMA — bomba do Netuno (LB): cai reta embaixo dele. Campos explicados em data/armas/canhao-tatu.js.
 // ============================================================================
 export default {
-  id: 'bomba-pelicano',
-  nome: 'Bomba do Papo',
+  id: 'bomba-netuno',
+  nome: 'Bomba do Netuno',
   sons: { tiro: 'bomba_aviao', explosao: 'explosao_gigante' },
 
   velocidade: 0,

@@ -109,7 +109,7 @@ export class ToquePartida {
     const eixo = (v) => { const q = v / this.alavanca.r, a = Math.abs(q); return a < c.zonaMorta ? 0 : Math.sign(q) * Math.min(1, c.partida + a * c.ganho); };
     for (const d of this.dedos.values()) if (d.anda) {
       x = eixo(d.x - d.x0);
-      if (this.p.tanque.voa) y = eixo(d.y - d.y0);   // v0.54.0: a alavanca do Pelicano também sobe e desce
+      if (this.p.tanque.voa) y = eixo(d.y - d.y0);   // v0.54.0: a alavanca do Netuno também sobe e desce
     }
     toque.pad.axes[0] = x; toque.pad.axes[1] = y;
   }

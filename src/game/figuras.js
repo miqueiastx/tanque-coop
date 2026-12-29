@@ -6,9 +6,9 @@ import { Suporte } from '../engine/suporte.js';
 import { fotoDoTita } from '../engine/tita-figuras.js';
 import { tem3d } from '../engine/tem-3d.js';
 import { imagem } from '../engine/imagens.js';
-import { idDrone, montar } from './equipar.js';
+import { idDrone, montar, pecasDe } from './equipar.js';
 import { versaoRobo, roboPronto } from '../engine/robo.js';
-import { pintarPelicano, pintarCopiloto, pelicanoPronto, CAIXA_PELICANO } from '../engine/arte-pelicano.js';
+import { pintarNetuno, pintarCopiloto, netunoPronto, pedirMergulho, CAIXA_NETUNO } from '../engine/arte-netuno.js';
 
 // Imagem da vitrine de "id" (tanque, id de drone ou 'drone' = o escolhido): { img, pronta } ou
 // null se não há arquivo. Drone: a imagem é a do campo garagem.vitrine da ficha (ou o próprio id).
@@ -36,7 +36,7 @@ export function veiculoParado(ficha) {
 // v0.43.0: cartões do jogador 1. Sempre com o robô dele: o Titã sai do desenho da partida (a ilustração da vitrine tem o
 // robô de sempre na cabine; vale só enquanto a arte da partida não chegou).
 export function figuraJogador(ctx, p, ui, id, x, y, larg) {
-  if (p.f.veiculos[id].voo) { figuraVoador(ctx, ui, id, x, y, larg); return; }
+  if (p.f.veiculos[id].voo) { figuraVoador(ctx, p, ui, id, x, y, larg); return; }
   const cru = p.f.veiculos[id], base = cru.visual.robo3d ? montar(p.f, p.progresso, id).ficha : cru;   // v0.45.0: o Titã com o que foi comprado
   const a = base.visual.robo ? arteDe(base, 0) : null, o = a && a.outra(), ca = o && (o.caixa || a.caixa) && (o.caixa ? o.caixa() : a.caixa());
   if (!ca || o === a) { figuraVeiculo(ctx, p, ui, id, x, y, larg); return; }
@@ -51,22 +51,23 @@ export function figuraJogador(ctx, p, ui, id, x, y, larg) {
   ui.colar(ctx, pc, x - w / 2, y - alt);
 }
 
-// v0.54.0: o Pelicano, com os dois robôs. E o parceiro do Jogador 2: o drone escolhido ou, no Pelicano, o copiloto.
-function figuraVoador(ctx, ui, id, x, y, larg) {
-  if (!pelicanoPronto()) return;
-  const C = CAIXA_PELICANO, k = larg / (C.x1 - C.x0), alt = (C.y1 - C.y0) * k;
-  ui.colar(ctx, ui.peca('voa-' + id + '|' + larg + '|' + versaoRobo() + roboPronto(), larg, alt, 8, (g) => { g.scale(k, k); g.translate(-C.x0, -C.y0); pintarPelicano(g, { ventre: 0.2 }); }), x - larg / 2, y - alt);
+// v0.54.0: o Netuno, com os dois robôs. E o parceiro do Jogador 2: o drone escolhido ou, no Netuno, o copiloto.
+function figuraVoador(ctx, p, ui, id, x, y, larg) {
+  const pecas = pecasDe(p.f.veiculos[id], p.progresso ? p.progresso.niveis(id) : null);
+  if (!netunoPronto() || (pecas.mergulho && !pedirMergulho().pronta)) return;
+  const C = CAIXA_NETUNO, k = larg / (C.x1 - C.x0), alt = (C.y1 - C.y0) * k;
+  ui.colar(ctx, ui.peca('voa-' + id + '|' + larg + '|' + versaoRobo() + roboPronto() + JSON.stringify(pecas), larg, alt, 8, (g) => { g.scale(k, k); g.translate(-C.x0, -C.y0); pintarNetuno(g, { pecas, ventre: 0.2 }); }), x - larg / 2, y - alt);
 }
 export function figuraParceiro(ctx, p, ui, x, y, larg) {
   if (!p.f.veiculos[p.tanqueEscolhido()].tripulante) { figuraVeiculo(ctx, p, ui, 'drone', x, y, larg); return; }
-  const w = larg * 0.8; if (!pelicanoPronto()) return;
+  const w = larg * 0.8; if (!netunoPronto()) return;
   ui.colar(ctx, ui.peca('copiloto|' + w, w, w * 1.1, 4, (g) => { g.translate(w / 2, w * 1.1); pintarCopiloto(g, w, 2); }), x - w / 2, y - w * 1.1);
 }
 
 // Desenha o veículo com o centro da base em (x, y) e "larg" px de largura.
 export function figuraVeiculo(ctx, p, ui, id, x, y, larg) {
   const base = p.f.veiculos[id];
-  if (base && base.voo) { figuraVoador(ctx, ui, id, x, y, larg); return; }
+  if (base && base.voo) { figuraVoador(ctx, p, ui, id, x, y, larg); return; }
   if (base && base.visual.evolucao && figuraEvoluida(ctx, p, ui, id, x, y, larg)) return;   // v0.38.0
   const im = imagemVitrine(p, id);
   const drone = id === 'drone' || !!p.f.suportes[id], fd = drone ? p.f.suportes[idDrone(p.f, p.progresso, id)] : null;

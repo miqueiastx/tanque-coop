@@ -1,10 +1,10 @@
 // ============================================================================
-// FICHA DE ARMA — onda de choque do Mergulho do Pelicano (Y). Não tem projétil: a explosão nasce onde ele bate.
+// FICHA DE ARMA — onda de choque do Ataque em Mergulho do Netuno (Y). Não tem projétil: a explosão nasce onde ele bate.
 // Campos explicados em data/armas/canhao-tatu.js.
 // ============================================================================
 export default {
-  id: 'onda-pelicano',
-  nome: 'Mergulho do Pelicano',
+  id: 'onda-netuno',
+  nome: 'Ataque em Mergulho',
   sons: { explosao: 'explosao_gigante' },
 
   velocidade: 0,

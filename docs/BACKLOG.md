@@ -7,7 +7,7 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.56.1 (ajustes da fase 6 e teto do voo).
+Última conferência: v0.57.0 (Netuno no lugar do Pelicano).
 
 ---
 
@@ -17,15 +17,15 @@ A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico d
 
 - Sem o drone acertar ninguém por 3 s, e com a mão fora do controle há 2 s, ele mira e atira sozinho, na metade da cadência. Mexeu ou apertou: volta na hora.
 - Tanque abaixo de 40% da vida e conserto (ou escudo) pronto: o botão pula por 2,5 s; ninguém apertou, o drone usa.
-- Com a ajuda ligada, o tanque leva 20% menos dano em dupla. No Pelicano isso substitui o `danoEmDupla` antigo, que só vale com a ajuda desligada.
+- Com a ajuda ligada, o tanque leva 20% menos dano em dupla. No Netuno isso substitui o `danoEmDupla` antigo, que só vale com a ajuda desligada.
 - Opções > Jogo > "Ajuda ao Jogador 2", ligada de fábrica. Números em `data/ajuda-j2.js`.
 - **J2 que joga bem ganha demais com a ajuda** (fases 3 e 4: de 78% para 100% no robô). Tirar o desconto de quem sabe usar os poderes foi tentado: tirou da criança e não segurou o bom.
 - **Meta não alcançada em todos os casos:** a média ficou na meta nas fases 1, 2 e 5; as fases 3 e 4 ficaram perto de 57%. O Jabuti é o que mais perde (e perde sozinho também).
 
 **Fase 6: Fernando de Noronha, debaixo d'água, e o Tubarão-robô (v0.55.0)**: pronta e conferida no PC. **Falta jogar na TV, com dois controles, e no S25.**
 
-- A fase se joga com o Pelicano em modo submarino. Abre depois da fase 5, com o Pelicano e o Kit submarino; o cadeado do mapa diz o que falta e leva à garagem.
-- Na água: movimento macio, tiros mais lentos com bolhas, sons abafados (as vozes não), torpedo do bico no lugar da bomba.
+- A fase se joga com o Netuno em modo mergulho. Abre depois da fase 5, com o Netuno e o Kit de mergulho; o cadeado do mapa diz o que falta, nesta ordem, e o A leva ao lugar certo.
+- Na água: movimento macio, tiros mais lentos com bolhas, sons abafados (as vozes não), torpedo no lugar da bomba.
 - Inimigos: Mina flutuante e Formiga-hélice (feitas da mina e da Formiga) e as torres de sempre na areia. Seis ondas.
 - Tubarão-robô: vem do fundo da tela. Ronda, bote de frente (a boca é o ponto fraco), investida numa faixa e três torpedos.
 - Dificuldade: o robô de teste perde nas ondas (quase sempre na 4), nunca para o Tubarão. O dano dele ficou só um pouco acima do da Arara, por causa da criança.
@@ -33,15 +33,17 @@ A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico d
 - v0.56.1: onda 4 mais leve (8 Formigas-hélice em duplas, com um descanso no meio) e teto do voo e do nado mais baixo, para o corpo ficar sempre abaixo do painel.
 - v0.55.1: vozes da luta (Vórtex na apresentação; Aurora na dica e na primeira vez que ele fica tonto).
 - **Filmes de abertura e de vitória: parados** a pedido do dono (o Tubarão e o Vórtex vão mudar). As seis falas deles estão aprovadas e guardadas no pacote.
-- **Submarino novo a caminho:** a troca é da folha e de `src/engine/pelicano-quadros.js`, onde ficam todas as medidas do desenho.
 - **Falta (outro pedido):** bônus "Defenda a Base" de Noronha, música própria (usa a do Cânion) e sons definitivos do Tubarão.
 
-**Pelicano: drone grande de dois pilotos (v0.54.0)**: pronto e conferido no PC. **Falta jogar na TV, com dois controles, e no S25.**
+**Netuno: drone de guerra de dois pilotos (v0.57.0, no lugar do Pelicano da v0.54.0)**: pronto e conferido no PC. **Falta jogar na TV, com dois controles, e no S25.**
 
 - Página nova na garagem, depois do Titã (5600 diamantes). Ocupa o lugar do tanque e do drone. Vale em todas as fases, nos bônus e na área de teste.
-- Jogador 1 pilota e atira do bico; Jogador 2 cuida do canhão de baixo, do escudo, do conserto e do ímã. Sozinho, o copiloto atira sem ajuda.
-- Kit submarino (2800): transformação na garagem, guardada no progresso (`niveis.pelicano.kit`). As fases do mar vão pedir.
-- Quadros prontos, sem 3D: na partida gasta menos memória que o Titã.
+- Quem tinha o Pelicano ficou com o Netuno, com os mesmos níveis; quem tinha o Kit submarino ganhou a Cabine de vidro e o Kit de mergulho (progresso, versão 16).
+- Cada compra aparece no desenho, na garagem, no mapa e na partida. "Ver" (X) mostra a peça antes de comprar.
+- As duas armas giram para onde atiram, e o tiro sai da ponta.
+- Jogador 1 pilota e atira pela proa; Jogador 2 cuida da arma de baixo, do escudo, do conserto e do ímã. Sozinho, o copiloto atira sem ajuda.
+- Cabine de vidro (1000) e Kit de mergulho (1800, só depois do vidro): transformação na garagem. As fases do mar pedem o Kit.
+- Camadas prontas, sem 3D. Os foguetes são só desenho por enquanto.
 
 **Bônus do Rio e fase 5 mais justos (v0.53.1)**: pronto e conferido no PC. **Falta ver na TV.**
 
@@ -932,6 +934,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.57.0: Netuno no lugar do Pelicano, com as compras aparecendo no desenho.
 - v0.56.1: onda 4 de Noronha e teto do voo.
 - v0.56.0: ajuda ao Jogador 2.
 - v0.55.1: vozes da luta do Tubarão.

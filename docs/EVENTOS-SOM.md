@@ -241,7 +241,7 @@ Quatro eventos novos, feitos por código, **provisórios e sem escolha**. O púb
 | `tubarao_torpedo` | "tum" oco com bolhas | toca três vezes seguidas: curto |
 
 Na fase 6 todos os efeitos e a música ficam **abafados** (`agua.som` em `data/mapas/noronha.js`); as vozes, não. A Mina flutuante e a
-Formiga-hélice usam `formiga_acende` e `formiga_explode`; o torpedo do Pelicano usa `missil_helicoptero` e `explosao_gigante`.
+Formiga-hélice usam `formiga_acende` e `formiga_explode`; o torpedo do Netuno usa `missil_helicoptero` e `explosao_gigante`.
 
 ## Arara-robô (v0.36.0)
 
@@ -322,8 +322,8 @@ A garagem nova do Tatu também usa sons emprestados. Troque em `data/garagem.js`
 | Motor soltando fumaça | `nitro` | `motor` | acelerada curta |
 | Lançador soltando mísseis | `missil_lancamento` | `missil` | o de sempre serve |
 
-O Pelicano (v0.54.0) reaproveita `canhao_pesado` (bico), `metralhadora_dupla` (canhão de baixo), `bomba_aviao`, `nitro_turbina`, `arara_rasante`
-e `explosao_gigante`. Som novo, provisório e feito por código: `kit_submarino` (motor, trancos e bolhas; a transformação dura 1,1 s).
+O Netuno (v0.57.0) reaproveita `canhao_pesado` (arma da proa), `metralhadora_dupla` (arma de baixo), `bomba_aviao`, `nitro_turbina`, `arara_rasante`
+e `explosao_gigante`. Som novo, provisório e feito por código: `kit_mergulho` (motor, trancos e bolhas; a transformação dura 1,2 s).
 
 Comprar uma peça toca `garagem_melhoria` e comprar uma arma toca `garagem_compra`, como na garagem de sempre.
 

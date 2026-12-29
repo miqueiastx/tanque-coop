@@ -880,7 +880,7 @@ export default {
       { tipo: 'onda', onda: 'square', freq: 660, freqFinal: 1320, volume: 0.3, atraso: 0.28, ataque: 0.002, duracao: 0.18, filtro: { tipo: 'lowpass', freq: 3000 } }
     ]
   },
-  kit_submarino: {           // Pelicano virando submarino: motor de peças girando, trancos e bolhas (v0.54.0)
+  kit_mergulho: {           // Netuno virando para o mergulho: motor de peças girando, trancos e bolhas (v0.54.0)
     volume: 0.7, prioridade: 3, intervaloMinimo: 0.5,
     camadas: [
       { tipo: 'onda', onda: 'sawtooth', freq: 90, freqFinal: 210, volume: 0.3, ataque: 0.05, duracao: 1.1, filtro: { tipo: 'lowpass', freq: 900 } },

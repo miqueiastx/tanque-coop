@@ -185,8 +185,12 @@ export class TelaMapa {
   }
   // Pode ser jogada por este mapa? ("em breve" nunca pode)
   faseAberta(p, id) { return !p.f.mapaFases.emBreve.includes(id) && (!p.progresso || p.progresso.liberada(id)) && !p.faltaNaFase(id); }
-  // Só falta comprar algo para entrar? (campo "exige" da fase): 'veiculo', 'melhoria' ou null
-  compraDaFase(p, id) { return !p.f.mapaFases.emBreve.includes(id) && p.progresso && p.progresso.liberada(id) ? p.faltaNaFase(id) : null; }
+  // Fase com o campo "exige": o que falta para entrar, nesta ordem: 'fase' (vencer a anterior), 'veiculo', 'melhoria' ou null
+  compraDaFase(p, id) {
+    if (p.f.mapaFases.emBreve.includes(id) || !p.progresso || !p.f.fases[id] || !p.f.fases[id].exige) return null;
+    return p.progresso.liberada(id) ? p.faltaNaFase(id) : 'fase';
+  }
+  textoFalta(p, id, falta) { return formatar(this.t.faseFalta[falta], { n: p.f.ordemFases.indexOf(id) }); }
 
   // Selo redondo da fase bônus "Defenda a Base": forte laranja (liberada) ou cinza com cadeado.
   seloBonus(ctx, x, y, s, livre) {
@@ -226,14 +230,14 @@ export class TelaMapa {
     }).c, 0, H - R.altura, W, R.altura);
 
     const bonus = aberta && p.f.bonusDaFase[id] && (!pr || pr.bonusLiberado(id)), botoes = [];
-    if (aberta) botoes.push(['A', t.dicas.jogar]); else if (compra) botoes.push(['A', t.dicas.garagem]);
+    if (aberta) botoes.push(['A', t.dicas.jogar]); else if (compra) botoes.push(['A', compra === 'fase' ? t.dicas.irFase : t.dicas.garagem]);
     if (bonus) botoes.push(['Y', t.dicas.bonusCurto]);
     if (!breve) botoes.push(['X', t.dicas.semFim]);
     botoes.push(['B', t.dicas.voltar]);
     const xb = ui.dicas(ctx, botoes, W, { direita: mg.x, y: R.linha.y, limpa: R.botoes, comA: true });
 
     ui.texto(ctx, p.f.fases[id].nome, mg.x, R.nome.y, R.nome.tamanho, { alinhar: 'left', cor: '#fff6dc', contorno: null });
-    const itens = breve ? [{ texto: t.emBreve }] : !aberta ? [{ texto: compra ? t.faseFalta[compra] : t.faseBloqueadaDica }] : this.itensRodape(p, id);
+    const itens = breve ? [{ texto: t.emBreve }] : !aberta ? [{ texto: compra ? this.textoFalta(p, id, compra) : t.faseBloqueadaDica }] : this.itensRodape(p, id);
     this.linhaRodape(ctx, itens, mg.x, xb - R.linha.espaco, R);
   }
 

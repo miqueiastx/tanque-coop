@@ -18,7 +18,7 @@ export default {
     lebre: { arquivo: 'assets/viagem/lebre-giro.webp', ...GIRO },
     jabuti: { arquivo: 'assets/viagem/jabuti-giro.webp', ...GIRO },
     tita: { arquivo: 'assets/viagem/tita-anda.webp', largura: 2040, altura: 4138, direcoes: 24, passos: 16, porUnidade: 27, porVolta: 3.5, tamanho: 0.7, quadros: quadrosTita },
-    pelicano: { voa: true, altura: 2.1, tamanho: 0.62 }   // v0.54.0: usa os quadros da partida (sem folha); altura e tamanho em unidades do veículo
+    netuno: { voa: true, altura: 2.1, tamanho: 0.62 }   // v0.54.0: usa os quadros da partida (sem folha); altura e tamanho em unidades do veículo
   },
 
   // A folha do Titã com as peças compradas: só as direções da estrada que vai tocar. passos = poses por ciclo; porUnidade = nitidez.

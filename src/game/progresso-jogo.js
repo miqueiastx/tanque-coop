@@ -77,6 +77,8 @@
 // Versão 15 (v0.49.0): a tela Equipar saiu e o bloco "equipamentos" também. Quem tinha o bloco recebe de volta, uma vez só, os
 // diamantes das peças avulsas, dos níveis de peça e do 2º encaixe de módulo; o bloco some do save (por isso é uma vez só) e o
 // total fica em "devolvido" até a garagem contar para o jogador.
+// Versão 16 (v0.57.0): o Netuno entra no lugar do Pelicano. Quem tinha o Pelicano fica com o Netuno, com os mesmos níveis; quem
+// tinha o Kit submarino recebe a Cabine de vidro e o Kit de mergulho (custam o mesmo que ele custou). Nenhum diamante muda.
 // Nos métodos abaixo, dono 'drone' (ou id null em niveis) = o drone escolhido.
 // Para mudar o formato no futuro: suba VERSAO e escreva a conversão em migrar().
 // ============================================================================
@@ -84,7 +86,7 @@ import { criarProgresso } from '../engine/progresso.js';
 
 const CHAVE = 'tanqueCoop.progresso';
 const CHAVE_VOLUMES_ANTIGA = 'tanqueCoop.volumes'; // até a v0.2.4 os volumes ficavam aqui
-const VERSAO = 15;
+const VERSAO = 16;
 
 // tanqueInicial: o tanque que todo jogador já tem (data/index.js, partida.tanque).
 // droneInicial: o drone que todo jogador já tem (data/index.js, partida.drone).
@@ -131,6 +133,20 @@ function devolverEquipamentos(d, eq) {
   for (const k in eq.extras) if (ehObjeto(e.extras) && e.extras[k] === true) n += eq.extras[k];
   if (n) { d.diamantes += n; d.devolvido = (d.devolvido || 0) + n; }
   return d;
+}
+
+// v16: o Pelicano vira o Netuno na lista de veículos, na escolha, nos níveis e nas dicas já vistas.
+export function trocarPelicano(d) {
+  const de = 'pelicano', para = 'netuno', g = ehObjeto(d.garagem) ? d.garagem : {};
+  if (Array.isArray(g.possuidos)) g.possuidos = [...new Set(g.possuidos.map((id) => (id === de ? para : id)))];
+  if (g.selecionado === de) g.selecionado = para;
+  if (ehObjeto(g.niveis) && g.niveis[de] !== undefined) {
+    const { kit, ...n } = ehObjeto(g.niveis[de]) ? g.niveis[de] : {};
+    if (inteiro(kit, 0, 1, 0)) n.vidro = n.mergulho = 1;
+    g.niveis[para] = { ...n, ...g.niveis[para] };
+    delete g.niveis[de];
+  }
+  for (const k of ['dicasVistas', 'dicasVezes']) if (ehObjeto(d[k]) && d[k][de] !== undefined) { if (d[k][para] === undefined) d[k][para] = d[k][de]; delete d[k][de]; }
 }
 
 // v11: armas do tiro básico. equip.armas = { tatu: ['canhao-tatu', ...] } (a primeira vem com o tanque). Mexe em "niveis":
@@ -276,6 +292,7 @@ export function criarProgressoJogo(ordemFases, opcoes = {}) {
       // v12 e v14: o robô e os campos novos dele entram sozinhos na conferência (validarRobo).
       // v8: nada a converter (a conferência dos ids de veículos fica em validarSave).
       if (ehObjeto(d.garagem)) delete d.garagem.drone;
+      if (versao < 16) trocarPelicano(d);
       d.versao = VERSAO;
       return d;
     },

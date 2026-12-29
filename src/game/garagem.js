@@ -21,11 +21,11 @@ import { terminarRobo } from '../engine/robo.js';
 import { tem3d } from '../engine/tem-3d.js';
 import { formatar } from '../engine/matematica.js';
 import { imagem } from '../engine/imagens.js';
-import { pintarPelicano, pelicanoPronto, pedirSubmarino, CAIXA_PELICANO } from '../engine/arte-pelicano.js';
+import { pintarNetuno, pintarPecaNetuno, meioDaPeca, netunoPronto, pedirMergulho, soltarMergulho, CAIXA_NETUNO } from '../engine/arte-netuno.js';
 import { caminhoCirculo, caminhoRetanguloArredondado, forma, diamante } from '../engine/desenho.js';
 import { imagemVitrine, veiculoParado } from './figuras.js';
 import { desenharIcone } from './icones.js';
-import { montar, idDrone, poderTotal } from './equipar.js';
+import { pecasDe, montar, idDrone, poderTotal } from './equipar.js';
 import { Oficina } from './garagem-oficina.js';
 // v0.41.0: a oficina do robô (10 KB) só é baixada depois que o título aparece; até lá, esta não faz nada.
 const SEM_OFICINA_ROBO = { saida: null, soltar() {}, veuSaida() {}, largar() {}, abrir(g) { g.trazerOficinaRobo(); } };
@@ -144,9 +144,31 @@ export class Garagem {
   falaMelhoria(p) {
     const t = p.f.textos.garagemFala, id = this.idPagina(p), mid = this.melhoriaFoco(p), m = this.fichaPagina(p, id).garagem.melhorias[mid], nivel = this.niveis(p, id)[mid] || 0;
     if (nivel >= m.niveis.length) return formatar(m.unica ? t.unica : t.maximo, { nome: m.nome, explica: m.explica });
+    const antes = this.faltaAntes(p, id, m); if (antes) return formatar(t.depende, { nome: m.nome, explica: m.explica, antes });
     const custo = this.custo(p, m, nivel), falta = custo - this.saldo(p), valor = this.valorMelhoria(p, mid) || formatar(m.texto, { n: percentualMelhoria(m, nivel + 1) });
-    return formatar(falta > 0 ? t.falta : t.custa, { nome: m.nome, explica: m.explica, valor: valor.replace(/ → /g, '\u00a0→\u00a0'), custo, falta });
+    return formatar(falta > 0 ? t.falta : t.custa, { nome: m.nome, explica: m.explica, valor: valor.replace(/ → /g, '\u00a0→\u00a0'), custo, falta }) + this.falaPeca(p, m, nivel);
   }
+  // v0.57.0: a compra que precisa vir antes (campo "depende"), pelo nome, ou null.
+  faltaAntes(p, id, m) { return m.depende && !this.niveis(p, id)[m.depende] ? this.fichaPagina(p, id).garagem.melhorias[m.depende].nome : null; }
+  // O nível em que chega a próxima peça do desenho desta melhoria (0 = não vem mais nenhuma).
+  proximaPeca(m, nivel) { for (let n = nivel + 1; m.pecas && n <= m.niveis.length; n++) if (m.pecas[n]) return n; return 0; }
+  falaPeca(p, m, nivel) {
+    const t = p.f.textos.garagemFala, n = this.proximaPeca(m, nivel); if (!n || m.unica) return '';
+    return formatar(n === nivel + 1 ? t.vemPeca : t.proximaPeca, { n, peca: m.pecas[n] });
+  }
+  // Nome da peça no desenho (visual.pecas) que a melhoria traz no nível n, ou null.
+  pecaDoNivel(f, mid, n) { const q = f.visual && f.visual.pecas; return (q && Object.keys(q).find((k) => q[k][0] === mid && q[k][1] === n)) || null; }
+  podeVer(p) {
+    if (this.modo !== 'melhorias' || !p.f.veiculos[this.idPagina(p)]) return false;
+    const id = this.idPagina(p), mid = this.melhoriaFoco(p); return this.proximaPeca(p.f.veiculos[id].garagem.melhorias[mid], this.niveis(p, id)[mid] || 0) > 0;
+  }
+  // "Ver": a próxima peça da melhoria em foco chega, encaixa, fica um pouco e vai embora. Não gasta nada.
+  ver(p) {
+    const id = this.idPagina(p), f = p.f.veiculos[id], mid = this.melhoriaFoco(p);
+    this.chegar(p, this.pecaDoNivel(f, mid, this.proximaPeca(f.garagem.melhorias[mid], this.niveis(p, id)[mid] || 0)), false);
+  }
+  // A peça vem voando da bancada e encaixa. comprada = fica; senão é só para ver.
+  chegar(p, peca, comprada) { this.sub = null; this.monta = { peca, comprada, t: 0, dentro: false }; p.sons.tocar(p.f.garagem.oficina.sons.voar); }
 
   // Linhas da lista de melhorias.
   linhas(p) {
@@ -159,7 +181,7 @@ export class Garagem {
     const ids = this.paginas(p), sel = p.progresso ? p.progresso.tanqueSelecionado : p.f.partida.tanque;
     this.pagina = pagina >= 0 && pagina < ids.length ? pagina : Math.max(0, ids.indexOf(sel));
     this.modo = 'pagina'; this.focoLista = 0; this.abriuEm = p.tempo;
-    this.tTroca = Infinity; this.poeira.length = 0; this.festa = null; this.faiscas.length = 0; this.gasto = null; this.avisoTempo = 0;
+    this.tTroca = Infinity; this.poeira.length = 0; this.festa = null; this.faiscas.length = 0; this.gasto = null; this.avisoTempo = 0; this.monta = null; this.sub = null;
     this.saldoMostrado = this.saldo(p); this.saldoT = 1; this.jogo = p; this.trazerOficinaTita(p); this.oficina2d.abrir(p); if (this.oficina3d) this.oficina3d.abrir(p); this.ofAntes = null; this.oficinaRobo.soltar(); this.oficinaRobo.saida = null;
     const n = p.progresso ? p.progresso.tomarDevolucao() : 0;   // v0.49.0: diamantes das peças avulsas de antes, uma vez só
     if (n) { this.avisar(formatar(p.f.textos.garagemDevolvido, { n })); this.avisoTempo = 6; }
@@ -209,7 +231,7 @@ export class Garagem {
       this.dirTroca = dir;
       // apertou de novo no meio da troca: pula a saída (o próximo já vem entrando)
       this.tTroca = trocando ? g.troca.saida : 0;
-      this.focoLista = 0;
+      this.focoLista = 0; this.monta = null; this.sub = null;
       // na lista de melhorias, continua nela se o veículo novo for do jogador e não tiver oficina (lá as melhorias são na bancada)
       const id = this.idPagina(p);
       if (this.modo === 'melhorias' && (!this.possui(p, id) || this.oficinaDe(p, id).fichaDe(p, id))) this.modo = 'pagina';
@@ -226,6 +248,7 @@ export class Garagem {
         this.modo = 'pagina'; s.interface('menuVoltar');
         return;
       }
+      if (ap('turbo') && this.podeVer(p)) { this.ver(p); return; }   // v0.57.0
       if (!ap('confirmar')) return;
       const item = this.linhas(p)[this.focoLista];
       this.melhorar(p, item);
@@ -245,7 +268,7 @@ export class Garagem {
     if (meu) this.usar(p);
     else this.pedirCompra(p, { preco: this.precoTanque(p, id), nome: this.fichaPagina(p, id).garagem.nome, drone: this.ehDrone(p) });
   }
-  // Com o Pelicano em uso, o drone é testado com o tanque inicial: ele não leva drone.
+  // Com o Netuno em uso, o drone é testado com o tanque inicial: ele não leva drone.
   // v0.53.0: área de teste com o tanque e o drone em uso (ou com o da página, sem trocar o escolhido).
   podeTestar(p) { return this.modo === 'pagina' && this.possui(p, this.idPagina(p)) && !this.oficina.prova; }
   dicaTestar(p) { return this.podeTestar(p) ? [['MENU', p.f.textos.dicas.testar]] : []; }
@@ -292,12 +315,14 @@ export class Garagem {
     const id = this.idPagina(p), g = p.f.garagem, t = p.f.textos, ficha = this.fichaPagina(p, id);
     const m = ficha.garagem.melhorias[mid], niv = this.niveis(p, id), atual = niv[mid] || 0;
     if (atual >= m.niveis.length) { p.sons.tocar(g.sons.negado); this.avisar(m.unica ? t.garagemJaTem : t.garagemNivelMaximo); return; }
+    const falta = this.faltaAntes(p, id, m); if (falta) { p.sons.tocar(g.sons.negado); this.avisar(formatar(t.garagemDepende, { antes: falta })); return; }
     const custo = this.custo(p, m, atual), antes = this.saldo(p);
     if (antes < custo) { p.sons.tocar(g.sons.negado); this.avisar(formatar(t.garagemFaltamAviso, { n: custo - antes })); return; }
     if (!p.progresso.melhorar(id, mid, custo, m.niveis.length)) { p.sons.tocar(g.sons.negado); return; }
-    p.sons.tocar(m.som || g.sons.melhorar); if (m.unica) this.sub = { k: 0, fica: 5 };
+    p.sons.tocar(m.som || g.sons.melhorar);
     this.comecarGasto(antes, custo);
-    this.comecarFesta('melhoria');
+    const peca = this.pecaDoNivel(ficha, mid, atual + 1);
+    if (peca) this.chegar(p, peca, true); else this.comecarFesta('melhoria');   // com peça, a festa é quando ela encaixa
   }
 
   comecarGasto(antes, valor) {
@@ -421,7 +446,7 @@ export class Garagem {
       ctx.globalAlpha = 1;
     }
     if (this.modo === 'confirmar') this.confirmar(ctx, p, telas);
-    if (this.avisoTempo > 0) telas.aviso(ctx, this.aviso, L.aviso, Math.min(1, this.avisoTempo * 3));
+    if (this.avisoTempo > 0) telas.aviso(ctx, this.aviso, this.modo === 'melhorias' ? L.avisoLista : L.aviso, Math.min(1, this.avisoTempo * 3));
     // Aurora explica o que está em foco (v0.18.2); o balão da 1ª visita passa na frente
     const guia = p.f.ui.aurora.guia, fala = !p.guia.atual ? this.explicacao(p) : null;   // Aurora desligada: o mesmo balão, sem o retrato
     if (fala !== this.falaAntes) { this.falaAntes = fala; this.tFala = p.tempo; }
@@ -433,7 +458,7 @@ export class Garagem {
     }
     // toque: os dois botões da janela bastam; na lista, quem compra é o botão; na página, a ação principal também vira botão
     const lista = this.modo === 'melhorias', dicas = this.modo === 'confirmar' ? (ui.dedo ? [] : [['A', d.confirmar], ['B', d.cancelar]])
-      : lista ? [['DIR', d.escolher], ['A', ui.dedo ? d.comprar : d.melhorar], ['LB', ''], ['RB', d.trocar], ['B', d.voltar]] : this.dicasPagina(p);
+      : lista ? [['DIR', d.escolher], ['A', ui.dedo ? d.comprar : d.melhorar], ...(this.podeVer(p) ? [['X', d.ver]] : []), ['LB', ''], ['RB', d.trocar], ['B', d.voltar]] : this.dicasPagina(p);
     ui.dicas(ctx, dicas, W, { comA: true, botoes: lista ? undefined : p.f.garagem.layout.dedo });
   }
 
@@ -653,28 +678,53 @@ export class Garagem {
     if (this.festa) this.desenharFesta(ctx, p);
   }
 
-  // v0.54.0: o Pelicano na plataforma. Com o Kit submarino, ele mostra a transformação de tempos em tempos (e na hora da compra).
+  // v0.57.0: o Netuno na plataforma, com as peças compradas. A folha do Kit de mergulho só baixa para quem tem o Kit ou está olhando
+  // o Kit, e, sem o Kit, sai da memória ao mudar de página ou fechar a garagem.
+  soltarKit(p) { if (!this.folhaDoKit) return; this.folhaDoKit = false; this.monta = this.sub = null; if (!this.niveis(p, 'netuno').mergulho) soltarMergulho(); }
   animarKit(p, dt) {
-    const id = this.idPagina(p), f = p.f.veiculos[id]; if (!f || !f.voo) return;
-    pedirSubmarino();
-    const s = this.sub || (this.sub = { k: 0, fica: 0 }), tem = (this.niveis(p, id).kit || 0) > 0;
+    const id = this.idPagina(p), f = p.f.veiculos[id]; if (!f || !f.voo) { this.soltarKit(p); return; }
+    const V = p.f.garagem.voador, tem = (this.niveis(p, id).mergulho || 0) > 0, olha = this.modo === 'melhorias' && this.melhoriaFoco(p) === 'mergulho', m = this.monta;
+    if (tem || olha || this.folhaDoKit) { this.folhaDoKit = true; if (!pedirMergulho().pronta && m && m.peca === 'mergulho') return; }
+    const s = this.sub || (this.sub = { k: 0, fica: 0 });
+    if (m) {
+      m.t += dt;
+      if (!m.dentro && m.t >= V.chega) {
+        m.dentro = true; p.sons.tocar(p.f.garagem.oficina.sons.encaixar); this.faiscarPeca(p, m.peca);
+        if (m.comprada) this.comecarFesta('melhoria');
+      }
+      if (m.peca === 'mergulho' && m.dentro && !m.virou && m.t >= V.chega + 0.35) { m.virou = true; s.fica = V.transforma + V.segura; p.sons.tocar('kit_mergulho'); }
+      const fim = V.chega + (m.peca === 'mergulho' ? 0.35 + V.transforma * 2 + V.segura + 0.3 : V.ver);
+      if (m.dentro && m.t >= (m.comprada && m.peca !== 'mergulho' ? V.chega : fim)) { if (!m.comprada) p.sons.tocar(p.f.garagem.oficina.sons.voar); this.monta = null; }
+    }
     if (s.fica > 0) s.fica -= dt;
-    const quer = tem && (s.fica > 0 || (this.modo === 'melhorias' ? this.linhas(p)[this.focoLista] === 'kit' : p.tempo % 12 > 7.5)) ? 1 : 0;
-    s.k = quer ? Math.min(1, s.k + dt / 1.1) : Math.max(0, s.k - dt / 1.1);
+    const quer = s.fica > 0 || (tem && !this.monta && this.modo !== 'melhorias' && p.tempo % 12 > 7.5) ? 1 : 0;
+    s.k = quer ? Math.min(1, s.k + dt / V.transforma) : Math.max(0, s.k - dt / V.transforma);
+  }
+  faiscarPeca(p, peca) {
+    const o = this.lugarVoador, fe = p.f.garagem.festa; if (!o) return;
+    const q = meioDaPeca(peca), x = o.x + q.x * o.k, y = o.y + q.y * o.k;
+    for (let i = 0; i < 26; i++) { const a = Math.random() * 6.283, v = 200 + Math.random() * 420; this.faiscas.push({ x: x + (Math.random() - 0.5) * q.larg * o.k * 0.7, y: y + (Math.random() - 0.5) * q.alt * o.k * 0.6, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 140, vida: 0.35 + Math.random() * 0.4, t: 0, cor: fe.coresFaisca[i % fe.coresFaisca.length] }); }
   }
   desenharVoador(ctx, p, ui, pos, id) {
-    const g = p.f.garagem, pl = g.plataforma, fl = g.vida.droneFlutuar, C = CAIXA_PELICANO, k = 0.86, t = p.tempo, preso = !this.possui(p, id), s = this.sub ? this.sub.k : 0;
-    const onda = Math.sin(t * fl.velocidade * Math.PI * 2), cx = pl.x * W + pos.desloc, cy = pl.y * H - 230 - onda * fl.px;
+    const g = p.f.garagem, pl = g.plataforma, fl = g.vida.droneFlutuar, C = CAIXA_NETUNO, k = g.voador.escala, t = p.tempo, preso = !this.possui(p, id), s = this.sub ? this.sub.k : 0;
+    const onda = Math.sin(t * fl.velocidade * Math.PI * 2), cx = pl.x * W + pos.desloc, cy = pl.y * H - g.voador.altura - onda * fl.px, m = pos.vel ? null : this.monta;
     this.sombraPlataforma(ctx, p, 620, pos.desloc, 0.5 + onda * 0.25);
     this.caixaVeiculo = { x0: cx + C.x0 * k, x1: cx + C.x1 * k, y0: cy + C.y0 * k, y1: cy + C.y1 * k };
-    if (!pelicanoPronto()) { ui.texto(ctx, p.f.textos.cenaCarregando, cx, cy, 44); return; }
-    const pisca = t % 3.7 < 0.12, tiro = t % 6 > 5.4 ? Math.sin((t % 6 - 5.4) / 0.6 * Math.PI) : 0;
-    this.comLuz(ctx, p, { x0: cx + C.x0 * k - 40, x1: cx + C.x1 * k + 40, y0: cy + C.y0 * k - 50, y1: cy + C.y1 * k + 50 }, (q) => {
+    this.lugarVoador = { x: cx, y: cy, k };
+    if (!netunoPronto()) { ui.texto(ctx, p.f.textos.cenaCarregando, cx, cy, 44); return; }
+    const pecas = pecasDe(p.f.veiculos[id], this.niveis(p, id)), pisca = t % 3.7 < 0.12, atira = t % 6 > 5;
+    if (m) { pecas[m.peca] = m.dentro; if (m.peca === 'mergulho' && m.dentro) pecas.vidro = true; }
+    this.comLuz(ctx, p, { x0: cx + C.x0 * k - 60, x1: cx + C.x1 * k + 60, y0: cy + C.y0 * k - 50, y1: cy + C.y1 * k + 50 }, (q) => {
       q.save(); q.translate(cx, cy); q.rotate(pos.vel / 30000); q.scale(k, k); q.imageSmoothingQuality = 'high';
-      pintarPelicano(q, { sub: s, helice: t * 14, bico: tiro, ventre: 0.35 + Math.sin(t * 0.8) * 0.35, piloto: [Math.round(2.5 + 2.4 * Math.sin(t * 0.7)), pisca ? 'fechado' : 'aberto'], copiloto: pisca ? 1 : Math.sin(t * 0.5 + 1) > 0.2 ? 2 : 0 });
+      pintarNetuno(q, { pecas, sub: s, helice: t * 14, cano: -0.12 + Math.sin(t * 0.6) * 0.22, ventre: 0.35 + Math.sin(t * 0.8) * 0.35, tiroCano: atira ? t * 22 : 0, tiroVentre: atira ? t * 22 : 0,
+        piloto: [Math.round(2.5 + 2.4 * Math.sin(t * 0.7)), pisca ? 'fechado' : 'aberto'], copiloto: pisca ? 1 : t % 9 > 6.5 ? 2 : 0 });
       q.restore();
       if (preso) { q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(34,24,30,0.62)'; q.fillRect(0, 0, W, H); q.globalCompositeOperation = 'source-over'; }
     });
+    if (m && !m.dentro) {   // a peça chegando: vem da direita, de cima, e desacelera
+      const u = 1 - Math.min(1, m.t / g.voador.chega), v = u * u;
+      ctx.save(); ctx.globalAlpha = Math.min(1, m.t / 0.12); ctx.translate(cx + 620 * v, cy - 330 * v); ctx.rotate(0.5 * v); ctx.scale(k * (1 + 0.25 * v), k * (1 + 0.25 * v)); pintarPecaNetuno(ctx, m.peca); ctx.restore();
+    }
     if (pos.vel) return;
     if (preso) ui.icone(ctx, 'cadeado', cx, cy, 74, { cor: p.f.ui.cores.amarelo.face });
     if (this.festa) this.desenharFesta(ctx, p, ui);
@@ -798,10 +848,10 @@ export class Garagem {
   // Melhorias em círculos, na vertical, no canto esquerdo, embaixo dos anéis (v0.49.2, pedido do dono): só o ícone; o contorno tem um
   // pedaço por nível (verde = comprado). Quem diz o nome, o preço e o que muda é a Aurora (explicacao). Cima e baixo escolhem, A compra.
   listaMelhorias(ctx, p, telas, ficha, id) {
-    const ui = telas.ui, g = p.f.garagem, L = g.layout.circulos, mel = ficha.garagem.melhorias, niv = this.niveis(p, id), saldo = this.saldo(p), R = L.raio, cx = p.f.ui.margem.x + R + 4, lado = R * 2 + 12;
+    const ui = telas.ui, g = p.f.garagem, L = g.layout.circulos, mel = ficha.garagem.melhorias, niv = this.niveis(p, id), saldo = this.saldo(p), R = L.raio, cx = p.f.ui.margem.x + R + 4, lado = R * 2 + 12, passo = Math.min(L.passo, (L.fim - L.y) / Math.max(1, this.linhas(p).length - 1));
     this.linhas(p).forEach((mid, i) => {
-      const m = mel[mid], nivel = niv[mid] || 0, max = m.niveis.length, foco = i === this.focoLista, pode = nivel >= max || this.custo(p, m, nivel) <= saldo, y = L.y + i * L.passo;
-      ui.zona(cx - L.toque / 2, y - L.passo / 2, L.toque, L.passo, { foco, escolher: () => { this.focoLista = i; }, fazer: () => {} });   // toque: comprar, só no botão
+      const m = mel[mid], nivel = niv[mid] || 0, max = m.niveis.length, foco = i === this.focoLista, pode = nivel >= max || (this.custo(p, m, nivel) <= saldo && !this.faltaAntes(p, id, m)), y = L.y + i * passo;
+      ui.zona(cx - L.toque / 2, y - passo / 2, L.toque, passo, { foco, escolher: () => { this.focoLista = i; }, fazer: () => {} });   // toque: comprar, só no botão
       const t0 = foco ? ui.tempoFoco('mel-' + i) : 1, e = foco ? 1.12 + (t0 < 0.18 ? Math.sin(t0 / 0.18 * Math.PI) * 0.1 : 0) : 1;
       ui.colar(ctx, ui.peca('mci|' + [id, mid, nivel, foco, pode].join('|'), lado, lado, 8, (c) => {
         const x = lado / 2, r = R - L.traco / 2 - 3, vao = 0.16, cada = Math.PI * 2 / max;

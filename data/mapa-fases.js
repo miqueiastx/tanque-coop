@@ -40,7 +40,7 @@ export default {
   },
 
   // CAMINHO DO ROBÔ entre os marcadores (v0.39.0, src/game/robo-mapa.js): 'fase de saída>fase de chegada', em px do mapa
-  // inteiro, sem repetir os marcadores. voo = trecho pelo mar: quem anda é o Pelicano voando (v0.55.0). morros = contorno do que passa na frente da estrada. jaTracado = até ali a linha
+  // inteiro, sem repetir os marcadores. voo = trecho pelo mar: quem anda é o Netuno voando (v0.55.0). morros = contorno do que passa na frente da estrada. jaTracado = até ali a linha
   // tracejada já existe (é a mesma estrada do trecho anterior). FASE NOVA: sem trecho aqui, o robô só não anda até ela.
   caminho: {
     'fase-1>fase-2': { pontos: [[262, 812], [322, 838], [372, 856], [430, 842], [560, 818], [650, 806], [722, 774], [764, 738]] },

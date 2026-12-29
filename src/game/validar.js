@@ -971,7 +971,7 @@ const CAMPOS_TIPO_HAB = {
   soco: ['velocidade', 'alcance', 'raio', 'dano'],    // v0.13.0
   pulo_jato: ['altura', 'controle', 'velocidadeAr', 'alturaMaxima', 'dano', 'raio'],
   chuva_misseis: ['arma', 'quantidade', 'intervalo', 'inicio', 'area', 'altura'],
-  bomba_papo: ['arma', 'queda'],                      // v0.54.0 (Pelicano)
+  bomba_ventre: ['arma', 'queda'],                      // v0.54.0 (Netuno)
   torpedo: ['arma', 'alcance', 'cone', 'curva'],      // v0.55.0 (debaixo d'água)
   arrancada: ['duracao', 'velocidade', 'raio', 'cor'],
   mergulho: ['arma', 'subir', 'preparo', 'velocidade', 'alcance', 'adiante', 'volta', 'protecao']
@@ -1391,7 +1391,8 @@ function validarAudio(f, exigir, faltando) {
   }
 }
 
-// Quem voa no lugar do tanque (v0.54.0, o Pelicano): bloco "voo", tripulante e os números do desenho em quadros.
+// Quem voa no lugar do tanque (v0.54.0, o Netuno): bloco "voo", tripulante e os números do desenho em camadas.
+const PECAS_NETUNO = ['placas', 'proa', 'rotores', 'metralhadora', 'ventre', 'foguetes', 'leme', 'vidro', 'mergulho'];
 function validarVoo(f, v, onde, exigir) {
   const q = v.voo;
   if (!q) { exigir(v.tripulante === undefined, `${onde}: "tripulante" só serve para quem tem o bloco "voo"`); return; }
@@ -1407,7 +1408,21 @@ function validarVoo(f, v, onde, exigir) {
   const a = v.canhao && v.canhao.ajuda;
   exigir(a && a.cone > 0 && a.cone <= 90 && pos(a.alcance) && pos(a.velocidade) && a.espera >= 0, `${onde}, canhao.ajuda: precisa de cone (até 90 graus), alcance, velocidade e espera`);
   const w = v.visual || {};
-  exigir(pos(w.escala) && pos(w.helice) && pos(w.bicoAberto), `${onde}, visual: precisa de escala, helice e bicoAberto maiores que 0`);
+  exigir(pos(w.escala) && pos(w.helice) && pos(w.giro) && w.giraDepois >= 0, `${onde}, visual: precisa de escala, helice e giro maiores que 0 e de giraDepois (0 ou mais)`);
+  exigir(w.clarao && pos(w.clarao.raio) && [w.clarao.cor, w.clarao.miolo].every((c) => /^#[0-9a-f]{6}$/i.test(c)), `${onde}, visual.clarao: precisa de cor, miolo (#rrggbb) e raio`);
+  // v0.57.0: cada peça do desenho sai de um nível de melhoria, e a melhoria diz o nome dela nesse nível
+  const mel = (v.garagem && v.garagem.melhorias) || {}, usados = new Set();
+  for (const k of PECAS_NETUNO) {
+    const [mid, n] = (w.pecas && w.pecas[k]) || [], m = mel[mid];
+    exigir(m && Number.isInteger(n) && n >= 1 && n <= m.niveis.length, `${onde}, visual.pecas: "${k}" precisa ser [melhoria, nível], com uma melhoria e um nível que existam`);
+    if (!m) continue;
+    exigir(!usados.has(mid + n), `${onde}, visual.pecas: duas peças no mesmo nível de "${mid}"`); usados.add(mid + n);
+    exigir(m.pecas && typeof m.pecas[n] === 'string' && m.pecas[n], `${onde}, melhoria "${mid}": falta em "pecas" o nome da peça do nível ${n}`);
+  }
+  for (const k in w.pecas || {}) exigir(PECAS_NETUNO.includes(k), `${onde}, visual.pecas: a peça "${k}" não existe (use ${PECAS_NETUNO.join(', ')})`);
+  for (const mid in mel) for (const n in mel[mid].pecas || {}) exigir(usados.has(mid + n), `${onde}, melhoria "${mid}", pecas: o nível ${n} não tem peça em visual.pecas`);
+  const gv = f.garagem.voador;
+  exigir(gv && ['escala', 'altura', 'chega', 'ver', 'transforma', 'segura'].every((k) => pos(gv[k])), 'data/garagem.js, voador: precisa de escala, altura, chega, ver, transforma e segura maiores que 0');
 }
 
 // Bloco "visual" (desenho em partes): o estilo precisa existir em data/visuais.js
@@ -1617,10 +1632,13 @@ function validarFichaLeve(f, exigir) {
   if (q) for (const k of ['nome', 'poder', 'anel', 'traco', 'espaco', 'precoY', 'preco']) exigir(q[k] > 0, `${o}: "${k}" precisa ser maior que 0`);
   if (q && q.poderes) for (const k of ['y', 'raio', 'linha', 'letra']) exigir(q.poderes[k] > 0, `${o}.poderes: "${k}" precisa ser maior que 0`);
   if (q && q.poderes) exigir(!(q.anel <= q.traco) && !(q.poderes.linha < q.poderes.raio * 2), `${o}: o traço cabe no anel, e a linha dos poderes cabe o círculo (linha >= raio x 2)`);
+  exigir(L.avisoLista > 0, 'data/garagem.js, layout: falta "avisoLista" (altura do aviso na lista de melhorias)');
   const c = L.circulos, oc = 'data/garagem.js, layout.circulos', fala = f.textos.garagemFala || {};
-  for (const k of ['y', 'passo', 'raio', 'traco', 'toque']) exigir(c && c[k] > 0, `${oc}: "${k}" precisa ser maior que 0`);
+  for (const k of ['y', 'fim', 'passo', 'raio', 'traco', 'toque']) exigir(c && c[k] > 0, `${oc}: "${k}" precisa ser maior que 0`);
+  const nMel = Math.max(...[...Object.values(f.veiculos), ...Object.values(f.suportes)].map((v) => Object.keys((v.garagem && v.garagem.melhorias) || {}).length));
+  if (c) exigir((c.fim - c.y) / Math.max(1, nMel - 1) >= c.raio * 2, `${oc}: com ${nMel} melhorias entre "y" e "fim", os círculos se encostam`);
   if (c) exigir(!(c.passo < c.raio * 2) && !(c.raio <= c.traco) && !(c.toque < 88) && !(c.passo < 88), `${oc}: os círculos não podem se encostar (passo >= raio x 2), o traço cabe no raio, e "passo" e "toque" têm pelo menos 88`);
-  for (const [k, usa] of [['custa', ['nome', 'explica', 'valor', 'custo']], ['falta', ['nome', 'explica', 'valor', 'custo', 'falta']], ['maximo', ['nome', 'explica']]]) exigir(typeof fala[k] === 'string' && usa.every((q) => fala[k].includes('{' + q + '}')), `data/textos.js, garagemFala.${k}: falta o texto, com {${usa.join('}, {')}}`);
+  for (const [k, usa] of [['custa', ['nome', 'explica', 'valor', 'custo']], ['falta', ['nome', 'explica', 'valor', 'custo', 'falta']], ['maximo', ['nome', 'explica']], ['depende', ['nome', 'explica', 'antes']], ['vemPeca', ['peca']], ['proximaPeca', ['n', 'peca']]]) exigir(typeof fala[k] === 'string' && usa.every((q) => fala[k].includes('{' + q + '}')), `data/textos.js, garagemFala.${k}: falta o texto, com {${usa.join('}, {')}}`);
   for (const k of ['dedo', 'dedoOficina']) for (const [b, x] of Object.entries(L[k] || {})) exigir(f.ui.cores[x.cor] && typeof x.icone === 'string', `data/garagem.js, layout.${k}.${b}: "cor" precisa existir em data/ui.js (cores) e "icone" é um nome de ícone`);
 }
 function validarGaragem(f, exigir, faltando) {
@@ -1792,9 +1810,10 @@ function validarBlocoGaragem(ficha, o, tanque, g, exigir, faltando, armas) {
     if (ficha.dentroDe) continue;   // o copiloto não tem página: os textos são os do veículo dele
     const om = `${o}, melhoria "${id}"`;
     faltando(m, ['nome', 'texto', 'campos', 'niveis', 'icone'], om);
-    if (m.unica) {   // v0.54.0: compra única que só fica guardada no progresso (Kit submarino)
+    if (m.unica) {   // v0.54.0: compra única que só fica guardada no progresso (Kit de mergulho)
       exigir(Array.isArray(m.custos) && m.custos.length === 1 && Number.isInteger(m.custos[0]) && m.custos[0] > 0 && m.niveis.length === 1 && !m.campos.length, `${om}: com "unica", use um preço só em "custos", niveis: [1] e campos: []`);
       exigir(ICONES.includes(m.icone) && m.explica && typeof m.som === 'string', `${om}: precisa de "explica", de um ícone e de um "som" que existam`);
+      exigir(m.depende === undefined || (m.depende !== id && b.melhorias[m.depende] && b.melhorias[m.depende].unica), `${om}: "depende" precisa ser outra melhoria única que exista`);
       continue;
     }
     // v0.18.2: a frase da Aurora e o número de verdade ("antes → depois")

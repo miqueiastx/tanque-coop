@@ -48,7 +48,7 @@ export default {
   bote: {
     aviso: 2.1,               // do lugar marcado aparecer até a mordida. Nunca encurta nos estágios
     fim: 0.68,                // daqui em diante (fração do aviso) o torpedo na boca cancela a mordida
-    cancela: 'torpedo-pelicano',
+    cancela: 'torpedo-netuno',
     adiante: 2.5, piso: 3.4,  // o lugar fica um pouco à frente do jogador; altura mínima
     raio: 3.8, miolo: 0.6,    // área que machuca; fração do corpo do jogador que conta (raspão não machuca)
     cresce: 1.4, boca: 0.4,     // tamanho na hora da mordida; quanto a boca fica abaixo do meio dele

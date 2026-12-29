@@ -1,5 +1,5 @@
 // ============================================================================
-// AERONAVE (v0.54.0): veículo do jogador que VOA (ficha com o bloco "voo"; o Pelicano). É um Veiculo com corpo físico, sem rodas e
+// AERONAVE (v0.54.0): veículo do jogador que VOA (ficha com o bloco "voo"; o Netuno). É um Veiculo com corpo físico, sem rodas e
 // sem peso: bate no que for alto, leva tiro como um tanque e nunca capota. acelerar() e subir() dizem para onde ir; o voo tem inércia
 // e fica entre voo.altura[0] e voo.altura[1] metros do chão. guia = quem manda no voo por um instante (arrancada e mergulho).
 // ============================================================================
@@ -73,7 +73,7 @@ export class Copiloto extends Suporte {
     this.arteC = {
       inclina: 0, lado: 1, arma: a, portinha: null, extensao: { hw: 0, cima: 0, baixo: 0 },
       atualizar() { this.inclina = nave.inclina; this.lado = nave.direcao; }, continuar() {}, preaquecer() { return []; },
-      marcarTiro(arma) { nave.anim.recuoVentre = 1; nave.anim.claraoVentre = arma.disparo.clarao ? arma.disparo.clarao.tempo : 0; nave.anim.defClarao = arma.disparo.clarao; }, desenhar() {}
+      marcarTiro(arma) { nave.arte.marcarTiroVentre(nave, arma); }, desenhar() {}
     };
     this.artes = { get uso() { return eu.arteC; }, esperando: () => false, pintado: null };
     this.seguir();
@@ -83,6 +83,8 @@ export class Copiloto extends Suporte {
   manterNaTela() { /* a câmera cuida da aeronave */ }
   contem(px, py, m) { return this.nave.contem(px, py, m); }
   get pulso() { return 1; }
+  // O tiro sai da ponta da arma desenhada (v0.57.0).
+  pontaArma(saida) { this.nave.anguloVentre = this.angulo; return this.nave.arte.bocaVentre(this.nave, saida); }
   atualizar(dt) { this.seguir(); super.atualizar(dt); this.nave.anguloVentre = this.angulo; }
   desenhar() { /* desenhado pela aeronave */ }
 }

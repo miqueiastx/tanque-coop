@@ -35,7 +35,7 @@ import { pausarObras, obrasPausadas, garagemAberta } from '../engine/robo-obra.j
 import { OlharRobo } from './olhar-robo.js';
 import { Veiculo } from '../engine/veiculo.js';
 import { criarVeiculo, criarSuporte } from '../engine/aeronave.js';
-import { Pelicano } from './pelicano.js';
+import { Netuno } from './netuno.js';
 import { Chefe } from '../engine/chefe.js';
 import { AvisosSolo } from '../engine/avisos.js';
 import { Habilidades, tocandoAlgo } from '../engine/habilidades.js';
@@ -172,10 +172,10 @@ export class Partida {
       soco: (v, def) => this.tita.soco(this, v, def),
       chuvaMisseis: (v, def) => this.tita.chuvaMisseis(this, v, def),
       tetoPulo: (v, def) => this.tetoPulo(v, def),
-      pelicano: (v, def) => this.pelicano.usar(this, v, def)
+      netuno: (v, def) => this.netuno.usar(this, v, def)
     };
     this.tita = new EfeitosTita();
-    this.pelicano = new Pelicano();   // v0.54.0
+    this.netuno = new Netuno();   // v0.54.0
     this.ajudaJ2 = new AjudaJ2();     // v0.56.0
     this.agua = new Agua();           // v0.55.0: fases debaixo d'água
     this.voadores = new Voadores();
@@ -604,6 +604,7 @@ export class Partida {
     }
     return g.get(ficha);
   }
+  faseAnterior(id) { return this.f.ordemFases[this.f.ordemFases.indexOf(id) - 1]; }
   // O que falta para abrir a fase, além de vencer a anterior (campo "exige"): 'veiculo', 'melhoria' ou null.
   faltaNaFase(id) {
     const e = this.f.fases[id] && this.f.fases[id].exige, pr = this.progresso;
@@ -654,7 +655,7 @@ export class Partida {
     this.veiculos = [this.tanque];
     this.inimigos = [];
     this.drone = criarSuporte(this.fichaDrone, this.f.armas[this.fichaDrone.arma], this.tanque);
-    this.pelicano.limpar(); this.ajudaJ2.limpar(); this.agua.montar(this);
+    this.netuno.limpar(); this.ajudaJ2.limpar(); this.agua.montar(this);
     this.drone.armaTurbo = this.fichaDrone.armaTurbo ? this.f.armas[this.fichaDrone.armaTurbo] : null;
     this.raios.limpar(); this.apagao.limpar(); this.armasTanque.limpar();
     this.drone.carga = null;    // Olhar de Coruja carregando (v0.12.0)
@@ -739,7 +740,7 @@ export class Partida {
     if (this.desempenho) this.desempenho.passo(dt);
     this.tempo += dt; this.cenario.tempo = this.tempo;
     this.sons.definirMeio(this.agua.cfg && !this.hud.telas.telaPropria(this) && this.estado !== 'cena' ? this.agua.cfg.som : null);   // sons abafados debaixo d'água
-    const luta = NA_LUTA.includes(this.estado) && !this.querViagem; if (luta !== obrasPausadas()) pausarObras(luta); garagemAberta(this.estado === 'garagem'); pedirRobo(this);   // robô 3D: nada é gerado durante a luta
+    const luta = NA_LUTA.includes(this.estado) && !this.querViagem; if (luta !== obrasPausadas()) pausarObras(luta); garagemAberta(this.estado === 'garagem'); pedirRobo(this); if (this.estado !== 'garagem') this.menus.garagem.soltarKit(this);   // robô 3D: nada é gerado durante a luta
     this.droneManual = ent.vagaAtiva(1) || ent.tecladoJogador2Ativo;
     rotular(this);
     // (segurando LB, o View é do atalho do medidor de desempenho: não troca a tela cheia)
@@ -1047,7 +1048,7 @@ export class Partida {
         t.acelerar(0);
         this.armasTanque.gatilho(this, t, false, dt);
       }
-      if (t.voa) this.pelicano.voar(this, t, j1.subir, j1.girarMira !== 0 || (toque.botoes && !!this.toque.mirando()), dt, jogando);
+      if (t.voa) this.netuno.voar(this, t, j1.subir, j1.girarMira !== 0 || (toque.botoes && !!this.toque.mirando()), dt, jogando);
       this.habTanque.atualizar(dt);
       this.habTanque.atualizarImpulso(t, dt, this.acoesHab, jogando ? j1.mover : 0);
       this.habTanque.atualizarSalva(t, dt, this.acoesHab);
@@ -1071,7 +1072,7 @@ export class Partida {
       this.verificarDesvirar(t);
       if (!j1.seg.desvirar) this.soltarY = false;
       this.focoX = t.x;
-      this.focoY = t.voa ? this.pelicano.focoY(t, dt) : t.y;
+      this.focoY = t.voa ? this.netuno.focoY(t, dt) : t.y;
     }
 
     t.danoComAjuda = this.ajudaJ2.dano(this);
@@ -1124,7 +1125,7 @@ export class Partida {
     if (pd.piscarComTanque && t.piscar > 0 && !this.tanquePiscava) d.piscar = pd.piscar.duracao;
     this.tanquePiscava = t.piscar > 0;
     d.atualizar(dt);
-    if (this.pelicano.ima) this.pelicano.puxar(this, dt);
+    if (this.netuno.ima) this.netuno.puxar(this, dt);
     this.raios.atualizar(dt); this.armasTanque.atualizar(dt);
     if (d.carga) atualizarCarga(this, dt, EQUIPE_JOGADOR, this.pintar.dronesNovos);
     if (this.abelhas.lista.length) this.abelhas.atualizar(this, dt, jogando);
@@ -1754,7 +1755,7 @@ export class Partida {
   dicaDeInimigo() {
     const pr = this.registro, l = this.f.textos.dicaInimigo, h = this.hud;
     if (!pr || h.dicaTempo > 0 || h.falando || (this.desempenho && this.desempenho.lab.testando)) return;
-    if (this.tanque.voa && !pr.dicaVista('pelicano')) { h.dica(this.f.textos[toque.botoes ? 'pelicanoDicaToque' : this.droneManual ? 'pelicanoDicaDois' : 'pelicanoDica'], this.f.ajustes.hud.tempoDica); pr.marcarDica('pelicano'); return; }
+    if (this.tanque.voa && !pr.dicaVista('netuno')) { h.dica(this.f.textos[toque.botoes ? 'netunoDicaToque' : this.droneManual ? 'netunoDicaDois' : 'netunoDica'], this.f.ajustes.hud.tempoDica); pr.marcarDica('netuno'); return; }
     for (const e of this.inimigos) {
       const id = e.ficha.id;
       if (!e.vivo || !l[id] || Math.abs(e.x - this.camera.x) > this.camera.meiaLargura || pr.dicaVista(id)) continue;
@@ -2335,7 +2336,7 @@ export class Partida {
     if (tent) tent.desenharAtras(ctx, this);
     if (pin.terreno) this.cenario.desenharChao(ctx, cam);
     if (pin.objetos && ponte) { this.cenario.desenharObjetos(ctx, cam, 'atras'); cam.aplicar(ctx, this.tela.escala); }
-    if (this.tanque.voa && this.tanque.vivo && pin.veiculos) this.pelicano.sombra(ctx, this);
+    if (this.tanque.voa && this.tanque.vivo && pin.veiculos) this.netuno.sombra(ctx, this);
     if (tent) { tent.desenharSombras(ctx, this); tent.desenharFrente(ctx, this, false); }
     if (this.minas.lista.length && pin.projeteis) this.minas.desenhar(ctx, this.tempo, this.f.estilo.paleta.contorno);
     // destroços atrás dos veículos: nunca escondem o tanque nem um inimigo

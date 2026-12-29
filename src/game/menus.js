@@ -127,7 +127,8 @@ export class Menus {
         if (!ap('confirmar')) return;
         const id = ordem[this.fase];
         const falta = p.hud.telas.compraDaFase(p, id), ex = p.f.fases[id].exige;   // v0.55.0: falta comprar algo: leva para a garagem
-        if (falta) { this.avisar(t.faseFalta[falta]); this.acionar(p, 'fase', () => this.abrirGaragemEm(p, ex.veiculo, falta === 'melhoria' ? ex.melhoria : null)); return; }
+        if (falta === 'fase') { s.interface('menuNavegar'); this.avisar(p.hud.telas.textoFalta(p, id, falta)); this.fase = ordem.indexOf(p.faseAnterior(id)); return; }   // v0.57.0: leva até a fase que falta vencer
+        if (falta) { this.avisar(p.hud.telas.textoFalta(p, id, falta)); this.acionar(p, 'fase', () => this.abrirGaragemEm(p, ex.veiculo, falta === 'melhoria' ? ex.melhoria : null)); return; }
         if (!p.progresso || p.progresso.liberada(id)) this.acionar(p, 'fase', () => p.jogar({ tipo: 'fase', id }));
         else { s.interface('negado'); this.avisar(t.faseBloqueadaAviso); }
         return;
@@ -264,7 +265,8 @@ export class Menus {
   abrirGaragemEm(p, id, melhoria) {
     p.quandoPronta('garagem', () => {
       const g = this.garagem; p.estado = 'garagem'; g.abrir(p, g.paginas(p).indexOf(id));
-      const i = melhoria ? g.linhas(p).indexOf(melhoria) : -1; if (i >= 0) { g.modo = 'melhorias'; g.focoLista = i; }
+      const m = melhoria && p.f.veiculos[id].garagem.melhorias[melhoria], antes = m && m.depende && !p.progresso.niveis(id)[m.depende] ? m.depende : melhoria;   // v0.57.0: falta o vidro? é ele primeiro
+      const i = antes ? g.linhas(p).indexOf(antes) : -1; if (i >= 0) { g.modo = 'melhorias'; g.focoLista = i; }
     });
   }
   // Área de teste (v0.53.0): volta para a mesma página da garagem de onde ela saiu.

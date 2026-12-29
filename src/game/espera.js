@@ -5,7 +5,7 @@
 // ============================================================================
 import { imagem } from '../engine/imagens.js';
 import { roboChegou } from '../engine/robo.js';
-import { imagensDoPelicano } from '../engine/arte-pelicano.js';
+import { imagensDaMontagem } from '../engine/arte-netuno.js';
 import { arteDe } from '../engine/arte-veiculo.js';
 import { imagemVitrine } from './figuras.js';
 import { montar } from './equipar.js';
@@ -17,7 +17,7 @@ export function imagensDaTela(p, tela) {
   const T = p.hud.telas, id = p.tanqueEscolhido(), l = [p.guia.retrato()], hangar = () => T.fonteFundo({ hangar: true });
   if (tela === 'fases') { if (!T.mapaPronto) for (const q of T.pinturasMapa(p)) l.push(imagem(q.arquivo)); return l; }
   l.push(hangar(), imagemVitrine(p, 'drone'), { get pronta() { return roboChegou().pronta; }, erro: false });
-  if (p.f.veiculos[id].voo) { for (const u of imagensDoPelicano) l.push(imagem(u)); return l; }
+  if (p.f.veiculos[id].voo) { for (const u of imagensDaMontagem(montar(p.f, p.progresso, id).ficha.visual.montagem)) l.push(imagem(u)); return l; }
   const v = p.f.veiculos[id].visual, a = v.evolucao ? arteDe(montar(p.f, p.progresso, id).ficha, 0) : null;
   if (a && a.outra) { a.outra(); l.push({ get pronta() { return !!a.outra(); }, erro: false, urls: [v.pintado.arquivo, v.evolucao.arquivo] }); } else l.push(imagemVitrine(p, id));
   if (v.robo3d) { const M = montar(p.f, p.progresso, id).ficha.visual.montagem; l.push({ get pronta() { return titaChegou(M, ppmTita(v.robo.escala)); }, erro: false }); }

@@ -1,9 +1,9 @@
 // ============================================================================
-// FICHA DE ARMA — canhão de baixo do Pelicano (Jogador 2, o copiloto). Campos explicados em data/armas/canhao-tatu.js.
+// FICHA DE ARMA — canhão de baixo do Netuno (Jogador 2, o copiloto). Campos explicados em data/armas/canhao-tatu.js.
 // ============================================================================
 export default {
-  id: 'ventre-pelicano',
-  nome: 'Canhão de Baixo',
+  id: 'ventre-netuno',
+  nome: 'Arma de Baixo',
   sons: { tiro: 'metralhadora_dupla', explosao: 'impacto_bala' },
 
   velocidade: 44,

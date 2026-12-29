@@ -1,9 +1,9 @@
 // ============================================================================
-// FICHA DE ARMA — canhão do bico do Pelicano (Jogador 1, o piloto). Campos explicados em data/armas/canhao-tatu.js.
+// FICHA DE ARMA — arma da proa do Netuno (Jogador 1, o piloto). Campos explicados em data/armas/canhao-tatu.js.
 // ============================================================================
 export default {
-  id: 'bico-pelicano',
-  nome: 'Canhão do Bico',
+  id: 'proa-netuno',
+  nome: 'Arma da Proa',
   sons: { tiro: 'canhao_pesado', explosao: 'explosao' },
 
   velocidade: 36,

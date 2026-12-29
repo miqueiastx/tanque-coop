@@ -61,7 +61,7 @@ export default {
   teclado: {
     jogador1: {
       moverEsquerda: ['KeyA'], moverDireita: ['KeyD'],
-      subir: ['KeyW'], descer: ['KeyS'],   // só quem voa (Pelicano, v0.54.0); no controle, o analógico esquerdo
+      subir: ['KeyW'], descer: ['KeyS'],   // só quem voa (Netuno, v0.54.0); no controle, o analógico esquerdo
       mirarCima: ['ArrowUp'], mirarBaixo: ['ArrowDown'],
       mirarEsquerda: ['ArrowLeft'], mirarDireita: ['ArrowRight'],
       atirar: ['Space'], desvirar: ['KeyR'],

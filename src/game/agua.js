@@ -23,11 +23,11 @@ export class Agua {
 
   atualizar(p, dt) {
     const c = this.cfg, t = p.tanque, a = t.arte;
-    if (!c || !t.vivo || !a.escape) return;
+    if (!c || !t.vivo || !a.cauda) return;
     this.t -= dt * (0.4 + Math.min(1, Math.abs(t.vx) / 5));
     if (this.t > 0) return;
     this.t = c.helice;
-    a.pontoNoMundo(t, a.escape, ponto);
+    a.pontoNoMundo(t, a.cauda, ponto);
     p.particulas.emitir(ponto.x, ponto.y + (Math.random() - 0.5) * 0.7, t.vx * 0.3 - t.direcao * (1 + Math.random()), Math.random() * 0.5, 1 + Math.random() * 0.8, 0.07 + Math.random() * 0.1, c.corBolha, 1.6, BOLHA);
   }
 

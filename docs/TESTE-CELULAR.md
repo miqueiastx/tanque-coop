@@ -1,8 +1,8 @@
-# Teste no celular (v0.56.1)
+# Teste no celular (v0.57.0)
 
 O jogo no celular foi testado **só em simulação, no PC**. Nada aqui foi visto num aparelho de verdade. Uns 10 minutos.
 
-Abra `https://miqueiastx.github.io/tanque-coop/` no Chrome (Android) ou no Safari (iPhone) e confira **versão 0.56.1** no canto do título.
+Abra `https://miqueiastx.github.io/tanque-coop/` no Chrome (Android) ou no Safari (iPhone) e confira **versão 0.57.0** no canto do título.
 Marque o que deu certo; no que der errado, tire uma foto da tela.
 
 ## 1. Abrir e instalar
@@ -99,14 +99,15 @@ Marque o que deu certo; no que der errado, tire uma foto da tela.
 
 ## 2r. Fernando de Noronha (v0.55.0, no S25)
 
-- [ ] No mapa, tocar na última fase sem o Kit submarino leva para a garagem?
-- [ ] Debaixo d'água, a alavanca sobe e desce o Pelicano com calma?
+- [ ] No mapa, tocar na última fase sem o Kit de mergulho leva para a garagem?
+- [ ] Debaixo d'água, a alavanca sobe e desce o Netuno com calma?
 - [ ] O círculo laranja do Tubarão aparece inteiro, sem ficar atrás dos botões?
 - [ ] A faixa laranja: dá tempo de sair dela?
 - [ ] O celular esquenta ou engasga na luta?
 
-## 2q. O Pelicano (v0.54.0, no S25)
+## 2q. O Netuno (v0.57.0, no S25)
 
+- [ ] Garagem, Melhorias: o botão **Ver** mostra a peça? Os seis círculos cabem e dá para tocar em cada um?
 - [ ] Garagem, página depois do Titã: ele aparece inteiro, com os dois robôs.
 - [ ] Na partida, a alavanca para cima sobe e para baixo desce. Na diagonal, sobe andando.
 - [ ] Bomba, arrancada, escudo, conserto, ímã e especial saem no toque.

@@ -53,8 +53,8 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 
 **Só foi testado no PC.** Precisa ter vencido a fase 5.
 
-1. Mapa, última fase: sem o Pelicano ou sem o Kit submarino, o cadeado diz o que falta? O **A** leva para a garagem?
-2. Com os dois, o Pelicano voa até a ilhota no horizonte? A fase abre já com ele em modo submarino?
+1. Mapa, última fase: o cadeado pede, nesta ordem, a fase 5, o Netuno e o Kit de mergulho? O **A** leva ao lugar certo?
+2. Com os dois, o Netuno voa até a ilhota no horizonte? A fase abre já com ele em modo mergulho?
 3. Suba e desça. Está macio ou escorrega demais? Os tiros lentos com bolhas ficaram bons?
 4. LB solta o torpedo. Dá para entender que ele vai atrás do inimigo?
 5. Tubarão: a criança percebe que ele passa lá no fundo? Entende o círculo laranja e foge?
@@ -62,21 +62,23 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 7. Faixa laranja: suba ou desça para escapar. Deu tempo?
 8. **A criança ficou com medo?** O ronco está grave demais, alto demais?
 9. O jogo engasga quando ele cresce na tela? Fotografe o medidor (RB e View).
-10. Em dupla: o Jogador 2 consegue acertar a boca com o canhão de baixo?
+10. Em dupla: o Jogador 2 consegue acertar a boca com a arma de baixo?
 
 ---
 
-# Depois do 1080p (v0.54.0): o Pelicano
+# Depois do 1080p (v0.57.0): o Netuno
 
-1. Garagem, página depois do Titã: o Pelicano aparece inteiro, com os dois robôs? Compre (5600) e use.
+1. Garagem, página depois do Titã: o Netuno aparece inteiro, com os dois robôs? Compre (5600) e use.
 2. Menu na página dele (área de teste): suba e desça com o analógico esquerdo. A inércia está boa ou escorrega demais?
 3. LB solta a bomba, RB dá a arrancada, Y mergulha. No meio de tiros, a arrancada derruba os projéteis?
-4. Com o segundo controle: ele mira o canhão de baixo e usa A, B e X? A criança consegue acertar?
+4. Com o segundo controle: ele mira a arma de baixo e usa A, B e X? A criança consegue acertar?
 5. Troque os lugares: na tela "Quem vai jogar?", o primeiro que apertar A é o piloto.
-6. Jogue a fase 1 e a fase 4 em dupla. Está fácil, difícil ou bom? O Pelicano some atrás do painel quando voa alto?
+6. Jogue a fase 1 e a fase 4 em dupla. Está fácil, difícil ou bom? O Netuno some atrás do painel quando voa alto?
 7. Arara (fase 5): no rasante, suba para escapar. Dá para entender?
-8. Kit submarino (2800): a transformação está bonita? O som combina?
-9. Desligue um controle no meio da partida: o aviso diz piloto ou copiloto certo?
+8. Melhorias: **X (Ver)** mostra a peça antes de comprar? Comprada, ela encaixa e fica no desenho, também na partida?
+9. Cabine de vidro (1000) e Kit de mergulho (1800): sem o vidro, o Kit avisa? A transformação está bonita? O som combina?
+10. As duas armas apontam para onde o tiro vai?
+11. Desligue um controle no meio da partida: o aviso diz piloto ou copiloto certo?
 
 ---
 

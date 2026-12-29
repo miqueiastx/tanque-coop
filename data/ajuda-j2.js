@@ -1,7 +1,7 @@
 // ============================================================================
 // AJUDA AO JOGADOR 2 (v0.56.0) — completa o que quem segura o segundo controle não faz, e some quando ele faz.
 // ----------------------------------------------------------------------------
-// Vale para todos os drones e para o copiloto do Pelicano, só com dois jogadores. Liga e desliga em Opções > Jogo.
+// Vale para todos os drones e para o copiloto do Netuno, só com dois jogadores. Liga e desliga em Opções > Jogo.
 // A regra está em src/game/ajuda-j2.js. Tempos em segundos.
 // ============================================================================
 export default {

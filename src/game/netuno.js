@@ -1,6 +1,6 @@
 // ============================================================================
-// O PELICANO NA PARTIDA (v0.54.0): voo do piloto, mira do bico e os poderes dele: bomba do papo (LB), arrancada (RB),
-// Mergulho do Pelicano (Y) e o ímã do copiloto (X). Números: data/veiculos/pelicano.js e data/equipamentos/drone-ativos.js.
+// O NETUNO NA PARTIDA (v0.54.0): voo do piloto, mira da proa e os poderes dele: bomba (LB), arrancada (RB),
+// Ataque em Mergulho (Y) e o ímã do copiloto (X). Números: data/veiculos/netuno.js e data/equipamentos/drone-ativos.js.
 // O corpo que voa é src/engine/aeronave.js. Com outro veículo, nada daqui roda.
 // ============================================================================
 import { multPoderes } from '../engine/melhorias.js';
@@ -8,9 +8,9 @@ import { aplicarModificador } from '../engine/modificadores.js';
 import { grausParaRad, girarPara, limitar } from '../engine/matematica.js';
 import { FAISCA, FUMACA } from '../engine/particulas.js';
 
-const boca = { x: 0, y: 0 }, papo = { x: 0, y: 0 };
+const boca = { x: 0, y: 0 };
 
-export class Pelicano {
+export class Netuno {
   constructor() { this.limpar(); }
   limpar() { this.dash = null; this.queda = null; this.ima = null; this.espera = 0; this.batida = 0; this.xChao = null; }
   get mergulhando() { return !!this.queda; }
@@ -19,7 +19,7 @@ export class Pelicano {
   voar(p, t, subir, girou, dt, manda) {
     t.subir(manda ? subir : 0); t.emDupla = p.droneManual && !p.ajudaJ2.ligada(p);   // com a ajuda ao Jogador 2 ligada (v0.56.0), quem alivia é ela
     if (girou) this.espera = t.ficha.canhao.ajuda.espera; else if (this.espera > 0) this.espera -= dt;
-    if (manda && this.espera <= 0) this.mirarBico(p, t, dt);
+    if (manda && this.espera <= 0) this.mirarProa(p, t, dt);
     if (this.dash) this.arrancar(p, t, dt);
     if (this.queda) this.mergulhar(p, t, dt);
     this.torres(p, t, dt);
@@ -39,8 +39,8 @@ export class Pelicano {
     ctx.save(); ctx.translate(t.x, c - 0.12); ctx.rotate(i); ctx.globalAlpha = 0.42 * k; ctx.fillStyle = '#14202c'; ctx.beginPath(); ctx.ellipse(0, 0, 2.3 * k, 0.24 * k, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
   }
 
-  // Ajuda do bico: vai sozinho para o inimigo mais perto que está na frente.
-  mirarBico(p, t, dt) {
+  // Ajuda da arma da proa: vai sozinha para o inimigo mais perto que está na frente.
+  mirarProa(p, t, dt) {
     const A = t.ficha.canhao.ajuda, a = t.arma, lento = p.projeteis.ritmo(a), vel = a.velocidade * lento, g = p.mapa.gravidade * a.gravidadeMult * lento * lento, cone = grausParaRad(A.cone);
     t.pontaCano(boca);
     let melhor = A.alcance, alvo = null;
@@ -54,13 +54,12 @@ export class Pelicano {
 
   // ------------------------------------------------------------ poderes do piloto (chamados por habilidades.js)
   usar(p, t, d) {
-    if (d.tipo === 'bomba_papo') {
+    if (d.tipo === 'bomba_ventre') {
       const a = p.f.armas[d.arma];
-      t.arte.pontoNoMundo(t, { x: 0.5, y: -0.85 }, papo);
-      p.projeteis.disparar(a, papo.x, papo.y, 0, -d.queda, t.equipe, multPoderes(t));
-      t.anim.bico = t.ficha.visual.bicoAberto * 1.6;
-    } else if (d.tipo === 'torpedo') {   // v0.55.0: sai do bico e vai atrás do alvo mais perto da frente
-      const a = p.f.armas[d.arma], cone = grausParaRad(d.cone); t.pontaCano(boca);
+      t.arte.bocaBomba(t, boca);
+      p.projeteis.disparar(a, boca.x, boca.y, 0, -d.queda, t.equipe, multPoderes(t));
+    } else if (d.tipo === 'torpedo') {   // v0.55.0: sai de baixo do casco e vai atrás do alvo mais perto da frente
+      const a = p.f.armas[d.arma], cone = grausParaRad(d.cone); t.arte.bocaBomba(t, boca);
       let melhor = d.alcance, alvo = null;
       for (const e of p.alvos) {
         const y = e.topo !== undefined ? (e.topo + e.base) / 2 : e.y, q = Math.hypot(e.x - boca.x, y - boca.y);
@@ -68,7 +67,7 @@ export class Pelicano {
       }
       const g = t.inclina + t.anguloCano;
       p.acoesHab.disparar(a, boca.x, boca.y, Math.cos(g) * a.velocidade, Math.sin(g) * a.velocidade, multPoderes(t), alvo, grausParaRad(d.curva));
-      t.anim.bico = t.ficha.visual.bicoAberto * 1.6; p.entrada.vibrar(0, 0.3, 120);
+      p.entrada.vibrar(0, 0.3, 120);
     } else if (d.tipo === 'arrancada') {
       this.dash = { d, t: 0, dir: t.mandoX < -0.2 ? -1 : 1 };
       p.camera.pulsar(0.06); p.entrada.vibrar(0, 0.5, 160);

@@ -13,7 +13,8 @@ import { visualRobo, chaveVisual, fichaVisual, listasRobo, quandoGuardar, mandar
 import { fazerFiguras, soltarFigura, obrasPausadas } from '../engine/robo-obra.js';
 import { aoLimparGraficos } from '../engine/graficos.js';
 import { tem3d } from '../engine/tem-3d.js';
-import { pintarPelicano } from '../engine/arte-pelicano.js';
+import { pintarNetuno } from '../engine/arte-netuno.js';
+import { pecasDe } from './equipar.js';
 
 const SP = Math.sin(32 * Math.PI / 180), CP = Math.cos(Math.PI / 6), SN = 0.5, VOLTA = 2 * Math.PI;   // inclinação da câmera: da estrada; das folhas
 const lim = (v, a, b) => Math.max(a, Math.min(b, v)), mist = (a, b, k) => a + (b - a) * k, suave = (k) => { k = lim(k, 0, 1); return k * k * (3 - 2 * k); };
@@ -31,7 +32,7 @@ export function prepararViagem(p, id) {
   if (!F) { soltarViagem(true); return; }
   if (folhas.id === id && folhas.estado !== 'falhou' && folhas.estado !== 'vazia') return;
   soltarViagem(true);
-  if (F.voa) { folhas.id = id; folhas.estado = 'pronta'; return; }   // Pelicano: os quadros dele já estão na memória
+  if (F.voa) { folhas.id = id; folhas.estado = 'pronta'; return; }   // Netuno: os quadros dele já estão na memória
   const eu = pedido, t0 = performance.now(); folhas.id = id; folhas.estado = 'baixando';
   fetch(F.arquivo).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); })
     .then((b) => { if (eu !== pedido) return; folhas.blob = b; folhas.bytes = b.size; folhas.ms = Math.round(performance.now() - t0); folhas.estado = 'guardada'; if (folhas.querAbrir) abrirFolha(p); })
@@ -75,7 +76,7 @@ export function direcoesDe(p, rota, n) {
 const direcao = (ang, n) => ((Math.round(ang / VOLTA * n) % n) + n) % n;
 function pedirTita(p) {
   const F = p.f.viagem.folhas[folhas.id], M = p.tanque.ficha.visual.montagem, leve = p.qualidade.perfil === 'leve', L = visualRobo();
-  if (!tem3d || !folhas.rota || !M || p.tanque.ficha.id !== folhas.id) return;   // sem 3D (Xbox): fica a reserva
+  if (!tem3d || !folhas.rota || !M || !p.tanque.ficha.visual.robo3d || p.tanque.ficha.id !== folhas.id) return;   // sem 3D (Xbox): fica a reserva
   const chave = [folhas.rota, M.nivel, M.lanca, M.blindagem, M.motor, leve, chaveVisual(L)].join('|');
   if (folhas.chave === chave || negadas.has(chave)) return;
   soltarRobo(); folhas.chave = chave;
@@ -194,11 +195,11 @@ export class Viagem {
   }
   poeira(g) { const a = g.globalAlpha; for (const q of this.po) { g.globalAlpha = a * q.a * Math.max(0, 1 - q.t); g.fillStyle = q.cor; g.beginPath(); g.arc(q.x, q.y, q.r * (1 + q.t * 2.4), 0, 7); g.fill(); } g.globalAlpha = a; }
 
-  // Pelicano (v0.54.0): voa baixo por cima da estrada; na curva, vira de lado passando de frente.
+  // Netuno (v0.54.0): voa baixo por cima da estrada; na curva, vira de lado passando de frente.
   desenharVoo(g, x, y) {
     const e = this.e, f = this.f, k = e * f.tamanho / 100, v = this.vira ?? this.dir, t = this.t;
     g.translate(x, y - e * f.altura + Math.sin(t * 2.6) * e * 0.12); g.rotate(-this.inc * v * 0.5 - (Math.sin(this.ang) * 0.12) * Math.sign(v)); g.scale((Math.abs(v) < 0.12 ? 0.12 * Math.sign(v || 1) : v) * k, k);
-    pintarPelicano(g, { helice: t * 14, ventre: 0.15, piloto: [0, t % 3.4 < 0.12 ? 'fechado' : 'aberto'] });
+    pintarNetuno(g, { pecas: this.pecas || (this.pecas = pecasDe(this.p.f.veiculos[folhas.id], this.p.progresso ? this.p.progresso.niveis(folhas.id) : null)), helice: t * 14, ventre: 0.15, piloto: [0, t % 3.4 < 0.12 ? 'fechado' : 'aberto'] });
   }
 
   // Pose n da folha, com o ponto (ox, oy) em 0,0. Folha pela metade (Leve): só muda o tamanho do recorte.

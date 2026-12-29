@@ -32,7 +32,7 @@ export class Suporte {
     this.semRecarga = 0; this.barraPisca = 0; this.choque = 0;
     this.artes = this.criarArtes(ficha); // desenhos (aparencia.desenho e aparencia.modo)
   }
-  criarArtes(ficha) { return new ArtesDrone(ficha); }   // o copiloto do Pelicano troca (aeronave.js)
+  criarArtes(ficha) { return new ArtesDrone(ficha); }   // o copiloto do Netuno troca (aeronave.js)
   get arte() { return this.artes.uso; }
 
   posicionar(x, y) { this.x = x; this.y = y; }

@@ -13,7 +13,7 @@ export default {
   dicas: {
     confirmar: 'Confirmar', voltar: 'Voltar', entrar: 'Entrar', sair: 'Sair', continuar: 'Continuar', jogar: 'Jogar',
     semFim: 'Sem fim', bonusCurto: 'Bônus', mudar: 'Mudar', assistir: 'Assistir', aba: 'Aba', menu: 'Menu', trocar: 'Trocar', comprar: 'Comprar', melhorar: 'Melhorar', usar: 'Usar', cancelar: 'Cancelar', pular: 'Pular',
-    escolher: 'Escolher', testar: 'Testar', garagem: 'Garagem'
+    escolher: 'Escolher', testar: 'Testar', garagem: 'Garagem', ver: 'Ver', irFase: 'Ir até ela'
   },
   // Título e entrada dos jogadores
   aperte: 'Aperte',
@@ -71,8 +71,8 @@ export default {
   // rodapé do mapa de fases (v0.31.0): palavra antes de cada valor
   mapaChefe: 'Chefe:', mapaPoder: 'Poder', mapaRecorde: 'Recorde', mapaPremio: 'Prêmio', mapaFalta: 'Falta:', mapaTodas: '{n} estrelas',
   faseBloqueadaDica: 'Vença a fase anterior',
-  // v0.55.0: fase que pede um veículo e uma melhoria (campo "exige"); com A, o mapa leva para a garagem
-  faseFalta: { veiculo: 'Compre o Pelicano na garagem', melhoria: 'Compre o Kit submarino na garagem' },
+  // fase que pede um veículo e uma melhoria (campo "exige"): o que falta, nesta ordem. Com A, o mapa leva ao lugar certo (v0.57.0)
+  faseFalta: { fase: 'Vença a fase {n}', veiculo: 'Compre o Netuno', melhoria: 'Compre o Kit de mergulho' },
   // Área de teste (v0.53.0)
   treinoTitulo: 'Área de Teste', treinoDano: 'Dano por segundo: {n}', treinoEntrou: 'O drone agora é seu!',
   // v0.14.0: estrelas (os critérios vêm de data/ajustes.js) e a fase bônus "Defenda a Base"
@@ -120,11 +120,11 @@ export default {
   pontos: '{n} pts',
   tanque: 'TANQUE',
   drone: 'DRONE',
-  // v0.54.0 (Pelicano): o Jogador 2 é o copiloto
+  // v0.54.0 (Netuno): o Jogador 2 é o copiloto
   copiloto: { drone: 'COPILOTO', droneAuto: 'COPILOTO (auto)', droneSolo: 'COPILOTO (botões J1)', nome: 'Copiloto', piloto: 'PILOTO', sozinho: 'Vazio? O copiloto atira sozinho' },
-  pelicanoDica: ['PELICANO: VOCÊ VOA!', 'Analógico esquerdo: voar e subir.', 'O copiloto cuida do canhão de baixo.'],
-  pelicanoDicaDois: ['PELICANO: VOO EM DUPLA!', 'Jogador 1 voa e atira pelo bico.', 'Jogador 2 mira o canhão de baixo.'],
-  pelicanoDicaToque: ['PELICANO: VOCÊ VOA!', 'Alavanca para cima: subir.', 'Para baixo: descer.'],
+  netunoDica: ['NETUNO: VOCÊ VOA!', 'Analógico esquerdo: voar e subir.', 'O copiloto cuida da arma de baixo.'],
+  netunoDicaDois: ['NETUNO: VOO EM DUPLA!', 'Jogador 1 voa e atira pela frente.', 'Jogador 2 mira a arma de baixo.'],
+  netunoDicaToque: ['NETUNO: VOCÊ VOA!', 'Alavanca para cima: subir.', 'Para baixo: descer.'],
   droneAuto: 'DRONE (auto)',
   droneSolo: 'DRONE (botões J1)',   // modo solo: A/B/X do drone ficam no controle do Jogador 1
   desvirar: 'Segure {especial} para desvirar',
@@ -159,8 +159,12 @@ export default {
     custa: '{nome}: {explica} {valor}. Custa {custo} diamantes.',
     falta: '{nome}: {explica} {valor}. Custa {custo}: faltam {falta} diamantes.',
     maximo: '{nome}: {explica} Já está no máximo!',
-    unica: '{nome}: {explica} Já é seu!'
+    unica: '{nome}: {explica} Já é seu!',
+    // v0.57.0 (Netuno): a peça que aparece no desenho neste nível, ou a próxima; e a compra que depende de outra
+    vemPeca: ' Vem com: {peca}.', proximaPeca: ' Nível {n}: {peca}.',
+    depende: '{nome}: {explica} Compre primeiro a {antes}.'
   },
+  garagemDepende: 'Compre primeiro a {antes}',
   garagemJaTem: 'Já é seu!',
   garagemPoder: 'Poder {n}',
   dicaGaragemPoder: 'Melhore seu tanque na garagem!',

@@ -56,7 +56,7 @@ export class Voadores {
     if (e.ficha.ia.tipo === 'nadador') { controlarNadador(p, e, dt, jogando); return; }
     const F = e.ficha.voador, q = e.dados, d = p.drone, t = p.tanque, som = e.ficha.sons || {};
     if (e.desligado > 0) { p.apagao.segurarVoador(p, e, dt, this.pisoEm(p, e, e.x), F.desligado); return; }   // v0.37.0
-    const vm = t.voa ? t.ficha.voo.mosquito : null;   // v0.54.0: o Pelicano chama mais a atenção deles
+    const vm = t.voa ? t.ficha.voo.mosquito : null;   // v0.54.0: o Netuno chama mais a atenção deles
     const ritmo = dt * (e.mods.length ? multiplicador(e, 'ritmoMult') : 1) * (vm ? vm.ritmo : 1);
     if (jogando && q.entrou) q.idade += dt;
     if (!q.cansado && q.idade >= F.cansaco.depois) { q.cansado = true; this.conta.cansados++; }

@@ -21,7 +21,7 @@ export default {
   cores: { ceuTopo: '#5cc4cf', ceuBase: '#1c6f92', morrosFundo: '#2c7f9b' },
 
   agua: {
-    // Só veículo que vira submarino joga aqui (hoje, o Pelicano). Números em relação ao voo dele no ar (data/veiculos/pelicano.js, "voo").
+    // Só veículo que vira submarino joga aqui (hoje, o Netuno). Números em relação ao voo dele no ar (data/veiculos/netuno.js, "voo").
     nave: { velocidade: 0.76, subida: 0.78, resposta: 0.48, inclinar: 1.3, altura: [1.7, 8.5] },
     tiros: 0.62,             // velocidade de tudo o que é atirado (o caminho do tiro é o mesmo; só vai mais devagar)
     corBolha: '#e1faff',

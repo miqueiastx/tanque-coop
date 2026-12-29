@@ -172,9 +172,9 @@ export default {
     niveis: [{ duracao: 2.1 }, { duracao: 2.2 }, { duracao: 2.3 }, { duracao: 2.4 }, { duracao: 2.5 }]
   },
 
-  // Ímã (v0.54.0): só o copiloto do Pelicano usa (data/suportes/copiloto-pelicano.js). acao: puxa por "duracao" s os inimigos da
-  // lista "leves" a até "alcance" m para baixo do canhão, a "velocidade" m/s (src/game/pelicano.js).
-  'ima-pelicano': {
+  // Ímã (v0.54.0): só o copiloto do Netuno usa (data/suportes/copiloto-netuno.js). acao: puxa por "duracao" s os inimigos da
+  // lista "leves" a até "alcance" m para baixo do canhão, a "velocidade" m/s (src/game/netuno.js).
+  'ima-netuno': {
     nome: 'Ímã', icone: 'ima', preco: 0,
     descricao: 'Puxa os inimigos leves para baixo do canhão.',
     explica: 'Um ímã puxa os robôs leves para perto do canhão!',

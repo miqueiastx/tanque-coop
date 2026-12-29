@@ -67,7 +67,7 @@ export class Filme extends ReprodutorCena {
     p.mundo = criarMundo(q.mapa.gravidade); p.chao = criarChao(p.mundo, q.terreno, q.mapa.atritoChao);
     p.tanque = criarVeiculo(p.mundo, ft, q.f.armas[ft.canhao.arma], x, this.altura(x) + 1.5, 1, q.tanque.equipe);
     p.tanque.terreno = q.terreno;
-    if (p.tanque.voa) { const c = p.tanque.chassi, V = c.getPosition().constructor; c.setTransform(new V(x, this.altura(x) + ft.voo.altura[0]), 0); }   // no filme, o Pelicano voa baixo
+    if (p.tanque.voa) { const c = p.tanque.chassi, V = c.getPosition().constructor; c.setTransform(new V(x, this.altura(x) + ft.voo.altura[0]), 0); }   // no filme, o Netuno voa baixo
     p.drone = criarSuporte(q.fichaDrone, q.f.armas[q.fichaDrone.arma], p.tanque); p.drone.posicionar(x - 3, p.tanque.y + 5);
     p.camera = new Camera(q.camera.cfg, this.r.W, q.camera.H); p.camera.ppmBase = q.camera.ppmBase; p.camera.posicionar(x, p.tanque.y);
     p.particulas = new Particulas(pt.n, pt.na, pt.f, pt.ne);

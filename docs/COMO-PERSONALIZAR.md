@@ -2318,30 +2318,32 @@ Sem as imagens, aparece o castelinho por código (bloco `cores`).
 **Barra em cima da base**: `barraBase` em `data/ajustes.js` (tamanho, a partir de
 quanto pisca, tremor ao levar golpe, e por quanto tempo a barra do topo avisa quando a base está fora da tela). As cores são as de `hud.vida`.
 
-## Um veículo que voa: o Pelicano (v0.54.0)
+## Um veículo que voa: o Netuno (v0.57.0)
 
-O bloco `voo` em `data/veiculos/pelicano.js` troca as rodas pelo voo: `altura` (a mais baixa e a mais alta, em metros do chão), `subida`,
+O bloco `voo` em `data/veiculos/netuno.js` troca as rodas pelo voo: `altura` (a mais baixa e a mais alta, em metros do chão), `subida`,
 `resposta` (menor = escorrega mais), `inclinar`, `escapa` (até que altura os golpes dos chefes pegam) e `mosquito` (quanto os Mosquitos
 apertam). `danoEmDupla` é a parte do dano que ele leva com o Jogador 2 de copiloto, quando a ajuda ao Jogador 2 está desligada.
 
 `tripulante` diz quem fica no lugar do drone: uma ficha de `data/suportes/` com `dentroDe`. O copiloto usa os níveis comprados para o
-Pelicano. As armas são `bico-`, `ventre-`, `bomba-` e `onda-pelicano`, em `data/armas/`. O ímã está em `data/equipamentos/drone-ativos.js`.
+Netuno. As armas são `proa-`, `ventre-`, `bomba-` e `onda-netuno`, em `data/armas/`. O ímã está em `data/equipamentos/drone-ativos.js`.
 
-Melhoria de compra única (`unica: true`, como o Kit submarino): um preço só em `custos`, `niveis: [1]`, `campos: []` e um `som`.
-Ela não muda número nenhum; só fica guardada no progresso.
+Melhoria de compra única (`unica: true`, como o Kit de mergulho): um preço só em `custos`, `niveis: [1]`, `campos: []` e um `som`.
+Ela não muda número nenhum; só fica guardada no progresso. `depende` diz qual outra compra única precisa vir antes.
 
-O desenho são quadros prontos: `assets/veiculos/pelicano/` e `src/engine/pelicano-quadros.js`. Os de submarino ficam numa folha
-separada, que só a garagem baixa.
+O desenho é montado por camadas (`src/engine/desenho-netuno.js` e `netuno-quadros.js`, gerado: não editar). `visual.pecas` diz em que nível de
+qual melhoria cada peça aparece, e `pecas`, na melhoria, o nome dela para a Aurora. As duas armas giram para onde atiram: `giro`, `giraDepois` e
+`clarao`. `mergulho.webp` só baixa para quem tem o Kit de mergulho, e na garagem para quem está olhando o Kit. Tempos da peça chegando, do "Ver" e da
+transformação: `voador`, em `data/garagem.js`.
 
 Teto do voo: `voo.altura[1]`; na água, `agua.nave.altura[1]` do mapa. `voo.topoNaTela` garante o corpo inteiro abaixo dessa fração da tela,
 mesmo em morro alto: a câmera sobe junto (v0.56.1).
 
 ## Uma fase debaixo d'água (v0.55.0)
 
-O bloco `agua` de um mapa (`data/mapas/noronha.js`) liga tudo de uma vez: `nave` (quanto o Pelicano fica mais lento e macio), `tiros`
+O bloco `agua` de um mapa (`data/mapas/noronha.js`) liga tudo de uma vez: `nave` (quanto o Netuno fica mais lento e macio), `tiros`
 (velocidade dos tiros; 1 = igual ao ar), `rastro` (bolhas), `som` (até que altura de som passa, em Hz), `tinta` (cor da água por cima de tudo)
-e `passeio` (quem nada no fundo). Arma com `naAgua: true` já tem os números de dentro d'água. Em `data/veiculos/pelicano.js`, `agua.lb` é o
-poder que troca a bomba do papo.
+e `passeio` (quem nada no fundo). Arma com `naAgua: true` já tem os números de dentro d'água. Em `data/veiculos/netuno.js`, `agua.lb` é o
+poder que troca a bomba.
 
 Na ficha da fase, `veiculo` obriga a jogar com ele (a escolha da garagem não muda) e `exige: { veiculo, melhoria }` põe o cadeado no mapa até
 o jogador comprar. Em `data/mapa-fases.js`, um caminho com `voo: true` é percorrido voando.

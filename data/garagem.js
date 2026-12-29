@@ -11,7 +11,7 @@ import vitrines from './garagem-vitrines.js';   // GERADO pelo script
 export default {
   // Páginas, na ordem do direcional ◀ ▶ (ou LB/RB): os tanques e, depois, os drones (v0.12.0).
   // O primeiro drone é o que já vem com o jogo (data/index.js, partida.drone).
-  tanques: ['tatu', 'jabuti', 'lebre', 'tita', 'pelicano'],   // v0.13.0: o Robô Titã entra na fila dos veículos do jogador 1
+  tanques: ['tatu', 'jabuti', 'lebre', 'tita', 'netuno'],   // v0.13.0: o Robô Titã entra na fila dos veículos do jogador 1
   drones: ['beija-flor', 'coruja', 'abelha', 'vaga-lume'],
 
   // Fundo: imagem processada por ferramentas/processar_cenario.py (data/cenarios/garagem.js).
@@ -74,12 +74,13 @@ export default {
   layout: {
     titulo: 56,
     textoMinimo: 24,   // textoMinimo: letra menor que a garagem pode usar (TV)
-    pontos: 11, pontosY: 90, aviso: 190,
+    pontos: 11, pontosY: 90, aviso: 190, avisoLista: 872,
     setas: { x: [430, 1490], y: 560, tamanho: 38 },  // ◀ ▶ dos lados do veículo
     // ficha sem painel (v0.49.0): nome, Poder, anéis dos atributos (raio, traço) e, à direita, os poderes com o botão de cada um
     leve: { nome: 76, poder: 36, anel: 50, traco: 13, espaco: 20, precoY: 922, preco: 60, poderes: { y: 104, raio: 27, linha: 68, letra: 34 } },
     // melhorias em círculos, na vertical, no canto esquerdo (v0.49.2): y do primeiro, distância, raio, traço do contorno e largura do toque
-    circulos: { y: 400, passo: 124, raio: 50, traco: 10, toque: 170 },
+    // fim = até onde vai o meio do último: com muitas melhorias, a distância encolhe (v0.57.0)
+    circulos: { y: 400, fim: 966, passo: 124, raio: 50, traco: 10, toque: 170 },
     // toque (v0.49.0): desenho dos botões de baixo na página (X e Y) e na oficina (X); a ação de cada um está em data/toque.js
     dedo: { A: { icone: 'certo', cor: 'verde' }, X: { icone: 'mais', cor: 'laranja' }, Y: { icone: 'robo', cor: 'roxo' } },
     dedoOficina: { X: { icone: 'controle', cor: 'verde' } }
@@ -161,6 +162,10 @@ export default {
   },
 
   // Sons (ids de data/audio/efeitos.js)
+  // v0.57.0: quem voa (o Netuno) na plataforma. escala e altura (px) do desenho; a peça comprada demora "chega" s para encaixar e,
+  // em "Ver", fica "ver" s; o Kit de mergulho vira em "transforma" s, segura "segura" s e volta.
+  voador: { escala: 0.86, altura: 230, chega: 0.6, ver: 3, transforma: 1.2, segura: 2 },
+
   sons: { comprar: 'garagem_compra', melhorar: 'garagem_melhoria', negado: 'garagem_negado', trocar: 'garagem_troca' },
 
   // Festa da compra/melhoria: faíscas de solda e chave inglesa girando.

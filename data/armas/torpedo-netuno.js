@@ -1,10 +1,10 @@
 // ============================================================================
-// FICHA DE ARMA — torpedo do bico do Pelicano (LB debaixo d'água, no lugar da bomba do papo; v0.55.0).
+// FICHA DE ARMA — torpedo do Netuno (LB debaixo d'água, no lugar da bomba; v0.55.0).
 // Campos explicados em data/armas/canhao-tatu.js. naAgua = os números já são de dentro d'água (não ficam mais lentos).
 // ============================================================================
 export default {
-  id: 'torpedo-pelicano',
-  nome: 'Torpedo do Bico',
+  id: 'torpedo-netuno',
+  nome: 'Torpedo',
   naAgua: true,
   sons: { tiro: 'missil_helicoptero', explosao: 'explosao_gigante' },
 
@@ -16,7 +16,7 @@ export default {
 
   dano: 95,
   raioExplosao: 3.4,
-  fracaoChefe: 0.6,        // no chefão, só esta fração do dano (como a bomba do papo)
+  fracaoChefe: 0.6,        // no chefão, só esta fração do dano (como a bomba)
   cratera: { raio: 1.5, profundidade: 0.2 },
   impulso: 18,
 
