@@ -15,7 +15,7 @@ A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico d
 
 **Ritmo das ondas e um só convento (v0.49.3)**: pronto e conferido no PC. **Falta ver na TV e no S25.**
 
-- Quem avança depressa não espera mais no fim da pista: antes chegava a 79 s parado (Lebre no nitro, fase 4), agora no máximo 1 s. Devagar, nada muda.
+- Quem avança depressa não espera mais no fim da pista: antes chegava a 79 s parado (Lebre no nitro, fase 4), agora no máximo 3 s com a pista vazia. Devagar, nada muda.
 - O morro do convento é um só na fase 4 inteira.
 
 **Melhorias em círculos (v0.49.2)**: pronto e conferido no PC, com controle e toque simulado. **Falta ver na TV e no S25.**

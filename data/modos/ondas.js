@@ -19,7 +19,7 @@ export default {
   // Quem avança depressa não espera (v0.49.3; src/game/ondas.js, pressa). lutaNoFim = metros do fim da pista em que o chefão já deveria
   // estar chegando; folga e cheia = quanto da pista o tanque precisa estar adiantado das ondas para começar e para valer tudo.
   // Valendo tudo: segundos entre um inimigo e outro, entre as ondas, e com a pista vazia.
-  ritmo: { lutaNoFim: 130, folga: 0.03, cheia: 0.12, intervalo: 0.7, pausa: 1, vazio: 0.25 },
+  ritmo: { lutaNoFim: 130, folga: 0.03, cheia: 0.12, intervalo: 1.4, pausa: 2.5, vazio: 0.25 },
   bonusPorOnda: 250,       // pontos ganhos ao terminar cada onda (multiplicado pelo número da onda)
 
   // Lista de ondas, na ordem.
