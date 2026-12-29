@@ -1,7 +1,8 @@
 // ============================================================================
-// SONS DO ROBÔ (v0.42.0): tudo sintetizado, sem arquivo. A voz é um "bip" com vibrato e filtro de vogal; cada tipo de peça
-// tem um timbre. Do pacote do robô 3D, ligado aqui à mesa de som do jogo: vale o volume de efeitos das Opções.
-//   tocarRobo(mixer, 'cabeca' | 'olho' | 'pad' | 'ades' | 'costas' | 'cor' | 'parte' | 'cutuca' | 'semgrana' | 'surpresa' | 'festa', valor)
+// SONS DO ROBÔ (v0.42.0; robô de verdade na v0.52.0): tudo sintetizado, sem arquivo. Motorzinho quando ele se mexe, metal quando a
+// peça encaixa, bipes em degraus quando ele "fala", e a música da dança. Vale o volume de efeitos das Opções.
+//   tocarRobo(mixer, 'cabeca' | 'olho' | 'pad' | 'ades' | 'costas' | 'cor' | 'parte' | 'cutuca' | 'semgrana' | 'surpresa' | 'festa' | 'fala', valor)
+//   musicaRobo(mixer) devolve { inicio, parar() }: a música da dança, no compasso de BPM
 // ============================================================================
 let C=null,saida;
 function montar(c,destino){saida=c.createGain();saida.gain.value=.75;const k=c.createDynamicsCompressor();k.threshold.value=-14;saida.connect(k);k.connect(destino);// salinha
@@ -11,33 +12,60 @@ export function tocarRobo(mixer,nome,valor){
  try{if(C!==mixer.ctx){C=mixer.ctx;montar(C,mixer.grupo('interface'))}SOM[nome](valor)}catch(e){console.warn('Som do robô: '+e)}
 }
 const nota=n=>440*2**((n-69)/12);
-// voz do robô: desliza de f0 para f1; vogal 0 = "u", 1 = "a", 2 = "i"
-function voz(t,f0,f1,dur,{v=.3,vog0=0,vog1=1,vib=0}={}){v*=2;const c=C,o=c.createOscillator(),o2=c.createOscillator(),m=c.createGain(),g=c.createGain(),F=[[340,800],[820,1300],[330,2500]];o.type='triangle';o2.type='square';o2.detune.value=6;const s=c.createGain();s.gain.value=.2;
- for(const q of[o,o2]){q.frequency.setValueAtTime(f0,t);q.frequency.exponentialRampToValueAtTime(f1,t+dur*.75)}if(vib){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=13;lg.gain.value=f1*vib;l.connect(lg);lg.connect(o.frequency);lg.connect(o2.frequency);l.start(t);l.stop(t+dur+.1)}
- o.connect(m);o2.connect(s);s.connect(m);for(let i=0;i<2;i++){const b=c.createBiquadFilter();b.type='bandpass';b.Q.value=i?5:3;b.frequency.setValueAtTime(F[vog0][i],t);b.frequency.linearRampToValueAtTime(F[vog1][i],t+dur*.7);const bg=c.createGain();bg.gain.value=i?1.3:1.7;m.connect(b);b.connect(bg);bg.connect(g)}const dir=c.createGain();dir.gain.value=.3;m.connect(dir);dir.connect(g);
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.setValueAtTime(v,t+dur*.6);g.gain.exponentialRampToValueAtTime(.001,t+dur);g.connect(saida);for(const q of[o,o2]){q.start(t);q.stop(t+dur+.05)}}
-// "plop" de bolha
-function plop(t,f,v=.45,d=.13){const o=C.createOscillator(),g=C.createGain();o.type='sine';o.frequency.setValueAtTime(f*.5,t);o.frequency.exponentialRampToValueAtTime(f*1.7,t+d*.7);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(saida);o.start(t);o.stop(t+d+.02)}
 // sininho de caixinha de música
 function sino(t,f,v=.2,d=.7){for(const[k,a]of[[1,1],[2.76,.35],[5.4,.12]]){const o=C.createOscillator(),g=C.createGain();o.frequency.value=f*k;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*a,t+.004);g.gain.exponentialRampToValueAtTime(.0005,t+d/k**.5);o.connect(g);g.connect(saida);o.start(t);o.stop(t+d+.05)}}
-// mola "boing"
-function mola(t,f=220,v=.3){const o=C.createOscillator(),l=C.createOscillator(),lg=C.createGain(),g=C.createGain();o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*2.2,t+.32);l.frequency.setValueAtTime(26,t);l.frequency.linearRampToValueAtTime(11,t+.35);lg.gain.value=f*.28;l.connect(lg);lg.connect(o.frequency);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(g);g.connect(saida);o.start(t);l.start(t);o.stop(t+.45);l.stop(t+.45)}
-function pano(t,f0,f1,v=.25,d=.2){const n=C.sampleRate*d|0,b=C.createBuffer(1,n,C.sampleRate),q=b.getChannelData(0);for(let i=0;i<n;i++)q[i]=(Math.random()*2-1)*Math.sin(i/n*Math.PI);const s=C.createBufferSource();s.buffer=b;const f=C.createBiquadFilter();f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);const g=C.createGain();g.gain.value=v;s.connect(f);f.connect(g);g.connect(saida);s.start(t)}
 const PENTA=[72,74,76,79,81,84,86,88];let passo=0;
+// ruído curto filtrado: chiado de ar, prato, lata
+function chia(t,tipo,f0,f1,v,d,Q=1,dest=saida){const n=Math.max(1,C.sampleRate*d|0),b=C.createBuffer(1,n,C.sampleRate),q=b.getChannelData(0);for(let i=0;i<n;i++)q[i]=Math.random()*2-1;const s=C.createBufferSource();s.buffer=b;const f=C.createBiquadFilter();f.type=tipo;f.Q.value=Q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);const g=C.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(f);f.connect(g);g.connect(dest);s.start(t)}
+// motorzinho: serra grossa com os dentes da engrenagem, sobe, segura e para seco
+function servo(t,f0,f1,d,v=.16){const o=C.createOscillator(),o2=C.createOscillator(),l=C.createOscillator(),lg=C.createGain(),am=C.createGain(),b=C.createBiquadFilter(),g=C.createGain();o.type='sawtooth';o2.type='square';o2.detune.value=702;
+ for(const q of[o,o2]){q.frequency.setValueAtTime(f0,t);q.frequency.linearRampToValueAtTime(f1,t+d*.35);q.frequency.setValueAtTime(f1,t+d*.8);q.frequency.linearRampToValueAtTime(f0*.8,t+d)}l.type='square';l.frequency.setValueAtTime(38,t);l.frequency.linearRampToValueAtTime(62,t+d*.4);lg.gain.value=.35;am.gain.value=.65;l.connect(lg);lg.connect(am.gain);
+ b.type='bandpass';b.Q.value=1.6;b.frequency.setValueAtTime(900,t);b.frequency.linearRampToValueAtTime(2100,t+d*.5);const m=C.createGain();m.gain.value=.4;o.connect(am);o2.connect(m);m.connect(am);am.connect(b);b.connect(g);g.connect(saida);g.gain.setValueAtTime(0,t);v*=3.2;g.gain.linearRampToValueAtTime(v,t+.015);g.gain.setValueAtTime(v,t+d*.85);g.gain.linearRampToValueAtTime(0,t+d);for(const q of[o,o2,l]){q.start(t);q.stop(t+d+.02)}}
+// peça de metal encaixando: batida seca e o resto do sino da lata
+function metal(t,f=520,v=.3,d=.22){chia(t,'highpass',2600,1500,v*.55,.035);for(const[k,a]of[[1,1],[1.51,.7],[2.32,.5],[3.87,.3]]){const o=C.createOscillator(),g=C.createGain();o.type='triangle';o.frequency.value=f*k;g.gain.setValueAtTime(v*a*.5,t);g.gain.exponentialRampToValueAtTime(.0006,t+d/k**.6);o.connect(g);g.connect(saida);o.start(t);o.stop(t+d+.02)}}
+// voz de computador: notas em degraus (nunca deslizam), com um zumbido por baixo. N = [[nota, começo, duração], ...]
+function bipes(t,N,v=.2,dest=saida){const o=C.createOscillator(),r=C.createOscillator(),rg=C.createGain(),am=C.createGain(),b=C.createBiquadFilter(),b2=C.createBiquadFilter(),g=C.createGain();o.type='square';r.type='sine';r.frequency.value=74;rg.gain.value=.45;am.gain.value=.55;r.connect(rg);rg.connect(am.gain);b.type='lowpass';b.frequency.value=2600;b.Q.value=2;b2.type='peaking';b2.frequency.value=1250;b2.gain.value=8;b2.Q.value=1.4;
+ o.connect(am);am.connect(b);b.connect(b2);b2.connect(g);g.connect(dest);g.gain.value=0;let fim=0;for(const[n,a,d]of N){const x=t+a;o.frequency.setValueAtTime(nota(n),x);g.gain.setValueAtTime(0,x);g.gain.linearRampToValueAtTime(v,x+.006);g.gain.setValueAtTime(v,x+d*.75);g.gain.linearRampToValueAtTime(0,x+d);fim=Math.max(fim,a+d)}for(const q of[o,r]){q.start(t);q.stop(t+fim+.03)}}
+// O que ele "diz": poucas falas por humor, sorteadas.
+const FALA={
+ amou:[[[79,0,.07],[84,.08,.07],[91,.16,.16],[96,.34,.2]],[[84,0,.06],[84,.09,.06],[91,.18,.08],[88,.28,.07],[96,.37,.22]]],
+ gostou:[[[79,0,.07],[86,.09,.13]],[[76,0,.06],[79,.07,.06],[84,.14,.12]],[[84,0,.06],[79,.08,.06],[86,.16,.13]]],
+ pensa:[[[72,0,.09],[73,.12,.09],[72,.24,.09],[78,.4,.18]],[[76,0,.08],[74,.11,.08],[80,.26,.18]]],
+ ri:[[[86,0,.05],[82,.08,.05],[86,.16,.05],[82,.24,.05],[88,.32,.1]],[[91,0,.05],[86,.07,.05],[91,.14,.05],[86,.21,.05],[91,.28,.05],[86,.35,.08]]],
+ triste:[[[72,0,.16],[69,.2,.16],[64,.4,.34]]],
+ oi:[[[76,0,.09],[83,.11,.09],[79,.22,.18]]]
+};
+const falar=(t,h,v=.17)=>{const l=FALA[h]||FALA.gostou;bipes(t,l[Math.random()*l.length|0],v)};
+export const BPM=116;
+// Música da dança (nossa, feita aqui): 16 tempos que se repetem, marcados aos poucos para poder parar na hora.
+export function musicaRobo(mixer){
+ if(!mixer||!mixer.ativo())return null;
+ try{if(C!==mixer.ctx){C=mixer.ctx;montar(C,mixer.grupo('interface'))}}catch(e){return null}
+ const g=C.createGain(),T=60/BPM,ini=C.currentTime+.08;g.gain.value=.65;g.connect(saida);let k=0,vivo=true;
+ const bumbo=t=>{const o=C.createOscillator(),e=C.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(46,t+.11);e.gain.setValueAtTime(.62,t);e.gain.exponentialRampToValueAtTime(.001,t+.24);o.connect(e);e.connect(g);o.start(t);o.stop(t+.26)};
+ const baixo=(t,n,d)=>{const o=C.createOscillator(),f=C.createBiquadFilter(),e=C.createGain();o.type='sawtooth';o.frequency.value=nota(n);f.type='lowpass';f.Q.value=7;f.frequency.setValueAtTime(1100,t);f.frequency.exponentialRampToValueAtTime(190,t+d);e.gain.setValueAtTime(.26,t);e.gain.setValueAtTime(.26,t+d*.7);e.gain.linearRampToValueAtTime(0,t+d);o.connect(f);f.connect(e);e.connect(g);o.start(t);o.stop(t+d+.01)};
+ const acorde=(t,l)=>{for(const n of l){const o=C.createOscillator(),e=C.createGain(),f=C.createBiquadFilter();o.type='sawtooth';o.detune.value=n%2?7:-7;o.frequency.value=nota(n);f.type='lowpass';f.frequency.value=2300;e.gain.setValueAtTime(.05,t);e.gain.exponentialRampToValueAtTime(.001,t+.17);o.connect(f);f.connect(e);e.connect(g);o.start(t);o.stop(t+.19)}};
+ const B=[45,45,41,43],A=[[69,72,76],[69,72,76],[65,69,72],[67,71,74]];   // lá menor, fá, sol
+ const M=[[[76,0],[79,.5],[81,1],[79,1.5],[76,2.5]],[[76,0],[81,.5],[84,1],[81,2],[79,2.5]],[[77,0],[81,.5],[84,1],[86,2],[84,2.5]],[[83,0],[86,.5],[88,1],[91,2],[88,3]]];
+ const compasso=(c,t)=>{const v=c%4;for(let i=0;i<4;i++){bumbo(t+i*T);chia(t+(i+.5)*T,'highpass',8200,7000,.13,.05,1,g);if(i%2)chia(t+i*T,'bandpass',1900,1300,.42,.13,.8,g);acorde(t+(i+.5)*T,A[v]);baixo(t+i*T,B[v]-12,T*.42);baixo(t+(i+.5)*T,B[v],T*.3);baixo(t+(i+.75)*T,B[v],T*.2)}
+  chia(t+3.75*T,'highpass',6000,9000,.12,.09,1,g);bipes(t,M[v].map(([n,a])=>[n,a*T,T*.36]),.12,g)};
+ const adiante=()=>{if(!vivo)return;while(ini+k*4*T<C.currentTime+1.2){compasso(k,ini+k*4*T);k++}};adiante();const id=setInterval(adiante,250);
+ return{inicio:()=>Math.max(0,C.currentTime-ini),parar(){if(!vivo)return;vivo=false;clearInterval(id);const t=C.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(.65,t);g.gain.linearRampToValueAtTime(0,t+.12);setTimeout(()=>g.disconnect(),1800)}}
+}
 const SOM={
- // troca de peça: cada parte com o seu jeito, subindo ou descendo com a direção
- cabeca(d){const t=C.currentTime;passo=(passo+(d<0?-1:1)+8)%8;plop(t,nota(PENTA[passo]-12));voz(t+.07,nota(PENTA[passo]-3),nota(PENTA[passo]+2),.13,{v:.2,vog0:0,vog1:2})},
- olho(){const t=C.currentTime;sino(t,nota(88),.12,.25);voz(t+.03,nota(76),nota(83),.09,{v:.2,vog0:2,vog1:2});voz(t+.14,nota(83),nota(79),.1,{v:.2,vog0:2,vog1:1})},
- pad(){const t=C.currentTime;pano(t,900,4200,.3,.22);for(let i=0;i<4;i++)plop(t+.05+i*.045,nota(74+i*3),.16,.08)},
- ades(){const t=C.currentTime;plop(t,nota(69),.5,.09);plop(t+.09,nota(81),.35,.07)},
- costas(){const t=C.currentTime;pano(t,500,1900,.22,.16);mola(t+.08,nota(60),.34)},
- cor(i=0){const t=C.currentTime;sino(t,nota(PENTA[i%8]),.34,.4);plop(t,nota(PENTA[i%8]-12),.4,.08)},
- parte(){const t=C.currentTime;voz(t,nota(74),nota(77),.07,{v:.13,vog0:0,vog1:0})},
- cutuca(){const t=C.currentTime,k=Math.random()*3|0;[()=>{voz(t,nota(79),nota(86),.1,{v:.26,vog0:0,vog1:2});voz(t+.12,nota(86),nota(82),.14,{v:.26,vog0:2,vog1:1})},()=>{for(let i=0;i<4;i++)voz(t+i*.075,nota(84-i%2*4),nota(86-i%2*4),.06,{v:.22,vog0:2,vog1:2})},()=>voz(t,nota(72),nota(84),.3,{v:.26,vog0:0,vog1:1,vib:.03})][k]()},
- gira(){const t=C.currentTime;voz(t,nota(67),nota(91),.42,{v:.2,vog0:0,vog1:2,vib:.02})},
- semgrana(){const t=C.currentTime;voz(t,nota(76),nota(71),.2,{v:.26,vog0:1,vog1:0});voz(t+.24,nota(71),nota(63),.36,{v:.26,vog0:1,vog1:0,vib:.03})},
- surpresa(){const t=C.currentTime;for(let i=0;i<7;i++)plop(t+i*.055,nota(64+i*3),.25,.09);voz(t+.42,nota(79),nota(88),.18,{v:.28,vog0:0,vog1:1})},
- // compra: quatro comemorações
- festa(k){const t=C.currentTime;const M=[[[79,.0,.1],[84,.11,.1],[88,.22,.24]],[[76,0,.08],[76,.1,.08],[83,.2,.12],[88,.34,.26]],[[84,0,.12],[88,.13,.12],[84,.26,.1],[91,.37,.28]],[[72,0,.1],[79,.11,.1],[84,.22,.1],[91,.33,.34]]][k%4];
-  for(const[n,a,d]of M)voz(t+.06+a,nota(n-1),nota(n+1.5),d,{v:.3,vog0:0,vog1:d>.2?1:2,vib:d>.2?.025:0});[72,76,79,84,88,91].forEach((n,i)=>sino(t+i*.06,nota(n),.13,.9));mola(t,nota(55),.2);for(let i=0;i<6;i++)sino(t+.55+i*.07,nota(96+[0,4,7,3,9,12][i]),.05,.5)}
+ // troca de peça: motorzinho, o encaixe de cada material e a opinião dele logo depois
+ cabeca(d){const t=C.currentTime;passo=(passo+(d<0?-1:1)+8)%8;servo(t,180,d<0?300:420,.17);metal(t+.17,430+passo*28,.3)},
+ olho(){const t=C.currentTime;for(let i=0;i<3;i++)metal(t+i*.045,1500+i*260,.09,.06);bipes(t+.15,[[88,0,.04],[93,.05,.04],[98,.1,.06]],.1)},
+ pad(){const t=C.currentTime;chia(t,'bandpass',2400,5200,.75,.24,.9);chia(t+.26,'bandpass',3000,5600,.55,.14,.9);servo(t+.05,140,210,.3,.07)},
+ ades(){const t=C.currentTime;chia(t,'lowpass',900,300,.5,.05);metal(t+.02,820,.2,.12);bipes(t+.12,[[84,0,.05]],.1)},
+ costas(){const t=C.currentTime;servo(t,130,240,.2,.15);chia(t+.18,'highpass',3200,5400,.2,.2);metal(t+.2,300,.34,.3)},
+ cor(i=0){const t=C.currentTime;chia(t,'bandpass',2600,4600,.5,.12,1);bipes(t+.05,[[PENTA[i%8]+7,0,.06]],.12)},
+ parte(){const t=C.currentTime;servo(t,190,270,.11,.09)},
+ fala(h){falar(C.currentTime,h)},
+ cutuca(){const t=C.currentTime;metal(t,700,.12,.1);falar(t+.05,'ri')},
+ gira(){const t=C.currentTime;servo(t,150,520,.45,.13)},
+ semgrana(){const t=C.currentTime;falar(t,'triste',.2);servo(t+.35,260,90,.4,.12)},
+ surpresa(){const t=C.currentTime;servo(t,150,620,.42,.13);for(let i=0;i<5;i++)metal(t+.06+i*.075,480+i*130,.14,.09);falar(t+.46,'amou',.18)},
+ // compra: fanfarra de robô
+ festa(k){const t=C.currentTime;metal(t,360,.35,.35);const M=[[[79,.0,.09],[84,.11,.09],[88,.22,.09],[91,.33,.26]],[[76,0,.07],[76,.1,.07],[83,.2,.1],[88,.34,.28]],[[84,0,.1],[88,.13,.1],[84,.26,.08],[91,.37,.3]],[[72,0,.09],[79,.11,.09],[84,.22,.09],[91,.33,.34]]][k%4];bipes(t+.08,M,.2);[72,76,79,84,88,91].forEach((n,i)=>sino(t+.1+i*.06,nota(n),.09,.8));servo(t+.1,160,480,.5,.08)}
 };

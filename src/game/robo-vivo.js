@@ -7,6 +7,7 @@
 import { fichaVisual, listasRobo } from '../engine/robo.js';
 import { palco, usarListas } from '../engine/robo-gerar.js';
 import { tem3dVivo } from '../engine/tem-3d.js';
+import { BPM } from '../engine/audio/sons-robo.js';
 
 const PERNA = 1.38, SEM_FELIZ = ['coracao', 'estrela'], T10 = Math.tan(10 * Math.PI / 180);
 export const DURA_FESTA = 2.4;
@@ -85,7 +86,9 @@ export class RoboVivo {
       q.c.rotation.set(sentado ? -0.55 : -0.12, 0, 0); q.m.rotation.set(sentado ? 0.3 : 0, 0, 0);
     }
     for (const q of b.pn) { q.o.visible = !sentado; q.o.rotation.x = q.k.rotation.x = 0; q.o.position.y = PERNA; }
+    b.corpo.position.x = 0; for (const q of b.pn) { if (q.x0 === undefined) q.x0 = q.o.position.x; q.o.position.x = q.x0; q.o.position.z = 0; q.o.rotation.z = q.o.rotation.y = 0; }
     if (sentado) return;
+    if (e.danca >= 0) { this.danca(b, e.danca); return; }
     if (e.aceno > 0) {
       const q = b.br[1], k = Math.min(1, e.aceno * 3, (1.6 - Math.min(1.6, e.aceno)) * 5 + 0.2);
       q.o.rotation.z = 0.07 + 2.35 * k; q.c.rotation.z = (0.35 + 0.38 * sin(t * 11)) * k;
@@ -109,12 +112,65 @@ export class RoboVivo {
       b.cab.rotation.x += 0.3 * k; b.cab.rotation.y += 0.22 * sin(e.triste * 9) * k;
       for (const a of b.br) a.o.rotation.z = a.s * (0.07 - 0.05 * k);
     }
+    if (e.gesto > 0 && !(e.festa > 0) && !(e.triste > 0)) this.gesto(b, e);
     if (e.festa > 0) this.comemora(b, e, t);
     else if (e.pulo > 0) {
       const u = 1 - e.pulo, h = sin(u * PI);
       b.corpo.position.y += 0.34 * h - 0.12 * Math.max(0, sin(u * PI * 2 + PI) * 0.6);
       for (const q of b.pn) q.o.position.y = PERNA + 0.34 * h;
       for (const q of b.br) q.o.rotation.z = q.s * (0.07 + 0.9 * h);
+    }
+  }
+  // v0.52.0: o que ele faz com a peça ou a cor nova (e.qualGesto), um gesto por escolha.
+  gesto(b, e) {
+    const sin = Math.sin, PI = Math.PI, u = 1 - e.gesto, w = Math.min(1, u * 6, e.gesto * 5), d = b.br[1], c = b.br[0], t = e.t;
+    switch (e.qualGesto) {
+      case 'joia':        // braço para a frente, de punho fechado, e a cabeça concorda
+        d.o.rotation.x = -1.25 * w; d.o.rotation.z = 0.07 + 0.2 * w; d.c.rotation.x = -0.75 * w; b.cab.rotation.x += 0.13 * sin(t * 12) * w; b.cab.rotation.z -= 0.1 * w; break;
+      case 'olhaBraco':   // levanta um braço, depois o outro, e olha a pintura nova
+        { const l = sin(u * PI * 2), a = l > 0 ? d : c, k = Math.abs(l) * w; a.o.rotation.x = -1.15 * k; a.o.rotation.z = a.s * (0.07 + 0.35 * k); a.c.rotation.x = -0.95 * k; b.cab.rotation.y += a.s * 0.42 * k; b.cab.rotation.x += 0.3 * k; } break;
+      case 'forca':       // mostra os músculos
+        for (const a of b.br) { a.o.rotation.z = a.s * (0.07 + 1.4 * w); a.c.rotation.z = a.s * (1.45 + 0.18 * sin(t * 13)) * w; } b.corpo.rotation.y = 0.14 * sin(t * 6.5) * w; b.cab.rotation.x -= 0.1 * w; break;
+      case 'pensa':       // mão no queixo, cabeça de lado
+        d.o.rotation.x = -0.95 * w; d.o.rotation.z = -0.12 * w + 0.07; d.c.rotation.x = -1.75 * w; b.cab.rotation.z += 0.2 * w; b.cab.rotation.y += 0.16 * sin(t * 2.4) * w; c.o.rotation.x = -0.55 * w; c.c.rotation.x = -1.2 * w; break;
+      case 'peito':       // bate no peito, em cima do adesivo
+        d.o.rotation.x = -0.75 * w; d.o.rotation.z = -0.25 * w; d.c.rotation.x = (-1.35 + 0.35 * Math.abs(sin(t * 10))) * w; b.cab.rotation.x += 0.2 * w; break;
+      case 'costas':      // tenta ver o que tem nas costas, para um lado e para o outro
+        b.corpo.rotation.y = 0.34 * sin(u * PI * 2) * w; b.cab.rotation.y += 0.55 * sin(u * PI * 2) * w; for (const a of b.br) a.o.rotation.z = a.s * (0.07 + 0.35 * w); break;
+      case 'uau':         // mãos na cabeça
+        for (const a of b.br) { a.o.rotation.z = a.s * (0.07 + 1.75 * w); a.c.rotation.z = a.s * -0; a.c.rotation.x = -0.5 * w; a.c.rotation.z = -a.s * -1.5 * w; } b.corpo.position.y += 0.08 * Math.abs(sin(t * 11)) * w; break;
+    }
+  }
+  // v0.52.0: a dança. s = segundos de música (BPM de sons-robo.js); quatro passos de 4 tempos, um depois do outro.
+  danca(b, s) {
+    const sin = Math.sin, PI = Math.PI, B = s * BPM / 60, parte = Math.floor(B / 4) % 4, q = B % 4, bat = B % 1, n = Math.floor(B), d = b.br[1], c = b.br[0], entre = (v) => Math.max(0, Math.min(1, v)), macio = (v) => { v = entre(v); return v * v * (3 - 2 * v); };
+    const w = macio(Math.min(s * 3, Math.min(q, 4 - q) * 6 + 0.35)), quica = Math.abs(sin(B * PI));
+    let x = 0, baixo = 0.1 * (1 - quica), alto = 0;
+    if (parte === 0) {            // passo de lado: o corpo vai e volta, os braços balançam
+      x = 0.34 * sin(B * PI / 2 * 1); const g = sin(B * PI / 2);
+      b.corpo.rotation.z = -0.11 * g; b.cab.rotation.z = 0.2 * g; b.corpo.rotation.y = 0.22 * g;
+      for (const a of b.br) { a.o.rotation.x = -0.75 * sin(B * PI / 2 + (a.s > 0 ? 0 : PI)) * w; a.o.rotation.z = a.s * (0.22 + 0.16 * quica); a.c.rotation.x = -0.95 * w; }
+    } else if (parte === 1) {     // robô: braços em ângulo reto, trocando seco a cada tempo
+      const k = macio(bat * 5), P = (i) => [[1, -1], [-1, 1], [1, 1], [-1, -1]][((i % 4) + 4) % 4], a0 = P(n - 1), a1 = P(n);
+      [c, d].forEach((a, i) => { const v = a0[i] + (a1[i] - a0[i]) * k; a.o.rotation.z = a.s * 1.42 * w; a.o.rotation.x = 0; a.c.rotation.z = a.s * 1.5 * v * w; });
+      const y0 = (n - 1) % 2 ? 1 : -1, y1 = n % 2 ? 1 : -1; b.cab.rotation.y = 0.45 * (y0 + (y1 - y0) * k); b.corpo.rotation.y = 0.12 * (y0 + (y1 - y0) * k); baixo = 0.09 * (1 - k);
+    } else if (parte === 2) {     // onda: passa de uma mão à outra e volta
+      const f = B * PI; for (const a of b.br) { const p = f - (a.s > 0 ? 1.1 : -1.1); a.o.rotation.z = a.s * (1.3 + 0.36 * sin(p)) * w; a.c.rotation.z = a.s * 0.75 * sin(p - a.s * 0.9) * w; a.m.rotation.z = a.s * 0.6 * sin(p - a.s * 1.7) * w; }
+      b.corpo.rotation.z = 0.1 * sin(f); b.cab.rotation.z = -0.17 * sin(f - 0.4); x = 0.12 * sin(f / 2);
+    } else {                      // roda uma volta inteira, abaixa e termina no pulo
+      const g = macio((q - 0.2) / 1.9); b.corpo.rotation.y = PI * 2 * g; for (const p of b.pn) p.o.rotation.y = 0;
+      const des = macio((q - 2.1) / 0.5) * (1 - macio((q - 2.65) / 0.2)), pulo = q > 2.7 ? sin(entre((q - 2.7) / 0.8) * PI) : 0;
+      baixo += 0.3 * des; alto = 0.5 * pulo;
+      for (const a of b.br) { a.o.rotation.z = a.s * (0.5 + 0.55 * g * (1 - des) + 1.45 * macio((q - 2.7) / 0.25) * (1 - macio((q - 3.7) / 0.3))) * w; a.c.rotation.z = a.s * 0.35 * w; a.c.rotation.x = -0.5 * des; }
+      b.cab.rotation.x = 0.22 * des - 0.12 * pulo;
+    }
+    b.corpo.position.x = x; b.corpo.position.y = alto - baixo;
+    // os pés ficam no chão: o quadril acompanha o corpo, o joelho dobra, e as pernas inclinam o contrário
+    const L = PERNA, ang = Math.acos(Math.max(0.6, 1 - baixo / L));
+    for (const p of b.pn) {
+      const giro = parte === 3 ? b.corpo.rotation.y : 0, ox = p.x0 * Math.cos(giro);
+      p.o.position.set(ox + x, L + alto - baixo, -p.x0 * Math.sin(giro)); p.o.rotation.set(-ang, giro, Math.atan2(-x, L)); p.k.rotation.x = 2 * ang;
+      if (parte === 0 && alto === 0) { const sobe = Math.max(0, sin(B * PI / 2) * (p.x0 > 0 ? -1 : 1)) * Math.max(0, sin(B * PI)); p.k.rotation.x += 0.7 * sobe; p.o.rotation.x -= 0.4 * sobe; }
     }
   }
   // Quatro comemorações da compra: 0 pula e dá um giro, 1 dancinha, 2 soco no ar, 3 bate palmas.

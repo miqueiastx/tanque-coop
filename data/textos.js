@@ -128,7 +128,7 @@ export default {
   },
   // Oficina do robô (v0.39.0): nomes das partes e das opções em data/robo.js
   oficinaRobo: { parte: 'Robô piloto', surpresa: 'Surpresa', verTanque: 'Ver no tanque', verOficina: 'Voltar à oficina', trocar: 'Trocar', outroTanque: 'Outro tanque', cor: 'Cor', gira: 'Girar', arraste: 'Arraste para girar',
-    semFoto: 'Este aparelho só mostra o robô de sempre' },
+    danca: 'Dançar', semFoto: 'Este aparelho só mostra o robô de sempre' },
   garagemSelecionadoAviso: '{nome} vai para a luta!',
   // v0.12.0: páginas dos drones
   garagemDroneEmUso: 'Drone {nome} vai junto!',

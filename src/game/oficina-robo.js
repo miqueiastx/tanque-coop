@@ -11,13 +11,16 @@ import { diamante } from '../engine/desenho.js';
 import { comPecasAvulsas } from '../engine/arte-veiculo.js';
 import { chaveVisual, visualPadrao, usarVisual, pedirFiguras, mandarFazer, fotosPadrao, pintarCorpo, pintarRobo, roboPronto, CAIXA_CORPO } from '../engine/robo.js';
 import { soltarFigura } from '../engine/robo-obra.js';
-import { tocarRobo } from '../engine/audio/sons-robo.js';
+import { tocarRobo, musicaRobo } from '../engine/audio/sons-robo.js';
 import { RoboVivo, DURA_FESTA } from './robo-vivo.js';
 import { veiculoParado } from './figuras.js';
 import { montar } from './equipar.js';
 
 const W = 1920, H = 1080, ESCURO = '#2a1c14', OURO = '#ffc93c', CREME = '#fff6e0', LADO = H * 1.1, CY = H * 0.47, TAU = Math.PI * 2;
 const TANQUES = ['tatu', 'lebre', 'jabuti'], CONFETE = ['#ffc93c', '#e8493a', '#3f86dc', '#74bf4c', '#f27fb8', '#5cf0ff'];
+// v0.52.0: o que o robô faz e diz com cada escolha: [gestos sorteados, falas sorteadas]
+const REAGE = { cabeca: [['uau', 'joia', 'pensa'], ['amou', 'gostou', 'pensa']], olho: [['pensa', 'joia'], ['gostou', 'ri']], pad: [['olhaBraco', 'forca', 'olhaBraco'], ['amou', 'gostou']], ades: [['peito', 'joia'], ['gostou', 'ri']], costas: [['costas'], ['pensa', 'gostou']], cor: [['olhaBraco', 'joia', 'forca'], ['gostou', 'ri', 'amou']] };
+const DURA_GESTO = 1.7, DANCA = 33.1, SOZINHO = 14;   // segundos: um gesto; a dança inteira (4 voltas); parado até dançar sozinho
 const entre = (v, a, b) => Math.max(a, Math.min(b, v)), sorteia = (l) => l[Math.random() * l.length | 0];
 const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.ceil(w)), height: Math.max(1, Math.ceil(h)) });
 
@@ -47,7 +50,8 @@ export class OficinaRobo {
     this.pedidos = {}; this.t = 0; this.giro = this.P.gira || 0; this.vg = 0; this.alvo = this.P.gira || 0; this.voltaInteira = false; this.puxando = false; this.rato = null; this.eixo = 'preso';
     this.cam = { y: this.P.y, d: this.P.d + 4 }; this.confete.length = 0; this.recado = null; this.treme = 0; this.seta = { d: 0, t: 1 }; this.base = null; this.al = 0; this.tq = Math.max(0, TANQUES.indexOf(g.idPagina(p)));
     this.olhada = { t: 1.6, ate: 0, a: 0 }; this.proxPisca = 2; this.qual = this.qual ?? -1;
-    this.e = { t: 0, visual: this.prova, feliz: 0, pulo: 0, pisca: 0, aceno: 1.6, balanca: 0, triste: 0, cosquinha: 0, festa: 0, qual: 0, pego: 0, pegoItem: '', dx: 0, dy: 0, vira: 0, inclina: 0, calmo: this.calmo };
+    this.e = { t: 0, visual: this.prova, feliz: 0, pulo: 0, pisca: 0, aceno: 1.6, balanca: 0, triste: 0, cosquinha: 0, festa: 0, qual: 0, pego: 0, pegoItem: '', dx: 0, dy: 0, vira: 0, inclina: 0, calmo: this.calmo, gesto: 0, qualGesto: '', danca: -1 };
+    this.fala = null; this.quieto = 0; this.dancou = false; this.dizer('oi', 0.5);
     this.antes = this.retrato(p); this.veu = 0; this.vivo.caiu = false; this.vivo.nitido(); this.quadroAntes = 0; this.vivo.trazer(this.prova, LADO * p.tela.escala);
     this.ligar(p);
     g.modo = 'robo'; p.guia.atual = null; p.sons.interface('menuConfirmar');
@@ -58,7 +62,7 @@ export class OficinaRobo {
   // Larga o WebGL e as imagens. O resto do jogo passa a usar o robô que ficou salvo.
   soltar() {
     if (!this.aberta) return;
-    this.aberta = false; this.antes = this.fundoPronto = null; this.tanques.clear(); this.confete.length = 0; this.zonas = [];
+    this.pararDanca(); this.aberta = false; this.antes = this.fundoPronto = null; this.tanques.clear(); this.confete.length = 0; this.zonas = [];
     this.vivo.soltar(); this.largarFotos();
     usarVisual(this.p.progresso.visualRobo); pedirFiguras(true);
   }
@@ -104,15 +108,20 @@ export class OficinaRobo {
     if (this.modo !== 'oficina') return;
     const q = this.parteEm(m.x, m.y);
     if (q === null) return;
-    if (q !== this.n) this.parte(q); else { this.e.cosquinha = 0.7; this.e.feliz = 0.9; this.som('cutuca'); }
+    if (q !== this.n) this.parte(q); else if (this.inteiro) this.dancar(); else { this.e.cosquinha = 0.7; this.e.feliz = 0.9; this.som('cutuca'); }
   }
 
   // ------------------------------------------------------------ comandos
   atualizar(g, p, dt, ap) {
     this.andar(dt);
+    // qualquer botão conta como movimento; dançando, tudo menos girar para a dança
+    const mexeu = ['sair', 'habilidadeRb', 'habilidadeLb', 'menuEsquerda', 'menuDireita', 'menuCima', 'menuBaixo', 'confirmar', 'especial', 'turbo'].some(ap);
+    if (mexeu) { this.quieto = 0; if (this.e.danca >= 0 && !ap('confirmar')) this.pararDanca(); }
     this.lerMouse();
     if (!this.aberta) return;
+    if (this.puxando) this.quieto = 0;
     const an = this.empurrao(p), of = this.modo === 'oficina';
+    if (an) { this.quieto = 0; this.pararDanca(); }
     if (ap('sair')) { if (of) this.fechar(g, p); else this.vista(); return; }
     if (ap('habilidadeRb') || ap('habilidadeLb')) { this.vista(); return; }
     if (ap('menuEsquerda') || an === 'esquerda') this.lado(-1);
@@ -123,7 +132,7 @@ export class OficinaRobo {
     else if (ap('especial')) { if (of) this.pintar(); }
     else if (ap('turbo')) this.surpresa();
     const r = of && p.entrada.girar();
-    if (r) { this.vg = r * 4.2; this.alvo = null; this.voltaInteira = false; }
+    if (r) { this.quieto = 0; this.vg = r * 4.2; this.alvo = null; this.voltaInteira = false; }
   }
   empurrao(p) {
     const v = p.entrada.analogico(), m = Math.max(Math.abs(v.x), Math.abs(v.y));
@@ -145,6 +154,7 @@ export class OficinaRobo {
     this.prova = { ...this.prova, [P.item]: q.id };
     if (P.cor !== 'luz' && P.cor !== 'cor') this.prova[P.cor] = 0;
     this.som(P.item, d); this.aplicar(true);
+    this.reagir(P.item);
     this.e.pego = 1; this.e.pegoItem = P.item; this.e.balanca = this.calmo ? 0 : P.item === 'costas' || P.item === 'pad' ? 0.8 : 0.3;
   }
   pintar(i) {
@@ -152,7 +162,7 @@ export class OficinaRobo {
     if (!c) return;
     const q = i === undefined ? (this.corAgora + 1) % c.length : i;
     this.prova = { ...this.prova, [this.P.cor]: this.corDe(this.P.cor, q) };
-    this.som('cor', q); this.aplicar(false); this.e.feliz = 0.45; this.e.balanca = this.calmo ? 0 : 0.5;
+    this.som('cor', q); this.reagir('cor'); this.aplicar(false); this.e.feliz = 0.45; this.e.balanca = this.calmo ? 0 : 0.5;
   }
   // Muda de parte: o que estava só de prova nesta volta para o que é do jogador.
   parte(i) {
@@ -160,7 +170,35 @@ export class OficinaRobo {
     this.recado = null; this.n = (i + this.ordem.length) % this.ordem.length;
     this.som('parte'); this.alvo = this.P.gira || 0; this.voltaInteira = false;
   }
+  // ------------------------------------------------------------ gestos, falas e dança (v0.52.0)
+  dizer(humor, espera = 0.32) { this.fala = { humor, t: espera }; }
+  reagir(item) {
+    const r = REAGE[item]; if (!r) return;
+    const l = r[0].filter((q) => q !== this.e.qualGesto); this.e.qualGesto = sorteia(l.length ? l : r[0]);
+    this.e.gesto = this.calmo ? 0 : 1; this.dizer(sorteia(r[1]));
+  }
+  dancar() {
+    if (this.e.danca >= 0) { this.pararDanca(); return; }
+    if (this.modo !== 'oficina' || !this.vivo.pronto) { this.e.cosquinha = 0.7; this.som('cutuca'); return; }
+    this.musica = musicaRobo(this.p.sons.mixer); this.relogio = { t: 0, parado: 0 }; this.e.danca = 0;
+    if (this.musica) this.p.sons.mixer.abafarMusica(0, 0.15);   // a música do menu espera
+    addEventListener('blur', this.saiu); addEventListener('pagehide', this.saiu); document.addEventListener('visibilitychange', this.saiu);
+    this.e.feliz = 99; this.alvo = 0; this.voltaInteira = false; this.fala = null; this.quieto = 0;
+  }
+  saiu = () => this.pararDanca();   // perdeu o foco ou trocou de aba: para na hora
+  pararDanca() {
+    if (this.musica) { this.musica.parar(); this.p.sons.mixer.abafarMusica(1, 0.8); }
+    removeEventListener('blur', this.saiu); removeEventListener('pagehide', this.saiu); document.removeEventListener('visibilitychange', this.saiu);
+    this.musica = null; if (this.e && this.e.danca >= 0) { this.e.danca = -1; this.e.feliz = 0.6; }
+  }
+  // Passo da dança: pelo relógio do som. Som parado há meio segundo (ou desligado): pelo relógio do jogo.
+  andarDanca(dt) {
+    const e = this.e, r = this.relogio, s = this.musica && this.musica.inicio();
+    if (this.musica && s > r.t) { e.danca = r.t = s; r.parado = 0; } else if (!this.musica || (r.parado += dt) > 0.5) e.danca += dt;
+    if (e.danca > DANCA || !this.vivo.pronto) this.pararDanca();
+  }
   comprar() {
+    if (this.inteiro) { this.dancar(); return; }
     const p = this.p, c = this.preco(p), q = this.item, saldo = this.g.saldo(p);
     if (!c) { this.e.feliz = 0.9; this.e.cosquinha = 0.4; this.som('cutuca'); return; }
     if (!p.progresso.comprarRobo(this.P.item, q.id)) { this.som('semgrana'); this.treme = this.calmo ? 0 : 1; this.e.triste = 1.5; this.recado = { s: formatar(p.f.textos.garagemFaltamAviso, { n: c - saldo }), t: 2.4 }; return; }
@@ -177,7 +215,7 @@ export class OficinaRobo {
     this.prova = v; this.som('surpresa'); this.aplicar(true); this.e.feliz = 1.2;
     if (this.modo === 'oficina' && !this.calmo) { this.alvo = this.giro + TAU; this.voltaInteira = true; }
   }
-  vista() { this.modo = this.modo === 'oficina' ? 'tanque' : 'oficina'; this.puxando = false; this.som('parte'); this.olhada = { t: this.t + 1.6, ate: 0, a: 0 }; if (this.modo === 'oficina') { this.giro = 0; this.alvo = this.P.gira || 0; } }
+  vista() { this.pararDanca(); this.modo = this.modo === 'oficina' ? 'tanque' : 'oficina'; this.puxando = false; this.som('parte'); this.olhada = { t: this.t + 1.6, ate: 0, a: 0 }; if (this.modo === 'oficina') { this.giro = 0; this.alvo = this.P.gira || 0; } }
 
   // ------------------------------------------------------------ relógio
   andar(dt) {
@@ -185,6 +223,10 @@ export class OficinaRobo {
     this.t += dt; e.t = this.t; this.veu = Math.min(1, this.veu + dt / 0.35); if (this.veu >= 1) this.antes = null;
     cai('feliz', 1); cai('pulo', 2.3); cai('aceno', 1); cai('pego', 1.7); cai('balanca', 1); cai('triste', 1); cai('cosquinha', 1);
     if (e.festa > 0) { cai('festa', 1 / DURA_FESTA); if (!e.festa && this.modo === 'oficina') this.alvo = this.P.gira || 0; }
+    cai('gesto', 1 / DURA_GESTO);
+    if (this.fala && (this.fala.t -= dt) <= 0) { this.som('fala', this.fala.humor); this.fala = null; }
+    if (e.danca >= 0) this.andarDanca(dt);
+    else if ((this.quieto += dt) > SOZINHO && this.inteiro && this.modo === 'oficina' && !this.dancou && !this.calmo && this.vivo.pronto) { this.dancou = true; this.dancar(); }
     this.treme = Math.max(0, this.treme - dt * 3); this.seta.t = Math.min(1, this.seta.t + dt / 0.22);
     if (this.recado && (this.recado.t -= dt) <= 0) this.recado = null;
     this.proxPisca -= dt; if (this.proxPisca < 0) this.proxPisca = 2.2 + Math.random() * 3;
@@ -397,7 +439,7 @@ export class OficinaRobo {
   dicas(ctx, ui, p, y) {
     const o = p.f.textos.oficinaRobo, d = p.f.textos.dicas, of = this.modo === 'oficina', l = of ? [['DIR', o.trocar]] : [['DIR', o.outroTanque]];
     if (of && this.cores) l.push(['Y', o.cor]);
-    if (of && this.preco(p)) l.push(['A', d.comprar]);
+    if (of && this.inteiro) { if (this.vivo.pronto) l.push(['A', o.danca]); } else if (of && this.preco(p)) l.push(['A', d.comprar]);
     if (of) l.push(ui.teclado ? ['MOUSE', o.arraste] : ['RS', o.gira]);
     l.push(['B', d.voltar]);
     ui.dicas(ctx, l, W, { y, limpa: { tamanho: 30, raio: 21, espaco: 40 } });

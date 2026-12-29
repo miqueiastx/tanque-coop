@@ -372,7 +372,7 @@ export function criarMixer(cfg, opcoes = {}) {
     get saida() { return saida; },
     get refeitos() { return refeitos; },
     // Ganhos reais neste instante (o que o navegador está aplicando, não o pedido).
-    get ganhos() { return ctx ? { master: master.gain.value, musica: musica.gain.value, efeitos: efeitos.gain.value, vozes: canalFalas.gain.value, abafadorEventos: abafadorEventos ? abafadorEventos.gain.value : 1, limitadorReducao: limitador ? limitador.reduction : 0 } : null; },
+    get ganhos() { return ctx ? { master: master.gain.value, musica: musica.gain.value, efeitos: efeitos.gain.value, vozes: canalFalas.gain.value, abafador: abafador.gain.value, abafadorEventos: abafadorEventos ? abafadorEventos.gain.value : 1, limitadorReducao: limitador ? limitador.reduction : 0 } : null; },
     aoLiberar(f) { ouvintes.push(f); if (ativo()) f(); },
     get ctx() { return ctx; },
     get estado() { return ctx ? ctx.state : (audioSuportado() ? 'nao-criado' : 'sem-suporte'); },
