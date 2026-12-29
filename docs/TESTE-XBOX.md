@@ -34,6 +34,11 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 7. Jogue uma fase até o fim. O resultado tem título, estrelas, textos e botões? Nas descidas, dá para ver os inimigos lá embaixo?
 8. Apareceu "Um instante!"? O jogo voltou completo? **Fotografe a linha "desenhos perdidos" no fim.**
 
+# Depois do 1080p (v0.47.1): encaixe na cor do tanque
+
+**Só foi testado no PC.** Dois minutos: garagem da **Lebre** e do **Jabuti**, com a giratória e com o raio. O encaixe da arma tem a cor do tanque
+(azul na Lebre, areia no Jabuti), também na bancada e com a peça voando?
+
 # Depois do 1080p (v0.47.0): a Mina do Jabuti
 
 **Só foi testado no PC.** Uns 5 minutos.

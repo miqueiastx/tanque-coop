@@ -7,11 +7,16 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.47.0 (a Mina do Jabuti para a frente).
+Última conferência: v0.47.1 (encaixe das armas na cor do tanque).
 
 ---
 
 ## Em andamento
+
+**Encaixe das armas na cor do tanque (v0.47.1)**: pronto e conferido no PC, em imagem (níveis 0 a 5 das duas armas, nos dois tanques, e as trocas).
+
+- Um remendo pequeno por tanque (`assets/garagem/oficina-encaixe-*.webp`) é colado por cima da peça. O Tatu não mudou.
+- **Atenção**: os remendos valem para a folha das armas da 0.42.2. Se `oficina-armas.webp` mudar, têm de ser refeitos.
 
 **Mina do Jabuti para a frente (v0.47.0)**: pronta e medida com os robôs de teste. **Falta jogar com gente de verdade.** O LB lança a mina num arco baixo,
 que cai um pouco antes do inimigo mais perto (6 a 22 m) ou a 12 m, e explode no ar se tocar em alguém.
@@ -68,7 +73,7 @@ onde vai, nos filmes de vitória e ao escolher PRÓXIMA (uma viagem só). Os car
 garagem e na partida, e as pás do nível 5 ganharam braço nos três tanques. Só mudou arte: a ponta de cada cano e o tamanho das peças são os mesmos.
 
 - Conferido: as 120 trocas da garagem (45 de blindagem, motor e lançador; 75 de armas), quadro a quadro; mira para cima e para baixo; tanque virado.
-- **Achado, não remendado**: na garagem, o encaixe da giratória e do raio é verde na Lebre e no Jabuti; na partida ele sai na cor do tanque. Já era
+- **Corrigido na 0.47.1**: na garagem, o encaixe da giratória e do raio era verde na Lebre e no Jabuti; na partida ele sai na cor do tanque. Já era
   assim na 0.41.0. Imagem: `capturas/v0.42.2/perto-d.jpg` (só no PC).
 
 **Lebre e Jabuti reforçados (v0.42.1)**: pronto e medido com os robôs de teste. **Falta jogar com gente de verdade.**
@@ -816,6 +821,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.47.1: encaixe da giratória e do raio na cor da Lebre e do Jabuti, na garagem.
 - v0.47.0: **Mina lançada para a frente** (`src/engine/minas.js`, `partida.js`: `soltarMina`, `ondeCaiMina`); Jabuti de volta a 600 de vida e dano x1.
 - v0.46.1: **conserto do Xbox** (`src/engine/tem-3d.js`, `vigia-desenho.js`, `robo-guarda.js`); robô inteiro na oficina, mapa na última fase jogada e câmera que mostra as descidas.
 - v0.46.0: **garagem do Titã em 3D** (`src/game/garagem-tita.js`, `src/game/tita-vivo.js`, `data/oficina/tita.js`).
