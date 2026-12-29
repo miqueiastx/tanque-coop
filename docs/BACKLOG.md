@@ -7,11 +7,18 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.50.1 (calçadão do Rio e filme).
+Última conferência: v0.51.0 (menu novo, mapa mais curto e bônus da Ponte e do Rio).
 
 ---
 
 ## Em andamento
+
+**Menu, mapa mais curto e bônus das fases 4 e 5 (v0.51.0)**: pronto e conferido no PC. **Falta ver na TV e no S25.**
+
+- Menu: JOGAR e GARAGEM do mesmo tamanho embaixo do Vórtex, engrenagem no canto, sem os diamantes.
+- Mapa: 600 px a menos entre a Ponte e o Rio. As luzes da noite e o filme de vitória do Rio acompanham.
+- "Defenda a Base" na Terceira Ponte e na Orla do Rio (`data/bonus/defenda-ponte.js`, `defenda-rio.js`).
+- Segunda estrela: vencer com um terço da vida (era metade). Garagem sem o nome das partes.
 
 **Calçadão do Rio e filme (v0.50.1)**: pronto e conferido no PC. **Falta ver na TV e no S25.**
 
@@ -871,6 +878,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.51.0: menu novo, mapa mais curto, bônus das fases 4 e 5 e estrela da vida em um terço.
 - v0.50.1: calçadão da Orla do Rio redesenhado e Arara inteira no filme de abertura.
 - v0.50.0: Arara em 3D (fotos do modelo, sem WebGL), com virada de frente e mergulho de asas recolhidas.
 - v0.49.3: ondas no passo do tanque, sem espera no fim da pista, e um só convento na Terceira Ponte.

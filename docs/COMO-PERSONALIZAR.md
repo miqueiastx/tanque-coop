@@ -2078,12 +2078,14 @@ A tela "Escolha a fase" é uma pintura de tela cheia com marcadores pequenos e u
 | `titulo`, `diamantes`, `rodape` | tamanhos, alturas e cores dos textos. Letras do rodapé: 26 px ou mais; rodapé: até 190 px |
 
 **Acrescentar uma fase no mapa:** a ficha em `data/fases/`, a fase em `listaFases` (`data/index.js`) e um marcador aqui. Mais nada: o
-rodapé lê chefe, Poder, prêmio e estrelas da ficha. Se a linha não couber, somem primeiro o prêmio e depois o recorde.
+rodapé lê chefe, Poder, prêmio e estrelas da ficha. Se a linha não couber, somem primeiro o prêmio, depois o recorde e por fim o chefe (acontece no celular, onde os botões são maiores).
 
 **Acrescentar uma pintura à direita:** ponha o WebP pronto (1080 de altura) em `assets/cenarios/mapa/` e no fim de `pinturas`, com a
-`largura` dele. O `x` dos marcadores conta o mapa inteiro: a segunda pintura vai de 1920 a 4454. A borda esquerda precisa continuar o
+`largura` dele. O `x` dos marcadores conta o mapa inteiro: a segunda pintura vai de 1920 a 3854 (v0.51.0). A borda esquerda precisa continuar o
 desenho da borda direita da anterior. **Cuidado:** as duas pinturas de hoje já vieram prontas e emendadas (v0.36.0). Não rode
 `python ferramentas/processar_cenario.py mapa`: ele refaz a primeira a partir do PNG antigo e a emenda volta a aparecer.
+**Mudou a largura da segunda pintura?** As luzes da noite (`noiteNoMapa`, em `src/game/filme-atores.js`) e a água do filme de vitória do Rio
+(`data/historia/filmes-rio.js`) usam pontos em pixels dela: ande com eles junto.
 
 ## Como criar uma torre
 
@@ -2252,10 +2254,10 @@ Cada fase tem 3 estrelas, uma por **critério** da lista `progresso.estrelas` de
 | Estrela | Critério | Frase no jogo |
 |---|---|---|
 | 1 | `{ tipo: 'vencer' }` | "Vencer a fase" |
-| 2 | `{ tipo: 'vida', minimo: 0.5 }` | "Vencer com metade da vida" |
+| 2 | `{ tipo: 'vida', minimo: 0.33 }` | "Vencer com um terço da vida" (até a v0.50 era metade) |
 | 3 | `{ tipo: 'torres' }` | "Destruir todas as torres" (as da estrada; as que o chefe chama não contam) |
 
-Cada critério conseguido fica marcado para sempre, mesmo em partidas diferentes (vencer com metade da vida
+Cada critério conseguido fica marcado para sempre, mesmo em partidas diferentes (vencer com um terço da vida
 numa partida e destruir as torres em outra dá as 3). O cartão da fase no mapa e a tela de resultado mostram
 os 3, com ícone (`icone`: trofeu, coracao, torre, estrela... de `src/engine/ui/icones.js`) e a frase
 (`texto`). Para trocar um critério, mude o `minimo`, a frase ou o tipo; a lista precisa ter 3.
@@ -2271,7 +2273,8 @@ os 3, com ícone (`icone`: trofeu, coracao, torre, estrela... de `src/engine/ui/
 
 ### Fase bônus "Defenda a Base"
 
-Uma ficha por fase em `data/bonus/` (`defenda-campos.js`, `defenda-canion.js`, `defenda-neve.js`),
+Uma ficha por fase em `data/bonus/` (`defenda-campos.js`, `defenda-canion.js`, `defenda-neve.js`,
+`defenda-ponte.js`, `defenda-rio.js`),
 registrada em `data/index.js` (lista `bonus`). Ela libera quando a fase do campo `fase` tem as 3 estrelas; no
 mapa, o selo laranja ao lado da fase (cinza com cadeado antes disso) e a última linha do cartão mostram o
 estado, e o **Y** entra. Pode ser repetida à vontade.

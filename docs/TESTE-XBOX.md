@@ -34,6 +34,15 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 7. Jogue uma fase até o fim. O resultado tem título, estrelas, textos e botões? Nas descidas, dá para ver os inimigos lá embaixo?
 8. Apareceu "Um instante!"? O jogo voltou completo? **Fotografe a linha "desenhos perdidos" no fim.**
 
+# Depois do 1080p (v0.51.0): menu, mapa e bônus
+
+**Só foi testado no PC.** Uns 10 minutos.
+
+1. Menu: os botões JOGAR e GARAGEM estão bons embaixo do Vórtex? A engrenagem no canto é fácil de achar e de escolher?
+2. Mapa: a passagem da fase 4 para a 5 ficou melhor, sem a baía vazia? O robô segue a estrada?
+3. Fase 4 e fase 5 com 3 estrelas: aparece o Y Bônus? Jogue "Defenda a Base" nas duas. Ficou fácil, bom ou difícil?
+4. A segunda estrela agora pede um terço da vida, e não metade. Ficou justo?
+
 # Depois do 1080p (v0.50.1): o calçadão do Rio
 
 **Só foi testado no PC.** O começo da fase 5 basta.
