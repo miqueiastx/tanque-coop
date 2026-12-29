@@ -7,11 +7,16 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.49.3 (ritmo das ondas e um só convento).
+Última conferência: v0.50.0 (Arara em 3D).
 
 ---
 
 ## Em andamento
+
+**A Arara em 3D (v0.50.0)**: pronto e conferido no PC. **Falta ver na TV e no S25.**
+
+- 60 quadros de um modelo 3D no lugar das 8 peças. A luta é a mesma; mudaram as áreas de acerto. As imagens dela gastam 39 MB, só na fase 5.
+- O balão da Aurora na luta foi para baixo, para não tapar a Arara.
 
 **Ritmo das ondas e um só convento (v0.49.3)**: pronto e conferido no PC. **Falta ver na TV e no S25.**
 
@@ -861,6 +866,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.50.0: Arara em 3D (fotos do modelo, sem WebGL), com virada de frente e mergulho de asas recolhidas.
 - v0.49.3: ondas no passo do tanque, sem espera no fim da pista, e um só convento na Terceira Ponte.
 - v0.49.2: melhorias dos drones e do Titã sem 3D em círculos, com a fala da Aurora no lugar do painel.
 - v0.49.1: no Xbox, Titã com as peças compradas (luta, vitrine e cartões) e robô do jogador no título e no menu.

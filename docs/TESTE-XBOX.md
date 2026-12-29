@@ -34,6 +34,16 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 7. Jogue uma fase até o fim. O resultado tem título, estrelas, textos e botões? Nas descidas, dá para ver os inimigos lá embaixo?
 8. Apareceu "Um instante!"? O jogo voltou completo? **Fotografe a linha "desenhos perdidos" no fim.**
 
+# Depois do 1080p (v0.50.0): a Arara em 3D
+
+**Só foi testado no PC.** Uma partida na fase 5, até o fim, com filme e tudo.
+
+1. A Arara ficou bonita? As asas parecem de verdade, e a turbina parece presa nela?
+2. Engasgou quando ela chegou, quando virou de lado ou no primeiro mergulho?
+3. O tiro sai do bico e a bomba sai da garra, para os dois lados?
+4. A frase da Aurora agora fica embaixo, no calçadão (só na primeira vez). Dá para ler? Tapou algo?
+5. Ficou mais fácil ou mais difícil que antes?
+
 # Depois do 1080p (v0.49.3): quem corre não espera, e um só convento
 
 **Só foi testado no PC.** Uma partida na fase 4 e uma na fase 5, avançando sem parar.

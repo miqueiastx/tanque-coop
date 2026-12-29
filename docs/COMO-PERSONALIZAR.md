@@ -1753,6 +1753,7 @@ Turbina quebrada: ela cai à frente do tanque e leva dano cheio. (O tanque do jo
 | `blindagem` | fração do dano que entra no corpo voando (0,25 = um quarto) |
 | `acerto` | círculos `{ x, y, raio }` onde os tiros pegam (x para a frente dela, y para cima, a partir do ombro) |
 | `zoom`, `apresentacao.zoom` | câmera da luta e da apresentação `[começo, fim]` |
+| `apresentacao.dicaLugar` | onde fica o balão da Aurora na luta (v0.50.0): `x` do meio da tela até o retrato, `y`, `altura` do retrato, `larguraTexto` e `tamanho`. Sem ele, em cima à esquerda |
 | `voo` | `altura` (8 a 12), `adiante` e `alcance` (meio e tamanho do vai e vem), velocidades, `som` da asa |
 | `turbina` | `vida` (multiplicada pela da onda), `danoDrone`, `lugar`, `raio`, `mira` (cores do anel) |
 | `bombas` | `aviso` (**1,3 s no mínimo**; nunca encurta), `soltar`, `previsao`, `espaco` e `entre` (o par), `livre` (lugar de fuga), `sombra` |
@@ -1764,6 +1765,9 @@ Turbina quebrada: ela cai à frente do tanque e leva dano cheio. (O tanque do jo
 | `ataques` | `bombas` (`quantidade` 1 ou 2), `bico`, `rasante`, `invocar`. Um por vez, sorteado pelo `peso` |
 
 Num **estágio**, `velocidade` e `cadencia` apressam o voo e as pausas, nunca os avisos. Para treinar: laboratório, linha **Começar na Arara**.
+
+**A arte (v0.50.0)** são fotos de um modelo 3D, pose por pose: `assets/chefes/arara/voo1`, `voo2` e `vira1.webp`. `src/engine/arara-quadros.js` diz onde está
+cada quadro e é gerado: não edite à mão. O jogo só escolhe o quadro, sem WebGL, por isso é igual no Xbox. Mudou o desenho? Confira `acerto` e `turbina.lugar`.
 
 ### Exemplo 5 — Um segundo chefe: "Ouriço"
 
