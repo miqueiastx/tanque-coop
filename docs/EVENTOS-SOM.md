@@ -305,3 +305,7 @@ A garagem nova do Tatu também usa sons emprestados. Troque em `data/garagem.js`
 | Lançador soltando mísseis | `missil_lancamento` | `missil` | o de sempre serve |
 
 Comprar uma peça toca `garagem_melhoria` e comprar uma arma toca `garagem_compra`, como na garagem de sempre.
+
+## Sons feitos por código (sem arquivo e sem escolha nesta lista)
+
+Oficina do robô (`src/engine/audio/sons-robo.js`, v0.52.0): motorzinho, encaixe de metal, bipes e a música da dança. Seguem o volume de efeitos.

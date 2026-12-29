@@ -758,7 +758,10 @@ Cor é sempre grátis. Não troque um `id` que já saiu: é por ele que a compra
 | `mapa` | altura e velocidade do robô no mapa de fases |
 
 O tamanho dele no cartão do J1 e no resultado fica em `data/ui.js` (`menu.jogadores.robo` e `resultado.robo`). Os sons da oficina são feitos
-por código em `src/engine/audio/sons-robo.js` e seguem o volume de efeitos.
+por código em `src/engine/audio/sons-robo.js` e seguem o volume de efeitos. No mesmo arquivo: `FALA` = o que ele "diz" por humor
+(notas, começo e duração), `BPM` e `musicaRobo` = a música da dança. Em `src/game/oficina-robo.js`: `REAGE` = os gestos e as falas de cada
+escolha (v0.52.0), `DANCA` = segundos da dança, `SOZINHO` = segundos parado até dançar sem ninguém pedir. Com "reduzir movimento" ligado no
+aparelho, ele não faz gestos nem dança sozinho. Os passos da dança ficam em `src/game/robo-vivo.js`.
 
 **A estrada do mapa:** `caminho` em `data/mapa-fases.js` tem um trecho por par de fases (`'fase-5>fase-6'`): os pontos da estrada pintada e,
 se ela passar atrás de um morro, o contorno dele em `morros`. Fase sem trecho funciona igual; o robô só não anda até ela.
