@@ -137,7 +137,14 @@ export class Garagem {
   }
 
   // O que a Aurora explica agora (a melhoria em foco); null = nada.
-  explicacao(p) { return this.modo === 'melhorias' && !this.trocando(p) ? this.fichaPagina(p, this.idPagina(p)).garagem.melhorias[this.melhoriaFoco(p)].explica : null; }
+  explicacao(p) { return this.modo === 'melhorias' && !this.trocando(p) ? this.falaMelhoria(p) : null; }
+  // A Aurora conta tudo da melhoria escolhida: nome, o que faz, o número antes e depois e o preço.
+  falaMelhoria(p) {
+    const t = p.f.textos.garagemFala, id = this.idPagina(p), mid = this.melhoriaFoco(p), m = this.fichaPagina(p, id).garagem.melhorias[mid], nivel = this.niveis(p, id)[mid] || 0;
+    if (nivel >= m.niveis.length) return formatar(t.maximo, { nome: m.nome, explica: m.explica });
+    const custo = this.custo(p, m, nivel), falta = custo - this.saldo(p), valor = this.valorMelhoria(p, mid) || formatar(m.texto, { n: percentualMelhoria(m, nivel + 1) });
+    return formatar(falta > 0 ? t.falta : t.custa, { nome: m.nome, explica: m.explica, valor: valor.replace(/ → /g, '\u00a0→\u00a0'), custo, falta });
+  }
 
   // Linhas da lista de melhorias.
   linhas(p) {
@@ -187,7 +194,8 @@ export class Garagem {
       if (ap('turbo')) { this.usar(p); return; }
     }
     // ◀ ▶ (ou LB RB): troca de página (o veículo sai andando e o próximo entra). Na garagem nova, só LB RB.
-    const dir = (!nova && ap('menuEsquerda')) || ap('habilidadeLb') ? -1 : ((!nova && ap('menuDireita')) || ap('habilidadeRb') ? 1 : 0);
+    const setas = !nova && this.modo !== 'melhorias';   // nas melhorias, as quatro direções escolhem o círculo
+    const dir = (setas && ap('menuEsquerda')) || ap('habilidadeLb') ? -1 : ((setas && ap('menuDireita')) || ap('habilidadeRb') ? 1 : 0);
     if (dir) {
       this.oficina.recolher();   // peça em teste volta para a bancada
       const n = this.paginas(p).length;
@@ -208,8 +216,8 @@ export class Garagem {
     if (this.trocando(p) && (ap('confirmar') || ap('sair'))) { this.tTroca = Infinity; return; }
     if (this.modo === 'melhorias') {
       const n = this.linhas(p).length;
-      if (ap('menuCima')) { this.focoLista = (this.focoLista + n - 1) % n; s.interface('menuNavegar'); }
-      if (ap('menuBaixo')) { this.focoLista = (this.focoLista + 1) % n; s.interface('menuNavegar'); }
+      if (ap('menuCima') || ap('menuEsquerda')) { this.focoLista = (this.focoLista + n - 1) % n; s.interface('menuNavegar'); }
+      if (ap('menuBaixo') || ap('menuDireita')) { this.focoLista = (this.focoLista + 1) % n; s.interface('menuNavegar'); }
       if (ap('sair')) {
         this.modo = 'pagina'; s.interface('menuVoltar');
         return;
@@ -384,11 +392,12 @@ export class Garagem {
     this.pontosPagina(ctx, p, ui, L.pontos);
     const muda = this.saldoT < 1;
     ui.pilula(ctx, this.saldoMostrado, W - mg.x, mg.y + u.pilula.altura / 2, { muda });
-    const bal = Math.sin(p.tempo * 4) * 5;
-    const xs = [L.setas.x[0], this.modo === 'melhorias' ? L.setas.naLista : L.setas.x[1]];   // a lista fica por cima do lugar da ▶
-    ui.icone(ctx, 'anterior', xs[0] - bal, L.setas.y, L.setas.tamanho, { cor: u.foco.cor });
-    ui.icone(ctx, 'jogar', xs[1] + bal, L.setas.y, L.setas.tamanho, { cor: u.foco.cor });
-    for (const k of [0, 1]) ui.zonaBotao(xs[k], L.setas.y, 130, 130, { acao: k ? 'habilidadeRb' : 'habilidadeLb' });
+    const bal = Math.sin(p.tempo * 4) * 5, xs = L.setas.x;
+    if (this.modo !== 'melhorias') {
+      ui.icone(ctx, 'anterior', xs[0] - bal, L.setas.y, L.setas.tamanho, { cor: u.foco.cor });
+      ui.icone(ctx, 'jogar', xs[1] + bal, L.setas.y, L.setas.tamanho, { cor: u.foco.cor });
+      for (const k of [0, 1]) ui.zonaBotao(xs[k], L.setas.y, 130, 130, { acao: k ? 'habilidadeRb' : 'habilidadeLb' });
+    }
     this.fichaLeve(ctx, p, telas, f, drone);
     if (this.modo === 'melhorias') this.listaMelhorias(ctx, p, telas, f, id2);
     else if (!this.possui(p, id2)) this.precoLeve(ctx, p, ui, id2);
@@ -401,12 +410,13 @@ export class Garagem {
     if (this.modo === 'confirmar') this.confirmar(ctx, p, telas);
     if (this.avisoTempo > 0) telas.aviso(ctx, this.aviso, L.aviso, Math.min(1, this.avisoTempo * 3));
     // Aurora explica o que está em foco (v0.18.2); o balão da 1ª visita passa na frente
-    const fala = p.f.ui.aurora.guia && !p.guia.atual ? this.explicacao(p) : null;
+    const guia = p.f.ui.aurora.guia, fala = !p.guia.atual ? this.explicacao(p) : null;   // Aurora desligada: o mesmo balão, sem o retrato
     if (fala !== this.falaAntes) { this.falaAntes = fala; this.tFala = p.tempo; }
     if (fala) {
       const c = p.f.ui.aurora, q = c.posicoes.melhorias;
       if (!this.cfgFala) this.cfgFala = { ...c, ...q };
-      ui.balao(ctx, p.guia.retrato('melhorias'), fala, q.x, q.y, this.cfgFala, q.lado, Math.min(1, 0.4 + Math.abs(p.tempo - this.tFala) / 0.16));
+      this.cfgFala.semBico = !guia;
+      ui.balao(ctx, guia ? p.guia.retrato('melhorias') : null, fala, q.x, q.y, this.cfgFala, q.lado, Math.min(1, 0.4 + Math.abs(p.tempo - this.tFala) / 0.16));
     }
     // toque: os dois botões da janela bastam; na lista, quem compra é o botão; na página, a ação principal também vira botão
     const lista = this.modo === 'melhorias', dicas = this.modo === 'confirmar' ? (ui.dedo ? [] : [['A', d.confirmar], ['B', d.cancelar]])
@@ -744,50 +754,23 @@ export class Garagem {
     ui.texto(ctx, n, x - w / 2 + tam * 0.62, y, tam, { alinhar: 'left', cor: ui.e.ui.diamante.claro });
   }
 
-  // Lista de melhorias: ícone, nome, gomos de nível e preço. Embaixo, o efeito da escolhida.
+  // Melhorias em círculos, na vertical, no canto esquerdo, embaixo dos anéis (v0.49.2, pedido do dono): só o ícone; o contorno tem um
+  // pedaço por nível (verde = comprado). Quem diz o nome, o preço e o que muda é a Aurora (explicacao). Cima e baixo escolhem, A compra.
   listaMelhorias(ctx, p, telas, ficha, id) {
-    const ui = telas.ui, t = p.f.textos, L = p.f.garagem.layout, P = L.painelDireito, K = p.f.estilo.paleta.contorno, linhas = this.linhas(p);
-    const mel = ficha.garagem.melhorias, niv = this.niveis(p, id), alt = L.linhaMelhoria, n = linhas.length, saldo = this.saldo(p), w = P.largura - 36, hl = alt - 12;
-    // embaixo da lista: número antes → depois, o efeito em % e, sem a Aurora, a explicação
-    const mid = this.melhoriaFoco(p), mf = mel[mid], nf = niv[mid] || 0, larg = P.largura - 44, falas = [];
-    const por = (s, tam, cor) => { if (s) falas.push({ ...ui.caber(s, tam, L.textoMinimo, larg, 2), cor }); };
-    por(this.valorMelhoria(p, mid), L.valorMelhoria, '#a3480f');
-    if (nf < mf.niveis.length) por(formatar(mf.texto, { n: percentualMelhoria(mf, nf + 1) }), L.efeitoMelhoria, K);
-    if (!p.f.ui.aurora.guia) falas.push({ ...ui.caber(mf.explica, L.efeitoMelhoria, L.textoMinimo, larg, 3), cor: K });
-    let hf = 0;
-    for (const q of falas) hf += q.linhas.length * q.tam * 1.22 + 10;
-    ui.painel(ctx, P.x, P.y, P.largura, 62 + n * alt + Math.max(74, hf + 26));
-    ui.faixa(ctx, t.garagemMelhorias, P.x + P.largura / 2, P.y + 4, 36, 'laranja', 'mais');
-    for (let i = 0; i < n; i++) ui.zona(P.x + 18, P.y + 54 + i * alt, w, hl, { foco: i === this.focoLista, escolher: () => { this.focoLista = i; }, fazer: () => {} });   // toque: comprar, só no botão
-    for (let i = 0; i < n; i++) {
-      const m = mel[linhas[i]], nivel = niv[linhas[i]] || 0, max = m.niveis.length, cheio = nivel >= max, foco = i === this.focoLista && this.modo !== 'confirmar';
-      const custo = cheio ? 0 : this.custo(p, m, nivel), pode = custo <= saldo, x = P.x + 18;
-      let y = P.y + 54 + i * alt;
-      if (foco) {
-        const t0 = ui.tempoFoco('mel-' + i), pu = p.f.ui.foco.pulinho;
-        if (t0 < pu.duracao) y -= Math.sin(t0 / pu.duracao * Math.PI) * 7;
-        ui.anelFoco(ctx, x, y, w, hl, 24);
-      }
-      ui.colar(ctx, ui.peca('mel|' + ficha.id + '|' + linhas[i] + '|' + nivel + '|' + foco + '|' + pode, w, hl, 5, (g) => {
-        caminhoRetanguloArredondado(g, 0, 0, w, hl, 24); g.fillStyle = foco ? '#ffedc0' : '#f3e3c3'; g.fill(); g.lineWidth = 5; g.strokeStyle = K; g.stroke();
-        const r = hl * 0.32; caminhoCirculo(g, r + 14, hl / 2, r); g.fillStyle = p.f.ui.cores.laranja.face; g.fill(); g.stroke();
-        ui.iconeContornado(g, m.icone, r + 14, hl / 2, r * 0.58, '#fff', 3);
-        const xt = r * 2 + 30;
-        ui.escrita(g, m.nome, xt, hl * 0.32, L.nomeMelhoria, K, null, 'left');
-        for (let k = 0; k < max; k++) { caminhoRetanguloArredondado(g, xt + k * 34, hl * 0.6, 28, 18, 7); g.fillStyle = k < nivel ? '#6fd24a' : '#cbb994'; g.fill(); g.lineWidth = 3.5; g.stroke(); }
-        if (cheio) ui.escrita(g, t.garagemMaximo, w - 22, hl * 0.5, L.precoMelhoria, '#8be04f', K, 'right');
-        else {
-          const cs = String(custo), lc = ui.largura(cs, L.precoMelhoria);
-          ui.escrita(g, cs, w - 18, hl * 0.5 + 2, L.precoMelhoria, pode ? ui.e.ui.diamante.claro : '#ff9d7a', K, 'right');
-          diamante(g, p.f.estilo, w - 18 - lc - L.precoMelhoria * 0.8, hl * 0.5, L.precoMelhoria * 0.9);
-        }
-      }), x, y);
-    }
-    let yf = P.y + 58 + n * alt;
-    for (const q of falas) {
-      for (const l of q.linhas) { ui.texto(ctx, l, P.x + P.largura / 2, yf + q.tam * 0.61, q.tam, { cor: q.cor, contorno: null }); yf += q.tam * 1.22; }
-      yf += 10;
-    }
+    const ui = telas.ui, g = p.f.garagem, L = g.layout.circulos, mel = ficha.garagem.melhorias, niv = this.niveis(p, id), saldo = this.saldo(p), R = L.raio, cx = p.f.ui.margem.x + R + 4, lado = R * 2 + 12;
+    this.linhas(p).forEach((mid, i) => {
+      const m = mel[mid], nivel = niv[mid] || 0, max = m.niveis.length, foco = i === this.focoLista, pode = nivel >= max || this.custo(p, m, nivel) <= saldo, y = L.y + i * L.passo;
+      ui.zona(cx - L.toque / 2, y - L.passo / 2, L.toque, L.passo, { foco, escolher: () => { this.focoLista = i; }, fazer: () => {} });   // toque: comprar, só no botão
+      const t0 = foco ? ui.tempoFoco('mel-' + i) : 1, e = foco ? 1.12 + (t0 < 0.18 ? Math.sin(t0 / 0.18 * Math.PI) * 0.1 : 0) : 1;
+      ui.colar(ctx, ui.peca('mci|' + [id, mid, nivel, foco, pode].join('|'), lado, lado, 8, (c) => {
+        const x = lado / 2, r = R - L.traco / 2 - 3, vao = 0.16, cada = Math.PI * 2 / max;
+        caminhoCirculo(c, x, x, R); c.fillStyle = 'rgba(28,17,10,.80)'; c.fill();
+        c.lineWidth = L.traco; c.lineCap = 'butt';
+        for (let q = 0; q < max; q++) { const a = -Math.PI / 2 + q * cada + vao / 2; c.beginPath(); c.arc(x, x, r, a, a + cada - vao); c.strokeStyle = q < nivel ? '#7ade52' : 'rgba(255,246,224,.24)'; c.stroke(); }
+        if (foco) { caminhoCirculo(c, x, x, R + 3); c.lineWidth = 6; c.strokeStyle = p.f.ui.foco.cor; c.stroke(); }
+        c.globalAlpha = pode ? 1 : 0.5; ui.iconeContornado(c, m.icone, x, x, R * 0.4, foco ? '#ffd84a' : '#fff3dc', 3); c.globalAlpha = 1;
+      }), cx - lado / 2, y - lado / 2, e);
+    });
   }
 
   confirmar(ctx, p, telas) {

@@ -134,7 +134,6 @@ export default {
   garagemDroneEmUso: 'Drone {nome} vai junto!',
   garagemConfirmarDrone: 'Comprar o drone {nome}?',
   garagemDroneComprado: 'Drone {nome} comprado!',
-  garagemMelhorias: 'MELHORIAS',
   garagemFaltamAviso: 'Faltam {n} diamantes',
   garagemConfirmarCompra: 'Comprar o {nome}?',
   garagemComprado: '{nome} comprado!',
@@ -142,7 +141,12 @@ export default {
   garagemNovo: 'NOVO!',
   garagemLimite: 'Já está no limite',   // melhoria que não soma mais por causa do teto (data/garagem.js)
   garagemNivelMaximo: 'Nível máximo',
-  garagemMaximo: 'MÁX',
+  // Aurora na garagem: a melhoria escolhida (v0.49.2)
+  garagemFala: {
+    custa: '{nome}: {explica} {valor}. Custa {custo} diamantes.',
+    falta: '{nome}: {explica} {valor}. Custa {custo}: faltam {falta} diamantes.',
+    maximo: '{nome}: {explica} Já está no máximo!'
+  },
   garagemPoder: 'Poder {n}',
   dicaGaragemPoder: 'Melhore seu tanque na garagem!',
 

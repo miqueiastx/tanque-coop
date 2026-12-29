@@ -469,7 +469,7 @@ export class Interface {
   balao(ctx, im, s, x, y, cfg, lado, u) {
     if (u <= 0) return;
     const al = ctx.globalAlpha, sobe = Math.sin(this.t * 2.2) * 6, k = u < 1 ? 1 + Math.sin(u * PI) * 0.12 : 1;
-    const esq = lado === 'esquerda', chave = 'o|' + s + '|' + lado + '|' + cfg.larguraTexto + '|' + cfg.tamanho;
+    const esq = lado === 'esquerda', chave = 'o|' + s + '|' + lado + '|' + cfg.larguraTexto + '|' + cfg.tamanho + (cfg.semBico ? '|s' : '');
     let p = this.pecas.get(chave);
     if (p) p.q = this.quadroN;
     else {
@@ -479,7 +479,7 @@ export class Interface {
       const w = wt + 64, h = ls.length * lh + 46;
       p = this.peca(chave, w, h, 40, (g) => {
         const K = this.e.paleta.contorno, r = 30;
-        const bico = () => { const a = esq ? w - 3 : 3, d = esq ? 1 : -1; g.beginPath(); g.moveTo(a, h / 2 - 20); g.lineTo(a + d * 32, h / 2 + 6); g.lineTo(a, h / 2 + 20); };
+        const bico = () => { if (cfg.semBico) return g.beginPath(); const a = esq ? w - 3 : 3, d = esq ? 1 : -1; g.beginPath(); g.moveTo(a, h / 2 - 20); g.lineTo(a + d * 32, h / 2 + 6); g.lineTo(a, h / 2 + 20); };
         g.lineWidth = 12; g.strokeStyle = K;
         ret(g, 0, 6, w, h, r); g.stroke(); ret(g, 0, 0, w, h, r); g.stroke(); bico(); g.stroke();
         ret(g, 0, 6, w, h, r); g.fillStyle = '#d9b98a'; g.fill();

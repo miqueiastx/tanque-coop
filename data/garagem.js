@@ -73,13 +73,13 @@ export default {
   // melhorias. Cores e botões: data/ui.js.
   layout: {
     titulo: 56,
-    painelDireito: { x: 1394, y: 180, largura: 430 },
-    linhaMelhoria: 112, nomeMelhoria: 32, efeitoMelhoria: 30, valorMelhoria: 36, textoMinimo: 24,   // textoMinimo: letra menor que a garagem pode usar (TV)
-    precoMelhoria: 36,
+    textoMinimo: 24,   // textoMinimo: letra menor que a garagem pode usar (TV)
     pontos: 11, pontosY: 90, aviso: 190,
-    setas: { x: [430, 1490], naLista: 1316, y: 560, tamanho: 38 },  // ◀ ▶ dos lados do veículo (naLista: x da ▶ com a lista de melhorias aberta)
+    setas: { x: [430, 1490], y: 560, tamanho: 38 },  // ◀ ▶ dos lados do veículo
     // ficha sem painel (v0.49.0): nome, Poder, anéis dos atributos (raio, traço) e, à direita, os poderes com o botão de cada um
     leve: { nome: 76, poder: 36, anel: 50, traco: 13, espaco: 20, precoY: 922, preco: 60, poderes: { y: 104, raio: 27, linha: 68, letra: 34 } },
+    // melhorias em círculos, na vertical, no canto esquerdo (v0.49.2): y do primeiro, distância, raio, traço do contorno e largura do toque
+    circulos: { y: 400, passo: 124, raio: 50, traco: 10, toque: 170 },
     // toque (v0.49.0): desenho dos botões de baixo na página (X e Y) e na oficina (X); a ação de cada um está em data/toque.js
     dedo: { A: { icone: 'certo', cor: 'verde' }, X: { icone: 'mais', cor: 'laranja' }, Y: { icone: 'robo', cor: 'roxo' } },
     dedoOficina: { X: { icone: 'controle', cor: 'verde' } }

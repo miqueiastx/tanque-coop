@@ -1438,6 +1438,10 @@ function validarFichaLeve(f, exigir) {
   if (q) for (const k of ['nome', 'poder', 'anel', 'traco', 'espaco', 'precoY', 'preco']) exigir(q[k] > 0, `${o}: "${k}" precisa ser maior que 0`);
   if (q && q.poderes) for (const k of ['y', 'raio', 'linha', 'letra']) exigir(q.poderes[k] > 0, `${o}.poderes: "${k}" precisa ser maior que 0`);
   if (q && q.poderes) exigir(!(q.anel <= q.traco) && !(q.poderes.linha < q.poderes.raio * 2), `${o}: o traço cabe no anel, e a linha dos poderes cabe o círculo (linha >= raio x 2)`);
+  const c = L.circulos, oc = 'data/garagem.js, layout.circulos', fala = f.textos.garagemFala || {};
+  for (const k of ['y', 'passo', 'raio', 'traco', 'toque']) exigir(c && c[k] > 0, `${oc}: "${k}" precisa ser maior que 0`);
+  if (c) exigir(!(c.passo < c.raio * 2) && !(c.raio <= c.traco) && !(c.toque < 88) && !(c.passo < 88), `${oc}: os círculos não podem se encostar (passo >= raio x 2), o traço cabe no raio, e "passo" e "toque" têm pelo menos 88`);
+  for (const [k, usa] of [['custa', ['nome', 'explica', 'valor', 'custo']], ['falta', ['nome', 'explica', 'valor', 'custo', 'falta']], ['maximo', ['nome', 'explica']]]) exigir(typeof fala[k] === 'string' && usa.every((q) => fala[k].includes('{' + q + '}')), `data/textos.js, garagemFala.${k}: falta o texto, com {${usa.join('}, {')}}`);
   for (const k of ['dedo', 'dedoOficina']) for (const [b, x] of Object.entries(L[k] || {})) exigir(f.ui.cores[x.cor] && typeof x.icone === 'string', `data/garagem.js, layout.${k}.${b}: "cor" precisa existir em data/ui.js (cores) e "icone" é um nome de ícone`);
 }
 function validarGaragem(f, exigir, faltando) {
