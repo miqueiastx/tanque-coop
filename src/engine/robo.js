@@ -10,6 +10,7 @@
 import { aoLimparGraficos } from './graficos.js';
 import { QUADROS_LADO, POSES, CAIXA_CORPO } from './robo-gerar.js';
 import { fazerFiguras, soltarFigura, obrasPausadas } from './robo-obra.js';
+import { tem3d } from './tem-3d.js';
 
 export const BASE_ROBO = 735;
 let F = null, atual = null, versao = 0, fig = null, obra = null, medida = () => 1, desistiu = null;
@@ -30,10 +31,10 @@ export function listasRobo() {
   const O = F.opcoes, peca = (l) => l.map((o) => [o.modelo || o.id, o.nome, o.preco, o.cores || null]), cor = (l) => l.map((o) => [o.nome, o.cor]);
   return { CABECA: peca(O.cabeca), COSTAS: peca(O.costas), ADES: peca(O.ades), CORES: cor(O.cor), LUZES: cor(O.luz), V_: [...O.ades.find((o) => o.cores).cores] };
 }
-export function mandarFazer(v, quais) {
+export function mandarFazer(v, quais, aMao) {
   const k = medida(), q = {};
   for (const n of quais) q[n] = Math.max(0.2, F.figuras[n] * k);
-  return fazerFiguras({ v: fichaVisual(v), listas: listasRobo(), quais: q }, F.figuras.espera);
+  return fazerFiguras({ v: fichaVisual(v), listas: listasRobo(), quais: q }, F.figuras.espera, aMao);
 }
 
 // O visual que todos os desenhos usam (o do progresso salvo). versaoRobo muda quando ele chega pronto.
@@ -43,10 +44,11 @@ export const versaoRobo = () => versao;
 const padrao = () => chaveVisual(atual) === chaveVisual(visualPadrao());
 
 // Faz (ou espera) as figuras do visual atual. Pode chamar à vontade: só trabalha quando elas faltam.
-export function pedirFiguras() {
+// aMao: ao sair da oficina, onde o 3D é desligado (Xbox): faz as figuras ali mesmo, uma vez, e elas ficam guardadas no aparelho.
+export function pedirFiguras(aMao) {
   if (!F) return Promise.resolve();
   const chave = chaveVisual(atual);
-  if (fig && fig.chave === chave) return Promise.resolve();
+  if (fig && fig.chave === chave && !(aMao && fig.reserva)) { if (aMao) outras(); return Promise.resolve(); }
   if (obra && obra.chave === chave) return obra.fim;
   if (obra && obra.parar) obra.parar();
   const esta = obra = { chave };
@@ -59,8 +61,8 @@ export function pedirFiguras() {
     fig.arquivo = !!r.arquivo;
   };
   const peloModelo = () => {
-    const o = mandarFazer(atual, ['lado', 'corpo']); esta.parar = o.parar;
-    return o.pronto.then((r) => { if (r) guardar(r, false); else if (o.parado || obrasPausadas()) guardar(null); else return fotosPadrao().then((p) => { if (!p) desistiu = chave; guardar(p, true); }); });
+    const o = mandarFazer(atual, ['lado', 'corpo'], aMao); esta.parar = o.parar;
+    return o.pronto.then((r) => { if (r) { guardar(r, false); if (aMao) outras(); } else if (o.parado || obrasPausadas()) guardar(null); else return fotosPadrao().then((p) => { if (!p) desistiu = chave; guardar(p, true); }); });
   };
   if (padrao()) return (esta.fim = fotosPadrao().then((r) => { if (r) guardar(r, false); else if (obra === esta) return peloModelo(); }));
   return (esta.fim = peloModelo());
@@ -77,6 +79,13 @@ export function fotosPadrao(voltas) {
   if (!voltas) return fotos;
   return fotos.then((r) => r && (r.voltas || foto(F.padrao.voltas).then((i) => (r.voltas = { ...r.ficha.voltas, canvas: i })))).catch(() => null);
 }
+// Sem 3D fora da oficina (Xbox): o mapa e a viagem também são feitos ao sair dela. O que já está guardado no aparelho não é refeito;
+// se a luta interrompeu, a próxima saída da oficina termina.
+function outras() { if (!tem3d) for (const k of ['mapa', 'giro']) mandarFazer(atual, [k], true).pronto.then((q) => { if (q) aoGuardar(k); }); }
+// As figuras do mapa e da viagem ficaram prontas depois que alguém já tinha desistido delas: avisa.
+const ouvintes = [];
+export function quandoGuardar(fn) { ouvintes.push(fn); }
+function aoGuardar(k) { for (const fn of ouvintes) fn(k); }
 export const roboPronto = () => !!fig;
 // Para as telas de espera: o robô certo já está pronto (ou não vai chegar).
 export const roboChegou = () => { if (F && !obra && desistiu !== chaveVisual(atual)) pedirFiguras(); return { pronta: !F || !obra }; };

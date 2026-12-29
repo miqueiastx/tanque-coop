@@ -354,6 +354,7 @@ export class Partida {
   // Começa a jogar o que foi escolhido (menus e "jogar de novo"). Fase com
   // "cenaAntes" (ex.: a abertura na fase 1) toca a cena antes, só na primeira vez.
   jogar(sel) {
+    if (sel.tipo === 'fase' && this.progresso && this.progresso.opcao('ultimaFase', '') !== sel.id) this.progresso.definirOpcao('ultimaFase', sel.id);
     // A tela que estava aparecendo fica parada (uma cópia) enquanto as peças são preparadas aos
     // poucos: antes ia tudo no mesmo quadro e o jogo engasgava ao sair do menu.
     this.espera = null; liberarImagens();

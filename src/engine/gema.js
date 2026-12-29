@@ -2,6 +2,7 @@
 // Cada tamanho é pintado UMA vez num canvas e depois só colado. Até 50 px na tela vai a versão
 // "mini" (contorno mais grosso, sem as linhas finas); acima disso, a pedra completa.
 // Os dois brilhos em cruz ficam separados: só piscam onde quem chama pede (saldo e prêmios grandes).
+import { aoLimparGraficos } from './graficos.js';
 
 // Medidas da pedra (unidades do desenho original): contorno, facetas [cor, x, y, x, y...].
 const CONTORNO = [-52, -62, 52, -62, 100, -18, 0, 96, -100, -18];
@@ -59,6 +60,7 @@ function pintarBrilho(g, b) {
   g.fillStyle = '#fff'; g.beginPath(); g.moveTo(0, -r); g.quadraticCurveTo(q, -q, r, 0); g.quadraticCurveTo(q, q, 0, r); g.quadraticCurveTo(-q, q, -r, 0); g.quadraticCurveTo(-q, -q, 0, -r); g.fill();
 }
 
+aoLimparGraficos(() => prontas.clear());   // v0.46.1: a placa de vídeo perdeu os desenhos (o diamante ficava invisível)
 // Desenho pronto de um tipo ('g' = pedra, 0 e 1 = brilhos) para uma pedra de px pixels de altura.
 function pronta(tipo, px, cor) {
   const k = tipo + '|' + px + '|' + cor;

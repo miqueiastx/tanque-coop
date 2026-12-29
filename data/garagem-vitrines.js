@@ -42,7 +42,7 @@ export default {
   },
   tita: {
     arquivo: 'assets/garagem/vitrine-tita.webp',
-    largura: 596,
+    largura: 505,
     altura: 640
   }
 };

@@ -80,7 +80,7 @@ export class Menus {
         if (!ap('confirmar')) return;
         const item = ITENS_PRINCIPAL[this.principal];
         this.acionar(p, 'menu-' + item, () => {
-          if (item === 'jogar') p.quandoPronta('fases', () => { p.estado = 'fases'; this.fase = this.faseSugerida(p); this.analogicoPreso = true; });
+          if (item === 'jogar') p.quandoPronta('fases', () => { p.estado = 'fases'; this.fase = this.faseSugerida(p); p.hud.telas.abrirMapa(); this.analogicoPreso = true; });
           else if (item === 'garagem') this.abrirGaragem(p);
           else this.abrirOpcoes(p, 'menu');
         });
@@ -264,6 +264,8 @@ export class Menus {
   faseSugerida(p) {
     const ordem = p.f.ordemFases, pr = p.progresso;
     if (!pr) return 0;
+    const jogada = ordem.indexOf(pr.opcao('ultimaFase', ''));   // v0.46.1 (pedido do dono): o mapa abre na última fase jogada
+    if (jogada >= 0 && pr.liberada(ordem[jogada])) return jogada;
     let ultima = 0;
     for (let i = 0; i < ordem.length; i++) {
       if (!pr.liberada(ordem[i])) break;

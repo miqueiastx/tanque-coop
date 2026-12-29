@@ -9,6 +9,8 @@
 // Senão, o padrão da ficha ("alta"). O motivo aparece no medidor de desempenho.
 // ============================================================================
 
+import { tem3d } from '../engine/tem-3d.js';
+
 // Sinais do navegador, lidos uma vez: { userAgent, plataforma, placa }.
 // v0.18.1: o nome da placa vem de um WebGL aberto só para isso, que pesa no console. Ele fica
 // lembrado neste aparelho, e quem já se identificou como Xbox não precisa dele para abrir o jogo
@@ -17,7 +19,7 @@ const CHAVE_PLACA = 'tanqueCoop.placa';
 export function lerSinais(cfg) {
   const s = { userAgent: navigator.userAgent || '', plataforma: (navigator.userAgentData && navigator.userAgentData.platform) || '', placa: '' };
   try { s.placa = localStorage.getItem(CHAVE_PLACA) || ''; } catch (e) { /* sem armazenamento */ }
-  if (!s.placa && !contem(s.userAgent, cfg.navegador) && !contem(s.plataforma, cfg.navegador)) lerPlaca(s);
+  if (tem3d && !s.placa && !contem(s.userAgent, cfg.navegador) && !contem(s.plataforma, cfg.navegador)) lerPlaca(s);
   return s;
 }
 export function lerPlaca(s) {

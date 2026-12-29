@@ -6,6 +6,7 @@
 // ============================================================================
 import { fichaVisual, listasRobo } from '../engine/robo.js';
 import { palco, usarListas } from '../engine/robo-gerar.js';
+import { tem3dVivo } from '../engine/tem-3d.js';
 
 const PERNA = 1.38, SEM_FELIZ = ['coracao', 'estrela'], T10 = Math.tan(10 * Math.PI / 180);
 export const DURA_FESTA = 2.4;
@@ -15,6 +16,7 @@ export class RoboVivo {
   nitido() { this.qualidade = 1; this.soma = this.quadros = this.antes = this.pesado = 0; this.fixa = false; }
 
   async trazer(visual, lado) {
+    if (!tem3dVivo) { this.caiu = true; return; }
     const eu = ++this.pedido;
     try {
       const m = await import('../../vendor/robo-3d/robo-3d.min.js');

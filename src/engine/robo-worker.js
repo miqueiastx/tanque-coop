@@ -6,7 +6,12 @@ self.onmessage = async (e) => {
   try {
     const [m, { gerarFiguras }] = await Promise.all([import('../../vendor/robo-3d/robo-3d.min.js'), import('./robo-gerar.js')]);
     const r = await gerarFiguras(m, e.data, () => new Promise((ok) => setTimeout(ok, 12))), l = [];
-    for (const k in r) l.push(r[k].canvas = r[k].canvas.transferToImageBitmap());
+    for (const k in r) {
+      const c = r[k].canvas, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let cheio = false;
+      for (let i = 3; i < d.length && !cheio; i += 4 * 97) cheio = d[i] > 0;
+      if (!cheio) throw new Error('figura em branco: ' + k);
+      r[k].canvas = { largura: c.width, altura: c.height, dados: d.buffer }; l.push(d.buffer); c.width = c.height = 1;
+    }
     self.postMessage(r, l);
   } catch (x) { self.postMessage({ erro: String(x) }); }
 };

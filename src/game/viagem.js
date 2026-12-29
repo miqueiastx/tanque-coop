@@ -9,7 +9,7 @@
 // ============================================================================
 import { imagem } from '../engine/imagens.js';
 import { texto } from '../engine/desenho.js';
-import { visualRobo, chaveVisual, mandarFazer, fotosPadrao, pintarCorpo, roboPronto, CAIXA_CORPO } from '../engine/robo.js';
+import { visualRobo, chaveVisual, quandoGuardar, mandarFazer, fotosPadrao, pintarCorpo, roboPronto, CAIXA_CORPO } from '../engine/robo.js';
 import { soltarFigura, obrasPausadas } from '../engine/robo-obra.js';
 import { aoLimparGraficos } from '../engine/graficos.js';
 
@@ -69,6 +69,7 @@ export function soltarViagem(tudo) {
 export const viagemPronta = (id) => folhas.id === id && folhas.estado === 'pronta';
 export const memoriaViagem = () => (folhas.img ? folhas.img.width * folhas.img.height * 4 : 0) + (folhas.robo ? folhas.robo.canvas.width * folhas.robo.canvas.height * 4 : 0);
 aoLimparGraficos(() => { soltarRobo(); });
+quandoGuardar((k) => { if (k === 'giro' && !folhas.robo && !obra) folhas.chave = null; });
 
 // ---------------------------------------------------------------- a estrada: um ponto por pixel andado
 const estradas = new Map();

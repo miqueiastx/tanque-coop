@@ -27,6 +27,9 @@ export class TelaMapa {
     this.rolagem = null;       // rolagem horizontal do mapa de fases (px)
   }
 
+  // Aberto pelo JOGAR: já na fase certa, sem rolar nem andar até lá.
+  abrirMapa() { this.robo.chegar(); this.rolagem = this.mapaLivre = null; }
+
   diamante(ctx, x, y, r) { desenharDiamante(ctx, this.e, x, y, r * 2); }
 
   // "◆ 340" com o diamante desenhado; alinhamento 'left', 'right' ou 'center'.

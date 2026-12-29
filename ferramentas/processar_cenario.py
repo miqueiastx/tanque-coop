@@ -1102,6 +1102,9 @@ def tratar_brilho(img, cfg, original):
     return img
 
 
+VITRINE_PRONTA = ('tita',)   # já vêm recortadas em assets/garagem: o script não refaz
+
+
 def processar_vitrines():
     """imagens/garagem/vitrine-<nome>.jpeg -> assets/garagem/vitrine-<nome>.webp (recortada, transparente)
     e data/garagem-vitrines.js (GERADO). Imagem que ainda não existe é só pulada: o jogo usa o
@@ -1111,6 +1114,11 @@ def processar_vitrines():
     pasta = os.path.join(RAIZ, 'imagens', 'garagem')
     feitas = {}
     for nome in VITRINES:
+        pronta = os.path.join(RAIZ, 'assets', 'garagem', 'vitrine-%s.webp' % nome)
+        if nome in VITRINE_PRONTA and os.path.exists(pronta):   # v0.46.1: tirada do modelo 3D, não do JPG
+            im = Image.open(pronta)
+            feitas[nome] = {'arquivo': 'assets/garagem/vitrine-%s.webp' % nome, 'largura': im.width, 'altura': im.height}
+            continue
         origem = next((os.path.join(pasta, 'vitrine-' + nome + e) for e in ('.jpeg', '.jpg', '.png')
                        if os.path.exists(os.path.join(pasta, 'vitrine-' + nome + e))), None)
         if not origem:

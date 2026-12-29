@@ -35,6 +35,8 @@ export default {
     perda: {
       conferir: 0.5,      // s entre uma conferida e outra
       desistir: 5,        // s sem a imagem voltar: oferece recarregar
+      descanso: 15,       // v0.46.1: s entre um conserto e outro dos desenhos guardados
+      semPausa: 120,      // perdeu de novo antes destes s: conserta sem pausar a luta
       recarregar: 9       // s sem a imagem voltar: recarrega sozinho, no máximo UMA vez
     }
   },
@@ -102,6 +104,10 @@ export default {
     // chaoMaximo fica abaixo de 0,2 porque a câmera chega no alvo com suavidade (atraso):
     // medido com 0,17 o máximo fica perto de 20%.
     rampa: { chaoMaximo: 0.17, margemAlvo: 0.1, amostras: 16 },
+    // DESCIDAS (v0.46.1, pedido do dono): com o tanque no alto ou descendo a ladeira, a câmera baixa até a pista mais funda à
+    // vista ficar a "margem" da base da tela, para ver os inimigos lá embaixo. O tanque nunca passa de "alvoTopo" (fração
+    // da altura, a partir do topo). Para desligar, apague o bloco.
+    descida: { margem: 0.08, alvoTopo: 0.34, amostras: 24 },
     antecipacao: 0.7,       // segundos de "olhar à frente" na direção do movimento
     antecipacaoMaxima: 8,   // limite desse olhar à frente, em metros
     suavidadeAntecipacao: 1.5,

@@ -25,7 +25,7 @@ export default {
     'assets/garagem/vitrine-tatu.webp': { cabeca: [357.5, 89], ppu: 42, borda: 175, pose: 'aceno', braco: true },
     'assets/garagem/vitrine-lebre.webp': { cabeca: [400, 79], ppu: 37, borda: 156, pose: 'aceno', braco: true },
     'assets/garagem/vitrine-jabuti.webp': { cabeca: [477, 65], ppu: 31, borda: 120, pose: 'aceno', braco: true },
-    'assets/garagem/vitrine-tita.webp': { cabeca: [341, 197], ppu: 21.5, borda: 254, pose: 'piloto', vidro: [85, 130, 150, 0.14] }
+    'assets/garagem/vitrine-tita.webp': { cabeca: [281.7, 212.6], ppu: 17.23, borda: 267.4, pose: 'piloto', vidro: [85, 130, 150, 0.14] }
   },
   esperaPintura: 5,   // segundos esperando a foto 3D antes de usar o robô de sempre
   // O título abre sempre com "arquivo" (robô de sempre) ou com a foto guardada no aparelho. "vazia" só serve para fazer essa foto.
@@ -33,7 +33,9 @@ export default {
 
   // Partes, na ordem da tela. item = a lista de "opcoes"; cor = o campo da cor, que muda com Y.
   //   y, d = altura e distância da câmera; gira = para que lado ele vira (radianos; 0 = de frente)
+  // A primeira é o robô inteiro, meio de lado (sem "item": só gira). Só a oficina usa esta lista.
   partes: {
+    inteiro: { nome: 'Seu robô', y: 2.75, d: 40, gira: -0.5 },
     cabeca: { nome: 'Cabeça', item: 'cabeca', cor: 'corCabeca', y: 4.1, d: 21, gira: 0 },
     olhos: { nome: 'Olhos', item: 'olho', cor: 'luz', y: 3.85, d: 16, gira: 0 },
     pintura: { nome: 'Pintura', item: 'pad', cor: 'cor', y: 2.5, d: 32.5, gira: 0 },

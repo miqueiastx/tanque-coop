@@ -166,6 +166,7 @@ function validarRoboFicha(f, exigir) {
   const itens = Object.values(r.partes).map((p) => p.item);
   for (const [id, p] of Object.entries(r.partes)) {
     exigir(p.nome && ['y', 'd', 'gira'].every((k) => num(p[k])) && p.d > 8 && p.d < 60, `${o}, partes.${id}: precisa de nome, y, d (8 a 60) e gira`);
+    if (!p.item && id === 'inteiro') continue;   // o robô inteiro: só para ver
     exigir(MODELO_ROBO[p.item] && p.cor === COR_PARTE[p.item], `${o}, partes.${id}: "item" precisa ser ${Object.keys(MODELO_ROBO).join(', ')}, com "cor" igual a ${COR_PARTE[p.item] || 'o campo da cor dele'}`);
   }
   for (const c in MODELO_ROBO) exigir(itens.filter((q) => q === c).length === 1, `${o}: a lista "${c}" precisa aparecer em uma (e só uma) das partes`);
@@ -365,6 +366,9 @@ export function validarFichas(f) {
     exigir(!g || g.camadasParticulas === undefined || [1, 2, 3].includes(g.camadasParticulas), onde + ': graficos.camadasParticulas deve ser 1, 2 ou 3');
   };
   graficosOk(f.ajustes.graficos, 'data/ajustes.js');
+  const de = f.ajustes.camera && f.ajustes.camera.descida, pe = f.ajustes.abertura && f.ajustes.abertura.perda;   // v0.46.1 (sem "descida" = desligada)
+  exigir(!de || (de.margem >= 0 && de.margem <= 0.3 && de.alvoTopo >= 0.2 && de.alvoTopo <= 0.8 && de.amostras >= 4 && de.amostras <= 64), 'data/ajustes.js, camera.descida: precisa de margem (0 a 0.3), alvoTopo (0.2 a 0.8) e amostras (4 a 64)');
+  exigir(pe && pe.conferir > 0 && pe.desistir > 0 && pe.recarregar > 0 && pe.descanso >= 1 && pe.semPausa >= 0, 'data/ajustes.js, abertura.perda: precisa de conferir, desistir, recarregar, descanso (1 ou mais) e semPausa, em segundos');
   for (const nome in ((f.qualidade || {}).perfis || {})) graficosOk((f.qualidade.perfis[nome].ajustes || {}).graficos, 'data/qualidade.js: perfis.' + nome);
   if (f.qualidade) {
     const q = f.qualidade;

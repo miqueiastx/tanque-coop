@@ -80,6 +80,16 @@ export class Camera {
     return b;
   }
 
+  // Tanque no alto ou descendo: baixa o centro até o ponto mais fundo da pista à vista ficar "margem" (fração da tela) acima da
+  // base, para ver os inimigos lá embaixo. O alvo nunca passa de "alvoTopo" (fração a partir do topo da tela).
+  mostrarEmbaixo(cx, yCentro, yAlvo, alturaEm, d) {
+    const mw = this.meiaLargura * 0.96, mh = this.meiaAltura, n = d.amostras || 24; let fundo = Infinity;
+    for (let i = 0; i < n; i++) fundo = Math.min(fundo, alturaEm(cx - mw + (i + 0.5) * 2 * mw / n));
+    const quer = fundo + mh * (1 - 2 * d.margem);
+    if (quer >= yCentro) return yCentro;
+    return Math.max(quer, Math.min(yCentro, yAlvo - (0.5 - d.alvoTopo) * 2 * mh));
+  }
+
   // Segue (x, y) olhando à frente na direção da velocidade vx.
   // alturaEm(x) (opcional) = altura do chão, para a compensação de rampa.
   // obrigatorio (opcional) = { x, y, hw }: veículo que tem de ficar inteiro na tela.
@@ -94,6 +104,7 @@ export class Camera {
     this.x = suavizar(this.x, xAlvo, c.suavidade, dt);
     let yAlvo = y + this.acimaDoAlvo;
     if (alturaEm && c.rampa) yAlvo = this.compensarRampa(this.x, yAlvo, y, alturaEm, c.rampa);
+    if (alturaEm && c.descida) yAlvo = this.mostrarEmbaixo(this.x, yAlvo, y, alturaEm, c.descida);
     this.y = suavizar(this.y, yAlvo, c.suavidade, dt);
     if (obrigatorio && c.manterNaTela) this.manterNaTela(obrigatorio, c.manterNaTela);
     const tr = c.tremor;

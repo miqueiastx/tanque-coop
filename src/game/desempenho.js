@@ -6,6 +6,8 @@
 // Números e cores em data/qualidade.js; textos em data/textos.js.
 // ============================================================================
 import { criarMedidor } from '../engine/medidor.js';
+import { tem3d, motivo3d } from '../engine/tem-3d.js';
+import { perdas } from '../engine/vigia-desenho.js';
 import { criarLaboratorio } from './laboratorio.js';
 
 export function criarDesempenho(fichas, partida, entrada) {
@@ -112,12 +114,21 @@ export function criarDesempenho(fichas, partida, entrada) {
     contagens,
     cabecalho: () => ({ perfil: nomePerfil(), resolucao: nomeResolucao() + (partida.opcaoHistoria('taxa') === 30 ? ' (' + t.opcoes.valores.taxa[30] + ')' : ''), placa, aparelho })
   }); }).catch(() => {});
+  // v0.46.1: 3D ligado ou não, e a memória das imagens abertas e das telas de desenho (contada uma vez por segundo).
+  let mem = '', memT = -9999;
+  function memoria() {
+    const ag = performance.now();
+    if (ag - memT > 1000) { memT = ag; try { const m = partida.memoriaGraficos(), mb = (n) => Math.round(n / 1048576) + ' MB'; mem = t.medidorImagens + ': ' + mb(m.imagens) + '   ' + t.medidorTelas + ': ' + mb(m.canvas); } catch (e) { mem = '—'; } }
+    return mem;
+  }
   const extras = () => {
     const c = contagens();
     return [
       [t.medidorQualidade, nomePerfil() + '   ' + nomeResolucao() + (partida.opcaoHistoria('taxa') === 30 ? '   ' + t.opcoes.valores.taxa[30] : '')],
       [t.medidorAparelho, aparelho],
       [t.medidorPlaca, placa],
+      [t.medidor3d, (tem3d ? t.medidor3dLigado : t.medidor3dDesligado) + ' (' + (t.medidor3dMotivos[motivo3d] || motivo3d) + ')   ' + memoria()],
+      [t.medidorPerdas, perdas.vezes ? perdas.vezes + ' (' + perdas.ultimo + ')' : t.medidorNenhum],
       [t.medidorParticulas, c.part + '   ' + t.medidorProjeteis + ': ' + c.proj],
       [t.medidorPecas, c.pecas + '   ' + t.medidorCrateras + ': ' + c.crateras + '   ' + t.medidorChao + ': ' + chao()],
       [t.medidorVeiculos, c.veic + '   ' + t.medidorVozes + ': ' + c.vozes],

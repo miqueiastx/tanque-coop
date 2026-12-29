@@ -4,6 +4,7 @@ import { controleCaiu } from './game/controle-caiu.js';
 import { escolherPerfil, aplicarQualidade, aplicarSeguro, lerSinais, lerPlaca, pareceXbox, criarVigiaQuadros, escalaDoPerfil, escalaEscolhida } from './game/qualidade.js';
 import { criarDesempenho } from './game/desempenho.js';
 import { arteDe } from './engine/arte-veiculo.js';
+import { tem3d, achouXbox } from './engine/tem-3d.js';
 import './engine/arte-tita-3d.js';
 import './engine/arte-tita-novo.js';   // v0.13.0: registra o desenho 'tita' (robô com pernas; v0.14.4: design novo ou antigo)
 import './engine/arte-tita-pintado.js';   // v0.15.0: Titã pintado (visual.modo 'pintado')
@@ -27,7 +28,7 @@ import { opcoesEquipamentos } from './game/equipar.js';
 import { preCarregarCenario, imagem, segurarImagens, liberarImagens, comporImagens, esperarFonte } from './engine/imagens.js';
 import { imagensDaTela, urlsDaTela } from './game/espera.js';
 import { ESTADOS_MENU, ESCOLHAS_OPCOES } from './game/menus.js';
-import { criarVigiaDesenho } from './engine/vigia-desenho.js';
+import { criarVigiaDesenho, vigiarTodos } from './engine/vigia-desenho.js';
 import { vezLivre, usouVez } from './engine/vez.js';
 
 // O carregador da página (index.html): etapa na tela, registro da abertura e modo seguro.
@@ -36,6 +37,7 @@ const abertura = window.Abertura || { seguro: false, etapa() {}, dados() {}, qua
 // Arquivos de versões diferentes misturados (cache do navegador): atualiza tudo e abre de novo.
 if (!abertura.versaoCerta(fichas.versao)) await new Promise(() => {});
 
+vigiarTodos();
 abertura.etapa('Letras do jogo');
 // Espera a fonte do jogo (data/estilo.js) carregar, no máximo alguns segundos:
 // o canvas não troca a fonte sozinho depois. Se falhar, usa a fonte reserva.
@@ -63,6 +65,7 @@ const progresso = criarProgressoJogo(fichas.ordemFases || [], { tanqueInicial: f
 configurarRobo(fichas.robo, () => fichas.ajustes.escalaRender); usarVisual(progresso.visualRobo || visualRobo());   // o robô do jogador: as figuras dele só são feitas depois do título
 if (comFoto) { if (comFoto === chaveVisual(visualRobo())) esperarFonte(TITULO, Promise.race([lerFoto(), new Promise((r) => setTimeout(r, 1500))])); imagem(TITULO); }
 const sinais = lerSinais(fichas.qualidade.auto);
+if (pareceXbox(fichas.qualidade.auto, sinais)) achouXbox();   // v0.46.1: no Xbox, nada de 3D
 const qualidade = escolherPerfil(fichas.qualidade, progresso.opcao('qualidade', fichas.qualidade.padroes.qualidade), sinais, progresso.aparelho);
 // Resolução (v0.23.1): a opção vale por cima do perfil. "acima" = perfil Leve numa resolução maior que a dele:
 // se o carregador viu 2 aberturas ruins seguidas nela, a opção já volta para 720p aqui, antes de montar a tela.
@@ -191,9 +194,9 @@ if (erros.length) {
   let refazendo = null, desdePerda = 0, baixar = false;
   const vigia = criarVigiaDesenho({
     canvas, ctx: tela.ctx, cfg: cfgPerda, outros: () => partida.canvasGuardados(),
-    aoPerder: (oque) => {
+    aoPerder: (oque, quieto) => {
       desdePerda = performance.now(); refazendo = null;
-      partida.pausar();
+      if (!quieto) partida.pausar();
       abertura.perda(oque);
       // v0.23.1: a imagem caiu com a Leve em 1080p: 720p já nesta volta (e nas próximas aberturas), com aviso no menu
       if (acima()) {
@@ -252,7 +255,7 @@ if (erros.length) {
       if (!pronto) pronto = abertura.quadro(titulo.pronta || titulo.erro || agora - nasceu > fichas.ajustes.abertura.esperaTitulo * 1000, tela.ctx);
       else if (!logo) { logoEm = agora; logo = fichas.ajustes.abertura.chefes ? [...imagensDaTela(partida, 'inicio'), ...imagensDaTela(partida, 'fases')] : []; liberarImagens(urlsDaTela(logo)); }
       else if (!adiantou && chegouLogo()) { adiantou = true; liberarImagens(); adiantarImagens(partida); pedirFiguras(); partida.menus.garagem.trazerOficinaRobo(); desempenho.trazer(); }
-      else if (!sinais.placa && !abertura.seguro && partida.estado === 'menu' && partida.hud.telas.aquecido && vezLivre()) { usouVez(); lerPlaca(sinais); sinais.placa = sinais.placa || '?'; abertura.dados({ placa: sinais.placa }); if (pareceXbox(cfgQ.auto, sinais)) toque.proibir(); }
+      else if (tem3d && !sinais.placa && !abertura.seguro && partida.estado === 'menu' && partida.hud.telas.aquecido && vezLivre()) { usouVez(); lerPlaca(sinais); sinais.placa = sinais.placa || '?'; abertura.dados({ placa: sinais.placa }); if (pareceXbox(cfgQ.auto, sinais)) { toque.proibir(); achouXbox(); } }
       if (adiantou && agora - ultimaVistoria > 1000 && ['menu', 'fases', 'garagem', 'opcoes'].includes(partida.estado) && !(partida.estado === 'garagem' && partida.menus.garagem.modo === 'robo')) {
         ultimaVistoria = agora;
         trazerPinturas().then((m) => m.vistoriar(partida.estado === 'menu' || partida.estado === 'opcoes', (url) => partida.hud.telas.trocarQuadro(url))).catch(() => {});

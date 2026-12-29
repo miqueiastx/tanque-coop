@@ -54,10 +54,16 @@ export function criarEntrada(cfg) {
   const bordas = [];      // por índice de controle: botões que acabaram de ser apertados neste passo
   const vagas = [null, null]; // índice do controle (ou TECLADO) de cada jogador
 
+  const doControle = (e) => {
+    if (!e.code || /^Gamepad/i.test(e.key || '') || (e.keyCode >= 195 && e.keyCode <= 218)) return true;
+    for (const p of navigator.getGamepads ? navigator.getGamepads() : []) if (p && p.connected && (p.buttons.some((b) => b.pressed) || p.axes.some((v) => Math.abs(v) > 0.3) || performance.now() - p.timestamp < 400)) return true;
+    return false;
+  };
   window.addEventListener('keydown', (e) => {
     if (bloquear.has(e.code)) e.preventDefault();
     teclas[e.code] = true;
-    if (!e.repeat) { contadorTeclas++; usandoTeclado = true; }
+    // v0.46.1: no Xbox o navegador manda os botões do controle também como teclas: com o controle em uso, as dicas seguem com os botões dele
+    if (!e.repeat) { contadorTeclas++; if (!doControle(e)) usandoTeclado = true; }
     if (tecladoJ2.has(e.code)) ultimoUsoJ2 = relogio;
   }, { passive: false });
   window.addEventListener('keyup', (e) => { teclas[e.code] = false; });

@@ -271,6 +271,8 @@ export default {
   },
   medidorQuadro: 'quadro', medidorPior: 'pior', medidorTrabalho: 'JS',
   medidorAtualizacao: 'atualização', medidorDesenho: 'comandos de desenho', medidorResto: 'fora do JS (pintura, navegador, espera):',
+  medidor3d: '3D', medidor3dLigado: 'ligado', medidor3dDesligado: 'desligado', medidorImagens: 'imagens', medidorTelas: 'telas', medidorPerdas: 'desenhos perdidos', medidorNenhum: 'nenhum',
+  medidor3dMotivos: { padrao: 'padrão', xbox: 'navegador do Xbox', placa: 'placa de vídeo do Xbox', escolhido: 'escolhido no endereço' },
   medidorQualidade: 'qualidade', medidorEscolhida: 'escolhida', medidorAparelho: 'aparelho', medidorPlaca: 'placa de vídeo',
   // por que o "auto" escolheu o perfil (src/game/qualidade.js)
   medidorMotivos: { manual: 'escolha nas Opções', navegador: 'navegador do Xbox', placa: 'placa de vídeo do Xbox', quadros: 'quadros lentos', padrao: 'Xbox não detectado', seguro: 'modo seguro' },

@@ -26,24 +26,26 @@ export class OficinaRobo {
 
   // ------------------------------------------------------------ dados
   get P() { return this.F.partes[this.ordem[this.n]]; }
-  get lista() { return this.F.opcoes[this.P.item]; }
+  get inteiro() { return !this.P.item; }   // ver o robô todo: nada para trocar, só girar
+  get lista() { return this.F.opcoes[this.P.item] || []; }
   get lugarItem() { return Math.max(0, this.lista.findIndex((q) => q.id === this.prova[this.P.item])); }
-  get item() { return this.lista[this.lugarItem]; }
+  get item() { return this.inteiro ? { id: '', nome: this.P.nome, preco: 0, cores: null } : this.lista[this.lugarItem]; }
   // As cores da parte (olhos e pintura usam as listas próprias); null = sem cor para escolher.
   get cores() { const o = this.F.opcoes, i = this.P.item; return i === 'olho' ? o.luz.map((q) => q.cor) : i === 'pad' ? o.cor.map((q) => q.cor) : this.item.cores; }
   get corAgora() { const c = this.P.cor, v = this.prova[c]; return c === 'luz' || c === 'cor' ? this.F.opcoes[c].findIndex((q) => q.id === v) : v; }
   corDe(campo, i) { return campo === 'luz' || campo === 'cor' ? this.F.opcoes[campo][i].id : i; }
-  tem(p, q = this.item, campo = this.P.item) { return p.progresso.temRobo(campo, q.id); }
+  tem(p, q = this.item, campo = this.P.item) { return !campo || p.progresso.temRobo(campo, q.id); }
   preco(p) { return this.tem(p) ? 0 : this.item.preco; }
   som(nome, v) { tocarRobo(this.p.sons.mixer, nome, v); }
 
   // ------------------------------------------------------------ abrir e fechar
   abrir(g, p) {
-    this.F = p.f.robo; this.p = p; this.g = g; this.ordem = Object.keys(this.F.partes); this.n = 0; this.modo = 'oficina'; this.aberta = true;
+    this.F = p.f.robo; this.p = p; this.g = g; this.ordem = Object.keys(this.F.partes); this.n = 0;   // a primeira bolinha é o robô inteiro (v0.46.1)
+    this.modo = 'oficina'; this.aberta = true;
     this.prova = { ...visualPadrao(), ...p.progresso.visualRobo };
     this.calmo = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.pedidos = {}; this.t = 0; this.giro = 0; this.vg = 0; this.alvo = 0; this.voltaInteira = false; this.puxando = false; this.rato = null; this.eixo = 'preso';
-    this.cam = { y: 2.5, d: 36 }; this.confete.length = 0; this.recado = null; this.treme = 0; this.seta = { d: 0, t: 1 }; this.base = null; this.al = 0; this.tq = Math.max(0, TANQUES.indexOf(g.idPagina(p)));
+    this.pedidos = {}; this.t = 0; this.giro = this.P.gira || 0; this.vg = 0; this.alvo = this.P.gira || 0; this.voltaInteira = false; this.puxando = false; this.rato = null; this.eixo = 'preso';
+    this.cam = { y: this.P.y, d: this.P.d + 4 }; this.confete.length = 0; this.recado = null; this.treme = 0; this.seta = { d: 0, t: 1 }; this.base = null; this.al = 0; this.tq = Math.max(0, TANQUES.indexOf(g.idPagina(p)));
     this.olhada = { t: 1.6, ate: 0, a: 0 }; this.proxPisca = 2; this.qual = this.qual ?? -1;
     this.e = { t: 0, visual: this.prova, feliz: 0, pulo: 0, pisca: 0, aceno: 1.6, balanca: 0, triste: 0, cosquinha: 0, festa: 0, qual: 0, pego: 0, pegoItem: '', dx: 0, dy: 0, vira: 0, inclina: 0, calmo: this.calmo };
     this.antes = this.retrato(p); this.veu = 0; this.vivo.caiu = false; this.vivo.nitido(); this.quadroAntes = 0; this.vivo.trazer(this.prova, LADO * p.tela.escala);
@@ -58,7 +60,7 @@ export class OficinaRobo {
     if (!this.aberta) return;
     this.aberta = false; this.antes = this.fundoPronto = null; this.tanques.clear(); this.confete.length = 0; this.zonas = [];
     this.vivo.soltar(); this.largarFotos();
-    usarVisual(this.p.progresso.visualRobo); pedirFiguras();
+    usarVisual(this.p.progresso.visualRobo); pedirFiguras(true);
   }
   largarFotos() { const f = this.fotos; this.fotos = null; if (f) { if (f.obra) f.obra.parar(); if (f.f && !f.padrao) soltarFigura(f.f); } }
   veuSaida(ctx) {
@@ -138,6 +140,7 @@ export class OficinaRobo {
   lado(d) {
     this.seta = { d, t: 0 };
     if (this.modo === 'tanque') { this.tq = (this.tq + d + TANQUES.length) % TANQUES.length; this.olhada.t = this.t + 1.6; this.som('parte'); return; }
+    if (this.inteiro) { this.alvo = (this.alvo ?? this.giro) + d * TAU / 8; this.voltaInteira = true; this.som('parte'); return; }
     const P = this.P, l = this.lista, q = l[(this.lugarItem + d + l.length) % l.length];
     this.prova = { ...this.prova, [P.item]: q.id };
     if (P.cor !== 'luz' && P.cor !== 'cor') this.prova[P.cor] = 0;
@@ -168,7 +171,7 @@ export class OficinaRobo {
   surpresa() {
     const o = this.F.opcoes, v = {};
     for (const id of this.ordem) {
-      const { item, cor } = this.F.partes[id], q = sorteia(o[item]);
+      const { item, cor } = this.F.partes[id]; if (!item) continue; const q = sorteia(o[item]);
       v[item] = q.id; v[cor] = cor === 'luz' || cor === 'cor' ? sorteia(o[cor]).id : q.cores ? Math.random() * q.cores.length | 0 : 0;
     }
     this.prova = v; this.som('surpresa'); this.aplicar(true); this.e.feliz = 1.2;

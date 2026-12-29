@@ -5,7 +5,7 @@
 // uma vez por visual, com o mapa aberto. Enquanto ela não chega, ele é a foto de corpo inteiro, de frente.
 // ============================================================================
 import { aoLimparGraficos } from '../engine/graficos.js';
-import { visualRobo, chaveVisual, mandarFazer, fotosPadrao, pintarCorpo, roboPronto, CAIXA_CORPO } from '../engine/robo.js';
+import { visualRobo, chaveVisual, quandoGuardar, mandarFazer, fotosPadrao, pintarCorpo, roboPronto, CAIXA_CORPO } from '../engine/robo.js';
 import { soltarFigura } from '../engine/robo-obra.js';
 
 const W = 1920, SP = Math.sin(32 * Math.PI / 180), FRENTE = -Math.PI / 2;   // SP: inclinação da câmera do boneco 3D
@@ -30,10 +30,14 @@ function pedirFolha() {
     if (!r) fotosPadrao(true).then((v) => { folha3d.voltas = v; });
   });
 }
+quandoGuardar((k) => { if (k === 'mapa' && folha3d.estado === 'falhou') folha3d.chave = null; });   // v0.46.1: a oficina acabou de fazer a que faltava
 aoLimparGraficos(() => { pararFolha(); folha3d.f = null; folha3d.estado = 'vazia'; folha3d.chave = null; versao++; });   // a placa de vídeo reiniciou: refaz
 
 export class RoboMapa {
   constructor() { this.s = null; this.v = 0; this.ang = FRENTE; this.passo = 0; this.t = 0; this.mistura = 0; this.oculto = 0; }
+
+  // Mapa aberto pelo menu: o robô já está na fase escolhida, sem percorrer a estrada desde a primeira.
+  chegar() { this.s = null; this.v = 0; }
 
   // Estrada: um ponto por pixel andado, passando por todos os pontos da ficha. fases[i] = onde fica cada fase.
   montar(p) {

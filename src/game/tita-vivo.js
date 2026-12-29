@@ -6,6 +6,7 @@
 // ============================================================================
 import { fichaVisual, listasRobo } from '../engine/robo.js';
 import { palco, usarListas } from '../engine/robo-gerar.js';
+import { tem3d } from '../engine/tem-3d.js';
 
 const W = 1920, H = 1080, PI = Math.PI, T10 = Math.tan(10 * PI / 180);
 export const LARG = 1440;                       // px da tela que a foto cobre, com o Titã no meio
@@ -17,6 +18,7 @@ export class TitaVivo {
 
   // pele = endereço da pintura do modelo; niveis = { arma, lanca, blindagem, motor }; folga() = deixa o jogo respirar entre as peças
   async trazer(visual, niveis, pele, escala, folga) {
+    if (!tem3d) { this.caiu = true; return; }
     const eu = ++this.pedido, vale = () => eu === this.pedido;
     try {
       const m = await import('../../vendor/robo-3d/robo-3d.min.js');
