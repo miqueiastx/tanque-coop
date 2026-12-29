@@ -201,6 +201,13 @@ export default {
       },
       duracao: 6.88
     },
+    'chefe-tubarao-vortex': {
+      arquivos: {
+        mp3: 'assets/falas/chefe-tubarao-vortex.mp3',
+        m4a: 'assets/falas/chefe-tubarao-vortex.m4a'
+      },
+      duracao: 7.49
+    },
     'dica-arara-aurora': {
       arquivos: {
         mp3: 'assets/falas/dica-arara-aurora.mp3',
@@ -214,6 +221,20 @@ export default {
         m4a: 'assets/falas/dica-polvo-aurora.m4a'
       },
       duracao: 2.37
+    },
+    'dica-tubarao-aurora': {
+      arquivos: {
+        mp3: 'assets/falas/dica-tubarao-aurora.mp3',
+        m4a: 'assets/falas/dica-tubarao-aurora.m4a'
+      },
+      duracao: 2.78
+    },
+    'tubarao-caiu-aurora': {
+      arquivos: {
+        mp3: 'assets/falas/tubarao-caiu-aurora.mp3',
+        m4a: 'assets/falas/tubarao-caiu-aurora.m4a'
+      },
+      duracao: 3.43
     },
     'vitoria-arara-01-vortex': {
       arquivos: {

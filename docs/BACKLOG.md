@@ -7,7 +7,7 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.55.0 (fase 6, Fernando de Noronha, e o Tubarão-robô).
+Última conferência: v0.55.1 (fase 6, Fernando de Noronha, e o Tubarão-robô).
 
 ---
 
@@ -21,7 +21,10 @@ A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico d
 - Tubarão-robô: vem do fundo da tela. Ronda, bote de frente (a boca é o ponto fraco), investida numa faixa e três torpedos.
 - Dificuldade: o robô de teste perde nas ondas (quase sempre na 4), nunca para o Tubarão. O dano dele ficou só um pouco acima do da Arara, por causa da criança.
 - A faixa vermelha ignora erros de extensões do navegador (0024b) e junta os repetidos.
-- **Falta (outro pedido):** filmes de abertura e de vitória, voz do Vórtex na apresentação, bônus "Defenda a Base" de Noronha, música própria (usa a do Cânion) e sons definitivos do Tubarão.
+- v0.55.1: vozes da luta (Vórtex na apresentação; Aurora na dica e na primeira vez que ele fica tonto).
+- **Filmes de abertura e de vitória: parados** a pedido do dono (o Tubarão e o Vórtex vão mudar). As seis falas deles estão aprovadas e guardadas no pacote.
+- **Submarino novo a caminho:** a troca é da folha e de `src/engine/pelicano-quadros.js`, onde ficam todas as medidas do desenho.
+- **Falta (outro pedido):** bônus "Defenda a Base" de Noronha, música própria (usa a do Cânion) e sons definitivos do Tubarão.
 
 **Pelicano: drone grande de dois pilotos (v0.54.0)**: pronto e conferido no PC. **Falta jogar na TV, com dois controles, e no S25.**
 
@@ -919,6 +922,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.55.1: vozes da luta do Tubarão.
 - v0.55.0: fase 6 (Fernando de Noronha), modo submarino e o Tubarão-robô.
 - v0.54.0: Pelicano, o drone de dois pilotos, e Kit submarino.
 - v0.53.1: dano das ondas da fase 5 e bônus do Rio.

@@ -879,6 +879,7 @@ function validarHistoria(f, exigir, faltando) {
     exigir(ap.zoom === undefined || (Array.isArray(ap.zoom) && ap.zoom.length === 2 && ap.zoom.every((z) => z >= 0.6 && z <= 1.5)), `chefe "${id}" (data/chefes), apresentacao: "zoom" precisa ser [começo, fim], de 0.6 a 1.5`);
     exigir(expressaoOk(ap), `chefe "${id}" (data/chefes), apresentacao: a expressão "${ap.expressao}" não existe nos retratos de "${ap.quem}"`);
     if (ap.dicaFala && !(arq.falas || {})[ap.dicaFala]) console.warn(`chefe "${id}", apresentacao: a fala "${ap.dicaFala}" não está em data/historia/arquivos.js (rode o script)`);
+    for (const b of ['tonto', 'queda']) if (ch[b] && ch[b].fala && !(arq.falas || {})[ch[b].fala]) console.warn(`chefe "${id}", ${b}: a fala "${ch[b].fala}" não está em data/historia/arquivos.js (rode o script)`);
     if (ap.fala && !(arq.falas || {})[ap.fala]) console.warn(`chefe "${id}", apresentacao: a fala "${ap.fala}" não está em data/historia/arquivos.js (rode o script)`);
   }
   for (const [id, fase] of Object.entries(f.fases || {})) {

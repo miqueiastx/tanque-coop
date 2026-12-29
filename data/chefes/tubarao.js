@@ -20,12 +20,12 @@ export default {
   subirNaDerrota: 1.5,        // metros por segundo, de barriga para cima
   zoom: 0.78,
   sons: { entrada: 'tubarao_ronco', estagio: 'tubarao_ronco', destruido: 'chefe_derrotado', blindado: 'polvo_blindado' },
-  apresentacao: {             // só texto: a voz e os filmes ficam para outra versão
-    quem: 'vortex', expressao: 'normal',
-    legenda: 'Bem-vindos ao fundo do mar! O meu tubarão adora visitas... e está com fome de parafusos!',
+  apresentacao: {             // os filmes ficam para outra versão
+    fala: 'chefe-tubarao-vortex', quem: 'vortex', expressao: 'normal',
+    legenda: 'Conheçam o meu tubarão! Ele tem duzentos dentes... e não escova nenhum!',
     subtitulo: 'O dentuço de Fernando de Noronha',
     zoom: [0.84, 0.92],
-    dica: 'tubaraoDica',
+    dica: 'tubaraoDica', dicaFala: 'dica-tubarao-aurora',
     dicaLugar: { x: -610, y: 1000, altura: 104, larguraTexto: 580, tamanho: 30 }
   },
   piscarDano: { duracao: 0.06, intensidade: 0.3 },
@@ -69,6 +69,7 @@ export default {
   },
   tonto: {
     tempo: 4, distancia: 10, velocidade: 24, mensagem: 'ELE FICOU TONTO! ATIRE!', som: 'arara_turbina',
+    fala: 'tubarao-caiu-aurora',   // só na primeira vez da luta: "Isso! Ele ficou tonto! É agora, pilotos!"
     explosao: { particulas: 36, cores: ['#fff1a8', '#ffb347', '#ff7a2e', '#5a5a5a'], tamanho: 0.45, tremor: 0.4 }
   },
   cansaco: { depois: 25, conta: 0.01, tempo: 4, distancia: 10, velocidade: 24, mensagem: 'ELE CANSOU! ATIRE NA BOCA!', som: 'tubarao_ronco' },   // conta = fração da vida que precisa entrar pela boca para valer como abertura

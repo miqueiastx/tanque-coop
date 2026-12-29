@@ -92,7 +92,7 @@ export default {
   bonusPremioBase: 'Base salva',
   bonusBase: 'BASE',
   polvoDica: 'Drone nos tentáculos, canhão no olho!',
-  tubaraoDica: 'Fujam do círculo laranja! E atirem dentro da boca dele!',   // v0.55.0
+  tubaraoDica: 'Quando ele abrir a boca, mirem lá dentro!',   // v0.55.1: igual à voz da Aurora
   araraDica: 'Olhem a sombra no chão e saiam de baixo! Drone, mire nas turbinas!',   // v0.36.0
   bonusFala: 'Proteja a Base Esperança até o tempo acabar! Cada inimigo destruído vale diamantes.',
   faseBloqueadaAviso: 'Vença a fase anterior!',

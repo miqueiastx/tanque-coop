@@ -2357,7 +2357,7 @@ Ficha com `luta: 'tubarao'` (`data/chefes/tubarao.js`); a luta está em `src/gam
 | `bote` | `aviso` (1,3 s ou mais; nunca encurta), `raio` do lugar marcado, `dano`; `fim` = a partir de que parte do aviso o torpedo cancela a mordida |
 | `investida` | `meia` = metade da altura da faixa; `velocidade`; `pelaFrente` = chance de vir da direita |
 | `torpedos` | `quantidade`, `anda` (velocidade), `curva` (quanto perseguem), `segue` (por quantos segundos), `vida` (para destruir) |
-| `tonto`, `cansaco` | quanto tempo fica parado; `cansaco.depois` = segundos sem ninguém acertar a boca até ele parar sozinho |
+| `tonto`, `cansaco` | quanto tempo fica parado; `tonto.fala` = voz da Aurora na primeira vez; `cansaco.depois` = segundos sem ninguém acertar a boca até ele parar sozinho |
 
 `quantidade` no ataque `bote` = quantos botes seguidos. Para treinar: laboratório, linha **Começar no Tubarão**.
 O desenho são quadros prontos: `assets/chefes/tubarao.webp` e `src/engine/tubarao-quadros.js`.

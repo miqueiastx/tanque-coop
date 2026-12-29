@@ -33,7 +33,10 @@ export class LutaTubarao extends LutaChefe {
     this.lista.push(b);
     p.veiculos.splice(p.veiculos.indexOf(c), 0, b);   // antes do corpo: um tiro na boca é da boca
     c.y = this.solo(p, c.x) + c.ficha.voo.altura;
+    this.falou = false;
+    const v = this.voz(p); if (v) p.sons.carregarFala(v.arquivos);
   }
+  voz(p) { const id = this.c.ficha.tonto.fala; return id && p.f.historia.arquivos.falas[id]; }   // a Aurora, na primeira vez que ele fica tonto
   solo(p, x) { return p.terreno.alturaEm(limitar(x, 0, p.terreno.comprimento)); }
   // alturas onde ele cabe, sem encostar na areia nem sair da tela
   alturaCerta(p, x, y, folga) { const s = this.solo(p, x); return limitar(y, s + folga, s + this.c.ficha.voo.teto); }
@@ -241,6 +244,7 @@ export class LutaTubarao extends LutaChefe {
     if (estado === 'cansado') this.conta.cansacos++;
     p.hud.mensagem(c.ficha[estado === 'tonto' ? 'tonto' : 'cansaco'].mensagem, 2.4);
     p.sons.tocar(c.ficha[estado === 'tonto' ? 'tonto' : 'cansaco'].som, c.x);
+    if (estado === 'tonto' && !this.falou) { this.falou = true; const v = this.voz(p); if (v) p.sons.falar(v.arquivos); }
   }
   ficarParado(p, dt, F) {
     const c = this.c, t = p.tanque;

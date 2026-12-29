@@ -95,6 +95,9 @@ chefe chega), `dica-<chefe>` (Aurora, na primeira luta), `abertura-<lugar>` (ant
 | `vitoria-arara-01-vortex.wav` | Vórtex | "Não, não, não! Minha ararinha! Olha a bagunça de penas... e agora, quem é que vai varrer tudo isso?!" | 9,9 s |
 | `vitoria-arara-02-aurora.wav` | Aurora | "Conseguimos! Olhem para cima, pilotos: agora o céu é só da lua e das estrelas." | 6,1 s |
 | `vitoria-arara-03-narrador.wav` | Narrador | "E o Rio voltou a dormir ao som do mar. Só o Vórtex ficou acordado, com a vassoura na mão... e outra ideia na cabeça." | 11,3 s |
+| `chefe-tubarao-vortex.wav` | Vórtex | "Conheçam o meu tubarão! Ele tem duzentos dentes... e não escova nenhum!" | 7,5 s |
+| `dica-tubarao-aurora.wav` | Aurora | "Quando ele abrir a boca, mirem lá dentro!" | 2,8 s |
+| `tubarao-caiu-aurora.wav` | Aurora | "Isso! Ele ficou tonto! É agora, pilotos!" | 3,4 s |
 
 Nomes originais (v0.7.1): `narrador 1`, `vortex`, `narrador 2`, `aurora`, `colosso`, `fortaleza`,
 `mamute`, `Colosso, AURORA`, `Fortaleza, AURORA`, `Mamute, VÓRTEX`, `AURORA 2` (nesta ordem da tabela).

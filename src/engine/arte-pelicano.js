@@ -9,7 +9,7 @@ import { imagem, soltarImagens } from './imagens.js';
 import { figura, quebrar, ROBO } from './destrocos.js';
 import { pintarRobo, roboPronto, caixaRobo, BASE_ROBO } from './robo.js';
 import { preRenderizar } from './desenho.js';
-import { FOLHA, FOLHA_SUB, FOLHA_MAR, PPU, VOANDO, SUBMARINO, MUDANDO, BICO, CANHAO, PONTOS as P, COPILOTO } from './pelicano-quadros.js';
+import { FOLHA, FOLHA_SUB, FOLHA_MAR, PPU, VOANDO, SUBMARINO, MUDANDO, BICO, CANHAO, PONTOS as P, COPILOTO, BOLHA, CAIXA as CAIXA_PELICANO } from './pelicano-quadros.js';
 
 const K = 100 / PPU, BUSTO = 0.257, CABECA_X = 302, SENTA = 14;   // BUSTO: centésimos por px do desenho do robô; SENTA: quanto ele afunda no banco
 export const imagensDoPelicano = [FOLHA, COPILOTO.arquivo];
@@ -28,7 +28,7 @@ function copiloto(g, i) {
   g.drawImage(im.img, i * C.larg, 0, C.larg, C.alt, C.x, C.y, C.larg / C.escala, C.alt / C.escala);
 }
 function bolha(g, p, s) {
-  const r = 76, h = 195 * s;
+  const r = BOLHA.meia, h = BOLHA.altura * s;
   g.save(); g.translate(p[0], p[1] + 16); g.lineCap = 'round';
   g.beginPath(); g.ellipse(0, 0, r, h, 0, Math.PI, Math.PI * 2); g.ellipse(0, 0, r, r * 0.2, 0, 0, Math.PI);
   g.fillStyle = 'rgba(170,232,244,.24)'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#2a1c14'; g.stroke();
@@ -60,8 +60,7 @@ export function pintarPelicano(g, o) {
   if (o.clarao > 0) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= o.clarao; tudo(false); g.restore(); }
   if (s > 0.05 && !o.vazio) for (const p of [P.lug2, P.lug1]) bolha(g, p, Math.min(1, s));
 }
-// Caixa do desenho inteiro (centésimos, y para baixo), com os robôs.
-export const CAIXA_PELICANO = { x0: -409, x1: 445, y0: -252, y1: 150 };
+export { CAIXA_PELICANO };
 
 export class ArtePelicano extends ArteVeiculo {
   constructor(ficha, estilo) {

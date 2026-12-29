@@ -43,3 +43,6 @@ export const PONTOS = { lug1: [89.9, -76.1], lug2: [-56.3, -78.9], canhao: [41.1
 // Copiloto: o robô de sempre com boné vermelho, em quadros lado a lado: olhando para a frente, de olhos fechados, para quem joga e sorrindo.
 // larg, alt = px de cada quadro; x, y, escala = lugar dele no desenho do robô (src/engine/robo.js).
 export const COPILOTO = { arquivo: 'assets/veiculos/pelicano/copiloto.webp', larg: 222, alt: 242, x: 16.667, y: 116.667, escala: 0.36 };
+// v0.55.1: tudo que é medida do desenho mora aqui, para trocar a folha sem mexer no resto. Em centésimos de unidade, y para baixo.
+export const BOLHA = { meia: 76, altura: 195 };   // bolha de vidro de cada robô, no submarino
+export const CAIXA = { x0: -409, x1: 445, y0: -252, y1: 150 };   // o desenho inteiro, com os robôs
