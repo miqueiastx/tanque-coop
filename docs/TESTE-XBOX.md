@@ -34,6 +34,14 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 7. Jogue uma fase até o fim. O resultado tem título, estrelas, textos e botões? Nas descidas, dá para ver os inimigos lá embaixo?
 8. Apareceu "Um instante!"? O jogo voltou completo? **Fotografe a linha "desenhos perdidos" no fim.**
 
+# Depois do 1080p (v0.52.1): acertos
+
+1. Garagem: a barra com os botões (A, LB, RB, B) aparece embaixo em todas as páginas?
+2. Bônus "Defenda a Base" da fase 5: ficou justo, ou difícil demais?
+3. Fases 4 e 5 com a Lebre: sobra pista vazia? Junta inimigo demais?
+
+---
+
 # Depois do 1080p (v0.52.0): o robô dança
 
 **Só foi testado no PC.** Garagem, Y, "Robô piloto".

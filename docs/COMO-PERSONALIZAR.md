@@ -1985,7 +1985,7 @@ tempos entre ondas), a **lista de ondas** (a última costuma ser o chefe), as **
 | `mapa` | id de uma ficha de `data/mapas/` |
 | `modo` | id de uma ficha de `data/modos/` (use `'ondas'`) |
 | `musica` | id de uma faixa de `data/audio/musica.js` (`faixas`): a música da fase |
-| `ajustesModo` | (opcional) troca só alguns números do modo nesta fase, ex.: `{ maxSimultaneos: 5 }`. Com `limiteTotal: true` (v0.35.0) o máximo conta todos; sem ele, quem voa não conta e o trio de Formigas pode passar um pouco |
+| `ajustesModo` | (opcional) troca só alguns números do modo nesta fase, ex.: `{ maxSimultaneos: 5 }`. O bloco `ritmo` (v0.52.1), se vier, precisa vir inteiro. Com `limiteTotal: true` (v0.35.0) o máximo conta todos; sem ele, quem voa não conta e o trio de Formigas pode passar um pouco |
 | `ondas` | lista de ondas; cada uma tem `inimigos` (tipo + quantidade) **ou** `chefe` (id de `data/chefes/`). `multiplicadorVida` e `multiplicadorDano` deixam a onda mais forte. `grupo` (v0.27.0, opcional) faz o tipo surgir junto: `{ tipo: 'formiga', quantidade: 6, grupo: 3 }` são dois trios; a quantidade precisa ser múltipla do grupo. Tempo entre eles e quantos podem passar do limite: `grupo` em `data/ajustes.js` |
 | `torres` | lista de `{ tipo, x }`: id de `data/torres/` e posição em metros desde o começo do mapa |
 | `recompensa` | `{ diamantes: N }`: bônus ao concluir a fase (número inteiro, 0 ou mais) |

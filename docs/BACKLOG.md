@@ -7,11 +7,17 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.52.0 (o robô dança, reage e fala como robô).
+Última conferência: v0.52.1 (Lebre, bônus do Rio e barra da garagem).
 
 ---
 
 ## Em andamento
+
+**Acertos depois da 0.52.0 (v0.52.1)**: pronto e conferido no PC. **Falta ver na TV.**
+
+- Fases 4 e 5: inimigos um pouco mais espaçados (`ajustesModo.ritmo` de cada fase), porque a Lebre tinha ficado mais difícil.
+- Bônus do Rio: mais rinocerontes, base com menos vida e inimigos mais fortes. Estava fácil demais.
+- Garagem: a barra de dicas embaixo voltou a aparecer com controle e teclado (tinha sumido na 0.49.0).
 
 **O robô dança, reage e fala como robô (v0.52.0)**: pronto e conferido no PC. **Falta ouvir na TV e no S25.**
 
@@ -884,6 +890,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.52.1: ritmo das fases 4 e 5, bônus do Rio e a barra de dicas da garagem.
 - v0.52.0: robô dançarino, gestos e sons novos na oficina do robô.
 - v0.51.0: menu novo, mapa mais curto, bônus das fases 4 e 5 e estrela da vida em um terço.
 - v0.50.1: calçadão da Orla do Rio redesenhado e Arara inteira no filme de abertura.
