@@ -58,7 +58,7 @@ export class OficinaTita extends Oficina {
   mostrar(p, id) {
     this.recolher(); this.parte = null; this.vagas.clear(); this.sobre = 'arma'; this.usarFicha(p, id);
     this.aparece = 0; this.semFolha = 0; this.livre = this.vg = 0; this.antesT = 0; Object.assign(this.v, this.o.camera);
-    this.vivo.nitido(); this.escala = p.tela.escala || 1;
+    this.vivo.nitido(this.o.ritmo); this.folgaMedida = this.o.ritmo.descanso; this.escala = p.tela.escala || 1;
     this.vivo.trazer(p.progresso ? p.progresso.visualRobo : visualRobo(), this.niveis(p), this.o.pele, this.escala, respira).then(() => {
       for (const k in this.vivo.icones || {}) { const c = this.vivo.icones[k]; this.P['i-' + k] = [0, 0, c.width, c.height, 0, 0, c]; }
     });
@@ -257,7 +257,9 @@ export class OficinaTita extends Oficina {
   desenharTanque(ctx, g, p, desloc = 0) {
     const v = this.vivo, C = p.f.garagem.oficina;
     if (!v.pronto) return false;
-    const agora = performance.now(); if (this.antesT) v.ritmo(agora - this.antesT); this.antesT = agora;
+    const agora = performance.now(), ms = this.antesT ? agora - this.antesT : 0; this.antesT = agora;
+    if (this.refazer > 0 || this.aparece < 1) this.folgaMedida = this.o.ritmo.descanso; else if (this.folgaMedida > 0) this.folgaMedida -= ms / 1000;
+    if (ms) v.ritmo(ms, this.folgaMedida <= 0, this.modo === 'tanque' && g.modo === 'pagina' && !desloc && !this.prova && !this.fila.length && !v.voos.length && this.banc < 0.02);
     if (!v.pronto) return false;
     // com a bancada aberta, a parte fica no meio do que sobra da tela
     const b = C.bancada, tapa = (b.altura + b.faixa + 16) * this.banc / H, cam = this.vCam || (this.vCam = {});

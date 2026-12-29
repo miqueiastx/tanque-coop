@@ -14,7 +14,7 @@ const X0 = (W - LARG) / 2, IW = 300, IH = 230;   // I = foto de cada peça para 
 const corta = (t) => Math.max(0, Math.min(1, t)), suave = (t) => { t = corta(t); return t * t * (3 - 2 * t); };
 
 export class TitaVivo {
-  constructor() { this.pronto = false; this.caiu = false; this.P = null; this.pedido = 0; this.icones = null; this.voos = []; this.nitido(); }
+  constructor() { this.pronto = false; this.caiu = false; this.P = null; this.pedido = 0; this.icones = null; this.voos = []; this.nitido({ nitidez: 0.8 }); }
 
   // pele = endereço da pintura do modelo; niveis = { arma, lanca, blindagem, motor }; folga() = deixa o jogo respirar entre as peças
   async trazer(visual, niveis, pele, escala, folga) {
@@ -101,17 +101,19 @@ export class TitaVivo {
     this.P = this.t = this.lona = this.alvo = this.m = null;
   }
 
-  // Nitidez: começa um pouco abaixo da tela (o traço grosso não deixa ver). Aparelho que não chega perto de 50 quadros por segundo
-  // recebe uma foto menor; travando muito, desiste, e vale a página de sempre.
-  nitido() { this.qualidade = 0.8; this.soma = this.quadros = this.pesado = 0; }
-  ritmo(ms) {
-    if (ms > 400) return;   // voltou de outra aba
+  // Nitidez: começa um pouco abaixo da tela (o traço grosso não deixa ver) e desce por etapas em aparelho lento (R = "ritmo" da ficha
+  // data/oficina/tita.js). Só desiste, e vale a página de sempre, se continuar travando na menor delas.
+  nitido(R) { this.R = R; this.qualidade = R.nitidez; this.soma = this.quadros = this.pesado = 0; }
+  // vale = este quadro conta (não é abertura, compra nem peça sendo refeita); podeCair = só o Titã inteiro na tela
+  ritmo(ms, vale, podeCair) {
+    if (!vale) { this.soma = this.quadros = 0; return; }
+    if (ms > 1500) return;   // voltou de outra aba
     this.soma += ms;
-    if (++this.quadros < 45) return;
-    const media = this.soma / this.quadros; this.soma = this.quadros = 0;
-    this.pesado = media > 150 ? this.pesado + 1 : 0;
-    if (this.pesado > 2) { this.derrubar('devagar demais neste aparelho'); return; }
-    if (media > 21 && this.qualidade > 0.6) this.qualidade = 0.6;
+    if (++this.quadros < 45 && this.soma < 3000) return;
+    const R = this.R, media = this.soma / this.quadros, menor = R.etapas.find(([q]) => q < this.qualidade - 0.001); this.soma = this.quadros = 0;
+    if (menor) { if (media > menor[1]) this.qualidade = menor[0]; return; }
+    this.pesado = media > R.desistir ? this.pesado + 1 : 0;
+    if (this.pesado >= R.vezes && podeCair) this.derrubar('devagar demais neste aparelho');
   }
 
   // ------------------------------------------------------------ foto de cada peça, para a bancada

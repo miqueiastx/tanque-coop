@@ -27,5 +27,9 @@ export default {
       pecas: ['Escapes duplos', 'Propulsores grandes', 'Jatos nas pernas', 'Turbina nas costas', 'Asas a jato'] }
   },
   giro: { dedo: 0.0095, analogico: 3, vitrine: 0.5 },   // quanto ele vira: por pixel arrastado, por segundo no analógico direito e sozinho (antes de comprar)
+  // v0.48.1: aparelho lento. etapas = [nitidez, milissegundos por quadro]: passou desse tempo, a nitidez desce para ela, uma de cada vez.
+  // Na menor, "vezes" medidas seguidas acima de "desistir" ms (143 = 7 quadros por segundo) trocam o 3D pela pintura, só com o Titã
+  // inteiro na tela. descanso = segundos sem medir depois de abrir a página, de comprar e de refazer as peças da luta.
+  ritmo: { nitidez: 0.8, etapas: [[0.6, 21], [0.45, 60], [0.3, 100]], desistir: 143, vezes: 3, descanso: 2.5 },
   sons: { voa: 'garagem_troca', encaixa: 'mola_queda', missil: 'missil_lancamento', jato: 'nitro', pousa: 'passos_tita', bala: 'impacto_tanque' }
 };

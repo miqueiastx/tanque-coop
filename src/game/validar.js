@@ -1673,6 +1673,9 @@ function validarOficina3d(b, o, exigir) {
     exigir(Array.isArray(z.pecas) && z.pecas.length === 5 && z.pecas.every((n) => typeof n === 'string' && n), `${oz}: "pecas" precisa ter 5 nomes`);
   }
   for (const k of ['dedo', 'analogico', 'vitrine']) exigir(num(f.giro[k]) && f.giro[k] > 0, `${q}, giro.${k}: precisa ser maior que 0`);
+  const R = f.ritmo;   // v0.48.1
+  exigir(R && num(R.nitidez) && R.nitidez <= 1 && Array.isArray(R.etapas) && R.etapas.length && R.etapas.every((e, i) => Array.isArray(e) && e.length === 2 && e[0] >= 0.2 && e[0] < (i ? R.etapas[i - 1][0] : R.nitidez) && e[1] > (i ? R.etapas[i - 1][1] : 0))
+    && R.desistir > 60 && Number.isInteger(R.vezes) && R.vezes > 0 && R.descanso >= 0, `${q}, ritmo: precisa de nitidez (até 1), etapas [[nitidez, ms]...] cada uma menor e mais lenta que a anterior, desistir (mais de 60 ms), vezes e descanso`);
   for (const k of ['voa', 'encaixa', 'missil', 'jato', 'pousa', 'bala']) exigir(typeof f.sons[k] === 'string' && f.sons[k], `${q}, sons.${k}: falta o nome do som`);
 }
 
