@@ -66,6 +66,17 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 
 ---
 
+# Filmes de Noronha e som do Netuno (v0.58.0)
+
+1. Entre na fase 6: a abertura toca inteira, com as três vozes? Na segunda vez, o A pula?
+2. A água entrando na cabine do Vórtex dá para entender? A criança riu ou teve medo?
+3. Na troca do submarino para o Netuno (tela preta curta), engasgou ou demorou?
+4. Vença a fase: o filme de vitória vai até o barquinho e o "CONTINUA..."?
+5. Reveja os dois em Opções > Jogo > Rever filmes.
+6. O motor do Netuno no ar e na água está bom, alto ou baixo demais? E o som do Kit de mergulho na garagem?
+
+---
+
 # Depois do 1080p (v0.57.0): o Netuno
 
 1. Garagem, página depois do Titã: o Netuno aparece inteiro, com os dois robôs? Compre (5600) e use.

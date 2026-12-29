@@ -29,6 +29,15 @@ As falas da história **não vêm destas bibliotecas**: são vozes geradas por I
 duração), as vozes usadas e o formato ficam em `falas/LEIAME.md`. Na v0.36.0 entraram nove, da fase 5 (Orla do Rio).
 
 <!-- no-jogo:inicio -->
+## Prontos (assets/sons/, v0.58.0) — 9 arquivos
+
+Netuno e filmes de Noronha. Vieram tratados e estão em `data/audio/arquivos-prontos.js` (feito à mão; `sons.py aplicar` não mexe neles):
+`netuno_voo`, `netuno_vira`, `netuno_mergulho`, `netuno_nada`, `netuno_motor`, `netuno_motor_mar`, `vidro_racha`, `agua_entra` e `filme_onda`.
+
+- Sonniss GDC Game Audio Bundle 2026 (royalty-free): Sonik Sound Library, Epic Stock Media, 344 Audio, Cinematic Sound Design,
+  Alexander Kopeikin e Ivo Vicic.
+- Kenney (CC0 1.0, domínio público).
+
 ## No jogo (assets/sons/) — 37 arquivos
 
 Os únicos sons das bibliotecas que vão junto com o jogo publicado. Refeita por `sons.py aplicar`.

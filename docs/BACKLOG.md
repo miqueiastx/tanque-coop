@@ -7,7 +7,7 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.57.1 (Netuno no bônus do Rio; Jabuti medido de novo).
+Última conferência: v0.58.0 (filmes de Noronha e sons do Netuno).
 
 ---
 
@@ -33,7 +33,7 @@ A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico d
 - A faixa vermelha ignora erros de extensões do navegador (0024b) e junta os repetidos.
 - v0.56.1: onda 4 mais leve (8 Formigas-hélice em duplas, com um descanso no meio) e teto do voo e do nado mais baixo, para o corpo ficar sempre abaixo do painel.
 - v0.55.1: vozes da luta (Vórtex na apresentação; Aurora na dica e na primeira vez que ele fica tonto).
-- **Filmes de abertura e de vitória: parados** a pedido do dono (o Tubarão e o Vórtex vão mudar). As seis falas deles estão aprovadas e guardadas no pacote.
+- v0.58.0: **filmes de abertura e de vitória**, com o Netuno, as seis falas e a água entrando na cabine do Vórtex. Conferidos no PC. **Falta ver na TV e no S25.**
 - **Falta (outro pedido):** bônus "Defenda a Base" de Noronha, música própria (usa a do Cânion) e sons definitivos do Tubarão.
 
 **Netuno: drone de guerra de dois pilotos (v0.57.0, no lugar do Pelicano da v0.54.0)**: pronto e conferido no PC. **Falta jogar na TV, com dois controles, e no S25.**
@@ -935,6 +935,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.58.0: filmes da fase 6 e nove gravações de verdade (motor do Netuno no ar e na água, transformação, vidro, água).
 - v0.57.1: Netuno aguenta uns 25 s parado no bônus do Rio (`danoVoando`).
 - v0.57.0: Netuno no lugar do Pelicano, com as compras aparecendo no desenho.
 - v0.56.1: onda 4 de Noronha e teto do voo.

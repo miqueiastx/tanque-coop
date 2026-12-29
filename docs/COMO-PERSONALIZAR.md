@@ -1878,13 +1878,14 @@ cada quadro e uma legenda numa faixa embaixo, com o retrato de quem fala saindo 
 ### Como fazer um filme (v0.33.0)
 
 Um **filme** é uma cena animada com as peças do próprio jogo (tanque, drone, chefe, carros, pinturas) no lugar dos quadros parados.
-Não é vídeo: o jogo desenha tudo na hora. Hoje existem oito:
+Não é vídeo: o jogo desenha tudo na hora. Hoje existem dez:
 
 | Roteiro | Filmes | Reprodutor |
 |---|---|---|
 | `data/historia/filmes.js` | `abertura-ponte` e `vitoria-polvo` (fase 4) | `src/game/filme.js` |
 | `data/historia/filmes-fases.js` | `abertura`, `vitoria-colosso`, `vitoria-fortaleza` e `vitoria-mamute` | `src/game/filme-atores.js` (o mesmo, com os personagens) |
 | `data/historia/filmes-rio.js` | `abertura-rio` e `vitoria-arara` (fase 5) | `src/game/filme-atores.js` |
+| `data/historia/filmes-noronha.js` | `abertura-noronha` e `vitoria-tubarao` (fase 6) | `src/game/filme-atores.js` |
 
 **Quando toca:** a ficha da fase aponta uma cena (`cenaAntes`, `cenaVitoria`). Se houver um filme com o mesmo id, ele toca no lugar.
 A cena parada continua existindo como **reserva**, para o caso de o filme não montar. Se der erro no meio, ele acaba e a partida segue.
@@ -1894,6 +1895,8 @@ A cena parada continua existindo como **reserva**, para o caso de o filme não m
 | Campo | O que é |
 |---|---|
 | `duracao`, `mapa`, `palco`, `carros`, `imagens` | tempo total; mapa e metro da pista que servem de palco; se usa os carros da ponte; pinturas usadas |
+| `trocas` | para gastar menos memória: `t` (quando), `solta` (folhas que saem), `pede` (folhas que entram) e, se quiser, `espera` (o filme para até tantos segundos enquanto a folha nova abre; use num corte escuro) |
+| `semChefe` | `true` = a folha do chefão da fase sai da memória no começo do filme (só para filmes de vitória) |
 | `falas` | `t` (começo), `fala` (arquivo de voz), `quem`, `expressao`, `legenda`. Uma só começa depois que a outra acabou |
 | `sons` | `t`, `som` (evento de `data/audio/efeitos.js`), `lado` (metros à esquerda ou à direita) |
 | `musica` | `t`, `faixa` (`fase`, `chefe` ou `vitoria`), `nivel` (`baixinho`, `fundo`...). Peça a faixa nova alguns segundos antes |

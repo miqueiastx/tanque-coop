@@ -99,6 +99,8 @@ chefe chega), `dica-<chefe>` (Aurora, na primeira luta), `abertura-<lugar>` (ant
 | `dica-tubarao-aurora.wav` | Aurora | "Quando ele abrir a boca, mirem lá dentro!" | 2,8 s |
 | `tubarao-caiu-aurora.wav` | Aurora | "Isso! Ele ficou tonto! É agora, pilotos!" | 3,4 s |
 
+Fase 6, Fernando de Noronha (v0.58.0): `abertura-noronha-01-narrador`, `-02-vortex`, `-03-aurora` e `vitoria-tubarao-01-vortex`, `-02-aurora`, `-03-narrador`. O texto está nas legendas de `data/historia/filmes-noronha.js`.
+
 Nomes originais (v0.7.1): `narrador 1`, `vortex`, `narrador 2`, `aurora`, `colosso`, `fortaleza`,
 `mamute`, `Colosso, AURORA`, `Fortaleza, AURORA`, `Mamute, VÓRTEX`, `AURORA 2` (nesta ordem da tabela).
 Todas as 11 foram trocadas na v0.33.0 por vozes próprias, com o mesmo texto e o mesmo nome. A conferência foi por

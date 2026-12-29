@@ -323,7 +323,10 @@ A garagem nova do Tatu também usa sons emprestados. Troque em `data/garagem.js`
 | Lançador soltando mísseis | `missil_lancamento` | `missil` | o de sempre serve |
 
 O Netuno (v0.57.0) reaproveita `canhao_pesado` (arma da proa), `metralhadora_dupla` (arma de baixo), `bomba_aviao`, `nitro_turbina`, `arara_rasante`
-e `explosao_gigante`. Som novo, provisório e feito por código: `kit_mergulho` (motor, trancos e bolhas; a transformação dura 1,2 s).
+e `explosao_gigante`.
+
+Gravações prontas da v0.58.0 (`data/audio/arquivos-prontos.js`, feito à mão): `netuno_motor` e `netuno_motor_mar` (contínuos, em `sons.motor` e `sons.motorAgua` da ficha),
+`netuno_vira` e `netuno_mergulho` (filme e compra do Kit na garagem), `netuno_voo`, `netuno_nada`, `vidro_racha`, `agua_entra` e `filme_onda` (só nos filmes).
 
 Comprar uma peça toca `garagem_melhoria` e comprar uma arma toca `garagem_compra`, como na garagem de sempre.
 
