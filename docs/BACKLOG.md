@@ -7,11 +7,17 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.53.0 (área de teste e botões do jeito do jogador).
+Última conferência: v0.53.1 (bônus do Rio e fase 5 mais justos).
 
 ---
 
 ## Em andamento
+
+**Bônus do Rio e fase 5 mais justos (v0.53.1)**: pronto e conferido no PC. **Falta ver na TV.**
+
+- Bônus do Rio: base com 3200 de vida e inimigos com menos dano. Parado, só atirando, a base dura o mesmo que na Neve.
+- Fase 5: ondas comuns com 10% menos dano. A Arara e o ritmo não mudaram.
+- Regra nova para os bônus: além do robô de teste, medir a partida passiva; ela não pode durar menos que a da Neve menos 5 segundos.
 
 **Área de teste e botões do jeito do jogador (v0.53.0)**: pronto e conferido no PC. **Falta ver na TV e no S25.**
 
@@ -896,6 +902,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.53.1: dano das ondas da fase 5 e bônus do Rio.
 - v0.53.0: área de teste na garagem e botões configuráveis.
 - v0.52.1: ritmo das fases 4 e 5, bônus do Rio e a barra de dicas da garagem.
 - v0.52.0: robô dançarino, gestos e sons novos na oficina do robô.

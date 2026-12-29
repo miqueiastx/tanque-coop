@@ -2276,6 +2276,8 @@ os 3, com ícone (`icone`: trofeu, coracao, torre, estrela... de `src/engine/ui/
 
 ### Fase bônus "Defenda a Base"
 
+**Antes de mudar a dificuldade** (v0.53.1): jogue parado, só atirando, até a base cair. Não pode durar menos que a Neve menos 5 segundos.
+
 Uma ficha por fase em `data/bonus/` (`defenda-campos.js`, `defenda-canion.js`, `defenda-neve.js`,
 `defenda-ponte.js`, `defenda-rio.js`),
 registrada em `data/index.js` (lista `bonus`). Ela libera quando a fase do campo `fase` tem as 3 estrelas; no
