@@ -21,6 +21,19 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 
 ---
 
+# Conserto do Xbox (v0.46.1): tanques e robô que sumiam
+
+**Só foi testado no PC, com o navegador dizendo que é Xbox.** Uns 10 minutos.
+
+1. Confira **versão 0.46.1** no título. Em **Opções > Tela**, ligue o **medidor de desempenho**.
+2. **Fotografe a TV no menu.** Duas linhas importam: "3D: desligado (navegador do Xbox)" com a memória, e "desenhos perdidos".
+3. Garagem: passe pelos quatro tanques. Todos aparecem? O diamante do saldo aparece?
+4. Página do robô: a primeira bolinha é **Seu robô**, inteiro. Troque a cor e a cabeça e saia com **B**. Espere uns 10 segundos na garagem.
+5. O robô novo aparece no tanque, no mapa, na fase e na viagem? Feche o jogo, abra de novo: continua lá?
+6. **JOGAR**: o mapa abre na última fase que você jogou, com o robô já parado nela?
+7. Jogue uma fase até o fim. O resultado tem título, estrelas, textos e botões? Nas descidas, dá para ver os inimigos lá embaixo?
+8. Apareceu "Um instante!"? O jogo voltou completo? **Fotografe a linha "desenhos perdidos" no fim.**
+
 # Depois do 1080p (v0.46.0): a garagem do Titã em 3D
 
 **Só foi testado no PC.** Uns 10 minutos.

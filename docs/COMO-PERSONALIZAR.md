@@ -762,6 +762,17 @@ se ela passar atrás de um morro, o contorno dele em `morros`. Fase sem trecho f
 **Arte da oficina de um tanque:** `python -I ferramentas/processar_oficina.py <pasta com as peças> <tanque>` monta
 `assets/garagem/oficina-<tanque>.webp` e reescreve o bloco `pecas` de `data/oficina/<tanque>.js`.
 
+## 3D ligado ou desligado, e os desenhos que se perdem (v0.46.1)
+
+No Xbox o 3D fica desligado (`src/engine/tem-3d.js`) e valem as figuras prontas. A exceção é a oficina do robô.
+
+- **Para testar**: abra com `?3d=0` (desliga) ou `?3d=1` (liga). O aparelho lembra da escolha; `?3d=auto` esquece.
+- **Medidor de desempenho**: mostra se o 3D está ligado e por quê, a memória das imagens e das telas, quantas vezes os desenhos se perderam e o último que caiu.
+- **Robô guardado no aparelho** (`src/engine/robo-guarda.js`): as figuras do robô são feitas uma vez. Se o modelo ou o corte delas mudar, aumente `VERSAO`.
+- **Desenhos perdidos** (`data/ajustes.js`, `abertura.perda`): `descanso` = segundos entre um conserto e outro; `semPausa` = perdeu de novo antes disso, conserta sem pausar a luta.
+- **Câmera nas descidas** (`data/ajustes.js`, `camera.descida`): `margem` = folga embaixo da pista mais funda; `alvoTopo` = até onde o tanque pode subir na tela. Apague o bloco para desligar.
+- **Vitrine do Titã**: vem pronta em `assets/garagem/vitrine-tita.webp`, e `ferramentas/processar_cenario.py` não a refaz.
+
 ## A garagem do Titã em 3D (v0.46.0)
 
 Tudo fica em `data/oficina/tita.js`: câmeras, nomes das 20 peças, sons, e o quanto ele gira. A ficha do Titã aponta para lá em `garagem.oficina3d`.

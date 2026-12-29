@@ -7,11 +7,19 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.46.0 (garagem do Titã em 3D).
+Última conferência: v0.46.1 (conserto do Xbox).
 
 ---
 
 ## Em andamento
+
+**Conserto do Xbox (v0.46.1)**: conferido no PC, com o navegador dizendo que é Xbox. **Só vale como corrigido depois do teste na TV.** Na 0.46.0,
+tanques, robô e diamantes sumiam: o Xbox jogava fora os desenhos guardados e o jogo não percebia.
+
+- Agora qualquer desenho perdido é notado e tudo é refeito. O 3D fica desligado no Xbox, menos na oficina do robô.
+- O robô do jogador é fotografado ao sair da oficina e guardado no aparelho.
+- O medidor mostra o 3D, a memória e os desenhos perdidos.
+- **Falta**: no Xbox, a pintura do título e do menu continua com o robô de sempre, porque ela é montada em 3D.
 
 **Garagem do Titã em 3D (v0.46.0)**: pronta e conferida no PC. **Falta ver na TV e no S25.** A página dele é uma cena 3D: gira com o analógico direito, o
 mouse ou o dedo, e as 20 peças voam da bancada, encaixam e mostram o que fazem.
@@ -794,6 +802,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.46.1: **conserto do Xbox** (`src/engine/tem-3d.js`, `vigia-desenho.js`, `robo-guarda.js`); robô inteiro na oficina, mapa na última fase jogada e câmera que mostra as descidas.
 - v0.46.0: **garagem do Titã em 3D** (`src/game/garagem-tita.js`, `src/game/tita-vivo.js`, `data/oficina/tita.js`).
 - v0.45.0: **Titã 3D na partida** com as peças compradas; canhões de antebraço no lugar do punho-foguete.
 - v0.44.0: **robô do jogador nas pinturas** (título, história e vitrines); título guardado no aparelho (`src/engine/foto-titulo.js`).
