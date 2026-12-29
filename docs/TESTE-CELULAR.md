@@ -1,8 +1,8 @@
-# Teste no celular (v0.52.1)
+# Teste no celular (v0.53.0)
 
 O jogo no celular foi testado **só em simulação, no PC**. Nada aqui foi visto num aparelho de verdade. Uns 10 minutos.
 
-Abra `https://miqueiastx.github.io/tanque-coop/` no Chrome (Android) ou no Safari (iPhone) e confira **versão 0.52.1** no canto do título.
+Abra `https://miqueiastx.github.io/tanque-coop/` no Chrome (Android) ou no Safari (iPhone) e confira **versão 0.53.0** no canto do título.
 Marque o que deu certo; no que der errado, tire uma foto da tela.
 
 ## 1. Abrir e instalar
@@ -91,6 +91,10 @@ Marque o que deu certo; no que der errado, tire uma foto da tela.
 ## 2o. O robô dança (v0.52.0, no S25)
 - [ ] Oficina do robô: toque nele. Ele dança? Dá para girar com o dedo no meio da dança?
 - [ ] Bloqueie a tela no meio da dança. A música para?
+
+## 2p. Área de teste (v0.53.0, no S25)
+- [ ] Garagem: toque em **Testar**. A lista de poderes atrapalha os botões?
+- [ ] Pausa > Garagem: volta para o mesmo veículo?
 
 ## 3. Fase 1
 - [ ] Alavanca à esquerda: anda devagar e depressa?

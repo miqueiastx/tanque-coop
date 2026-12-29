@@ -7,11 +7,17 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.52.1 (Lebre, bônus do Rio e barra da garagem).
+Última conferência: v0.53.0 (área de teste e botões do jeito do jogador).
 
 ---
 
 ## Em andamento
+
+**Área de teste e botões do jeito do jogador (v0.53.0)**: pronto e conferido no PC. **Falta ver na TV e no S25.**
+
+- Garagem, botão Menu (no toque, "Testar"): pista de treino com alvos que voltam, saco de pancada com o dano por segundo e a lista dos poderes. Não vale diamante nem progresso.
+- Opções > Botões e a pausa da área de teste: trocar o botão (ou a tecla) de cada comando da partida. Uma lista para o tanque e outra para o drone.
+- Os menus continuam com os botões de sempre. O toque não muda.
 
 **Acertos depois da 0.52.0 (v0.52.1)**: pronto e conferido no PC. **Falta ver na TV.**
 
@@ -890,6 +896,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.53.0: área de teste na garagem e botões configuráveis.
 - v0.52.1: ritmo das fases 4 e 5, bônus do Rio e a barra de dicas da garagem.
 - v0.52.0: robô dançarino, gestos e sons novos na oficina do robô.
 - v0.51.0: menu novo, mapa mais curto, bônus das fases 4 e 5 e estrela da vida em um terço.

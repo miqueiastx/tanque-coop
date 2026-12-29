@@ -34,6 +34,17 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 7. Jogue uma fase até o fim. O resultado tem título, estrelas, textos e botões? Nas descidas, dá para ver os inimigos lá embaixo?
 8. Apareceu "Um instante!"? O jogo voltou completo? **Fotografe a linha "desenhos perdidos" no fim.**
 
+# Depois do 1080p (v0.53.0): área de teste e botões
+
+1. Garagem, num tanque seu: aperte **Menu** (☰). Abre a pista de treino? Use tudo da lista de baixo: a marca verde aparece?
+2. Bata no saco de pancada. O número do dano por segundo faz sentido? Troque a arma e compare.
+3. Ligue o segundo controle no meio e aperte A. Ele assume o drone?
+4. Pausa > **Botões**: troque o tiro para o **LT** e o poder 1 para o **B**. Apertar **B** ali saiu da tela ou do jogo?
+5. Volte à pista e jogue uma fase. O círculo do poder no alto mostra o botão novo? Os menus continuam com A e B?
+6. **Voltar ao padrão**: tudo voltou?
+
+---
+
 # Depois do 1080p (v0.52.1): acertos
 
 1. Garagem: a barra com os botões (A, LB, RB, B) aparece embaixo em todas as páginas?

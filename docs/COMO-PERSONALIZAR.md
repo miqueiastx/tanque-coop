@@ -2316,6 +2316,21 @@ Sem as imagens, aparece o castelinho por código (bloco `cores`).
 **Barra em cima da base**: `barraBase` em `data/ajustes.js` (tamanho, a partir de
 quanto pisca, tremor ao levar golpe, e por quanto tempo a barra do topo avisa quando a base está fora da tela). As cores são as de `hud.vida`.
 
+## A área de teste (v0.53.0)
+
+Abre pela garagem (botão Menu; no toque, "Testar"). Os alvos ficam em `data/area-teste.js`: `tipo` `torre`, `saco`, `anda` ou `voa`,
+com `x` em metros. `voltaEm` = segundos até o alvo voltar; `especialEm` = segundos até o especial encher de novo; `saco.janela` = segundos
+da conta do dano por segundo; `placas` = textos na pista; `faixa` = a lista de poderes embaixo da tela.
+
+A pista é `data/mapas/campo-de-treino.js`. Três campos novos do `terreno`, que servem para qualquer mapa: `perfil` (relevo ponto a ponto,
+`[[metros, altura], ...]`), `pontas` (`[começo, fim]`: o tanque não passa daí) e `firme: true` (explosão marca, mas não cava).
+
+## Os botões de cada comando (v0.53.0)
+
+O padrão continua em `data/controles.js` (`botoes` e `teclado`). O jogador troca em Opções > Botões, e a escolha dele fica no progresso
+(opção `botoes`). Dois comandos da partida não podem usar o mesmo botão, e só valem os de 0 a 7 (A, B, X, Y, LB, RB, LT, RT).
+Os menus sempre usam o padrão. Nos textos, escreva `{especial}` onde entra o botão do especial. A regra das trocas está em `src/game/botoes.js`.
+
 ## O jogo no celular: botões, menus e carga (v0.40.0)
 
 Tudo fica em `data/toque.js`. Sem tela de toque (PC, Xbox), nada desse arquivo é lido.
