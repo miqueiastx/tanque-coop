@@ -7,11 +7,16 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.50.0 (Arara em 3D).
+Última conferência: v0.50.1 (calçadão do Rio e filme).
 
 ---
 
 ## Em andamento
+
+**Calçadão do Rio e filme (v0.50.1)**: pronto e conferido no PC. **Falta ver na TV e no S25.**
+
+- O piso da orla virou um calçadão só, de pedrinhas, com ondas grandes e a luz de cada poste no chão. O terreno é o mesmo.
+- Abertura do Rio: a Arara aparece inteira contra a lua e atrás do Vórtex.
 
 **A Arara em 3D (v0.50.0)**: pronto e conferido no PC. **Falta ver na TV e no S25.**
 
@@ -866,6 +871,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.50.1: calçadão da Orla do Rio redesenhado e Arara inteira no filme de abertura.
 - v0.50.0: Arara em 3D (fotos do modelo, sem WebGL), com virada de frente e mergulho de asas recolhidas.
 - v0.49.3: ondas no passo do tanque, sem espera no fim da pista, e um só convento na Terceira Ponte.
 - v0.49.2: melhorias dos drones e do Titã sem 3D em círculos, com a fala da Aurora no lugar do painel.

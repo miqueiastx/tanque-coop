@@ -34,6 +34,15 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 7. Jogue uma fase até o fim. O resultado tem título, estrelas, textos e botões? Nas descidas, dá para ver os inimigos lá embaixo?
 8. Apareceu "Um instante!"? O jogo voltou completo? **Fotografe a linha "desenhos perdidos" no fim.**
 
+# Depois do 1080p (v0.50.1): o calçadão do Rio
+
+**Só foi testado no PC.** O começo da fase 5 basta.
+
+1. Agora dá para entender que o chão é um calçadão de ondas? Ficou bonito com a luz dos postes?
+2. A sombra das bombas e a faixa do mergulho continuam fáceis de ver?
+3. Avançando depressa, engasga?
+4. No filme de abertura do Rio, a Arara aparece inteira na frente da lua?
+
 # Depois do 1080p (v0.50.0): a Arara em 3D
 
 **Só foi testado no PC.** Uma partida na fase 5, até o fim, com filme e tudo.

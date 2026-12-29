@@ -319,15 +319,16 @@ Precisa dos dois blocos juntos; sem eles o mapa é o de sempre.
 
 #### Calçadão: o chão da orla (v0.35.0)
 
-`chao.ponte.estilo: 'orla'` troca o tabuleiro por piso liso, mureta, faixa de mosaico em ondas, meio-fio e rua. Exemplo:
+`chao.ponte.estilo: 'orla'` troca o tabuleiro por um calçadão de pedrinhas com três ondas grandes, mureta, meio-fio e rua (v0.50.1). Exemplo:
 `data/mapas/orla-do-rio.js`; quem pinta é `src/engine/chao-orla.js`. A explosão continua só marcando. O validador cobra todos os campos.
 
 | Campo | O que é |
 |---|---|
 | `terreno.ponte.ondas` | lombadas largas: `altura` e `comprimento` em metros (até 15 graus). Vale também na ponte comum |
 | `chao.ponte.abaixo` | cor da rua até o fim da tela. Tem de ser **igual a `rua.cor`**, senão aparece um degrau com a câmera longe |
-| `chao.ponte.mosaico` | `altura` da faixa, `onda` (metros de cada onda), `meioFio` (metros), cores `clara` e `escura`. O mosaico fica **abaixo** do piso, para não esconder as rodas |
-| `chao.ponte.rua` | `cor`, `corEscura` (sombra do meio-fio) e `faixa` (o tracejado) |
+| `chao.ponte.mosaico` | `altura` das ondas, `onda` (metros de cada uma), `meioFio` (metros), cores `clara` (o piso) e `escura`, e `noite` (`rgba(...)` que escurece tudo). As ondas ficam **abaixo** da linha das rodas |
+| `chao.ponte.luz` | a mancha de cada poste no chão: `largura` e `altura` em metros, `cor` e `forca` (0 a 1). `inicio`, `fim` e `cada` têm de ser **iguais aos do poste** em `objetos.ritmo` |
+| `chao.ponte.rua` | `cor` |
 | `voadores.halo` | mancha clara atrás de quem voa, para mapas de noite: `cor`, `forca` (0 a 1), `largura` e `altura` em metros |
 
 - A pintura do meio acaba num piso cinza. O `topo` das camadas foi escolhido para a mureta esconder esse piso; se mexer nele, olhe a pista inteira.
@@ -1182,7 +1183,7 @@ nível) e `toque` (largura da área do dedo, 88 ou mais). A fala da Aurora está
 
 **Quem corre não espera (v0.49.3)**: `data/modos/ondas.js`, `ritmo`. Quanto mais o tanque está adiantado das ondas, mais juntos chegam os inimigos; ninguém
 deixa de vir e o limite de vivos é o mesmo. `lutaNoFim`: metros antes do fim em que o chefão já deveria chegar. `folga` e `cheia`: quanto da pista (0 a 1) é
-preciso estar adiantado para começar e para valer tudo. Valendo tudo, `intervalo` são os segundos entre inimigos, `pausa` entre ondas e `vazio` com a pista vazia.
+preciso estar adiantado para começar e para valer tudo. Valendo tudo, `intervalo` são os segundos entre inimigos, `pausa` entre ondas e `vazio` com a pista vazia. `vivos`: com mais inimigos que isto na pista, vale o passo de sempre.
 Se ficar difícil para quem corre, aumente `intervalo` e `pausa`. Sem o bloco, o ritmo é o antigo.
 
 ## Como ajustar uma peça de fábrica

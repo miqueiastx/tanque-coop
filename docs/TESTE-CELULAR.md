@@ -1,8 +1,8 @@
-# Teste no celular (v0.50.0)
+# Teste no celular (v0.50.1)
 
 O jogo no celular foi testado **só em simulação, no PC**. Nada aqui foi visto num aparelho de verdade. Uns 10 minutos.
 
-Abra `https://miqueiastx.github.io/tanque-coop/` no Chrome (Android) ou no Safari (iPhone) e confira **versão 0.50.0** no canto do título.
+Abra `https://miqueiastx.github.io/tanque-coop/` no Chrome (Android) ou no Safari (iPhone) e confira **versão 0.50.1** no canto do título.
 Marque o que deu certo; no que der errado, tire uma foto da tela.
 
 ## 1. Abrir e instalar
@@ -79,6 +79,9 @@ Marque o que deu certo; no que der errado, tire uma foto da tela.
 
 ## 2l. Arara em 3D (v0.50.0, no S25)
 - [ ] Fase 5 até o fim: a Arara engasga ao chegar, ao virar ou ao mergulhar? O balão da Aurora ficou longe dos botões?
+
+## 2m. Calçadão do Rio (v0.50.1, no S25)
+- [ ] Fase 5: o chão parece um calçadão? A sombra das bombas aparece bem? Engasga ao avançar?
 
 ## 3. Fase 1
 - [ ] Alavanca à esquerda: anda devagar e depressa?
