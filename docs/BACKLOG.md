@@ -935,7 +935,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
-- v0.58.1: ondas 3 a 5 de Noronha mais fortes (nível 2: de 100% para 78% sozinho e 90% com a criança); a garagem não anuncia peça que o Kit já trouxe.
+- v0.58.1: ondas 3 a 5 de Noronha mais fortes (tudo no nível 2, com escudo e conserto também: de 100% para 88% sozinho e 80% com a criança); a garagem não anuncia peça que o Kit já trouxe.
 - v0.58.0: filmes da fase 6 e nove gravações de verdade (motor do Netuno no ar e na água, transformação, vidro, água).
 - v0.57.1: Netuno aguenta uns 25 s parado no bônus do Rio (`danoVoando`).
 - v0.57.0: Netuno no lugar do Pelicano, com as compras aparecendo no desenho.
