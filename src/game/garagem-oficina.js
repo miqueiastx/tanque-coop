@@ -44,6 +44,7 @@ export class Oficina {
     this.guarda = new Map();  // silhuetas e contornos já pintados
     this.eixo = null;         // o analógico está empurrado para este lado
     this.mouse = null; this.id = null; this.arquivo = null; this.folhas = [];
+    this.remendos = new Map();   // folha do tanque -> remendo dela: saem juntos da memória
   }
 
   // ------------------------------------------------------------ dados
@@ -58,25 +59,36 @@ export class Oficina {
     // v0.41.0: as armas têm folha própria e posição contada do encaixe: aqui elas vão para o encaixe DESTE tanque
     for (const k in A.pecas) {
       const [x, y, l, a, px, py] = A.pecas[k], q = this.P[k] = k[0] === 'i' ? [x, y, l, a, 0, 0] : [x, y, l, a, px + ex, py + ey];
-      q.arma = true;
+      q.arma = true; if (o.encaixe) q.remendo = o.encaixe.pecas[k];
       if (/^[a-z]+-\d$/.test(k)) this.P['a-' + k] = q;   // 'a-canhao-3' = a arma na bancada e voando
     }
   }
   // De que imagem sai a peça l: um desenho próprio (o robô), a folha das armas ou a do tanque.
   fonte(l) { return l[6] || (l.arma ? imagem(this.A.arquivo).img : this.img); }
+  // v0.47.1: o pedaço pintado da arma, na cor deste tanque, por cima da peça l desenhada em (x, y) no tamanho z.
+  // de, ate = só esta faixa da peça (no tiro o cano corre e o soquete fica).
+  remendar(ctx, l, x, y, z = 1, de = 0, ate = 1e9) {
+    const r = l.remendo, im = r && imagem(this.o.encaixe.arquivo);
+    if (!r || !im.pronta) return;
+    const a = Math.max(de, r[4]), b = Math.min(ate, r[4] + r[2]);
+    if (b > a) ctx.drawImage(im.img, r[0] + a - r[4], r[1], b - a, r[3], x + a * z, y + r[5] * z, (b - a) * z, r[3] * z);
+  }
   // v0.41.0: a página mostrada é de outro tanque: troca de ficha e pede a folha dele. A do tanque anterior fica guardada.
   mostrar(p, id) {
     if (this.id !== null) this.recolher();
     this.parte = null; this.vagas.clear(); this.ordemArmas = []; this.luzRaio01 = 0; this.pecaRaio = null; this.sobre = 'arma';
     this.usarFicha(p, id); this.arquivo = this.o.arquivo;
-    imagem(this.arquivo); imagem(this.A.arquivo);
+    imagem(this.arquivo); imagem(this.A.arquivo); if (this.o.encaixe) { imagem(this.o.encaixe.arquivo); this.remendos.set(this.arquivo, this.o.encaixe.arquivo); }
     this.folhas = [this.arquivo, ...this.folhas.filter((q) => q !== this.arquivo)];
     for (const q of this.folhas.splice(2)) this.soltarFolha(q);
     this.escTanque = this.o.escala || 1; this.montar(p); this.aparece = this.img ? 1 : 0; this.semFolha = 0;
   }
   // A folha deste tanque ainda está chegando? A página espera com a plataforma vazia, sem mostrar o desenho antigo. Demorou ou falhou: aí sim, ele.
   get chegando() { return !this.img && this.semFolha < 4 && ![this.arquivo, this.A.arquivo].some((q) => imagem(q).erro); }
-  soltarFolha(arq) { if (temImagem(arq)) { const im = imagem(arq).img; im.onerror = im.onload = null; soltarImagens([arq]); im.removeAttribute('src'); } }
+  soltarFolha(arq) {
+    const r = this.remendos.get(arq); if (r) { this.remendos.delete(arq); this.soltarFolha(r); }
+    if (temImagem(arq)) { const im = imagem(arq).img; im.onerror = im.onload = null; soltarImagens([arq]); im.removeAttribute('src'); }
+  }
   desenhoArma(p, arma) { return p.f.armas[arma].loja.desenho; }
   nivel(p, parte) { return Math.min(NIVEIS, p.progresso.niveis(this.id)[this.o.partes[parte].melhoria] || 0); }
   montagem(p, parte, n, desenho) {
@@ -172,7 +184,7 @@ export class Oficina {
     this.folhas = []; this.guarda.clear(); this.toque = null; this.arquivo = null; this.recolher(); this.graos.length = 0;
   }
   get pixels() { let n = 0; for (const o of this.guarda.values()) { const c = o.o || o; n += (c.width || 0) * (c.height || 0); } return n; }   // desenhos guardados (diagnóstico de memória)
-  get img() { if (!this.arquivo) return null; const r = imagem(this.arquivo); return r.pronta && imagem(this.A.arquivo).pronta ? r.img : null; }
+  get img() { if (!this.arquivo) return null; const r = imagem(this.arquivo); const e = this.o.encaixe && imagem(this.o.encaixe.arquivo); return r.pronta && imagem(this.A.arquivo).pronta && (!e || e.pronta || e.erro) ? r.img : null; }
 
   // ------------------------------------------------------------ controle
   // Analógico: um empurrão = um passo (solta para andar de novo).
@@ -478,9 +490,9 @@ export class Oficina {
     const l = this.P[n];
     if (!l || al <= 0) return;
     const a = ctx.globalAlpha;
-    ctx.globalAlpha = a * al; ctx.drawImage(this.fonte(l), l[0], l[1], l[2], l[3], l[4] + dx, l[5] + dy, l[2], l[3]); ctx.globalAlpha = a;
+    ctx.globalAlpha = a * al; ctx.drawImage(this.fonte(l), l[0], l[1], l[2], l[3], l[4] + dx, l[5] + dy, l[2], l[3]); this.remendar(ctx, l, l[4] + dx, l[5] + dy); ctx.globalAlpha = a;
   }
-  solta(ctx, n, x, y, w, h, al = 1) { const l = this.P[n]; if (al <= 0) return; ctx.globalAlpha = al; ctx.drawImage(this.fonte(l), l[0], l[1], l[2], l[3], x, y, w, h); ctx.globalAlpha = 1; }
+  solta(ctx, n, x, y, w, h, al = 1) { const l = this.P[n]; if (al <= 0) return; ctx.globalAlpha = al; ctx.drawImage(this.fonte(l), l[0], l[1], l[2], l[3], x, y, w, h); this.remendar(ctx, l, x, y, w / l[2]); ctx.globalAlpha = 1; }
   // No tiro só o cano corre: o soquete, a luva e as aletas (até canoDe) ficam parados e o cano desliza por dentro.
   // Serve também para a arma no meio de uma troca (a-, b-) e para a ponta que sai (o-), que recua inteira.
   arma(ctx, n, dx, al = 1) {
@@ -493,6 +505,7 @@ export class Oficina {
     ctx.globalAlpha = a * al;
     ctx.drawImage(im, l[0] + c0, l[1], l[2] - c0, l[3], l[4] + c0 + dx, l[5], l[2] - c0, l[3]);
     ctx.drawImage(im, l[0], l[1], c0, l[3], l[4], l[5], c0, l[3]);
+    this.remendar(ctx, l, l[4] + dx, l[5], 1, c0); this.remendar(ctx, l, l[4], l[5], 1, 0, c0);
     ctx.globalAlpha = a;
   }
   silhueta(n, cor) {

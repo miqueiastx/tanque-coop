@@ -7,6 +7,16 @@ import armas from './armas.js';
 
 export default {
   arquivo: 'assets/garagem/oficina-jabuti.webp',
+  // v0.47.1: a giratória e o raio são pintados na cor do Tatu; aqui, só o pedaço pintado, na cor deste tanque, colado por cima.
+  // pecas (geradas da folha das armas da 0.42.2): [x, y, largura, altura no remendo, x, y dentro da peça]. Mudou a folha das armas? Refaça.
+  encaixe: { arquivo: 'assets/garagem/oficina-encaixe-jabuti.webp', pecas: {
+      'b-metra-2': [124, 146, 106, 115, 2, 0], 'b-metra-3': [2, 343, 119, 68, 2, 0], 'b-metra-5': [363, 2, 116, 117, 3, 0],
+      'b-raio-2': [241, 264, 107, 70, 2, 0], 'b-raio-5': [120, 2, 118, 135, 3, 10], 'metra-0': [467, 264, 119, 68, 2, 0],
+      'metra-1': [233, 146, 118, 114, 3, 0], 'metra-2': [482, 2, 119, 115, 2, 0], 'metra-3': [2, 146, 119, 115, 2, 0],
+      'metra-4': [241, 2, 119, 118, 2, 0], 'metra-5': [354, 146, 118, 114, 2, 0], 'raio-0': [124, 343, 119, 66, 2, 0],
+      'raio-1': [124, 264, 114, 70, 2, 0], 'raio-2': [351, 264, 113, 69, 2, 0], 'raio-3': [2, 264, 119, 76, 2, 0], 'raio-4': [2, 2, 115, 141, 6, 4],
+      'raio-5': [475, 146, 119, 114, 2, 40]
+  } },
   robo: { x: 448, base: 163, escala: 0.335, vizinhas: { direita: 'lanca', baixo: 'blindagem' } },   // o robô do jogador na escotilha: x do desenho dele, corte do busto e tamanho (v0.39.0)
   armas, escapeNaFrente: true, fundo: 'furo', eixo: [834, 261], chao: 684, escala: 0.84, fumaca: [95, 330], bala: 470, bate: [995, 1190],
   partes: {

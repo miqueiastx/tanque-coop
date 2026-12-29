@@ -1678,6 +1678,7 @@ function validarOficina(b, o, g, exigir, armas) {
   for (const k of ['chao', 'bala']) exigir(f && num(f[k]), `${q}: "${k}" precisa ser um número (pixels da cena)`);
   const par = (a) => Array.isArray(a) && a.length === 2 && a.every(num);
   if (!f || !f.partes || !f.pecas || !f.camadas || !f.troca || !f.alvo || !f.armas) { exigir(false, `${q}: faltam blocos (partes, camadas, troca, alvo, pecas, armas)`); return; }
+  if (f.encaixe !== undefined) exigir(typeof f.encaixe.arquivo === 'string' && f.encaixe.pecas && Object.entries(f.encaixe.pecas).every(([k, v]) => f.armas.pecas && f.armas.pecas[k] && Array.isArray(v) && v.length === 6 && v.every(num) && v[4] + v[2] <= f.armas.pecas[k][2] + 4 && v[5] + v[3] <= f.armas.pecas[k][3] + 4), `${q}, encaixe: "arquivo" e "pecas" com seis números cada, só de peças da folha das armas e sem passar do tamanho delas`);
   exigir(par(f.eixo), `${q}: "eixo" precisa ser [x, y] (onde a arma encaixa na torre)`);
   exigir(par(f.bate) && par(f.fumaca), `${q}: "bate" (sem e com a pá) e "fumaca" precisam ser dois números`);
   if (f.camera !== undefined) exigir(num(f.camera.x) && num(f.camera.y) && f.camera.zoom >= 1, `${q}, camera: precisa de x, y e zoom de pelo menos 1`);
