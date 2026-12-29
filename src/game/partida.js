@@ -33,7 +33,8 @@ import { Destrocos, ROBO } from '../engine/destrocos.js';
 import { pausarObras, obrasPausadas, garagemAberta } from '../engine/robo-obra.js';
 import { OlharRobo } from './olhar-robo.js';
 import { Veiculo } from '../engine/veiculo.js';
-import { Suporte } from '../engine/suporte.js';
+import { criarVeiculo, criarSuporte } from '../engine/aeronave.js';
+import { Pelicano } from './pelicano.js';
 import { Chefe } from '../engine/chefe.js';
 import { AvisosSolo } from '../engine/avisos.js';
 import { Habilidades, tocandoAlgo } from '../engine/habilidades.js';
@@ -166,9 +167,11 @@ export class Partida {
       // v0.13.0 (Robô Titã): Soco-Foguete, Chuva de Mísseis e o teto do Pulo a Jato
       soco: (v, def) => this.tita.soco(this, v, def),
       chuvaMisseis: (v, def) => this.tita.chuvaMisseis(this, v, def),
-      tetoPulo: (v, def) => this.tetoPulo(v, def)
+      tetoPulo: (v, def) => this.tetoPulo(v, def),
+      pelicano: (v, def) => this.pelicano.usar(this, v, def)
     };
     this.tita = new EfeitosTita();
+    this.pelicano = new Pelicano();   // v0.54.0
     this.voadores = new Voadores();
     // v0.36.0: lutas especiais de chefe (mesma forma: src/game/luta-chefe.js); surgirChefe escolhe pela ficha
     this.lutas = { tentaculos: new Tentaculos(), voo: new LutaArara() };
@@ -589,7 +592,7 @@ export class Partida {
   // aparece quando um módulo age (ver sinalizar).
   escolherFichas() {
     const f = this.f, pr = this.progresso, tr = this.treino && this.selecao, id = (tr && tr.tanque) || this.tanqueEscolhido();
-    const mt = montarEquipado(f, pr, id), md = montarEquipado(f, pr, (tr && tr.drone) || 'drone');   // área de teste: o da página, sem trocar o escolhido
+    const mt = montarEquipado(f, pr, id), md = montarEquipado(f, pr, mt.ficha.tripulante || (tr && tr.drone) || 'drone');   // área de teste: o da página, sem trocar o escolhido
     this.fichaTanque = mt.ficha;
     this.fichaDrone = md.ficha;
     this.efeitosModulos = { ...md.efeitos };
@@ -619,12 +622,13 @@ export class Partida {
     const xBase = fbase ? this.mapa.terreno.paredeBorda + fbase.largura / 2 + 1 : 0;
     const x = fbase ? xBase + this.bonus.tanqueAFrente : this.mapa.posicaoInicial;
     const ft = this.fichaTanque;
-    this.tanque = new Veiculo(this.mundo, ft, this.f.armas[ft.canhao.arma], x,
+    this.tanque = criarVeiculo(this.mundo, ft, this.f.armas[ft.canhao.arma], x,
       this.alturaMaxima(x, ft.chassi.largura / 2), 1, EQUIPE_JOGADOR);
     this.tanque.terreno = this.terreno;   // v0.28.0: os pés do Titã seguem o chão de verdade
     this.veiculos = [this.tanque];
     this.inimigos = [];
-    this.drone = new Suporte(this.fichaDrone, this.f.armas[this.fichaDrone.arma]);
+    this.drone = criarSuporte(this.fichaDrone, this.f.armas[this.fichaDrone.arma], this.tanque);
+    this.pelicano.limpar();
     this.drone.armaTurbo = this.fichaDrone.armaTurbo ? this.f.armas[this.fichaDrone.armaTurbo] : null;
     this.raios.limpar(); this.apagao.limpar(); this.armasTanque.limpar();
     this.drone.carga = null;    // Olhar de Coruja carregando (v0.12.0)
@@ -1016,6 +1020,7 @@ export class Partida {
         t.acelerar(0);
         this.armasTanque.gatilho(this, t, false, dt);
       }
+      if (t.voa) this.pelicano.voar(this, t, j1.subir, j1.girarMira !== 0 || (toque.botoes && !!this.toque.mirando()), dt, jogando);
       this.habTanque.atualizar(dt);
       this.habTanque.atualizarImpulso(t, dt, this.acoesHab, jogando ? j1.mover : 0);
       this.habTanque.atualizarSalva(t, dt, this.acoesHab);
@@ -1039,7 +1044,7 @@ export class Partida {
       this.verificarDesvirar(t);
       if (!j1.seg.desvirar) this.soltarY = false;
       this.focoX = t.x;
-      this.focoY = t.y;
+      this.focoY = t.voa ? this.pelicano.focoY(t, dt) : t.y;
     }
 
     if (jogando) {
@@ -1088,6 +1093,7 @@ export class Partida {
     if (pd.piscarComTanque && t.piscar > 0 && !this.tanquePiscava) d.piscar = pd.piscar.duracao;
     this.tanquePiscava = t.piscar > 0;
     d.atualizar(dt);
+    if (this.pelicano.ima) this.pelicano.puxar(this, dt);
     this.raios.atualizar(dt); this.armasTanque.atualizar(dt);
     if (d.carga) atualizarCarga(this, dt, EQUIPE_JOGADOR, this.pintar.dronesNovos);
     if (this.abelhas.lista.length) this.abelhas.atualizar(this, dt, jogando);
@@ -1715,6 +1721,7 @@ export class Partida {
   dicaDeInimigo() {
     const pr = this.registro, l = this.f.textos.dicaInimigo, h = this.hud;
     if (!pr || h.dicaTempo > 0 || h.falando || (this.desempenho && this.desempenho.lab.testando)) return;
+    if (this.tanque.voa && !pr.dicaVista('pelicano')) { h.dica(this.f.textos[toque.botoes ? 'pelicanoDicaToque' : this.droneManual ? 'pelicanoDicaDois' : 'pelicanoDica'], this.f.ajustes.hud.tempoDica); pr.marcarDica('pelicano'); return; }
     for (const e of this.inimigos) {
       const id = e.ficha.id;
       if (!e.vivo || !l[id] || Math.abs(e.x - this.camera.x) > this.camera.meiaLargura || pr.dicaVista(id)) continue;
@@ -2294,6 +2301,7 @@ export class Partida {
     if (tent) tent.desenharAtras(ctx, this);
     if (pin.terreno) this.cenario.desenharChao(ctx, cam);
     if (pin.objetos && ponte) { this.cenario.desenharObjetos(ctx, cam, 'atras'); cam.aplicar(ctx, this.tela.escala); }
+    if (this.tanque.voa && this.tanque.vivo && pin.veiculos) this.pelicano.sombra(ctx, this);
     if (tent) { tent.desenharSombras(ctx, this); tent.desenharFrente(ctx, this, false); }
     if (this.minas.lista.length && pin.projeteis) this.minas.desenhar(ctx, this.tempo, this.f.estilo.paleta.contorno);
     // destroços atrás dos veículos: nunca escondem o tanque nem um inimigo

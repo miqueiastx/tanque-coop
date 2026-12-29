@@ -57,7 +57,7 @@ export default {
   pausado: 'PAUSA',
   // v0.41.0: um controle apagou no meio da partida. toque, teclado, outro e semDrone = o botão, conforme o que dá para fazer
   controleCaiu: {
-    titulo: 'CONTROLE DESLIGADO', jogador: ['Jogador 1 (tanque)', 'Jogador 2 (drone)'], religar: 'Ligue o controle de novo e aperte A.', xbox: 'Não voltou? Escolha “Usar os controles do jogo”.',
+    titulo: 'CONTROLE DESLIGADO', jogador: ['Jogador 1 (tanque)', 'Jogador 2 (drone)'], jogadorVoo: ['Jogador 1 (piloto)', 'Jogador 2 (copiloto)'], religar: 'Ligue o controle de novo e aperte A.', xbox: 'Não voltou? Escolha “Usar os controles do jogo”.',
     toque: 'CONTINUAR PELO TOQUE', teclado: 'TECLADO: APERTE ENTER', outro: 'SEGUIR COM O OUTRO', semDrone: 'CONTINUAR SEM O JOGADOR 2'
   },
   somDesativado: 'Som desativado',
@@ -114,6 +114,11 @@ export default {
   pontos: '{n} pts',
   tanque: 'TANQUE',
   drone: 'DRONE',
+  // v0.54.0 (Pelicano): o Jogador 2 é o copiloto
+  copiloto: { drone: 'COPILOTO', droneAuto: 'COPILOTO (auto)', droneSolo: 'COPILOTO (botões J1)', nome: 'Copiloto', piloto: 'PILOTO', sozinho: 'Vazio? O copiloto atira sozinho' },
+  pelicanoDica: ['PELICANO: VOCÊ VOA!', 'Analógico esquerdo: voar e subir.', 'O copiloto cuida do canhão de baixo.'],
+  pelicanoDicaDois: ['PELICANO: VOO EM DUPLA!', 'Jogador 1 voa e atira pelo bico.', 'Jogador 2 mira o canhão de baixo.'],
+  pelicanoDicaToque: ['PELICANO: VOCÊ VOA!', 'Alavanca para cima: subir.', 'Para baixo: descer.'],
   droneAuto: 'DRONE (auto)',
   droneSolo: 'DRONE (botões J1)',   // modo solo: A/B/X do drone ficam no controle do Jogador 1
   desvirar: 'Segure {especial} para desvirar',
@@ -147,8 +152,10 @@ export default {
   garagemFala: {
     custa: '{nome}: {explica} {valor}. Custa {custo} diamantes.',
     falta: '{nome}: {explica} {valor}. Custa {custo}: faltam {falta} diamantes.',
-    maximo: '{nome}: {explica} Já está no máximo!'
+    maximo: '{nome}: {explica} Já está no máximo!',
+    unica: '{nome}: {explica} Já é seu!'
   },
+  garagemJaTem: 'Já é seu!',
   garagemPoder: 'Poder {n}',
   dicaGaragemPoder: 'Melhore seu tanque na garagem!',
 

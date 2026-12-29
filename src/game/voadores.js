@@ -53,7 +53,8 @@ export class Voadores {
   controlar(p, e, dt, jogando) {
     const F = e.ficha.voador, q = e.dados, d = p.drone, t = p.tanque, som = e.ficha.sons || {};
     if (e.desligado > 0) { p.apagao.segurarVoador(p, e, dt, this.pisoEm(p, e, e.x), F.desligado); return; }   // v0.37.0
-    const ritmo = dt * (e.mods.length ? multiplicador(e, 'ritmoMult') : 1);
+    const vm = t.voa ? t.ficha.voo.mosquito : null;   // v0.54.0: o Pelicano chama mais a atenção deles
+    const ritmo = dt * (e.mods.length ? multiplicador(e, 'ritmoMult') : 1) * (vm ? vm.ritmo : 1);
     if (jogando && q.entrou) q.idade += dt;
     if (!q.cansado && q.idade >= F.cansaco.depois) { q.cansado = true; this.conta.cansados++; }
 
@@ -116,7 +117,7 @@ export class Voadores {
   soltarDardo(p, e, D) {
     e.ponta(tmp);
     const d = p.drone, a = Math.atan2(d.y + d.balanco - tmp.y, d.x - tmp.x);
-    this.dardos.push({ D, som: e.ficha.sons || {}, x: tmp.x, y: tmp.y, vx: Math.cos(a) * D.velocidade, vy: Math.sin(a) * D.velocidade, t: 0 });
+    this.dardos.push({ D, som: e.ficha.sons || {}, x: tmp.x, y: tmp.y, vx: Math.cos(a) * D.velocidade, vy: Math.sin(a) * D.velocidade, t: 0, mult: e.multDano });
     this.conta.soltos++;
     p.sons.tocar(e.ficha.sons && e.ficha.sons.dardo, tmp.x);
     p.particulas.anel(tmp.x, tmp.y, 0.7, D.corRastro, true);
@@ -151,6 +152,7 @@ export class Voadores {
     }
     this.conta.acertos++;
     d.levarChoque(D.energia, D.pausa, D.piscar);
+    if (p.tanque.voa) { p.tanque.receberDano(p.tanque.ficha.voo.mosquito.dano * (q.mult || 1)); p.sons.tocar('impacto_tanque', d.x); }
     this.faiscas(p, d.x, d.y, 16, D.cor, 6);
     p.particulas.anel(d.x, d.y, 1.4, D.corRastro);
     p.sons.tocar(q.som.acerto, d.x);

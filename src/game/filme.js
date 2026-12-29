@@ -17,8 +17,7 @@ import { Tentaculo } from '../engine/tentaculo.js';
 import { texto } from '../engine/desenho.js';
 import { Particulas, FAISCA, FUMACA } from '../engine/particulas.js';
 import { Camera } from '../engine/camera.js';
-import { Veiculo } from '../engine/veiculo.js';
-import { Suporte } from '../engine/suporte.js';
+import { criarVeiculo, criarSuporte } from '../engine/aeronave.js';
 import { criarMundo, criarChao } from '../engine/fisica.js';
 
 const lim = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -66,9 +65,10 @@ export class Filme extends ReprodutorCena {
     if (this.limparChao) this.limparChao(q);
     q.cenario.maxBlocos += 6;   // o chão do filme não expulsa o da partida
     p.mundo = criarMundo(q.mapa.gravidade); p.chao = criarChao(p.mundo, q.terreno, q.mapa.atritoChao);
-    p.tanque = new Veiculo(p.mundo, ft, q.f.armas[ft.canhao.arma], x, this.altura(x) + 1.5, 1, q.tanque.equipe);
+    p.tanque = criarVeiculo(p.mundo, ft, q.f.armas[ft.canhao.arma], x, this.altura(x) + 1.5, 1, q.tanque.equipe);
     p.tanque.terreno = q.terreno;
-    p.drone = new Suporte(q.fichaDrone, q.f.armas[q.fichaDrone.arma]); p.drone.posicionar(x - 3, p.tanque.y + 5);
+    if (p.tanque.voa) { const c = p.tanque.chassi, V = c.getPosition().constructor; c.setTransform(new V(x, this.altura(x) + ft.voo.altura[0]), 0); }   // no filme, o Pelicano voa baixo
+    p.drone = criarSuporte(q.fichaDrone, q.f.armas[q.fichaDrone.arma], p.tanque); p.drone.posicionar(x - 3, p.tanque.y + 5);
     p.camera = new Camera(q.camera.cfg, this.r.W, q.camera.H); p.camera.ppmBase = q.camera.ppmBase; p.camera.posicionar(x, p.tanque.y);
     p.particulas = new Particulas(pt.n, pt.na, pt.f, pt.ne);
     p.particulas.densidade = pt.densidade; p.particulas.maximo = pt.maximo; p.particulas.camadas = pt.camadas;   // as telas de camada são as mesmas

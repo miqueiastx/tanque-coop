@@ -122,6 +122,7 @@ function validarViagem(f, exigir) {
   for (const id of Object.keys(f.veiculos).filter((v) => f.veiculos[v].garagem)) exigir(q.folhas[id], `${o}, folhas: falta o veículo "${id}"`);
   for (const id in q.folhas) {
     const v = q.folhas[id], onde = `${o}, folhas "${id}"`, andante = 'passos' in v;
+    if (v.voa) { exigir(pos(v.altura) && pos(v.tamanho) && f.veiculos[id] && f.veiculos[id].voo, `${onde}: com "voa", precisa de altura e tamanho, e o veículo de um bloco "voo"`); continue; }   // v0.54.0
     exigir(typeof v.arquivo === 'string' && v.arquivo && pos(v.largura) && pos(v.altura) && pos(v.porUnidade) && (andante || (par(v.quadro) && pos(v.colunas) && par(v.pe))), `${onde}: precisa de arquivo, largura, altura e porUnidade (e, sem passos, de quadro, colunas e pe)`);
     exigir(andante ? pos(v.passos) && pos(v.direcoes) && pos(v.porVolta) && pos(v.tamanho) : pos(v.poses) && pos(v.passo), `${onde}: precisa de poses e passo, ou de direcoes, passos, porVolta e tamanho`);
     if (par(v.quadro)) exigir(v.colunas * v.quadro[0] <= v.largura && Math.ceil(v.poses / v.colunas) * v.quadro[1] <= v.altura, `${onde}: os quadros não cabem na folha`);
@@ -212,7 +213,8 @@ export function validarFichas(f) {
     validarBomba(f, v, onde, exigir);
     validarVoador(f, v, onde, exigir);
     if (v.canhao) exigir(f.armas[v.canhao.arma], `${onde}: a arma "${v.canhao.arma}" não existe em data/armas`);
-    if (v.rodas) exigir(Array.isArray(v.rodas.posicoesX) && v.rodas.posicoesX.length >= 1, `${onde}: rodas.posicoesX precisa ter pelo menos uma roda`);
+    validarVoo(f, v, onde, exigir);
+    if (v.rodas && !v.voo) exigir(Array.isArray(v.rodas.posicoesX) && v.rodas.posicoesX.length >= 1, `${onde}: rodas.posicoesX precisa ter pelo menos uma roda`);
     if (v.ia && v.ia.tipo !== 'voador') faltando(v.ia, v.ia.tipo === 'bomba' ? CAMPOS_IA_BOMBA : CAMPOS_IA, `${onde} (bloco ia)`);
     if (v.desvirar) faltando(v.desvirar, CAMPOS_DESVIRAR, `${onde} (bloco desvirar)`);
     if (v.habilidades) validarHabilidades(f, v.habilidades, onde, exigir, faltando);
@@ -229,7 +231,7 @@ export function validarFichas(f) {
         `${onde}: visual.pintado.rodas precisa de polia (guia), roda dentada (motriz) e rodas de apoio ${refaz}`);
     }
     exigir(!vis.modo || vis.robo || ['codigo', 'pintado'].includes(vis.modo), `${onde}: visual.modo precisa ser 'codigo' ou 'pintado'`);
-    exigir(vis.modo !== 'pintado' || vis.pintado, `${onde}: visual.modo 'pintado' precisa de visual.pintado`);
+    exigir(vis.modo !== 'pintado' || vis.pintado || v.voo, `${onde}: visual.modo 'pintado' precisa de visual.pintado`);
   }
   for (const [id, a] of Object.entries(f.armas)) {
     if (a.raio) {
@@ -298,7 +300,8 @@ export function validarFichas(f) {
     if (s.equipamentos) validarInicial(f, s, onde, 'drone', exigir);
     // v0.12.0: desenho, mini-abelhas, reforço das habilidades e barras da garagem
     const ap = s.aparencia || {};
-    exigir(ap.arma && Array.isArray(ap.arma.pivo) && ap.arma.pivo.length === 2 && ap.arma.cano > 0, `${onde}, aparencia.arma: precisa de pivo [x, y] e cano (de onde sai o tiro)`);
+    if (s.dentroDe !== undefined) exigir(f.veiculos[s.dentroDe] && f.veiculos[s.dentroDe].tripulante === id, `${onde}, dentroDe: o veículo "${s.dentroDe}" precisa existir e ter tripulante: '${id}' (data/veiculos)`);
+    else exigir(ap.arma && Array.isArray(ap.arma.pivo) && ap.arma.pivo.length === 2 && ap.arma.cano > 0, `${onde}, aparencia.arma: precisa de pivo [x, y] e cano (de onde sai o tiro)`);
     if (ap.desenho !== undefined) exigir(DESENHOS_DRONE.includes(ap.desenho), `${onde}, aparencia.desenho: "${ap.desenho}" não existe (use ${DESENHOS_DRONE.join(', ')} ou apague a linha para o desenho do Beija-flor)`);
     // v0.19.0: drone pintado (data/suportes/pecas-pintadas-<id>.js, gerado pelo script)
     exigir(!ap.modo || ['codigo', 'pintado'].includes(ap.modo), `${onde}, aparencia.modo: precisa ser 'codigo' ou 'pintado'`);
@@ -908,9 +911,12 @@ const CAMPOS_TIPO_HAB = {
   protecao: ['duracao', 'efeito'],                    // v0.11.2
   soco: ['velocidade', 'alcance', 'raio', 'dano'],    // v0.13.0
   pulo_jato: ['altura', 'controle', 'velocidadeAr', 'alturaMaxima', 'dano', 'raio'],
-  chuva_misseis: ['arma', 'quantidade', 'intervalo', 'inicio', 'area', 'altura']
+  chuva_misseis: ['arma', 'quantidade', 'intervalo', 'inicio', 'area', 'altura'],
+  bomba_papo: ['arma', 'queda'],                      // v0.54.0 (Pelicano)
+  arrancada: ['duracao', 'velocidade', 'raio', 'cor'],
+  mergulho: ['arma', 'subir', 'preparo', 'velocidade', 'alcance', 'adiante', 'volta', 'protecao']
 };
-const TIPOS_ACAO_DRONE = ['chuva', 'arremesso', 'carregado', 'enxame', 'apagao'];      // habilidade.acao do drone (v0.11.2; v0.12.0)
+const TIPOS_ACAO_DRONE = ['chuva', 'arremesso', 'carregado', 'enxame', 'apagao', 'ima'];      // habilidade.acao do drone (v0.11.2; v0.12.0)
 const TIPOS_VISUAL_ATIVO = ['guardachuva', 'chiclete', 'tinta', 'mola'];
 // efeitoAlvo (chiclete, tinta): efeito que fica em quem a arma acerta.
 function validarEfeitoAlvo(ef, o, exigir) {
@@ -973,6 +979,9 @@ function validarHabilidades(f, habs, onde, exigir, faltando) {
     if (h.tipo === 'mola') exigir(h.altura > 0 && h.dano >= 0 && h.raio > 0, `${o}: "altura" e "raio" (metros) maiores que 0, "dano" 0 ou mais`);
     if (h.tipo === 'soco') exigir(h.velocidade > 0 && h.alcance > 0 && h.raio > 0 && h.dano >= 0 && (h.chefe === undefined || (h.chefe >= 0 && h.chefe <= 1)),
       `${o}: "velocidade", "alcance" e "raio" maiores que 0, "dano" 0 ou mais, "chefe" entre 0 e 1`);
+    if (h.tipo === 'arrancada') exigir(h.duracao > 0 && h.velocidade > 0 && h.raio > 0 && /^#[0-9a-f]{6}$/i.test(h.cor), `${o}: "duracao", "velocidade" e "raio" maiores que 0 e "cor" #rrggbb`);
+    if (h.tipo === 'mergulho') exigir(h.subir >= 0 && h.preparo > 0 && h.velocidade > 0 && h.alcance >= 0 && h.adiante >= 0 && h.volta > 0 && h.protecao > 0 && h.protecao <= 1,
+      `${o}: "preparo", "velocidade" e "volta" maiores que 0, "protecao" maior que 0 e até 1 (fração do dano que ele leva)`);
     if (h.tipo === 'pulo_jato') exigir(h.altura > 0 && h.alturaMaxima >= h.altura && h.controle >= 0 && h.velocidadeAr >= 0,
       `${o}: "altura" maior que 0, "alturaMaxima" (m) pelo menos igual à altura, "controle" e "velocidadeAr" 0 ou mais`);
     if (h.tipo === 'chuva_misseis') exigir(h.area > 0 && h.altura > 0 && (h.guiados || 0) <= h.quantidade,
@@ -1292,6 +1301,24 @@ function validarAudio(f, exigir, faltando) {
   }
 }
 
+// Quem voa no lugar do tanque (v0.54.0, o Pelicano): bloco "voo", tripulante e os números do desenho em quadros.
+function validarVoo(f, v, onde, exigir) {
+  const q = v.voo;
+  if (!q) { exigir(v.tripulante === undefined, `${onde}: "tripulante" só serve para quem tem o bloco "voo"`); return; }
+  const o = `${onde}, bloco voo`, pos = (n) => typeof n === 'number' && n > 0;
+  exigir(Array.isArray(q.altura) && q.altura.length === 2 && pos(q.altura[0]) && q.altura[1] > q.altura[0] && q.altura[1] <= 10, `${o}: "altura" precisa ser [mais baixo, mais alto], em metros do chão, até 10 (acima disso sai da tela)`);
+  exigir(Array.isArray(q.altura) && q.comeco >= q.altura[0] && q.comeco <= q.altura[1], `${o}: "comeco" precisa ficar entre as duas alturas`);
+  exigir(pos(q.subida) && pos(q.resposta) && q.inclinar >= 0 && q.inclinar <= 30, `${o}: "subida" e "resposta" maiores que 0 e "inclinar" de 0 a 30 graus`);
+  exigir(q.danoEmDupla > 0 && q.danoEmDupla <= 1, `${o}: "danoEmDupla" precisa ser maior que 0 e no máximo 1`);
+  exigir(q.escapa && q.escapa.rasante > q.altura[0] && q.escapa.rasante < q.altura[1] && q.escapa.pancada > 0, `${o}: "escapa" precisa de rasante (entre a altura mais baixa e a mais alta) e pancada (metros)`);
+  exigir(q.mosquito && q.mosquito.ritmo >= 1 && q.mosquito.dano >= 0, `${o}: "mosquito" precisa de ritmo (1 ou mais) e dano (0 ou mais)`);
+  exigir(f.suportes[v.tripulante] && f.suportes[v.tripulante].dentroDe === v.id, `${onde}: tripulante "${v.tripulante}" precisa existir em data/suportes, com dentroDe: '${v.id}'`);
+  const a = v.canhao && v.canhao.ajuda;
+  exigir(a && a.cone > 0 && a.cone <= 90 && pos(a.alcance) && pos(a.velocidade) && a.espera >= 0, `${onde}, canhao.ajuda: precisa de cone (até 90 graus), alcance, velocidade e espera`);
+  const w = v.visual || {};
+  exigir(pos(w.escala) && pos(w.helice) && pos(w.bicoAberto), `${onde}, visual: precisa de escala, helice e bicoAberto maiores que 0`);
+}
+
 // Bloco "visual" (desenho em partes): o estilo precisa existir em data/visuais.js
 // e as formas extras precisam ter um tipo conhecido.
 const TIPOS_FORMA = ['circulo', 'retangulo', 'poligono', 'listras', 'curva'];
@@ -1542,6 +1569,7 @@ function validarGaragem(f, exigir, faltando) {
     const s = f.suportes[id], vit = s && s.garagem && s.garagem.vitrine;
     if (vit) exigir(g.vitrine && g.vitrine.imagens[vit], `suporte "${id}", garagem.vitrine: "${vit}" não existe em data/garagem-vitrines.js`);
   }
+  for (const [id, v] of Object.entries(f.veiculos)) for (const m of Object.values((v.garagem && v.garagem.melhorias) || {})) if (m.unica) exigir(ef[m.som], `veículo "${id}", garagem: o som "${m.som}" não existe em data/audio/efeitos.js`);
   for (const [id, v] of Object.entries(f.veiculos)) if (v.garagem) validarBlocoGaragem(montada(f, v, 'tanque'), `veículo "${id}", garagem`, true, g, exigir, faltando, f.armas);
   for (const [id, s] of Object.entries(f.suportes)) if (s.garagem) validarBlocoGaragem(montada(f, s, 'drone'), `suporte "${id}", garagem`, false, g, exigir, faltando);
 }
@@ -1607,7 +1635,8 @@ function validarEquipamentos(f, exigir, faltando) {
         const ac = p.habilidade.acao;
         if (ac) {
           exigir(TIPOS_ACAO_DRONE.includes(ac.tipo), `${o}, acao: tipo "${ac.tipo}" não existe (use ${TIPOS_ACAO_DRONE.join(', ')})`);
-          if (ac.tipo !== 'apagao') exigir(f.armas[ac.arma], `${o}, acao: a arma "${ac.arma}" não existe em data/armas`);
+          if (ac.tipo === 'ima') exigir(ac.alcance > 0 && ac.velocidade > 0 && Array.isArray(ac.leves) && ac.leves.length && ac.leves.every((q) => f.veiculos[q]), `${o}, acao (ímã): precisa de "alcance" e "velocidade" maiores que 0 e "leves" com inimigos de data/veiculos`);
+          else if (ac.tipo !== 'apagao') exigir(f.armas[ac.arma], `${o}, acao: a arma "${ac.arma}" não existe em data/armas`);
           if (ac.tipo === 'chuva' || ac.tipo === 'arremesso') exigir(ac.alcance > 0 && ac.tempoVoo > 0, `${o}, acao: "alcance" (m) e "tempoVoo" (s) maiores que 0`);
           if (ac.tipo === 'carregado') exigir(ac.alcance > 0 && ac.carga >= 0 && ac.cone > 0, `${o}, acao: "alcance" (m), "cone" (graus) e "carga" (s) precisam existir`);
           if (ac.tipo === 'enxame') exigir(ac.alcance > 0 && ac.intervalo > 0 && Number.isInteger(ac.quantidade) && ac.quantidade >= 1, `${o}, acao: "quantidade" inteira, "alcance" (m) e "intervalo" (s) maiores que 0`);
@@ -1669,8 +1698,14 @@ function validarBlocoGaragem(ficha, o, tanque, g, exigir, faltando, armas) {
     if (b.oficina3d !== undefined) validarOficina3d(b, o, exigir);
   }
   for (const [id, m] of Object.entries(b.melhorias || {})) {
+    if (ficha.dentroDe) continue;   // o copiloto não tem página: os textos são os do veículo dele
     const om = `${o}, melhoria "${id}"`;
     faltando(m, ['nome', 'texto', 'campos', 'niveis', 'icone'], om);
+    if (m.unica) {   // v0.54.0: compra única que só fica guardada no progresso (Kit submarino)
+      exigir(Array.isArray(m.custos) && m.custos.length === 1 && Number.isInteger(m.custos[0]) && m.custos[0] > 0 && m.niveis.length === 1 && !m.campos.length, `${om}: com "unica", use um preço só em "custos", niveis: [1] e campos: []`);
+      exigir(ICONES.includes(m.icone) && m.explica && typeof m.som === 'string', `${om}: precisa de "explica", de um ícone e de um "som" que existam`);
+      continue;
+    }
     // v0.18.2: a frase da Aurora e o número de verdade ("antes → depois")
     exigir(typeof m.explica === 'string' && m.explica, `${om}: falta "explica" (o que a melhoria faz no jogo)`);
     exigir(m.valor && m.valor.rotulo && typeof lerCampo(ficha, m.valor.campo) === 'number' && (!m.valor.vezes || m.valor.vezes === 'arma.dano' || typeof lerCampo(ficha, m.valor.vezes) === 'number'),

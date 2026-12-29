@@ -30,8 +30,9 @@ export class Suporte {
     // v0.29.0: atingido por um dardo (levarChoque): s sem recuperar energia, s da barra piscando e s de tremida
     this.lampejo = 0;   // s de lanterna forte (Apagão; aparencia.lanterna, v0.37.0)
     this.semRecarga = 0; this.barraPisca = 0; this.choque = 0;
-    this.artes = new ArtesDrone(ficha); // desenhos (aparencia.desenho e aparencia.modo)
+    this.artes = this.criarArtes(ficha); // desenhos (aparencia.desenho e aparencia.modo)
   }
+  criarArtes(ficha) { return new ArtesDrone(ficha); }   // o copiloto do Pelicano troca (aeronave.js)
   get arte() { return this.artes.uso; }
 
   posicionar(x, y) { this.x = x; this.y = y; }

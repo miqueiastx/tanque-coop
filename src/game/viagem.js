@@ -13,6 +13,7 @@ import { visualRobo, chaveVisual, fichaVisual, listasRobo, quandoGuardar, mandar
 import { fazerFiguras, soltarFigura, obrasPausadas } from '../engine/robo-obra.js';
 import { aoLimparGraficos } from '../engine/graficos.js';
 import { tem3d } from '../engine/tem-3d.js';
+import { pintarPelicano } from '../engine/arte-pelicano.js';
 
 const SP = Math.sin(32 * Math.PI / 180), CP = Math.cos(Math.PI / 6), SN = 0.5, VOLTA = 2 * Math.PI;   // inclinação da câmera: da estrada; das folhas
 const lim = (v, a, b) => Math.max(a, Math.min(b, v)), mist = (a, b, k) => a + (b - a) * k, suave = (k) => { k = lim(k, 0, 1); return k * k * (3 - 2 * k); };
@@ -30,6 +31,7 @@ export function prepararViagem(p, id) {
   if (!F) { soltarViagem(true); return; }
   if (folhas.id === id && folhas.estado !== 'falhou' && folhas.estado !== 'vazia') return;
   soltarViagem(true);
+  if (F.voa) { folhas.id = id; folhas.estado = 'pronta'; return; }   // Pelicano: os quadros dele já estão na memória
   const eu = pedido, t0 = performance.now(); folhas.id = id; folhas.estado = 'baixando';
   fetch(F.arquivo).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); })
     .then((b) => { if (eu !== pedido) return; folhas.blob = b; folhas.bytes = b.size; folhas.ms = Math.round(performance.now() - t0); folhas.estado = 'guardada'; if (folhas.querAbrir) abrirFolha(p); })
@@ -45,7 +47,7 @@ export function abrirFolha(p, rota) {
       .then((b) => { if (eu !== pedido) { b.close(); return; } folhas.img = b; folhas.k = k; folhas.estado = 'pronta'; })
       .catch((e) => { if (eu === pedido) { folhas.estado = 'falhou'; console.warn('Viagem: a folha não abriu: ' + e); } });
   }
-  folhas.comRobo = !!folhas.id && !p.f.viagem.folhas[folhas.id].passos; pedirRobo(p);
+  const F = folhas.id && p.f.viagem.folhas[folhas.id]; folhas.comRobo = !!F && !F.passos && !F.voa; pedirRobo(p);
 }
 // Chamada a cada quadro por partida.atualizar: na luta as obras ficam paradas; assim que podem, a folha do robô é feita.
 export function pedirRobo(p) {
@@ -154,7 +156,8 @@ export class Viagem {
     if (this.chegou) { this.v = Math.max(0, this.v - 6 * dt); this.t += dt; this.inc *= Math.exp(-dt * 6); } else this.andar(dt);
     this.treme *= Math.exp(-dt * 9);
     const { x, y, e, ang, po, oculto: oc } = this, c = Math.cos(ang), s = Math.sin(ang) * SP, nx = -Math.sin(ang), ny = -Math.cos(ang) * SP, asf = this.E.R.noite, cor = this.neve(x) ? '#f4f7fb' : asf ? '#a9a49c' : '#d9b98a', n = this.leve ? 0.5 : 1;
-    if (this.tita) {
+    if (this.f.voa) { const k = this.dir - (this.vira ?? this.dir); this.vira = (this.vira ?? this.dir) + lim(k, -5 * dt, 5 * dt); }
+    else if (this.tita) {
       if (this.pisou && !this.chegou) {
         const l = this.pisou, fx = x + c * e * 0.72 + nx * e * 0.5 * l, fy = y - s * e * 0.72 + ny * e * 0.5 * l; this.treme = this.calmo ? 0 : 1; if (this.aoPisar) this.aoPisar();
         this.marcas.push({ pe: true, x: fx, y: fy, a: ang, e }); for (let i = 0; i < 6 * n; i++) po.push({ x: fx + (Math.random() - 0.5) * e * 0.9, y: fy + (Math.random() - 0.2) * e * 0.3, t: 0.15, r: e * (0.13 + Math.random() * 0.14), cor, a: 0.42 });
@@ -177,8 +180,8 @@ export class Viagem {
     if (some > 0.02) {
       const a0 = g.globalAlpha; g.save(); g.globalAlpha = a0 * some;
       g.save(); g.fillStyle = 'rgba(30,18,10,.36)'; g.translate(x + e * 0.1, y + e * 0.2); g.scale(1, SP); g.rotate(-ang); g.beginPath();
-      if (this.tita) g.ellipse(0, 0, e * 1.35, e * 1.15, 0, 0, 7); else g.roundRect(-e * 1.72, -e * 1.14, e * 3.44, e * 2.28, e * 0.3); g.fill(); g.restore();
-      if (this.tita) this.desenharTita(g, x, y + e * 0.1); else this.desenharTanque(g, x, y + e * 0.12 + Math.sin(this.m * 9) * e * 0.012 * lim(this.v, 0, 1), e * 1.33, this.m / 1.33, Math.sin(this.t * 0.8) * 0.3);
+      if (this.tita || this.f.voa) g.ellipse(0, 0, e * 1.35, e * (this.f.voa ? 0.7 : 1.15), 0, 0, 7); else g.roundRect(-e * 1.72, -e * 1.14, e * 3.44, e * 2.28, e * 0.3); g.fill(); g.restore();
+      if (this.f.voa) this.desenharVoo(g, x, y); else if (this.tita) this.desenharTita(g, x, y + e * 0.1); else this.desenharTanque(g, x, y + e * 0.12 + Math.sin(this.m * 9) * e * 0.012 * lim(this.v, 0, 1), e * 1.33, this.m / 1.33, Math.sin(this.t * 0.8) * 0.3);
       g.restore();
     }
     if (atras) this.poeira(g);
@@ -190,6 +193,13 @@ export class Viagem {
     for (const m of this.marcas) { g.save(); g.translate(m.x, m.y); g.scale(1, SP); g.rotate(-m.a); g.beginPath(); g.roundRect(-m.e * 0.5, -m.e * 0.32, m.e, m.e * 0.64, m.e * 0.15); g.fill(); g.restore(); }
   }
   poeira(g) { const a = g.globalAlpha; for (const q of this.po) { g.globalAlpha = a * q.a * Math.max(0, 1 - q.t); g.fillStyle = q.cor; g.beginPath(); g.arc(q.x, q.y, q.r * (1 + q.t * 2.4), 0, 7); g.fill(); } g.globalAlpha = a; }
+
+  // Pelicano (v0.54.0): voa baixo por cima da estrada; na curva, vira de lado passando de frente.
+  desenharVoo(g, x, y) {
+    const e = this.e, f = this.f, k = e * f.tamanho / 100, v = this.vira ?? this.dir, t = this.t;
+    g.translate(x, y - e * f.altura + Math.sin(t * 2.6) * e * 0.12); g.rotate(-this.inc * v * 0.5 - (Math.sin(this.ang) * 0.12) * Math.sign(v)); g.scale((Math.abs(v) < 0.12 ? 0.12 * Math.sign(v || 1) : v) * k, k);
+    pintarPelicano(g, { helice: t * 14, ventre: 0.15, piloto: [0, t % 3.4 < 0.12 ? 'fechado' : 'aberto'] });
+  }
 
   // Pose n da folha, com o ponto (ox, oy) em 0,0. Folha pela metade (Leve): só muda o tamanho do recorte.
   pose(g, n, k) { const f = this.f, z = folhas.k, w = f.quadro[0], h = f.quadro[1]; g.drawImage(folhas.img, n % f.colunas * w * z, Math.floor(n / f.colunas) * h * z, w * z, h * z, -f.pe[0] * k, -f.pe[1] * k, w * k, h * k); }

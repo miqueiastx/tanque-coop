@@ -309,7 +309,7 @@ export class FilmeAtores extends Filme {
       po(true);
       if (vi.R.oculta && pt.tras) { g.drawImage(this.telaOculta(MAPA), vi.R.caixa[0], vi.R.caixa[1]); }
       }
-      const d = this.p.drone, D = vi.drone, x0 = d.x, y0 = d.y; g.save(); g.translate(D.x, D.y); g.rotate(lim(D.v / 260, -0.22, 0.22)); g.scale(e * 1.05 * (vi.lado < 0 ? -1 : 1), -e * 1.05); d.x = d.y = 0; d.desenhar(g, this.p.tempo); d.x = x0; d.y = y0; g.restore();
+      if (!this.p.tanque.voa) { const d = this.p.drone, D = vi.drone, x0 = d.x, y0 = d.y; g.save(); g.translate(D.x, D.y); g.rotate(lim(D.v / 260, -0.22, 0.22)); g.scale(e * 1.05 * (vi.lado < 0 ? -1 : 1), -e * 1.05); d.x = d.y = 0; d.desenhar(g, this.p.tempo); d.x = x0; d.y = y0; g.restore(); }
       g.save(); g.translate(vi.aurora.x, vi.aurora.y); g.scale(e, -e); this.desenharAurora(g, { x: 0, y: 0, esc: 0.95, incl: -lim(vi.aurora.v / 260, -0.25, 0.25) }); g.restore();
       if (vi.n !== null) {
         const { x, y, ang, w } = this.naveNoMapa(), im = imagem(A + 'vortex-nave.webp');

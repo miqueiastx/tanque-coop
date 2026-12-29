@@ -140,7 +140,7 @@ export class Tentaculos extends LutaChefe {
     if (F.marca) p.abrirCratera(F.marca, x, y);
     p.cenario.destrutiveis.explosao(x, y, F.largura * 0.6, F.danoObjetos, p.acoesObjetos);
     // só quem está dentro da faixa e perto do chão; o drone não leva nada
-    if (!jogando || !v.vivo || Math.abs(v.x - x) > F.largura / 2 + v.hw * F.miolo || v.y - p.terreno.alturaEm(v.x) > F.alturaAtinge) return;
+    if (!jogando || !v.vivo || Math.abs(v.x - x) > F.largura / 2 + v.hw * F.miolo || v.y - p.terreno.alturaEm(v.x) > (v.voa ? v.ficha.voo.escapa.pancada : F.alturaAtinge)) return;
     C.acertos++;
     if (v.receberDano(F.dano * t.multDano) > 0) {
       p.sons.tocar(v.ficha.sons && v.ficha.sons.dano, v.x);

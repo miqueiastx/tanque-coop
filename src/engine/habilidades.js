@@ -19,7 +19,8 @@ import { multPoderes } from './melhorias.js';
 import { grausParaRad, limitar, normalizarAngulo } from './matematica.js';
 
 export const TIPOS_HABILIDADE = ['missil_teleguiado', 'impulso', 'apoio_aereo', 'mina', 'investida', 'leque', 'mola', 'protecao',
-  'soco', 'pulo_jato', 'chuva_misseis'];   // v0.13.0: Robô Titã
+  'soco', 'pulo_jato', 'chuva_misseis',   // v0.13.0: Robô Titã
+  'bomba_papo', 'arrancada', 'mergulho'];   // v0.54.0: Pelicano (src/game/pelicano.js)
 export const ENCAIXES = ['lb', 'rb', 'especial'];
 
 export class Habilidades {
@@ -97,6 +98,7 @@ export class Habilidades {
       case 'soco': acoes.soco(v, d); acoes.som(d.som, v.x); break;
       case 'chuva_misseis': acoes.chuvaMisseis(v, d); acoes.som(d.som, v.x); break;
       case 'pulo_jato': this.comecarPulo(v, d, acoes); break;
+      case 'bomba_papo': case 'arrancada': case 'mergulho': acoes.pelicano(v, d); acoes.som(d.som, v.x); break;
       case 'leque':
         // Foguetes em leque: o primeiro sai já; os outros, um a cada "intervalo".
         lancarFoguete(v, d, 0, acoes);

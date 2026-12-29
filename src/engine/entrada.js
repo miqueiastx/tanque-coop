@@ -23,7 +23,7 @@ function novoEstado() {
   const seg = {}, apertou = {}, anterior = {};
   for (const a of ACOES) { seg[a] = false; apertou[a] = false; anterior[a] = false; }
   return {
-    mover: 0, miraX: 0, miraY: 0, miraLivreX: 0, miraLivreY: 0, girarMira: 0,
+    mover: 0, subir: 0, miraX: 0, miraY: 0, miraLivreX: 0, miraLivreY: 0, girarMira: 0,
     seg, apertou, anterior,
     temControle: false,
     // mira "virtual" do teclado: lado (+1 direita / -1 esquerda) e elevação (rad)
@@ -214,6 +214,17 @@ export function criarEntrada(cfg) {
       if (teclaAlguma(tec.moverEsquerda)) mover -= 1;
       if (teclaAlguma(tec.moverDireita)) mover += 1;
       est.mover = limitar(mover, -1, 1);
+      // Subir e descer (v0.54.0, quem voa): analógico esquerdo para cima e para baixo, direcional ou teclas.
+      let sobe = 0;
+      if (pad) {
+        const y = -(pad.axes[cfg.eixos.esquerdoY] || 0);
+        if (Math.abs(y) > cfg.zonaMorta) sobe = Math.sign(y) * (Math.abs(y) - cfg.zonaMorta) / (1 - cfg.zonaMorta);
+        if (botaoAlgum(pad, cfg.botoes.menuCima)) sobe = 1;
+        if (botaoAlgum(pad, cfg.botoes.menuBaixo)) sobe = -1;
+      }
+      if (teclaAlguma(tec.subir)) sobe += 1;
+      if (teclaAlguma(tec.descer)) sobe -= 1;
+      est.subir = limitar(sobe, -1, 1);
 
       // --- Mira ---
       let mx = 0, my = 0, lx = 0, ly = 0;

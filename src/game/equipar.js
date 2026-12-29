@@ -49,7 +49,7 @@ const cache = new Map();
 // Devolve { ficha, efeitos, sinais, poder }.
 export function montar(f, pr, dono) {
   const id = idDono(f, pr, dono), base = ehDrone(f, dono) ? f.suportes[id] : f.veiculos[dono];
-  const nm = pr ? pr.niveis(id) : null;
+  const nm = pr ? pr.niveis(base.dentroDe || id) : null;   // v0.54.0: o copiloto usa os níveis do Pelicano
   const arma = !ehDrone(f, id) && pr && pr.armaDe ? pr.armaDe(id) : null;   // v0.38.0: a arma escolhida na garagem
   const np0 = arma ? Math.max(pr.nivelPoderes(id), (nm && nm.dano) || 0) : 0;   // v0.38.1: os poderes usam a melhor arma que o jogador tem
   const chave = id + '|' + arma + '|' + np0 + '|' + JSON.stringify(nm || {});
@@ -73,7 +73,7 @@ export function montar(f, pr, dono) {
 // Poder do conjunto tanque + drone, com as melhorias.
 // donoDrone: 'drone' (o escolhido) ou o id de um drone (a página dele na garagem).
 export function poderTotal(f, pr, idTanque, donoDrone = 'drone') {
-  const dr = idDrone(f, pr, donoDrone);
+  const dr = f.veiculos[idTanque].tripulante || idDrone(f, pr, donoDrone);   // v0.54.0: no Pelicano, o copiloto no lugar do drone
   return poderConjunto(f.veiculos[idTanque], pr ? pr.niveis(idTanque) : null, f.suportes[dr], pr ? pr.niveis(dr) : null,
     f.garagem.poder, montar(f, pr, idTanque).poder + montar(f, pr, dr).poder);
 }

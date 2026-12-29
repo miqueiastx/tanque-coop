@@ -53,7 +53,7 @@ export function desenharControleCaiu(ctx, telas, p, W) {
   ui.faixa(ctx, t.titulo, W / 2, P.y + 4, 64, 'vermelho');
   ui.icone(ctx, 'controle', W / 2, P.y + 140, 62, { cor });
   let y = P.y + (p.caiu.dupla ? 244 : 268) + (s ? 0 : 60);
-  if (p.caiu.dupla) { ui.texto(ctx, t.jogador[p.caiu.j], W / 2, y, 54, { cor, contorno: null }); y += 70; }
+  if (p.caiu.dupla) { ui.texto(ctx, (p.tanque.voa ? t.jogadorVoo : t.jogador)[p.caiu.j], W / 2, y, 54, { cor, contorno: null }); y += 70; }
   ui.texto(ctx, t.religar, W / 2, y, 46, { cor, contorno: null });
   if (!s) { if (toque.proibido) ui.texto(ctx, t.xbox, W / 2, y + 84, 40, { cor, contorno: null }); return; }
   const by = P.y + P.h - c.botao.h / 2 - 44;

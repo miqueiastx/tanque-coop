@@ -11,7 +11,7 @@ import { TelaMapa, milhar } from './tela-mapa.js';
 import { lista as listaBotoes, nomeDe, NOMES_BOTOES } from './botoes.js';
 import { ITENS_PRINCIPAL, itensPausa, itensOpcoes, nomeComando, ABAS_OPCOES } from './menus.js';
 import { desenharIcone } from './icones.js';
-import { figuraJogador, figuraVeiculo } from './figuras.js';
+import { figuraJogador, figuraVeiculo, figuraParceiro } from './figuras.js';
 import { pintarCorpo, roboPronto } from '../engine/robo.js';
 import { idDrone } from './equipar.js';
 import { Interface, prepararFundo } from '../engine/ui/componentes.js';
@@ -273,13 +273,13 @@ export class Telas extends TelaMapa {
 
   boxe(ctx, p, j, cx, cy, w, h) {
     const ui = this.ui, t = this.t, ocupada = p.entrada.vaga(j) !== null, x = cx - w / 2, y = cy - h / 2;
-    const id = j === 0 ? p.tanqueEscolhido() : 'drone';
+    const id = j === 0 ? p.tanqueEscolhido() : 'drone', voa = !!p.f.veiculos[p.tanqueEscolhido()].voo, tv = t.copiloto;   // v0.54.0: piloto e copiloto
     if (ocupada) {
       ui.painel(ctx, x, y, w, h, 'verde');
       this.pisoBoxe(ctx, cx, y + h - 190, w - 130);
       const L = this.u.entrada.larguras, larg = j === 0 ? L[id] || L.outros : 400, sobe = j === 0 ? Math.sin(p.tempo * 2) * 2 : 26 + Math.sin(p.tempo * 3) * 10;
-      if (j === 0) figuraJogador(ctx, p, ui, id, cx, y + h - 176 - sobe, larg); else figuraVeiculo(ctx, p, ui, id, cx, y + h - 176 - sobe, larg);
-      const nome = j === 0 ? p.f.veiculos[id].garagem.nome : p.f.suportes[idDrone(p.f, p.progresso)].garagem.nome;
+      if (j === 0) figuraJogador(ctx, p, ui, id, cx, y + h - 176 - sobe, larg); else figuraParceiro(ctx, p, ui, cx, y + h - 176 - (voa ? 0 : sobe), larg);
+      const nome = j === 0 ? p.f.veiculos[id].garagem.nome : voa ? tv.nome : p.f.suportes[idDrone(p.f, p.progresso)].garagem.nome;
       ui.texto(ctx, nome, cx, y + h - 112, 56);
       ui.icone(ctx, 'certo', x + w - 74, y + 74, 30, { cor: '#8be04f' });
       if (p.entrada.vaga(j) === TECLADO) ui.texto(ctx, t.ativacao.teclado, x + 40, y + 78, 30, { alinhar: 'left' });
@@ -289,9 +289,9 @@ export class Telas extends TelaMapa {
       const k = 1 + 0.08 * Math.sin(p.tempo * 5);
       ui.botaoControle(ctx, 'A', cx, cy - 10, 74, k);
       if (!ui.dedo || j === 0) ui.texto(ctx, ui.teclado ? t.entrar + ' (' + t.teclaEntrar[j] + ')' : t.entrar, cx, cy + (ui.dedo ? 0 : 118), 64);
-      if (j === 1) ui.texto(ctx, t.droneSozinho, cx, ui.dedo ? cy : y + h - 66, ui.dedo ? 48 : 32, { cor: '#ffe9c4' });
+      if (j === 1) ui.texto(ctx, voa && !ui.dedo ? tv.sozinho : t.droneSozinho, cx, ui.dedo ? cy : y + h - 66, ui.dedo ? 48 : 32, { cor: '#ffe9c4' });
     }
-    ui.faixa(ctx, j === 0 ? t.jogador1 : t.jogador2, cx, y - 2, 44, ocupada ? 'verde' : 'cinza', j === 0 ? 'jogar' : 'helice');
+    ui.faixa(ctx, voa ? (j === 0 ? tv.piloto : tv.drone) : j === 0 ? t.jogador1 : t.jogador2, cx, y - 2, 44, ocupada ? 'verde' : 'cinza', j === 0 ? 'jogar' : 'helice');
   }
   pisoBoxe(ctx, cx, y, w) {
     const p = this.ui.peca('piso' + w, w, 70, 4, (g) => {
@@ -332,7 +332,7 @@ export class Telas extends TelaMapa {
     ui.painel(ctx, x, c.y - c.h / 2, c.w, c.h, j === 0 ? 'verde' : ativo ? 'azul' : 'creme', 26);
     // v0.43.0: o J1 é o veículo escolhido com o robô do jogador em cima, saindo por cima do cartão
     const V = c.veiculo, id = j === 0 ? p.tanqueEscolhido() : 'drone';
-    if (j === 0) figuraJogador(ctx, p, ui, id, x + V.x, c.y + c.h / 2 - V.baixo, V.larguras[id] || V.larguras.outros); else figuraVeiculo(ctx, p, ui, id, x + 80, c.y + c.h / 2 - 20, 96);
+    if (j === 0) figuraJogador(ctx, p, ui, id, x + V.x, c.y + c.h / 2 - V.baixo, V.larguras[id] || V.larguras.outros); else figuraParceiro(ctx, p, ui, x + 80, c.y + c.h / 2 - 20, 96);
     ui.texto(ctx, j === 0 ? this.t.j1 : ativo ? this.t.j2 : this.t.auto, x + c.w - 72, c.y - 4, 42, { cor: '#fff' });
   }
 

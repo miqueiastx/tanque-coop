@@ -15,7 +15,8 @@ export const ICONES = ['foguete', 'chama', 'helice', 'escudo', 'chave', 'raio', 
   // v0.37.0: Vaga-lume
   'apagao',
   // v0.13.0: Robô Titã (Soco-Foguete, Pulo a Jato, Chuva de Mísseis)
-  'soco', 'jato', 'chuva', 'salva'];   // salva: v0.28.0
+  'soco', 'jato', 'chuva', 'salva',   // salva: v0.28.0
+  'mergulho'];   // v0.54.0: Pelicano (Kit submarino e o Mergulho)
 
 function estrela(ctx, x, y, r1, r2, n) {
   ctx.beginPath();
@@ -51,6 +52,12 @@ export function desenharIcone(ctx, nome, x, y, s, cor) {
   ctx.fillStyle = cor; ctx.strokeStyle = cor; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   ctx.beginPath();
   switch (nome) {
+    case 'mergulho':   // seta para baixo entrando na água
+      ctx.beginPath(); ctx.moveTo(x - s * 0.22, y - s); ctx.lineTo(x + s * 0.22, y - s); ctx.lineTo(x + s * 0.22, y - s * 0.3); ctx.lineTo(x + s * 0.6, y - s * 0.3);
+      ctx.lineTo(x, y + s * 0.42); ctx.lineTo(x - s * 0.6, y - s * 0.3); ctx.lineTo(x - s * 0.22, y - s * 0.3); ctx.closePath(); ctx.fill();
+      ctx.lineWidth = s * 0.2; ctx.lineCap = 'round'; ctx.strokeStyle = ctx.fillStyle;
+      ctx.beginPath(); ctx.moveTo(x - s, y + s * 0.72); for (let i = 0; i < 4; i++) ctx.quadraticCurveTo(x - s + s * 0.5 * (i + 0.5), y + s * (i % 2 ? 1.02 : 0.42), x - s + s * 0.5 * (i + 1), y + s * 0.72); ctx.stroke();
+      break;
     case 'foguete':
       ctx.save(); ctx.translate(x, y); ctx.rotate(-Math.PI / 4);
       ctx.moveTo(s, 0); ctx.lineTo(s * 0.3, -s * 0.38); ctx.lineTo(-s * 0.6, -s * 0.38); ctx.lineTo(-s, -s * 0.7);

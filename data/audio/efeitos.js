@@ -850,6 +850,17 @@ export default {
       { tipo: 'onda', onda: 'square', freq: 660, freqFinal: 1320, volume: 0.3, atraso: 0.28, ataque: 0.002, duracao: 0.18, filtro: { tipo: 'lowpass', freq: 3000 } }
     ]
   },
+  kit_submarino: {           // Pelicano virando submarino: motor de peças girando, trancos e bolhas (v0.54.0)
+    volume: 0.7, prioridade: 3, intervaloMinimo: 0.5,
+    camadas: [
+      { tipo: 'onda', onda: 'sawtooth', freq: 90, freqFinal: 210, volume: 0.3, ataque: 0.05, duracao: 1.1, filtro: { tipo: 'lowpass', freq: 900 } },
+      { tipo: 'ruido', volume: 0.6, atraso: 0.25, ataque: 0.001, duracao: 0.06, filtro: { tipo: 'bandpass', freq: 1700, q: 4 } },
+      { tipo: 'ruido', volume: 0.7, atraso: 0.95, ataque: 0.001, duracao: 0.1, filtro: { tipo: 'bandpass', freq: 1100, q: 3 } },
+      { tipo: 'onda', onda: 'sine', freq: 300, freqFinal: 720, volume: 0.35, atraso: 1.1, ataque: 0.005, duracao: 0.12 },
+      { tipo: 'onda', onda: 'sine', freq: 380, freqFinal: 900, volume: 0.32, atraso: 1.27, ataque: 0.005, duracao: 0.11 },
+      { tipo: 'onda', onda: 'sine', freq: 340, freqFinal: 1050, volume: 0.3, atraso: 1.42, ataque: 0.005, duracao: 0.12 }
+    ]
+  },
   garagem_negado: {          // sem diamantes suficientes: dois "bom" graves
     volume: 0.5, prioridade: 3, intervaloMinimo: 0.2,
     camadas: [

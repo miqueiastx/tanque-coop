@@ -78,6 +78,7 @@ export class ToquePartida {
     if (d.anda) {   // a base acompanha o polegar, mas não passa do lugar dela para a direita
       const A = this.alavanca, dx = x - d.x0, R = A.r * 1.15;
       if (Math.abs(dx) > R) d.x0 = Math.max(A.r * 0.8, Math.min(A.x, x - Math.sign(dx) * R));
+      const dy = y - d.y0; if (this.p.tanque.voa && Math.abs(dy) > R) d.y0 = Math.max(A.r, Math.min(H - A.r * 0.7, y - Math.sign(dy) * R));
     } else if (Math.hypot(x - d.x0, y - d.y0) > this.c.mira.arrastar * pxPorCss()) d.arrastou = true;
     return true;
   }
@@ -104,12 +105,13 @@ export class ToquePartida {
     const vale = this.vale();
     if (vale !== this.ativa) { this.ativa = vale; this.soltar(); }
     if (!vale) return;
-    const c = this.c; let x = 0;
+    const c = this.c; let x = 0, y = 0;
+    const eixo = (v) => { const q = v / this.alavanca.r, a = Math.abs(q); return a < c.zonaMorta ? 0 : Math.sign(q) * Math.min(1, c.partida + a * c.ganho); };
     for (const d of this.dedos.values()) if (d.anda) {
-      const q = (d.x - d.x0) / this.alavanca.r, a = Math.abs(q);
-      x = a < c.zonaMorta ? 0 : Math.sign(q) * Math.min(1, c.partida + a * c.ganho);
+      x = eixo(d.x - d.x0);
+      if (this.p.tanque.voa) y = eixo(d.y - d.y0);   // v0.54.0: a alavanca do Pelicano também sobe e desce
     }
-    toque.pad.axes[0] = x;
+    toque.pad.axes[0] = x; toque.pad.axes[1] = y;
   }
 
   // ------------------------------------------------------------ mira (dentro do passo da partida)
@@ -184,20 +186,25 @@ export class ToquePartida {
   desenharAlavanca(ctx) {
     const C = this.c.cores, R = this.alavanca.r; let a = null;
     for (const d of this.dedos.values()) if (d.anda) a = d;
-    const x = a ? a.x0 : this.alavanca.x, y = a ? a.y0 : this.alavanca.y, dx = a ? Math.max(-1, Math.min(1, (a.x - x) / R)) : 0, anda = a && Math.abs(dx) > this.c.zonaMorta;
+    const voa = this.p.tanque.voa, x = a ? a.x0 : this.alavanca.x, y = a ? a.y0 : this.alavanca.y, dx = a ? Math.max(-1, Math.min(1, (a.x - x) / R)) : 0, anda = a && Math.abs(dx) > this.c.zonaMorta;
     const ui = this.p.hud.telas.ui;
     ui.colar(ctx, ui.peca('tq-alavanca', R * 2, R * 2, 2, (g) => {
       const h = g.createRadialGradient(R, R, R * 0.2, R, R, R); h.addColorStop(0, 'rgba(10,14,20,.12)'); h.addColorStop(1, 'rgba(10,14,20,.42)');
       g.fillStyle = h; g.beginPath(); g.arc(R, R, R - 2, 0, 7); g.fill();
       this.anel(g, R, R, R - 2.5, 5, C.aro, 0.75); this.anel(g, R, R, R * 0.72, 3, C.aro, 0.3);
     }), x - R, y - R);
+    const dy = a && voa ? Math.max(-1, Math.min(1, (a.y - y) / R)) : 0;
+    if (voa) for (const s of [-1, 1]) {
+      const vai = a && Math.abs(dy) > this.c.zonaMorta && Math.sign(dy) === s; ctx.globalAlpha = vai ? 1 : 0.55; ctx.fillStyle = vai ? C.claro : C.aro;
+      ctx.beginPath(); ctx.moveTo(x, y + s * R * 0.93); ctx.lineTo(x - R * 0.13, y + s * R * 0.79); ctx.lineTo(x + R * 0.13, y + s * R * 0.79); ctx.fill();
+    }
     for (const s of [-1, 1]) {
       const vai = anda && Math.sign(dx) === s; ctx.globalAlpha = vai ? 1 : 0.55; ctx.fillStyle = vai ? C.claro : C.aro;
       ctx.beginPath(); ctx.moveTo(x + s * R * 0.93, y); ctx.lineTo(x + s * R * 0.79, y - R * 0.13); ctx.lineTo(x + s * R * 0.79, y + R * 0.13); ctx.fill();
     }
     ctx.globalAlpha = 1;
     if (anda) { const c = dx > 0 ? 0 : PI; ctx.strokeStyle = C.claro; ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(x, y, R - 4.5, c - 0.5, c + 0.5); ctx.stroke(); }
-    ctx.globalAlpha = a ? 0.95 : 0.7; this.disco(ctx, x + dx * R * 0.6, y, R * 0.32); ctx.globalAlpha = 1;
+    ctx.globalAlpha = a ? 0.95 : 0.7; this.disco(ctx, x + dx * R * 0.6, y + dy * R * 0.6, R * 0.32); ctx.globalAlpha = 1;
   }
   desenharFogo(ctx, b, press, d) {
     const C = this.c.cores; let x = b.x, y = b.y;

@@ -170,5 +170,22 @@ export default {
       visual: { tipo: 'apagao', cor: '#8fdcff' }
     },
     niveis: [{ duracao: 2.1 }, { duracao: 2.2 }, { duracao: 2.3 }, { duracao: 2.4 }, { duracao: 2.5 }]
+  },
+
+  // Ímã (v0.54.0): só o copiloto do Pelicano usa (data/suportes/copiloto-pelicano.js). acao: puxa por "duracao" s os inimigos da
+  // lista "leves" a até "alcance" m para baixo do canhão, a "velocidade" m/s (src/game/pelicano.js).
+  'ima-pelicano': {
+    nome: 'Ímã', icone: 'ima', preco: 0,
+    descricao: 'Puxa os inimigos leves para baixo do canhão.',
+    explica: 'Um ímã puxa os robôs leves para perto do canhão!',
+    mostrar: { texto: '{n} s de ímã', valores: [2.6, 2.7, 2.8, 2.9, 3, 3.1] },
+    poder: [0, 1, 2, 3, 4, 5],
+    habilidade: {
+      nome: 'Ímã', custo: 35, duracao: 2.6, recarga: 11,
+      efeito: {},
+      acao: { tipo: 'ima', alcance: 15, velocidade: 11, leves: ['besouro', 'formiga', 'mosquito'], som: 'sinal_mau' },
+      visual: { tipo: 'ima', cor: '#b9a6ff' }
+    },
+    niveis: [{ duracao: 2.7 }, { duracao: 2.8 }, { duracao: 2.9 }, { duracao: 3 }, { duracao: 3.1 }]
   }
 };

@@ -219,7 +219,7 @@ export class LutaArara extends LutaChefe {
     if (Math.abs(c.x - f.x) < R.largura / 2 + 2 && Math.random() < dt * 40) p.particulas.emitir(c.x, this.solo(p, c.x) + 0.2, -dir * 3, aleatorioEntre(1, 3), 0.8, 0.8, p.mapa.chao.poeira, 0.4, FUMACA);
     if (!a.contado && (c.x - f.x) * dir > -R.largura / 2 - 1) { a.contado = true; this.conta.rasantes++; this.conta.menorAvisoRasante = Math.min(this.conta.menorAvisoRasante, f.t); }
     // só quem está dentro da faixa e perto do chão; o drone não leva nada
-    if (!a.acertou && t.vivo && Math.abs(c.x - t.x) < R.corpo + t.hw * 0.5 && Math.abs(t.x - f.x) < R.largura / 2 + t.hw * R.miolo && t.y - this.solo(p, t.x) < R.alturaAtinge) {
+    if (!a.acertou && t.vivo && Math.abs(c.x - t.x) < R.corpo + t.hw * 0.5 && Math.abs(t.x - f.x) < R.largura / 2 + t.hw * R.miolo && t.y - this.solo(p, t.x) < (t.voa ? t.ficha.voo.escapa.rasante : R.alturaAtinge)) {
       a.acertou = true;
       if (t.receberDano(R.dano * c.multDano * c.mult('dano')) > 0) {
         this.conta.acertosRasante++;
