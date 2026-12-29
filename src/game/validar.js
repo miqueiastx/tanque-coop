@@ -132,6 +132,10 @@ function validarViagem(f, exigir) {
   for (const k of ['tanque', 'tita', 'escondido']) exigir(pos(q.velocidade[k]), `${o}, velocidade: "${k}" precisa ser maior que 0`);
   exigir(n(q.velocidade.espera) && q.velocidade.espera >= 0 && pos(q.robo) && pos(q.cabeca), `${o}: precisa de velocidade.espera, robo e cabeca`);
   exigir(q.tela.zoom >= 1 && q.tela.zoomFim >= 1 && pos(q.tela.nome) && n(q.tela.faixa) && q.tela.faixa >= 0, `${o}, tela: precisa de zoom e zoomFim (1 ou mais), nome e faixa`);
+  for (const k in q.surpresas || {}) {
+    const u = q.surpresas[k], onde = `${o}, surpresas "${k}"`;
+    exigir(E[k] && u.desenho === 'tentaculo' && par(u.em) && pos(u.falta) && n(u.olho) && f.audio.efeitos[u.som], `${onde}: precisa de uma estrada que exista, desenho ("tentaculo"), em [x, y], falta, olho e um som que exista`);
+  }
   exigir(typeof (f.textos || {}).viagemParada === 'string' && f.textos.viagemParada, 'data/textos.js: falta "viagemParada"');
   for (const id in f.historia.filmes) { const r = f.historia.filmes[id].viagem; exigir(r === undefined || E[r], `filme "${id}": a estrada "${r}" não existe em data/mapa-fases.js`); }
 }

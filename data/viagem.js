@@ -1,12 +1,12 @@
 // ============================================================================
 // VIAGEM PELO MAPA (v0.43.0): o veículo do jogador indo de uma fase para a outra. Motor: src/game/viagem.js.
-// Toca nos filmes de vitória (primeira vez) e ao escolher PRÓXIMA FASE no resultado (fase já vencida antes).
+// v0.48.0: toca inteira em toda vitória, logo depois do filme e antes do resultado; na ida para o Rio, ela já está dentro da abertura da fase 5.
 // As estradas (pontos, morro que esconde) ficam em data/mapa-fases.js, "estradas".
 // ============================================================================
 const GIRO = { largura: 2880, altura: 2176, quadro: [320, 272], colunas: 9, poses: 65, passo: 2.8125, pe: [160, 184], porUnidade: 88.8 };
 import quadrosTita from './viagem-tita.js';   // GERADO
 export default {
-  // De que fase a que fase -> qual estrada. Fase sem trecho aqui: PRÓXIMA FASE começa direto.
+  // De que fase a que fase -> qual estrada. Fase sem trecho aqui: do filme vai direto para o resultado.
   trechos: { 'fase-1>fase-2': 'campos-canion', 'fase-2>fase-3': 'canion-neve', 'fase-3>fase-4': 'neve-ponte', 'fase-4>fase-5': 'costa-rio' },
 
   // A folha de cada veículo (só a do veículo em uso é baixada, quando a fase começa).
@@ -31,6 +31,10 @@ export default {
   robo: 0.186,        // tamanho do robô do jogador na escotilha (unidades do tanque por unidade do boneco)
   cabeca: 4.58,       // altura do centro da cabeça no boneco
 
-  // A viagem sozinha (PRÓXIMA FASE). zoom do começo ao fim; nome = segundos com o nome da fase na tela; faixa = barras pretas, em px.
+  // Surpresa no fim de uma estrada (v0.48.0). em = onde ela aparece na pintura; falta = a quantos px da chegada começa; olho = quanto a
+  // câmera vai para o lado, para caber na tela; som = o que toca. Desenhos que existem: tentaculo (src/game/viagem.js).
+  surpresas: { 'neve-ponte': { desenho: 'tentaculo', em: [1545, 640], falta: 60, olho: 90, som: 'polvo_agua' } },
+
+  // A viagem inteira, depois do filme da vitória e antes do resultado. zoom do começo ao fim; nome = segundos com o nome da fase na tela; faixa = barras pretas, em px.
   tela: { zoom: 3, zoomFim: 2.5, nome: 2.6, faixa: 70 }
 };

@@ -1,6 +1,6 @@
 // ============================================================================
 // ROTEIROS (v0.34.0): abertura do jogo e vitórias das fases 1 a 3. Formato: data/historia/filmes.js. A mais:
-//   classe   'atores' = usa os personagens de src/game/filme-atores.js (robôs, Aurora, nave, Vórtex, viagem no mapa)
+//   classe   'atores' = usa os personagens de src/game/filme-atores.js (robôs, Aurora, nave, Vórtex; a viagem no mapa está em filmes-rio.js)
 //   palco    metro mais plano da pista daquele mapa, calculado uma vez (FilmeAtores.lugarPlano) e gravado aqui
 //   inimigos veículos do exército (as figuras deles entram no preparo)
 //   tiro     true = o tanque atira neste filme (o clarão é ensaiado antes de abrir)
@@ -13,7 +13,7 @@ const H = 'assets/historia/', FIL = (q) => { q.classe = 'atores'; return q; };
 // robô que recebe a onda azul: volta ao normal e pula de alegria
 const libertar = (r) => { r.liberto = true; r.treme = false; r.vy = 4.5; r.danca = true; };
 const VITORIA = [{ t: 0, faixa: 'vitoria', nivel: 'baixinho' }], aquecer = (imagens, inimigos = []) => [...imagens.map((u) => (f, ctx) => f.aquecerFigura(ctx, u)), ...inimigos.map((q) => (f, ctx) => f.aquecerInimigo(ctx, q))];
-// comMotor da viagem: o motor do tanque bem mais baixo que na partida (0 a 1 do volume)
+// comMotor: o motor do tanque bem mais baixo que na partida (0 a 1 do volume)
 const MOTOR = 0.35;
 // metros: palco da abertura e a pista onde o exército marcha
 const CASA = 250, MARCHA = 640;
@@ -156,20 +156,14 @@ export const abertura = FIL({
 
 const palco = (f) => { const X = f.X = f.rot.palco; f.p.torres.length = 0; f.limparPista(X - 14, X + 14); f.comTanque = true; f.colocar(f.p.tanque, X - 1.5); f.p.drone.posicionar(X - 4, f.p.tanque.y + 4); f.feito = {}; for (const [q, d, dir, fx] of [['regador', -9, 1, 'frente'], ['alegre', -6.2, 1, 'atras'], ['caixa', 4.6, -1, 'frente'], ['alegre', 7.6, -1, 'atras'], ['regador', 10.4, -1, 'frente']]) f.robo(q, X + d, { dir, faixa: fx, mau: 1, treme: false, alto: 2.3 }); };
 
-// a viagem e o nome da próxima fase que aparece no fim dela
-const parada = (t, texto) => ({ t, cima: 'PRÓXIMA PARADA', texto, tam: 118, y: 0.27 });
-const viajar = ([viagem, nome]) => [...[2, 5.75, 6.6].map((t) => (f, ctx) => f.ensaiarViagem(ctx, viagem, t)), (f, ctx) => f.ensaiarTitulo(ctx, nome)];
-const COLOSSO = [{ rota: 'campos-canion', dur: 5.0, zoom: 2.7, zoomFim: 2.3, nave: 0.5 }, parada(14.4, 'CÂNION DOURADO')];
-const FORTALEZA = [{ rota: 'canion-neve', dur: 5.4, zoom: 2.7, zoomFim: 2.35, nave: 0.9 }, parada(12.8, 'PICOS GELADOS')];
-const MAMUTE = [{ rota: 'neve-ponte', dur: 5.8, zoom: 2.7, zoomFim: 2.2, dx: 90, extra: tentaculoNaBaia }, parada(23.0, 'TERCEIRA PONTE')];
-
+// Depois de cada uma destas vitórias entra a viagem 3D inteira (v0.48.0, partida.viajarDepoisDoFilme): o filme acaba na festa.
 export const colosso = FIL({
-  id: 'vitoria-colosso', viagem: 'campos-canion', titulo: 'Vitória: Colosso', duracao: 16, imagens: IMAGENS_ATORES, polvo: false, mapa: 'campos-ondulados', palco: 390, musica: VITORIA, aquecer: [...aquecer(IMAGENS_ATORES), ...viajar(COLOSSO)],
+  id: 'vitoria-colosso', titulo: 'Vitória: Colosso', duracao: 9, imagens: IMAGENS_ATORES, polvo: false, mapa: 'campos-ondulados', palco: 390, musica: VITORIA, aquecer: aquecer(IMAGENS_ATORES),
   falas: [{ t: 2.9, dura: 5.56, fala: 'vitoria-colosso-aurora', quem: 'aurora', expressao: 'feliz', legenda: 'Conseguimos! Os Campos estão livres! Mas o Vórtex fugiu para o deserto...' }],
-  sons: [{ t: 6.0, som: 'missil_voo' }, { t: 14.6, som: 'garagem_melhoria' }],
+  sons: [{ t: 6.0, som: 'missil_voo' }],
   planos: [
     {
-      de: 0, ate: 9,
+      de: 0, ate: 60,
       montar(f) { palco(f); },
       passo(f, dt, t) {
         const X = f.X; festaDosRobos(f, X, dt, t, 1.5);
@@ -177,25 +171,20 @@ export const colosso = FIL({
         f.passoMundo(dt, 0); f.drone(t > 5 && t < 7.6 ? -3.4 : -2.2, t > 5 && t < 7.6 ? 2.9 : 4 + 0.5 * Math.sin(t * 5), dt); f.camera(X + 0.8 + 1.5 * suave((t - 5.6) / 3), mist(1.3, 1.08, suave((t - 4.2) / 1.6)), 0.79);
       },
       desenhar(f, ctx) { f.desenharMundo(ctx); }
-    },
-    {
-      de: 9, ate: 60, corte: 'escuro', comMotor: MOTOR,
-      montar(f) { f.robos.length = 0; f.iniciarViagem(COLOSSO[0]); f.titulo = COLOSSO[1]; },
-      passo(f, dt, t) { f.passoViagem(dt, t); }, desenhar(f, ctx, t) { f.desenharViagem(ctx, t); }
     }
   ]
 });
 
 export const fortaleza = FIL({
-  id: 'vitoria-fortaleza', viagem: 'canion-neve', titulo: 'Vitória: Fortaleza', duracao: 14.5, imagens: IMAGENS_ATORES, polvo: false, mapa: 'canion-dourado', palco: 390, musica: VITORIA, aquecer: [...aquecer(IMAGENS_ATORES), ...viajar(FORTALEZA)],
+  id: 'vitoria-fortaleza', titulo: 'Vitória: Fortaleza', duracao: 8.8, imagens: IMAGENS_ATORES, polvo: false, mapa: 'canion-dourado', palco: 390, musica: VITORIA, aquecer: aquecer(IMAGENS_ATORES),
   falas: [{ t: 2.8, dura: 5.29, fala: 'vitoria-fortaleza-aurora', quem: 'aurora', expressao: 'feliz', legenda: 'O Cânion Dourado voltou a brilhar! Próxima parada: as montanhas geladas!' }],
-  sons: [{ t: 13.0, som: 'garagem_melhoria' }],
+  sons: [],
   planos: [
     {
-      de: 0, ate: 6.6,
+      de: 0, ate: 60,
       montar(f) { palco(f); },
       passo(f, dt, t) {
-        const X = f.X; festaDosRobos(f, X, dt, t, 1.5); f.passoMundo(dt, t > 5 ? 1 : 0); f.drone(-2.2, 4, dt);
+        const X = f.X; festaDosRobos(f, X, dt, t, 1.5); f.passoMundo(dt, t > 7.2 ? 1 : 0); f.drone(-2.2, 4, dt);
         f.camera(X + 0.8, mist(1.25, 1.12, suave(t / 6)), 0.79);
       },
       desenhar(f, ctx, t) {
@@ -204,31 +193,17 @@ export const fortaleza = FIL({
         ctx.globalCompositeOperation = 'lighter'; const g = ctx.createLinearGradient(0, 0, 0, A); g.addColorStop(0, `rgba(255,190,60,${0.10 * k})`); g.addColorStop(1, `rgba(255,170,40,${0.16 * k})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, A); ctx.globalCompositeOperation = 'source-over';
         for (let i = 0; i < 70 * f.fator; i++) { const a = (i * 0.6180339) % 1, b = (i * 0.7548776) % 1, u = (t * (0.16 + 0.12 * a) + b) % 1; f.estrelinha(ctx, a * W + Math.sin(t + i) * 26, A * 0.88 - u * A * 0.72, (7 + 12 * b) * Math.sin(Math.PI * u) * k * (0.6 + 0.4 * Math.sin(t * 9 + i)), i % 4 ? '#ffd84a' : '#fff6cf'); }
       }
-    },
-    {
-      de: 6.6, ate: 60, corte: 'escuro', comMotor: MOTOR,
-      montar(f) { f.robos.length = 0; f.iniciarViagem(FORTALEZA[0]); f.titulo = FORTALEZA[1]; },
-      passo(f, dt, t) { f.passoViagem(dt, t); }, desenhar(f, ctx, t) { f.desenharViagem(ctx, t); }
     }
   ]
 });
 
-// a pontinha de um tentáculo sai da água da baía
-function tentaculoNaBaia(g, t) {
-  const k = suave((t - 5.6) / 0.8), x = 1545, y = 640; if (k <= 0) return;   // a pontinha de um tentáculo
-  g.save(); g.beginPath(); g.rect(x - 80, y - 170, 160, 170); g.clip(); g.strokeStyle = '#3a1f24'; g.lineCap = 'round'; const pts = []; for (let i = 0; i <= 14; i++) { const s = i / 14; pts.push([x + Math.sin(s * 3.1 + t * 2.2) * 32 * s, y + 6 - 128 * k * s + (1 - k) * 40, 15 * (1 - s * 0.72)]); }
-  for (const [cor, m] of [['#3a1f24', 4], ['#8a3b45', 0]]) { g.strokeStyle = cor; for (let i = 1; i < pts.length; i++) { g.lineWidth = pts[i][2] * 2 * 0.8 + m; g.beginPath(); g.moveTo(pts[i - 1][0], pts[i - 1][1]); g.lineTo(pts[i][0], pts[i][1]); g.stroke(); } }
-  g.fillStyle = '#d9b0a8'; for (let i = 2; i < 13; i += 2) { g.beginPath(); g.arc(pts[i][0] + pts[i][2] * 0.45, pts[i][1], pts[i][2] * 0.3, 0, 7); g.fill(); } g.restore();
-  g.strokeStyle = '#ffffff'; for (let i = 0; i < 3; i++) { const u = (t * 0.8 + i / 3) % 1; g.globalAlpha = 0.8 * (1 - u) * k; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y, 12 + 34 * u, 3 + 8 * u, 0, 0, 7); g.stroke(); } g.globalAlpha = 1;
-}
-
 export const mamute = FIL({
-  id: 'vitoria-mamute', viagem: 'neve-ponte', titulo: 'Vitória: Mamute', duracao: 25.2, imagens: IMAGENS_ATORES, polvo: false, mapa: 'picos-gelados', palco: 394, musica: VITORIA, aquecer: [...aquecer(IMAGENS_ATORES), ...viajar(MAMUTE)],
+  id: 'vitoria-mamute', titulo: 'Vitória: Mamute', duracao: 16.3, imagens: IMAGENS_ATORES, polvo: false, mapa: 'picos-gelados', palco: 394, musica: VITORIA, aquecer: aquecer(IMAGENS_ATORES),
   falas: [
     { t: 0.8, dura: 7.73, fala: 'vitoria-mamute-01-vortex', quem: 'vortex', expressao: 'bravo', boca: '2494995972993000000000002599654110000000002954432211364841134212114210000001099755611844212315125232511002201024210', legenda: 'Grrr! Vocês venceram desta vez... mas eu tenho mais robôs escondidos!' },
     { t: 12.3, dura: 3.26, fala: 'vitoria-mamute-02-aurora', quem: 'aurora', expressao: 'preocupada', legenda: 'E nós vamos estar prontos. Bom trabalho, pilotos!' }
   ],
-  sons: [{ t: 8.35, som: 'mola_queda' }, { t: 9.0, som: 'missil_voo' }, { t: 21.9, som: 'polvo_agua' }, { t: 23.1, som: 'garagem_melhoria' }],
+  sons: [{ t: 8.35, som: 'mola_queda' }, { t: 9.0, som: 'missil_voo' }],
   planos: [
     // 1. o Vórtex resmunga da nave e leva uma bola de neve
     {
@@ -246,16 +221,10 @@ export const mamute = FIL({
     },
     // 2. os robôs livres
     {
-      de: 10.6, ate: 16.3,
+      de: 10.6, ate: 60,
       montar(f) { f.nave = null; f.feito = {}; },
       passo(f, dt, t) { const X = f.X; festaDosRobos(f, X, dt, t, 0.9); if (f.aurora) f.aurora.cara = t > 4.2 ? 'feliz' : 'preocupada'; f.passoMundo(dt, 0); f.drone(-2.2, 4 + 0.5 * Math.sin(t * 5), dt); f.camera(X + 0.8 + 1.4 * (1 - suave(t)), mist(1.08, 1.2, suave(t / 5)), 0.8); },
       desenhar(f, ctx) { f.desenharMundo(ctx); }
-    },
-    // 3. a caminho da ponte... e alguma coisa se mexe na baía
-    {
-      de: 16.3, ate: 80, corte: 'escuro', comMotor: MOTOR,
-      montar(f) { f.robos.length = 0; f.iniciarViagem(MAMUTE[0]); f.titulo = MAMUTE[1]; },
-      passo(f, dt, t) { f.passoViagem(dt, t); }, desenhar(f, ctx, t) { f.desenharViagem(ctx, t); }
     }
   ]
 });

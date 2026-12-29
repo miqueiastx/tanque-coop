@@ -1,7 +1,7 @@
 // ============================================================================
 // VIAGEM 3D PELO MAPA (v0.43.0): o veículo do jogador anda de verdade pela estrada pintada, virando nas curvas.
 //   Viagem      o veículo na estrada: movimento, marcas, poeira, sumir atrás do morro. Usada nos filmes (filme-atores.js)
-//   TelaViagem  a viagem sozinha, entre o resultado e a fase seguinte (botão PRÓXIMA FASE)
+//   TelaViagem  a viagem inteira, depois do filme da vitória e antes do resultado (v0.48.0)
 //   prepararViagem / abrirFolha / soltarViagem   a folha de figuras do veículo: baixa quando a fase começa, abre no fim dela
 // Tatu, Lebre e Jabuti: folha de giro (65 poses de um lado; o outro é o espelho) com o robô do jogador na escotilha.
 // Titã (v0.47.2): folha com os passos, feita no aparelho com as peças compradas (worker, fora da luta); enquanto não fica pronta, a reserva. Ela anda junto com o chão, por isso o pé de apoio não escorrega.
@@ -227,7 +227,17 @@ export class Viagem {
   }
 }
 
-// ---------------------------------------------------------------- a viagem sozinha (PRÓXIMA FASE)
+// O segredo do fim da estrada da ponte (v0.48.0; antes era do filme do Mamute): a pontinha de um tentáculo sai da água da baía. t = segundos desde que ela começa.
+function tentaculo(g, t, [x, y]) {
+  const k = suave(t / 0.8); if (k <= 0) return;
+  g.save(); g.beginPath(); g.rect(x - 80, y - 170, 160, 170); g.clip(); g.strokeStyle = '#3a1f24'; g.lineCap = 'round'; const pts = []; for (let i = 0; i <= 14; i++) { const s = i / 14; pts.push([x + Math.sin(s * 3.1 + t * 2.2) * 32 * s, y + 6 - 128 * k * s + (1 - k) * 40, 15 * (1 - s * 0.72)]); }
+  for (const [cor, m] of [['#3a1f24', 4], ['#8a3b45', 0]]) { g.strokeStyle = cor; for (let i = 1; i < pts.length; i++) { g.lineWidth = pts[i][2] * 2 * 0.8 + m; g.beginPath(); g.moveTo(pts[i - 1][0], pts[i - 1][1]); g.lineTo(pts[i][0], pts[i][1]); g.stroke(); } }
+  g.fillStyle = '#d9b0a8'; for (let i = 2; i < 13; i += 2) { g.beginPath(); g.arc(pts[i][0] + pts[i][2] * 0.45, pts[i][1], pts[i][2] * 0.3, 0, 7); g.fill(); } g.restore();
+  g.strokeStyle = '#ffffff'; for (let i = 0; i < 3; i++) { const u = (t * 0.8 + i / 3) % 1; g.globalAlpha = 0.8 * (1 - u) * k; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y, 12 + 34 * u, 3 + 8 * u, 0, 0, 7); g.stroke(); } g.globalAlpha = 1;
+}
+const SURPRESAS = { tentaculo };
+
+// ---------------------------------------------------------------- a viagem inteira (depois do filme da vitória)
 // Faz o papel de uma cena (partida.tocarViagem): atualizar, desenhar, pular, terminou, soltar.
 export class TelaViagem {
   constructor(p, rota, id, nome) {
@@ -236,6 +246,7 @@ export class TelaViagem {
     this.v = new Viagem(p, { rota, id, dur: null, calmo: this.calmo, leve: p.qualidade.perfil === 'leve' });
     this.v.aoPisar = () => p.sons.tocar(p.f.veiculos[id].sons.passos); this.olho = { x: this.v.x + 40, y: this.v.y - 40 }; this.id = id; this.solta = true;
     this.pintura = imagem(this.R.pintura || p.f.mapaFases.pinturas[0]);
+    this.surpresa = p.f.viagem.surpresas[rota] || null; this.tSurpresa = 0;
   }
   get terminou() { return this.estado === 'fim'; }
   get viajando() { return this.estado === 'tocando'; }
@@ -244,16 +255,17 @@ export class TelaViagem {
   soltar() { this.pintura = null; }
   atualizar(dt, ent) {
     if (this.estado === 'fim') return;
-    if (this.solta) { if (!ent.segA) this.solta = false; } else if (ent.segA) { this.pular(); return; }   // o A que escolheu PRÓXIMA não pula a viagem
+    if (this.solta) { if (!ent.segA) this.solta = false; } else if (ent.segA) { this.pular(); return; }   // o A que pulou o filme não pula a viagem: tem de soltar e apertar de novo
     if (!this.pintura.pronta) { this.espera = (this.espera || 0) + dt; if (this.pintura.erro || this.espera > 3) this.pular(); return; }
     const v = this.v, c = this.p.f.viagem.tela; this.t += dt; v.passo(dt);
-    const k = 1 - Math.exp(-dt * 2); this.olho.x = mist(this.olho.x, v.x + Math.cos(v.ang) * 40, k); this.olho.y = mist(this.olho.y, v.y - 40, k);
+    const k = 1 - Math.exp(-dt * 2); this.olho.x = mist(this.olho.x, v.x + Math.cos(v.ang) * 40 + (this.tSurpresa ? this.surpresa.olho : 0), k); this.olho.y = mist(this.olho.y, v.y - 40, k);
+    if (this.surpresa && (this.tSurpresa || v.s > v.E.fim - this.surpresa.falta)) { if (!this.tSurpresa) this.p.sons.tocar(this.surpresa.som); this.tSurpresa += dt; }
     if (v.chegou) { if (!this.fim) this.p.sons.tocar('garagem_melhoria'); this.fim += dt; if (this.fim > c.nome) this.pular(); }
   }
   desenhar(ctx) {
     const { v, p } = this, c = p.f.viagem.tela, tx = p.f.textos, LG = this.R.largura || 1920; ctx.fillStyle = '#140d08'; ctx.fillRect(0, 0, 1920, 1080); if (!this.pintura || !this.pintura.pronta) return;
     const z = mist(c.zoom, c.zoomFim, suave(this.t / 9)), w = 1920 / z, h = 1080 / z, x = lim(this.olho.x, w / 2, LG - w / 2) - w / 2, y = lim(this.olho.y, h / 2, 1080 - h / 2) - h / 2 + Math.sin(this.t * 60) * v.treme * 1.1;
-    ctx.save(); ctx.scale(z, z); ctx.translate(-x, -y); ctx.drawImage(this.pintura.img, 0, 0, LG, 1080); v.desenhar(ctx); ctx.restore();
+    ctx.save(); ctx.scale(z, z); ctx.translate(-x, -y); ctx.drawImage(this.pintura.img, 0, 0, LG, 1080); if (this.tSurpresa) SURPRESAS[this.surpresa.desenho](ctx, this.tSurpresa, this.surpresa.em); v.desenhar(ctx); ctx.restore();
     if (this.fim) { ctx.globalAlpha = suave(this.fim / 0.5); texto(ctx, p.f.estilo, tx.viagemParada, 960, 225, 38, { cor: '#ffd23f', titulo: true }); texto(ctx, p.f.estilo, this.nome, 960, 300, 92, { cor: '#fff', titulo: true }); ctx.globalAlpha = 1; }
     const b = c.faixa * suave(this.t / 0.6); ctx.fillStyle = '#140d08'; ctx.fillRect(0, 0, 1920, b); ctx.fillRect(0, 1080 - b, 1920, b);
     if (this.t > 0.6) p.recursosCena(true).dica('A', tx.dicas.pular, p.f.historia.reproducao.ajuda, 0.9);

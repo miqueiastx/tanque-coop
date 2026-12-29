@@ -374,22 +374,23 @@ export class Partida {
   prepararViagem() {
     const cena = (this.selecao && this.selecao.rever) || (this.fase && this.fase.cenaAntes), rot = this.f.historia.filmes[cena], abre = !!(rot && rot.viagem);
     this.viajou = false; this.querViagem = null;
-    if (!abre && !this.estradaDaqui()) { soltarViagem(true); return; }
+    if (!abre && (this.bonus || !this.estradaDaqui())) { soltarViagem(true); return; }
     prepararViagem(this, this.tanque.ficha.id); if (abre) abrirFolha(this, rot.viagem);
   }
-  // Resultado na tela: se PRÓXIMA FASE vai mostrar a viagem, abre a folha. Uma viagem só: não toca de novo se o filme
-  // acabou de mostrar, nem se o filme que abre a próxima fase já começa com ela.
+  // v0.48.0: venceu uma fase com estrada: filme, depois a viagem inteira, depois o resultado. A folha abre já, durante a explosão e o filme.
+  // Nada de viagem no bônus (a da fase já passou), nem se o filme que abre a próxima fase já traz a dela (Rio).
   talvezViajar() {
-    if (this.querViagem !== null || !this.resultado) return;
-    const id = this.resultado.proxima, prox = id && this.f.fases[id], rot = prox && this.f.historia.filmes[prox.cenaAntes];
-    this.querViagem = !!(this.resultado.opcoes.includes('proxima') && !this.viajou && !(rot && rot.viagem) && this.estradaDaqui(id)) && this.f.mapaFases.estradas[this.estradaDaqui(id)];
-    if (this.querViagem) { abrirFolha(this, this.estradaDaqui(id)); imagem(this.querViagem.pintura || this.f.mapaFases.pinturas[0]); }
+    if (this.querViagem !== null || !this.resultado || this.estado !== 'vitoria') return;
+    const id = !this.bonus && this.fase && Object.keys(this.f.viagem.trechos).map((k) => k.split('>')).filter((k) => k[0] === this.fase.id).map((k) => k[1])[0], prox = id && this.f.fases[id], rot = prox && this.f.historia.filmes[prox.cenaAntes];
+    this.querViagem = prox && !(rot && rot.viagem) ? { rota: this.estradaDaqui(id), nome: prox.nome } : false;
+    if (!this.querViagem) return;
+    const E = this.f.mapaFases.estradas[this.querViagem.rota]; imagem(E.pintura || this.f.mapaFases.pinturas[0]); abrirFolha(this, this.querViagem.rota);
   }
-  // PRÓXIMA FASE no resultado: a viagem (se a folha já chegou) e depois a fase.
-  irProxima(id) {
-    const ir = () => { soltarViagem(); this.jogar({ tipo: 'fase', id }); }, v = this.tanque.ficha.id;
-    if (!this.querViagem || !viagemPronta(v)) { ir(); return; }
-    this.cena = new TelaViagem(this, this.estradaDaqui(id), v, this.f.fases[id].nome); this.cenaDepois = ir;
+  // O filme acabou ou foi pulado: a viagem entra no mesmo quadro. A folha não chegou: direto para o resultado.
+  viajarDepoisDoFilme() {
+    const q = this.querViagem, id = this.tanque.ficha.id; this.viajou = true;
+    if (!q || !viagemPronta(id)) { soltarViagem(); return; }
+    this.cena = new TelaViagem(this, q.rota, id, q.nome); this.cenaDepois = () => soltarViagem();
     this.cenaEstadoAntes = this.estado; this.estado = 'cena';
   }
   // v0.18.1 (perfil leve): antes de preparar a fase, solta o que ela não usa.
@@ -541,14 +542,13 @@ export class Partida {
 
   atualizarCena(dt) {
     const ent = this.entrada, segura = (a) => ent.jogador(0).seg[a] || ent.jogador(1).seg[a];
-    // v0.43.0: na viagem pelo mapa, clicar ou tocar em qualquer lugar também pula
-    if (!this.cliqueCena) { this.cliqueCena = {}; this.tela.ctx.canvas.addEventListener('pointerdown', () => { if (this.estado === 'cena' && this.cena && this.cena.viajando) this.cliqueCena.foi = true; }); }
+    // Clicar ou tocar em qualquer lugar também pula: a viagem (v0.43.0) e o filme já visto (v0.48.0)
+    if (!this.cliqueCena) { this.cliqueCena = {}; this.tela.ctx.canvas.addEventListener('pointerdown', () => { if (this.estado === 'cena' && this.cena && (this.cena.viajando || (this.cena.r && this.cena.r.podePular))) this.cliqueCena.foi = true; }); }
     const clicou = this.cliqueCena.foi; this.cliqueCena.foi = false;
     this.cena.atualizar(dt, { segA: segura('confirmar') || clicou });
     if (!this.cena.terminou) return;
     if (this.registro && !this.cena.pulou) this.registro.marcarCena(this.cena.cena.id);
     const depois = this.cenaDepois, filme = this.cena instanceof Filme;
-    if (this.cena.viajou) this.viajou = true;
     this.cena = null;
     this.cenaDepois = null;
     this.estado = this.cenaEstadoAntes;
@@ -740,8 +740,8 @@ export class Partida {
         if (this.estado === 'vitoria' && this.cenaVitoriaPendente()) (this.passosCena || (this.passosCena = passosAquecerCena(this, this.fase.cenaVitoria, this.f.ajustes.preparo.esperaCena))).next();
         // Venceu o chefe da fase: a cena da vitória (ficha da fase: cenaVitoria)
         // entra antes da tela de resultado, uma vez por partida.
-        if (this.estado === 'vitoria' && this.tempoFim > this.f.ajustes.hud.tempoAntesResultado && this.cenaVitoriaPendente()) { this.cenaVitoriaTocou = true; this.tocarCena(this.fase.cenaVitoria); }
-        if (!this.cenaVitoriaPendente() && this.estado !== 'cena') this.talvezViajar();
+        if (this.estado === 'vitoria' && this.tempoFim > this.f.ajustes.hud.tempoAntesResultado && this.cenaVitoriaPendente()) { this.cenaVitoriaTocou = true; this.tocarCena(this.fase.cenaVitoria, () => this.viajarDepoisDoFilme()); }
+        this.talvezViajar();
         break;
       default:
         // Menu principal, seleção de fase, opções e "apagar progresso" (src/game/menus.js).
