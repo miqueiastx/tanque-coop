@@ -10,6 +10,7 @@ import { figura, quebrar, ROBO } from './destrocos.js';
 import { pintarRobo, roboPronto, caixaRobo } from './robo.js';
 import { preRenderizar } from './desenho.js';
 import { FOLHA, FOLHA_MERGULHO, PPU, PECAS, PECAS_MERGULHO, PONTOS as P, COPILOTO } from './netuno-quadros.js';
+import { FOLHA_AR, PECAS_AR } from './netuno-quadros-ar.js';
 import { pintarNetuno } from './desenho-netuno.js';
 
 const K = 100 / PPU, BUSTO = 0.2365;   // BUSTO: centésimos por px do desenho do robô (o mesmo de desenho-netuno.js)
@@ -17,9 +18,10 @@ export { pintarNetuno };
 // Tudo o que o desenho pode ocupar, com qualquer peça (as armas apontadas para a frente).
 export const CAIXA_NETUNO = { x0: -430, x1: 410, y0: -320, y1: 160 };
 export const imagensDoNetuno = [FOLHA, COPILOTO.arquivo];
-// A folha do Kit de mergulho só é pedida para quem tem o kit, e na garagem.
+// A folha inteira do Kit de mergulho só é pedida na garagem e nas fases da água; no resto, quem tem o Kit usa a pequena (FOLHA_AR).
 export const pedirMergulho = () => imagem(FOLHA_MERGULHO), soltarMergulho = () => soltarImagens([FOLHA_MERGULHO]);
-export const imagensDaMontagem = (m) => (m && m.mergulho ? [...imagensDoNetuno, FOLHA_MERGULHO] : imagensDoNetuno);
+export const pedirMergulhoAr = () => imagem(FOLHA_AR), soltarMergulhoAr = () => soltarImagens([FOLHA_AR]);
+export const imagensDaMontagem = (m, naAgua) => (m && m.mergulho ? [...imagensDoNetuno, naAgua ? FOLHA_MERGULHO : FOLHA_AR] : imagensDoNetuno);
 export const netunoPronto = () => imagensDoNetuno.map((u) => imagem(u)).every((r) => r.pronta);
 
 function copiloto(g, i) {
@@ -121,7 +123,7 @@ export class ArteNetuno extends ArteVeiculo {
   pecasDoVeiculo(v, cfg) {
     const l = [], RES = resolucao(), q = v.corpo(), a = q.angulo, d = v.direcao, m = this.vis.escala / PPU, e = this.pecas;
     if (!this.pronta()) return l;
-    const f = (n, mar) => this['_f' + n] || (this['_f' + n] = ((k) => figura(imagem(mar ? FOLHA_MERGULHO : FOLHA).img, k[0], k[1], k[2], k[3], m, k[4], k[5]))((mar ? PECAS_MERGULHO : PECAS)[n][0]));
+    const f = (n, mar) => this['_f' + n] || (this['_f' + n] = ((k) => figura(imagem(mar ? FOLHA_AR : FOLHA).img, k[0], k[1], k[2], k[3], m, k[4], k[5]))((mar ? PECAS_AR : PECAS)[n][0]));
     for (const c of quebrar(f(e.placas ? 'casco1' : 'casco0'), cfg.pedacos[0], cfg.pedacos[1], RES, 5)) soltaDe(l, 'corpo', c, q.x, q.y, a, d);
     const rot = e.rotores || e.mergulho ? 'a' : 'f', soltas = ['r1' + rot, 'r3' + rot, e.metralhadora ? 'cano1' : 'cano0', e.ventre ? 'ventre1' : 'ventre0'];
     if (e.proa) soltas.push('proa');

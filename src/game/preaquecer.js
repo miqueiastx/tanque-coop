@@ -29,7 +29,7 @@ import { torrePintada } from '../engine/arte-torre-pintada.js';
 import { apoioPintado, soltarApoios } from '../engine/arte-aereo-pintado.js';
 import { imagem, urlsCenario } from '../engine/imagens.js';
 import { arteDe } from '../engine/arte-veiculo.js';
-import { imagensDaMontagem, soltarMergulho } from '../engine/arte-netuno.js';
+import { imagensDaMontagem, soltarMergulho, soltarMergulhoAr } from '../engine/arte-netuno.js';
 import { corViva, pedirEfeitos, soltarExplosoes } from '../engine/figuras-efeitos.js';
 import { prepararFigurasAtivos } from './efeitos-ativos.js';
 import { usaApagao, pintar } from './apagao.js';
@@ -242,8 +242,8 @@ export function* passosImagens(p, espera) {
   if (cen) for (const u of urlsCenario(cen)) l.push(() => imagem(u));
   for (const id of chefes) { const a = arteDe(f.chefes[id]); if (a.pedirImagem) l.push(() => a.pedirImagem()); }
   for (const fi of [p.fichaTanque, ...[...veiculos].map((id) => f.veiculos[id])]) { const v = fi.visual; if (v && v.modo === 'pintado' && v.pintado) l.push(() => imagem(v.pintado.arquivo)); if (v && v.voador) l.push(() => imagem(v.voador.arquivo)); if (v && v.formiga) l.push(() => imagem(v.formiga.arquivo)); }
-  const nt = p.fichaTanque.voo && p.fichaTanque.visual.montagem; if (!nt || !nt.mergulho) soltarMergulho();   // v0.57.0: a folha do Kit só fica com quem voa com ele
-  if (nt) for (const u of imagensDaMontagem(nt)) l.push(() => imagem(u));
+  const nt = p.fichaTanque.voo && p.fichaTanque.visual.montagem; if (!nt || !p.mapa.agua) soltarMergulho(); if (!nt) soltarMergulhoAr();   // v0.57.0: a folha inteira do Kit só fica na água
+  if (nt) for (const u of imagensDaMontagem(nt, !!p.mapa.agua)) l.push(() => imagem(u));
   if (p.drone && p.drone.artes.pintado) l.push(() => p.drone.artes.pintado.img);
   // v0.23.0: torres desta partida e só a aeronave do tanque escolhido (as outras saem da memória)
   for (const id of torres) { const a = torrePintada(f.torres[id]); if (a) l.push(() => a.img); }

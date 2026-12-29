@@ -679,8 +679,8 @@ export class Garagem {
   }
 
   // v0.57.0: o Netuno na plataforma, com as peças compradas. A folha do Kit de mergulho só baixa para quem tem o Kit ou está olhando
-  // o Kit, e, sem o Kit, sai da memória ao mudar de página ou fechar a garagem.
-  soltarKit(p) { if (!this.folhaDoKit) return; this.folhaDoKit = false; this.monta = this.sub = null; if (!this.niveis(p, 'netuno').mergulho) soltarMergulho(); }
+  // o Kit, e sai da memória ao mudar de página ou fechar a garagem.
+  soltarKit(p) { if (!this.folhaDoKit) return; this.folhaDoKit = false; this.monta = this.sub = null; soltarMergulho(); }
   animarKit(p, dt) {
     const id = this.idPagina(p), f = p.f.veiculos[id]; if (!f || !f.voo) { this.soltarKit(p); return; }
     const V = p.f.garagem.voador, tem = (this.niveis(p, id).mergulho || 0) > 0, olha = this.modo === 'melhorias' && this.melhoriaFoco(p) === 'mergulho', m = this.monta;

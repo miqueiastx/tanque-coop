@@ -8,7 +8,7 @@ import { tem3d } from '../engine/tem-3d.js';
 import { imagem } from '../engine/imagens.js';
 import { idDrone, montar, pecasDe } from './equipar.js';
 import { versaoRobo, roboPronto } from '../engine/robo.js';
-import { pintarNetuno, pintarCopiloto, netunoPronto, pedirMergulho, CAIXA_NETUNO } from '../engine/arte-netuno.js';
+import { pintarNetuno, pintarCopiloto, netunoPronto, pedirMergulhoAr, CAIXA_NETUNO } from '../engine/arte-netuno.js';
 
 // Imagem da vitrine de "id" (tanque, id de drone ou 'drone' = o escolhido): { img, pronta } ou
 // null se não há arquivo. Drone: a imagem é a do campo garagem.vitrine da ficha (ou o próprio id).
@@ -54,7 +54,7 @@ export function figuraJogador(ctx, p, ui, id, x, y, larg) {
 // v0.54.0: o Netuno, com os dois robôs. E o parceiro do Jogador 2: o drone escolhido ou, no Netuno, o copiloto.
 function figuraVoador(ctx, p, ui, id, x, y, larg) {
   const pecas = pecasDe(p.f.veiculos[id], p.progresso ? p.progresso.niveis(id) : null);
-  if (!netunoPronto() || (pecas.mergulho && !pedirMergulho().pronta)) return;
+  if (!netunoPronto() || (pecas.mergulho && !pedirMergulhoAr().pronta)) return;
   const C = CAIXA_NETUNO, k = larg / (C.x1 - C.x0), alt = (C.y1 - C.y0) * k;
   ui.colar(ctx, ui.peca('voa-' + id + '|' + larg + '|' + versaoRobo() + roboPronto() + JSON.stringify(pecas), larg, alt, 8, (g) => { g.scale(k, k); g.translate(-C.x0, -C.y0); pintarNetuno(g, { pecas, ventre: 0.2 }); }), x - larg / 2, y - alt);
 }
