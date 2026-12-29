@@ -59,8 +59,9 @@ export class Aeronave extends Veiculo {
       : limitar(-v.x / anda * max + v.y / sobe * max * 0.7, -max * 1.5, max * 1.5);
     this.inclina += (alvo - this.inclina) * (1 - Math.exp(-(g ? 12 : 5) * dt));
   }
+  // danoVoando (v0.57.1): parte do dano que chega nele num bônus, da ficha do bônus (data/bonus/).
   // Com o Jogador 2 no banco do copiloto ele aguenta mais: quem cuida do escudo e do conserto pode ser uma criança.
-  receberDano(d, ...resto) { return super.receberDano(this.emDupla ? d * this.ficha.voo.danoEmDupla : d, ...resto); }
+  receberDano(d, ...resto) { return super.receberDano((this.emDupla ? d * this.ficha.voo.danoEmDupla : d) * (this.danoVoando || 1), ...resto); }
   desvirar() { /* nunca capota */ }
 }
 

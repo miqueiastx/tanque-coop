@@ -14,6 +14,7 @@ export default {
   duracao: 90,              // segundos até a base estar salva
   base: 'base-esperanca',   // ficha de data/bonus/base-esperanca.js
   tanqueAFrente: 9,         // metros entre a base (logo depois da parede da esquerda) e onde o tanque nasce
+  danoVoando: 0.65,        // v0.57.1: o Netuno leva só esta parte do dano aqui (parado, ele caía em 13 s; agora, uns 25). Os tanques não mudam
   baseVida: 3200,          // vida da base nesta fase (troca a da ficha da base)
 
   // Inimigos surgem a "distanciaDaBase" metros da base (quase no alcance dela: atiram logo), mais uma

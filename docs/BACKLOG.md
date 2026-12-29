@@ -7,7 +7,7 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.57.0 (Netuno no lugar do Pelicano).
+Última conferência: v0.57.1 (Netuno no bônus do Rio; Jabuti medido de novo).
 
 ---
 
@@ -20,7 +20,8 @@ A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico d
 - Com a ajuda ligada, o tanque leva 20% menos dano em dupla. No Netuno isso substitui o `danoEmDupla` antigo, que só vale com a ajuda desligada.
 - Opções > Jogo > "Ajuda ao Jogador 2", ligada de fábrica. Números em `data/ajuda-j2.js`.
 - **J2 que joga bem ganha demais com a ajuda** (fases 3 e 4: de 78% para 100% no robô). Tirar o desconto de quem sabe usar os poderes foi tentado: tirou da criança e não segurou o bom.
-- **Meta não alcançada em todos os casos:** a média ficou na meta nas fases 1, 2 e 5; as fases 3 e 4 ficaram perto de 57%. O Jabuti é o que mais perde (e perde sozinho também).
+- **Meta não alcançada em todos os casos:** a média ficou na meta nas fases 1, 2 e 5; as fases 3 e 4 ficaram perto de 57%.
+- **Correção (v0.57.1):** nessa medição, o Tatu, a Lebre e o Jabuti jogaram com o canhão do Tatu no nível 0. Com a arma própria e o nível certo, o Jabuti passa de 50% nas cinco fases em dupla e já está na meta sozinho: não foi reforçado.
 
 **Fase 6: Fernando de Noronha, debaixo d'água, e o Tubarão-robô (v0.55.0)**: pronta e conferida no PC. **Falta jogar na TV, com dois controles, e no S25.**
 
@@ -934,6 +935,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.57.1: Netuno aguenta uns 25 s parado no bônus do Rio (`danoVoando`).
 - v0.57.0: Netuno no lugar do Pelicano, com as compras aparecendo no desenho.
 - v0.56.1: onda 4 de Noronha e teto do voo.
 - v0.56.0: ajuda ao Jogador 2.

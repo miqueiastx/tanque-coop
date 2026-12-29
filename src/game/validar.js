@@ -1976,6 +1976,7 @@ function validarBonus(f, exigir) {
     exigir(f.fases[b.fase], `${o}: a fase "${b.fase}" não existe`);
     exigir(f.bases && f.bases[b.base], `${o}: a base "${b.base}" não existe`);
     exigir(b.duracao > 0, `${o}: "duracao" precisa ser maior que 0`);
+    exigir(b.danoVoando === undefined || (b.danoVoando > 0 && b.danoVoando <= 1), `${o}: "danoVoando" precisa ser maior que 0 e no máximo 1`);
     exigir(b.tanqueAFrente > 0, `${o}: "tanqueAFrente" precisa ser maior que 0`);
     exigir(b.distanciaDaBase > 0 && b.variacaoSurgimento >= 0, `${o}: "distanciaDaBase" (maior que 0) e "variacaoSurgimento" (0 ou mais)`);
     exigir(b.maxSimultaneos && b.maxSimultaneos.normal >= 1 && b.maxSimultaneos.leve >= 1, `${o}: "maxSimultaneos" precisa de normal e leve (1 ou mais)`);

@@ -2289,6 +2289,7 @@ estado, e o **Y** entra. Pode ser repetida à vontade.
 | `fase` | fase normal dona do bônus: cenário, música e a exigência das 3 estrelas |
 | `duracao` | segundos até a base estar salva |
 | `base`, `baseVida` | ficha da estrutura (`data/bonus/base-esperanca.js`: tamanho, ilustração, efeitos) e a vida dela nesta fase |
+| `danoVoando` | opcional: parte do dano que chega no Netuno neste bônus (0,65 = 65%); os tanques não mudam |
 | `neveNoTelhado` | (v0.14.2) `true` = montinhos de neve nos telhados da base (bloco `neve` da ficha da base) |
 | `tanqueAFrente` | metros entre a base (logo depois da parede da esquerda) e onde o tanque nasce |
 | `distanciaDaBase`, `variacaoSurgimento` | onde os inimigos surgem: a tantos metros da base (quase no alcance dela), mais um sorteio; nunca a menos de 10 m na frente do tanque |

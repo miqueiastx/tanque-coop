@@ -652,6 +652,7 @@ export class Partida {
     this.tanque = criarVeiculo(this.mundo, ft, this.f.armas[ft.canhao.arma], x,
       this.alturaMaxima(x, ft.chassi.largura / 2), 1, EQUIPE_JOGADOR);
     this.tanque.terreno = this.terreno;   // v0.28.0: os pés do Titã seguem o chão de verdade
+    this.tanque.danoVoando = (this.bonus && this.bonus.danoVoando) || 1;   // v0.57.1: só o Netuno olha
     this.veiculos = [this.tanque];
     this.inimigos = [];
     this.drone = criarSuporte(this.fichaDrone, this.f.armas[this.fichaDrone.arma], this.tanque);
