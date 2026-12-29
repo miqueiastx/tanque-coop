@@ -835,7 +835,7 @@ const CAMPOS_TIPO_HAB = {
   missil_teleguiado: ['arma', 'alcance', 'cone', 'curvaMaxima'],
   impulso: ['duracao', 'aceleracao'],
   apoio_aereo: ['duracao', 'altura', 'arma', 'misseis', 'inicioDisparo', 'fimDisparo', 'anguloSaida', 'curvaMaxima', 'aparencia'],
-  mina: ['arma', 'armar', 'duracao', 'raioGatilho', 'maximo', 'aparencia'],
+  mina: ['arma', 'armar', 'duracao', 'raioGatilho', 'maximo', 'aparencia', 'alcanceMinimo', 'alcanceMaximo', 'distancia', 'antesDoInimigo', 'velocidadeVoo', 'tempoMinimo', 'gravidadeVoo', 'somQueda'],
   investida: ['duracao', 'aceleracao', 'dano', 'empurrao'],
   leque: ['arma', 'quantidade', 'abertura'],
   mola: ['altura', 'dano', 'raio'],                  // v0.11.2
@@ -877,7 +877,7 @@ function validarHabilidades(f, habs, onde, exigir, faltando) {
     }
     if (CAMPOS_TIPO_HAB[h.tipo]) faltando(h, CAMPOS_TIPO_HAB[h.tipo], `${o} (tipo ${h.tipo})`);
     if (h.arma !== undefined) exigir(f.armas[h.arma], `${o}: a arma "${h.arma}" não existe em data/armas`);
-    for (const k of ['som', 'somRotor', 'somSaida', 'somArmada', 'somImpacto']) som(h[k], o);
+    for (const k of ['som', 'somRotor', 'somSaida', 'somArmada', 'somQueda', 'somImpacto']) som(h[k], o);
     if (h.tipo === 'apoio_aereo') {
       if (h.aeronave !== undefined) exigir(AERONAVES.includes(h.aeronave), `${o}: "aeronave" precisa ser ${AERONAVES.join(', ')}`);
       if (h.disparo !== undefined) exigir(DISPAROS_APOIO.includes(h.disparo), `${o}: "disparo" precisa ser ${DISPAROS_APOIO.join(', ')}`);
@@ -897,7 +897,10 @@ function validarHabilidades(f, habs, onde, exigir, faltando) {
     if (h.tipo === 'mina') {
       exigir(h.armar >= 0 && h.duracao > h.armar, `${o}: "duracao" (s) precisa ser maior que "armar" (s)`);
       exigir(Number.isInteger(h.maximo) && h.maximo >= 1, `${o}: "maximo" (minas ativas) precisa ser um número inteiro (1 ou mais)`);
-      if (h.aparencia) faltando(h.aparencia, ['raio', 'cor', 'corBase', 'corLuz'], `${o} (aparencia)`);
+      if (h.aparencia) faltando(h.aparencia, ['raio', 'cor', 'corBase', 'corLuz', 'corRastro'], `${o} (aparencia)`);
+      exigir(h.alcanceMinimo > 0 && h.alcanceMaximo > h.alcanceMinimo && h.alcanceMaximo <= 40, `${o}: "alcanceMinimo" (m) maior que 0 e "alcanceMaximo" maior que ele, até 40`);
+      exigir(h.distancia >= h.alcanceMinimo && h.distancia <= h.alcanceMaximo, `${o}: "distancia" (m) precisa ficar entre "alcanceMinimo" e "alcanceMaximo"`);
+      exigir(h.antesDoInimigo >= 0 && h.antesDoInimigo <= 5 && h.velocidadeVoo >= 5 && h.tempoMinimo > 0 && h.tempoMinimo <= 2 && h.gravidadeVoo > 0, `${o}: "antesDoInimigo" de 0 a 5 m, "velocidadeVoo" de pelo menos 5, "tempoMinimo" até 2 s e "gravidadeVoo" maior que 0`);
     }
     if (h.tipo === 'investida') exigir(h.duracao > 0 && h.dano >= 0, `${o}: "duracao" precisa ser maior que 0 e "dano" 0 ou mais`);
     if (h.tipo === 'leque') exigir(h.abertura >= 0 && h.abertura <= 180, `${o}: "abertura" (graus) precisa ficar entre 0 e 180`);

@@ -60,16 +60,21 @@ export default {
   },
 
   // Mina (vem com o Jabuti; avulsa por 600). 95 de dano; nível 5: até 4 no chão.
+  // v0.47.0: é lançada para a FRENTE (antes caía atrás, e quase nunca acertava). Metros e segundos:
+  //   alcanceMinimo, alcanceMaximo = a faixa em que ela procura o inimigo de chão mais perto; antesDoInimigo = cai tanto antes dele;
+  //   distancia = onde cai sem ninguém na faixa; velocidadeVoo (m/s), tempoMinimo e gravidadeVoo (m/s²) = o arco: mais gravidade, arco mais alto;
+  //   armar = depois de cair, quanto demora para valer
   mina: {
     nome: 'Mina', icone: 'mina', preco: 600,
-    descricao: 'Mina que explode quando o inimigo passa.',
-    explica: 'Fica no chão e explode quando o inimigo passa!',
+    descricao: 'Mina lançada para a frente.',
+    explica: 'Lança uma mina para a frente. Explode quando o inimigo passa!',
     mostrar: { texto: '{n} de dano', valores: [95, 98, 101, 104, 106, 109] },
     poder: [0, 1, 2, 3, 4, 5],
     habilidade: { nome: 'Mina', tipo: 'mina', recarga: 4, arma: 'mina-jabuti', piscarPronto: true,
-      distanciaAtras: 0.4, armar: 0.5, duracao: 20, raioGatilho: 1.1, maximo: 3,
-      som: 'mina_soltar', somArmada: 'mina_armada',
-      aparencia: { raio: 0.45, cor: '#6b6a4a', corBase: '#4a4733', corLuz: '#ff3b30' } },
+      alcanceMinimo: 6, alcanceMaximo: 22, distancia: 12, antesDoInimigo: 0.6, velocidadeVoo: 24, tempoMinimo: 0.35, gravidadeVoo: 22,
+      armar: 0.3, duracao: 20, raioGatilho: 1.1, maximo: 3,
+      som: 'mina_soltar', somQueda: 'impacto_bala', somArmada: 'mina_armada',
+      aparencia: { raio: 0.45, cor: '#6b6a4a', corBase: '#4a4733', corLuz: '#ff3b30', corRastro: '#fff3b0' } },
     niveis: [{ multDano: 1.03 }, { multDano: 1.06 }, { multDano: 1.09 }, { multDano: 1.12 }, { multDano: 1.15, maximo: 4 }]
   },
 

@@ -483,7 +483,7 @@ export default {
       { tipo: 'ruido', volume: 0.7, ataque: 0.001, duracao: 0.05, filtro: { tipo: 'bandpass', freq: 1800, q: 0.8 } }
     ]
   },
-  mina_soltar: {             // mina caindo atrás do Jabuti: "clonc" metálico
+  mina_soltar: {             // mina sendo lançada: "clonc" metálico
     volume: 0.6, prioridade: 2, intervaloMinimo: 0.1,
     camadas: [
       { tipo: 'onda', onda: 'triangle', freq: 320, freqFinal: 180, volume: 0.7, ataque: 0.001, duracao: 0.14 },

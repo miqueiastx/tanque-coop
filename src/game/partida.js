@@ -185,7 +185,8 @@ export class Partida {
     this.acoesMinas = {
       explodir: (arma, x, y, mult) => this.explodir(arma, x, y, EQUIPE_JOGADOR, mult),
       arma: (id) => this.f.armas[id],
-      som: (id, x) => this.sons.tocar(id, x)
+      som: (id, x) => this.sons.tocar(id, x),
+      poeira: (x, y) => this.particulas.anel(x, y + 0.2, 0.8, '#ffd23f')
     };
 
     // O que um objeto do cenário pode fazer ao ser destruído (src/engine/objetos-destrutiveis.js).
@@ -1445,12 +1446,31 @@ export class Partida {
     return a;
   }
 
-  // Mina: cai atrás do tanque (distanciaAtras metros depois da traseira), no chão.
+  // Mina (v0.47.0): lançada para o lado em que o tanque está virado.
   soltarMina(v, d) {
-    const x = v.x - v.direcao * (v.hw + (d.distanciaAtras || 0));
+    const x = v.x + v.direcao * v.hw * 0.6, y = v.y + v.hh, xa = this.ondeCaiMina(v, d);
     const mult = multPoderes(v) * v.multDano * (d.multDano || 1);   // multDano: nível da peça
-    this.minas.soltar(d, x, this.terreno.alturaEm(x), mult, this.acoesMinas);
-    this.particulas.anel(x, this.terreno.alturaEm(x) + 0.2, 0.8, '#ffd23f');
+    this.minas.lancar(d, x, y, xa, this.terreno.alturaEm(xa), mult, this.acoesMinas);
+    this.particulas.anel(x, y, 0.8, '#ffd23f');
+  }
+
+  // Um pouco antes do inimigo de chão mais perto naquele lado; sem ninguém na
+  // faixa, a distancia da ficha. Nunca dentro do paredão das pontas do mapa.
+  ondeCaiMina(v, d) {
+    const dir = v.direcao, t = this.mapa.terreno, borda = t.paredeBorda + 1;
+    let e = null, perto = d.alcanceMaximo;
+    for (let i = 0; i < this.alvos.length; i++) {
+      const q = this.alvos[i], dx = (q.x - v.x) * dir;
+      if (q.vivo && !q.voador && dx >= d.alcanceMinimo && dx <= perto) { perto = dx; e = q; }
+    }
+    let longe = d.distancia;
+    if (e) {
+      // Quem vem de frente: mira onde ele está agora. Se avançar, encosta nela no ar; se frear, ela arma já no alcance dele.
+      // De quem foge, conta o quanto ele anda até ela armar.
+      const foge = Math.max(0, (e.vx || 0) * dir) * (Math.max(d.tempoMinimo, perto / d.velocidadeVoo) + d.armar);
+      longe = Math.max(d.alcanceMinimo, Math.min(d.alcanceMaximo, perto + foge - (e.hw || 0) - d.antesDoInimigo));
+    }
+    return Math.max(borda, Math.min(t.comprimento - borda, v.x + dir * longe));
   }
 
   // Investida: inimigo (ou torre) encostado na frente do tanque leva dano e
