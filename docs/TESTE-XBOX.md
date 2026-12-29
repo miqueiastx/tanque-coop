@@ -34,6 +34,18 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 7. Jogue uma fase até o fim. O resultado tem título, estrelas, textos e botões? Nas descidas, dá para ver os inimigos lá embaixo?
 8. Apareceu "Um instante!"? O jogo voltou completo? **Fotografe a linha "desenhos perdidos" no fim.**
 
+# Depois do 1080p (v0.49.1): o Titã com as suas peças
+
+**Só foi testado no PC, com um Xbox simulado.** Dez minutos. É a versão que mais precisa da TV: a garagem volta a usar 3D por alguns segundos.
+
+1. Abra a garagem com o Titã comprado e melhorado. Espere na página dele, sem mexer, por meio minuto. A tela dá umas paradas curtas?
+2. Depois da espera, o Titã aparece com as peças compradas e com o seu robô dentro do vidro?
+3. Passe por todas as páginas. **Algum tanque, drone ou parte da tela sumiu?** Se sumiu, anote qual e pare aqui.
+4. Troque a cor do robô piloto, volte à garagem e espere meio minuto. Saia para o menu: o robô do menu tem a cor nova?
+5. Jogue uma fase com o Titã. As peças aparecem na luta? A luta engasga?
+6. Feche o Edge e abra de novo. O título já abre com o seu robô? O Titã continua com as peças?
+7. Entre na garagem e saia logo, três vezes seguidas. Depois comece uma fase. Travou em algum momento?
+
 # Depois do 1080p (v0.49.0): a garagem sem painéis
 
 **Só foi testado no PC.** Cinco minutos, com o controle.

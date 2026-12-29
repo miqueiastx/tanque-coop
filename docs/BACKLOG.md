@@ -7,11 +7,17 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.49.0 (garagem leve, sem a tela Equipar).
+Última conferência: v0.49.1 (Titã com as peças compradas, no Xbox).
 
 ---
 
 ## Em andamento
+
+**Titã com as peças e robô no título, no Xbox (v0.49.1)**: pronto e conferido no PC, com Xbox simulado. **Falta ver na TV.**
+
+- Onde o 3D é desligado, a garagem faz as figuras na própria página, uma vez, e guarda no aparelho. Fora da garagem, nenhum WebGL.
+- Sair no meio para a obra; a visita seguinte termina. Apagar o progresso apaga também as figuras guardadas.
+- Perder os desenhos no meio da luta não troca mais o Titã pela reserva.
 
 **Garagem leve, sem a tela Equipar (v0.49.0)**: pronto e conferido no PC, com controle, teclado, mouse e toque simulado. **Falta ver na TV e no S25.**
 
@@ -64,7 +70,7 @@ tanques, robô e diamantes sumiam: o Xbox jogava fora os desenhos guardados e o 
 - Agora qualquer desenho perdido é notado e tudo é refeito. O 3D fica desligado no Xbox, menos na oficina do robô.
 - O robô do jogador é fotografado ao sair da oficina e guardado no aparelho.
 - O medidor mostra o 3D, a memória e os desenhos perdidos.
-- **Falta**: no Xbox, a pintura do título e do menu continua com o robô de sempre, porque ela é montada em 3D.
+- A pintura do título e do menu com o robô do jogador, no Xbox, veio na 0.49.1.
 
 **Garagem do Titã em 3D (v0.46.0)**: pronta e conferida no PC. **Falta ver na TV e no S25.** A página dele é uma cena 3D: gira com o analógico direito, o
 mouse ou o dedo, e as 20 peças voam da bancada, encaixam e mostram o que fazem.
@@ -846,6 +852,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.49.1: no Xbox, Titã com as peças compradas (luta, vitrine e cartões) e robô do jogador no título e no menu.
 - v0.49.0: garagem sem painéis e sem a tela Equipar; poderes sempre os de fábrica; diamantes das peças avulsas devolvidos.
 - v0.48.1: vitrine do Titã com canhões; a página 3D dele desiste menos (`ritmo` em `data/oficina/tita.js`).
 - v0.48.0: vitória em ordem nova: filme, viagem inteira e resultado (`viajarDepoisDoFilme` em `partida.js`; `surpresas` em `data/viagem.js`).

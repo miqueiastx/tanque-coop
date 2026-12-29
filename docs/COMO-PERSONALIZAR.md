@@ -768,6 +768,8 @@ No Xbox o 3D fica desligado (`src/engine/tem-3d.js`) e valem as figuras prontas.
 
 - **Para testar**: abra com `?3d=0` (desliga) ou `?3d=1` (liga). O aparelho lembra da escolha; `?3d=auto` esquece.
 - **Medidor de desempenho**: mostra se o 3D está ligado e por quê, a memória das imagens e das telas, quantas vezes os desenhos se perderam e o último que caiu.
+- **Titã com as peças (v0.49.1)** (`src/engine/tita-figuras.js`): onde o 3D é desligado, a garagem faz as peças da luta e a foto da vitrine 1,2 s depois
+  da última mudança (`CALMA`). `VITRINE` = tamanho e pose da foto. Saiu da garagem, a obra para, e a próxima visita termina. Fora dela não há WebGL.
 - **Robô guardado no aparelho** (`src/engine/robo-guarda.js`): as figuras do robô são feitas uma vez. Se o modelo ou o corte delas mudar, aumente `VERSAO`.
 - **Desenhos perdidos** (`data/ajustes.js`, `abertura.perda`): `descanso` = segundos entre um conserto e outro; `semPausa` = perdeu de novo antes disso, conserta sem pausar a luta.
 - **Câmera nas descidas** (`data/ajustes.js`, `camera.descida`): `margem` = folga embaixo da pista mais funda; `alvoTopo` = até onde o tanque pode subir na tela. Apague o bloco para desligar.
