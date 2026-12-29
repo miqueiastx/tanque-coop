@@ -89,7 +89,7 @@ export class ControleOndas {
 
   atualizar(dt, partida) {
     const m = this.modo;
-    const q = this.pressa(partida), r = m.ritmo;
+    const r = m.ritmo, q = this.estado === 'ativa' && r && partida.inimigosVivos() > r.vivos ? 0 : this.pressa(partida);
     this.timer -= dt * (1 + (q ? q * Math.max(0, (this.estado === 'pausa' ? m.pausaEntreOndas / r.pausa : m.intervaloSurgimento / r.intervalo) - 1) : 0));
     if (q && this.estado === 'ativa' && this.fila.length && partida.inimigosVivos() === 0) this.timer = Math.min(this.timer, r.vazio);   // pista vazia: o próximo já vem
     if (this.estado === 'pausa') {

@@ -15,9 +15,9 @@ const libertar = (r) => { r.liberto = true; r.treme = false; r.vy = 4.5; r.danca
 
 // a Arara recortada contra a lua
 function silhueta(f, c, x, y, esc, q) {
-  const T = f.tela('silhueta', 900, 620, () => {}), z = T.getContext('2d'); z.setTransform(1, 0, 0, 1, 0, 0); z.globalCompositeOperation = 'source-over'; z.clearRect(0, 0, 900, 620);
-  z.translate(400, 330); z.scale(0.72, 0.72); desenharArara(z, q); z.setTransform(1, 0, 0, 1, 0, 0); z.globalCompositeOperation = 'source-atop'; z.fillStyle = '#0c1030'; z.globalAlpha = 0.93; z.fillRect(0, 0, 900, 620); z.globalAlpha = 1;
-  c.drawImage(T, x - 400 * esc, y - 330 * esc, 900 * esc, 620 * esc);
+  const T = f.tela('silhueta', 800, 800, () => {}), z = T.getContext('2d'); z.setTransform(1, 0, 0, 1, 0, 0); z.globalCompositeOperation = 'source-over'; z.clearRect(0, 0, 800, 800);
+  z.translate(310, 350); z.scale(0.72, 0.72); desenharArara(z, q); z.setTransform(1, 0, 0, 1, 0, 0); z.globalCompositeOperation = 'source-atop'; z.fillStyle = '#0c1030'; z.globalAlpha = 0.93; z.fillRect(0, 0, 800, 800); z.globalAlpha = 1;
+  c.drawImage(T, x - 310 * esc, y - 350 * esc, 800 * esc, 800 * esc);   // v0.50.1: cabe a asa toda, em cima e embaixo
 }
 
 export const aberturaRio = {
@@ -71,7 +71,7 @@ export const aberturaRio = {
         for (const r of f.robos) if (voz > 0.55 && r.y === 0 && t > 2) r.vy = 1.6 + 1.2 * voz;   // pulam no ritmo da fala
         // a arara: volta larga ao fundo e, no "sou eu", um rasante que balança a câmera
         const v = (a, b) => (t - a) / b, q = poseVoo(t); q.bomba = true; f.arara = null;
-        let u = v(1.6, 5.2); if (u > 0 && u < 1) f.arara = { x: X + mist(24, -24, u), y: h + 11.6 - 2.2 * Math.sin(Math.PI * u) + q.sobe * 0.008, esc: K * 0.62, q, sombra: false };
+        let u = v(1.6, 5.2); if (u > 0 && u < 1) f.arara = { x: X + mist(24, -24, u), y: h + 9.4 - 1.2 * Math.sin(Math.PI * u), esc: K * 0.46, q, sombra: false };
         u = v(9.0, 2.5); if (u > 0 && u < 1) { q.plana = u < 0.2 ? 1 : u < 0.55 ? 2 : u < 0.75 ? 1 : 0; q.turbina = 1.7; q.bico = 1; q.raio = 0.7; q.giro = 0.22 - 0.4 * u; f.arara = { x: X + mist(27, -31, u), y: h + mist(12, 9.2, Math.sin(Math.PI * u)) - 3.4 * Math.sin(Math.PI * u), esc: K * 1.1, q }; if (u > 0.3 && u < 0.7) f.p.camera.trauma = Math.max(f.p.camera.trauma, 0.32); }
         f.passoMundo(dt, 0); f.camera(X + 0.5 * Math.sin(t * 0.5), mist(1.02, 1.2, suave((t - 1) / 7)) - 0.16 * suave((t - 8.7) / 0.7), 0.82);
       },
@@ -85,7 +85,7 @@ export const aberturaRio = {
         const v = f.p.tanque, X = f.X, a = f.aurora, g = t * 1.5;
         f.passoMundo(dt, v.x < X - 3 ? 0.85 : 0); f.drone(-3, 4, dt); a.x = v.x + 4.2 + Math.cos(g) * 1.3; a.y = v.y + 3 + Math.sin(g * 1.3) * 0.6; if (t > 4.6) a.cara = 'feliz';
         // no fim, a sombra da arara varre o calçadão e ela aparece lá no alto
-        const u = (t - 5.9) / 2.6; f.arara = null; if (u > 0 && u < 1) { const q = poseVoo(t, 4.2); f.arara = { x: X + mist(30, -30, u), y: f.altura(X) + 12.4, esc: K * 0.95, q }; }
+        const u = (t - 5.9) / 2.6; f.arara = null; if (u > 0 && u < 1) { const q = poseVoo(t, 4.2); f.arara = { x: X + mist(30, -30, u), y: f.altura(X) + 9.6, esc: K * 0.6, q }; }
         f.camera(v.x + 2.6, mist(1.4, 1.02, suave((t - 3.4) / 2.6)), 0.82);
       },
       desenhar(f, ctx) { f.desenharMundo(ctx); }

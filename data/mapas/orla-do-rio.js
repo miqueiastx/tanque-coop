@@ -29,8 +29,10 @@ export default {
       concreto: { cor: '#8f8a86', corClara: '#aaa49c', corEscura: '#66626a', aba: 0.3 },     // o meio-fio
       mureta: { altura: 0.6, placa: 3, cor: '#8d857c', corClara: '#b3aa9c', corEscura: '#6d6768' },
       junta: { cada: 20, cor: '#4a4650', metal: '#7d7a80' },
-      mosaico: { altura: 1.15, onda: 4.2, meioFio: 0.34, clara: '#c9c3ba', escura: '#3b3a47' },
-      rua: { cor: '#34354a', corEscura: '#272838', faixa: '#b79a4e' }
+      // v0.50.1: calçadão de ondas grandes; "noite" escurece o piso todo e "luz" é a mancha de cada poste (paisagem.objetos.ritmo: mesmos inicio, fim e cada)
+      mosaico: { altura: 2.35, onda: 4.6, meioFio: 0.4, clara: '#d3ccbf', escura: '#2f2d3a', noite: 'rgba(26,28,74,0.26)' },
+      luz: { inicio: 8, fim: 892, cada: 24, largura: 6.5, altura: 2.1, cor: '#ffb45a', forca: 0.42 },
+      rua: { cor: '#34354a' }
     },
     cratera: { terra: '#77706a', queimado: '#17131a', rachadura: '#2c2830', espessura: 0.4,
       respingo: ['#c9c3ba', '#a39c93', '#66626a', '#3b3a47'] }

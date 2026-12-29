@@ -362,7 +362,7 @@ export function validarFichas(f) {
   for (const [id, m] of Object.entries(f.modos)) validarOndas(f, m.ondas, `modo "${id}"`, exigir);
   for (const [id, m] of Object.entries(f.modos)) if (m.ritmo !== undefined) {   // v0.49.3
     const o = `modo "${id}" (data/modos), ritmo`, r = m.ritmo || {};
-    for (const k of ['lutaNoFim', 'folga', 'cheia', 'intervalo', 'pausa', 'vazio']) exigir(Number.isFinite(r[k]) && r[k] >= 0, `${o}: falta o número "${k}" (0 ou mais)`);
+    for (const k of ['lutaNoFim', 'folga', 'cheia', 'intervalo', 'pausa', 'vazio', 'vivos']) exigir(Number.isFinite(r[k]) && r[k] >= 0, `${o}: falta o número "${k}" (0 ou mais)`);
     exigir(!(r.cheia <= 0) && !(r.intervalo <= 0) && !(r.pausa <= 0), `${o}: "cheia", "intervalo" e "pausa" precisam ser maiores que 0`);
     exigir(!(r.folga > 1) && !(r.cheia > 1), `${o}: "folga" e "cheia" são partes da pista, de 0 a 1`);
     exigir(!(r.intervalo > m.intervaloSurgimento) && !(r.pausa > m.pausaEntreOndas), `${o}: "intervalo" e "pausa" não podem ser maiores que intervaloSurgimento e pausaEntreOndas (quem corre esperaria mais)`);
@@ -697,11 +697,21 @@ function validarPonte(f, m, onde, exigir, faltando) {
     faltando(c, ['abaixo', 'mosaico', 'rua'], `${onde}, chao.ponte (estilo 'orla')`);
     faltando(r, ['ondas'], `${onde}, terreno.ponte (estilo 'orla')`);
     bloco('mosaico', ['clara', 'escura'], ['altura', 'onda', 'meioFio']);
-    bloco('rua', ['cor', 'corEscura', 'faixa'], []);
+    bloco('rua', ['cor'], []);
+    // v0.50.1: "noite" escurece o piso (cor com transparência) e "luz" é a mancha de cada poste no chão
+    if (c.mosaico) exigir(/^rgba\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*(0|1|0?\.\d+)\s*\)$/.test(c.mosaico.noite || ''), `${onde}, chao.ponte.mosaico: "noite" precisa ser uma cor 'rgba(r,g,b,força)' (força 0 = sem escurecer)`);
+    if (c.luz !== undefined) {
+      const L = c.luz || {}, po = ((m.paisagem && m.paisagem.objetos && m.paisagem.objetos.ritmo) || []).find((q) => /poste/.test(q.objeto)), ol = `${onde}, chao.ponte.luz`;
+      exigir(cor(L.cor), `${ol}: "cor" precisa ser uma cor '#rrggbb'`);
+      for (const k of ['cada', 'largura', 'altura']) exigir(L[k] > 0, `${ol}: "${k}" precisa ser maior que 0`);
+      exigir(L.forca > 0 && L.forca <= 1, `${ol}: "forca" precisa ficar entre 0 e 1`);
+      exigir(po, `${ol}: sem um poste em paisagem.objetos.ritmo não há luz no chão`);
+      if (po) for (const k of ['inicio', 'fim', 'cada']) exigir(L[k] === po[k], `${ol}: "${k}" precisa ser igual ao do poste em paisagem.objetos.ritmo (${po[k]}), senão a mancha não cai embaixo dele`);
+    }
     if (c.rua && c.abaixo) exigir(c.abaixo === c.rua.cor, `${onde}, chao.ponte: "abaixo" precisa ser igual a "rua.cor" (senão aparece um degrau de cor embaixo da rua)`);
-    if (c.asfalto && c.mosaico) exigir(c.espessura >= c.asfalto.frente + c.mosaico.altura + c.mosaico.meioFio + 1.6, `${onde}, chao.ponte: "espessura" fina demais (precisa caber o piso, o mosaico, o meio-fio e a rua com a faixa)`);
+    if (c.asfalto && c.mosaico) exigir(c.espessura >= c.asfalto.frente + c.mosaico.altura + c.mosaico.meioFio + 1.6, `${onde}, chao.ponte: "espessura" fina demais (precisa caber o piso, o mosaico, o meio-fio e a rua)`);
     exigir(!c.pilar, `${onde}, chao.ponte: a orla não tem "pilar" (não há nada embaixo dela)`);
-  } else for (const n of ['mosaico', 'rua']) exigir(c[n] === undefined, `${onde}, chao.ponte: "${n}" só vale com estilo: 'orla'`);
+  } else for (const n of ['mosaico', 'rua', 'luz']) exigir(c[n] === undefined, `${onde}, chao.ponte: "${n}" só vale com estilo: 'orla'`);
   if (c.asfalto && c.concreto) exigir(c.espessura >= c.asfalto.frente + c.concreto.aba + 0.6, `${onde}, chao.ponte: "espessura" fina demais (precisa caber o asfalto, a aba e a viga)`);
   if (m.chao.poeiraQuanto !== undefined) exigir(m.chao.poeiraQuanto > 0, `${onde}, chao: "poeiraQuanto" precisa ser maior que 0`);
   const cen = m.paisagem && f.cenarios[m.paisagem.cenario], q = c.pilar;
