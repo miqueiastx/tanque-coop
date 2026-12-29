@@ -1421,6 +1421,7 @@ function validarVoo(f, v, onde, exigir) {
     exigir(!usados.has(mid + n), `${onde}, visual.pecas: duas peças no mesmo nível de "${mid}"`); usados.add(mid + n);
     exigir(m.pecas && typeof m.pecas[n] === 'string' && m.pecas[n], `${onde}, melhoria "${mid}": falta em "pecas" o nome da peça do nível ${n}`);
   }
+  for (const k in w.trazem || {}) exigir(PECAS_NETUNO.includes(k) && Array.isArray(w.trazem[k]) && w.trazem[k].every((q) => PECAS_NETUNO.includes(q)), `${onde}, visual.trazem: "${k}" precisa ser uma peça, com a lista das peças que vêm junto`);
   for (const k in w.pecas || {}) exigir(PECAS_NETUNO.includes(k), `${onde}, visual.pecas: a peça "${k}" não existe (use ${PECAS_NETUNO.join(', ')})`);
   for (const mid in mel) for (const n in mel[mid].pecas || {}) exigir(usados.has(mid + n), `${onde}, melhoria "${mid}", pecas: o nível ${n} não tem peça em visual.pecas`);
   const gv = f.garagem.voador;

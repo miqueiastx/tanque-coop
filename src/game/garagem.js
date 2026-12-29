@@ -151,21 +151,27 @@ export class Garagem {
   // v0.57.0: a compra que precisa vir antes (campo "depende"), pelo nome, ou null.
   faltaAntes(p, id, m) { return m.depende && !this.niveis(p, id)[m.depende] ? this.fichaPagina(p, id).garagem.melhorias[m.depende].nome : null; }
   // O nível em que chega a próxima peça do desenho desta melhoria (0 = não vem mais nenhuma).
-  proximaPeca(m, nivel) { for (let n = nivel + 1; m.pecas && n <= m.niveis.length; n++) if (m.pecas[n]) return n; return 0; }
+  proximaPeca(p, id, mid) {
+    const f = this.fichaPagina(p, id), m = f.garagem.melhorias[mid], niv = this.niveis(p, id);   // também serve às páginas de drone, que não têm peças
+    for (let n = (niv[mid] || 0) + 1; m.pecas && n <= m.niveis.length; n++) if (m.pecas[n] && !this.jaAparece(f, niv, this.pecaDoNivel(f, mid, n))) return n;
+    return 0;
+  }
+  // v0.58.1: a peça já está no desenho porque outra, comprada, a trouxe (visual.trazem: o Kit de mergulho traz os rotores e o leme)
+  jaAparece(f, niv, peca) { const v = f.visual || {}, t = v.trazem || {}; return Object.keys(t).some((k) => t[k].includes(peca) && (niv[v.pecas[k][0]] || 0) >= v.pecas[k][1]); }
   falaPeca(p, m, nivel) {
-    const t = p.f.textos.garagemFala, n = this.proximaPeca(m, nivel); if (!n || m.unica) return '';
+    const t = p.f.textos.garagemFala, n = m.unica ? 0 : this.proximaPeca(p, this.idPagina(p), this.melhoriaFoco(p)); if (!n) return '';
     return formatar(n === nivel + 1 ? t.vemPeca : t.proximaPeca, { n, peca: m.pecas[n] });
   }
   // Nome da peça no desenho (visual.pecas) que a melhoria traz no nível n, ou null.
   pecaDoNivel(f, mid, n) { const q = f.visual && f.visual.pecas; return (q && Object.keys(q).find((k) => q[k][0] === mid && q[k][1] === n)) || null; }
   podeVer(p) {
     if (this.modo !== 'melhorias' || !p.f.veiculos[this.idPagina(p)]) return false;
-    const id = this.idPagina(p), mid = this.melhoriaFoco(p); return this.proximaPeca(p.f.veiculos[id].garagem.melhorias[mid], this.niveis(p, id)[mid] || 0) > 0;
+    const id = this.idPagina(p), mid = this.melhoriaFoco(p); return this.proximaPeca(p, id, mid) > 0;
   }
   // "Ver": a próxima peça da melhoria em foco chega, encaixa, fica um pouco e vai embora. Não gasta nada.
   ver(p) {
     const id = this.idPagina(p), f = p.f.veiculos[id], mid = this.melhoriaFoco(p);
-    this.chegar(p, this.pecaDoNivel(f, mid, this.proximaPeca(f.garagem.melhorias[mid], this.niveis(p, id)[mid] || 0)), false);
+    this.chegar(p, this.pecaDoNivel(f, mid, this.proximaPeca(p, id, mid)), false);
   }
   // A peça vem voando da bancada e encaixa. comprada = fica; senão é só para ver.
   chegar(p, peca, comprada) { this.sub = null; this.monta = { peca, comprada, t: 0, dentro: false }; p.sons.tocar(p.f.garagem.oficina.sons.voar); }
@@ -322,7 +328,7 @@ export class Garagem {
     p.sons.tocar(m.som || g.sons.melhorar);
     this.comecarGasto(antes, custo);
     const peca = this.pecaDoNivel(ficha, mid, atual + 1);
-    if (peca) this.chegar(p, peca, true); else this.comecarFesta('melhoria');   // com peça, a festa é quando ela encaixa
+    if (peca && !this.jaAparece(ficha, niv, peca)) this.chegar(p, peca, true); else this.comecarFesta('melhoria');   // com peça, a festa é quando ela encaixa
   }
 
   comecarGasto(antes, valor) {

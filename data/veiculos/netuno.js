@@ -117,7 +117,8 @@ export default {
     pecas: {
       placas: ['vida', 1], proa: ['vida', 3], metralhadora: ['dano', 1], ventre: ['dano', 3], foguetes: ['dano', 5],
       rotores: ['velocidade', 1], leme: ['velocidade', 3], vidro: ['vidro', 1], mergulho: ['mergulho', 1]
-    }
+    },
+    trazem: { mergulho: ['rotores', 'leme', 'foguetes'] }   // já vêm no desenho com outra peça (os torpedos do Kit ocupam o lugar dos foguetes): a garagem não as anuncia de novo
   },
   aparencia: { corChassi: '#f3efe2', corBorda: '#2a1c14', corTorre: '#4f97c4', corCano: '#51575c', corRodas: '#c9c2a8', corEsteira: '#2b2b2b', corDetalhe: '#f0963a' }
 };
