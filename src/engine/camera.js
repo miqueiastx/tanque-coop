@@ -124,8 +124,9 @@ export class Camera {
     const fe = m.margemEsquerda ? Math.max(0, this.W / 2 - m.margemEsquerda * this.H - r) / k : fx;
     this.x = limitar(this.x, o.x - fx, o.x + fe);
     // v0.13.1: em cima vale a altura do desenho (o.alturaTopo: robô alto), nunca menos que a meia largura
-    const rt = Math.max(r, (o.alturaTopo || 0) * k);
-    const acima = Math.max(0, this.H / 2 - m.margemTopo * this.H - rt) / k;   // tanque até aqui acima do centro
+    // v0.56.1: quem voa (voo.topoNaTela) usa só a altura do desenho e uma margem própria
+    const voo = o.ficha && o.ficha.voo, rt = voo && voo.topoNaTela ? o.alturaTopo * k : Math.max(r, (o.alturaTopo || 0) * k);
+    const acima = Math.max(0, this.H / 2 - ((voo && voo.topoNaTela) || m.margemTopo) * this.H - rt) / k;   // tanque até aqui acima do centro
     const abaixo = Math.max(0, this.H / 2 - m.margemBase * this.H) / k;      // e até aqui abaixo
     this.y = limitar(this.y, o.y - acima, o.y + abaixo);
   }

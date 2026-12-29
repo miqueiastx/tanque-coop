@@ -2,6 +2,7 @@
 // FICHA DE FASE — Fase 6: "Fernando de Noronha" (v0.55.0), debaixo d'água. Campos explicados em data/fases/fase-1.js. Só aqui:
 //   veiculo   a fase é jogada com este veículo, seja qual for o escolhido na garagem (a escolha guardada não muda)
 //   exige     além de vencer a fase anterior, é preciso ter este veículo com esta melhoria (o cadeado do mapa diz o que falta)
+//   descanso  numa onda: saída a metade, espera a pista limpar e mais tantos segundos antes do resto (v0.56.1)
 // Inimigos do mar: data/veiculos/mina-mar.js e formiga-mar.js (src/game/nadadores.js).
 // ============================================================================
 export default {
@@ -18,7 +19,7 @@ export default {
     { inimigos: [{ tipo: 'mina-mar', quantidade: 6 }], multiplicadorVida: 2.9, multiplicadorDano: 2.4 },
     { inimigos: [{ tipo: 'formiga-mar', quantidade: 9, grupo: 3 }], multiplicadorVida: 3, multiplicadorDano: 3 },
     { inimigos: [{ tipo: 'mina-mar', quantidade: 5 }, { tipo: 'formiga-mar', quantidade: 6, grupo: 3 }], multiplicadorVida: 3.1, multiplicadorDano: 3.2 },
-    { inimigos: [{ tipo: 'formiga-mar', quantidade: 12, grupo: 3 }], multiplicadorVida: 3.2, multiplicadorDano: 3.4 },
+    { inimigos: [{ tipo: 'formiga-mar', quantidade: 8, grupo: 2 }], descanso: 2.5, multiplicadorVida: 3.2, multiplicadorDano: 3.4 },
     { inimigos: [{ tipo: 'mina-mar', quantidade: 7 }, { tipo: 'formiga-mar', quantidade: 9, grupo: 3 }], multiplicadorVida: 3.3, multiplicadorDano: 3.6 },
     { inimigos: [{ tipo: 'mina-mar', quantidade: 8 }, { tipo: 'formiga-mar', quantidade: 12, grupo: 4 }], multiplicadorVida: 3.5, multiplicadorDano: 3.9 },
     { chefe: 'tubarao', multiplicadorVida: 1.3 }

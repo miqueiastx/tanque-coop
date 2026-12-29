@@ -22,7 +22,7 @@ export default {
 
   agua: {
     // Só veículo que vira submarino joga aqui (hoje, o Pelicano). Números em relação ao voo dele no ar (data/veiculos/pelicano.js, "voo").
-    nave: { velocidade: 0.76, subida: 0.78, resposta: 0.48, inclinar: 1.3, altura: [1.7, 11] },
+    nave: { velocidade: 0.76, subida: 0.78, resposta: 0.48, inclinar: 1.3, altura: [1.7, 8.5] },
     tiros: 0.62,             // velocidade de tudo o que é atirado (o caminho do tiro é o mesmo; só vai mais devagar)
     corBolha: '#e1faff',
     rastro: { bala: 0.13, tiro: 0.05 },   // segundos entre as bolhas do rastro: das balas pequenas e dos outros tiros

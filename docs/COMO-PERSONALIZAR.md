@@ -2333,6 +2333,9 @@ Ela não muda número nenhum; só fica guardada no progresso.
 O desenho são quadros prontos: `assets/veiculos/pelicano/` e `src/engine/pelicano-quadros.js`. Os de submarino ficam numa folha
 separada, que só a garagem baixa.
 
+Teto do voo: `voo.altura[1]`; na água, `agua.nave.altura[1]` do mapa. `voo.topoNaTela` garante o corpo inteiro abaixo dessa fração da tela,
+mesmo em morro alto: a câmera sobe junto (v0.56.1).
+
 ## Uma fase debaixo d'água (v0.55.0)
 
 O bloco `agua` de um mapa (`data/mapas/noronha.js`) liga tudo de uma vez: `nave` (quanto o Pelicano fica mais lento e macio), `tiros`
@@ -2342,6 +2345,8 @@ poder que troca a bomba do papo.
 
 Na ficha da fase, `veiculo` obriga a jogar com ele (a escolha da garagem não muda) e `exige: { veiculo, melhoria }` põe o cadeado no mapa até
 o jogador comprar. Em `data/mapa-fases.js`, um caminho com `voo: true` é percorrido voando.
+
+`descanso` numa onda: saída a metade dos inimigos, espera a pista ficar vazia e mais tantos segundos antes do resto (v0.56.1).
 
 Inimigos do mar: `ia.tipo: 'nadador'` (`mina-mar` e `formiga-mar`). `altura` = entre que alturas nascem; `acompanha` = quanto seguem o jogador
 para cima e para baixo; `acender` = a que distância acendem. O chão de areia é `ponte.estilo: 'areia'`, desenhado por código.

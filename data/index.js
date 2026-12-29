@@ -134,7 +134,7 @@ function porId(lista) {
 }
 
 // Versão do jogo. Ao publicar, mude também em versao.json e no começo do carregador (index.html).
-export const versao = '0.56.0';
+export const versao = '0.56.1';
 
 export const veiculos = porId([tatu, jabuti, lebre, tita, pelicano, besouro, rinoceronte, formiga, mosquito, minaMar, formigaMar]);
 export const chefes = porId([colosso, fortaleza, mamute, polvo, arara, tubarao]);

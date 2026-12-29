@@ -80,6 +80,7 @@ export class ControleOndas {
     }
     this.fila = this.fila.flatMap((b) => (b.n > 1 ? Array.from({ length: b.n }, (_, k) => ({ tipo: b.tipo, segue: k > 0 })) : [b]));
     this.totalNaOnda = this.fila.length;
+    this.descanso = def.descanso || 0;   // v0.56.1: no meio da onda, com a pista limpa, tantos segundos sem ninguém novo
     this.derrotados = 0;
     this.estado = 'ativa';
     this.timer = 0.5;
@@ -108,6 +109,7 @@ export class ControleOndas {
     // v0.35.0: com "limiteTotal", maxSimultaneos conta todo mundo (também quem voa) e o grupo só começa a surgir se couber inteiro
     const junto = () => { let n = 1; while (this.fila[i + n] && this.fila[i + n].segue) n++; return n; };
     const cabe = () => (m.limiteTotal ? vivos + (quem.segue ? 1 : junto()) <= m.maxSimultaneos : voa(quem) || vivos - noAr < m.maxSimultaneos + (quem.segue ? gr.folga : 0));
+    if (this.descanso > 0 && this.fila.length * 2 <= this.totalNaOnda) { if (!vivos) this.descanso -= dt; return; }
     if (quem && this.timer <= 0 && cabe()) {
       const prox = this.fila.splice(i, 1)[0];
       if (prox.chefe) partida.surgirChefe(prox.chefe, this.multVida, this.multDano);

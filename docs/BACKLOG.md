@@ -7,7 +7,7 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.56.0 (ajuda ao Jogador 2).
+Última conferência: v0.56.1 (ajustes da fase 6 e teto do voo).
 
 ---
 
@@ -30,6 +30,7 @@ A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico d
 - Tubarão-robô: vem do fundo da tela. Ronda, bote de frente (a boca é o ponto fraco), investida numa faixa e três torpedos.
 - Dificuldade: o robô de teste perde nas ondas (quase sempre na 4), nunca para o Tubarão. O dano dele ficou só um pouco acima do da Arara, por causa da criança.
 - A faixa vermelha ignora erros de extensões do navegador (0024b) e junta os repetidos.
+- v0.56.1: onda 4 mais leve (8 Formigas-hélice em duplas, com um descanso no meio) e teto do voo e do nado mais baixo, para o corpo ficar sempre abaixo do painel.
 - v0.55.1: vozes da luta (Vórtex na apresentação; Aurora na dica e na primeira vez que ele fica tonto).
 - **Filmes de abertura e de vitória: parados** a pedido do dono (o Tubarão e o Vórtex vão mudar). As seis falas deles estão aprovadas e guardadas no pacote.
 - **Submarino novo a caminho:** a troca é da folha e de `src/engine/pelicano-quadros.js`, onde ficam todas as medidas do desenho.
@@ -931,6 +932,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.56.1: onda 4 de Noronha e teto do voo.
 - v0.56.0: ajuda ao Jogador 2.
 - v0.55.1: vozes da luta do Tubarão.
 - v0.55.0: fase 6 (Fernando de Noronha), modo submarino e o Tubarão-robô.

@@ -528,6 +528,7 @@ function validarOndas(f, ondas, onde, exigir) {
       return;
     }
     exigir(Array.isArray(onda.inimigos), `${onde}, onda ${i + 1}: precisa de "inimigos" (lista) ou "chefe"`);
+    exigir(onda.descanso === undefined || (onda.descanso > 0 && onda.descanso <= 10), `${onde}, onda ${i + 1}: "descanso" (segundos sem ninguém novo no meio da onda) vai até 10`);
     for (const g of onda.inimigos || []) {
       const v = f.veiculos[g.tipo];
       exigir(v, `${onde}, onda ${i + 1}: o inimigo "${g.tipo}" não existe em data/veiculos`);
@@ -1398,6 +1399,7 @@ function validarVoo(f, v, onde, exigir) {
   exigir(Array.isArray(q.altura) && q.altura.length === 2 && pos(q.altura[0]) && q.altura[1] > q.altura[0] && q.altura[1] <= 10, `${o}: "altura" precisa ser [mais baixo, mais alto], em metros do chão, até 10 (acima disso sai da tela)`);
   exigir(Array.isArray(q.altura) && q.comeco >= q.altura[0] && q.comeco <= q.altura[1], `${o}: "comeco" precisa ficar entre as duas alturas`);
   exigir(pos(q.subida) && pos(q.resposta) && q.inclinar >= 0 && q.inclinar <= 30, `${o}: "subida" e "resposta" maiores que 0 e "inclinar" de 0 a 30 graus`);
+  exigir(q.topoNaTela === undefined || (q.topoNaTela > 0.1 && q.topoNaTela <= 0.4), `${o}: "topoNaTela" é uma fração da tela, de 0.1 a 0.4`);   // v0.56.1
   exigir(q.danoEmDupla > 0 && q.danoEmDupla <= 1, `${o}: "danoEmDupla" precisa ser maior que 0 e no máximo 1`);
   exigir(q.escapa && q.escapa.rasante > q.altura[0] && q.escapa.rasante < q.altura[1] && q.escapa.pancada > 0, `${o}: "escapa" precisa de rasante (entre a altura mais baixa e a mais alta) e pancada (metros)`);
   exigir(q.mosquito && q.mosquito.ritmo >= 1 && q.mosquito.dano >= 0, `${o}: "mosquito" precisa de ritmo (1 ou mais) e dano (0 ou mais)`);

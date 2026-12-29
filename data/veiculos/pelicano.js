@@ -16,7 +16,8 @@ export default {
   tripulante: 'copiloto-pelicano',   // quem fica no lugar do drone: ficha de data/suportes/
 
   voo: {
-    altura: [2.5, 9],      // metros acima do chão: o mais baixo e o mais alto (meio do corpo)
+    altura: [2.5, 6.8],    // metros acima do chão: o mais baixo e o mais alto (meio do corpo)
+    topoNaTela: 0.3,       // o corpo inteiro fica sempre abaixo desta fração da tela: dica, pontos e "Onda completa" não o cobrem (v0.56.1)
     comeco: 4.5,           // altura em que a partida começa
     subida: 7,             // metros por segundo subindo ou descendo
     resposta: 3.2,         // pressa para pegar e perder velocidade: menor = escorrega mais (inércia)
