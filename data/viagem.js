@@ -4,19 +4,25 @@
 // As estradas (pontos, morro que esconde) ficam em data/mapa-fases.js, "estradas".
 // ============================================================================
 const GIRO = { largura: 2880, altura: 2176, quadro: [320, 272], colunas: 9, poses: 65, passo: 2.8125, pe: [160, 184], porUnidade: 88.8 };
+import quadrosTita from './viagem-tita.js';   // GERADO
 export default {
   // De que fase a que fase -> qual estrada. Fase sem trecho aqui: PRÓXIMA FASE começa direto.
   trechos: { 'fase-1>fase-2': 'campos-canion', 'fase-2>fase-3': 'canion-neve', 'fase-3>fase-4': 'neve-ponte', 'fase-4>fase-5': 'costa-rio' },
 
   // A folha de cada veículo (só a do veículo em uso é baixada, quando a fase começa).
   //   tanques: 65 poses, de 90 a -90 graus; o outro lado é o espelho. pe = ponto do quadro que fica na estrada; porUnidade = px por unidade do 3D.
-  //   Titã: 24 direções x (8 passos + parado), sem espelho. porVolta = quanto ele anda em um ciclo de passos (se mudar, o pé escorrega).
+  //   Titã: esta folha é a RESERVA (sem peças). A certa, com as peças compradas, é feita no aparelho antes da viagem: bloco "tita".
+  //   porVolta = quanto ele anda em um ciclo de passos (se mudar, o pé escorrega).
   folhas: {
     tatu: { arquivo: 'assets/viagem/tatu-giro.webp', ...GIRO },
     lebre: { arquivo: 'assets/viagem/lebre-giro.webp', ...GIRO },
     jabuti: { arquivo: 'assets/viagem/jabuti-giro.webp', ...GIRO },
-    tita: { arquivo: 'assets/viagem/tita-anda.webp', largura: 2112, altura: 3528, quadro: [176, 196], colunas: 12, direcoes: 24, passos: 8, pe: [88, 168.148], porUnidade: 27, porVolta: 3.5, tamanho: 0.7 }
+    tita: { arquivo: 'assets/viagem/tita-anda.webp', largura: 2040, altura: 4138, direcoes: 24, passos: 16, porUnidade: 27, porVolta: 3.5, tamanho: 0.7, quadros: quadrosTita }
   },
+
+  // A folha do Titã com as peças compradas: só as direções da estrada que vai tocar. passos = poses por ciclo; porUnidade = nitidez.
+  // muitas = estrada com mais de "mais" direções: menos poses e nitidez, para a folha não passar de uns 32 MB. leve = perfil Leve. espera = segundos até desistir dela.
+  tita: { passos: 16, porUnidade: 27, muitas: { mais: 14, passos: 12, porUnidade: 25 }, leve: { passos: 8, porUnidade: 14 }, espera: 90 },
 
   // Tamanho do veículo na pintura: longe (no alto do mapa) e perto (embaixo), em px por unidade.
   tamanho: { longe: 15, perto: 21, yLonge: 478, yPerto: 808 },

@@ -4,14 +4,15 @@
 //   TelaViagem  a viagem sozinha, entre o resultado e a fase seguinte (botão PRÓXIMA FASE)
 //   prepararViagem / abrirFolha / soltarViagem   a folha de figuras do veículo: baixa quando a fase começa, abre no fim dela
 // Tatu, Lebre e Jabuti: folha de giro (65 poses de um lado; o outro é o espelho) com o robô do jogador na escotilha.
-// Titã: folha própria, com os passos; ela anda junto com o chão, por isso o pé de apoio não escorrega.
+// Titã (v0.47.2): folha com os passos, feita no aparelho com as peças compradas (worker, fora da luta); enquanto não fica pronta, a reserva. Ela anda junto com o chão, por isso o pé de apoio não escorrega.
 // Números e estradas: data/viagem.js e data/mapa-fases.js. Direções em radianos no chão, 0 = para a direita.
 // ============================================================================
 import { imagem } from '../engine/imagens.js';
 import { texto } from '../engine/desenho.js';
-import { visualRobo, chaveVisual, quandoGuardar, mandarFazer, fotosPadrao, pintarCorpo, roboPronto, CAIXA_CORPO } from '../engine/robo.js';
-import { soltarFigura, obrasPausadas } from '../engine/robo-obra.js';
+import { visualRobo, chaveVisual, fichaVisual, listasRobo, quandoGuardar, mandarFazer, fotosPadrao, pintarCorpo, roboPronto, CAIXA_CORPO } from '../engine/robo.js';
+import { fazerFiguras, soltarFigura, obrasPausadas } from '../engine/robo-obra.js';
 import { aoLimparGraficos } from '../engine/graficos.js';
+import { tem3d } from '../engine/tem-3d.js';
 
 const SP = Math.sin(32 * Math.PI / 180), CP = Math.cos(Math.PI / 6), SN = 0.5, VOLTA = 2 * Math.PI;   // inclinação da câmera: da estrada; das folhas
 const lim = (v, a, b) => Math.max(a, Math.min(b, v)), mist = (a, b, k) => a + (b - a) * k, suave = (k) => { k = lim(k, 0, 1); return k * k * (3 - 2 * k); };
@@ -19,8 +20,9 @@ const curva = (a, b, c, d, u) => 0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4
 const falta = (a, b) => ((b - a + Math.PI) % VOLTA + VOLTA) % VOLTA - Math.PI, gira = (a, b, m) => a + lim(falta(a, b), -m, m);
 
 // ---------------------------------------------------------------- folhas (uma de cada vez na memória)
-export const folhas = { id: null, estado: 'vazia', blob: null, img: null, k: 1, bytes: 0, ms: 0, robo: null, voltas: null, chave: null };   // estado: vazia, baixando, guardada, abrindo, pronta, falhou
+export const folhas = { id: null, estado: 'vazia', blob: null, img: null, k: 1, bytes: 0, ms: 0, robo: null, voltas: null, chave: null, tita: null, rota: null };   // estado: vazia, baixando, guardada, abrindo, pronta, falhou
 let pedido = 0, obra = null;
+const negadas = new Set();   // folhas do Titã que este aparelho não conseguiu fazer: vale a reserva
 
 // A fase começou: baixa a folha do veículo (ainda fechada: só o arquivo, nada de memória de imagem).
 export function prepararViagem(p, id) {
@@ -34,8 +36,8 @@ export function prepararViagem(p, id) {
     .catch((e) => { if (eu === pedido) { folhas.estado = 'falhou'; console.warn('Viagem: a folha não chegou: ' + e); } });
 }
 // A fase acabou: abre a folha (fora da linha principal) e manda fazer o robô da escotilha. No perfil Leve, metade do tamanho.
-export function abrirFolha(p) {
-  folhas.querAbrir = true;
+export function abrirFolha(p, rota) {
+  folhas.querAbrir = true; if (rota) folhas.rota = rota;
   if (folhas.estado === 'guardada') {
     const eu = pedido, F = p.f.viagem.folhas[folhas.id], k = p.qualidade.perfil === 'leve' ? 0.5 : 1;
     folhas.estado = 'abrindo';
@@ -43,10 +45,11 @@ export function abrirFolha(p) {
       .then((b) => { if (eu !== pedido) { b.close(); return; } folhas.img = b; folhas.k = k; folhas.estado = 'pronta'; })
       .catch((e) => { if (eu === pedido) { folhas.estado = 'falhou'; console.warn('Viagem: a folha não abriu: ' + e); } });
   }
-  folhas.comRobo = !!folhas.id && !p.f.viagem.folhas[folhas.id].passos; pedirRobo();
+  folhas.comRobo = !!folhas.id && !p.f.viagem.folhas[folhas.id].passos; pedirRobo(p);
 }
 // Chamada a cada quadro por partida.atualizar: na luta as obras ficam paradas; assim que podem, a folha do robô é feita.
-export function pedirRobo() {
+export function pedirRobo(p) {
+  if (folhas.querAbrir && folhas.id && !folhas.comRobo && !obrasPausadas()) { pedirTita(p); return; }
   if (!folhas.querAbrir || !folhas.comRobo || obrasPausadas()) return;
   const L = visualRobo(), k = chaveVisual(L);
   if (folhas.chave === k) return;
@@ -58,7 +61,32 @@ export function pedirRobo() {
     if (!r) { if (esta.parado) folhas.chave = null; else fotosPadrao(true).then((v) => { folhas.voltas = v; }); }
   });
 }
-function soltarRobo() { if (obra) { const o = obra; obra = null; o.parar(); } soltarFigura(folhas.robo); folhas.robo = null; folhas.chave = null; }
+// As direções (de 0 a n - 1) que uma estrada usa: a viagem é feita uma vez sem desenhar, com dois passos de tempo.
+export function direcoesDe(p, rota, n) {
+  const usa = new Set();
+  for (const dt of [1 / 60, 1 / 25]) {
+    const v = new Viagem(p, { rota, id: 'tita', dur: null, calmo: true, leve: true });
+    for (let i = 0; i < 60 / dt && !v.chegou; i++) { usa.add(direcao(v.ang, n)); v.andar(dt); } usa.add(direcao(v.ang, n));
+  }
+  return [...usa].sort((a, b) => a - b);
+}
+const direcao = (ang, n) => ((Math.round(ang / VOLTA * n) % n) + n) % n;
+function pedirTita(p) {
+  const F = p.f.viagem.folhas[folhas.id], M = p.tanque.ficha.visual.montagem, leve = p.qualidade.perfil === 'leve', L = visualRobo();
+  if (!tem3d || !folhas.rota || !M || p.tanque.ficha.id !== folhas.id) return;   // sem 3D (Xbox): fica a reserva
+  const chave = [folhas.rota, M.nivel, M.lanca, M.blindagem, M.motor, leve, chaveVisual(L)].join('|');
+  if (folhas.chave === chave || negadas.has(chave)) return;
+  soltarRobo(); folhas.chave = chave;
+  const T = p.f.viagem.tita, direcoes = direcoesDe(p, folhas.rota, F.direcoes), q = leve ? T.leve : direcoes.length > T.muitas.mais ? T.muitas : T;
+  const esta = obra = fazerFiguras({ v: fichaVisual(L), listas: listasRobo(), quais: { viagem: { niveis: { arma: M.nivel, lanca: M.lanca, blindagem: M.blindagem, motor: M.motor }, direcoes, passos: q.passos, porUnidade: q.porUnidade } } }, T.espera);
+  esta.pronto.then((r) => {
+    if (obra !== esta) { if (r) soltarFigura(r.viagem); return; }
+    obra = null;
+    if (r) { folhas.tita = r.viagem; if (folhas.img) { folhas.img.close(); folhas.img = null; folhas.estado = 'guardada'; } } else   // a reserva sai da memória
+      if (esta.parado) folhas.chave = null; else negadas.add(chave);
+  });
+}
+function soltarRobo() { if (obra) { const o = obra; obra = null; o.parar(); } soltarFigura(folhas.robo); folhas.robo = null; soltarFigura(folhas.tita); folhas.tita = null; folhas.chave = null; }
 // Saiu da viagem: a imagem aberta sai da memória. tudo = o arquivo também (outro veículo, ou de volta aos menus).
 export function soltarViagem(tudo) {
   folhas.querAbrir = false; soltarRobo();
@@ -66,9 +94,9 @@ export function soltarViagem(tudo) {
   if (folhas.img) { folhas.img.close(); folhas.img = null; }
   if (tudo) { pedido++; folhas.blob = null; folhas.id = null; folhas.estado = 'vazia'; folhas.bytes = 0; } else if (folhas.blob) folhas.estado = 'guardada';
 }
-export const viagemPronta = (id) => folhas.id === id && folhas.estado === 'pronta';
-export const memoriaViagem = () => (folhas.img ? folhas.img.width * folhas.img.height * 4 : 0) + (folhas.robo ? folhas.robo.canvas.width * folhas.robo.canvas.height * 4 : 0);
-aoLimparGraficos(() => { soltarRobo(); });
+export const viagemPronta = (id) => folhas.id === id && (folhas.estado === 'pronta' || !!folhas.tita);
+export const memoriaViagem = () => (folhas.img ? folhas.img.width * folhas.img.height * 4 : 0) + [folhas.robo, folhas.tita].reduce((n, f) => n + (f ? f.canvas.width * f.canvas.height * 4 : 0), 0);
+aoLimparGraficos(() => { soltarRobo(); negadas.clear(); });
 quandoGuardar((k) => { if (k === 'giro' && !folhas.robo && !obra) folhas.chave = null; });
 
 // ---------------------------------------------------------------- a estrada: um ponto por pixel andado
@@ -166,8 +194,11 @@ export class Viagem {
   // Pose n da folha, com o ponto (ox, oy) em 0,0. Folha pela metade (Leve): só muda o tamanho do recorte.
   pose(g, n, k) { const f = this.f, z = folhas.k, w = f.quadro[0], h = f.quadro[1]; g.drawImage(folhas.img, n % f.colunas * w * z, Math.floor(n / f.colunas) * h * z, w * z, h * z, -f.pe[0] * k, -f.pe[1] * k, w * k, h * k); }
   desenharTita(g, x, y) {
-    const f = this.f, n = f.direcoes, d = ((Math.round(this.ang / VOLTA * n) % n) + n) % n, anda = this.v > 0.12 && !this.chegou;
-    g.translate(x, y); this.pose(g, d * (f.passos + 1) + (anda ? Math.round(((this.pe % 1) + 1) % 1 * f.passos) % f.passos : f.passos), this.e * f.tamanho / f.porUnidade);
+    const certa = folhas.tita, f = certa ? certa.ficha : this.f, z = certa ? 1 : folhas.k, img = certa ? certa.canvas : folhas.img, n = f.direcoes, anda = this.v > 0.12 && !this.chegou;
+    if (!img) return;
+    let d = direcao(this.ang, n); for (let i = 1; !f.quadros[d] && i < n; i++) { const a = (d + i) % n, b = (d - i + n) % n; if (f.quadros[a]) d = a; else if (f.quadros[b]) d = b; }   // direção que a folha não tem: a mais perto
+    const q = f.quadros[d][anda ? Math.round(((this.pe % 1) + 1) % 1 * f.passos) % f.passos : f.passos], k = this.e * this.f.tamanho / f.porUnidade;
+    g.drawImage(img, q[0] * z, q[1] * z, q[2] * z, q[3] * z, x + q[4] * k, y + q[5] * k, q[2] * k, q[3] * k);
   }
   // K = px por unidade do tanque; m = quanto a esteira já andou; olha = para onde o robô vira a cabeça.
   desenharTanque(g, x, y, K, m, olha) {

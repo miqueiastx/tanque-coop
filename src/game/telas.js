@@ -18,6 +18,7 @@ import { pontosControle } from '../engine/ui/icones.js';
 import { TECLADO } from '../engine/entrada.js';
 import { imagem, soltarImagens, urlsCenario } from '../engine/imagens.js';
 import { vezLivre, usouVez } from '../engine/vez.js';
+import { tem3d } from '../engine/tem-3d.js';
 import { formatar } from '../engine/matematica.js';
 import { estrela as estrelaDesenho } from '../engine/desenho.js';
 
@@ -90,6 +91,7 @@ export class Telas extends TelaMapa {
   // uma coisa por quadro, para as telas abrirem sem engasgo.
   aquecer(ctx, p) {
     if (this.aquecido) return;
+    if (!tem3d && p.estado === 'vitoria' && p.cenaVitoriaPendente()) return;   // v0.47.2 (Xbox): menus e mapa só depois do filme e da viagem, para a memória não subir
     // v0.18.1: o perfil leve faz uma coisa por vez, com respiro (data/ajustes.js, "abertura")
     const ab = p.f.ajustes.abertura;
     if (!ab.aquecer || !vezLivre(this.listaAquecer ? 0.35 : 1)) return;

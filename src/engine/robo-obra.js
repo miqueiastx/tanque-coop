@@ -16,7 +16,7 @@ export const obrasPausadas = () => pausado;
 
 // aMao = pode fazer na própria página mesmo com o 3D desligado (Xbox: só ao sair da oficina do robô).
 export function fazerFiguras(pedido, espera, aMao = false) {
-  const guarda = !pedido.quais.tita;   // as peças do Titã têm outro formato: não são guardadas
+  const guarda = !pedido.quais.tita && !pedido.quais.viagem;   // as peças e a viagem do Titã têm outro formato: não são guardadas
   let acabou, w = null, prazo = 0, t0 = 0;
   const pronto = new Promise((ok) => { acabou = ok; });
   const o = {

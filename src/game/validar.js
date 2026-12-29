@@ -120,11 +120,14 @@ function validarViagem(f, exigir) {
   }
   for (const id of Object.keys(f.veiculos).filter((v) => f.veiculos[v].garagem)) exigir(q.folhas[id], `${o}, folhas: falta o veículo "${id}"`);
   for (const id in q.folhas) {
-    const v = q.folhas[id], onde = `${o}, folhas "${id}"`, andante = 'passos' in v, quadros = andante ? v.direcoes * (v.passos + 1) : v.poses;
-    exigir(typeof v.arquivo === 'string' && v.arquivo && pos(v.largura) && pos(v.altura) && par(v.quadro) && pos(v.colunas) && par(v.pe) && pos(v.porUnidade), `${onde}: precisa de arquivo, largura, altura, quadro, colunas, pe e porUnidade`);
+    const v = q.folhas[id], onde = `${o}, folhas "${id}"`, andante = 'passos' in v;
+    exigir(typeof v.arquivo === 'string' && v.arquivo && pos(v.largura) && pos(v.altura) && pos(v.porUnidade) && (andante || (par(v.quadro) && pos(v.colunas) && par(v.pe))), `${onde}: precisa de arquivo, largura, altura e porUnidade (e, sem passos, de quadro, colunas e pe)`);
     exigir(andante ? pos(v.passos) && pos(v.direcoes) && pos(v.porVolta) && pos(v.tamanho) : pos(v.poses) && pos(v.passo), `${onde}: precisa de poses e passo, ou de direcoes, passos, porVolta e tamanho`);
-    if (par(v.quadro)) exigir(v.colunas * v.quadro[0] <= v.largura && Math.ceil(quadros / v.colunas) * v.quadro[1] <= v.altura, `${onde}: os quadros não cabem na folha`);
+    if (par(v.quadro)) exigir(v.colunas * v.quadro[0] <= v.largura && Math.ceil(v.poses / v.colunas) * v.quadro[1] <= v.altura, `${onde}: os quadros não cabem na folha`);
+    if (andante) for (const d of Object.keys(v.quadros || { nenhuma: [] })) exigir(d >= 0 && d < v.direcoes && v.quadros[d].length === v.passos + 1 && v.quadros[d].every((c) => c.length === 6 && c.every(n) && c[0] >= 0 && c[1] >= 0 && c[0] + c[2] <= v.largura && c[1] + c[3] <= v.altura), `${onde}: quadros da direção "${d}" precisam ser passos + 1 recortes de seis números, dentro da folha`);
   }
+  const T = q.tita || {}, bom = (t) => t && Number.isInteger(t.passos) && t.passos >= 4 && t.passos <= 24 && t.porUnidade >= 8 && t.porUnidade <= 40;
+  exigir(bom(T) && bom(T.leve) && bom(T.muitas) && pos(T.muitas.mais) && pos(T.espera), `${o}, tita: precisa de passos (4 a 24), porUnidade (8 a 40) e espera, e dos blocos muitas (com mais) e leve, com passos e porUnidade`);
   for (const k of ['longe', 'perto', 'yLonge', 'yPerto']) exigir(pos(q.tamanho[k]), `${o}, tamanho: "${k}" precisa ser maior que 0`);
   for (const k of ['tanque', 'tita', 'escondido']) exigir(pos(q.velocidade[k]), `${o}, velocidade: "${k}" precisa ser maior que 0`);
   exigir(n(q.velocidade.espera) && q.velocidade.espera >= 0 && pos(q.robo) && pos(q.cabeca), `${o}: precisa de velocidade.espera, robo e cabeca`);

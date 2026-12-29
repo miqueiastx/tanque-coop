@@ -22,7 +22,7 @@ const lim = (v, a, b) => Math.max(a, Math.min(b, v));
 const escalaMapa = (y) => 14 + 9 * lim((y - 478) / 330, 0, 1);
 
 export class FilmeAtores extends Filme {
-  constructor(rot, p, rec) { super(rot, p, rec); this.calmo = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches; this.comViagem = !!rot.viagem; if (this.comViagem) abrirFolha(p); this.robos = []; this.exercito = []; this.ondas = []; this.aurora = null; this.nave = null; this.tom = null; this.via = null; }
+  constructor(rot, p, rec) { super(rot, p, rec); this.calmo = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches; this.comViagem = !!rot.viagem; if (this.comViagem) abrirFolha(p, rot.viagem); this.robos = []; this.exercito = []; this.ondas = []; this.aurora = null; this.nave = null; this.tom = null; this.via = null; }
 
   // O filme acontece no mapa sem marcas de luta: sem crateras e com casas e árvores em pé (soltar devolve tudo).
   limparChao(q) {

@@ -375,7 +375,7 @@ export class Partida {
     const cena = (this.selecao && this.selecao.rever) || (this.fase && this.fase.cenaAntes), rot = this.f.historia.filmes[cena], abre = !!(rot && rot.viagem);
     this.viajou = false; this.querViagem = null;
     if (!abre && !this.estradaDaqui()) { soltarViagem(true); return; }
-    prepararViagem(this, this.tanque.ficha.id); if (abre) abrirFolha(this);
+    prepararViagem(this, this.tanque.ficha.id); if (abre) abrirFolha(this, rot.viagem);
   }
   // Resultado na tela: se PRÓXIMA FASE vai mostrar a viagem, abre a folha. Uma viagem só: não toca de novo se o filme
   // acabou de mostrar, nem se o filme que abre a próxima fase já começa com ela.
@@ -383,7 +383,7 @@ export class Partida {
     if (this.querViagem !== null || !this.resultado) return;
     const id = this.resultado.proxima, prox = id && this.f.fases[id], rot = prox && this.f.historia.filmes[prox.cenaAntes];
     this.querViagem = !!(this.resultado.opcoes.includes('proxima') && !this.viajou && !(rot && rot.viagem) && this.estradaDaqui(id)) && this.f.mapaFases.estradas[this.estradaDaqui(id)];
-    if (this.querViagem) { abrirFolha(this); imagem(this.querViagem.pintura || this.f.mapaFases.pinturas[0]); }
+    if (this.querViagem) { abrirFolha(this, this.estradaDaqui(id)); imagem(this.querViagem.pintura || this.f.mapaFases.pinturas[0]); }
   }
   // PRÓXIMA FASE no resultado: a viagem (se a folha já chegou) e depois a fase.
   irProxima(id) {
@@ -697,7 +697,7 @@ export class Partida {
     ent.atualizar(dt);
     if (this.desempenho) this.desempenho.passo(dt);
     this.tempo += dt;
-    const luta = NA_LUTA.includes(this.estado) && !this.querViagem; if (luta !== obrasPausadas()) pausarObras(luta); pedirRobo();   // robô 3D: nada é gerado durante a luta
+    const luta = NA_LUTA.includes(this.estado) && !this.querViagem; if (luta !== obrasPausadas()) pausarObras(luta); pedirRobo(this);   // robô 3D: nada é gerado durante a luta
     this.droneManual = ent.vagaAtiva(1) || ent.tecladoJogador2Ativo;
     // (segurando LB, o View é do atalho do medidor de desempenho: não troca a tela cheia)
     if (ent.alguemApertou('telaCheia') && !(this.desempenho && this.desempenho.atalhoArmado)) this.tela.alternarTelaCheia();
