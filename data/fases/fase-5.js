@@ -12,7 +12,7 @@ export default {
   cenaAntes: 'abertura-rio',      // só na primeira vez (v0.36.0)
   cenaVitoria: 'vitoria-arara',   // na primeira vitória
   // no máximo 5 inimigos vivos, contando os Mosquitos e o trio de Formigas (limiteTotal, v0.35.0); torres à parte
-  ajustesModo: { maxSimultaneos: 5, limiteTotal: true },
+  ajustesModo: { maxSimultaneos: 5, limiteTotal: true, ritmo: { lutaNoFim: 130, folga: 0.03, cheia: 0.12, intervalo: 1.9, pausa: 3.2, vazio: 0.8, vivos: 0 } },
   ondas: [
     { inimigos: [{ tipo: 'besouro', quantidade: 5 }], multiplicadorVida: 2.16, multiplicadorDano: 2.2 },
     { inimigos: [{ tipo: 'besouro', quantidade: 3 }, { tipo: 'mosquito', quantidade: 2 }], multiplicadorVida: 2.22, multiplicadorDano: 2.3 },

@@ -13,7 +13,7 @@ export default {
   modo: 'ondas',
   cenaAntes: 'abertura-ponte',    // cena da história antes da fase, só na primeira vez
   cenaVitoria: 'vitoria-polvo',   // na primeira vitória (antes da tela de resultado)
-  ajustesModo: { maxSimultaneos: 6, limiteTotal: true },   // 6 inimigos vivos no máximo, contando os que voam (v0.36.0; como a fase 5)
+  ajustesModo: { maxSimultaneos: 6, limiteTotal: true, ritmo: { lutaNoFim: 130, folga: 0.03, cheia: 0.12, intervalo: 1.9, pausa: 3.2, vazio: 0.8, vivos: 0 } },   // 6 inimigos vivos no máximo, contando os que voam (v0.36.0; como a fase 5)
 
   ondas: [
     // 1: só Besouros, para conhecer a pista

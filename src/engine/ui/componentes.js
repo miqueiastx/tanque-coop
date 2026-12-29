@@ -301,7 +301,7 @@ export class Interface {
       });
     }
     const x0 = pos && pos.direita !== undefined ? W - pos.direita - p.w : W / 2 - p.w / 2;   // sem "direita": no meio
-    this.colar(ctx, p, x0, (pos ? pos.y : d.y) - d.altura / 2);
+    this.colar(ctx, p, x0, (pos && pos.y !== undefined ? pos.y : d.y) - d.altura / 2);
     return x0;
   }
 

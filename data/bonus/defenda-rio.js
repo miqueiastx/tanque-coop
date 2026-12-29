@@ -14,7 +14,7 @@ export default {
   duracao: 90,              // segundos até a base estar salva
   base: 'base-esperanca',   // ficha de data/bonus/base-esperanca.js
   tanqueAFrente: 9,         // metros entre a base (logo depois da parede da esquerda) e onde o tanque nasce
-  baseVida: 3300,          // vida da base nesta fase (troca a da ficha da base)
+  baseVida: 1300,          // vida da base nesta fase (troca a da ficha da base)
 
   // Inimigos surgem a "distanciaDaBase" metros da base (quase no alcance dela: atiram logo), mais uma
   // variação; se o tanque estiver mais à frente, surgem 10 m depois dele. No máximo "maxSimultaneos"
@@ -27,10 +27,10 @@ export default {
   // próximo (ou grupo); grupo = quantos surgem juntos; inimigos = sorteio desta lista (repita um tipo para
   // ele vir mais); vida/dano = multiplicadores da vida e do dano dos inimigos.
   etapas: [
-    { ate: 20, intervalo: 2.2, grupo: 2, inimigos: ['besouro', 'rinoceronte'], vida: 1.8, dano: 1.9 },
-    { ate: 45, intervalo: 2.1, grupo: 3, inimigos: ['besouro', 'mosquito', 'formiga', 'formiga'], vida: 1.95, dano: 2.0 },
-    { ate: 70, intervalo: 1.9, grupo: 3, inimigos: ['besouro', 'rinoceronte', 'mosquito', 'formiga'], vida: 2.15, dano: 2.1 },
-    { ate: 90, intervalo: 1.7, grupo: 3, inimigos: ['besouro', 'rinoceronte', 'rinoceronte', 'formiga', 'mosquito'], vida: 2.4, dano: 2.25 }
+    { ate: 20, intervalo: 2.2, grupo: 2, inimigos: ['besouro', 'rinoceronte'], vida: 1.8, dano: 2.2 },
+    { ate: 45, intervalo: 2.1, grupo: 3, inimigos: ['besouro', 'rinoceronte', 'rinoceronte', 'formiga', 'mosquito'], vida: 1.95, dano: 2.6 },
+    { ate: 70, intervalo: 1.9, grupo: 3, inimigos: ['besouro', 'rinoceronte', 'rinoceronte', 'formiga', 'mosquito'], vida: 2.15, dano: 2.8 },
+    { ate: 90, intervalo: 1.7, grupo: 3, inimigos: ['besouro', 'rinoceronte', 'rinoceronte', 'formiga', 'mosquito'], vida: 2.4, dano: 3.0 }
   ],
 
   // Diamantes: por inimigo destruído (troca os da ficha do inimigo, só no bônus) e no fim, se a
