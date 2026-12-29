@@ -36,7 +36,7 @@ Para ter noção de tamanho: o Tatu tem 3,4 m de comprimento e a tela mostra uns
 |---|---|
 | `data/veiculos/` | tanques (o do jogador e os inimigos) |
 | `data/suportes/` | o drone do Jogador 2 |
-| `data/equipamentos/` | peças da garagem (v0.11.0): ativos (LB/RB do tanque, A/B/X do drone) e módulos |
+| `data/equipamentos/` | poderes de fábrica (LB e RB do tanque; A, B e X do drone) e os preços das peças antigas |
 | `data/chefes/` | chefões (Colosso, Fortaleza, Mamute) |
 | `data/fases/` | as fases: mapa, ondas, torres, chefe e prêmio em diamantes |
 | `data/torres/` | torres (inimigos parados, presos no chão) |
@@ -457,9 +457,9 @@ Se o estilo tiver um nome que não existe, a tela de erros avisa qual ficha est�
 
 ## Como criar ou trocar uma habilidade
 
-O tanque do Jogador 1 tem 3 **encaixes** de habilidade. Desde a v0.11.0, LB e RB são **peças**
-escolhidas na garagem (`data/equipamentos/tanque-ativos.js`, veja "Como criar ou ajustar um
-equipamento"); só o especial (Y) continua na ficha do veículo (`habilidades` em `data/veiculos/tatu.js`).
+O tanque do Jogador 1 tem 3 **encaixes** de habilidade. Desde a v0.11.0, LB e RB são **peças
+de fábrica** (`data/equipamentos/tanque-ativos.js`, escolhidas em `equipamentos.inicial` da ficha; veja "Como ajustar uma
+peça de fábrica"); só o especial (Y) continua na ficha do veículo (`habilidades` em `data/veiculos/tatu.js`).
 O formato de cada habilidade é o mesmo nos dois lugares:
 
 | encaixe | botão | teclado | como recarrega |
@@ -945,7 +945,7 @@ Habilidades do Titã (tipos novos, explicados no topo de cada ficha):
   desvio de até `erro` graus. `ombro: true` faz o tranco e as pontas do lançador sumirem e voltarem na recarga. O dano de
   cada míssil está em `data/armas/missil-tita.js`. Em outro tanque, sai da boca do cano.
 - `soco` (peça Soco-Foguete, para os outros tanques): o punho sai da boca do cano, voa reto, acerta o primeiro inimigo e
-  volta. O Titã não a oferece desde a v0.28.0: a ficha dele tem `equipamentos.bloqueadas: ['soco']`.
+  volta. Nenhum veículo do jogo a usa hoje.
 - `pulo_jato` (peça Pulo a Jato): salto alto, analógico esquerdo guia no ar, impacto pequeno ao pousar;
   nunca passa de `alturaMaxima` acima do chão nem sai pelo topo da tela.
 - `chuva_misseis` (o especial Y do Titã, bloco `habilidades.especial` da ficha): `quantidade` mísseis caem
@@ -1081,7 +1081,7 @@ Titã em azul e branco; depois tudo foi desfeito.
 **3.** Em `data/garagem.js`: `tanques: ['tatu', 'jabuti', 'lebre', 'tita', 'sentinela']`.
 
 O Sentinela já vem com Soco-Foguete e Pulo a Jato (as peças de `equipamentos.inicial`): quem já tem o
-Titã (e portanto as duas peças) paga 3000 menos o preço delas (900 + 800), ou seja 1300.
+Titã paga 3000 menos o preço do Pulo a Jato, que os dois têm (800), ou seja 2200.
 Sem ilustração na garagem, o robô é desenhado por código, do tamanho de `veiculo.alturaMaxima`
 (`data/garagem.js`). Um `visual.desenho` que não existe ou um bloco `robo` sem medida ou cor aparece na
 tela de erro com o arquivo e o campo.
@@ -1105,16 +1105,13 @@ em `data/index.js` (lista `suportes`). O drone que já vem com o jogo é `partid
 | `danoChefe` | (opcional, v0.12.1) multiplica o dano das armas do drone só contra chefes (a Coruja: 1,4; sem o campo = 1; o Vaga-lume tinha 0,8 até a v0.37.0) |
 | `garagem.preco` | diamantes; 0 = já vem com o jogo |
 | `garagem.atributos` | `{ ataque, cura, energia }` de 0 a 10: só as barras da tela |
-| `garagem.feminino` | `true` escreve "B **da** Coruja" nos títulos |
 | `garagem.vitrine` | (opcional) chave da ilustração em `data/garagem-vitrines.js`; sem ela, o id do drone; sem ilustração, aparece o desenho do jogo |
 | `garagem.melhorias` | como as dos tanques; `atributo` pode ser `ataque`, `cura` ou `energia` |
 | `aparencia.lanterna` | (opcional, v0.37.0, só no modo pintado) luz da cauda: `centro` e `raio` em pixels da arte, `abertura` (tamanho da luz), `cor`, `ritmo` (pulsos por segundo), `fraca`, `forte` e `tiro` (0 a 1) |
 | `aparencia.desenho` | o desenho por partes: `'coruja'` ou `'abelha'` (`src/engine/arte-drones.js`); sem ele, o do Beija-flor. As cores vêm do mesmo bloco |
 
-Encaixes, níveis das melhorias e Poder são **de cada drone** (o save guarda um por drone). As peças
-(Escudo, Conserto, Olhar de Coruja, Enxame...) são compradas uma vez e servem em qualquer drone. Se o
-jogador deixar um drone **sem nenhuma cura**, a Aurora avisa na garagem (`garagemSemCura` em
-`data/textos.js`). Ativos com `acao.tipo` `'carregado'` (tiro carregado que atravessa: `arma.perfura`) e
+Níveis das melhorias e Poder são **de cada drone** (o save guarda um por drone).
+Ativos com `acao.tipo` `'carregado'` (tiro carregado que atravessa: `arma.perfura`) e
 `'enxame'` (mini-abelhas por um tempo) estão explicados no topo de `data/equipamentos/drone-ativos.js`.
 
 ### Raio saltador e Apagão (v0.37.0)
@@ -1170,19 +1167,24 @@ garagem mostra o desenho do jogo, em verde).
 Mantendo `vitrine: 'abelha'`, a página usa a ilustração (amarela) da Abelha. Um drone da lista sem bloco `garagem`, um `desenho` que não existe ou um campo de
 `reforco` errado aparecem na tela de erro com o arquivo e o campo.
 
-## Como criar ou ajustar um equipamento
+## A garagem leve (v0.49.0)
 
-Desde a v0.11.0 a garagem tem **encaixes**: no tanque, LB e RB (ativos) e 2 módulos; no drone, A, B e X
-(ativos) e 2 módulos. O 2º encaixe de módulo é pago uma vez (vale para todos os tanques). Tudo fica em fichas:
+`data/garagem.js`, `layout.leve`: `nome` e `poder` (tamanho da letra), `anel`, `traco` e `espaco` (anéis dos atributos), `precoY` e `preco` (o
+preço de quem ainda não foi comprado) e `poderes` (`y`, `raio`, `linha`, `letra`). `layout.setas.naLista` é o lugar da seta da direita com a lista
+de melhorias aberta. `layout.dedo` e `layout.dedoOficina`: ícone e cor dos botões de baixo no celular.
+
+## Como ajustar uma peça de fábrica
+
+Desde a v0.49.0 não há tela Equipar: cada tanque usa as peças de `equipamentos.inicial` no LB e no RB, e cada drone, no A, B e X. Para dar outro
+poder a um veículo, troque a peça ali. As peças avulsas e os módulos continuam nas fichas só pelo preço, para devolver os diamantes de quem comprou.
 
 | arquivo | o que tem |
 |---|---|
-| `data/equipamentos/tanque-ativos.js` | habilidades de LB/RB: Míssil, Nitro, Mina, Investida, Foguetes; v0.11.2: Chicletão, Mola Maluca, Guarda-chuva de Aço |
-| `data/equipamentos/tanque-modulos.js` | módulos do tanque |
-| `data/equipamentos/drone-ativos.js` | habilidades de A/B/X: Escudo, Conserto, Turbo; v0.11.2: Chuva de Estalinhos, Bexiga de Tinta |
-| `data/equipamentos/drone-modulos.js` | módulos do drone |
-| `data/garagem.js`, bloco `equipamentos` | encaixes (ordem, botão, preço do 2º encaixe), `custosPadrao` dos níveis e o desconto do tanque |
-| ficha do veículo, bloco `equipamentos` | `inicial` (peça de cada encaixe quando o veículo é comprado) e `ajustes` (números próprios de uma peça neste veículo, ex.: o Nitro da Lebre) |
+| `data/equipamentos/tanque-ativos.js` | poderes de LB e RB |
+| `data/equipamentos/drone-ativos.js` | poderes de A, B e X |
+| `data/equipamentos/tanque-modulos.js` e `drone-modulos.js` | módulos antigos (só os preços valem) |
+| `data/garagem.js`, bloco `equipamentos` | encaixes, desconto do tanque, `tetos` das melhorias e os preços antigos (`custosPadrao`, `segundoModulo`) |
+| ficha do veículo, bloco `equipamentos` | `inicial` e `ajustes` (números próprios de uma peça neste veículo, ex.: o Nitro da Lebre) |
 
 **Campos de toda peça:** `nome` e `descricao` (curtos), `icone` (lista em `src/game/icones.js`), `preco`
 (0 = vem com um veículo), `custos` (opcional: preço das 5 bolinhas; sem ele vale `custosPadrao`) e
@@ -1206,49 +1208,10 @@ Abraço Comprido aumenta). Exemplos: Estalinhos e Bexiga em `data/equipamentos/d
 esses desenhos para medir quanto custam. Projéteis redondos: `projetil.forma: 'bola'` (com `detalhe: 'no'`
 ou `'papel'` e `corDetalhe`); explosão sem fogo: `explosao.estilo: 'respingo'`.
 
-**Módulo** (passivo): ou multiplica campos da ficha — `campos` (caminhos com pontos; `*` vale para todos,
-ex.: `'habilidades.*.recarga'`) — ou liga um efeito do jogo — `efeito` (`curaFimOnda` = fração da vida
-consertada no fim de cada onda; `bonusDiamantes` = fração de diamantes a mais). `valores` = 6 números
-(comprado, bolinha 1..5). Os módulos **somam** com as melhorias: Blindagem +40% com Casca +12% dá +52%
-(nunca multiplicam entre si). `pesoPoder` = Poder por ponto percentual. `sinal` = o que aparece no jogo
-quando ele age:
-
-| campo do sinal | o que faz |
-|---|---|
-| `quando` | tanque: `tiro`, `andar`, `dano`, `pronta` (LB/RB recarregou), `fimOnda`, `diamantes`, `subida`; drone: `tiroDrone`, `usarDrone`, `prontaDrone` |
-| `faiscas`, `fumaca` | quantas faíscas / bolinhas de fumaça |
-| `anel`, `anelTanque` | anel em volta de onde agiu / em volta do tanque (raio em metros) |
-| `cor`, `intervalo` | cor; tempo mínimo (s) entre dois sinais |
-| `numero` | (Kit Remendo) mostra o "+N" verde da vida consertada |
-
 O jogo confere tudo ao abrir: peça sem nome ou ícone, campo que não existe na ficha, nível faltando ou
 `quando` desconhecido aparecem na tela de erro com o arquivo e o campo.
 
-**Teto da soma** (`data/garagem.js`, `equipamentos.tetos`): limita melhoria + módulo num mesmo campo
-(ex.: `'canhao.multiplicadorDano': 0.65` = no máximo +65%). Só pesa com melhoria alta **e** módulo alto; foi
-ajustado com os testes de bots para o conjunto no máximo não ficar muito mais forte que na v0.10.3. Se
-subir um módulo e "não mudar nada", confira se o teto daquele campo já foi alcançado.
-
-### Exemplo 17 — Módulo "Bateria Grande" para o drone (testado e desfeito)
-
-No fim de `data/equipamentos/drone-modulos.js`, antes do `};`, acrescente (lembre a vírgula depois do
-bloco `relogio`):
-
-```js
-  bateria: {
-    nome: 'Bateria Grande', icone: 'energia', preco: 450,
-    descricao: 'O drone guarda mais energia.',
-    campos: ['energia.maxima'],
-    valores: [1.15, 1.17, 1.18, 1.19, 1.2, 1.22],
-    mostrar: { texto: '+{n}% de energia' }, pesoPoder: 0.15,
-    sinal: { quando: 'usarDrone', faiscas: 6, cor: '#9fd8ff' }
-  }
-```
-
-Recarregue a página: a Bateria Grande aparece na prateleira dos encaixes de módulo do drone, por 450
-diamantes. Equipada, a energia máxima do drone vai de 100 para 115 (somando com a melhoria "Bateria", se
-tiver); ao usar A, B ou X saem 6 faíscas azuis do drone. Para desfazer, apague o bloco — um save que
-tinha a peça comprada a perde sem erro (o encaixe fica vazio).
+**Teto** (`data/garagem.js`, `equipamentos.tetos`): o máximo que uma melhoria soma num campo (ex.: `'canhao.multiplicadorDano': 0.65` = até +65%).
 
 ## Como criar um tipo de habilidade
 
@@ -1602,7 +1565,6 @@ números da animação. O recorte fica em `data/suportes/partes/abelha-pintado.j
 | O que | Onde | Campos |
 |---|---|---|
 | Frase da Aurora para cada melhoria | bloco `garagem.melhorias` do tanque ou drone | `explica` (o que faz no jogo) e `valor: { rotulo, campo, vezes, unidade }` = número de verdade "antes → depois". `vezes: 'arma.dano'` multiplica pelo dano da arma; ou outro campo da ficha |
-| Frase da Aurora para cada peça | `data/equipamentos/*.js` | `explica` (até 2 linhas no balão) |
 | De onde sai o tiro do drone | `aparencia.arma` em `data/suportes/*.js` | `pivo: [x, y]`, `cano`, `recuo` (em vezes o `tamanho`), `tempoRecuo` (s) |
 | Clarão, faíscas e gotas do tiro | `disparo` da arma do drone em `data/armas/` | `clarao: { cor, miolo, raio, tempo }`, `faiscas` e `gotas: { quantidade, cor, tamanho }` |
 | Câmera perto da base | `data/ajustes.js`, `camera.base` | `folga`, `margem`, `faixa`, `suavidade` |

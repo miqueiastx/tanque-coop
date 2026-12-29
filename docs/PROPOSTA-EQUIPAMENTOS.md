@@ -1,5 +1,7 @@
 # Proposta: equipamentos na garagem (v0.11.0)
 
+**Encerrada na v0.49.0:** a tela Equipar saiu; cada veículo usa os poderes de fábrica. O texto abaixo é só histórico.
+
 **Feito na v0.11.0 (parte 1), na v0.11.2 (ativos novos), na v0.12.0 (drones Coruja e Abelha) e na v0.13.0 (Robô Titã).** Esta proposta foi escrita antes; os **números
 finais**, depois dos testes com bots, estão logo abaixo (seções 0 e 0b) e valem sobre os das seções 3 e 4.
 O Espantalho continua no BACKLOG. As fichas em `data/equipamentos/` mandam.

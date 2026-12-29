@@ -1,8 +1,8 @@
-# Teste no celular (v0.48.1)
+# Teste no celular (v0.49.0)
 
 O jogo no celular foi testado **só em simulação, no PC**. Nada aqui foi visto num aparelho de verdade. Uns 10 minutos.
 
-Abra `https://miqueiastx.github.io/tanque-coop/` no Chrome (Android) ou no Safari (iPhone) e confira **versão 0.48.1** no canto do título.
+Abra `https://miqueiastx.github.io/tanque-coop/` no Chrome (Android) ou no Safari (iPhone) e confira **versão 0.49.0** no canto do título.
 Marque o que deu certo; no que der errado, tire uma foto da tela.
 
 ## 1. Abrir e instalar
@@ -65,6 +65,11 @@ Marque o que deu certo; no que der errado, tire uma foto da tela.
 - [ ] Vença uma fase nova: filme inteiro, viagem inteira, resultado?
 - [ ] Vença de novo e toque na tela: um toque pula o filme, outro toque pula a viagem?
 - [ ] **PRÓXIMA** começa a fase direto?
+
+## 2i. A garagem sem painéis (v0.49.0, no S25)
+- [ ] As setas trocam de página, e os botões de baixo (Usar, Melhorar, Robô piloto, Comprar) respondem no primeiro toque?
+- [ ] Num drone, abra Melhorar: tocar numa linha só escolhe, e **Comprar** compra?
+- [ ] Dá para ler os nomes dos poderes?
 
 ## 3. Fase 1
 - [ ] Alavanca à esquerda: anda devagar e depressa?

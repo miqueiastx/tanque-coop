@@ -7,11 +7,17 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.48.1 (Titã de canhões na vitrine sem 3D).
+Última conferência: v0.49.0 (garagem leve, sem a tela Equipar).
 
 ---
 
 ## Em andamento
+
+**Garagem leve, sem a tela Equipar (v0.49.0)**: pronto e conferido no PC, com controle, teclado, mouse e toque simulado. **Falta ver na TV e no S25.**
+
+- Nome, Poder, atributos em anéis e poderes soltos por cima do hangar; as ações ficam na barra de baixo.
+- Cada veículo usa os poderes de fábrica. Peças avulsas, níveis de peça e módulos saíram, com os diamantes devolvidos uma vez (save versão 15).
+- O código dos módulos em `src/engine/equipamentos.js` ficou sem uso no jogo; dá para tirar num pacote de limpeza.
 
 **Titã de canhões na vitrine sem 3D (v0.48.1)**: pronto e conferido no PC, sem 3D e com o 3D derrubado. **Falta ver na TV e no S25.**
 
@@ -785,7 +791,6 @@ O JS levava de 8 a 11 ms; o resto era fora dele. A 1ª etapa saiu inflada (a ref
 | Teste automático de desempenho (v0.11.1): rodar na luta do Colosso e fotografar a tabela | **feito** | 25/12/2026, na v0.21.0: tabela em "Em andamento". |
 | Pico de ~490 ms ao abrir a cena de abertura | **pendente** | v0.11.1 decodifica e sobe as imagens antes (no preparo da fase). O PC não reproduz o pico: só o Xbox confirma. |
 | Luta do Colosso lenta no Xbox (17 FPS na v0.11.0, perfil Leve 1280x720) | **feito** | v0.22.0, no Xbox real em 25/12/2026: 60 FPS. Causa: suavização alta que ficava ligada. |
-| Garagem EQUIPAR (v0.11.0) só com controle: comprar, equipar, trocar, melhorar, 2º encaixe; leitura dos selos e dos cartões na TV | **pendente** | Testada no PC com controle simulado e 2 controles virtuais; não no Xbox. |
 | Salvamento: o progresso sobrevive a fechar o Edge? | **pendente** | A página `teste-controle.html` (seção Salvamento) já existe; o resultado no Xbox não foi registrado. |
 | Menus da v0.9.0 na TV: leitura a 2-3 m, margem da tela, ativação do controle, engasgo ao trocar de tela | **pendente** | Medido só no PC, com a CPU 4x mais lenta. |
 | Luta contra o Colosso com muitas crateras | **pendente** | Testada na v0.10.1: 12 FPS com 60 crateras, em 1920x1080 (o Xbox não foi reconhecido). A v0.10.2 desce para Leve sozinha e barateia o chão; falta repetir. |
@@ -841,6 +846,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.49.0: garagem sem painéis e sem a tela Equipar; poderes sempre os de fábrica; diamantes das peças avulsas devolvidos.
 - v0.48.1: vitrine do Titã com canhões; a página 3D dele desiste menos (`ritmo` em `data/oficina/tita.js`).
 - v0.48.0: vitória em ordem nova: filme, viagem inteira e resultado (`viajarDepoisDoFilme` em `partida.js`; `surpresas` em `data/viagem.js`).
 - v0.47.2: Titã com as peças compradas na viagem (`viagemTita` em `robo-gerar.js`, bloco `tita` de `data/viagem.js`).

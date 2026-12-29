@@ -34,6 +34,17 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 7. Jogue uma fase até o fim. O resultado tem título, estrelas, textos e botões? Nas descidas, dá para ver os inimigos lá embaixo?
 8. Apareceu "Um instante!"? O jogo voltou completo? **Fotografe a linha "desenhos perdidos" no fim.**
 
+# Depois do 1080p (v0.49.0): a garagem sem painéis
+
+**Só foi testado no PC.** Cinco minutos, com o controle.
+
+1. Passe por todas as páginas com LB e RB. Dá para ler o nome, os anéis e os poderes do sofá?
+2. Num tanque que não está em uso, aperte **X**. Ele fica EM USO? Num drone, **A** usa e **X** melhora?
+3. Compre uma melhoria de drone: X, escolha, A. A lista fica clara?
+4. Num veículo com cadeado, **A** pede a compra e **Y** abre o robô piloto?
+5. Se você tinha peças do Equipar, apareceu uma vez "Peças antigas devolvidas"? Seus tanques e melhorias continuam lá?
+6. Jogue uma fase difícil com o tanque bem melhorado. Ficou difícil demais sem os módulos?
+
 # Depois do 1080p (v0.48.1): a página do Titã sem 3D
 
 **Só foi testado no PC.** Um minuto. No Xbox o 3D fica desligado, e a página do Titã mostra a pintura. Ela tem canhões nos braços? O seu robô está dentro do vidro?
@@ -234,7 +245,6 @@ Esta versão é a do celular. No Xbox o jogo deve estar **igual à 0.39.0**. Uns
 5. Use o Apagão num **chefão**. Ele só fica mais lento, sem "z z z". A criança entende isso?
 6. Fase 5, à noite: a onda e a luz da cauda incomodam os olhos?
 7. O jogo engasga quando o raio pega três inimigos ou quando a onda sai?
-8. Ponha o Apagão em **outro drone** (Garagem > Equipar > X). Feche o navegador, abra de novo: continua lá?
 
 ---
 
