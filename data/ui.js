@@ -112,7 +112,6 @@ export default {
     // v0.14.1: cara da Aurora em cada balão (expressões de data/historia/personagens.js:
     // 'feliz' ou 'preocupada'). Telas sem "expressao" em "posicoes" usam a padrão (feliz).
     expressoes: {
-      semCura: 'preocupada',       // garagem: drone sem Conserto
       poder: 'preocupada',         // resultado: "precisa de mais poder" (garagem)
       bonus: 'preocupada',         // fase bônus: "defenda a base!" (determinada)
       ativacao: 'feliz'            // tela de ativação do controle
@@ -132,7 +131,6 @@ export default {
       garagemOficina: { x: 1790, y: 222, lado: 'esquerda', altura: 130, larguraTexto: 385 },   // página do Tatu: o balão não cobre o robô (v0.39.0)
       melhorias: { x: 1240, y: 222, lado: 'esquerda', altura: 130, larguraTexto: 440 },   // explica a melhoria em foco (v0.18.2)
       oficina: { x: 176, y: 236, lado: 'direita', altura: 130, larguraTexto: 420 },   // bancada da garagem nova (v0.38.0)
-      equipar: { x: 1500, y: 106, lado: 'esquerda', altura: 124, larguraTexto: 380, tamanho: 32 },   // tela EQUIPAR da garagem
       opcoes:  { x: 1735, y: 112, lado: 'esquerda', altura: 124 }
     }
   },

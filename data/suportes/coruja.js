@@ -54,7 +54,6 @@ export default {
     preco: 2000,
     descricao: 'Atiradora de longe: tiro forte que acha o alvo sozinho. Menos energia e menos cura.',
     // Barras da página (0 a 10): o Beija-flor é 5/5/5.
-    feminino: true,        // "B da Coruja" (títulos da garagem)
     atributos: { ataque: 8, cura: 3, energia: 4 },
     melhorias: {
       energia: { nome: 'Bateria', icone: 'energia', atributo: 'energia', texto: '+{n}% de energia',

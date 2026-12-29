@@ -7,13 +7,13 @@ export default {
   botoes: {
     jogar: 'JOGAR', garagem: 'GARAGEM', opcoes: 'OPÇÕES', continuar: 'CONTINUAR', sair: 'SAIR',
     proxima: 'PRÓXIMA', extra: 'FASE EXTRA', denovo: 'DE NOVO', menu: 'MENU', nao: 'NÃO', apagar: 'APAGAR',
-    selecionar: 'USAR', emUso: 'EM USO', melhorar: 'MELHORAR', equipar: 'EQUIPAR', robo: 'ROBÔ', comprar: 'COMPRAR', faltam: 'FALTAM', voltar: 'VOLTAR', cancelar: 'CANCELAR'
+    selecionar: 'USAR', emUso: 'EM USO', melhorar: 'MELHORAR', robo: 'ROBÔ', comprar: 'COMPRAR', faltam: 'FALTAM', voltar: 'VOLTAR', cancelar: 'CANCELAR'
   },
   // BARRA DE DICAS (rodapé): palavra ao lado de cada botão do controle
   dicas: {
     confirmar: 'Confirmar', voltar: 'Voltar', entrar: 'Entrar', sair: 'Sair', continuar: 'Continuar', jogar: 'Jogar',
     semFim: 'Sem fim', bonusCurto: 'Bônus', mudar: 'Mudar', assistir: 'Assistir', aba: 'Aba', menu: 'Menu', trocar: 'Trocar', comprar: 'Comprar', melhorar: 'Melhorar', usar: 'Usar', cancelar: 'Cancelar', pular: 'Pular',
-    equipar: 'Equipar', escolher: 'Escolher', abrir: 'Abrir'
+    escolher: 'Escolher'
   },
   // Título e entrada dos jogadores
   aperte: 'Aperte',
@@ -30,7 +30,6 @@ export default {
     garagem: 'Aqui você melhora seu tanque com diamantes!',
     garagemOficina: 'Escolha uma parte do tanque e aperte A!',   // página do Tatu (v0.38.0)
     garagemDrone: 'Aqui você melhora seu drone com diamantes!',   // na página de um drone (v0.18.2)
-    equipar: 'Escolha um encaixe e coloque uma peça!',
     opcoes: 'Deixe o jogo do seu jeito!'
   },
   // Chefão
@@ -135,25 +134,13 @@ export default {
   garagemDroneEmUso: 'Drone {nome} vai junto!',
   garagemConfirmarDrone: 'Comprar o drone {nome}?',
   garagemDroneComprado: 'Drone {nome} comprado!',
-  garagemSemCura: 'Sem Conserto, o tanque não se cura!',   // a Aurora avisa (drone sem nenhuma cura)
   garagemMelhorias: 'MELHORIAS',
   garagemFaltamAviso: 'Faltam {n} diamantes',
   garagemConfirmarCompra: 'Comprar o {nome}?',
   garagemComprado: '{nome} comprado!',
-  // Equipamentos (v0.11.0): tela EQUIPAR da garagem
-  garagemTituloEncaixe: '{encaixe} {do} {nome}',    // título da prateleira: "LB do Jabuti", "B da Coruja"
-  garagemDo: 'do', garagemDa: 'da',                 // ficha com garagem.feminino: true usa "da"
-  garagemModulo: 'MÓDULO',                         // rótulo do cartão de módulo
-  garagemModuloN: 'Módulo {n}',                    // peça que está no outro encaixe de módulo
-  garagemVazio: 'Vazio',
-  garagemSegundoEncaixe: '2º encaixe de módulo',
-  garagemConfirmarPeca: 'Comprar {nome}?',
-  garagemPecaComprada: 'Comprou: {nome}!',
-  garagemEncaixeComprado: 'Encaixe liberado!',
-  garagemEquipado: '{nome} equipado!',
+  garagemDevolvido: 'Peças antigas devolvidas: +{n} diamantes!',   // v0.49.0: a tela Equipar saiu
   garagemNovo: 'NOVO!',
-  garagemEncaixeVazio: 'Encaixe vazio! Aperte A e escolha uma peça.',   // Aurora, tela EQUIPAR
-  garagemLimite: 'Já está no limite com o módulo',   // melhoria que não soma mais por causa do teto (data/garagem.js)
+  garagemLimite: 'Já está no limite',   // melhoria que não soma mais por causa do teto (data/garagem.js)
   garagemNivelMaximo: 'Nível máximo',
   garagemMaximo: 'MÁX',
   garagemPoder: 'Poder {n}',
@@ -220,8 +207,7 @@ export default {
     especialCarregar: 'Especial: cause dano para carregar',
     dicaEspecial: ['DICA: barra dourada = ESPECIAL', 'Ela enche com o dano que tanque e drone causam.', 'Cheia? Toque no botão amarelo!'],
     droneSolo: 'DRONE', desvirar: 'Segure o especial para desvirar', droneSozinho: 'O drone voa sozinho',
-    guia: { entrada: 'Você pilota o tanque e eu ajudo com o drone!', menu: 'Toque em JOGAR e vamos libertar o mapa!', garagemOficina: 'Toque em uma parte do tanque!' },
-    garagemEncaixeVazio: 'Encaixe vazio! Toque nele e escolha uma peça.'
+    guia: { entrada: 'Você pilota o tanque e eu ajudo com o drone!', menu: 'Toque em JOGAR e vamos libertar o mapa!', garagemOficina: 'Toque em uma parte do tanque!' }
   },
 
   // Opções > Controles, no celular

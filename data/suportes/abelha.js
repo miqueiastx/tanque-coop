@@ -49,7 +49,6 @@ export default {
     vitrine: 'abelha',
     preco: 2200,
     descricao: 'Curandeira: cura e protege mais, e mini-abelhas picam quem chega perto. Tiro fraco.',
-    feminino: true,        // "B da Abelha" (títulos da garagem)
     atributos: { ataque: 3, cura: 9, energia: 7 },
     melhorias: {
       energia: { nome: 'Bateria', icone: 'energia', atributo: 'energia', texto: '+{n}% de energia',

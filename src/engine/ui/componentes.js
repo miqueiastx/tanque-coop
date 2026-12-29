@@ -305,15 +305,15 @@ export class Interface {
     return x0;
   }
 
-  // Modo toque: em vez da barra de dicas, só o Voltar e o que não tem outro botão na tela (Sem fim, Testar, Equipar...).
-  // pos.comA: a ação principal também vira botão (onde a tela não tem um).
+  // Modo toque: em vez da barra de dicas, só o Voltar e o que não tem outro botão na tela (Sem fim, Testar, Usar...).
+  // pos.comA: a ação principal também vira botão (onde a tela não tem um). pos.botoes = { X: { icone, cor } }: troca o desenho nesta tela.
   dicasDedo(ctx, lista, W, pos) {
     const d = this.u.dedo, l = lista.filter(([b]) => d.botoes[b] && (b !== 'A' || (pos && pos.comA)));
     const w = l.map(([, s]) => this.largura(s, d.letra) + d.altura * 1.05 + 34), total = w.reduce((a, b) => a + b + d.espaco, -d.espaco);
     let x = pos && pos.direita !== undefined ? W - pos.direita - total : W / 2 - total / 2;
     const x0 = x, y = pos && pos.direita !== undefined ? Math.min(pos.y, d.y) : d.y;
     l.forEach(([b, s], i) => {
-      const q = d.botoes[b];
+      const q = pos && pos.botoes && pos.botoes[b] ? { ...d.botoes[b], ...pos.botoes[b] } : d.botoes[b];
       this.botao(ctx, 'dedo-' + b, x + w[i] / 2, y, w[i], d.altura, { texto: s, icone: q.icone, cor: q.cor, tam: d.letra });
       this.zona(x, y - d.altura / 2, w[i], d.altura, { acao: q.acao });
       x += w[i] + d.espaco;

@@ -49,7 +49,7 @@ export default {
     opcoes: { painel: { y: 130, h: 800 }, linha: { altura: 122 } },
     aurora: { posicoes: { entrada: { larguraTexto: 300 }, opcoes: { y: 985 } } }   // os balões não cobrem botões nem abas
   },
-  garagem: { layout: { linhaMelhoria: 132, equipar: { especialY: 900, aviso: 905, grade: { altura: 320 } } } },
+  garagem: { layout: { linhaMelhoria: 132 } },
   // Câmera com os botões de toque: o tanque fica depois da alavanca, e o chefe ou o inimigo mais perto, antes dos botões da
   // direita (v0.41.0, src/game/camera-toque.js). folga = metros em volta dos dois; zoomMinimo = até onde pode afastar (x o de ajustes.js).
   camera: {

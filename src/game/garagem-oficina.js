@@ -1,7 +1,7 @@
 // ============================================================================
 // GARAGEM NOVA (v0.38.0): a parte é escolhida NO PRÓPRIO TANQUE e a peça voa da bancada e encaixa.
 // Vale para tanque com "garagem.oficina" na ficha (Tatu e, desde a v0.41.0, Lebre e Jabuti); os outros usam a garagem de sempre (garagem.js),
-// que chama esta daqui na página dele: atualizar(), desenhar() e desenharTanque() (telas Equipar e troca de página).
+// que chama esta daqui na página dele: atualizar(), desenhar() e desenharTanque() (troca de página).
 //   modo 'tanque':  direcional ou analógico escolhe a parte (contorno fixo + plaquinha). A abre a bancada.
 //   modo 'bancada': as peças da parte. A = VER (voa, encaixa e demonstra). B fecha.
 //   modo 'prova':   a peça está no tanque, mas NÃO foi comprada. A compra, B devolve. Sair de qualquer jeito devolve.
@@ -17,7 +17,7 @@ import { caminhoRetanguloArredondado, caminhoCirculo, diamante } from '../engine
 import { pintarRobo, caixaRobo, roboPronto, versaoRobo, BASE_ROBO } from '../engine/robo.js';
 import { OlharRobo } from './olhar-robo.js';
 import { imagemVitrine } from './figuras.js';
-import { montar, poderTotal, escolhaDe, armaDaCasa } from './equipar.js';
+import { montar, poderTotal, armaDaCasa } from './equipar.js';
 
 const W = 1920, H = 1080, HX = -235, HY = -97, HL = 1680, HA = 945, BASE = W / HL;   // HX.. = onde o hangar fica na cena
 const FORA = { x: HX + HL / 2, y: HY + HA / 2, zoom: 1 };                            // a câmera da garagem de sempre
@@ -167,7 +167,7 @@ export class Oficina {
   }
 
   // ------------------------------------------------------------ abrir, fechar, memória
-  // Tudo de volta ao que está comprado (página trocada, tela Equipar, garagem fechada).
+  // Tudo de volta ao que está comprado (página trocada, garagem fechada).
   recolher() {
     for (const f of this.fila) if (f.equipa) this.pr.equiparArma(this.id, f.equipa);   // a arma já escolhida vale, mesmo sem ver o fim
     this.modo = 'tanque'; this.prova = null; this.fila.length = 0; this.tiros.length = 0; this.foco = 0; this.fogo = 0; this.recado = null; this.brilho = null;
@@ -198,7 +198,7 @@ export class Oficina {
   get ocupado() { return this.fila.some((f) => !f.demo); }
   // Guarda o comando para o fim da animação (que acelera). fechada = só depois que a bancada descer.
   guardar(fn, fechada = false) { this.guardado = { fn, fechada }; }
-  // Botão que é da garagem (trocar de página, Equipar): antes, tudo volta para o lugar e a bancada fecha.
+  // Botão que é da garagem (trocar de página): antes, tudo volta para o lugar e a bancada fecha.
   sairCom(p, botao) {
     const de = () => this.sairCom(p, botao);
     if (this.ocupado) return this.guardar(de);
@@ -206,7 +206,7 @@ export class Oficina {
     if (this.modo !== 'tanque') { this.modo = 'tanque'; this.recado = null; }
     this.guardar(() => { this.repete = botao; }, true);
   }
-  // Devolve true quando cuidou do botão; false = a garagem trata (LB, RB, X usar, Y equipar, B sair).
+  // Devolve true quando cuidou do botão; false = a garagem trata (LB, RB, X usar, B sair).
   atualizar(g, p, dt, ap) {
     if (this.id !== g.idPagina(p)) { this.mouse = null; return false; }   // o tanque de antes ainda está saindo
     const c = this.guardado;
@@ -214,7 +214,7 @@ export class Oficina {
     const anda = this.empurrao(p), s = p.sons;
     const dir = ap('menuEsquerda') ? 'esquerda' : ap('menuDireita') ? 'direita' : ap('menuCima') ? 'cima' : ap('menuBaixo') ? 'baixo' : anda;
     const rato = this.lerMouse(g, p);
-    for (const b of ['habilidadeLb', 'habilidadeRb', ...(this.modo === 'tanque' ? ['especial'] : [])]) if (ap(b)) {
+    for (const b of ['habilidadeLb', 'habilidadeRb']) if (ap(b)) {
       if (this.modo === 'tanque' && this.banc < 0.03) return false;
       this.sairCom(p, b); return true;
     }
@@ -367,7 +367,7 @@ export class Oficina {
     c.x += (entre(q.x, HX + W / 2 / s, HX + HL - W / 2 / s) - c.x) * k;
     c.y += (entre(q.y, HY + cy / s, HY + HA - (H - C.bancada.altura * this.banc - cy) / s) - c.y) * k;
     if (!dentro && Math.abs(c.zoom - 1) < 0.0005) Object.assign(c, FORA);
-    const e = g.modo !== 'pagina' ? C.tanqueEquipar.escala : ab ? 1 : this.o.escala || 1;
+    const e = ab ? 1 : this.o.escala || 1;
     this.escTanque += (e - this.escTanque) * Math.min(1, k * 1.5); if (Math.abs(e - this.escTanque) < 0.001) this.escTanque = e;
     this.treme *= Math.exp(-7 * dt); this.coice *= Math.exp(-6 * dt); this.tranco *= Math.exp(-3 * dt); this.fogo = Math.max(0, this.fogo - dt);
     if (this.recado && (this.recado.t -= dt) <= 0) this.recado = null;
@@ -561,11 +561,11 @@ export class Oficina {
   }
 
   // ------------------------------------------------------------ o tanque na cena
-  // desloc = px da tela (troca de página). Usado também pela tela Equipar (menor, para caber entre os cartões).
+  // desloc = px da tela (troca de página).
   desenharTanque(ctx, g, p, desloc = 0) {
     if (!this.img || !this.cena.escape && !this.cena.esteira && !this.cena.arma) return false;   // ainda sem montagem (uma parte faltando, no meio da troca, é normal)
     const s = BASE * this.cam.zoom, C = p.f.garagem.oficina, e = this.escTanque, c = this.cena, [ox, oy] = this.tela(p, 0, 0), f = this.fila[0];
-    const base = 600 + C.tanqueEquipar.dx * (1 - e) / (1 - C.tanqueEquipar.escala), al = this.aparece;
+    const base = 600, al = this.aparece;
     ctx.save();
     ctx.globalAlpha = al;
     ctx.translate(ox + desloc, oy); ctx.scale(s, s);
@@ -605,7 +605,7 @@ export class Oficina {
     ctx.globalAlpha = 1;
     this.desenharTiros(ctx, rec);
     ctx.restore();
-    // caixa na tela (selos dos módulos)
+    // caixa na tela (faíscas da compra)
     const x0 = ox + desloc + s * (base - 360 * e);
     g.caixaVeiculo = { x0, x1: x0 + s * 730 * e, y0: oy + s * (this.o.chao - 655 * e), y1: oy + s * this.o.chao - 20 };
     return true;
@@ -667,11 +667,10 @@ export class Oficina {
     else {
       if (!this.img && !this.chegando) { const im = imagemVitrine(p, id); if (im && !im.erro) g.desenharIlustracao(ctx, p, ui, id, im, pos); }
       this.desenharTanque(ctx, g, p, pos.desloc);
-      if (this.banc < 0.05 && pos.vel === 0) { const b = C.selos; g.caixaVeiculo = { x0: b.x - 1, x1: b.x + 1, y0: b.y, y1: b.y }; g.desenharSelos(ctx, p, ui); }
     }
     g.desenharPoeira(ctx);
     // topo: título, páginas (LB RB) e diamantes
-    ui.faixa(ctx, t.garagem, mg.x + (ui.largura(t.garagem, L.titulo) + L.titulo * 2.65) / 2, mg.y + 46, L.titulo, 'laranja', 'garagem');
+    if (this.modo !== 'tanque' || this.banc >= 0.3) ui.faixa(ctx, t.garagem, mg.x + (ui.largura(t.garagem, L.titulo) + L.titulo * 2.65) / 2, mg.y + 46, L.titulo, 'laranja', 'garagem');
     const meia = g.paginas(p).length * L.pontos * 2.2 + 44, semBanca = this.banc < 0.3;   // com a bancada aberta, o tanque chega até lá
     if (semBanca) g.pontosPagina(ctx, p, ui, L.pontos);
     if (semBanca) for (const [lado, ic] of [[-1, 'anterior'], [1, 'jogar']]) {
@@ -680,9 +679,8 @@ export class Oficina {
     }
     ui.pilula(ctx, g.saldoMostrado, W - mg.x, mg.y + u.pilula.altura / 2, { muda: g.saldoT < 1 });
     if (this.modo === 'tanque' && this.banc < 0.3) {
-      const alto = g.painelFicha(ctx, p, telas, g.fichaPagina(p, g.idPagina(p)), false);
-      if (g.emUso(p, g.idPagina(p))) { const P = L.painelEsquerdo; ui.faixa(ctx, t.botoes.emUso, P.x + P.largura / 2, P.y + alto + 44, 36, 'verde', 'certo'); }
-      if (id === this.id && pos.vel === 0 && this.img && !this.fila.length) this.placa(ctx, ui, p);
+      g.fichaLeve(ctx, p, telas, g.fichaPagina(p, g.idPagina(p)), false);
+      if (id === this.id && pos.vel === 0 && this.img && !this.fila.length) this.placa(ctx, ui, p, g);
     }
     if (this.banc > 0.01) this.bancada(ctx, g, p, ui, C);
     const f = this.fila[0];
@@ -700,11 +698,11 @@ export class Oficina {
       if (!this.cfgFala) this.cfgFala = { ...u.aurora, ...q };
       ui.balao(ctx, p.guia.retrato('melhorias'), fala, q.x, q.y, this.cfgFala, q.lado, Math.min(1, 0.4 + Math.abs(p.tempo - g.tFala) / 0.16));
     }
-    ui.dicas(ctx, this.dicas(g, p), W, ui.dedo && this.modo !== 'tanque' ? { comA: true } : undefined);
+    ui.dicas(ctx, this.dicas(g, p), W, ui.dedo && this.modo !== 'tanque' ? { comA: true } : { botoes: p.f.garagem.layout.dedoOficina });
   }
   dicas(g, p) {
     const d = p.f.textos.dicas, o = p.f.textos.oficina;
-    if (this.modo === 'tanque') return [['DIR', d.escolher], ['A', o.pecas], ...(g.emUso(p, g.idPagina(p)) ? [] : [['X', d.usar]]), ['Y', d.equipar], ['LB', ''], ['RB', d.trocar], ['B', d.voltar]];
+    if (this.modo === 'tanque') return [['DIR', d.escolher], ['A', o.pecas], ...(g.emUso(p, g.idPagina(p)) ? [] : [['X', d.usar]]), ['LB', ''], ['RB', d.trocar], ['B', d.voltar]];
     if (this.prova) return [['DIR', d.escolher], ...(this.travada(p, this.prova) ? [] : [['A', d.comprar]]), ['X', o.testar], ['B', o.devolver]];
     const q = this.itens(p)[this.foco];
     return [...(q ? [['DIR', d.escolher], ['A', this.rotuloA(p, q)]] : []), ['X', o.testar], ['B', d.voltar]];
@@ -716,19 +714,20 @@ export class Oficina {
     return w;
   }
   // Plaquinha com o nome da parte escolhida.
-  placa(ctx, ui, p) {
+  placa(ctx, ui, p, g) {
     const o = this.contorno(this.zona(this.sobre), p.f.garagem.oficina.corContorno), s = this.sobre === 'robo' ? p.f.textos.oficinaRobo.parte : this.o.partes[this.sobre].nome, tam = 36, w = ui.largura(s, tam) + 48, h = 58, K = p.f.estilo.paleta.contorno;
     let [x, y] = this.noTanque(p, o.x + o.o.width / 2, o.y);
     y = this.sobre === 'motor' ? this.noTanque(p, 0, o.y + o.o.height)[1] - 4 : y - h - 4;
     if (this.sobre === 'lanca' && y < 150) { [x, y] = this.noTanque(p, o.x + o.o.width, o.y + o.o.height * 0.35); x += w / 2 + 12; y -= h / 2; }
     if (this.sobre === 'robo') { [x, y] = this.noTanque(p, o.x + o.o.width, o.y + o.o.height * 0.4); x += w / 2 + 12; y -= h / 2; }   // ao lado: acima dele já é o topo da tela
     y = Math.min(y, p.f.ui.dicas.y - p.f.ui.dicas.altura / 2 - h - 14);   // sem encostar na barra de dicas
-    x = entre(x, w / 2 + p.f.ui.margem.x, W - w / 2 - p.f.ui.margem.x);
+    const casa = this.sobre === 'arma' && this.seloCasa(p, p.progresso.armaDe(this.id)), larg = Math.max(w, casa ? ui.largura(casa, 32) + 40 : 0);
+    const ate = y - (casa ? 60 : 0) < g.yPoderes ? g.xPoderes - 24 : W - p.f.ui.margem.x;   // v0.49.0: na altura dos poderes, para antes deles
+    x = entre(x, w / 2 + p.f.ui.margem.x, ate - larg + w / 2);
     ui.colar(ctx, ui.peca('ofp|' + s, w, h, 6, (c) => {
       caminhoRetanguloArredondado(c, 0, 0, w, h, 14); c.fillStyle = p.f.garagem.oficina.corContorno; c.fill(); c.lineWidth = 5; c.strokeStyle = K; c.stroke();
       ui.escrita(c, s, w / 2, h / 2 + 2, tam, K, null);
     }), x - w / 2, y);
-    const casa = this.sobre === 'arma' && this.seloCasa(p, p.progresso.armaDe(this.id));
     if (casa) this.selo(ctx, ui, p, casa, x - w / 2, y - 60);
   }
 
@@ -800,7 +799,7 @@ export class Oficina {
     const o = p.f.textos.oficina, d = p.f.textos.dicas, pr = p.progresso, K = p.f.estilo.paleta.contorno, h = p.f.garagem.oficina.bancada.faixa;
     this.foco = Math.min(this.foco, Math.max(0, l.length - 1));
     const q = this.prova || l[this.foco], saldo = g.saldo(p);
-    const chave = [this.id, this.parte, this.foco, !!this.prova, saldo, pr.armaDe(this.id), JSON.stringify(pr.niveis(this.id)), JSON.stringify(escolhaDe(p.f, pr, this.id)), this.recado && this.recado.s, ui.teclado].join('|');
+    const chave = [this.id, this.parte, this.foco, !!this.prova, saldo, pr.armaDe(this.id), JSON.stringify(pr.niveis(this.id)), this.recado && this.recado.s, ui.teclado].join('|');
     if (chave !== this.chaveFaixa) {
       this.chaveFaixa = chave;
       const e = q ? this.efeito(g, p, q) : null, tr = q && this.travada(p, q), caro = q && this.preco(g, p, q) > saldo;

@@ -10,7 +10,7 @@ const CHAVE = 'tanqueCoop.conferirTextos', MARGEM_TV = 40, W = 1920;
 
 export async function conferir(p, raiz = '/') {
   const imp = (c) => p.f && import(raiz + c);
-  const { criarProgressoJogo } = await imp('src/game/progresso-jogo.js'), { opcoesEquipamentos, encaixesDe } = await imp('src/game/equipar.js');
+  const { criarProgressoJogo } = await imp('src/game/progresso-jogo.js'), { opcoesEquipamentos } = await imp('src/game/equipar.js');
   localStorage.removeItem(CHAVE);
   const f = p.f, pr = criarProgressoJogo(f.ordemFases || [], { tanqueInicial: f.partida.tanque, droneInicial: f.partida.drone, equipamentos: opcoesEquipamentos(f), chave: CHAVE });
   const ui = p.hud.telas.ui, G = p.menus.garagem, guarda = { pr: p.progresso, estado: p.estado, atualizar: p.atualizar, desenhar: p.desenhar, aurora: f.ui.aurora.guia, atual: p.guia.atual };
@@ -68,7 +68,6 @@ export async function conferir(p, raiz = '/') {
   try {
     p.atualizar = () => {}; p.desenhar = () => {};
     p.progresso = pr; p.estado = 'garagem'; p.guia.atual = null;
-    const eq = pr.equipamentos, pecas = Object.keys(f.equipamentos);
     G.abrir(p);
     // confirmações, avisos e compras (cada nome que existe)
     const t = f.textos, frase = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
@@ -77,7 +76,7 @@ export async function conferir(p, raiz = '/') {
       const pgs = G.paginas(p);
       for (let i = 0; i < pgs.length; i++) {
         const id = pgs[i], fi = G.fichaPagina(p, id), dr = G.ehDroneId(p, id), nome = fi.garagem.nome + (aurora ? '' : ' (sem Aurora)');
-        G.pagina = i; G.alerta = null; G.avisoTempo = 0;
+        G.pagina = i; G.avisoTempo = 0;
         for (const rico of [false, true]) {
           if (rico && pr.diamantes < 1) pr.registrarBonus({ faseId: f.ordemFases[0], diamantes: 99999 });   // só na chave à parte
           G.modo = 'pagina'; await mostrar(nome + ', página');
@@ -85,7 +84,7 @@ export async function conferir(p, raiz = '/') {
         if (aurora) {
           for (const s of [frase(dr ? t.garagemDroneEmUso : t.garagemSelecionadoAviso, { nome: fi.garagem.nome }), frase(dr ? t.garagemDroneComprado : t.garagemComprado, { nome: fi.garagem.nome }), frase(t.garagemFaltamAviso, { n: 99999 })]) { G.aviso = s; G.avisoTempo = 1; await mostrar(nome + ', aviso'); }
           G.avisoTempo = 0;
-          G.compra = { tipo: 'tanque', preco: fi.garagem.preco || 0, nome: fi.garagem.nome, drone: dr }; G.modo = 'confirmar'; G.modoAntes = 'pagina'; await mostrar(nome + ', confirmar');
+          G.compra = { preco: fi.garagem.preco || 0, nome: fi.garagem.nome, drone: dr }; G.modo = 'confirmar'; G.modoAntes = 'pagina'; await mostrar(nome + ', confirmar');
           p.guia.atual = { tela: 'garagem', frase: (dr && t.guia.garagemDrone) || t.guia.garagem, t: 1, fim: 0 }; G.modo = 'pagina'; await mostrar(nome + ', 1ª visita'); ui.balao(ctx, null, p.guia.atual.frase, 1240, 222, { ...f.ui.aurora, ...f.ui.aurora.posicoes.garagem }, 'esquerda', 1); p.guia.atual = null;
         }
         // comprado: melhorias em todos os níveis
@@ -98,30 +97,6 @@ export async function conferir(p, raiz = '/') {
           G.focoLista = k; await mostrar(nome + ', ' + fi.garagem.melhorias[ms[k]].nome + ' nível ' + n);
         }
         for (const m of ms) niv[m] = 0;
-        // encaixes e peças: comprar, equipar e melhorar em cada nível
-        const encs = encaixesDe(f, id);
-        for (let e = 0; e < encs.length; e++) {
-          G.encFoco = e; G.modo = 'encaixes';
-          eq.possuidos.length = 0; await mostrar(nome + ', encaixe ' + encs[e].id);
-          const l = G.pecasDe(p, encs[e]), esc = pr.encaixes(id), antes = esc[encs[e].id];
-          for (let q = 0; q < l.length; q++) {
-            G.pecaFoco = q; G.modo = 'pecas';
-            eq.possuidos.length = 0; await mostrar(nome + ', ' + encs[e].id + ' comprar ' + f.equipamentos[l[q]].nome);
-            eq.possuidos.push(...pecas);
-            for (let n = 0; n <= 5; n++) {
-              eq.niveis[l[q]] = n; esc[encs[e].id] = l[q];
-              await mostrar(nome + ', ' + encs[e].id + ' ' + f.equipamentos[l[q]].nome + ' nível ' + n);
-              if (n === 0 || n === 5) { G.modo = 'encaixes'; await mostrar(nome + ', cartão ' + f.equipamentos[l[q]].nome); G.modo = 'pecas'; }
-            }
-            esc[encs[e].id] = antes; await mostrar(nome + ', ' + encs[e].id + ' equipar ' + f.equipamentos[l[q]].nome);
-            eq.niveis[l[q]] = 0;
-            if (aurora && i === (dr ? f.garagem.tanques.length : 0)) {
-              G.compra = { tipo: 'peca', preco: 900, nome: f.equipamentos[l[q]].nome }; G.modoAntes = 'pecas'; G.modo = 'confirmar'; await mostrar('confirmar ' + G.compra.nome);
-              for (const s of [t.garagemEquipado, t.garagemPecaComprada]) { G.aviso = frase(s, { nome: G.compra.nome }); G.avisoTempo = 1; G.modo = 'pecas'; await mostrar('aviso ' + G.compra.nome); }
-              G.avisoTempo = 0;
-            }
-          }
-        }
         G.possui = pos;
         if (Object.prototype.hasOwnProperty.call(G, 'possui')) delete G.possui;
       }

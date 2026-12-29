@@ -64,13 +64,12 @@ export default {
     }
   },
 
-  // Peças que vêm com o tanque (data/equipamentos/). Quem já comprou avulso paga menos.
+  // Peças que vêm com o tanque (data/equipamentos/).
   // ajustes.nitro: o Nitro da Lebre tem números próprios (mais forte e de chama azul); os
   // níveis do Nitro (duração) valem igual.
   equipamentos: {
     inicial: { lb: 'foguetes', rb: 'nitro' },
     ajustes: {
-      mina: { recarga: 11 },   // v0.47.0: comprada para a Lebre, a Mina demora mais (com os 4 s de fábrica ela vencia 88% na fase 4, contra 58% com os Foguetes)
       nitro: { recarga: 7, impulsoInicial: 7, aceleracao: 18, velocidadeMaxima: 20,
         visual: { coresChama: ['#7fd3ff', '#ffffff', '#3fa0ff'], tamanhoChama: 0.3, linhas: 0.8, corLinhas: '#ffffff', tremor: 0.3, zoom: -0.07 } }
     }
@@ -78,7 +77,7 @@ export default {
 
   garagem: {
     nome: 'Lebre',
-    feminino: true,        // "LB da Lebre", "Compre a Lebre"
+    feminino: true,        // "Compre a Lebre"
     descricao: 'Leve e veloz: metralhadora dupla, leque de foguetes e nitro. Frágil.',
     preco: 2500,           // v0.7.0: era 800 (bem depois do Jabuti; ~4000 fica para o futuro robô)
     oficina,               // a garagem nova (data/oficina/lebre.js)

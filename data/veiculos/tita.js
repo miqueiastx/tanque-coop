@@ -79,12 +79,8 @@ export default {
     }
   },
 
-  // Salva do Ombro no LB e Pulo a Jato no RB (comprados junto com o Titã; trocáveis
-  // por qualquer peça e usáveis em qualquer tanque).
-  //   bloqueadas (v0.28.0): peças que este veículo não oferece nem equipa. O Soco-Foguete disputaria os braços
-  //   com o tiro básico; ele continua à venda para os outros tanques.
-  //   desconto: quem já tem o 'soco' avulso paga menos pelo Titã, como antes (ele vale no lugar da 'salva').
-  equipamentos: { inicial: { lb: 'salva', rb: 'pulo' }, bloqueadas: ['soco'], desconto: { salva: 'soco' } },
+  // Salva do Ombro no LB e Pulo a Jato no RB (vêm com o Titã).
+  equipamentos: { inicial: { lb: 'salva', rb: 'pulo' } },
 
   garagem: {
     nome: 'Titã',

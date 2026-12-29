@@ -1431,11 +1431,21 @@ function validarInterface(f, exigir, faltando) {
 
 // ---------------------------------------------------------------- garagem
 // data/garagem.js + bloco "garagem" das fichas de tanque e de drone.
+// v0.49.0: a ficha solta por cima do hangar e os botões de toque da página
+function validarFichaLeve(f, exigir) {
+  const L = f.garagem.layout, q = L.leve, o = 'data/garagem.js, layout.leve';
+  exigir(q && q.poderes, `${o}: falta o bloco (nome, poder, anel, traco, espaco, precoY, preco, poderes)`);
+  if (q) for (const k of ['nome', 'poder', 'anel', 'traco', 'espaco', 'precoY', 'preco']) exigir(q[k] > 0, `${o}: "${k}" precisa ser maior que 0`);
+  if (q && q.poderes) for (const k of ['y', 'raio', 'linha', 'letra']) exigir(q.poderes[k] > 0, `${o}.poderes: "${k}" precisa ser maior que 0`);
+  if (q && q.poderes) exigir(!(q.anel <= q.traco) && !(q.poderes.linha < q.poderes.raio * 2), `${o}: o traço cabe no anel, e a linha dos poderes cabe o círculo (linha >= raio x 2)`);
+  for (const k of ['dedo', 'dedoOficina']) for (const [b, x] of Object.entries(L[k] || {})) exigir(f.ui.cores[x.cor] && typeof x.icone === 'string', `data/garagem.js, layout.${k}.${b}: "cor" precisa existir em data/ui.js (cores) e "icone" é um nome de ícone`);
+}
 function validarGaragem(f, exigir, faltando) {
   const g = f.garagem, og = 'data/garagem.js';
   exigir(g, `${og} não foi encontrado`);
   if (!g) return;
   faltando(g, ['tanques', 'drones', 'fundo', 'plataforma', 'veiculo', 'troca', 'layout', 'poder', 'escalaAtributos', 'custosPadrao', 'sons', 'festa', 'vitrine'], og);
+  if (g.layout) validarFichaLeve(f, exigir);
   if (g.poder) {
     faltando(g.poder, ['base', 'pesosTanque', 'pesosDrone', 'pesoPadrao', 'faixaPerto', 'cores'], `${og}, bloco poder`);
     exigir(g.poder.faixaPerto > 0 && g.poder.faixaPerto <= 1, `${og}, poder.faixaPerto: precisa ser maior que 0 e no máximo 1`);
@@ -1490,12 +1500,6 @@ function validarInicial(f, ficha, onde, para, exigir) {
     if (e && p) exigir(p.tipo === e.tipo && p.para === para, `${onde}, equipamentos.inicial: a peça "${id}" não serve no encaixe "${enc}"`);
   }
   for (const e of lista) if (e.tipo === 'ativo') exigir(eq.inicial && eq.inicial[e.id], `${onde}, equipamentos.inicial: falta a peça do encaixe "${e.id}" (ativo nunca fica vazio)`);
-  // v0.28.0: peças que o veículo não oferece, e a peça antiga que ainda dá desconto na compra
-  for (const id of eq.bloqueadas || []) {
-    exigir(f.equipamentos && f.equipamentos[id], `${onde}, equipamentos.bloqueadas: a peça "${id}" não existe em data/equipamentos/`);
-    exigir(!Object.values(eq.inicial || {}).includes(id), `${onde}, equipamentos.bloqueadas: a peça "${id}" também está em "inicial"`);
-  }
-  for (const [a, b] of Object.entries(eq.desconto || {})) for (const id of [a, b]) exigir(f.equipamentos && f.equipamentos[id], `${onde}, equipamentos.desconto: a peça "${id}" não existe em data/equipamentos/`);
   for (const id of Object.keys(eq.ajustes || {})) exigir(f.equipamentos && f.equipamentos[id], `${onde}, equipamentos.ajustes: a peça "${id}" não existe em data/equipamentos/`);
 }
 function validarEquipamentos(f, exigir, faltando) {
@@ -1505,14 +1509,14 @@ function validarEquipamentos(f, exigir, faltando) {
   exigir(Array.isArray(ge.custosPadrao) && ge.custosPadrao.length === NIVEL_MAXIMO && ge.custosPadrao.every((c) => Number.isInteger(c) && c > 0),
     `${og}: "custosPadrao" precisa ter ${NIVEL_MAXIMO} preços (inteiros maiores que 0)`);
   for (const para of ['tanque', 'drone']) {
+    exigir(ge.segundoModulo && Number.isInteger(ge.segundoModulo[para]) && ge.segundoModulo[para] >= 0, `${og}, segundoModulo: falta o preço "${para}" (inteiro, 0 ou mais)`);
     const lista = ge.encaixes && ge.encaixes[para];
     exigir(Array.isArray(lista) && lista.length, `${og}: falta a lista de encaixes "${para}"`);
     for (const e of lista || []) {
-      exigir(e.tipo === 'ativo' || e.tipo === 'modulo', `${og}, encaixe "${para}.${e.id}": tipo precisa ser 'ativo' ou 'modulo'`);
-      if (e.tipo === 'ativo') exigir(typeof e.habilidade === 'string', `${og}, encaixe "${para}.${e.id}": falta "habilidade"`);
+      exigir(e.tipo === 'ativo', `${og}, encaixe "${para}.${e.id}": tipo precisa ser 'ativo'`);
+      exigir(typeof e.habilidade === 'string', `${og}, encaixe "${para}.${e.id}": falta "habilidade"`);
       if (e.tipo === 'ativo' && para === 'drone') exigir(f.controles.botoes[e.habilidade], `${og}, encaixe "drone.${e.id}": a habilidade "${e.habilidade}" não tem botão em data/controles.js`);
       if (e.tipo === 'ativo' && para === 'tanque') exigir(ENCAIXES.includes(e.habilidade) && e.habilidade !== 'especial', `${og}, encaixe "tanque.${e.id}": "habilidade" precisa ser lb ou rb`);
-      if (e.preco !== undefined) exigir(Number.isInteger(e.preco) && e.preco > 0, `${og}, encaixe "${para}.${e.id}": "preco" precisa ser inteiro maior que 0`);
     }
   }
   const tanque = f.veiculos[f.partida.tanque], drone = f.suportes[f.partida.drone];

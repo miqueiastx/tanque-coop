@@ -69,35 +69,26 @@ export default {
   },
 
   // TAMANHOS DA TELA (v0.9.0: componentes novos, dentro da margem segura da TV). Em pixels da
-  // tela 1920x1080. painelEsquerdo = nome, Poder, barras e habilidades; painelDireito =
-  // botões / lista de melhorias. Cores e botões: data/ui.js.
+  // tela 1920x1080. painelDireito = lista de
+  // melhorias. Cores e botões: data/ui.js.
   layout: {
     titulo: 56,
-    painelEsquerdo: { x: 96, y: 180, largura: 430 },
     painelDireito: { x: 1394, y: 180, largura: 430 },
-    nome: 58, poder: 34, alturaBarra: 34, linhaBarra: 62,
-    habilidade: 32, raioIcone: 24, linhaHabilidade: 62,
-    alturaBotao: 126, linhaBotao: 156,
     linhaMelhoria: 112, nomeMelhoria: 32, efeitoMelhoria: 30, valorMelhoria: 36, textoMinimo: 24,   // textoMinimo: letra menor que a garagem pode usar (TV)
     precoMelhoria: 36,
     pontos: 11, pontosY: 90, aviso: 190,
-    setas: { x: [578, 1342], y: 560, tamanho: 38 },  // ◀ ▶ dos lados do veículo
-    // tela EQUIPAR (v0.11.0): cartões dos encaixes (ativos à esquerda, módulos à direita),
-    // prateleira de peças (grade) e selos dos módulos sobre a vitrine (raio)
-    equipar: {
-      colunas: [330, 1590], y: 190, especialY: 935, aviso: 870,   // aviso: "Faltam N diamantes" embaixo da grade
-      cartao: { largura: 400, altura: 230, espaco: 24 },
-      grade: { x: 96, y: 190, colunas: 4, largura: 290, altura: 260, espaco: 14 },
-      selo: 42
-    }
+    setas: { x: [430, 1490], naLista: 1316, y: 560, tamanho: 38 },  // ◀ ▶ dos lados do veículo (naLista: x da ▶ com a lista de melhorias aberta)
+    // ficha sem painel (v0.49.0): nome, Poder, anéis dos atributos (raio, traço) e, à direita, os poderes com o botão de cada um
+    leve: { nome: 76, poder: 36, anel: 50, traco: 13, espaco: 20, precoY: 922, preco: 60, poderes: { y: 104, raio: 27, linha: 68, letra: 34 } },
+    // toque (v0.49.0): desenho dos botões de baixo na página (X e Y) e na oficina (X); a ação de cada um está em data/toque.js
+    dedo: { A: { icone: 'certo', cor: 'verde' }, X: { icone: 'mais', cor: 'laranja' }, Y: { icone: 'robo', cor: 'roxo' } },
+    dedoOficina: { X: { icone: 'controle', cor: 'verde' } }
   },
 
   // GARAGEM NOVA (v0.38.0): tanque com "oficina" na ficha (src/game/garagem-oficina.js; peças em data/oficina/).
   oficina: {
     corContorno: '#ffd84a',      // contorno da parte escolhida (fixo: não pisca) e plaquinhas
-    camera: { seguir: 6, tanque: { x: 575, y: 400, zoom: 1.1 } },   // seguir = pressa da câmera; x, y na cena da oficina
-    selos: { x: 1560, y: 262 },                                     // peças de módulo equipadas (à direita, longe do piloto)
-    tanqueEquipar: { escala: 0.7, dx: -100 },                       // na tela Equipar ele encolhe para caber entre os cartões
+    camera: { seguir: 6, tanque: { x: 640, y: 400, zoom: 1.1 } },   // seguir = pressa da câmera; x, y na cena da oficina
     // bancada: altura total; peca = altura das peças na prateleira; faixa = tira com nome, efeito e botões; vaga = largura de cada peça
     bancada: { altura: 345, peca: 146, faixa: 74, vaga: 330, letra: 32 },
     // segundos: peça velha saindo, nova entrando (entraPonta = a que rosqueia de lado), arma trocada inteira, espera até a
@@ -141,20 +132,16 @@ export default {
     cores: { acima: '#3f9a2a', perto: '#c98a10', abaixo: '#c0392b' }   // verde, amarelo, vermelho
   },
 
-  // EQUIPAMENTOS (v0.11.0): encaixes e preços. As peças ficam em data/equipamentos/.
-  //   encaixes: na ordem da tela. tipo 'ativo' (habilidade de botão: nunca fica vazio) ou
-  //     'modulo' (efeito ligado a partida toda; pode ficar vazio). habilidade = nome da
-  //     habilidade na partida (tanque: lb/rb; drone: a ação do botão em data/controles.js).
-  //     preco = encaixe que precisa ser comprado (uma vez, vale para todos os tanques).
-  //   custosPadrao: preço dos níveis 1 a 5 de uma peça (sem "custos" próprios na ficha).
-  //   descontoTanque: true = quem já comprou avulso uma peça que vem com um tanque paga
-  //     menos por ele (o preço da peça sai do preço do tanque, até "minimoTanque").
+  // PEÇAS DE FÁBRICA (v0.11.0): habilidades que vêm com cada tanque e drone ("equipamentos.inicial" da ficha; peças em data/equipamentos/).
+  // v0.49.0: a tela Equipar saiu. As fichas das peças avulsas e dos módulos ficaram só pelos preços: quem comprou recebe os
+  // diamantes de volta, uma vez (src/game/progresso-jogo.js). custosPadrao = níveis de peça; segundoModulo = o 2º encaixe.
+  //   encaixes: habilidade = nome dela na partida (tanque: lb/rb; drone: a ação do botão em data/controles.js).
+  //   descontoTanque: true = peça de fábrica que os veículos do jogador já têm sai do preço (até "minimoTanque").
   equipamentos: {
     custosPadrao: [100, 200, 300, 450, 650],
+    segundoModulo: { tanque: 1200, drone: 1000 },
     descontoTanque: true, minimoTanque: 200,
-    // Teto da soma melhoria + módulo num mesmo campo (v0.11.0, testes com bots): com tudo
-    // no máximo o conjunto não fica muito mais forte que na v0.10.3. Só pesa no fim
-    // (melhoria alta + módulo); no começo o módulo vale inteiro. "*" = qualquer nome.
+    // Teto da melhoria em cada campo. "*" = qualquer nome.
     tetos: {
       // v0.38.1: subiram junto com as melhorias (a mesma folga de antes por cima do nível 5)
       'vida': 0.7, 'canhao.multiplicadorDano': 0.65, 'multiplicadorDano': 0.65,
@@ -163,16 +150,12 @@ export default {
     encaixes: {
       tanque: [
         { id: 'lb', tipo: 'ativo', habilidade: 'lb', botao: 'LB' },
-        { id: 'rb', tipo: 'ativo', habilidade: 'rb', botao: 'RB' },
-        { id: 'm1', tipo: 'modulo' },
-        { id: 'm2', tipo: 'modulo', preco: 1200 }
+        { id: 'rb', tipo: 'ativo', habilidade: 'rb', botao: 'RB' }
       ],
       drone: [
         { id: 'a', tipo: 'ativo', habilidade: 'escudo', botao: 'A' },
         { id: 'b', tipo: 'ativo', habilidade: 'conserto', botao: 'B' },
-        { id: 'x', tipo: 'ativo', habilidade: 'turbo', botao: 'X' },
-        { id: 'm1', tipo: 'modulo' },
-        { id: 'm2', tipo: 'modulo', preco: 1000 }
+        { id: 'x', tipo: 'ativo', habilidade: 'turbo', botao: 'X' }
       ]
     }
   },

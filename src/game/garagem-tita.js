@@ -132,7 +132,7 @@ export class OficinaTita extends Oficina {
     if (!this.arrastando && Math.abs(this.livre) > PI && dono) { const q = Math.round(this.livre / TAU) * TAU; this.livre -= q; this.v.giro -= q; }
     for (const q of ['x', 'y', 'alto']) this.v[q] += (alvo[q] - this.v[q]) * k;
     this.v.giro += ((dono ? meu : 0) + this.livre - this.v.giro) * k;
-    this.escTanque += ((g.modo === 'pagina' ? 1 : C.tanqueEquipar.escala) - this.escTanque) * Math.min(1, k * 1.5);
+    this.escTanque += (1 - this.escTanque) * Math.min(1, k * 1.5);
     const quero = dentro && this.marca && !this.prova && !this.fila.length ? 1 : 0;
     this.brilha += (quero - this.brilha) * (1 - Math.exp(-dt * (quero ? 7 : 10)));
     this.treme *= Math.exp(-9 * dt); this.luz *= Math.exp(-2.6 * dt); this.recuo[0] *= Math.exp(-8 * dt); this.recuo[1] *= Math.exp(-8 * dt);
@@ -265,7 +265,7 @@ export class OficinaTita extends Oficina {
     const b = C.bancada, tapa = (b.altura + b.faixa + 16) * this.banc / H, cam = this.vCam || (this.vCam = {});
     Object.assign(cam, this.v); cam.y -= cam.alto * tapa / 2;
     const foto = v.quadro(cam, { t: this.t, pulo: this.pulo, treme: this.treme, recuo: this.recuo, luz: this.luz, brilha: this.brilha, parte: this.modo === 'tanque' ? this.sobre : this.parte });
-    const e = this.escTanque, Q = C.tanqueEquipar, [cx, cy] = v.chao(0), px = Math.abs(v.chao(1)[0] - cx), dx = desloc + Q.dx * (1 - e) / (1 - Q.escala);
+    const e = this.escTanque, [cx, cy] = v.chao(0), px = Math.abs(v.chao(1)[0] - cx), dx = desloc;
     ctx.save();
     ctx.translate(cx + dx, cy); ctx.scale(e, e); ctx.translate(-cx, -cy);
     // sombra no chão: menor e mais clara com ele no ar
