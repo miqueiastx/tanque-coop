@@ -34,6 +34,14 @@ A Leve pode ser usada em 1080p. **No PC funcionou; no Xbox ainda não foi testad
 7. Jogue uma fase até o fim. O resultado tem título, estrelas, textos e botões? Nas descidas, dá para ver os inimigos lá embaixo?
 8. Apareceu "Um instante!"? O jogo voltou completo? **Fotografe a linha "desenhos perdidos" no fim.**
 
+# Depois do 1080p (v0.49.2): melhorias em círculos
+
+**Só foi testado no PC.** Dois minutos, num drone e no Titã: aperte **A** (ou **X**) para melhorar.
+
+1. Dá para entender os círculos do sofá? O pedaço verde do contorno conta como nível comprado?
+2. A Aurora diz o nome, o que muda e o preço. Dá tempo de ler?
+3. Cima e baixo escolhem, **A** compra, **LB** e **RB** trocam de veículo. A criança se achou?
+
 # Depois do 1080p (v0.49.1): o Titã com as suas peças
 
 **Só foi testado no PC, com um Xbox simulado.** Dez minutos. É a versão que mais precisa da TV: a garagem volta a usar 3D por alguns segundos.

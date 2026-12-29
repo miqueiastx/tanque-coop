@@ -1172,8 +1172,10 @@ Mantendo `vitrine: 'abelha'`, a página usa a ilustração (amarela) da Abelha. 
 ## A garagem leve (v0.49.0)
 
 `data/garagem.js`, `layout.leve`: `nome` e `poder` (tamanho da letra), `anel`, `traco` e `espaco` (anéis dos atributos), `precoY` e `preco` (o
-preço de quem ainda não foi comprado) e `poderes` (`y`, `raio`, `linha`, `letra`). `layout.setas.naLista` é o lugar da seta da direita com a lista
-de melhorias aberta. `layout.dedo` e `layout.dedoOficina`: ícone e cor dos botões de baixo no celular.
+preço de quem ainda não foi comprado) e `poderes` (`y`, `raio`, `linha`, `letra`). `layout.dedo` e `layout.dedoOficina`: ícone e cor dos botões de baixo no celular.
+
+**Melhorias em círculos (v0.49.2)**, nos drones e no Titã sem 3D: `layout.circulos` tem `y` (o primeiro), `passo`, `raio`, `traco` (contorno, um pedaço por
+nível) e `toque` (largura da área do dedo, 88 ou mais). A fala da Aurora está em `data/textos.js`, `garagemFala`: `custa`, `falta` e `maximo`.
 
 ## Como ajustar uma peça de fábrica
 

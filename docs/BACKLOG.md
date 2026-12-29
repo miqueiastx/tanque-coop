@@ -7,11 +7,15 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.49.1 (Titã com as peças compradas, no Xbox).
+Última conferência: v0.49.2 (melhorias em círculos).
 
 ---
 
 ## Em andamento
+
+**Melhorias em círculos (v0.49.2)**: pronto e conferido no PC, com controle e toque simulado. **Falta ver na TV e no S25.**
+
+- Drones e Titã sem 3D: uma coluna de círculos à esquerda, e a Aurora conta o nome, o efeito e o preço. Com ela desligada, o balão aparece sem o retrato.
 
 **Titã com as peças e robô no título, no Xbox (v0.49.1)**: pronto e conferido no PC, com Xbox simulado. **Falta ver na TV.**
 
@@ -852,6 +856,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.49.2: melhorias dos drones e do Titã sem 3D em círculos, com a fala da Aurora no lugar do painel.
 - v0.49.1: no Xbox, Titã com as peças compradas (luta, vitrine e cartões) e robô do jogador no título e no menu.
 - v0.49.0: garagem sem painéis e sem a tela Equipar; poderes sempre os de fábrica; diamantes das peças avulsas devolvidos.
 - v0.48.1: vitrine do Titã com canhões; a página 3D dele desiste menos (`ritmo` em `data/oficina/tita.js`).
