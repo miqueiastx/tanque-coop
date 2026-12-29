@@ -21,7 +21,7 @@ export default {
     subida: 7,             // metros por segundo subindo ou descendo
     resposta: 3.2,         // pressa para pegar e perder velocidade: menor = escorrega mais (inércia)
     inclinar: 9,           // graus que ele abaixa o bico a toda velocidade (e levanta de ré)
-    danoEmDupla: 0.6,      // com o Jogador 2 de copiloto, leva só esta parte do dano
+    danoEmDupla: 0.6,      // com o Jogador 2 de copiloto, leva só esta parte do dano (só com a ajuda ao Jogador 2 desligada: ligada, vale data/ajuda-j2.js)
     escapa: { rasante: 5.5, pancada: 99 },   // golpes de chefe que pegam quem está perto do chão: no rasante da Arara ele sobe acima disto e escapa; do tentáculo do Polvo, que cai de cima, só saindo de baixo
     mosquito: { ritmo: 1.35, dano: 9 }   // os Mosquitos atacam mais: tantas vezes mais rápido, e o dardo também tira vida
   },

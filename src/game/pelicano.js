@@ -17,7 +17,7 @@ export class Pelicano {
 
   // Todo passo, com o tanque vivo. manda = o jogador está no comando agora.
   voar(p, t, subir, girou, dt, manda) {
-    t.subir(manda ? subir : 0); t.emDupla = p.droneManual;
+    t.subir(manda ? subir : 0); t.emDupla = p.droneManual && !p.ajudaJ2.ligada(p);   // com a ajuda ao Jogador 2 ligada (v0.56.0), quem alivia é ela
     if (girou) this.espera = t.ficha.canhao.ajuda.espera; else if (this.espera > 0) this.espera -= dt;
     if (manda && this.espera <= 0) this.mirarBico(p, t, dt);
     if (this.dash) this.arrancar(p, t, dt);

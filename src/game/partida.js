@@ -1074,7 +1074,7 @@ export class Partida {
       this.focoY = t.voa ? this.pelicano.focoY(t, dt) : t.y;
     }
 
-    t.danoComAjuda = this.ajudaJ2.ligada(this) ? this.f.ajudaJ2.danoRecebido : 1;
+    t.danoComAjuda = this.ajudaJ2.dano(this);
     if (jogando) {
       if (this.droneManual) {
         d.sensibilidade = this.f.ajustes.sensibilidadeMira[this.opcaoHistoria('sensibilidade')] || 1;   // vale na hora, também pela pausa

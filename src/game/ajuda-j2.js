@@ -15,6 +15,7 @@ export class AjudaJ2 {
 
   ligada(p) { return p.droneManual && !p.treino && !!p.f.ajudaJ2 && p.opcaoHistoria('ajudaJ2') !== false; }
   acertou() { if (!this.mirando) this.semAcertar = 0; }   // um tiro do drone feriu alguém (partida.ferir)
+  dano(p) { return this.ligada(p) ? p.f.ajudaJ2.danoRecebido : 1; }   // parte do dano que o tanque leva
   forca(p) { return this.mirando ? p.f.ajudaJ2.mira.forca : 1; }
 
   // Todo passo da luta com o Jogador 2, depois da mira dele. Devolve true se a ajuda está no comando do tiro.
@@ -67,7 +68,7 @@ export class AjudaJ2 {
   // Só na primeira vez de todas: a Aurora diz o que é o botão pulando.
   explicar(p) {
     const pr = p.progresso;
-    if (!pr || pr.dicaVista('ajuda-j2') || p.dicaChefe || p.hud.falando) return;
+    if (!pr || pr.dicaVista('ajuda-j2') || p.dicaChefe || p.hud.falando || p.hud.dicaTempo > 0) return;   // com outro quadro na tela, fica para a próxima vez
     p.dicaChefe = { texto: p.f.textos.ajudaJ2Dica, t: 0 };
     if (p.registro) p.registro.marcarDica('ajuda-j2');
   }

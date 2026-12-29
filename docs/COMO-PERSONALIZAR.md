@@ -2322,7 +2322,7 @@ quanto pisca, tremor ao levar golpe, e por quanto tempo a barra do topo avisa qu
 
 O bloco `voo` em `data/veiculos/pelicano.js` troca as rodas pelo voo: `altura` (a mais baixa e a mais alta, em metros do chão), `subida`,
 `resposta` (menor = escorrega mais), `inclinar`, `escapa` (até que altura os golpes dos chefes pegam) e `mosquito` (quanto os Mosquitos
-apertam). `danoEmDupla` é a parte do dano que ele leva com o Jogador 2 de copiloto.
+apertam). `danoEmDupla` é a parte do dano que ele leva com o Jogador 2 de copiloto, quando a ajuda ao Jogador 2 está desligada.
 
 `tripulante` diz quem fica no lugar do drone: uma ficha de `data/suportes/` com `dentroDe`. O copiloto usa os níveis comprados para o
 Pelicano. As armas são `bico-`, `ventre-`, `bomba-` e `onda-pelicano`, em `data/armas/`. O ímã está em `data/equipamentos/drone-ativos.js`.

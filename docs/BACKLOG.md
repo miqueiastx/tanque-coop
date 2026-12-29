@@ -7,11 +7,20 @@ Status: **pendente**, **em andamento** ou **feito**.
 "Combinado em" = versão em que o item entrou na conversa; "—" quando o registro não permite dizer.
 A coluna "Conferido" diz o que foi visto no código, nos docs ou no histórico do git.
 
-Última conferência: v0.55.1 (fase 6, Fernando de Noronha, e o Tubarão-robô).
+Última conferência: v0.56.0 (ajuda ao Jogador 2).
 
 ---
 
 ## Em andamento
+
+**Ajuda ao Jogador 2 (v0.56.0)**: pronta e conferida no PC, com robôs. **Falta jogar com uma criança de verdade no segundo controle.**
+
+- Sem o drone acertar ninguém por 3 s, e com a mão fora do controle há 2 s, ele mira e atira sozinho, na metade da cadência. Mexeu ou apertou: volta na hora.
+- Tanque abaixo de 40% da vida e conserto (ou escudo) pronto: o botão pula por 2,5 s; ninguém apertou, o drone usa.
+- Com a ajuda ligada, o tanque leva 20% menos dano em dupla. No Pelicano isso substitui o `danoEmDupla` antigo, que só vale com a ajuda desligada.
+- Opções > Jogo > "Ajuda ao Jogador 2", ligada de fábrica. Números em `data/ajuda-j2.js`.
+- **J2 que joga bem ganha demais com a ajuda** (fases 3 e 4: de 78% para 100% no robô). Tirar o desconto de quem sabe usar os poderes foi tentado: tirou da criança e não segurou o bom.
+- **Meta não alcançada em todos os casos:** a média ficou na meta nas fases 1, 2 e 5; as fases 3 e 4 ficaram perto de 57%. O Jabuti é o que mais perde (e perde sozinho também).
 
 **Fase 6: Fernando de Noronha, debaixo d'água, e o Tubarão-robô (v0.55.0)**: pronta e conferida no PC. **Falta jogar na TV, com dois controles, e no S25.**
 
@@ -922,6 +931,7 @@ Não foram reproduzidos de novo agora, só procurados no código e nos commits.
 
 ## Feito recentemente (para não se perder)
 
+- v0.56.0: ajuda ao Jogador 2.
 - v0.55.1: vozes da luta do Tubarão.
 - v0.55.0: fase 6 (Fernando de Noronha), modo submarino e o Tubarão-robô.
 - v0.54.0: Pelicano, o drone de dois pilotos, e Kit submarino.
